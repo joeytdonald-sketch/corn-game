@@ -1,0 +1,30 @@
+{
+  "version": "v0.87",
+  "sourceFeedback": [
+    "Four floating buttons on the right are present and don't work.",
+    "Those controls should be in the side rail as dropdowns.",
+    "Card Preview should move just under Action Feed.",
+    "Tile Threat Preview does not seem to work.",
+    "Combat Forecast works but bottom is slightly cut off.",
+    "Map filters for Taunt, attack range, etc. should be visible from the start somewhere intuitive and not clashing."
+  ],
+  "matchLogNote": "v0.86 log showed threatPreview metadata enabled with flagged tiles, so this is treated as UI/placement/control failure rather than rules failure.",
+  "implemented": [
+    "Legacy v0.73 floating tool dock hidden.",
+    "Rail tool controls added inside Tile / Threat Tools dropdown.",
+    "Card Preview reordered under Action Feed.",
+    "Map Filters panel added to rail.",
+    "Threat Preview forced visible and refreshed.",
+    "Combat Forecast panel made taller and scrollable."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

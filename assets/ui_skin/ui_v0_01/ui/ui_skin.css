@@ -1,0 +1,119 @@
+/* Corn Game UI Skin v0.01
+   Visual-only CSS / layout skin.
+   Preserves v0.46 rules, data, deck lists, card IDs, runtime art, and gameplay logic.
+*/
+
+:root {
+  --cg-bg: #0b1113;
+  --cg-bg-soft: #11191d;
+  --cg-panel: #10171a;
+  --cg-panel-alt: #142026;
+  --cg-gold: #cba558;
+  --cg-gold-bright: #f0d182;
+  --cg-ivory: #f2e7c3;
+  --cg-muted: #b0a17a;
+  --cg-humanum: #d2b65c;
+  --cg-nereids: #49b1c4;
+  --cg-elphin: #6ebc74;
+  --cg-danger: #b9483a;
+  --cg-success: #4daf56;
+  --cg-shadow: 0 18px 40px rgba(0,0,0,0.45);
+  --cg-text-shadow: 0 1px 3px rgba(0,0,0,0.65);
+}
+
+body.corn-skin {
+  background:
+    linear-gradient(rgba(5,7,8,0.72), rgba(5,7,8,0.82)),
+    url("./background/page_tabletop_texture_dark.png") center/cover fixed;
+  color: var(--cg-ivory);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.corn-shell {
+  display: grid;
+  grid-template-columns: 340px minmax(720px, 1fr) 360px;
+  grid-template-rows: 148px 1fr 228px;
+  gap: 18px;
+  min-height: 100vh;
+  padding: 18px;
+}
+
+.corn-top-hud {
+  grid-column: 1 / 4;
+  background: url("./panels/panel_top_hud.png") center/cover no-repeat;
+  box-shadow: var(--cg-shadow);
+}
+
+.corn-left-panel {
+  background: url("./panels/panel_left_main.png") center/cover no-repeat;
+  box-shadow: var(--cg-shadow);
+}
+
+.corn-right-panel {
+  background: url("./panels/panel_right_main.png") center/cover no-repeat;
+  box-shadow: var(--cg-shadow);
+}
+
+.corn-board-area {
+  position: relative;
+  background: url("./background/board_background_main.png") center/cover no-repeat;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--cg-shadow);
+}
+
+.corn-hand-tray {
+  grid-column: 1 / 4;
+  background: url("./panels/panel_bottom_hand_tray.png") center/cover no-repeat;
+  box-shadow: var(--cg-shadow);
+}
+
+.corn-button {
+  border: none;
+  color: var(--cg-ivory);
+  font-weight: 700;
+  min-width: 180px;
+  min-height: 52px;
+  padding: 12px 18px;
+  text-shadow: var(--cg-text-shadow);
+  background-size: cover;
+  background-position: center;
+  cursor: pointer;
+}
+
+.corn-button.primary.normal { background-image: url("./buttons/button_primary_normal.png"); }
+.corn-button.primary:hover { background-image: url("./buttons/button_primary_hover.png"); }
+.corn-button.primary.selected { background-image: url("./buttons/button_primary_selected.png"); }
+.corn-button.primary:disabled { background-image: url("./buttons/button_primary_disabled.png"); cursor: default; }
+
+.corn-button.secondary.normal { background-image: url("./buttons/button_secondary_normal.png"); }
+.corn-button.secondary:hover { background-image: url("./buttons/button_secondary_hover.png"); }
+.corn-button.secondary.selected { background-image: url("./buttons/button_secondary_selected.png"); }
+.corn-button.secondary:disabled { background-image: url("./buttons/button_secondary_disabled.png"); cursor: default; }
+
+.corn-button.end-turn.normal { background-image: url("./buttons/button_end_turn_normal.png"); }
+.corn-button.end-turn:hover { background-image: url("./buttons/button_end_turn_hover.png"); }
+.corn-button.end-turn.selected { background-image: url("./buttons/button_end_turn_selected.png"); }
+.corn-button.end-turn:disabled { background-image: url("./buttons/button_end_turn_disabled.png"); cursor: default; }
+
+.corn-section-header {
+  background: url("./panels/panel_section_header.png") center/contain no-repeat;
+  color: var(--cg-gold-bright);
+  text-shadow: var(--cg-text-shadow);
+}
+
+.corn-hex-overlay.hover { background-image: url("./board/tile_overlay_hover.png"); }
+.corn-hex-overlay.selected { background-image: url("./board/tile_overlay_selected.png"); }
+.corn-hex-overlay.move { background-image: url("./board/tile_overlay_legal_move.png"); }
+.corn-hex-overlay.attack { background-image: url("./board/tile_overlay_legal_attack.png"); }
+.corn-hex-overlay.spell { background-image: url("./board/tile_overlay_spell_target.png"); }
+.corn-hex-overlay.disabled { background-image: url("./board/tile_overlay_disabled.png"); }
+
+.corn-faction-humanum { --cg-accent: var(--cg-humanum); }
+.corn-faction-nereids { --cg-accent: var(--cg-nereids); }
+.corn-faction-elphin { --cg-accent: var(--cg-elphin); }
+
+.corn-high-contrast {
+  color: #fff9e7;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}

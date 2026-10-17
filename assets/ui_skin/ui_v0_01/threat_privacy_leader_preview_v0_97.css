@@ -1,0 +1,64 @@
+
+/* v0.97 — Threat Privacy + Leader Card Preview Fix */
+
+/* Hide/neutralise old spell-source threat styling if any old mark/class sneaks through. */
+body.v069-threat-preview-enabled .hex.v069-threat-spell,
+body.v096-threat-preview-enabled .hex.v069-threat-spell,
+body.v097-threat-privacy-enabled .hex.v069-threat-spell {
+  stroke-dasharray: none !important;
+  filter: none !important;
+}
+
+.v069-threat-mark.spell,
+.v096-threat-mark.spell,
+.v097-threat-mark.spell {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+/* Keep the threat panel visible but with no spell-source row. */
+body.cg77-layout-reset #cg80ThreatInfo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: .86 !important;
+}
+
+/* Leader full-card previews should fit the rail the same as normal cards. */
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg97-card-only-preview {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg97-card-only-preview img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  max-width: 96% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  box-shadow: 0 13px 30px rgba(0,0,0,.46) !important;
+}
+
+.cg97-card-only-fallback,
+.cg97-card-only-empty {
+  display: grid !important;
+  place-items: center !important;
+  width: 194px !important;
+  min-height: 224px !important;
+  border: 1px dashed rgba(244,196,48,.34) !important;
+  border-radius: 12px !important;
+  background: rgba(0,0,0,.30) !important;
+  color: #d8c88a !important;
+  text-align: center !important;
+  font-weight: 900 !important;
+  font-size: .74rem !important;
+  line-height: 1.25 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}

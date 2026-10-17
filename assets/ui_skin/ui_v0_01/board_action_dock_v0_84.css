@@ -1,0 +1,137 @@
+
+/* v0.84 — Board Action Dock
+   Moves board End Turn near the board-left area and adds a single context-sensitive Card Ability button.
+*/
+
+body.cg77-layout-reset #cg77Board {
+  --cg84-action-dock-left: 258px;
+  --cg84-action-dock-bottom: 138px;
+}
+
+/* The dock sits near the left board edge, above the threat preview, without sitting in the hand row. */
+#boardActionDockV084 {
+  position: absolute;
+  z-index: 82;
+  left: var(--cg84-action-dock-left);
+  bottom: var(--cg84-action-dock-bottom);
+  display: grid;
+  grid-template-columns: 150px 150px;
+  gap: 8px;
+  padding: 7px;
+  border: 1px solid rgba(244,196,48,.28);
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244,196,48,.14), transparent 9rem),
+    linear-gradient(180deg, rgba(19,25,21,.78), rgba(6,10,8,.84));
+  box-shadow: 0 14px 34px rgba(0,0,0,.36), inset 0 0 0 1px rgba(255,255,255,.045);
+  backdrop-filter: blur(2px);
+  opacity: .88;
+  transition: opacity .16s ease, transform .16s ease;
+}
+
+#boardActionDockV084:hover,
+#boardActionDockV084:focus-within {
+  opacity: .98;
+  transform: translateY(-1px);
+}
+
+#boardActionDockV084 button {
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(244,196,48,.38) !important;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,230,130,.18), transparent 75%),
+    linear-gradient(180deg, rgba(94,52,19,.98), rgba(45,21,12,.98)) !important;
+  color: #fff1b7 !important;
+  font-weight: 1000 !important;
+  font-size: .72rem !important;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  padding: 6px 12px !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 8px 18px rgba(0,0,0,.28);
+  cursor: pointer;
+}
+
+/* Re-home the existing board End Turn button inside the dock. */
+body.cg77-layout-reset #boardActionDockV084 #boardEndTurnV072 {
+  position: static !important;
+  z-index: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  opacity: 1 !important;
+  margin: 0 !important;
+}
+
+/* Context-sensitive ability button. */
+#cardAbilityBtnV084 {
+  width: 100%;
+}
+
+#cardAbilityBtnV084[disabled],
+#cardAbilityBtnV084.inactive-action {
+  opacity: .50;
+  cursor: not-allowed;
+  filter: grayscale(.35);
+}
+
+#cardAbilityBtnV084.ready-action {
+  border-color: rgba(114,245,255,.55) !important;
+  box-shadow: 0 0 16px rgba(114,245,255,.18), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+
+#cardAbilityHintV084 {
+  grid-column: 1 / -1;
+  color: #cfc39a;
+  font-size: .62rem;
+  line-height: 1.1;
+  text-align: center;
+  max-width: 292px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 0 4px 2px;
+}
+
+/* Hide the older duplicate Expend/Absorb rail buttons; the new single button handles those actions. */
+body.cg77-layout-reset #turnActionsRailV074 #expendBtn,
+body.cg77-layout-reset #turnActionsRailV074 #absorbBtn {
+  display: none !important;
+}
+
+/* Keep turn actions open but less duplicated after hiding old ability buttons. */
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open] {
+  height: 128px !important;
+}
+
+/* Responsive placement. */
+@media (max-width: 1220px) {
+  body.cg77-layout-reset #cg77Board {
+    --cg84-action-dock-left: 218px;
+    --cg84-action-dock-bottom: 122px;
+  }
+  #boardActionDockV084 {
+    grid-template-columns: 132px 132px;
+  }
+}
+
+@media (max-height: 820px) {
+  body.cg77-layout-reset #cg77Board {
+    --cg84-action-dock-bottom: 108px;
+  }
+  #boardActionDockV084 {
+    grid-template-columns: 124px 124px;
+    gap: 6px;
+    padding: 6px;
+  }
+  #boardActionDockV084 button {
+    min-height: 32px !important;
+    font-size: .66rem !important;
+  }
+  #cardAbilityHintV084 {
+    display: none;
+  }
+}

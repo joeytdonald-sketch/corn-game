@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game Premium Leader Runtime Import v0.46</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem}td,th{border-bottom:1px solid rgba(244,196,48,.18);padding:.45rem;text-align:left;vertical-align:top}th{color:#f4c430}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>Premium Leader Runtime Import v0.46</h1>
+<div class="card">
+<p>Source package: <code>art_v0_19</code> — Corn Game Art Department — Complete Approved Bundle with Premium Leaders</p>
+<p>Runtime manifest: <code>assets/art_manifest.json</code></p>
+<p>This build imports premium leader replacements and handles the <code>premium_leader_replacement</code> asset type.</p>
+<p>No gameplay rules, deck lists, or balance values were changed.</p>
+</div>
+<h2>Leader rename</h2>
+<p><code>nereid_leader</code> display name changed from <strong>Nereid Leader</strong> to <strong>Thalassa, Tide-Sovereign</strong>.</p>
+<h2>Premium leader assets</h2>
+<table><tr><th>Card ID</th><th>Name</th><th>Asset type</th><th>Card render</th><th>Thumbnail</th></tr><tr><td>elphin_faelan</td><td>Faelan Thornpiercer</td><td><code>premium_leader_replacement</code></td><td><code>assets/cards/leaders/elphin_faelan.png</code></td><td><code>assets/thumbnails/leaders/elphin_faelan.png</code></td></tr><tr><td>humanum_darius</td><td>Emperor Darius</td><td><code>premium_leader_replacement</code></td><td><code>assets/cards/leaders/humanum_darius.png</code></td><td><code>assets/thumbnails/leaders/humanum_darius.png</code></td></tr><tr><td>nereid_leader</td><td>Thalassa, Tide-Sovereign</td><td><code>premium_leader_replacement</code></td><td><code>assets/cards/leaders/nereid_leader.png</code></td><td><code>assets/thumbnails/leaders/nereid_leader.png</code></td></tr></table>
+<h2>Implementation note</h2>
+<ul><li>Leader <code>cardRender</code> uses <code>assets/cards/leaders/*.png</code>.</li><li>Leader <code>thumbnail</code> uses <code>assets/thumbnails/leaders/*.png</code>.</li><li>Leader <code>art</code> is preserved as fallback/support art only.</li><li>The full <code>art_v0_19</code> archive is delivered separately as a backup ZIP.</li></ul>
+<h2>Manifest tracker</h2>
+<pre><code>{
+  "version": "art_runtime_v0_46",
+  "sourcePackage": "art_v0_19",
+  "sourcePackageName": "Corn Game Art Department \u2014 Complete Approved Bundle with Premium Leaders",
+  "template": "standard_card_template_v1",
+  "createdForBuild": "corn_game_web_v0_46_runtime",
+  "policy": {
+    "runtimeLayer": "Use assets/cards, assets/art, and assets/thumbnails for game display.",
+    "archiveLayer": "The full art_v0_19 archive is kept as a separate safety backup ZIP, not bundled in the runtime build.",
+    "importRule": "Approved full-card renders and premium leader replacements are exposed through this runtime manifest.",
+    "leaderArtRule": "Premium leaders use cards/leaders as the authoritative cardRender and thumbnails/leaders as the thumbnail source; art/leaders is fallback/support art only."
+  },
+  "leaderRename": {
+    "cardId": "nereid_leader",
+    "oldName": "Nereid Leader",
+    "newName": "Thalassa, Tide-Sovereign",
+    "reason": "Replace placeholder leader name with a faction-appropriate named Nereids leader."
+  },
+  "premiumLeaderImport": {
+    "leaderIds": [
+      "elphin_faelan",
+      "humanum_darius",
+      "nereid_leader"
+    ],
+    "assetTypeHandled": "premium_leader_replacement"
+  },
+  "modernisationTracker": {
+    "candidatesIdentifiedInV013": 10,
+    "promotedToApprovedInV017": 10,
+    "remainingModernisationCandidates": 0,
+    "promotedCardIds": [
+      "building_encampment",
+      "elphin_canopy_runner",
+      "elphin_starbloom_mystic",
+      "elphin_thicket_grasp",
+      "humanum_bastion_knight",
+      "humanum_holy_light",
+      "humanum_vanguard_squire",
+      "nereid_crashing_surge",
+      "nereid_reef_scout",
+      "nereid_tide_hexer"
+    ]
+  },
+  "premiumLeaderTracker": {},
+  "counts": {
+    "approvedAssets": 53,
+    "copiedRuntimeFiles": 159,
+    "premiumLeaderReplacements": 3
+  }
+}</code></pre>
+</body></html>

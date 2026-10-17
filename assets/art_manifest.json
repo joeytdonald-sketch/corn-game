@@ -1,0 +1,1882 @@
+{
+  "version": "art_runtime_v0_101_1_golden_rule_compliant",
+  "package": "corn_game_art_assets_complete_v0_101_1",
+  "sourceRuntime": "corn_game_web_v0_101_runtime(1).zip",
+  "policy": {
+    "assets/art": "Art-only illustrations only",
+    "assets/cards": "Full finished card renders only",
+    "assets/thumbnails": "Generated from art-only only"
+  },
+  "counts": {
+    "runtimeCards": 65,
+    "runtimeLeaders": 3,
+    "supportExtraAssets": 1,
+    "totalEntries": 69,
+    "generatedFullCardRenders": 0
+  },
+  "assets": {
+    "humanum_legionnaire": {
+      "cardId": "humanum_legionnaire",
+      "name": "Legionnaire",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_legionnaire.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_legionnaire.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_legionnaire.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_legionnaire.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_legionnaire.png",
+      "cardRender": "assets/cards/humanum/humanum_legionnaire.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_legionnaire.png"
+    },
+    "humanum_war_engineer": {
+      "cardId": "humanum_war_engineer",
+      "name": "War Engineer",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_war_engineer.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_war_engineer.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_war_engineer.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_war_engineer.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_war_engineer.png",
+      "cardRender": "assets/cards/humanum/humanum_war_engineer.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_war_engineer.png"
+    },
+    "humanum_shield_bearer": {
+      "cardId": "humanum_shield_bearer",
+      "name": "Shield Bearer",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_shield_bearer.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_shield_bearer.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_shield_bearer.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_shield_bearer.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_shield_bearer.png",
+      "cardRender": "assets/cards/humanum/humanum_shield_bearer.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_shield_bearer.png"
+    },
+    "humanum_longbowman": {
+      "cardId": "humanum_longbowman",
+      "name": "Longbowman",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_longbowman.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_longbowman.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_longbowman.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_longbowman.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_longbowman.png",
+      "cardRender": "assets/cards/humanum/humanum_longbowman.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_longbowman.png"
+    },
+    "humanum_royal_commander": {
+      "cardId": "humanum_royal_commander",
+      "name": "Royal Commander",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_royal_commander.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_royal_commander.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_royal_commander.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_royal_commander.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_royal_commander.png",
+      "cardRender": "assets/cards/humanum/humanum_royal_commander.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_royal_commander.png"
+    },
+    "humanum_paladin": {
+      "cardId": "humanum_paladin",
+      "name": "Paladin",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_paladin.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_paladin.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_paladin.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_paladin.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_paladin.png",
+      "cardRender": "assets/cards/humanum/humanum_paladin.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_paladin.png"
+    },
+    "humanum_cataphract": {
+      "cardId": "humanum_cataphract",
+      "name": "Armoured Cataphract",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_cataphract.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_cataphract.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_cataphract.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_cataphract.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_cataphract.png",
+      "cardRender": "assets/cards/humanum/humanum_cataphract.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_cataphract.png"
+    },
+    "humanum_aegis": {
+      "cardId": "humanum_aegis",
+      "name": "Aegis",
+      "faction": "Humanum",
+      "type": "Artifact",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_aegis.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_aegis.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_aegis.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_aegis.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_aegis.png",
+      "cardRender": "assets/cards/humanum/humanum_aegis.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_aegis.png"
+    },
+    "humanum_excalibur": {
+      "cardId": "humanum_excalibur",
+      "name": "Excalibur",
+      "faction": "Humanum",
+      "type": "Artifact",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_excalibur.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_excalibur.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_excalibur.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_excalibur.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_excalibur.png",
+      "cardRender": "assets/cards/humanum/humanum_excalibur.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_excalibur.png"
+    },
+    "humanum_divine_blessing": {
+      "cardId": "humanum_divine_blessing",
+      "name": "Divine Blessing",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_divine_blessing.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_divine_blessing.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_divine_blessing.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_divine_blessing.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_divine_blessing.png",
+      "cardRender": "assets/cards/humanum/humanum_divine_blessing.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_divine_blessing.png"
+    },
+    "humanum_pinning_shot": {
+      "cardId": "humanum_pinning_shot",
+      "name": "Pinning Shot",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_pinning_shot.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_pinning_shot.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_pinning_shot.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_pinning_shot.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_pinning_shot.png",
+      "cardRender": "assets/cards/humanum/humanum_pinning_shot.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_pinning_shot.png"
+    },
+    "humanum_null_edict": {
+      "cardId": "humanum_null_edict",
+      "name": "Null Edict",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_null_edict.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_null_edict.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_null_edict.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_null_edict.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_null_edict.png",
+      "cardRender": "assets/cards/humanum/humanum_null_edict.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_null_edict.png"
+    },
+    "nereid_stalker": {
+      "cardId": "nereid_stalker",
+      "name": "Daggerfin Stalker",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_stalker.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_stalker.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_stalker.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_stalker.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_stalker.png",
+      "cardRender": "assets/cards/nereids/nereid_stalker.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_stalker.png"
+    },
+    "nereid_tideguard": {
+      "cardId": "nereid_tideguard",
+      "name": "Tideguard Taunter",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_tideguard.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_tideguard.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_tideguard.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_tideguard.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_tideguard.png",
+      "cardRender": "assets/cards/nereids/nereid_tideguard.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_tideguard.png"
+    },
+    "nereid_sentinel": {
+      "cardId": "nereid_sentinel",
+      "name": "Reactive Sentinel",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_sentinel.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_sentinel.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_sentinel.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_sentinel.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_sentinel.png",
+      "cardRender": "assets/cards/nereids/nereid_sentinel.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_sentinel.png"
+    },
+    "nereid_tidecaller": {
+      "cardId": "nereid_tidecaller",
+      "name": "Tidecaller",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_tidecaller.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_tidecaller.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_tidecaller.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_tidecaller.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_tidecaller.png",
+      "cardRender": "assets/cards/nereids/nereid_tidecaller.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_tidecaller.png"
+    },
+    "nereid_water_sprite": {
+      "cardId": "nereid_water_sprite",
+      "name": "Water Sprite",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_water_sprite.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_water_sprite.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_water_sprite.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_water_sprite.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_water_sprite.png",
+      "cardRender": "assets/cards/nereids/nereid_water_sprite.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_water_sprite.png"
+    },
+    "nereid_siren_silence": {
+      "cardId": "nereid_siren_silence",
+      "name": "Siren of Silence",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_siren_silence.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_siren_silence.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_siren_silence.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_siren_silence.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_siren_silence.png",
+      "cardRender": "assets/cards/nereids/nereid_siren_silence.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_siren_silence.png"
+    },
+    "nereid_wavewalker": {
+      "cardId": "nereid_wavewalker",
+      "name": "Wavewalker",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_wavewalker.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_wavewalker.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_wavewalker.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_wavewalker.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_wavewalker.png",
+      "cardRender": "assets/cards/nereids/nereid_wavewalker.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_wavewalker.png"
+    },
+    "nereid_floodblade": {
+      "cardId": "nereid_floodblade",
+      "name": "Floodblade Duelist",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_floodblade.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_floodblade.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_floodblade.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_floodblade.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_floodblade.png",
+      "cardRender": "assets/cards/nereids/nereid_floodblade.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_floodblade.png"
+    },
+    "nereid_water_wraith": {
+      "cardId": "nereid_water_wraith",
+      "name": "Water Wraith",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_water_wraith.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_water_wraith.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_water_wraith.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_water_wraith.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_water_wraith.png",
+      "cardRender": "assets/cards/nereids/nereid_water_wraith.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_water_wraith.png"
+    },
+    "nereid_tidal_bolt": {
+      "cardId": "nereid_tidal_bolt",
+      "name": "Tidal Bolt",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_tidal_bolt.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_tidal_bolt.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_tidal_bolt.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_tidal_bolt.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_tidal_bolt.png",
+      "cardRender": "assets/cards/nereids/nereid_tidal_bolt.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_tidal_bolt.png"
+    },
+    "nereid_siren_song": {
+      "cardId": "nereid_siren_song",
+      "name": "Siren Song",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_siren_song.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_siren_song.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_siren_song.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_siren_song.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_siren_song.png",
+      "cardRender": "assets/cards/nereids/nereid_siren_song.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_siren_song.png"
+    },
+    "nereid_cleansing_tide": {
+      "cardId": "nereid_cleansing_tide",
+      "name": "Cleansing Tide",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_cleansing_tide.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_cleansing_tide.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_cleansing_tide.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_cleansing_tide.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_cleansing_tide.png",
+      "cardRender": "assets/cards/nereids/nereid_cleansing_tide.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_cleansing_tide.png"
+    },
+    "nereid_void_current": {
+      "cardId": "nereid_void_current",
+      "name": "Void Current",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_void_current.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_void_current.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_void_current.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_void_current.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_void_current.png",
+      "cardRender": "assets/cards/nereids/nereid_void_current.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_void_current.png"
+    },
+    "nereid_echoing_wave": {
+      "cardId": "nereid_echoing_wave",
+      "name": "Echoing Wave",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_echoing_wave.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_echoing_wave.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_echoing_wave.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_echoing_wave.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_echoing_wave.png",
+      "cardRender": "assets/cards/nereids/nereid_echoing_wave.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_echoing_wave.png"
+    },
+    "nereid_riptide_lure": {
+      "cardId": "nereid_riptide_lure",
+      "name": "Riptide Lure",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_riptide_lure.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_riptide_lure.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_riptide_lure.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_riptide_lure.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_riptide_lure.png",
+      "cardRender": "assets/cards/nereids/nereid_riptide_lure.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_riptide_lure.png"
+    },
+    "nereid_call_flood": {
+      "cardId": "nereid_call_flood",
+      "name": "Call the Flood",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_call_flood.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_call_flood.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_call_flood.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_call_flood.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_call_flood.png",
+      "cardRender": "assets/cards/nereids/nereid_call_flood.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_call_flood.png"
+    },
+    "elphin_thorn_scout": {
+      "cardId": "elphin_thorn_scout",
+      "name": "Thorn Scout",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_thorn_scout.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_thorn_scout.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_thorn_scout.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_thorn_scout.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_thorn_scout.png",
+      "cardRender": "assets/cards/elphin/elphin_thorn_scout.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thorn_scout.png"
+    },
+    "elphin_sylvan_archer": {
+      "cardId": "elphin_sylvan_archer",
+      "name": "Sylvan Archer",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_sylvan_archer.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_sylvan_archer.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_sylvan_archer.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_sylvan_archer.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_sylvan_archer.png",
+      "cardRender": "assets/cards/elphin/elphin_sylvan_archer.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_sylvan_archer.png"
+    },
+    "elphin_venomblade": {
+      "cardId": "elphin_venomblade",
+      "name": "Venomblade",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_venomblade.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_venomblade.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_venomblade.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_venomblade.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_venomblade.png",
+      "cardRender": "assets/cards/elphin/elphin_venomblade.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_venomblade.png"
+    },
+    "elphin_briar_warden": {
+      "cardId": "elphin_briar_warden",
+      "name": "Briar Warden",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_briar_warden.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_briar_warden.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_briar_warden.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_briar_warden.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_briar_warden.png",
+      "cardRender": "assets/cards/elphin/elphin_briar_warden.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_briar_warden.png"
+    },
+    "elphin_moonbow_adept": {
+      "cardId": "elphin_moonbow_adept",
+      "name": "Moonbow Adept",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_moonbow_adept.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_moonbow_adept.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_moonbow_adept.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_moonbow_adept.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_moonbow_adept.png",
+      "cardRender": "assets/cards/elphin/elphin_moonbow_adept.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_moonbow_adept.png"
+    },
+    "elphin_grove_healer": {
+      "cardId": "elphin_grove_healer",
+      "name": "Grove Healer",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_grove_healer.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_grove_healer.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_grove_healer.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_grove_healer.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_grove_healer.png",
+      "cardRender": "assets/cards/elphin/elphin_grove_healer.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_grove_healer.png"
+    },
+    "elphin_ancient_treant": {
+      "cardId": "elphin_ancient_treant",
+      "name": "Ancient Treant",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_ancient_treant.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_ancient_treant.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_ancient_treant.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_ancient_treant.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_ancient_treant.png",
+      "cardRender": "assets/cards/elphin/elphin_ancient_treant.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_ancient_treant.png"
+    },
+    "elphin_binding_roots": {
+      "cardId": "elphin_binding_roots",
+      "name": "Binding Roots",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_binding_roots.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_binding_roots.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_binding_roots.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_binding_roots.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_binding_roots.png",
+      "cardRender": "assets/cards/elphin/elphin_binding_roots.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_binding_roots.png"
+    },
+    "elphin_thorn_volley": {
+      "cardId": "elphin_thorn_volley",
+      "name": "Thorn Volley",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_thorn_volley.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_thorn_volley.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_thorn_volley.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_thorn_volley.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_thorn_volley.png",
+      "cardRender": "assets/cards/elphin/elphin_thorn_volley.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thorn_volley.png"
+    },
+    "elphin_forest_ambush": {
+      "cardId": "elphin_forest_ambush",
+      "name": "Forest Ambush",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_forest_ambush.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_forest_ambush.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_forest_ambush.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_forest_ambush.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_forest_ambush.png",
+      "cardRender": "assets/cards/elphin/elphin_forest_ambush.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_forest_ambush.png"
+    },
+    "elphin_verdant_mending": {
+      "cardId": "elphin_verdant_mending",
+      "name": "Verdant Mending",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_verdant_mending.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_verdant_mending.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_verdant_mending.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_verdant_mending.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_verdant_mending.png",
+      "cardRender": "assets/cards/elphin/elphin_verdant_mending.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_verdant_mending.png"
+    },
+    "elphin_moonlit_veil": {
+      "cardId": "elphin_moonlit_veil",
+      "name": "Moonlit Veil",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_moonlit_veil.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_moonlit_veil.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_moonlit_veil.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_moonlit_veil.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_moonlit_veil.png",
+      "cardRender": "assets/cards/elphin/elphin_moonlit_veil.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_moonlit_veil.png"
+    },
+    "elphin_grove_cleanse": {
+      "cardId": "elphin_grove_cleanse",
+      "name": "Grove Cleanse",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_grove_cleanse.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_grove_cleanse.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_grove_cleanse.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_grove_cleanse.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_grove_cleanse.png",
+      "cardRender": "assets/cards/elphin/elphin_grove_cleanse.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_grove_cleanse.png"
+    },
+    "humanum_vanguard_squire": {
+      "cardId": "humanum_vanguard_squire",
+      "name": "Vanguard Squire",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_vanguard_squire.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_vanguard_squire.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_vanguard_squire.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_vanguard_squire.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_vanguard_squire.png",
+      "cardRender": "assets/cards/humanum/humanum_vanguard_squire.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_vanguard_squire.png"
+    },
+    "humanum_bastion_knight": {
+      "cardId": "humanum_bastion_knight",
+      "name": "Bastion Knight",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_bastion_knight.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_bastion_knight.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_bastion_knight.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_bastion_knight.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_bastion_knight.png",
+      "cardRender": "assets/cards/humanum/humanum_bastion_knight.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_bastion_knight.png"
+    },
+    "humanum_holy_light": {
+      "cardId": "humanum_holy_light",
+      "name": "Holy Light",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_holy_light.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_holy_light.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_holy_light.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_holy_light.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_holy_light.png",
+      "cardRender": "assets/cards/humanum/humanum_holy_light.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_holy_light.png"
+    },
+    "nereid_reef_scout": {
+      "cardId": "nereid_reef_scout",
+      "name": "Reef Scout",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_reef_scout.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_reef_scout.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_reef_scout.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_reef_scout.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_reef_scout.png",
+      "cardRender": "assets/cards/nereids/nereid_reef_scout.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_reef_scout.png"
+    },
+    "nereid_tide_hexer": {
+      "cardId": "nereid_tide_hexer",
+      "name": "Tide Hexer",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_tide_hexer.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_tide_hexer.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_tide_hexer.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_tide_hexer.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_tide_hexer.png",
+      "cardRender": "assets/cards/nereids/nereid_tide_hexer.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_tide_hexer.png"
+    },
+    "nereid_crashing_surge": {
+      "cardId": "nereid_crashing_surge",
+      "name": "Crashing Surge",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_crashing_surge.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_crashing_surge.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_crashing_surge.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_crashing_surge.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_crashing_surge.png",
+      "cardRender": "assets/cards/nereids/nereid_crashing_surge.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_crashing_surge.png"
+    },
+    "elphin_canopy_runner": {
+      "cardId": "elphin_canopy_runner",
+      "name": "Canopy Runner",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_canopy_runner.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_canopy_runner.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_canopy_runner.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_canopy_runner.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_canopy_runner.png",
+      "cardRender": "assets/cards/elphin/elphin_canopy_runner.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_canopy_runner.png"
+    },
+    "elphin_starbloom_mystic": {
+      "cardId": "elphin_starbloom_mystic",
+      "name": "Starbloom Mystic",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_starbloom_mystic.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_starbloom_mystic.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_starbloom_mystic.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_starbloom_mystic.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_starbloom_mystic.png",
+      "cardRender": "assets/cards/elphin/elphin_starbloom_mystic.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_starbloom_mystic.png"
+    },
+    "elphin_thicket_grasp": {
+      "cardId": "elphin_thicket_grasp",
+      "name": "Thicket Grasp",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_thicket_grasp.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_thicket_grasp.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_thicket_grasp.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_thicket_grasp.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_thicket_grasp.png",
+      "cardRender": "assets/cards/elphin/elphin_thicket_grasp.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thicket_grasp.png"
+    },
+    "humanum_field_chaplain": {
+      "cardId": "humanum_field_chaplain",
+      "name": "Field Chaplain",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_field_chaplain.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_field_chaplain.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_field_chaplain.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_field_chaplain.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_field_chaplain.png",
+      "cardRender": "assets/cards/humanum/humanum_field_chaplain.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_field_chaplain.png"
+    },
+    "humanum_oathkeeper": {
+      "cardId": "humanum_oathkeeper",
+      "name": "Oathkeeper",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_oathkeeper.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_oathkeeper.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_oathkeeper.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_oathkeeper.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_oathkeeper.png",
+      "cardRender": "assets/cards/humanum/humanum_oathkeeper.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_oathkeeper.png"
+    },
+    "humanum_eagle_eye_arbalest": {
+      "cardId": "humanum_eagle_eye_arbalest",
+      "name": "Eagle-Eye Arbalest",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_eagle_eye_arbalest.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+      "cardRender": "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png"
+    },
+    "humanum_rallying_standard": {
+      "cardId": "humanum_rallying_standard",
+      "name": "Rallying Standard",
+      "faction": "Humanum",
+      "type": "Artifact",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_rallying_standard.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_rallying_standard.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_rallying_standard.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_rallying_standard.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_rallying_standard.png",
+      "cardRender": "assets/cards/humanum/humanum_rallying_standard.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_rallying_standard.png"
+    },
+    "humanum_sunlance_volley": {
+      "cardId": "humanum_sunlance_volley",
+      "name": "Sunlance Volley",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/humanum/humanum_sunlance_volley.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/humanum/humanum_sunlance_volley.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/humanum/humanum_sunlance_volley.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/humanum/humanum_sunlance_volley.png"
+        }
+      },
+      "art": "assets/art/humanum/humanum_sunlance_volley.png",
+      "cardRender": "assets/cards/humanum/humanum_sunlance_volley.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_sunlance_volley.png"
+    },
+    "nereid_shoal_skirmisher": {
+      "cardId": "nereid_shoal_skirmisher",
+      "name": "Shoal Skirmisher",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_shoal_skirmisher.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_shoal_skirmisher.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_shoal_skirmisher.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_shoal_skirmisher.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_shoal_skirmisher.png",
+      "cardRender": "assets/cards/nereids/nereid_shoal_skirmisher.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_shoal_skirmisher.png"
+    },
+    "nereid_brineblade_rogue": {
+      "cardId": "nereid_brineblade_rogue",
+      "name": "Brineblade Rogue",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_brineblade_rogue.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_brineblade_rogue.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_brineblade_rogue.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_brineblade_rogue.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_brineblade_rogue.png",
+      "cardRender": "assets/cards/nereids/nereid_brineblade_rogue.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_brineblade_rogue.png"
+    },
+    "nereid_undertow_adept": {
+      "cardId": "nereid_undertow_adept",
+      "name": "Undertow Adept",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_undertow_adept.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_undertow_adept.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_undertow_adept.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_undertow_adept.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_undertow_adept.png",
+      "cardRender": "assets/cards/nereids/nereid_undertow_adept.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_undertow_adept.png"
+    },
+    "nereid_mist_veil": {
+      "cardId": "nereid_mist_veil",
+      "name": "Mist Veil",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_mist_veil.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_mist_veil.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_mist_veil.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_mist_veil.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_mist_veil.png",
+      "cardRender": "assets/cards/nereids/nereid_mist_veil.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_mist_veil.png"
+    },
+    "nereid_drowning_grip": {
+      "cardId": "nereid_drowning_grip",
+      "name": "Drowning Grip",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/nereids/nereid_drowning_grip.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/nereids/nereid_drowning_grip.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/nereids/nereid_drowning_grip.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/nereids/nereid_drowning_grip.png"
+        }
+      },
+      "art": "assets/art/nereids/nereid_drowning_grip.png",
+      "cardRender": "assets/cards/nereids/nereid_drowning_grip.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_drowning_grip.png"
+    },
+    "elphin_rootling_guard": {
+      "cardId": "elphin_rootling_guard",
+      "name": "Rootling Guard",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_rootling_guard.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_rootling_guard.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_rootling_guard.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_rootling_guard.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_rootling_guard.png",
+      "cardRender": "assets/cards/elphin/elphin_rootling_guard.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_rootling_guard.png"
+    },
+    "elphin_duskleaf_ranger": {
+      "cardId": "elphin_duskleaf_ranger",
+      "name": "Duskleaf Ranger",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_duskleaf_ranger.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_duskleaf_ranger.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_duskleaf_ranger.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_duskleaf_ranger.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_duskleaf_ranger.png",
+      "cardRender": "assets/cards/elphin/elphin_duskleaf_ranger.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_duskleaf_ranger.png"
+    },
+    "elphin_wildwood_sentinel": {
+      "cardId": "elphin_wildwood_sentinel",
+      "name": "Wildwood Sentinel",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_wildwood_sentinel.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_wildwood_sentinel.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_wildwood_sentinel.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_wildwood_sentinel.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_wildwood_sentinel.png",
+      "cardRender": "assets/cards/elphin/elphin_wildwood_sentinel.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_wildwood_sentinel.png"
+    },
+    "elphin_thornsnare": {
+      "cardId": "elphin_thornsnare",
+      "name": "Thornsnare",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_thornsnare.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_thornsnare.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_thornsnare.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_thornsnare.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_thornsnare.png",
+      "cardRender": "assets/cards/elphin/elphin_thornsnare.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thornsnare.png"
+    },
+    "elphin_moonwell_ward": {
+      "cardId": "elphin_moonwell_ward",
+      "name": "Moonwell Ward",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/elphin/elphin_moonwell_ward.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/elphin/elphin_moonwell_ward.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/elphin/elphin_moonwell_ward.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/elphin/elphin_moonwell_ward.png"
+        }
+      },
+      "art": "assets/art/elphin/elphin_moonwell_ward.png",
+      "cardRender": "assets/cards/elphin/elphin_moonwell_ward.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_moonwell_ward.png"
+    },
+    "humanum_darius": {
+      "cardId": "humanum_darius",
+      "name": "Emperor Darius",
+      "faction": "Humanum",
+      "type": "Leader",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/leaders/humanum_darius.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/leaders/humanum_darius.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/leaders/humanum_darius.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/leaders/humanum_darius.png"
+        }
+      },
+      "art": "assets/art/leaders/humanum_darius.png",
+      "cardRender": "assets/cards/leaders/humanum_darius.png",
+      "thumbnail": "assets/thumbnails/leaders/humanum_darius.png"
+    },
+    "nereid_leader": {
+      "cardId": "nereid_leader",
+      "name": "Thalassa, Tide-Sovereign",
+      "faction": "Nereids",
+      "type": "Leader",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/leaders/nereid_leader.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/leaders/nereid_leader.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/leaders/nereid_leader.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/leaders/nereid_leader.png"
+        }
+      },
+      "art": "assets/art/leaders/nereid_leader.png",
+      "cardRender": "assets/cards/leaders/nereid_leader.png",
+      "thumbnail": "assets/thumbnails/leaders/nereid_leader.png"
+    },
+    "elphin_faelan": {
+      "cardId": "elphin_faelan",
+      "name": "Faelan Thornpiercer",
+      "faction": "Elphin",
+      "type": "Leader",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/leaders/elphin_faelan.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/leaders/elphin_faelan.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/leaders/elphin_faelan.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/leaders/elphin_faelan.png"
+        }
+      },
+      "art": "assets/art/leaders/elphin_faelan.png",
+      "cardRender": "assets/cards/leaders/elphin_faelan.png",
+      "thumbnail": "assets/thumbnails/leaders/elphin_faelan.png"
+    },
+    "building_encampment": {
+      "cardId": "building_encampment",
+      "name": "Building Encampment",
+      "faction": "Neutral",
+      "type": "Building",
+      "status": "approved",
+      "source": "runtime_or_seed_full_card",
+      "layers": {
+        "art": {
+          "path": "assets/art/buildings/building_encampment.png",
+          "role": "art_only_runtime_illustration",
+          "goldenRule": "No complete card render, frame, cost gem, nameplate, stats, rules text, or card template."
+        },
+        "cardRender": {
+          "path": "assets/cards/buildings/building_encampment.png",
+          "role": "full_finished_card_render"
+        },
+        "thumbnail": {
+          "path": "assets/thumbnails/buildings/building_encampment.png",
+          "role": "thumbnail_from_art_only",
+          "source": "assets/art/buildings/building_encampment.png"
+        }
+      },
+      "art": "assets/art/buildings/building_encampment.png",
+      "cardRender": "assets/cards/buildings/building_encampment.png",
+      "thumbnail": "assets/thumbnails/buildings/building_encampment.png"
+    }
+  }
+}

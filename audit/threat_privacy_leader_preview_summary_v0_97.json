@@ -1,0 +1,23 @@
+{
+  "version": "v0.97",
+  "sourceFeedback": [
+    "Spell source range is cheaty because it informs you they have a spell in hand and can hit.",
+    "Leaders are not displaying properly in Card Preview; appears unique to leaders."
+  ],
+  "implemented": [
+    "Removed spell-source row and counts from Tile Threat Preview panel",
+    "Removed spell-source board classes and glyph marks from threat decoration",
+    "Threat Preview now only shows direct attack, move+attack, and reactive danger",
+    "Improved leader card preview lookup using explicit leader IDs and CARD_ART_DB cardRender paths"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

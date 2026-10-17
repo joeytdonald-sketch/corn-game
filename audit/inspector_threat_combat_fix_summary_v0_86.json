@@ -1,0 +1,26 @@
+{
+  "version": "v0.86",
+  "sourceFeedback": [
+    "Enemy inspector is not working.",
+    "Tile threat preview is not working.",
+    "Combat forecast is not working.",
+    "Shift both ally and enemy inspectors to the top right and left corners of the board area."
+  ],
+  "implemented": [
+    "Bound hover/click inspection events to board unit tokens.",
+    "Added robust friendly/enemy inspection fallback selection.",
+    "Forced threat panel visibility and provided fallback threat legend if old renderer does not populate.",
+    "Rebuilt combat forecast using current friendly and enemy inspect targets.",
+    "Moved inspectors to top-left and top-right board corners."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

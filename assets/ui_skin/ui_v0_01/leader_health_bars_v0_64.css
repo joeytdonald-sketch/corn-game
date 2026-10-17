@@ -1,0 +1,67 @@
+
+/* v0.64 — Pinned Leader Health Bar Fix
+   Health bars are now static in the HTML and pinned directly below the top header.
+*/
+
+#leaderHealthBarsV063 {
+  display: none !important;
+}
+
+.leader-health-bars-v064 {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+  margin: 0.35rem 0 0.7rem;
+  padding: 0.7rem 0.85rem;
+  border: 2px solid rgba(244, 196, 48, 0.42);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(244, 196, 48, 0.20), transparent 56%),
+    linear-gradient(180deg, rgba(23, 24, 13, 0.98), rgba(5, 7, 4, 0.98));
+  box-shadow: 0 12px 32px rgba(0,0,0,0.38), inset 0 0 30px rgba(244,196,48,0.07);
+}
+
+.leader-health-bars-v064 .v063-leader-card {
+  background: rgba(9, 13, 9, 0.88);
+  border-width: 2px;
+}
+
+.leader-health-bars-v064 .v063-victory-label {
+  font-size: 0.78rem;
+  padding: 0.5rem 0.7rem;
+  border-width: 2px;
+}
+
+.leader-health-bars-v064 .v063-hp-track {
+  height: 22px;
+  border-width: 2px;
+}
+
+.leader-health-bars-v064 .v063-leader-name {
+  font-size: 0.9rem;
+}
+
+.leader-health-bars-v064 .v063-leader-hp-text {
+  font-size: 1rem;
+}
+
+.v064-leader-placeholder {
+  grid-column: 1 / -1;
+  color: #ffe9a3;
+  font-weight: 900;
+  text-align: center;
+}
+
+@media (max-width: 1050px) {
+  .leader-health-bars-v064 {
+    grid-template-columns: 1fr;
+    position: static;
+  }
+  .leader-health-bars-v064 .v063-victory-label {
+    order: -1;
+  }
+}

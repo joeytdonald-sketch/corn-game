@@ -1,0 +1,12 @@
+{
+  "version": "v0.110 targeted overlay",
+  "card": "Eagle-Eye Arbalest",
+  "card_id": "humanum_eagle_eye_arbalest",
+  "source": "new_art_renamed_to_card_ids(1).zip/assets/art/humanum/humanum_eagle_eye_arbalest.png",
+  "files": [
+    "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+    "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+    "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png"
+  ],
+  "reason": "v0.109 ART_ONLY changed assets/art only; full-card preview/card paths can still use assets/cards, so this overlay replaces all three Eagle-Eye asset layers."
+}

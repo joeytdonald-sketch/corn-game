@@ -1,0 +1,24 @@
+{
+  "version": "v0.83",
+  "sourceFeedback": [
+    "Hand still has issues",
+    "One leader healthbar moved and should not have",
+    "Bottom-right card preview is cut off / wrong behavior"
+  ],
+  "implemented": [
+    "Preserve hidden victory grid cell so P2 leader bar remains right-aligned",
+    "Resize hand cards to reduce clipping while retaining larger/fewer feel",
+    "Make Card Preview open, compact, and non-absolute in the rail",
+    "Make Turn Actions auto-open and visible"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

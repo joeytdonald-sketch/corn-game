@@ -1,0 +1,194 @@
+
+/* v0.47 — Corn Game UI Reskin Foundation
+   Runtime selectors for the current prototype DOM. Visual-only.
+*/
+:root {
+  --bg: #081013;
+  --panel: #10171a;
+  --panel-2: #142026;
+  --text: #f2e7c3;
+  --muted: #b0a17a;
+  --accent: #f0d182;
+  --p1: #6eb6ff;
+  --p2: #ff8072;
+  --move: #6ee681;
+  --attack: #ff5e54;
+  --spawn: #76e8ff;
+  --cardtarget: #d797ff;
+  --cardsource: #66fff0;
+}
+body.corn-skin {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240, 209, 130, 0.14), rgba(3, 7, 8, 0) 42%),
+    linear-gradient(rgba(5, 7, 8, 0.72), rgba(5, 7, 8, 0.86)),
+    url("ui/background/page_tabletop_texture_dark.png") center/cover fixed;
+  color: var(--text);
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+body.corn-skin #app { min-height: 100vh; }
+body.corn-skin .topbar {
+  margin: 12px 12px 0;
+  border: 1px solid rgba(240,209,130,0.28);
+  border-radius: 18px;
+  background:
+    linear-gradient(rgba(6,9,10,0.34), rgba(6,9,10,0.72)),
+    url("ui/panels/panel_top_hud.png") center/cover no-repeat;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.45), inset 0 0 0 1px rgba(255,255,255,0.035);
+}
+body.corn-skin .topbar h1 { color: #fff0b0; text-shadow: 0 2px 6px rgba(0,0,0,0.75); }
+body.corn-skin .topbar p { color: #d9c98d; }
+body.corn-skin .turn-box,
+body.corn-skin .phase-chip,
+body.corn-skin .message,
+body.corn-skin .setup-card,
+body.corn-skin .setup-screen fieldset,
+body.corn-skin .utility-panel,
+body.corn-skin .side-panel section,
+body.corn-skin .collapsible-panel,
+body.corn-skin .card-library-box,
+body.corn-skin .deck-builder-box,
+body.corn-skin .effect-builder-box,
+body.corn-skin .keyword-builder,
+body.corn-skin .ability-matrix-box {
+  background:
+    linear-gradient(180deg, rgba(18,27,31,0.91), rgba(8,13,15,0.96)),
+    url("ui/panels/panel_right_main.png") center/cover no-repeat;
+  border: 1px solid rgba(240,209,130,0.24);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.34), inset 0 0 0 1px rgba(255,255,255,0.035);
+}
+body.corn-skin .setup-card {
+  background:
+    linear-gradient(180deg, rgba(18,27,31,0.93), rgba(8,13,15,0.96)),
+    url("ui/panels/panel_setup_screen.png") center/cover no-repeat;
+}
+body.corn-skin .board-panel {
+  background:
+    linear-gradient(180deg, rgba(8,13,12,0.82), rgba(6,9,8,0.92)),
+    url("ui/background/board_background_main.png") center/cover no-repeat;
+  border: 1px solid rgba(240,209,130,0.28);
+  box-shadow: 0 22px 55px rgba(0,0,0,0.45), inset 0 0 80px rgba(240,209,130,0.04);
+}
+body.corn-skin #boardSvg {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(240,209,130,0.09), rgba(4,8,8,0.38) 48%, rgba(2,4,4,0.72)),
+    url("ui/background/board_background_main.png") center/cover no-repeat;
+  border: 1px solid rgba(240,209,130,0.25);
+  box-shadow: inset 0 0 38px rgba(0,0,0,0.55), 0 10px 24px rgba(0,0,0,0.25);
+}
+body.corn-skin .card-panel,
+body.corn-skin .showcase-panel { background-image: linear-gradient(180deg, rgba(18,27,31,0.91), rgba(8,13,15,0.96)), url("ui/frames/frame_selected_card.png"); }
+body.corn-skin .action-feed-panel { background-image: linear-gradient(180deg, rgba(18,27,31,0.89), rgba(8,13,15,0.95)), url("ui/frames/frame_action_feed.png"); }
+body.corn-skin .inspector-panel { background-image: linear-gradient(180deg, rgba(18,27,31,0.90), rgba(8,13,15,0.96)), url("ui/frames/frame_inspector_panel.png"); }
+body.corn-skin summary,
+body.corn-skin legend,
+body.corn-skin .overlay-title,
+body.corn-skin .setup-header h2 {
+  color: #f0d182;
+  text-shadow: 0 2px 5px rgba(0,0,0,0.75);
+  letter-spacing: 0.02em;
+}
+body.corn-skin .kv,
+body.corn-skin .showcase-meta,
+body.corn-skin .showcase-text,
+body.corn-skin .card small,
+body.corn-skin .card p { color: #cfc091; }
+body.corn-skin button,
+body.corn-skin .doc-link,
+body.corn-skin .file-button {
+  color: #f7ecd1;
+  border: 1px solid rgba(240,209,130,0.22);
+  background:
+    linear-gradient(rgba(19,26,27,0.18), rgba(8,10,9,0.54)),
+    url("ui/buttons/button_secondary_normal.png") center/100% 100% no-repeat;
+  box-shadow: 0 5px 0 rgba(0,0,0,0.30), 0 10px 22px rgba(0,0,0,0.22);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.72);
+}
+body.corn-skin button:hover,
+body.corn-skin .doc-link:hover,
+body.corn-skin .file-button:hover {
+  filter: brightness(1.10) saturate(1.04);
+  background-image: linear-gradient(rgba(19,26,27,0.12), rgba(8,10,9,0.46)), url("ui/buttons/button_secondary_hover.png");
+}
+body.corn-skin button:disabled {
+  background-image: linear-gradient(rgba(19,26,27,0.42), rgba(8,10,9,0.72)), url("ui/buttons/button_secondary_disabled.png");
+  opacity: 0.62;
+}
+body.corn-skin button.primary-action,
+body.corn-skin #setupStartBtn {
+  background-image: linear-gradient(rgba(27,26,18,0.10), rgba(8,8,6,0.42)), url("ui/buttons/button_primary_normal.png");
+  border-color: rgba(240,209,130,0.42);
+}
+body.corn-skin button.primary-action:hover,
+body.corn-skin #setupStartBtn:hover { background-image: linear-gradient(rgba(27,26,18,0.08), rgba(8,8,6,0.36)), url("ui/buttons/button_primary_hover.png"); }
+body.corn-skin #endTurnBtn { background-image: linear-gradient(rgba(27,26,18,0.08), rgba(8,8,6,0.42)), url("ui/buttons/button_end_turn_normal.png"); }
+body.corn-skin #endTurnBtn:hover { background-image: linear-gradient(rgba(27,26,18,0.08), rgba(8,8,6,0.36)), url("ui/buttons/button_end_turn_hover.png"); }
+body.corn-skin button.danger { background: linear-gradient(180deg, rgba(157,62,48,0.92), rgba(78,26,22,0.98)); border-color: rgba(255,128,104,0.42); }
+body.corn-skin input,
+body.corn-skin select,
+body.corn-skin textarea {
+  background: rgba(3,8,9,0.80);
+  color: #f2e7c3;
+  border: 1px solid rgba(240,209,130,0.22);
+  border-radius: 10px;
+}
+body.corn-skin .overlay-toolbar,
+body.corn-skin .match-flow-panel,
+body.corn-skin .left-utility-stack,
+body.corn-skin .board-toolbar {
+  background: rgba(3,8,9,0.32);
+  border-color: rgba(240,209,130,0.15);
+}
+body.corn-skin .showcase-card {
+  border-color: rgba(240,209,130,0.35);
+  box-shadow: 0 16px 34px rgba(0,0,0,0.38), inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+body.corn-skin .card,
+body.corn-skin .library-card,
+body.corn-skin .deck-builder-row {
+  background: linear-gradient(180deg, rgba(24,35,40,0.90), rgba(9,15,17,0.94));
+  border-color: rgba(240,209,130,0.18);
+}
+body.corn-skin .card:hover,
+body.corn-skin .card.selected { border-color: #f0d182; background: linear-gradient(180deg, rgba(46,44,24,0.96), rgba(15,17,10,0.96)); }
+body.corn-skin .swatch.plains { background-image: url("ui/board/tile_terrain_plains.png"); background-size: cover; }
+body.corn-skin .swatch.forest { background-image: url("ui/board/tile_terrain_forest.png"); background-size: cover; }
+body.corn-skin .swatch.water { background-image: url("ui/board/tile_terrain_water.png"); background-size: cover; }
+body.corn-skin .swatch.flood { background-image: url("ui/board/tile_terrain_flood.png"); background-size: cover; }
+body.corn-skin .swatch.mountain { background-image: url("ui/board/tile_terrain_mountain.png"); background-size: cover; }
+body.corn-skin .hex { stroke: rgba(3,6,6,0.78); stroke-width: 2; }
+body.corn-skin .hex.plains { fill: url(#cgUiTilePlains); }
+body.corn-skin .hex.forest { fill: url(#cgUiTileForest); }
+body.corn-skin .hex.water { fill: url(#cgUiTileWater); }
+body.corn-skin .hex.flood { fill: url(#cgUiTileFlood); }
+body.corn-skin .hex.mountain { fill: url(#cgUiTileMountain); }
+body.corn-skin .hex.zone-p1 { stroke: rgba(110,182,255,0.96); stroke-width: 4.5; stroke-dasharray: 8 4; }
+body.corn-skin .hex.zone-p2 { stroke: rgba(255,128,114,0.96); stroke-width: 4.5; stroke-dasharray: 8 4; }
+body.corn-skin .hex.legal-move,
+body.corn-skin .hex.legal-spawn { stroke: #6ee681; stroke-width: 7; filter: drop-shadow(0 0 7px rgba(110,230,129,0.40)); }
+body.corn-skin .hex.legal-attack,
+body.corn-skin .hex.legal-absorb-target { stroke: #ff5e54; stroke-width: 7; filter: drop-shadow(0 0 8px rgba(255,94,84,0.48)); }
+body.corn-skin .hex.legal-card-target,
+body.corn-skin .hex.legal-tile-target { stroke: #d797ff; stroke-width: 7; filter: drop-shadow(0 0 7px rgba(215,151,255,0.44)); }
+body.corn-skin .hex.selected { stroke: #f0d182; stroke-width: 7; filter: drop-shadow(0 0 8px rgba(240,209,130,0.52)); }
+body.corn-skin .terrain-icon { opacity: 0.28; fill: rgba(250,240,210,0.70); }
+body.corn-skin .coord-label { fill: rgba(242,231,195,0.44); }
+body.corn-skin .unit-token .body { stroke: rgba(0,0,0,0.85); stroke-width: 2.5; filter: drop-shadow(0 5px 7px rgba(0,0,0,0.44)); }
+body.corn-skin .faction-accent-humanum { background-image: url("ui/faction_accents/accent_humanum.png"); }
+body.corn-skin .faction-accent-nereids { background-image: url("ui/faction_accents/accent_nereids.png"); }
+body.corn-skin .faction-accent-elphin { background-image: url("ui/faction_accents/accent_elphin.png"); }
+body.corn-skin .winner-banner { background: linear-gradient(90deg, #cba558, #f6e6a9, #cba558); color: #10110b; }
+body.corn-skin .ui-skin-badge {
+  display: inline-block;
+  margin-left: .6rem;
+  padding: .18rem .45rem;
+  border-radius: 999px;
+  background: rgba(240,209,130,0.16);
+  border: 1px solid rgba(240,209,130,0.25);
+  color: #f0d182;
+  font-size: .75rem;
+  font-weight: 800;
+}
+@media (max-width: 1180px) {
+  body.corn-skin .layout { grid-template-columns: 1fr; }
+  body.corn-skin .topbar { flex-direction: column; align-items: flex-start; gap: .75rem; }
+}

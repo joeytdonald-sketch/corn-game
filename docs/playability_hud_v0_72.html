@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.72 — Playability HUD & Card Art Fix</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.72 — Playability HUD & Card Art Fix Patch</h1>
+<div class="card">
+<p>This patch responds to playtester feedback that unit art works but spell/artifact art has issues, and that the UI needs to make action readiness, inspection, combat math, and victory clearer.</p>
+</div>
+<h2>Card art fix</h2>
+<ul>
+<li>Hand card art now resolves from the actual card ID.</li>
+<li>Spells and Artifacts now use the same sanitized art path rules as Units.</li>
+<li>Embedded runtime card frames still use sanitized art/thumbnails, not full-card renders.</li>
+</ul>
+<h2>Playability HUD</h2>
+<ul>
+<li>Friendly pieces with AP/actions left pulse.</li>
+<li>Spent friendly pieces dim.</li>
+<li>Large board-area End Turn button added.</li>
+<li>Left panel shows the friendly selected/current piece.</li>
+<li>Right panel shows the enemy inspected/nearest piece.</li>
+<li>Combat forecast explains final damage, retaliation, lethal, and leader-kill win cases.</li>
+<li>Win helper reminds players to reduce the enemy Leader to 0 Health.</li>
+</ul>
+<h2>Rules impact</h2>
+<p>No rules, cards, decks, balance, movement, targeting, terrain, or bot logic changes.</p>
+</body></html>

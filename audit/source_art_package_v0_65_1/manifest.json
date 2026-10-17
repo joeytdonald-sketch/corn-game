@@ -1,0 +1,21 @@
+{
+  "package": "corn_game_art_assets_complete_v0_65_1",
+  "version": "art_v0_65_1",
+  "type": "golden_rule_compliant_complete_art_package",
+  "supersedes": "corn_game_art_assets_complete_v0_65.zip",
+  "directWebBuildChanges": false,
+  "counts": {
+    "fullCardRenders": 0,
+    "artOnlyIllustrations": 0,
+    "thumbnails": 0,
+    "thumbnailsRegeneratedFromArtOnly": 0,
+    "auditEntries": 0
+  },
+  "importTargets": {
+    "runtimeArt": "assets/art/",
+    "fullCardView": "assets/cards/",
+    "thumbnails": "assets/thumbnails/",
+    "manifest": "assets/art_manifest.json"
+  },
+  "doNotUseForRuntimeEmbeddedArt": "assets/cards/"
+}

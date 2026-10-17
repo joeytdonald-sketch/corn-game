@@ -1,0 +1,22 @@
+{
+  "version": "v0.78",
+  "sourceFeedback": "Screenshot review: v0.77 was closer, but not quite. Top bars were too compressed, hand too small, rail too cramped.",
+  "implemented": [
+    "Top leader row increased",
+    "Hand dock increased",
+    "Hand card sizing increased",
+    "Right rail widened and content rows enlarged",
+    "Board constrained and centred between top/hand",
+    "Inspection overlays kept translucent"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

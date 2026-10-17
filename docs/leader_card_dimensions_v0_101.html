@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corn Game v0.101 — Leader Card Dimensions</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}h1,h2{color:#f4c430}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}</style></head>
+<body><h1>v0.101 — Leader Card Dimensions Patch</h1>
+<div class="card"><p>This patch fixes leader preview by replacing malformed leader full-card renders with normalized 1024x1536 full-card leader renders, matching the dimensions and structure of normal cards.</p></div>
+<h2>Implemented</h2>
+<ul>
+<li>Darius, Thalassa, and Faelan full-card renders regenerated in assets/cards/leaders/.</li>
+<li>Card Preview now uses assets/cards/leaders/*.png first for leaders.</li>
+<li>Runtime leader portrait crop is now fallback only.</li>
+<li>No board/layout/start-match/bot changes.</li>
+</ul>
+<h2>Rules impact</h2><p>No gameplay, balance, deck, card ID, movement, targeting, terrain, or bot logic changes from v0.100.</p></body></html>

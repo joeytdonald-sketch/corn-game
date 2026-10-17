@@ -1,0 +1,299 @@
+
+/* v0.87 — Rail Tools / Filters / Threat / Forecast Polish
+   Targets screenshot feedback:
+   - Remove floating v0.73 tool buttons.
+   - Put Card Preview just under Action Feed.
+   - Make map filters visible from start in the right rail.
+   - Keep tools in rail dropdowns.
+   - Fix threat preview visibility and combat forecast clipping.
+*/
+
+:root {
+  --cg87-rail-title-h: 42px;
+  --cg87-action-feed-h: 178px;
+  --cg87-card-preview-h: 220px;
+  --cg87-map-filters-h: 102px;
+  --cg87-turn-h: 130px;
+  --cg87-bottom-panel-h: 138px;
+}
+
+/* Remove the obsolete floating four-button dock completely. */
+body.cg77-layout-reset #toolDockV073,
+body.cg77-layout-reset .v073-tool-dock,
+body.cg77-layout-reset #toggleTileInspectorV073,
+body.cg77-layout-reset #toggleThreatPanelV073,
+body.cg77-layout-reset #toggleTileGalleryV073,
+body.cg77-layout-reset #toggleBotPanelV073 {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Right rail order: title, action feed, card preview, map filters, turn actions, tools, reference, dev. */
+body.cg77-layout-reset #cg77Rail {
+  grid-template-rows:
+    var(--cg87-rail-title-h)
+    var(--cg87-action-feed-h)
+    var(--cg87-card-preview-h)
+    var(--cg87-map-filters-h)
+    var(--cg87-turn-h)
+    36px
+    36px
+    36px !important;
+  gap: 7px !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  grid-row: 2 !important;
+  height: var(--cg87-action-feed-h) !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview {
+  grid-row: 3 !important;
+  height: var(--cg87-card-preview-h) !important;
+  min-height: var(--cg87-card-preview-h) !important;
+  overflow-y: auto !important;
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  height: var(--cg87-card-preview-h) !important;
+  min-height: var(--cg87-card-preview-h) !important;
+  position: relative !important;
+  inset: auto !important;
+  overflow-y: auto !important;
+}
+
+/* Map filter strip, visible by default. */
+#mapFiltersV087 {
+  grid-row: 4 !important;
+  height: var(--cg87-map-filters-h) !important;
+  min-height: var(--cg87-map-filters-h) !important;
+  display: block !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(244,196,48,.17);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(244,196,48,.055), transparent 8rem),
+    linear-gradient(180deg, rgba(23,29,24,.94), rgba(8,12,10,.97));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 7px 18px rgba(0,0,0,.22);
+}
+
+#mapFiltersV087 .cg87-filter-title {
+  min-height: 24px;
+  padding: 5px 8px;
+  border-bottom: 1px solid rgba(244,196,48,.12);
+  color: #fff1b7;
+  font-size: .66rem;
+  font-weight: 1000;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+#mapFiltersV087 .cg87-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px 8px 8px;
+}
+
+#mapFiltersV087 button {
+  min-height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,196,48,.20);
+  background: rgba(255,255,255,.045);
+  color: #d8cda3;
+  font-size: .58rem;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+#mapFiltersV087 button.on {
+  color: #fff1b7;
+  border-color: rgba(114,245,255,.44);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(114,245,255,.17), transparent 70%),
+    rgba(255,255,255,.065);
+  box-shadow: 0 0 10px rgba(114,245,255,.12);
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions {
+  grid-row: 5 !important;
+  height: var(--cg87-turn-h) !important;
+  min-height: var(--cg87-turn-h) !important;
+  display: block !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-tools {
+  grid-row: 6 !important;
+  height: 36px !important;
+}
+
+body.cg77-layout-reset #cg77Rail #referenceRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-reference {
+  grid-row: 7 !important;
+  height: 36px !important;
+}
+
+body.cg77-layout-reset #cg77Rail #developerRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-dev {
+  grid-row: 8 !important;
+  height: 36px !important;
+}
+
+/* Tool dropdowns expand over lower rail only. */
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+body.cg77-layout-reset #cg77Rail #developerRailV074[open] {
+  position: absolute !important;
+  right: 7px !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  height: 340px !important;
+  z-index: 7 !important;
+  overflow-y: auto !important;
+}
+
+/* Tools inside the dropdown. */
+.cg87-rail-tool-grid {
+  display: grid;
+  gap: 6px;
+  padding: 7px 0;
+}
+
+.cg87-rail-tool-grid button {
+  width: 100%;
+  min-height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,196,48,.25);
+  background: rgba(255,255,255,.045);
+  color: #fff1b7;
+  font-weight: 900;
+  font-size: .68rem;
+  cursor: pointer;
+}
+
+.cg87-rail-tool-grid button.on {
+  border-color: rgba(114,245,255,.52);
+  box-shadow: 0 0 14px rgba(114,245,255,.15);
+}
+
+/* Threat preview: keep visible and not collapsed. */
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 8px !important;
+  bottom: 8px !important;
+  width: 340px !important;
+  height: var(--cg87-bottom-panel-h) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: .86 !important;
+  z-index: 76 !important;
+  pointer-events: auto !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo #threatPreviewPanelV069,
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel,
+body.cg77-layout-reset #cg80ThreatInfo #threatPreviewPanelV069.v073-collapsed {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: 100% !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  padding: 8px !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel h3 {
+  font-size: .69rem !important;
+  margin: 0 0 3px !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo .legend-row,
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-summary {
+  font-size: .60rem !important;
+  line-height: 1.1 !important;
+}
+
+/* Combat forecast: bigger + scrollable to avoid cut-off. */
+body.cg77-layout-reset #cg80CombatInfo {
+  right: 8px !important;
+  bottom: 8px !important;
+  width: 356px !important;
+  height: 152px !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: .86 !important;
+  z-index: 76 !important;
+  pointer-events: auto !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody {
+  height: calc(100% - 31px) !important;
+  padding: 7px 9px !important;
+  overflow-y: auto !important;
+  font-size: .62rem !important;
+  line-height: 1.12 !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody .v072-combat-box {
+  margin: 0 !important;
+  padding: 5px !important;
+  font-size: .60rem !important;
+}
+
+/* Card preview compact and directly under Action Feed. */
+body.cg77-layout-reset #cg77Rail .cg85-preview-art {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-head {
+  grid-template-columns: 48px 1fr !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-text {
+  max-height: 46px !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg87-action-feed-h: 158px;
+    --cg87-card-preview-h: 190px;
+    --cg87-map-filters-h: 94px;
+    --cg87-turn-h: 118px;
+    --cg87-bottom-panel-h: 118px;
+  }
+
+  body.cg77-layout-reset #cg80CombatInfo {
+    height: 132px !important;
+    width: 328px !important;
+  }
+
+  body.cg77-layout-reset #cg80ThreatInfo {
+    width: 318px !important;
+  }
+
+  #mapFiltersV087 .cg87-filter-grid {
+    gap: 3px;
+    padding: 5px 7px 7px;
+  }
+
+  #mapFiltersV087 button {
+    min-height: 24px;
+  }
+}

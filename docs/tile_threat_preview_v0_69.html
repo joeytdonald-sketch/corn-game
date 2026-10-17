@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.69 — Tile Threat Preview</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.69 — Tile Threat Preview</h1>
+<div class="card">
+<p>This patch builds on v0.68's tile registry by making danger visible on the board. It is a visual/UX patch only and does not change rules, targeting, movement, decks, or balance.</p>
+</div>
+
+<h2>Threat layers</h2>
+<ul>
+<li><strong>Direct attack</strong>: enemy already attacks this tile from its current position.</li>
+<li><strong>Move + attack</strong>: enemy can plausibly move and then attack this tile next turn.</li>
+<li><strong>Reactive danger</strong>: entering this tile may trigger Reactive pressure.</li>
+<li><strong>Spell-source danger</strong>: enemy has at least one hostile/tile spell in hand and a source in range.</li>
+</ul>
+
+<h2>UI additions</h2>
+<ul>
+<li>Threat Preview toggle.</li>
+<li>Threat Preview legend panel.</li>
+<li>Threat marks on tiles.</li>
+<li>Threat explanation in the Tile Inspector.</li>
+<li>Threat metadata in exported match logs.</li>
+</ul>
+
+<h2>Notes</h2>
+<p>The move + attack layer is intentionally a preview estimate. It assumes enemy units can act on their next turn from their current board position and uses current terrain movement costs. It is designed for player readability, not as a complete tactical solver.</p>
+</body></html>

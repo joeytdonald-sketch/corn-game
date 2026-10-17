@@ -1,0 +1,303 @@
+
+/* v0.83 — Layout Follow-up Fixes
+   Fixes:
+   - P2 leader card shifted because v0.82 hid the centre grid item with display:none.
+   - Hand cards were still clipped/oversized.
+   - Card Preview was too tall/cut off and could collapse.
+   - Turn Actions must be visibly open.
+*/
+
+:root {
+  --cg83-hand-h: 202px;
+  --cg83-card-w: 98px;
+  --cg83-card-h: 136px;
+}
+
+/* Keep the hidden centre victory grid cell occupying space so both leader bars stay fixed. */
+body.cg77-layout-reset #leaderHealthBarsV064,
+body.cg77-layout-reset .leader-health-bars-v064 {
+  grid-template-columns: minmax(300px, 1fr) 260px minmax(300px, 1fr) !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 > :first-child,
+body.cg77-layout-reset .leader-health-bars-v064 > :first-child {
+  grid-column: 1 !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 .v063-victory-label,
+body.cg77-layout-reset .leader-health-bars-v064 .v063-victory-label {
+  grid-column: 2 !important;
+  display: grid !important;
+  visibility: hidden !important;
+  min-width: 240px !important;
+  min-height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 > :last-child,
+body.cg77-layout-reset .leader-health-bars-v064 > :last-child {
+  grid-column: 3 !important;
+}
+
+/* Keep the turn mini centred, but do not let it shove leader bars. */
+body.cg77-layout-reset #cg77TurnMini {
+  z-index: 230 !important;
+  width: 260px !important;
+  pointer-events: none !important;
+}
+
+/* Hand: fewer and larger than the old hand, but not clipped. */
+body.cg77-layout-reset #cg77Hand {
+  min-height: var(--cg83-hand-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand details.card-panel {
+  inset: 8px 10px 10px !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand details.card-panel > summary {
+  min-height: 28px !important;
+  padding: 5px 10px !important;
+  font-size: .75rem !important;
+}
+
+body.cg77-layout-reset #cg77Hand #hand {
+  height: calc(var(--cg83-hand-h) - 48px) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-zone-board {
+  height: calc(var(--cg83-hand-h) - 48px) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-hand-area {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-hand {
+  height: 146px !important;
+  min-height: 146px !important;
+  gap: 9px !important;
+  align-items: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  padding: 3px 4px 10px !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: var(--cg83-card-w) !important;
+  width: var(--cg83-card-w) !important;
+  height: var(--cg83-card-h) !important;
+  max-height: var(--cg83-card-h) !important;
+  transform: none !important;
+  flex: 0 0 var(--cg83-card-w) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-card:hover,
+body.cg77-layout-reset #cg77Hand .traditional-card.selected {
+  transform: translateY(-3px) !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 82px !important;
+  min-height: 82px !important;
+  object-fit: cover !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-name,
+body.cg77-layout-reset #cg77Hand .hand-card-type,
+body.cg77-layout-reset #cg77Hand .hand-card-state {
+  line-height: 1.05 !important;
+}
+
+/* Rail: make Action Feed, Turn Actions, and Card Preview fixed visible regions. */
+body.cg77-layout-reset #cg77Rail {
+  grid-template-rows: 42px 180px 156px 36px 36px 36px minmax(246px, 1fr) !important;
+  gap: 7px !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  grid-row: 2 !important;
+  height: 180px !important;
+  display: block !important;
+  position: relative !important;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions {
+  grid-row: 3 !important;
+  height: 156px !important;
+  display: block !important;
+  position: relative !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074 > *:not(summary),
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions > *:not(summary) {
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-tools {
+  grid-row: 4 !important;
+  height: 36px !important;
+}
+
+body.cg77-layout-reset #cg77Rail #referenceRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-reference {
+  grid-row: 5 !important;
+  height: 36px !important;
+}
+
+body.cg77-layout-reset #cg77Rail #developerRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-dev {
+  grid-row: 6 !important;
+  height: 36px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview {
+  grid-row: 7 !important;
+  display: block !important;
+  position: relative !important;
+  inset: auto !important;
+  height: auto !important;
+  min-height: 246px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  position: relative !important;
+  right: auto !important;
+  left: auto !important;
+  bottom: auto !important;
+  height: auto !important;
+  min-height: 246px !important;
+  overflow-y: auto !important;
+}
+
+/* Prevent older rules from hiding preview/turn content when collapsed/open states fight. */
+body.cg77-layout-reset #cg77Rail .showcase-panel > *:not(summary),
+body.cg77-layout-reset #cg77Rail .cg77-card-preview > *:not(summary),
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074 > *:not(summary) {
+  display: block !important;
+}
+
+/* Compact the preview content so it fits in the rail instead of being cut off. */
+body.cg77-layout-reset #cg77Rail .showcase-panel #selectedShowcase,
+body.cg77-layout-reset #cg77Rail .showcase-panel .selected-showcase {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-card {
+  overflow: visible !important;
+  border-radius: 12px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-art {
+  min-height: 108px !important;
+  max-height: 124px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-art img,
+body.cg77-layout-reset #cg77Rail .showcase-panel img {
+  height: 120px !important;
+  max-height: 120px !important;
+  object-fit: cover !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-body {
+  padding: 6px 8px !important;
+  gap: 4px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-name {
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-meta,
+body.cg77-layout-reset #cg77Rail .showcase-text {
+  font-size: .64rem !important;
+  line-height: 1.15 !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-text {
+  max-height: 52px !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-stat-row {
+  gap: 3px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-stat {
+  padding: 3px !important;
+  border-radius: 7px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-stat span {
+  font-size: .54rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-stat strong {
+  font-size: .7rem !important;
+}
+
+/* Lower dropdowns may expand, but not card preview / turn actions. */
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+body.cg77-layout-reset #cg77Rail #developerRailV074[open] {
+  position: absolute !important;
+  right: 7px !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  height: 330px !important;
+  z-index: 6 !important;
+  overflow-y: auto !important;
+}
+
+/* Keep threat/combat where v0.82 intended. */
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 8px !important;
+  bottom: 8px !important;
+  width: 316px !important;
+  height: 116px !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg80CombatInfo {
+  right: 8px !important;
+  bottom: 8px !important;
+  width: 332px !important;
+  height: 120px !important;
+  display: block !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg83-hand-h: 192px;
+    --cg83-card-w: 94px;
+    --cg83-card-h: 130px;
+  }
+  body.cg77-layout-reset #cg77Rail {
+    grid-template-rows: 40px 160px 142px 34px 34px 34px minmax(220px, 1fr) !important;
+  }
+  body.cg77-layout-reset #cg77Hand .traditional-hand {
+    height: 140px !important;
+  }
+  body.cg77-layout-reset #cg77Hand .hand-card-image {
+    height: 78px !important;
+  }
+}

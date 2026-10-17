@@ -1,0 +1,162 @@
+
+/* v0.49 — Terrain clarity patch layer
+   Preserves v0.47 Art Department frontskin and changes only board readability
+   plus full-card leader render containment.
+*/
+
+body.corn-skin.terrain-clarity-v049 .hex.plains { fill: url(#cgClearTilePlains); }
+body.corn-skin.terrain-clarity-v049 .hex.forest { fill: url(#cgClearTileForest); }
+body.corn-skin.terrain-clarity-v049 .hex.water { fill: url(#cgClearTileWater); }
+body.corn-skin.terrain-clarity-v049 .hex.flood { fill: url(#cgClearTileFlood); }
+body.corn-skin.terrain-clarity-v049 .hex.mountain { fill: url(#cgClearTileMountain); }
+
+body.corn-skin.terrain-clarity-v049 #boardSvg {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255,255,255,0.04), rgba(0,0,0,0) 58%),
+    linear-gradient(180deg, rgba(22,32,38,0.92), rgba(11,17,20,0.95));
+}
+
+body.corn-skin.terrain-clarity-v049 .hex {
+  stroke: rgba(1, 4, 5, 0.96);
+  stroke-width: 2.6;
+  vector-effect: non-scaling-stroke;
+}
+
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-attack-range,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-taunt-range,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-reactive-range,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-shield-arc,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-spell-range,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-aura-range,
+body.corn-skin.terrain-clarity-v049 .hex.plains.preview-absorb-fuel { fill: url(#cgClearTilePlains); }
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-attack-range,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-taunt-range,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-reactive-range,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-shield-arc,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-spell-range,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-aura-range,
+body.corn-skin.terrain-clarity-v049 .hex.forest.preview-absorb-fuel { fill: url(#cgClearTileForest); }
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-attack-range,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-taunt-range,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-reactive-range,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-shield-arc,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-spell-range,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-aura-range,
+body.corn-skin.terrain-clarity-v049 .hex.water.preview-absorb-fuel { fill: url(#cgClearTileWater); }
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-attack-range,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-taunt-range,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-reactive-range,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-shield-arc,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-spell-range,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-aura-range,
+body.corn-skin.terrain-clarity-v049 .hex.flood.preview-absorb-fuel { fill: url(#cgClearTileFlood); }
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-attack-range,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-taunt-range,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-reactive-range,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-shield-arc,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-spell-range,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-aura-range,
+body.corn-skin.terrain-clarity-v049 .hex.mountain.preview-absorb-fuel { fill: url(#cgClearTileMountain); }
+
+body.corn-skin.terrain-clarity-v049 .terrain-icon {
+  opacity: 0.96;
+  fill: #fff6cd;
+  stroke: rgba(0,0,0,0.88);
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 12px;
+  font-weight: 1000;
+  letter-spacing: 0.035em;
+  pointer-events: none;
+}
+body.corn-skin.terrain-clarity-v049 .terrain-icon.plains {
+  fill: #2d2308;
+  stroke: rgba(255,245,200,0.58);
+  stroke-width: 1.5px;
+}
+body.corn-skin.terrain-clarity-v049 .terrain-icon.forest,
+body.corn-skin.terrain-clarity-v049 .terrain-icon.water,
+body.corn-skin.terrain-clarity-v049 .terrain-icon.flood,
+body.corn-skin.terrain-clarity-v049 .terrain-icon.mountain {
+  fill: #ffffff;
+}
+
+body.corn-skin.terrain-clarity-v049 .hex.zone-p1 {
+  stroke: #6fb8ff;
+  stroke-width: 4.8;
+  stroke-dasharray: 9 4;
+  filter: drop-shadow(0 0 8px rgba(111,184,255,0.30));
+}
+body.corn-skin.terrain-clarity-v049 .hex.zone-p2 {
+  stroke: #ff8d80;
+  stroke-width: 4.8;
+  stroke-dasharray: 9 4;
+  filter: drop-shadow(0 0 8px rgba(255,141,128,0.28));
+}
+body.corn-skin.terrain-clarity-v049 .hex.legal-move,
+body.corn-skin.terrain-clarity-v049 .hex.legal-spawn {
+  stroke: #54ff73;
+  stroke-width: 7.6;
+  filter: drop-shadow(0 0 9px rgba(84,255,115,0.52));
+}
+body.corn-skin.terrain-clarity-v049 .hex.legal-attack,
+body.corn-skin.terrain-clarity-v049 .hex.legal-absorb-target {
+  stroke: #ff3f35;
+  stroke-width: 7.6;
+  filter: drop-shadow(0 0 10px rgba(255,63,53,0.62));
+}
+body.corn-skin.terrain-clarity-v049 .hex.legal-card-target,
+body.corn-skin.terrain-clarity-v049 .hex.legal-tile-target {
+  stroke: #db90ff;
+  stroke-width: 7.6;
+  filter: drop-shadow(0 0 10px rgba(219,144,255,0.54));
+}
+body.corn-skin.terrain-clarity-v049 .hex.legal-card-source,
+body.corn-skin.terrain-clarity-v049 .hex.spell-source {
+  stroke: #6ffff3;
+  stroke-width: 7.6;
+  filter: drop-shadow(0 0 10px rgba(111,255,243,0.54));
+}
+body.corn-skin.terrain-clarity-v049 .hex.selected {
+  stroke: #ffe37c;
+  stroke-width: 8;
+  filter: drop-shadow(0 0 11px rgba(255,227,124,0.66));
+}
+body.corn-skin.terrain-clarity-v049 .hex.preview-attack-range { stroke: rgba(255, 205, 84, 0.78); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-taunt-range { stroke: rgba(255, 124, 124, 0.86); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-reactive-range { stroke: rgba(126, 222, 255, 0.80); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-shield-arc { stroke: rgba(118, 168, 255, 0.82); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-spell-range { stroke: rgba(218, 144, 255, 0.82); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-aura-range { stroke: rgba(112, 242, 130, 0.76); stroke-width: 4.2; }
+body.corn-skin.terrain-clarity-v049 .hex.preview-absorb-fuel { stroke: rgba(91, 240, 255, 0.84); stroke-width: 4.2; }
+
+body.corn-skin .showcase-card { overflow: visible; }
+body.corn-skin .showcase-art.full-card-render,
+body.corn-skin .showcase-art.full-card-render.leader-full-card-render {
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 0.72rem !important;
+  display: grid !important;
+  place-items: center !important;
+}
+body.corn-skin .showcase-art.full-card-render img,
+body.corn-skin .showcase-art.full-card-render.leader-full-card-render img {
+  width: auto !important;
+  max-width: min(100%, 315px) !important;
+  height: auto !important;
+  max-height: min(76vh, 620px) !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  aspect-ratio: auto !important;
+  display: block !important;
+}
+body.corn-skin .showcase-art.full-card-render.leader-full-card-render img {
+  max-width: min(100%, 340px) !important;
+  max-height: min(78vh, 660px) !important;
+}
+body.corn-skin .showcase-art.full-card-render .art-import-note {
+  position: static !important;
+  width: 100%;
+  margin-top: 0.35rem;
+}

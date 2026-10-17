@@ -1,0 +1,19 @@
+{
+  "version": "v0.93",
+  "implemented": [
+    "Increased Card Preview height",
+    "Compressed Action Feed and Map Filters slightly",
+    "Preserved v0.92 full-card-only renderer",
+    "Preserved narrowed command rail"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

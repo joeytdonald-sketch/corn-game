@@ -1,0 +1,185 @@
+
+/* v0.79 — Board Inspection Cards Patch */
+/* Restores the missing Canva requirement: inspected source cards left and right of the board. */
+
+body.cg77-layout-reset #cg77Board {
+  --cg79-card-w: 172px;
+  --cg79-card-h: 240px;
+}
+
+.cg79-board-card {
+  position: absolute;
+  z-index: 202;
+  top: 18px;
+  width: var(--cg79-card-w);
+  max-width: var(--cg79-card-w);
+  border: 1px solid rgba(244,196,48,.26);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 35% 0%, rgba(244,196,48,.12), transparent 9rem),
+    linear-gradient(180deg, rgba(16,22,19,.78), rgba(6,10,8,.84));
+  box-shadow: 0 16px 38px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.045);
+  color: #f2e6bf;
+  opacity: .70;
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+  transition: opacity .16s ease, transform .16s ease, box-shadow .16s ease;
+  pointer-events: auto;
+}
+
+.cg79-board-card:hover,
+.cg79-board-card:focus-within {
+  opacity: .96;
+  transform: translateY(-2px);
+  box-shadow: 0 20px 48px rgba(0,0,0,.48), inset 0 0 0 1px rgba(255,255,255,.06);
+}
+
+.cg79-board-card.left {
+  left: 12px;
+}
+
+.cg79-board-card.right {
+  right: 12px;
+}
+
+.cg79-board-card .cg79-title {
+  padding: 7px 9px 5px;
+  border-bottom: 1px solid rgba(244,196,48,.16);
+  color: #fff0b5;
+  font-size: .68rem;
+  font-weight: 1000;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.cg79-board-card .cg79-subtitle {
+  display: block;
+  margin-top: 2px;
+  color: #cdbf8e;
+  font-size: .56rem;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.cg79-card-img-wrap {
+  display: grid;
+  place-items: center;
+  padding: 7px 8px 5px;
+}
+
+.cg79-card-img {
+  display: block;
+  width: min(100%, 146px);
+  height: 196px;
+  object-fit: contain;
+  border-radius: 8px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.42);
+  background: rgba(0,0,0,.28);
+}
+
+.cg79-card-fallback {
+  display: grid;
+  place-items: center;
+  width: 146px;
+  height: 196px;
+  border: 1px dashed rgba(244,196,48,.35);
+  border-radius: 8px;
+  color: #d8c88a;
+  background: rgba(0,0,0,.28);
+  text-align: center;
+  font-size: .7rem;
+  font-weight: 900;
+  padding: 8px;
+}
+
+.cg79-card-mini-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+  padding: 0 8px 8px;
+}
+
+.cg79-card-mini-stats span {
+  display: grid;
+  place-items: center;
+  min-height: 25px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 8px;
+  background: rgba(255,255,255,.045);
+  color: #f7e9b8;
+  font-size: .58rem;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.cg79-card-mini-stats strong {
+  display: block;
+  color: #ffffff;
+  font-size: .72rem;
+}
+
+.cg79-empty {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  color: #c7b887;
+  font-size: .7rem;
+  font-weight: 850;
+  text-align: center;
+  line-height: 1.25;
+}
+
+/* Keep previous stat panels present but make source cards the primary side-of-board visual. */
+body.cg77-layout-reset #cg77Board .v072-inspect-panel.left {
+  top: 270px !important;
+  left: 12px !important;
+  width: 172px !important;
+  max-width: 172px !important;
+  max-height: 180px !important;
+  opacity: .48 !important;
+  font-size: .58rem !important;
+}
+
+body.cg77-layout-reset #cg77Board .v072-inspect-panel.right {
+  top: 270px !important;
+  right: 12px !important;
+  width: 172px !important;
+  max-width: 172px !important;
+  max-height: 180px !important;
+  opacity: .48 !important;
+  font-size: .58rem !important;
+}
+
+body.cg77-layout-reset #cg77Board .v072-inspect-panel:hover,
+body.cg77-layout-reset #cg77Board .v072-inspect-panel:focus-within {
+  opacity: .92 !important;
+  max-height: 310px !important;
+}
+
+/* Avoid stealing too much board on narrow heights. */
+@media (max-height: 820px) {
+  body.cg77-layout-reset #cg77Board {
+    --cg79-card-w: 146px;
+    --cg79-card-h: 204px;
+  }
+  .cg79-board-card {
+    width: 146px;
+  }
+  .cg79-card-img,
+  .cg79-card-fallback {
+    width: 122px;
+    height: 164px;
+  }
+  .cg79-card-mini-stats {
+    display: none;
+  }
+  body.cg77-layout-reset #cg77Board .v072-inspect-panel.left,
+  body.cg77-layout-reset #cg77Board .v072-inspect-panel.right {
+    top: 218px !important;
+    width: 146px !important;
+    max-width: 146px !important;
+  }
+}

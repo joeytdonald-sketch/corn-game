@@ -1,0 +1,21 @@
+{
+  "version": "v0.79",
+  "sourceFeedback": "User noted that the inspected card to the left and right of the board was missing from the Canva layout implementation.",
+  "implemented": [
+    "Friendly full-card source preview on left side of board",
+    "Enemy full-card source preview on right side of board",
+    "Mini stats under source card",
+    "Existing stat panels retained but reduced to secondary translucent panels",
+    "Full-card previews use assets/cards only"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

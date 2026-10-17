@@ -1,0 +1,20 @@
+{
+  "version": "v0.72",
+  "sourceLog": "stephen_corn_game_match_log_v0_67.json",
+  "read": "The uploaded match was local human-vs-human, not bot controlled.",
+  "keyFindings": [
+    "P1 won on turn 16 by leader death.",
+    "P1 only played 2 cards; P2 played 0 cards.",
+    "P2 ended with 20 cards in hand.",
+    "This points to UX/playability teaching issues rather than a pure balance issue.",
+    "The next priority is to show what can act, what to inspect, how combat resolves, and how to win."
+  ],
+  "patchResponse": [
+    "Spell/artifact art lookup fixed by cardId-first resolver.",
+    "Friendly AP-left pieces pulse.",
+    "Spent friendly pieces dim.",
+    "Board-area End Turn added.",
+    "Friendly/enemy inspection panels added.",
+    "Combat forecast and leader-kill win warnings added."
+  ]
+}

@@ -1,0 +1,79 @@
+
+/* v0.66 — Setup Deck Upload Patch */
+
+.setup-deck-upload-v066 {
+  margin-top: 0.45rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid rgba(98, 216, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(16, 52, 72, 0.18);
+}
+
+.deck-upload-label-v066 {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 0.35rem;
+  color: #d9f7ff;
+  font-weight: 850;
+}
+
+.deck-upload-label-v066 input[type="file"] {
+  width: 100%;
+  padding: 0.35rem;
+  border: 1px dashed rgba(98, 216, 255, 0.38);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  color: #f1f7df;
+  font-size: 0.74rem;
+}
+
+.setup-deck-upload-status-v066 {
+  margin-top: 0.35rem;
+  line-height: 1.35;
+}
+
+.setup-deck-upload-status-v066.success {
+  color: #d7ffcf;
+}
+
+.setup-deck-upload-status-v066.warning {
+  color: #ffe5a3;
+}
+
+.setup-deck-upload-status-v066.error {
+  color: #ffb7aa;
+}
+
+.mini-button-v066 {
+  padding: 0.24rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+  background: rgba(0,0,0,0.18);
+  color: #e8e2c0;
+  font-size: 0.72rem;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.mini-button-v066:hover {
+  border-color: rgba(98, 216, 255, 0.42);
+  color: #ffffff;
+}
+
+.setup-deck-info .uploaded-deck-v066,
+.uploaded-deck-v066 {
+  color: #d9f7ff;
+  font-weight: 900;
+}
+
+.deck-upload-badge-v066 {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+  background: rgba(98,216,255,0.18);
+  border: 1px solid rgba(98,216,255,0.28);
+  color: #dcf9ff;
+  font-size: 0.68rem;
+  font-weight: 900;
+}

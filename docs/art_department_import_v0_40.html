@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game Art Department Import v0.40</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem}td,th{border-bottom:1px solid rgba(244,196,48,.18);padding:.45rem;text-align:left}th{color:#f4c430}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+.small{color:#bdb58d}
+</style>
+</head>
+<body>
+<h1>Art Department Import v0.40</h1>
+<p>Imported package: <code>corn_game_art_assets_v0_01</code></p>
+<p>Art version: <code>art_v0_01</code> · Template: <code>standard_card_template_v1</code></p>
+
+<div class="card">
+<h2>Import policy</h2>
+<p>Prototype should import approved assets only unless drafts are explicitly requested.</p>
+<p>For this build, only approved assets were imported into the selected-card display path.</p>
+</div>
+
+<h2>Approved imported card assets</h2>
+<table>
+<tr><th>Card ID</th><th>Name</th><th>Asset type</th><th>File</th></tr>
+<tr><td>humanum_legionnaire</td><td>Legionnaire</td><td>full_card_render</td><td><code>cards/humanum/humanum_legionnaire.png</code></td></tr>
+<tr><td>nereid_call_flood</td><td>Call the Flood</td><td>full_card_render</td><td><code>cards/nereids/nereid_call_flood.png</code></td></tr>
+<tr><td>elphin_sylvan_archer</td><td>Sylvan Archer</td><td>full_card_render</td><td><code>cards/elphin/elphin_sylvan_archer.png</code></td></tr>
+<tr><td>humanum_legionnaire</td><td>Legionnaire</td><td>art_only_crop</td><td><code>art/humanum/humanum_legionnaire.png</code></td></tr>
+<tr><td>nereid_call_flood</td><td>Call the Flood</td><td>art_only_crop</td><td><code>art/nereids/nereid_call_flood.png</code></td></tr>
+<tr><td>elphin_sylvan_archer</td><td>Sylvan Archer</td><td>art_only_crop</td><td><code>art/elphin/elphin_sylvan_archer.png</code></td></tr>
+</table>
+
+<h2>Approved template assets copied into package</h2>
+<table>
+<tr><th>Name</th><th>Type</th><th>Asset type</th><th>File</th></tr>
+<tr><td>Corn Game Card Templates v0.1</td><td>template_showcase_v0_01</td><td>template_showcase</td><td><code>templates/corn_game_card_templates_v0_01.png</code></td></tr>
+<tr><td>Unit Template Sample</td><td>Unit</td><td>template_sample</td><td><code>templates/unit_template_sample.png</code></td></tr>
+<tr><td>Spell Template Sample</td><td>Spell</td><td>template_sample</td><td><code>templates/spell_template_sample.png</code></td></tr>
+<tr><td>Artifact Template Sample</td><td>Artifact</td><td>template_sample</td><td><code>templates/artifact_template_sample.png</code></td></tr>
+<tr><td>Leader Template Sample</td><td>Leader</td><td>template_sample</td><td><code>templates/leader_template_sample.png</code></td></tr>
+<tr><td>Building Template Sample</td><td>Building</td><td>template_sample</td><td><code>templates/building_template_sample.png</code></td></tr>
+</table>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Full-card renders are shown uncropped in the selected-card panel when available.</li>
+<li>Art-only crops are preserved for future card-frame or board use.</li>
+<li>Match exports include <code>artDepartment</code> metadata.</li>
+<li>No rules, deck, or balance changes were made in this import build.</li>
+</ul>
+</body>
+</html>

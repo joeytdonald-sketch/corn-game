@@ -1,0 +1,174 @@
+{
+  "package": "corn_game_art_department_unique_art_v0_105_complete",
+  "result": "PASS",
+  "cardsAudited": 18,
+  "goldenRuleCompliance": {
+    "artOnlyLayer": "PASS",
+    "cardsLayer": "PASS",
+    "thumbnailsFromArtOnly": "PASS"
+  },
+  "entries": [
+    {
+      "cardId": "humanum_field_chaplain",
+      "priority": "P0",
+      "artOnly": "assets/art/humanum/humanum_field_chaplain.png",
+      "fullCardRender": "assets/cards/humanum/humanum_field_chaplain.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_field_chaplain.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "humanum_oathkeeper",
+      "priority": "P0",
+      "artOnly": "assets/art/humanum/humanum_oathkeeper.png",
+      "fullCardRender": "assets/cards/humanum/humanum_oathkeeper.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_oathkeeper.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "humanum_eagle_eye_arbalest",
+      "priority": "P0",
+      "artOnly": "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+      "fullCardRender": "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "humanum_rallying_standard",
+      "priority": "P0",
+      "artOnly": "assets/art/humanum/humanum_rallying_standard.png",
+      "fullCardRender": "assets/cards/humanum/humanum_rallying_standard.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_rallying_standard.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "humanum_sunlance_volley",
+      "priority": "P0",
+      "artOnly": "assets/art/humanum/humanum_sunlance_volley.png",
+      "fullCardRender": "assets/cards/humanum/humanum_sunlance_volley.png",
+      "thumbnail": "assets/thumbnails/humanum/humanum_sunlance_volley.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_floodblade",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_floodblade.png",
+      "fullCardRender": "assets/cards/nereids/nereid_floodblade.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_floodblade.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_brineblade_rogue",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_brineblade_rogue.png",
+      "fullCardRender": "assets/cards/nereids/nereid_brineblade_rogue.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_brineblade_rogue.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_undertow_adept",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_undertow_adept.png",
+      "fullCardRender": "assets/cards/nereids/nereid_undertow_adept.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_undertow_adept.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_mist_veil",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_mist_veil.png",
+      "fullCardRender": "assets/cards/nereids/nereid_mist_veil.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_mist_veil.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_drowning_grip",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_drowning_grip.png",
+      "fullCardRender": "assets/cards/nereids/nereid_drowning_grip.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_drowning_grip.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_shoal_skirmisher",
+      "priority": "P0",
+      "artOnly": "assets/art/nereids/nereid_shoal_skirmisher.png",
+      "fullCardRender": "assets/cards/nereids/nereid_shoal_skirmisher.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_shoal_skirmisher.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_rootling_guard",
+      "priority": "P0",
+      "artOnly": "assets/art/elphin/elphin_rootling_guard.png",
+      "fullCardRender": "assets/cards/elphin/elphin_rootling_guard.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_rootling_guard.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_duskleaf_ranger",
+      "priority": "P0",
+      "artOnly": "assets/art/elphin/elphin_duskleaf_ranger.png",
+      "fullCardRender": "assets/cards/elphin/elphin_duskleaf_ranger.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_duskleaf_ranger.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_wildwood_sentinel",
+      "priority": "P0",
+      "artOnly": "assets/art/elphin/elphin_wildwood_sentinel.png",
+      "fullCardRender": "assets/cards/elphin/elphin_wildwood_sentinel.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_wildwood_sentinel.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_thornsnare",
+      "priority": "P0",
+      "artOnly": "assets/art/elphin/elphin_thornsnare.png",
+      "fullCardRender": "assets/cards/elphin/elphin_thornsnare.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thornsnare.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_moonwell_ward",
+      "priority": "P0",
+      "artOnly": "assets/art/elphin/elphin_moonwell_ward.png",
+      "fullCardRender": "assets/cards/elphin/elphin_moonwell_ward.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_moonwell_ward.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "elphin_thorn_scout",
+      "priority": "P1",
+      "artOnly": "assets/art/elphin/elphin_thorn_scout.png",
+      "fullCardRender": "assets/cards/elphin/elphin_thorn_scout.png",
+      "thumbnail": "assets/thumbnails/elphin/elphin_thorn_scout.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    },
+    {
+      "cardId": "nereid_wavewalker",
+      "priority": "P1",
+      "artOnly": "assets/art/nereids/nereid_wavewalker.png",
+      "fullCardRender": "assets/cards/nereids/nereid_wavewalker.png",
+      "thumbnail": "assets/thumbnails/nereids/nereid_wavewalker.png",
+      "goldenRule": "PASS",
+      "thumbnailSource": "artOnly"
+    }
+  ]
+}

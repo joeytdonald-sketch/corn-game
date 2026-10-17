@@ -1,0 +1,554 @@
+[
+  {
+    "cardId": "humanum_legionnaire",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_war_engineer",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_shield_bearer",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_longbowman",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_royal_commander",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_paladin",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_cataphract",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_aegis",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_excalibur",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_divine_blessing",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_pinning_shot",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_null_edict",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_stalker",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_tideguard",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_sentinel",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_tidecaller",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_water_sprite",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_siren_silence",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_wavewalker",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_floodblade",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_water_wraith",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_tidal_bolt",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_siren_song",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_cleansing_tide",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_void_current",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_echoing_wave",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_riptide_lure",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_call_flood",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_thorn_scout",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_sylvan_archer",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_venomblade",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_briar_warden",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_moonbow_adept",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_grove_healer",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_ancient_treant",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_binding_roots",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_thorn_volley",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_forest_ambush",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_verdant_mending",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_moonlit_veil",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_grove_cleanse",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_vanguard_squire",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_bastion_knight",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_holy_light",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_reef_scout",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_tide_hexer",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_crashing_surge",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_canopy_runner",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_starbloom_mystic",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_thicket_grasp",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_field_chaplain",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_oathkeeper",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_eagle_eye_arbalest",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_rallying_standard",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_sunlance_volley",
+    "group": "humanum",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_shoal_skirmisher",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_brineblade_rogue",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_undertow_adept",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_mist_veil",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_drowning_grip",
+    "group": "nereids",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_rootling_guard",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_duskleaf_ranger",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_wildwood_sentinel",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_thornsnare",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_moonwell_ward",
+    "group": "elphin",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "humanum_darius",
+    "group": "leaders",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "nereid_leader",
+    "group": "leaders",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "elphin_faelan",
+    "group": "leaders",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  },
+  {
+    "cardId": "building_encampment",
+    "group": "buildings",
+    "source": "runtime_or_seed_full_card",
+    "cards": "PASS",
+    "artOnly": "PASS",
+    "thumbnailFromArt": "PASS"
+  }
+]

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.51 — Hand Below Board + Right Controls</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.51 — Hand Below Board + Right Controls</h1>
+<div class="card">
+<p>This build reflows the interface to follow a more traditional card-game layout.</p>
+<p>No gameplay rules, deck lists, card IDs, balance values, or card art were changed.</p>
+</div>
+<h2>Layout changes</h2>
+<ul>
+<li>Active Hand moved below the board.</li>
+<li>Action Feed moved to the right-hand side.</li>
+<li>End Turn, Expend / Construct, Absorb Selected, Quickstart, and More Actions / Dev moved to the right-hand side.</li>
+<li>Terrain Interface moved into Developer Tools.</li>
+</ul>
+<h2>Preserved layers</h2>
+<pre><code>ui/ui_skin.css              = Art Department frontskin
+ui_runtime_v0_47.css        = v0.47 runtime DOM skin
+terrain_clarity_v0_49.css   = board-only terrain readability patch
+hand_zones_v0_50.css        = hand/deck/graveyard display patch
+layout_reflow_v0_51.css     = hand-below-board/right-controls patch</code></pre>
+</body></html>

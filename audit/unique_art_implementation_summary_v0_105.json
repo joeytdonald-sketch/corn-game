@@ -1,0 +1,152 @@
+{
+  "version": "v0.105",
+  "baseRuntime": "corn_game_web_v0_104_runtime",
+  "sourceArtPackage": "corn_game_art_department_unique_art_v0_105_complete(1).zip",
+  "purpose": "Implement Art Department unique art replacements after audit PASS.",
+  "scope": {
+    "cardsUpdated": 18,
+    "imageDeliverablesOverlaid": 54,
+    "layers": [
+      "assets/art",
+      "assets/cards",
+      "assets/thumbnails"
+    ],
+    "gameplayChanges": false,
+    "rulesChanges": false,
+    "deckChanges": false,
+    "cardIdChanges": false,
+    "movementChanges": false,
+    "targetingChanges": false,
+    "terrainChanges": false,
+    "botChanges": false
+  },
+  "goldenAssetRule": {
+    "assets/art": "art-only illustrations only; no card frames/template/text/stats",
+    "assets/cards": "full finished card renders only",
+    "assets/thumbnails": "crops generated from art-only images"
+  },
+  "updatedCards": [
+    {
+      "faction": "Humanum",
+      "cardId": "humanum_field_chaplain",
+      "name": "Field Chaplain",
+      "type": "Unit"
+    },
+    {
+      "faction": "Humanum",
+      "cardId": "humanum_oathkeeper",
+      "name": "Oathkeeper",
+      "type": "Unit"
+    },
+    {
+      "faction": "Humanum",
+      "cardId": "humanum_eagle_eye_arbalest",
+      "name": "Eagle-Eye Arbalest",
+      "type": "Unit"
+    },
+    {
+      "faction": "Humanum",
+      "cardId": "humanum_rallying_standard",
+      "name": "Rallying Standard",
+      "type": "Artifact"
+    },
+    {
+      "faction": "Humanum",
+      "cardId": "humanum_sunlance_volley",
+      "name": "Sunlance Volley",
+      "type": "Spell"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_floodblade",
+      "name": "Floodblade Duelist",
+      "type": "Unit"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_brineblade_rogue",
+      "name": "Brineblade Rogue",
+      "type": "Unit"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_undertow_adept",
+      "name": "Undertow Adept",
+      "type": "Unit"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_mist_veil",
+      "name": "Mist Veil",
+      "type": "Spell"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_drowning_grip",
+      "name": "Drowning Grip",
+      "type": "Spell"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_shoal_skirmisher",
+      "name": "Shoal Skirmisher",
+      "type": "Unit"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_rootling_guard",
+      "name": "Rootling Guard",
+      "type": "Unit"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_duskleaf_ranger",
+      "name": "Duskleaf Ranger",
+      "type": "Unit"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_wildwood_sentinel",
+      "name": "Wildwood Sentinel",
+      "type": "Unit"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_thornsnare",
+      "name": "Thornsnare",
+      "type": "Spell"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_moonwell_ward",
+      "name": "Moonwell Ward",
+      "type": "Spell"
+    },
+    {
+      "faction": "Elphin",
+      "cardId": "elphin_thorn_scout",
+      "name": "Thorn Scout",
+      "type": "Unit"
+    },
+    {
+      "faction": "Nereids",
+      "cardId": "nereid_wavewalker",
+      "name": "Wavewalker",
+      "type": "Unit"
+    }
+  ],
+  "validation": {
+    "js syntax": true,
+    "v105 metadata present": true,
+    "divine blessing remains 6": true,
+    "v098 risky marker absent": true,
+    "v099 risky marker absent": true,
+    "updated asset deliverables valid": true,
+    "implementation summary exists": true,
+    "implementation rows exists": true,
+    "implementation docs exists": true,
+    "eagle art changed": true,
+    "wavewalker art changed": true,
+    "thorn scout art changed": true
+  }
+}

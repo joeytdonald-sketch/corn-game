@@ -1,0 +1,19 @@
+{
+  "version": "art_runtime_v0_65_1_golden_rule_compliant",
+  "sourcePackage": "corn_game_art_assets_complete_v0_65.zip",
+  "package": "corn_game_art_assets_complete_v0_65_1",
+  "policy": {
+    "assets/art": "Art-only illustrations only. No complete card renders.",
+    "assets/cards": "Full finished card renders only.",
+    "assets/thumbnails": "Thumbnail crops generated from art-only illustrations only.",
+    "runtime": "Runtime uses assets/art/ for embedded card art, hand cards, previews, and board/unit tokens; assets/cards/ only for full-card view/export."
+  },
+  "counts": {
+    "fullCardRenders": 0,
+    "artOnlyIllustrations": 0,
+    "thumbnails": 0,
+    "thumbnailsRegeneratedFromArtOnly": 0,
+    "auditEntries": 0
+  },
+  "assets": {}
+}

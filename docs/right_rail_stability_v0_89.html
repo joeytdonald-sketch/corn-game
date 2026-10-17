@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corn Game v0.89 — Right Rail Stability</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}h1,h2{color:#f4c430}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}</style></head>
+<body><h1>v0.89 — Right Rail Stability Fix</h1>
+<div class="card"><p>This patch fixes the far-right command rail failure where content was squeezed into a narrow strip while a large black rail area remained unused.</p></div>
+<h2>Implemented</h2>
+<ul>
+<li>Hard-locked the command rail to one width.</li>
+<li>Forced every rail child panel to use the full rail width.</li>
+<li>Removed broken v0.87/v0.88 Map Filters panels.</li>
+<li>Added a clean replacement Map Filters panel with compact toggle buttons.</li>
+<li>Kept Card Preview directly under Action Feed and full-width.</li>
+<li>Contained overflow so stray letters cannot leak into the far-right area.</li>
+</ul>
+<h2>Rules impact</h2><p>No gameplay, balance, deck, terrain, targeting, or bot logic changes.</p></body></html>

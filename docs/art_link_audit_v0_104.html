@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corn Game v0.104 — Art Link Audit</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}h1,h2{color:#f4c430}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}code{color:#ffe99a}</style></head>
+<body><h1>v0.104 — Art Link Audit</h1>
+<div class="card"><p>All runtime cards, leaders, and the Encampment support building were checked against updated art assets. v0.104 normalises runtime database links so every entry points to a valid full-card render, art-only image, and thumbnail.</p></div>
+<h2>Result</h2>
+<ul>
+<li>65 runtime cards checked.</li>
+<li>3 leaders checked.</li>
+<li>1 support building checked.</li>
+<li>207 layer links checked.</li>
+<li>All expected files exist and validate as images.</li>
+</ul>
+<h2>Asset layers</h2>
+<ul>
+<li><code>assets/cards/</code> — full finished card renders.</li>
+<li><code>assets/art/</code> — art-only runtime illustrations.</li>
+<li><code>assets/thumbnails/</code> — thumbnails generated from art-only images.</li>
+</ul>
+<h2>Notes</h2><p>Before this patch, some physical files existed but older CARD_DB vanity links were stale or incomplete. v0.104 fixes the links, not the card IDs or gameplay.</p></body></html>

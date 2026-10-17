@@ -1,0 +1,31 @@
+
+/* v0.71 — Bot Leader Guard Patch */
+
+.bot-guard-note-v071 {
+  margin-top: .48rem;
+  padding: .48rem .55rem;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 184, 82, 0.28);
+  background: rgba(255, 184, 82, 0.075);
+  color: #ffe1ae;
+  font-size: .75rem;
+  font-weight: 850;
+}
+
+body.v071-bot-guard .v069-threat-panel .bot-guard-note-v071,
+body.v071-bot-guard .card-art-sanity-note-v070 + .bot-guard-note-v071 {
+  display: block;
+}
+
+.unit-token.v067-token.v071-guard-target .v067-token-ring {
+  stroke: rgba(255, 89, 89, 0.98) !important;
+  stroke-width: 4px;
+  filter: drop-shadow(0 0 9px rgba(255, 89, 89, 0.55));
+}
+
+.hex.v071-bodyguard-block-tile {
+  stroke: rgba(255, 198, 88, 0.96) !important;
+  stroke-width: 4px !important;
+  stroke-dasharray: 6 3;
+  filter: drop-shadow(0 0 8px rgba(255, 198, 88, 0.42));
+}

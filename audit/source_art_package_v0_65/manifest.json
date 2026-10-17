@@ -1,0 +1,54 @@
+{
+  "package": "corn_game_art_assets_complete_v0_65",
+  "version": "art_v0_65_complete",
+  "type": "complete_card_art_coverage_package",
+  "sourceRuntime": "corn_game_web_v0_65_runtime(1).zip",
+  "directWebBuildChanges": false,
+  "scope": {
+    "completeCoverageFor": [
+      "window.CARD_DB",
+      "window.LEADER_DB"
+    ],
+    "preserve": [
+      "card IDs",
+      "rules text",
+      "deck lists",
+      "gameplay logic",
+      "leaders as they are"
+    ],
+    "changes": "Adds/repairs art assets only."
+  },
+  "counts": {
+    "runtimeCards": 65,
+    "runtimeLeaders": 3,
+    "supportBuildings": 1,
+    "newCardArtCreated": 16,
+    "existingCardArtCarriedForward": 49,
+    "totalManifestAssets": 69,
+    "thumbnailsGeneratedOrRepaired": 15
+  },
+  "newArtCreatedFor": [
+    "nereid_floodblade",
+    "humanum_field_chaplain",
+    "humanum_oathkeeper",
+    "humanum_eagle_eye_arbalest",
+    "humanum_rallying_standard",
+    "humanum_sunlance_volley",
+    "nereid_shoal_skirmisher",
+    "nereid_brineblade_rogue",
+    "nereid_undertow_adept",
+    "nereid_mist_veil",
+    "nereid_drowning_grip",
+    "elphin_rootling_guard",
+    "elphin_duskleaf_ranger",
+    "elphin_wildwood_sentinel",
+    "elphin_thornsnare",
+    "elphin_moonwell_ward"
+  ],
+  "importTargets": {
+    "cards": "assets/cards/",
+    "art": "assets/art/",
+    "thumbnails": "assets/thumbnails/",
+    "runtimeManifest": "assets/art_manifest.json"
+  }
+}

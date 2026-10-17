@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.70 — Card Art Import Sanity</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.70 — Card Art Import Sanity Patch</h1>
+<div class="card">
+<p>This patch imports the uploaded complete art package safely and prevents full-card renders from being embedded inside runtime card frames.</p>
+</div>
+
+<h2>Policy</h2>
+<ul>
+<li><strong>Embedded card art slots:</strong> use sanitized <code>assets/art/</code> only.</li>
+<li><strong>Hand/deck/graveyard thumbnails:</strong> use generated thumbnails made from sanitized art.</li>
+<li><strong>Full card renders:</strong> use <code>assets/cards/</code> only.</li>
+<li><strong>Uploaded thumbnails:</strong> skipped, because they may be mini full-card renders.</li>
+</ul>
+
+<h2>Sanitation process</h2>
+<p>The uploaded <code>assets/art/</code> files were treated as source art, then cropped to remove likely card-frame/nameplate areas before runtime use. Generated thumbnails were created from those sanitized crops.</p>
+
+<h2>Audit files</h2>
+<ul>
+<li><code>audit/card_art_sanitation_audit_v0_70.json</code></li>
+<li><code>docs/art_department_asset_layer_requirements_v0_70.md</code></li>
+</ul>
+
+<h2>Rules impact</h2>
+<p>No gameplay, rules, card, deck, targeting, movement, terrain, or balance changes.</p>
+</body></html>

@@ -1,0 +1,23 @@
+{
+  "version": "v0.84",
+  "sourceFeedback": [
+    "Shift the End Turn button near the board left.",
+    "Add an expend/absorb button, maybe just one card ability button because cards should only have one."
+  ],
+  "implemented": [
+    "Moved existing board End Turn button into a board-left action dock.",
+    "Added context-sensitive Card Ability button.",
+    "Card Ability supports Call Tide, Absorb, and Expend/Construct.",
+    "Older separate Expend/Absorb buttons remain wired but are hidden in the rail."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

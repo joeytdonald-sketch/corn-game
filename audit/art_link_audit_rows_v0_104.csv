@@ -1,0 +1,208 @@
+category,id,name,faction,type,layer,expected_path,db_path,expected_exists,expected_valid_image,db_path_exists,db_path_valid_image,dimensions,format
+runtime_card,humanum_legionnaire,Legionnaire,Humanum,Unit,cardRender,assets/cards/humanum/humanum_legionnaire.png,assets/cards/humanum/humanum_legionnaire.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_legionnaire,Legionnaire,Humanum,Unit,art,assets/art/humanum/humanum_legionnaire.png,assets/art/humanum/humanum_legionnaire.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_legionnaire,Legionnaire,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_legionnaire.png,assets/thumbnails/humanum/humanum_legionnaire.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_war_engineer,War Engineer,Humanum,Unit,cardRender,assets/cards/humanum/humanum_war_engineer.png,assets/cards/humanum/humanum_war_engineer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_war_engineer,War Engineer,Humanum,Unit,art,assets/art/humanum/humanum_war_engineer.png,assets/art/humanum/humanum_war_engineer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_war_engineer,War Engineer,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_war_engineer.png,assets/thumbnails/humanum/humanum_war_engineer.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_shield_bearer,Shield Bearer,Humanum,Unit,cardRender,assets/cards/humanum/humanum_shield_bearer.png,assets/cards/humanum/humanum_shield_bearer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_shield_bearer,Shield Bearer,Humanum,Unit,art,assets/art/humanum/humanum_shield_bearer.png,assets/art/humanum/humanum_shield_bearer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_shield_bearer,Shield Bearer,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_shield_bearer.png,assets/thumbnails/humanum/humanum_shield_bearer.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_longbowman,Longbowman,Humanum,Unit,cardRender,assets/cards/humanum/humanum_longbowman.png,assets/cards/humanum/humanum_longbowman.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_longbowman,Longbowman,Humanum,Unit,art,assets/art/humanum/humanum_longbowman.png,assets/art/humanum/humanum_longbowman.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_longbowman,Longbowman,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_longbowman.png,assets/thumbnails/humanum/humanum_longbowman.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_royal_commander,Royal Commander,Humanum,Unit,cardRender,assets/cards/humanum/humanum_royal_commander.png,assets/cards/humanum/humanum_royal_commander.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_royal_commander,Royal Commander,Humanum,Unit,art,assets/art/humanum/humanum_royal_commander.png,assets/art/humanum/humanum_royal_commander.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_royal_commander,Royal Commander,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_royal_commander.png,assets/thumbnails/humanum/humanum_royal_commander.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_paladin,Paladin,Humanum,Unit,cardRender,assets/cards/humanum/humanum_paladin.png,assets/cards/humanum/humanum_paladin.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_paladin,Paladin,Humanum,Unit,art,assets/art/humanum/humanum_paladin.png,assets/art/humanum/humanum_paladin.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_paladin,Paladin,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_paladin.png,assets/thumbnails/humanum/humanum_paladin.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_cataphract,Armoured Cataphract,Humanum,Unit,cardRender,assets/cards/humanum/humanum_cataphract.png,assets/cards/humanum/humanum_cataphract.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_cataphract,Armoured Cataphract,Humanum,Unit,art,assets/art/humanum/humanum_cataphract.png,assets/art/humanum/humanum_cataphract.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_cataphract,Armoured Cataphract,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_cataphract.png,assets/thumbnails/humanum/humanum_cataphract.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_aegis,Aegis,Humanum,Artifact,cardRender,assets/cards/humanum/humanum_aegis.png,assets/cards/humanum/humanum_aegis.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_aegis,Aegis,Humanum,Artifact,art,assets/art/humanum/humanum_aegis.png,assets/art/humanum/humanum_aegis.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_aegis,Aegis,Humanum,Artifact,thumbnail,assets/thumbnails/humanum/humanum_aegis.png,assets/thumbnails/humanum/humanum_aegis.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_excalibur,Excalibur,Humanum,Artifact,cardRender,assets/cards/humanum/humanum_excalibur.png,assets/cards/humanum/humanum_excalibur.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_excalibur,Excalibur,Humanum,Artifact,art,assets/art/humanum/humanum_excalibur.png,assets/art/humanum/humanum_excalibur.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_excalibur,Excalibur,Humanum,Artifact,thumbnail,assets/thumbnails/humanum/humanum_excalibur.png,assets/thumbnails/humanum/humanum_excalibur.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_divine_blessing,Divine Blessing,Humanum,Spell,cardRender,assets/cards/humanum/humanum_divine_blessing.png,assets/cards/humanum/humanum_divine_blessing.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_divine_blessing,Divine Blessing,Humanum,Spell,art,assets/art/humanum/humanum_divine_blessing.png,assets/art/humanum/humanum_divine_blessing.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_divine_blessing,Divine Blessing,Humanum,Spell,thumbnail,assets/thumbnails/humanum/humanum_divine_blessing.png,assets/thumbnails/humanum/humanum_divine_blessing.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_pinning_shot,Pinning Shot,Humanum,Spell,cardRender,assets/cards/humanum/humanum_pinning_shot.png,assets/cards/humanum/humanum_pinning_shot.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_pinning_shot,Pinning Shot,Humanum,Spell,art,assets/art/humanum/humanum_pinning_shot.png,assets/art/humanum/humanum_pinning_shot.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_pinning_shot,Pinning Shot,Humanum,Spell,thumbnail,assets/thumbnails/humanum/humanum_pinning_shot.png,assets/thumbnails/humanum/humanum_pinning_shot.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_null_edict,Null Edict,Humanum,Spell,cardRender,assets/cards/humanum/humanum_null_edict.png,assets/cards/humanum/humanum_null_edict.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_null_edict,Null Edict,Humanum,Spell,art,assets/art/humanum/humanum_null_edict.png,assets/art/humanum/humanum_null_edict.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_null_edict,Null Edict,Humanum,Spell,thumbnail,assets/thumbnails/humanum/humanum_null_edict.png,assets/thumbnails/humanum/humanum_null_edict.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_stalker,Daggerfin Stalker,Nereids,Unit,cardRender,assets/cards/nereids/nereid_stalker.png,assets/cards/nereids/nereid_stalker.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_stalker,Daggerfin Stalker,Nereids,Unit,art,assets/art/nereids/nereid_stalker.png,assets/art/nereids/nereid_stalker.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_stalker,Daggerfin Stalker,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_stalker.png,assets/thumbnails/nereids/nereid_stalker.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_tideguard,Tideguard Taunter,Nereids,Unit,cardRender,assets/cards/nereids/nereid_tideguard.png,assets/cards/nereids/nereid_tideguard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tideguard,Tideguard Taunter,Nereids,Unit,art,assets/art/nereids/nereid_tideguard.png,assets/art/nereids/nereid_tideguard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tideguard,Tideguard Taunter,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_tideguard.png,assets/thumbnails/nereids/nereid_tideguard.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_sentinel,Reactive Sentinel,Nereids,Unit,cardRender,assets/cards/nereids/nereid_sentinel.png,assets/cards/nereids/nereid_sentinel.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_sentinel,Reactive Sentinel,Nereids,Unit,art,assets/art/nereids/nereid_sentinel.png,assets/art/nereids/nereid_sentinel.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_sentinel,Reactive Sentinel,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_sentinel.png,assets/thumbnails/nereids/nereid_sentinel.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_tidecaller,Tidecaller,Nereids,Unit,cardRender,assets/cards/nereids/nereid_tidecaller.png,assets/cards/nereids/nereid_tidecaller.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tidecaller,Tidecaller,Nereids,Unit,art,assets/art/nereids/nereid_tidecaller.png,assets/art/nereids/nereid_tidecaller.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tidecaller,Tidecaller,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_tidecaller.png,assets/thumbnails/nereids/nereid_tidecaller.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_water_sprite,Water Sprite,Nereids,Unit,cardRender,assets/cards/nereids/nereid_water_sprite.png,assets/cards/nereids/nereid_water_sprite.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_water_sprite,Water Sprite,Nereids,Unit,art,assets/art/nereids/nereid_water_sprite.png,assets/art/nereids/nereid_water_sprite.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_water_sprite,Water Sprite,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_water_sprite.png,assets/thumbnails/nereids/nereid_water_sprite.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_siren_silence,Siren of Silence,Nereids,Unit,cardRender,assets/cards/nereids/nereid_siren_silence.png,assets/cards/nereids/nereid_siren_silence.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_siren_silence,Siren of Silence,Nereids,Unit,art,assets/art/nereids/nereid_siren_silence.png,assets/art/nereids/nereid_siren_silence.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_siren_silence,Siren of Silence,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_siren_silence.png,assets/thumbnails/nereids/nereid_siren_silence.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_wavewalker,Wavewalker,Nereids,Unit,cardRender,assets/cards/nereids/nereid_wavewalker.png,assets/cards/nereids/nereid_wavewalker.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_wavewalker,Wavewalker,Nereids,Unit,art,assets/art/nereids/nereid_wavewalker.png,assets/art/nereids/nereid_wavewalker.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_wavewalker,Wavewalker,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_wavewalker.png,assets/thumbnails/nereids/nereid_wavewalker.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_floodblade,Floodblade Duelist,Nereids,Unit,cardRender,assets/cards/nereids/nereid_floodblade.png,assets/cards/nereids/nereid_floodblade.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_floodblade,Floodblade Duelist,Nereids,Unit,art,assets/art/nereids/nereid_floodblade.png,assets/art/nereids/nereid_floodblade.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_floodblade,Floodblade Duelist,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_floodblade.png,assets/thumbnails/nereids/nereid_floodblade.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_water_wraith,Water Wraith,Nereids,Unit,cardRender,assets/cards/nereids/nereid_water_wraith.png,assets/cards/nereids/nereid_water_wraith.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_water_wraith,Water Wraith,Nereids,Unit,art,assets/art/nereids/nereid_water_wraith.png,assets/art/nereids/nereid_water_wraith.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_water_wraith,Water Wraith,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_water_wraith.png,assets/thumbnails/nereids/nereid_water_wraith.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_tidal_bolt,Tidal Bolt,Nereids,Spell,cardRender,assets/cards/nereids/nereid_tidal_bolt.png,assets/cards/nereids/nereid_tidal_bolt.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tidal_bolt,Tidal Bolt,Nereids,Spell,art,assets/art/nereids/nereid_tidal_bolt.png,assets/art/nereids/nereid_tidal_bolt.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tidal_bolt,Tidal Bolt,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_tidal_bolt.png,assets/thumbnails/nereids/nereid_tidal_bolt.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_siren_song,Siren Song,Nereids,Spell,cardRender,assets/cards/nereids/nereid_siren_song.png,assets/cards/nereids/nereid_siren_song.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_siren_song,Siren Song,Nereids,Spell,art,assets/art/nereids/nereid_siren_song.png,assets/art/nereids/nereid_siren_song.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_siren_song,Siren Song,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_siren_song.png,assets/thumbnails/nereids/nereid_siren_song.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_cleansing_tide,Cleansing Tide,Nereids,Spell,cardRender,assets/cards/nereids/nereid_cleansing_tide.png,assets/cards/nereids/nereid_cleansing_tide.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_cleansing_tide,Cleansing Tide,Nereids,Spell,art,assets/art/nereids/nereid_cleansing_tide.png,assets/art/nereids/nereid_cleansing_tide.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_cleansing_tide,Cleansing Tide,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_cleansing_tide.png,assets/thumbnails/nereids/nereid_cleansing_tide.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_void_current,Void Current,Nereids,Spell,cardRender,assets/cards/nereids/nereid_void_current.png,assets/cards/nereids/nereid_void_current.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_void_current,Void Current,Nereids,Spell,art,assets/art/nereids/nereid_void_current.png,assets/art/nereids/nereid_void_current.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_void_current,Void Current,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_void_current.png,assets/thumbnails/nereids/nereid_void_current.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_echoing_wave,Echoing Wave,Nereids,Spell,cardRender,assets/cards/nereids/nereid_echoing_wave.png,assets/cards/nereids/nereid_echoing_wave.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_echoing_wave,Echoing Wave,Nereids,Spell,art,assets/art/nereids/nereid_echoing_wave.png,assets/art/nereids/nereid_echoing_wave.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_echoing_wave,Echoing Wave,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_echoing_wave.png,assets/thumbnails/nereids/nereid_echoing_wave.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_riptide_lure,Riptide Lure,Nereids,Spell,cardRender,assets/cards/nereids/nereid_riptide_lure.png,assets/cards/nereids/nereid_riptide_lure.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_riptide_lure,Riptide Lure,Nereids,Spell,art,assets/art/nereids/nereid_riptide_lure.png,assets/art/nereids/nereid_riptide_lure.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_riptide_lure,Riptide Lure,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_riptide_lure.png,assets/thumbnails/nereids/nereid_riptide_lure.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_call_flood,Call the Flood,Nereids,Spell,cardRender,assets/cards/nereids/nereid_call_flood.png,assets/cards/nereids/nereid_call_flood.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_call_flood,Call the Flood,Nereids,Spell,art,assets/art/nereids/nereid_call_flood.png,assets/art/nereids/nereid_call_flood.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_call_flood,Call the Flood,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_call_flood.png,assets/thumbnails/nereids/nereid_call_flood.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_thorn_scout,Thorn Scout,Elphin,Unit,cardRender,assets/cards/elphin/elphin_thorn_scout.png,assets/cards/elphin/elphin_thorn_scout.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thorn_scout,Thorn Scout,Elphin,Unit,art,assets/art/elphin/elphin_thorn_scout.png,assets/art/elphin/elphin_thorn_scout.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thorn_scout,Thorn Scout,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_thorn_scout.png,assets/thumbnails/elphin/elphin_thorn_scout.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_sylvan_archer,Sylvan Archer,Elphin,Unit,cardRender,assets/cards/elphin/elphin_sylvan_archer.png,assets/cards/elphin/elphin_sylvan_archer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_sylvan_archer,Sylvan Archer,Elphin,Unit,art,assets/art/elphin/elphin_sylvan_archer.png,assets/art/elphin/elphin_sylvan_archer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_sylvan_archer,Sylvan Archer,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_sylvan_archer.png,assets/thumbnails/elphin/elphin_sylvan_archer.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_venomblade,Venomblade,Elphin,Unit,cardRender,assets/cards/elphin/elphin_venomblade.png,assets/cards/elphin/elphin_venomblade.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_venomblade,Venomblade,Elphin,Unit,art,assets/art/elphin/elphin_venomblade.png,assets/art/elphin/elphin_venomblade.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_venomblade,Venomblade,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_venomblade.png,assets/thumbnails/elphin/elphin_venomblade.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_briar_warden,Briar Warden,Elphin,Unit,cardRender,assets/cards/elphin/elphin_briar_warden.png,assets/cards/elphin/elphin_briar_warden.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_briar_warden,Briar Warden,Elphin,Unit,art,assets/art/elphin/elphin_briar_warden.png,assets/art/elphin/elphin_briar_warden.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_briar_warden,Briar Warden,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_briar_warden.png,assets/thumbnails/elphin/elphin_briar_warden.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_moonbow_adept,Moonbow Adept,Elphin,Unit,cardRender,assets/cards/elphin/elphin_moonbow_adept.png,assets/cards/elphin/elphin_moonbow_adept.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonbow_adept,Moonbow Adept,Elphin,Unit,art,assets/art/elphin/elphin_moonbow_adept.png,assets/art/elphin/elphin_moonbow_adept.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonbow_adept,Moonbow Adept,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_moonbow_adept.png,assets/thumbnails/elphin/elphin_moonbow_adept.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_grove_healer,Grove Healer,Elphin,Unit,cardRender,assets/cards/elphin/elphin_grove_healer.png,assets/cards/elphin/elphin_grove_healer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_grove_healer,Grove Healer,Elphin,Unit,art,assets/art/elphin/elphin_grove_healer.png,assets/art/elphin/elphin_grove_healer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_grove_healer,Grove Healer,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_grove_healer.png,assets/thumbnails/elphin/elphin_grove_healer.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_ancient_treant,Ancient Treant,Elphin,Unit,cardRender,assets/cards/elphin/elphin_ancient_treant.png,assets/cards/elphin/elphin_ancient_treant.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_ancient_treant,Ancient Treant,Elphin,Unit,art,assets/art/elphin/elphin_ancient_treant.png,assets/art/elphin/elphin_ancient_treant.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_ancient_treant,Ancient Treant,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_ancient_treant.png,assets/thumbnails/elphin/elphin_ancient_treant.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_binding_roots,Binding Roots,Elphin,Spell,cardRender,assets/cards/elphin/elphin_binding_roots.png,assets/cards/elphin/elphin_binding_roots.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_binding_roots,Binding Roots,Elphin,Spell,art,assets/art/elphin/elphin_binding_roots.png,assets/art/elphin/elphin_binding_roots.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_binding_roots,Binding Roots,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_binding_roots.png,assets/thumbnails/elphin/elphin_binding_roots.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_thorn_volley,Thorn Volley,Elphin,Spell,cardRender,assets/cards/elphin/elphin_thorn_volley.png,assets/cards/elphin/elphin_thorn_volley.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thorn_volley,Thorn Volley,Elphin,Spell,art,assets/art/elphin/elphin_thorn_volley.png,assets/art/elphin/elphin_thorn_volley.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thorn_volley,Thorn Volley,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_thorn_volley.png,assets/thumbnails/elphin/elphin_thorn_volley.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_forest_ambush,Forest Ambush,Elphin,Spell,cardRender,assets/cards/elphin/elphin_forest_ambush.png,assets/cards/elphin/elphin_forest_ambush.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_forest_ambush,Forest Ambush,Elphin,Spell,art,assets/art/elphin/elphin_forest_ambush.png,assets/art/elphin/elphin_forest_ambush.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_forest_ambush,Forest Ambush,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_forest_ambush.png,assets/thumbnails/elphin/elphin_forest_ambush.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_verdant_mending,Verdant Mending,Elphin,Spell,cardRender,assets/cards/elphin/elphin_verdant_mending.png,assets/cards/elphin/elphin_verdant_mending.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_verdant_mending,Verdant Mending,Elphin,Spell,art,assets/art/elphin/elphin_verdant_mending.png,assets/art/elphin/elphin_verdant_mending.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_verdant_mending,Verdant Mending,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_verdant_mending.png,assets/thumbnails/elphin/elphin_verdant_mending.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_moonlit_veil,Moonlit Veil,Elphin,Spell,cardRender,assets/cards/elphin/elphin_moonlit_veil.png,assets/cards/elphin/elphin_moonlit_veil.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonlit_veil,Moonlit Veil,Elphin,Spell,art,assets/art/elphin/elphin_moonlit_veil.png,assets/art/elphin/elphin_moonlit_veil.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonlit_veil,Moonlit Veil,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_moonlit_veil.png,assets/thumbnails/elphin/elphin_moonlit_veil.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_grove_cleanse,Grove Cleanse,Elphin,Spell,cardRender,assets/cards/elphin/elphin_grove_cleanse.png,assets/cards/elphin/elphin_grove_cleanse.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_grove_cleanse,Grove Cleanse,Elphin,Spell,art,assets/art/elphin/elphin_grove_cleanse.png,assets/art/elphin/elphin_grove_cleanse.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_grove_cleanse,Grove Cleanse,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_grove_cleanse.png,assets/thumbnails/elphin/elphin_grove_cleanse.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_vanguard_squire,Vanguard Squire,Humanum,Unit,cardRender,assets/cards/humanum/humanum_vanguard_squire.png,assets/cards/humanum/humanum_vanguard_squire.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_vanguard_squire,Vanguard Squire,Humanum,Unit,art,assets/art/humanum/humanum_vanguard_squire.png,assets/art/humanum/humanum_vanguard_squire.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_vanguard_squire,Vanguard Squire,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_vanguard_squire.png,assets/thumbnails/humanum/humanum_vanguard_squire.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_bastion_knight,Bastion Knight,Humanum,Unit,cardRender,assets/cards/humanum/humanum_bastion_knight.png,assets/cards/humanum/humanum_bastion_knight.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_bastion_knight,Bastion Knight,Humanum,Unit,art,assets/art/humanum/humanum_bastion_knight.png,assets/art/humanum/humanum_bastion_knight.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_bastion_knight,Bastion Knight,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_bastion_knight.png,assets/thumbnails/humanum/humanum_bastion_knight.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_holy_light,Holy Light,Humanum,Spell,cardRender,assets/cards/humanum/humanum_holy_light.png,assets/cards/humanum/humanum_holy_light.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_holy_light,Holy Light,Humanum,Spell,art,assets/art/humanum/humanum_holy_light.png,assets/art/humanum/humanum_holy_light.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_holy_light,Holy Light,Humanum,Spell,thumbnail,assets/thumbnails/humanum/humanum_holy_light.png,assets/thumbnails/humanum/humanum_holy_light.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_reef_scout,Reef Scout,Nereids,Unit,cardRender,assets/cards/nereids/nereid_reef_scout.png,assets/cards/nereids/nereid_reef_scout.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_reef_scout,Reef Scout,Nereids,Unit,art,assets/art/nereids/nereid_reef_scout.png,assets/art/nereids/nereid_reef_scout.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_reef_scout,Reef Scout,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_reef_scout.png,assets/thumbnails/nereids/nereid_reef_scout.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_tide_hexer,Tide Hexer,Nereids,Unit,cardRender,assets/cards/nereids/nereid_tide_hexer.png,assets/cards/nereids/nereid_tide_hexer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tide_hexer,Tide Hexer,Nereids,Unit,art,assets/art/nereids/nereid_tide_hexer.png,assets/art/nereids/nereid_tide_hexer.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_tide_hexer,Tide Hexer,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_tide_hexer.png,assets/thumbnails/nereids/nereid_tide_hexer.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_crashing_surge,Crashing Surge,Nereids,Spell,cardRender,assets/cards/nereids/nereid_crashing_surge.png,assets/cards/nereids/nereid_crashing_surge.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_crashing_surge,Crashing Surge,Nereids,Spell,art,assets/art/nereids/nereid_crashing_surge.png,assets/art/nereids/nereid_crashing_surge.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_crashing_surge,Crashing Surge,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_crashing_surge.png,assets/thumbnails/nereids/nereid_crashing_surge.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_canopy_runner,Canopy Runner,Elphin,Unit,cardRender,assets/cards/elphin/elphin_canopy_runner.png,assets/cards/elphin/elphin_canopy_runner.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_canopy_runner,Canopy Runner,Elphin,Unit,art,assets/art/elphin/elphin_canopy_runner.png,assets/art/elphin/elphin_canopy_runner.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_canopy_runner,Canopy Runner,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_canopy_runner.png,assets/thumbnails/elphin/elphin_canopy_runner.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_starbloom_mystic,Starbloom Mystic,Elphin,Unit,cardRender,assets/cards/elphin/elphin_starbloom_mystic.png,assets/cards/elphin/elphin_starbloom_mystic.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_starbloom_mystic,Starbloom Mystic,Elphin,Unit,art,assets/art/elphin/elphin_starbloom_mystic.png,assets/art/elphin/elphin_starbloom_mystic.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_starbloom_mystic,Starbloom Mystic,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_starbloom_mystic.png,assets/thumbnails/elphin/elphin_starbloom_mystic.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_thicket_grasp,Thicket Grasp,Elphin,Spell,cardRender,assets/cards/elphin/elphin_thicket_grasp.png,assets/cards/elphin/elphin_thicket_grasp.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thicket_grasp,Thicket Grasp,Elphin,Spell,art,assets/art/elphin/elphin_thicket_grasp.png,assets/art/elphin/elphin_thicket_grasp.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thicket_grasp,Thicket Grasp,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_thicket_grasp.png,assets/thumbnails/elphin/elphin_thicket_grasp.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_field_chaplain,Field Chaplain,Humanum,Unit,cardRender,assets/cards/humanum/humanum_field_chaplain.png,assets/cards/humanum/humanum_field_chaplain.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_field_chaplain,Field Chaplain,Humanum,Unit,art,assets/art/humanum/humanum_field_chaplain.png,assets/art/humanum/humanum_field_chaplain.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_field_chaplain,Field Chaplain,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_field_chaplain.png,assets/thumbnails/humanum/humanum_field_chaplain.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_oathkeeper,Oathkeeper,Humanum,Unit,cardRender,assets/cards/humanum/humanum_oathkeeper.png,assets/cards/humanum/humanum_oathkeeper.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_oathkeeper,Oathkeeper,Humanum,Unit,art,assets/art/humanum/humanum_oathkeeper.png,assets/art/humanum/humanum_oathkeeper.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_oathkeeper,Oathkeeper,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_oathkeeper.png,assets/thumbnails/humanum/humanum_oathkeeper.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,cardRender,assets/cards/humanum/humanum_eagle_eye_arbalest.png,assets/cards/humanum/humanum_eagle_eye_arbalest.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,art,assets/art/humanum/humanum_eagle_eye_arbalest.png,assets/art/humanum/humanum_eagle_eye_arbalest.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,thumbnail,assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png,assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_rallying_standard,Rallying Standard,Humanum,Artifact,cardRender,assets/cards/humanum/humanum_rallying_standard.png,assets/cards/humanum/humanum_rallying_standard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_rallying_standard,Rallying Standard,Humanum,Artifact,art,assets/art/humanum/humanum_rallying_standard.png,assets/art/humanum/humanum_rallying_standard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_rallying_standard,Rallying Standard,Humanum,Artifact,thumbnail,assets/thumbnails/humanum/humanum_rallying_standard.png,assets/thumbnails/humanum/humanum_rallying_standard.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,cardRender,assets/cards/humanum/humanum_sunlance_volley.png,assets/cards/humanum/humanum_sunlance_volley.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,art,assets/art/humanum/humanum_sunlance_volley.png,assets/art/humanum/humanum_sunlance_volley.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,thumbnail,assets/thumbnails/humanum/humanum_sunlance_volley.png,assets/thumbnails/humanum/humanum_sunlance_volley.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,cardRender,assets/cards/nereids/nereid_shoal_skirmisher.png,assets/cards/nereids/nereid_shoal_skirmisher.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,art,assets/art/nereids/nereid_shoal_skirmisher.png,assets/art/nereids/nereid_shoal_skirmisher.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_shoal_skirmisher.png,assets/thumbnails/nereids/nereid_shoal_skirmisher.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,cardRender,assets/cards/nereids/nereid_brineblade_rogue.png,assets/cards/nereids/nereid_brineblade_rogue.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,art,assets/art/nereids/nereid_brineblade_rogue.png,assets/art/nereids/nereid_brineblade_rogue.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_brineblade_rogue.png,assets/thumbnails/nereids/nereid_brineblade_rogue.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_undertow_adept,Undertow Adept,Nereids,Unit,cardRender,assets/cards/nereids/nereid_undertow_adept.png,assets/cards/nereids/nereid_undertow_adept.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_undertow_adept,Undertow Adept,Nereids,Unit,art,assets/art/nereids/nereid_undertow_adept.png,assets/art/nereids/nereid_undertow_adept.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_undertow_adept,Undertow Adept,Nereids,Unit,thumbnail,assets/thumbnails/nereids/nereid_undertow_adept.png,assets/thumbnails/nereids/nereid_undertow_adept.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_mist_veil,Mist Veil,Nereids,Spell,cardRender,assets/cards/nereids/nereid_mist_veil.png,assets/cards/nereids/nereid_mist_veil.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_mist_veil,Mist Veil,Nereids,Spell,art,assets/art/nereids/nereid_mist_veil.png,assets/art/nereids/nereid_mist_veil.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_mist_veil,Mist Veil,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_mist_veil.png,assets/thumbnails/nereids/nereid_mist_veil.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,nereid_drowning_grip,Drowning Grip,Nereids,Spell,cardRender,assets/cards/nereids/nereid_drowning_grip.png,assets/cards/nereids/nereid_drowning_grip.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_drowning_grip,Drowning Grip,Nereids,Spell,art,assets/art/nereids/nereid_drowning_grip.png,assets/art/nereids/nereid_drowning_grip.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,nereid_drowning_grip,Drowning Grip,Nereids,Spell,thumbnail,assets/thumbnails/nereids/nereid_drowning_grip.png,assets/thumbnails/nereids/nereid_drowning_grip.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_rootling_guard,Rootling Guard,Elphin,Unit,cardRender,assets/cards/elphin/elphin_rootling_guard.png,assets/cards/elphin/elphin_rootling_guard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_rootling_guard,Rootling Guard,Elphin,Unit,art,assets/art/elphin/elphin_rootling_guard.png,assets/art/elphin/elphin_rootling_guard.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_rootling_guard,Rootling Guard,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_rootling_guard.png,assets/thumbnails/elphin/elphin_rootling_guard.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,cardRender,assets/cards/elphin/elphin_duskleaf_ranger.png,assets/cards/elphin/elphin_duskleaf_ranger.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,art,assets/art/elphin/elphin_duskleaf_ranger.png,assets/art/elphin/elphin_duskleaf_ranger.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_duskleaf_ranger.png,assets/thumbnails/elphin/elphin_duskleaf_ranger.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,cardRender,assets/cards/elphin/elphin_wildwood_sentinel.png,assets/cards/elphin/elphin_wildwood_sentinel.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,art,assets/art/elphin/elphin_wildwood_sentinel.png,assets/art/elphin/elphin_wildwood_sentinel.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,thumbnail,assets/thumbnails/elphin/elphin_wildwood_sentinel.png,assets/thumbnails/elphin/elphin_wildwood_sentinel.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_thornsnare,Thornsnare,Elphin,Spell,cardRender,assets/cards/elphin/elphin_thornsnare.png,assets/cards/elphin/elphin_thornsnare.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thornsnare,Thornsnare,Elphin,Spell,art,assets/art/elphin/elphin_thornsnare.png,assets/art/elphin/elphin_thornsnare.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_thornsnare,Thornsnare,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_thornsnare.png,assets/thumbnails/elphin/elphin_thornsnare.png,True,True,True,True,"[256, 384]",PNG
+runtime_card,elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,cardRender,assets/cards/elphin/elphin_moonwell_ward.png,assets/cards/elphin/elphin_moonwell_ward.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,art,assets/art/elphin/elphin_moonwell_ward.png,assets/art/elphin/elphin_moonwell_ward.png,True,True,True,True,"[1024, 1536]",PNG
+runtime_card,elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,thumbnail,assets/thumbnails/elphin/elphin_moonwell_ward.png,assets/thumbnails/elphin/elphin_moonwell_ward.png,True,True,True,True,"[256, 384]",PNG
+leader,humanum_darius,Emperor Darius,Humanum,Leader,cardRender,assets/cards/leaders/humanum_darius.png,assets/cards/leaders/humanum_darius.png,True,True,True,True,"[1024, 1536]",PNG
+leader,humanum_darius,Emperor Darius,Humanum,Leader,art,assets/art/leaders/humanum_darius.png,assets/art/leaders/humanum_darius.png,True,True,True,True,"[1024, 1536]",PNG
+leader,humanum_darius,Emperor Darius,Humanum,Leader,thumbnail,assets/thumbnails/leaders/humanum_darius.png,assets/thumbnails/leaders/humanum_darius.png,True,True,True,True,"[256, 384]",PNG
+leader,nereid_leader,"Thalassa, Tide-Sovereign",Nereids,Leader,cardRender,assets/cards/leaders/nereid_leader.png,assets/cards/leaders/nereid_leader.png,True,True,True,True,"[1024, 1536]",PNG
+leader,nereid_leader,"Thalassa, Tide-Sovereign",Nereids,Leader,art,assets/art/leaders/nereid_leader.png,assets/art/leaders/nereid_leader.png,True,True,True,True,"[1024, 1536]",PNG
+leader,nereid_leader,"Thalassa, Tide-Sovereign",Nereids,Leader,thumbnail,assets/thumbnails/leaders/nereid_leader.png,assets/thumbnails/leaders/nereid_leader.png,True,True,True,True,"[256, 384]",PNG
+leader,elphin_faelan,Faelan Thornpiercer,Elphin,Leader,cardRender,assets/cards/leaders/elphin_faelan.png,assets/cards/leaders/elphin_faelan.png,True,True,True,True,"[1024, 1536]",PNG
+leader,elphin_faelan,Faelan Thornpiercer,Elphin,Leader,art,assets/art/leaders/elphin_faelan.png,assets/art/leaders/elphin_faelan.png,True,True,True,True,"[1024, 1536]",PNG
+leader,elphin_faelan,Faelan Thornpiercer,Elphin,Leader,thumbnail,assets/thumbnails/leaders/elphin_faelan.png,assets/thumbnails/leaders/elphin_faelan.png,True,True,True,True,"[256, 384]",PNG
+support_building,building_encampment,Encampment,Neutral,Building,cardRender,assets/cards/buildings/building_encampment.png,assets/cards/buildings/building_encampment.png,True,True,True,True,"[1024, 1536]",PNG
+support_building,building_encampment,Encampment,Neutral,Building,art,assets/art/buildings/building_encampment.png,assets/art/buildings/building_encampment.png,True,True,True,True,"[1024, 1536]",PNG
+support_building,building_encampment,Encampment,Neutral,Building,thumbnail,assets/thumbnails/buildings/building_encampment.png,assets/thumbnails/buildings/building_encampment.png,True,True,True,True,"[256, 384]",PNG

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Corn Game v0.91 — Rail Narrow / Preview Repair</title>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}h1,h2{color:#f4c430}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}</style></head>
+<body><h1>v0.91 — Rail Narrow / Card Preview Repair</h1>
+<div class="card"><p>This patch narrows the command rail by another 10% and repairs the blank Card Preview by using robust full-card render fallbacks.</p></div>
+<h2>Implemented</h2>
+<ul>
+<li>Command rail reduced to about 297px.</li>
+<li>Card Preview renders the selected card's finished card image.</li>
+<li>If one image path fails, the preview tries the card render path, full-card helper path, and fallback asset paths.</li>
+<li>Old mixed stat/art previews remain hidden.</li>
+</ul>
+<h2>Rules impact</h2><p>No gameplay, balance, deck, terrain, targeting, or bot logic changes.</p></body></html>

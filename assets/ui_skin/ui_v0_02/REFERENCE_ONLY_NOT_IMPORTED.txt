@@ -1,0 +1,2 @@
+ui/panels, ui/buttons, and ui/frames from corn_game_ui_skin_v0_02 are reference-only and were not imported into the active runtime asset tree.
+This preserves the v0.47 frontskin while importing only safe additive folders.

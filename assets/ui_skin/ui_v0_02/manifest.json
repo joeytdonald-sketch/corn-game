@@ -1,0 +1,770 @@
+{
+  "package": "corn_game_ui_skin_v0_02",
+  "version": "ui_v0_02",
+  "status": "approved_direction_art_handoff",
+  "type": "visual_only_additive_ui_skin_package",
+  "directWebBuildChanges": false,
+  "purpose": "Art department package for v0.47-preserving board/tile/background UI skin pass.",
+  "scope": {
+    "visualOnly": true,
+    "preserve": [
+      "v0.47 frontskin",
+      "v0.46 rules and data",
+      "art_manifest.json",
+      "current card/leader runtime art",
+      "card IDs",
+      "rules text",
+      "deck lists",
+      "gameplay logic"
+    ],
+    "doNotChange": [
+      "card IDs",
+      "rules text",
+      "deck lists",
+      "gameplay logic",
+      "balance",
+      "runtime art manifest semantics",
+      "web build directly"
+    ],
+    "safeImportFolders": [
+      "ui/background",
+      "ui/board",
+      "ui/faction_accents",
+      "ui/icons",
+      "ui/overlays",
+      "ui/css"
+    ],
+    "referenceOnlyFolders": [
+      "ui/panels",
+      "ui/buttons",
+      "ui/frames"
+    ]
+  },
+  "css": {
+    "file": "ui/css/corn_game_ui_skin_v0_02.css",
+    "loadAfter": "existing v0.47 stylesheet",
+    "policy": "additive only"
+  },
+  "knownQaFixes": [
+    {
+      "issue": "selected-card preview chop-off",
+      "fix": "use full runtime card preview and object-fit: contain",
+      "reference": "qa/selected_card_chop_off_reference.png"
+    }
+  ],
+  "assets": [
+    {
+      "path": "ui/background/board_background_main.png",
+      "category": "background",
+      "role": "board/tabletop background",
+      "importPolicy": "safe_additive",
+      "notes": "Additive only. Do not replace v0.47 panel/frontskin components.",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      }
+    },
+    {
+      "path": "ui/background/page_tabletop_texture_dark.png",
+      "category": "background",
+      "role": "board/tabletop background",
+      "importPolicy": "safe_additive",
+      "notes": "Additive only. Do not replace v0.47 panel/frontskin components.",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      }
+    },
+    {
+      "path": "ui/background/page_tabletop_texture_light.png",
+      "category": "background",
+      "role": "board/tabletop background",
+      "importPolicy": "safe_additive",
+      "notes": "Additive only. Do not replace v0.47 panel/frontskin components.",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_plains.png",
+      "category": "board_tile",
+      "role": "plains terrain tile visual",
+      "importPolicy": "safe_additive",
+      "state": "plains",
+      "notes": "Optional visual layer for existing runtime tile component.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_forest.png",
+      "category": "board_tile",
+      "role": "forest terrain tile visual",
+      "importPolicy": "safe_additive",
+      "state": "forest",
+      "notes": "Optional visual layer for existing runtime tile component.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_water.png",
+      "category": "board_tile",
+      "role": "water terrain tile visual",
+      "importPolicy": "safe_additive",
+      "state": "water",
+      "notes": "Optional visual layer for existing runtime tile component.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_flood.png",
+      "category": "board_tile",
+      "role": "flood terrain tile visual",
+      "importPolicy": "safe_additive",
+      "state": "flood",
+      "notes": "Optional visual layer for existing runtime tile component.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_mountain.png",
+      "category": "board_tile",
+      "role": "mountain terrain tile visual",
+      "importPolicy": "safe_additive",
+      "state": "mountain",
+      "notes": "Optional visual layer for existing runtime tile component.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_hover.png",
+      "category": "board_tile_overlay",
+      "role": "hover state",
+      "importPolicy": "safe_additive",
+      "state": "hover",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_selected.png",
+      "category": "board_tile_overlay",
+      "role": "selected state",
+      "importPolicy": "safe_additive",
+      "state": "selected",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_legal_move.png",
+      "category": "board_tile_overlay",
+      "role": "legal move state",
+      "importPolicy": "safe_additive",
+      "state": "legal_move",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_legal_attack.png",
+      "category": "board_tile_overlay",
+      "role": "legal attack state",
+      "importPolicy": "safe_additive",
+      "state": "legal_attack",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_spell_target.png",
+      "category": "board_tile_overlay",
+      "role": "spell target state",
+      "importPolicy": "safe_additive",
+      "state": "spell_target",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_disabled.png",
+      "category": "board_tile_overlay",
+      "role": "disabled state",
+      "importPolicy": "safe_additive",
+      "state": "disabled",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_player_zone_p1.png",
+      "category": "board_tile_overlay",
+      "role": "player one zone",
+      "importPolicy": "safe_additive",
+      "state": "player_zone_p1",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_player_zone_p2.png",
+      "category": "board_tile_overlay",
+      "role": "player two zone",
+      "importPolicy": "safe_additive",
+      "state": "player_zone_p2",
+      "notes": "Transparent/contained overlay. Should sit above terrain and below units.",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/player_zone_label_plaque.png",
+      "category": "board_ornament",
+      "role": "player zone label plaque",
+      "importPolicy": "safe_additive",
+      "notes": "Optional ornament only.",
+      "dimensions": {
+        "width": 320,
+        "height": 100
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_humanum.png",
+      "category": "faction_accent",
+      "role": "humanum accent strip",
+      "importPolicy": "safe_additive",
+      "state": "humanum",
+      "notes": "Safe additive faction accent. Do not replace runtime art.",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_nereids.png",
+      "category": "faction_accent",
+      "role": "nereids accent strip",
+      "importPolicy": "safe_additive",
+      "state": "nereids",
+      "notes": "Safe additive faction accent. Do not replace runtime art.",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_elphin.png",
+      "category": "faction_accent",
+      "role": "elphin accent strip",
+      "importPolicy": "safe_additive",
+      "state": "elphin",
+      "notes": "Safe additive faction accent. Do not replace runtime art.",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_neutral.png",
+      "category": "faction_accent",
+      "role": "neutral accent strip",
+      "importPolicy": "safe_additive",
+      "state": "neutral",
+      "notes": "Safe additive faction accent. Do not replace runtime art.",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/icons/icon_mana.png",
+      "category": "icon",
+      "role": "mana icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_deck.png",
+      "category": "icon",
+      "role": "deck icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_graveyard.png",
+      "category": "icon",
+      "role": "graveyard icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_hand.png",
+      "category": "icon",
+      "role": "hand icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_settings.png",
+      "category": "icon",
+      "role": "settings icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_help.png",
+      "category": "icon",
+      "role": "help icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_attack.png",
+      "category": "icon",
+      "role": "attack icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_health.png",
+      "category": "icon",
+      "role": "health icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_move.png",
+      "category": "icon",
+      "role": "move icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_range.png",
+      "category": "icon",
+      "role": "range icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_turn.png",
+      "category": "icon",
+      "role": "turn icon",
+      "importPolicy": "safe_additive",
+      "notes": "Optional additive icon. Does not change gameplay.",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/panels/panel_left_main.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 520,
+        "height": 1200
+      }
+    },
+    {
+      "path": "ui/panels/panel_right_main.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 520,
+        "height": 1200
+      }
+    },
+    {
+      "path": "ui/panels/panel_top_hud.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 1600,
+        "height": 180
+      }
+    },
+    {
+      "path": "ui/panels/panel_bottom_hand_tray.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 1600,
+        "height": 220
+      }
+    },
+    {
+      "path": "ui/panels/panel_section_header.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 560,
+        "height": 140
+      }
+    },
+    {
+      "path": "ui/panels/panel_setup_screen.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 760,
+        "height": 880
+      }
+    },
+    {
+      "path": "ui/frames/frame_selected_card.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 620,
+        "height": 900
+      }
+    },
+    {
+      "path": "ui/frames/frame_inspector_panel.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 560,
+        "height": 840
+      }
+    },
+    {
+      "path": "ui/frames/frame_action_feed.png",
+      "category": "reference_only_frontskin",
+      "role": "visual reference only \u2014 do not auto-import over v0.47",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "notes": "Included for style reference. Must not replace v0.47 frontskin unless separately approved.",
+      "dimensions": {
+        "width": 760,
+        "height": 360
+      }
+    },
+    {
+      "path": "ui/buttons/button_primary_normal.png",
+      "category": "reference_only_button",
+      "role": "primary button normal reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "normal",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_primary_hover.png",
+      "category": "reference_only_button",
+      "role": "primary button hover reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "hover",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_primary_selected.png",
+      "category": "reference_only_button",
+      "role": "primary button selected reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "selected",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_primary_disabled.png",
+      "category": "reference_only_button",
+      "role": "primary button disabled reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "disabled",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_secondary_normal.png",
+      "category": "reference_only_button",
+      "role": "secondary button normal reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "normal",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_secondary_hover.png",
+      "category": "reference_only_button",
+      "role": "secondary button hover reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "hover",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_secondary_selected.png",
+      "category": "reference_only_button",
+      "role": "secondary button selected reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "selected",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_secondary_disabled.png",
+      "category": "reference_only_button",
+      "role": "secondary button disabled reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "disabled",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_end_turn_normal.png",
+      "category": "reference_only_button",
+      "role": "end_turn button normal reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "normal",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_end_turn_hover.png",
+      "category": "reference_only_button",
+      "role": "end_turn button hover reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "hover",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_end_turn_selected.png",
+      "category": "reference_only_button",
+      "role": "end_turn button selected reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "selected",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/buttons/button_end_turn_disabled.png",
+      "category": "reference_only_button",
+      "role": "end_turn button disabled reference",
+      "importPolicy": "reference_only_do_not_auto_import",
+      "state": "disabled",
+      "notes": "Reference only. Preserve existing v0.47 buttons unless separately approved.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/overlays/button_hover_glow.png",
+      "category": "overlay",
+      "role": "additive hover overlay for existing v0.47 button",
+      "importPolicy": "safe_additive",
+      "state": "hover",
+      "notes": "Use as overlay only; does not replace button art.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/overlays/button_selected_glow.png",
+      "category": "overlay",
+      "role": "additive selected overlay for existing v0.47 button",
+      "importPolicy": "safe_additive",
+      "state": "selected",
+      "notes": "Use as overlay only; does not replace button art.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/overlays/button_disabled_wash.png",
+      "category": "overlay",
+      "role": "additive disabled overlay for existing v0.47 button",
+      "importPolicy": "safe_additive",
+      "state": "disabled",
+      "notes": "Use as overlay only; does not replace button art.",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      }
+    },
+    {
+      "path": "ui/css/corn_game_ui_skin_v0_02.css",
+      "category": "css",
+      "role": "additive v0.47-preserving skin CSS",
+      "importPolicy": "safe_additive",
+      "notes": "Load after v0.47 CSS. Does not modify game code."
+    },
+    {
+      "path": "style_notes/style_tokens_v0_02.json",
+      "category": "style_notes",
+      "role": "style token JSON",
+      "importPolicy": "safe_additive"
+    },
+    {
+      "path": "style_notes/ui_skin_notes.md",
+      "category": "style_notes",
+      "role": "main style and scope notes",
+      "importPolicy": "safe_additive"
+    },
+    {
+      "path": "integration/INTEGRATION_CONTRACT.md",
+      "category": "integration",
+      "role": "integration contract",
+      "importPolicy": "safe_additive"
+    },
+    {
+      "path": "qa/selected_card_chop_off_reference.png",
+      "category": "qa",
+      "role": "reference screenshot for chop-off issue",
+      "importPolicy": "safe_additive",
+      "dimensions": {
+        "width": 1100,
+        "height": 650
+      }
+    },
+    {
+      "path": "mockups/board_tile_style_sheet.png",
+      "category": "mockup",
+      "role": "board tile style sheet",
+      "importPolicy": "safe_additive",
+      "dimensions": {
+        "width": 1200,
+        "height": 760
+      }
+    },
+    {
+      "path": "mockups/desktop_main_v047_additive.png",
+      "category": "mockup",
+      "role": "desktop additive skin mockup",
+      "importPolicy": "safe_additive",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      }
+    },
+    {
+      "path": "mockups/selected_card_no_crop_rule.png",
+      "category": "mockup",
+      "role": "selected card no-crop mockup",
+      "importPolicy": "safe_additive",
+      "dimensions": {
+        "width": 900,
+        "height": 900
+      }
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+
+/* v0.95 — Card Preview +10% / Map Filters +20% Length Patch */
+
+:root {
+  --cg92-rail-w: 297px !important;
+  --cg93-rail-w: 297px !important;
+  --cg94-rail-w: 297px !important;
+  --cg95-rail-w: 297px;
+
+  /* v0.94 preview 414px + 10% = ~456px */
+  --cg92-preview-h: 456px !important;
+  --cg93-preview-h: 456px !important;
+  --cg94-preview-h: 456px !important;
+  --cg95-preview-h: 456px;
+
+  /* v0.94 map filters 58px + 20% = ~70px */
+  --cg95-filter-h: 70px;
+
+  --cg95-action-h: 72px;
+  --cg95-row-h: 25px;
+}
+
+/* Preserve narrowed command rail. */
+body.cg77-layout-reset #cg77Shell {
+  grid-template-columns: minmax(0, calc(100vw - var(--cg95-rail-w))) var(--cg95-rail-w) !important;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  width: var(--cg95-rail-w) !important;
+  min-width: var(--cg95-rail-w) !important;
+  max-width: var(--cg95-rail-w) !important;
+  grid-template-rows:
+    42px
+    var(--cg95-action-h)
+    var(--cg95-preview-h)
+    var(--cg95-filter-h)
+    var(--cg95-row-h)
+    var(--cg95-row-h)
+    var(--cg95-row-h)
+    var(--cg95-row-h) !important;
+  gap: 5px !important;
+  padding: 5px !important;
+  overflow: hidden !important;
+}
+
+/* Compact Action Feed slightly to pay for longer preview/filter panels. */
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  height: var(--cg95-action-h) !important;
+  min-height: var(--cg95-action-h) !important;
+  max-height: var(--cg95-action-h) !important;
+  overflow: hidden !important;
+}
+
+/* Card Preview: +10% longer than v0.94. */
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  height: var(--cg95-preview-h) !important;
+  min-height: var(--cg95-preview-h) !important;
+  max-height: var(--cg95-preview-h) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase {
+  height: calc(var(--cg95-preview-h) - 34px) !important;
+  min-height: calc(var(--cg95-preview-h) - 34px) !important;
+  width: 100% !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg92-card-only-preview,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg93-card-preview-frame,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg94-card-preview-frame {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg92-card-only-preview img,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg93-card-preview-frame img,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg94-card-preview-frame img {
+  display: block !important;
+  max-width: 96% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  box-shadow: 0 13px 30px rgba(0,0,0,.46) !important;
+}
+
+/* Map Filters: +20% longer than v0.94. */
+body.cg77-layout-reset #cg77Rail #mapFiltersV089 {
+  height: var(--cg95-filter-h) !important;
+  min-height: var(--cg95-filter-h) !important;
+  max-height: var(--cg95-filter-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #mapFiltersV089 .cg89-filter-title {
+  height: 20px !important;
+  padding: 4px 7px 0 !important;
+  font-size: .62rem !important;
+}
+
+body.cg77-layout-reset #mapFiltersV089 .cg89-filter-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  padding: 4px 6px 6px !important;
+}
+
+body.cg77-layout-reset #mapFiltersV089 button {
+  min-height: 21px !important;
+  font-size: .50rem !important;
+  padding: 1px 3px !important;
+}
+
+/* Lower dropdown rows stay stable and compact. */
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074,
+body.cg77-layout-reset #cg77Rail #referenceRailV074,
+body.cg77-layout-reset #cg77Rail #developerRailV074 {
+  height: var(--cg95-row-h) !important;
+  min-height: var(--cg95-row-h) !important;
+  max-height: var(--cg95-row-h) !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg92-preview-h: 426px !important;
+    --cg93-preview-h: 426px !important;
+    --cg94-preview-h: 426px !important;
+    --cg95-preview-h: 426px;
+    --cg95-action-h: 66px;
+    --cg95-filter-h: 66px;
+    --cg95-row-h: 24px;
+  }
+}

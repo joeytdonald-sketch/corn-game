@@ -1,0 +1,55 @@
+cardId,name,faction,type,layer,path,dimensions,changedFromV104
+humanum_field_chaplain,Field Chaplain,Humanum,Unit,art,assets/art/humanum/humanum_field_chaplain.png,"(1024, 1536)",True
+humanum_field_chaplain,Field Chaplain,Humanum,Unit,cards,assets/cards/humanum/humanum_field_chaplain.png,"(1024, 1536)",True
+humanum_field_chaplain,Field Chaplain,Humanum,Unit,thumbnails,assets/thumbnails/humanum/humanum_field_chaplain.png,"(256, 384)",True
+humanum_oathkeeper,Oathkeeper,Humanum,Unit,art,assets/art/humanum/humanum_oathkeeper.png,"(1024, 1536)",True
+humanum_oathkeeper,Oathkeeper,Humanum,Unit,cards,assets/cards/humanum/humanum_oathkeeper.png,"(1024, 1536)",True
+humanum_oathkeeper,Oathkeeper,Humanum,Unit,thumbnails,assets/thumbnails/humanum/humanum_oathkeeper.png,"(256, 384)",True
+humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,art,assets/art/humanum/humanum_eagle_eye_arbalest.png,"(1024, 1536)",True
+humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,cards,assets/cards/humanum/humanum_eagle_eye_arbalest.png,"(1024, 1536)",True
+humanum_eagle_eye_arbalest,Eagle-Eye Arbalest,Humanum,Unit,thumbnails,assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png,"(256, 384)",True
+humanum_rallying_standard,Rallying Standard,Humanum,Artifact,art,assets/art/humanum/humanum_rallying_standard.png,"(1024, 1536)",True
+humanum_rallying_standard,Rallying Standard,Humanum,Artifact,cards,assets/cards/humanum/humanum_rallying_standard.png,"(1024, 1536)",True
+humanum_rallying_standard,Rallying Standard,Humanum,Artifact,thumbnails,assets/thumbnails/humanum/humanum_rallying_standard.png,"(256, 384)",True
+humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,art,assets/art/humanum/humanum_sunlance_volley.png,"(1024, 1536)",True
+humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,cards,assets/cards/humanum/humanum_sunlance_volley.png,"(1024, 1536)",True
+humanum_sunlance_volley,Sunlance Volley,Humanum,Spell,thumbnails,assets/thumbnails/humanum/humanum_sunlance_volley.png,"(256, 384)",True
+nereid_floodblade,Floodblade Duelist,Nereids,Unit,art,assets/art/nereids/nereid_floodblade.png,"(1024, 1536)",True
+nereid_floodblade,Floodblade Duelist,Nereids,Unit,cards,assets/cards/nereids/nereid_floodblade.png,"(1024, 1536)",True
+nereid_floodblade,Floodblade Duelist,Nereids,Unit,thumbnails,assets/thumbnails/nereids/nereid_floodblade.png,"(256, 384)",True
+nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,art,assets/art/nereids/nereid_brineblade_rogue.png,"(1024, 1536)",True
+nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,cards,assets/cards/nereids/nereid_brineblade_rogue.png,"(1024, 1536)",True
+nereid_brineblade_rogue,Brineblade Rogue,Nereids,Unit,thumbnails,assets/thumbnails/nereids/nereid_brineblade_rogue.png,"(256, 384)",True
+nereid_undertow_adept,Undertow Adept,Nereids,Unit,art,assets/art/nereids/nereid_undertow_adept.png,"(1024, 1536)",True
+nereid_undertow_adept,Undertow Adept,Nereids,Unit,cards,assets/cards/nereids/nereid_undertow_adept.png,"(1024, 1536)",True
+nereid_undertow_adept,Undertow Adept,Nereids,Unit,thumbnails,assets/thumbnails/nereids/nereid_undertow_adept.png,"(256, 384)",True
+nereid_mist_veil,Mist Veil,Nereids,Spell,art,assets/art/nereids/nereid_mist_veil.png,"(1024, 1536)",True
+nereid_mist_veil,Mist Veil,Nereids,Spell,cards,assets/cards/nereids/nereid_mist_veil.png,"(1024, 1536)",True
+nereid_mist_veil,Mist Veil,Nereids,Spell,thumbnails,assets/thumbnails/nereids/nereid_mist_veil.png,"(256, 384)",True
+nereid_drowning_grip,Drowning Grip,Nereids,Spell,art,assets/art/nereids/nereid_drowning_grip.png,"(1024, 1536)",True
+nereid_drowning_grip,Drowning Grip,Nereids,Spell,cards,assets/cards/nereids/nereid_drowning_grip.png,"(1024, 1536)",True
+nereid_drowning_grip,Drowning Grip,Nereids,Spell,thumbnails,assets/thumbnails/nereids/nereid_drowning_grip.png,"(256, 384)",True
+nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,art,assets/art/nereids/nereid_shoal_skirmisher.png,"(1024, 1536)",True
+nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,cards,assets/cards/nereids/nereid_shoal_skirmisher.png,"(1024, 1536)",True
+nereid_shoal_skirmisher,Shoal Skirmisher,Nereids,Unit,thumbnails,assets/thumbnails/nereids/nereid_shoal_skirmisher.png,"(256, 384)",True
+elphin_rootling_guard,Rootling Guard,Elphin,Unit,art,assets/art/elphin/elphin_rootling_guard.png,"(1024, 1536)",True
+elphin_rootling_guard,Rootling Guard,Elphin,Unit,cards,assets/cards/elphin/elphin_rootling_guard.png,"(1024, 1536)",True
+elphin_rootling_guard,Rootling Guard,Elphin,Unit,thumbnails,assets/thumbnails/elphin/elphin_rootling_guard.png,"(256, 384)",True
+elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,art,assets/art/elphin/elphin_duskleaf_ranger.png,"(1024, 1536)",True
+elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,cards,assets/cards/elphin/elphin_duskleaf_ranger.png,"(1024, 1536)",True
+elphin_duskleaf_ranger,Duskleaf Ranger,Elphin,Unit,thumbnails,assets/thumbnails/elphin/elphin_duskleaf_ranger.png,"(256, 384)",True
+elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,art,assets/art/elphin/elphin_wildwood_sentinel.png,"(1024, 1536)",True
+elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,cards,assets/cards/elphin/elphin_wildwood_sentinel.png,"(1024, 1536)",True
+elphin_wildwood_sentinel,Wildwood Sentinel,Elphin,Unit,thumbnails,assets/thumbnails/elphin/elphin_wildwood_sentinel.png,"(256, 384)",True
+elphin_thornsnare,Thornsnare,Elphin,Spell,art,assets/art/elphin/elphin_thornsnare.png,"(1024, 1536)",True
+elphin_thornsnare,Thornsnare,Elphin,Spell,cards,assets/cards/elphin/elphin_thornsnare.png,"(1024, 1536)",True
+elphin_thornsnare,Thornsnare,Elphin,Spell,thumbnails,assets/thumbnails/elphin/elphin_thornsnare.png,"(256, 384)",True
+elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,art,assets/art/elphin/elphin_moonwell_ward.png,"(1024, 1536)",True
+elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,cards,assets/cards/elphin/elphin_moonwell_ward.png,"(1024, 1536)",True
+elphin_moonwell_ward,Moonwell Ward,Elphin,Spell,thumbnails,assets/thumbnails/elphin/elphin_moonwell_ward.png,"(256, 384)",True
+elphin_thorn_scout,Thorn Scout,Elphin,Unit,art,assets/art/elphin/elphin_thorn_scout.png,"(1024, 1536)",True
+elphin_thorn_scout,Thorn Scout,Elphin,Unit,cards,assets/cards/elphin/elphin_thorn_scout.png,"(1024, 1536)",True
+elphin_thorn_scout,Thorn Scout,Elphin,Unit,thumbnails,assets/thumbnails/elphin/elphin_thorn_scout.png,"(256, 384)",True
+nereid_wavewalker,Wavewalker,Nereids,Unit,art,assets/art/nereids/nereid_wavewalker.png,"(1024, 1536)",True
+nereid_wavewalker,Wavewalker,Nereids,Unit,cards,assets/cards/nereids/nereid_wavewalker.png,"(1024, 1536)",True
+nereid_wavewalker,Wavewalker,Nereids,Unit,thumbnails,assets/thumbnails/nereids/nereid_wavewalker.png,"(256, 384)",True

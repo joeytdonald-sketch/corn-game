@@ -1,0 +1,22 @@
+{
+  "version": "v0.74",
+  "sourceFeedback": "User provided Canva mockup with board centre, hand bottom, and blank right-side area for labelled dropdowns.",
+  "implemented": [
+    "Themed right command rail",
+    "Labelled dropdown sections",
+    "Tile/threat/dev/reference panels collapsed by default",
+    "Hand dock kept at bottom of play area",
+    "Board overlays set to slight opacity with hover/focus clarity",
+    "Combat forecast docked in command rail"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

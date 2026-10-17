@@ -1,0 +1,21 @@
+{
+  "version": "v0.94",
+  "sourceFeedback": [
+    "Increase the length of the card preview by a further 25%."
+  ],
+  "implemented": [
+    "Card Preview height increased by ~25% from v0.93",
+    "Full-card-only renderer preserved",
+    "Narrow rail preserved"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

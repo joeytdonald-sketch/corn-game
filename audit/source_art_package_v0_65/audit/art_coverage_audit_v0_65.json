@@ -1,0 +1,62 @@
+{
+  "runtimeCardCount": 65,
+  "leaderCount": 3,
+  "missingFullCardBefore": [
+    "nereid_floodblade",
+    "humanum_field_chaplain",
+    "humanum_oathkeeper",
+    "humanum_eagle_eye_arbalest",
+    "humanum_rallying_standard",
+    "humanum_sunlance_volley",
+    "nereid_shoal_skirmisher",
+    "nereid_brineblade_rogue",
+    "nereid_undertow_adept",
+    "nereid_mist_veil",
+    "nereid_drowning_grip",
+    "elphin_rootling_guard",
+    "elphin_duskleaf_ranger",
+    "elphin_wildwood_sentinel",
+    "elphin_thornsnare",
+    "elphin_moonwell_ward"
+  ],
+  "newArtCreated": [
+    "nereid_floodblade",
+    "humanum_field_chaplain",
+    "humanum_oathkeeper",
+    "humanum_eagle_eye_arbalest",
+    "humanum_rallying_standard",
+    "humanum_sunlance_volley",
+    "nereid_shoal_skirmisher",
+    "nereid_brineblade_rogue",
+    "nereid_undertow_adept",
+    "nereid_mist_veil",
+    "nereid_drowning_grip",
+    "elphin_rootling_guard",
+    "elphin_duskleaf_ranger",
+    "elphin_wildwood_sentinel",
+    "elphin_thornsnare",
+    "elphin_moonwell_ward"
+  ],
+  "thumbnailRepairs": [
+    "nereid_stalker",
+    "nereid_tideguard",
+    "nereid_sentinel",
+    "nereid_tidecaller",
+    "nereid_water_sprite",
+    "nereid_siren_silence",
+    "nereid_wavewalker",
+    "nereid_water_wraith",
+    "nereid_tidal_bolt",
+    "nereid_siren_song",
+    "nereid_void_current",
+    "nereid_echoing_wave",
+    "nereid_riptide_lure",
+    "nereid_reef_scout",
+    "nereid_tide_hexer"
+  ],
+  "coverageAfter": {
+    "missingCards": [],
+    "missingArt": [],
+    "missingThumbnails": []
+  }
+}

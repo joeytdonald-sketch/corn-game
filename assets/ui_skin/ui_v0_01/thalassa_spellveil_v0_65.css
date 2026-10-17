@@ -1,0 +1,38 @@
+
+/* v0.65 — Thalassa Spellveil & Bot Combat Sense Test */
+
+body.thalassa-spellveil-v065 #expendBtn.call-tide-ready-v065 {
+  border-color: rgba(80, 205, 255, 0.72);
+  box-shadow: 0 0 16px rgba(80, 205, 255, 0.26), inset 0 0 16px rgba(80, 205, 255, 0.10);
+}
+
+.hex.call-tide-target-v065,
+.hex.legal-tile-target.call-tide-target-v065 {
+  stroke: #62d8ff !important;
+  stroke-width: 4 !important;
+  filter: drop-shadow(0 0 8px rgba(98,216,255,.72));
+}
+
+.v065-balance-note {
+  margin-top: .5rem;
+  padding: .55rem .65rem;
+  border-radius: 12px;
+  border: 1px solid rgba(98,216,255,.28);
+  background: rgba(17, 60, 75, .22);
+  color: #d8f8ff;
+  font-size: .8rem;
+  font-weight: 800;
+}
+
+.v063-status-pill.spellveil {
+  color: #cfefff;
+  border-color: rgba(98,216,255,0.42);
+  background: rgba(25,95,130,0.22);
+}
+
+.v063-status-pill.tidesovereign,
+.v063-status-pill.callthetide {
+  color: #e4ffe1;
+  border-color: rgba(124,255,170,0.35);
+  background: rgba(30,105,72,0.20);
+}

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game UI Reskin Foundation v0.47</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#11191d;color:#f2e7c3}
+h1,h2{color:#f0d182} code{background:#0b1113;padding:.1rem .3rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem;font-size:.9rem}td,th{border-bottom:1px solid rgba(240,209,130,.18);padding:.45rem;text-align:left;vertical-align:top}th{color:#f0d182}
+.card{border:1px solid rgba(240,209,130,.24);border-radius:12px;padding:1rem;margin:1rem 0;background:#142026}
+</style></head><body>
+<h1>UI Reskin Foundation v0.47</h1>
+<div class="card">
+<p>Imported package: <code>corn_game_ui_skin_v0_01</code> / <code>ui_v0_01</code></p>
+<p>Result: visual-only skin layer added to the current v0.46 gameplay baseline.</p>
+<p>No rules, card IDs, deck lists, balance values, or gameplay logic were intentionally changed.</p>
+</div>
+<h2>Review result</h2>
+<ul>
+<li>Manifest found and valid.</li>
+<li>All manifest asset files exist.</li>
+<li>All declared image dimensions match the files.</li>
+<li>Package CSS URL references resolve.</li>
+<li>Mockups included: 3.</li>
+<li>No missing required UI folders detected.</li>
+</ul>
+<h2>Implemented runtime layer</h2>
+<pre><code>assets/ui_manifest.json
+assets/ui_skin/ui_v0_01/manifest.json
+assets/ui_skin/ui_v0_01/ui/ui_skin.css
+assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css</code></pre>
+<h2>Mockups</h2>
+<ul><li><code>mockups/desktop_main.png</code></li><li><code>mockups/selected_card_panel.png</code></li><li><code>mockups/setup_screen.png</code></li></ul>
+<h2>Assets</h2>
+<table><tr><th>Path</th><th>Category</th><th>Role</th><th>State</th><th>Dimensions</th></tr><tr><td><code>ui/background/board_background_main.png</code></td><td>background</td><td>main board surface</td><td></td><td>1600×900</td></tr>
+<tr><td><code>ui/background/page_tabletop_texture_dark.png</code></td><td>background</td><td>tabletop texture</td><td></td><td>1600×900</td></tr>
+<tr><td><code>ui/background/page_tabletop_texture_light.png</code></td><td>background</td><td>tabletop texture light</td><td></td><td>1600×900</td></tr>
+<tr><td><code>ui/panels/panel_left_main.png</code></td><td>panel</td><td>left main panel</td><td></td><td>520×1200</td></tr>
+<tr><td><code>ui/panels/panel_right_main.png</code></td><td>panel</td><td>right main panel</td><td></td><td>520×1200</td></tr>
+<tr><td><code>ui/panels/panel_top_hud.png</code></td><td>panel</td><td>top HUD strip</td><td></td><td>1600×180</td></tr>
+<tr><td><code>ui/panels/panel_bottom_hand_tray.png</code></td><td>panel</td><td>bottom hand tray</td><td></td><td>1600×220</td></tr>
+<tr><td><code>ui/panels/panel_section_header.png</code></td><td>panel</td><td>section header plaque</td><td></td><td>560×140</td></tr>
+<tr><td><code>ui/panels/panel_setup_screen.png</code></td><td>panel</td><td>setup options panel</td><td></td><td>760×880</td></tr>
+<tr><td><code>ui/frames/frame_selected_card.png</code></td><td>frame</td><td>selected card frame</td><td></td><td>620×900</td></tr>
+<tr><td><code>ui/frames/frame_inspector_panel.png</code></td><td>frame</td><td>inspector frame</td><td></td><td>560×840</td></tr>
+<tr><td><code>ui/frames/frame_action_feed.png</code></td><td>frame</td><td>action feed frame</td><td></td><td>760×360</td></tr>
+<tr><td><code>ui/buttons/button_primary_normal.png</code></td><td>button</td><td>primary button</td><td>normal</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_primary_hover.png</code></td><td>button</td><td>primary button</td><td>hover</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_primary_selected.png</code></td><td>button</td><td>primary button</td><td>selected</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_primary_disabled.png</code></td><td>button</td><td>primary button</td><td>disabled</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_secondary_normal.png</code></td><td>button</td><td>secondary button</td><td>normal</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_secondary_hover.png</code></td><td>button</td><td>secondary button</td><td>hover</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_secondary_selected.png</code></td><td>button</td><td>secondary button</td><td>selected</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_secondary_disabled.png</code></td><td>button</td><td>secondary button</td><td>disabled</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_end_turn_normal.png</code></td><td>button</td><td>end_turn button</td><td>normal</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_end_turn_hover.png</code></td><td>button</td><td>end_turn button</td><td>hover</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_end_turn_selected.png</code></td><td>button</td><td>end_turn button</td><td>selected</td><td>420×120</td></tr>
+<tr><td><code>ui/buttons/button_end_turn_disabled.png</code></td><td>button</td><td>end_turn button</td><td>disabled</td><td>420×120</td></tr>
+<tr><td><code>ui/board/tile_terrain_plains.png</code></td><td>board</td><td>plains terrain tile</td><td></td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_terrain_forest.png</code></td><td>board</td><td>forest terrain tile</td><td></td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_terrain_water.png</code></td><td>board</td><td>water terrain tile</td><td></td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_terrain_flood.png</code></td><td>board</td><td>flood terrain tile</td><td></td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_terrain_mountain.png</code></td><td>board</td><td>mountain terrain tile</td><td></td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_hover.png</code></td><td>board</td><td>tile overlay</td><td>hover</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_selected.png</code></td><td>board</td><td>tile overlay</td><td>selected</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_legal_move.png</code></td><td>board</td><td>tile overlay</td><td>legal_move</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_legal_attack.png</code></td><td>board</td><td>tile overlay</td><td>legal_attack</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_spell_target.png</code></td><td>board</td><td>tile overlay</td><td>spell_target</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_disabled.png</code></td><td>board</td><td>tile overlay</td><td>disabled</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_player_zone_p1.png</code></td><td>board</td><td>tile overlay</td><td>player_zone_p1</td><td>192×168</td></tr>
+<tr><td><code>ui/board/tile_overlay_player_zone_p2.png</code></td><td>board</td><td>tile overlay</td><td>player_zone_p2</td><td>192×168</td></tr>
+<tr><td><code>ui/board/player_zone_label_plaque.png</code></td><td>board</td><td>player zone label plaque</td><td></td><td>320×100</td></tr>
+<tr><td><code>ui/faction_accents/accent_humanum.png</code></td><td>faction accent</td><td>humanum accent</td><td></td><td>640×96</td></tr>
+<tr><td><code>ui/faction_accents/accent_nereids.png</code></td><td>faction accent</td><td>nereids accent</td><td></td><td>640×96</td></tr>
+<tr><td><code>ui/faction_accents/accent_elphin.png</code></td><td>faction accent</td><td>elphin accent</td><td></td><td>640×96</td></tr>
+<tr><td><code>ui/faction_accents/accent_neutral.png</code></td><td>faction accent</td><td>neutral accent</td><td></td><td>640×96</td></tr>
+<tr><td><code>ui/icons/icon_mana.png</code></td><td>icon</td><td>mana icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_deck.png</code></td><td>icon</td><td>deck icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_graveyard.png</code></td><td>icon</td><td>graveyard icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_hand.png</code></td><td>icon</td><td>hand icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_settings.png</code></td><td>icon</td><td>settings icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_help.png</code></td><td>icon</td><td>help icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_attack.png</code></td><td>icon</td><td>attack icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_health.png</code></td><td>icon</td><td>health icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_move.png</code></td><td>icon</td><td>move icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_range.png</code></td><td>icon</td><td>range icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/icons/icon_turn.png</code></td><td>icon</td><td>turn icon</td><td></td><td>128×128</td></tr>
+<tr><td><code>ui/ui_skin.css</code></td><td>stylesheet</td><td>visual-only CSS skin</td><td></td><td>×</td></tr>
+<tr><td><code>mockups/desktop_main.png</code></td><td>mockup</td><td>desktop main screen</td><td></td><td>1920×1080</td></tr>
+<tr><td><code>mockups/selected_card_panel.png</code></td><td>mockup</td><td>selected card panel</td><td></td><td>900×1200</td></tr>
+<tr><td><code>mockups/setup_screen.png</code></td><td>mockup</td><td>setup screen</td><td></td><td>1920×1080</td></tr>
+</table>
+</body></html>

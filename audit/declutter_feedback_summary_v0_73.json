@@ -1,0 +1,15 @@
+{
+  "version": "v0.73",
+  "feedback": [
+    "Bot appears inactive",
+    "Tile registry/inspector cannot be minimised",
+    "Rallying Standard/artifact art missing",
+    "UI feels cluttered"
+  ],
+  "response": [
+    "Added Bot Recovery panel and watchdog",
+    "Collapsed tile/inspection panels by default",
+    "Added card image fallback thumbnail -> sanitized art",
+    "Added tool dock and close/minimise controls"
+  ]
+}

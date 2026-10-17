@@ -1,0 +1,250 @@
+
+/* v0.88 — Preview / Turn Actions / Map Filters Polish
+   Targets latest screenshot feedback:
+   - Card Preview needs to feel zoomed and focused on the selected card.
+   - Turn Actions must not keep opening by itself.
+   - Map Filters is slightly chopped off.
+*/
+
+:root {
+  --cg88-action-feed-h: 158px;
+  --cg88-card-preview-h: 258px;
+  --cg88-map-filters-h: 104px;
+  --cg88-turn-h: 36px;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  grid-template-rows:
+    42px
+    var(--cg88-action-feed-h)
+    var(--cg88-card-preview-h)
+    var(--cg88-map-filters-h)
+    var(--cg88-turn-h)
+    36px
+    36px
+    36px !important;
+  gap: 7px !important;
+  overflow: hidden !important;
+}
+
+/* Action Feed remains first, but slightly shorter so card preview + filters breathe. */
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  grid-row: 2 !important;
+  height: var(--cg88-action-feed-h) !important;
+}
+
+/* Card Preview: directly under action feed, larger visual focus, no cut off. */
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  grid-row: 3 !important;
+  height: var(--cg88-card-preview-h) !important;
+  min-height: var(--cg88-card-preview-h) !important;
+  max-height: var(--cg88-card-preview-h) !important;
+  position: relative !important;
+  inset: auto !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel > *:not(summary),
+body.cg77-layout-reset #cg77Rail .cg77-card-preview > *:not(summary) {
+  display: block !important;
+}
+
+.cg88-preview-card {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 10px;
+  padding: 10px;
+  color: #f1e5bc;
+  height: calc(var(--cg88-card-preview-h) - 34px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.cg88-preview-artbox {
+  width: 132px;
+  height: 172px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(244,196,48,.24);
+  background: rgba(0,0,0,.35);
+  box-shadow: 0 10px 24px rgba(0,0,0,.35);
+}
+
+.cg88-preview-artbox img,
+.cg88-preview-artbox .cg88-preview-art-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cg88-preview-art-fallback {
+  display: grid !important;
+  place-items: center;
+  color: #d8c88a;
+  font-weight: 900;
+  font-size: .68rem;
+  text-align: center;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.cg88-preview-main {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cg88-preview-title {
+  color: #fff0b4;
+  font-weight: 1000;
+  font-size: .82rem;
+  line-height: 1.12;
+  margin-bottom: 3px;
+}
+
+.cg88-preview-meta {
+  color: #cdbf8e;
+  font-size: .63rem;
+  line-height: 1.15;
+  margin-bottom: 7px;
+}
+
+.cg88-preview-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 7px 0;
+}
+
+.cg88-preview-stat {
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 8px;
+  background: rgba(255,255,255,.045);
+  text-align: center;
+  padding: 4px 2px;
+  font-size: .54rem;
+  color: #d7cda5;
+}
+
+.cg88-preview-stat strong {
+  display: block;
+  color: #fff;
+  font-size: .74rem;
+}
+
+.cg88-preview-chips {
+  max-height: 44px;
+  overflow: hidden;
+}
+
+.cg88-preview-chip {
+  display: inline-block;
+  margin: 2px 3px 2px 0;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(98,216,255,.12);
+  border: 1px solid rgba(98,216,255,.22);
+  color: #dffaff;
+  font-size: .56rem;
+  font-weight: 850;
+}
+
+.cg88-preview-text {
+  max-height: 56px;
+  overflow-y: auto;
+  font-size: .64rem;
+  line-height: 1.16;
+  color: #e7ddba;
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 6px;
+  margin-top: 6px;
+}
+
+.cg88-preview-empty {
+  height: calc(var(--cg88-card-preview-h) - 34px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  color: #cdbf8e;
+  text-align: center;
+  font-weight: 850;
+  font-size: .78rem;
+}
+
+/* Map Filters: no chopped-off bottom row. Use 4 columns / 2 rows. */
+body.cg77-layout-reset #mapFiltersV087,
+body.cg77-layout-reset #mapFiltersV088 {
+  grid-row: 4 !important;
+  height: var(--cg88-map-filters-h) !important;
+  min-height: var(--cg88-map-filters-h) !important;
+  overflow: hidden !important;
+}
+
+#mapFiltersV087 .cg87-filter-grid,
+#mapFiltersV088 .cg87-filter-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 8px 8px !important;
+}
+
+#mapFiltersV087 button,
+#mapFiltersV088 button {
+  min-height: 27px !important;
+  font-size: .55rem !important;
+  padding: 2px 4px !important;
+}
+
+/* Turn Actions: respect user state; do not force-open itself. */
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions {
+  grid-row: 5 !important;
+  height: var(--cg88-turn-h) !important;
+  min-height: var(--cg88-turn-h) !important;
+  max-height: var(--cg88-turn-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074:not([open]) > *:not(summary),
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions:not([open]) > *:not(summary) {
+  display: none !important;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions[open] {
+  position: absolute !important;
+  right: 7px !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  height: 260px !important;
+  max-height: 260px !important;
+  z-index: 8 !important;
+  overflow-y: auto !important;
+}
+
+/* Keep lower utility dropdowns in their rows. */
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074 { grid-row: 6 !important; }
+body.cg77-layout-reset #cg77Rail #referenceRailV074 { grid-row: 7 !important; }
+body.cg77-layout-reset #cg77Rail #developerRailV074 { grid-row: 8 !important; }
+
+@media (max-height: 860px) {
+  :root {
+    --cg88-action-feed-h: 146px;
+    --cg88-card-preview-h: 238px;
+    --cg88-map-filters-h: 98px;
+  }
+  .cg88-preview-card {
+    grid-template-columns: 118px 1fr;
+  }
+  .cg88-preview-artbox {
+    width: 118px;
+    height: 154px;
+  }
+  .cg88-preview-text {
+    max-height: 44px;
+  }
+}

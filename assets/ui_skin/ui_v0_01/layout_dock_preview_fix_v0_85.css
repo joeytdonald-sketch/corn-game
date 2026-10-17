@@ -1,0 +1,289 @@
+
+/* v0.85 — Dock / Preview / Hand / Leader Lock Fixes */
+
+:root {
+  --cg85-hand-h: 190px;
+  --cg85-card-w: 96px;
+  --cg85-card-h: 132px;
+}
+
+/* Leader bars: hard-lock left, centre spacer, and right so P2 never shifts. */
+body.cg77-layout-reset #cg77Top #leaderHealthBarsV064,
+body.cg77-layout-reset #cg77Top .leader-health-bars-v064 {
+  display: block !important;
+  position: absolute !important;
+  inset: 10px 10px !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 .cg85-p1-leader,
+body.cg77-layout-reset .leader-health-bars-v064 .cg85-p1-leader {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: calc((100% - 300px) / 2) !important;
+  height: 96px !important;
+  min-height: 96px !important;
+  max-height: 96px !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 .cg85-turn-spacer,
+body.cg77-layout-reset .leader-health-bars-v064 .cg85-turn-spacer {
+  position: absolute !important;
+  top: 0 !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: 260px !important;
+  height: 1px !important;
+  min-height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  visibility: hidden !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #leaderHealthBarsV064 .cg85-p2-leader,
+body.cg77-layout-reset .leader-health-bars-v064 .cg85-p2-leader {
+  position: absolute !important;
+  top: 0 !important;
+  right: 0 !important;
+  width: calc((100% - 300px) / 2) !important;
+  height: 96px !important;
+  min-height: 96px !important;
+  max-height: 96px !important;
+}
+
+body.cg77-layout-reset #cg77TurnMini {
+  top: 15px !important;
+  width: 268px !important;
+  z-index: 240 !important;
+}
+
+/* Shift "How to win" slightly up and make it less intrusive. */
+body.cg77-layout-reset #cg77Board .v072-win-helper,
+body.cg77-layout-reset .v072-win-helper {
+  top: 2px !important;
+  opacity: .50 !important;
+  font-size: .62rem !important;
+}
+
+/* Board action dock: put it near the board-left edge, not over the central hex field. */
+body.cg77-layout-reset #cg77Board {
+  --cg84-action-dock-left: 12px !important;
+  --cg84-action-dock-bottom: 132px !important;
+}
+
+body.cg77-layout-reset #boardActionDockV084 {
+  left: 12px !important;
+  bottom: 132px !important;
+  width: 214px !important;
+  grid-template-columns: 1fr !important;
+  gap: 6px !important;
+  padding: 7px !important;
+  border-radius: 16px !important;
+  opacity: .80 !important;
+  pointer-events: auto !important;
+}
+
+body.cg77-layout-reset #boardActionDockV084:hover,
+body.cg77-layout-reset #boardActionDockV084:focus-within {
+  opacity: .97 !important;
+}
+
+body.cg77-layout-reset #boardActionDockV084 button {
+  min-height: 34px !important;
+  font-size: .68rem !important;
+}
+
+body.cg77-layout-reset #cardAbilityHintV084 {
+  max-width: 200px !important;
+  white-space: normal !important;
+  font-size: .58rem !important;
+  line-height: 1.12 !important;
+}
+
+/* Make threat panel remain below the dock. */
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 8px !important;
+  bottom: 8px !important;
+  width: 316px !important;
+  height: 116px !important;
+}
+
+/* Hand: reduce clipping while keeping fewer/larger cards. */
+body.cg77-layout-reset #cg77Hand {
+  min-height: var(--cg85-hand-h) !important;
+  height: var(--cg85-hand-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand details.card-panel {
+  inset: 8px 10px 10px !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand details.card-panel > summary {
+  min-height: 28px !important;
+  padding: 5px 10px !important;
+}
+
+body.cg77-layout-reset #cg77Hand #hand,
+body.cg77-layout-reset #cg77Hand .traditional-zone-board {
+  height: calc(var(--cg85-hand-h) - 48px) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-hand {
+  height: 136px !important;
+  min-height: 136px !important;
+  gap: 9px !important;
+  padding: 2px 4px 8px !important;
+  align-items: flex-start !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: var(--cg85-card-w) !important;
+  width: var(--cg85-card-w) !important;
+  height: var(--cg85-card-h) !important;
+  max-height: var(--cg85-card-h) !important;
+  flex: 0 0 var(--cg85-card-w) !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 78px !important;
+  min-height: 78px !important;
+}
+
+/* Card Preview: compact rail card, always open, not full-card/render-heavy, not cut off. */
+body.cg77-layout-reset #cg77Rail {
+  grid-template-rows: 42px 178px 132px 34px 34px 34px minmax(238px, 1fr) !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview {
+  grid-row: 7 !important;
+  position: relative !important;
+  height: auto !important;
+  min-height: 238px !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  position: relative !important;
+  inset: auto !important;
+  height: auto !important;
+  min-height: 238px !important;
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel > *:not(summary),
+body.cg77-layout-reset #cg77Rail .cg77-card-preview > *:not(summary) {
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-card {
+  padding: 8px;
+  color: #f1e5bc;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-head {
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-art {
+  width: 54px;
+  height: 54px;
+  border-radius: 9px;
+  object-fit: cover;
+  background: rgba(0,0,0,.35);
+  border: 1px solid rgba(244,196,48,.18);
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-title {
+  color: #fff0b4;
+  font-weight: 1000;
+  font-size: .76rem;
+  line-height: 1.1;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-meta {
+  color: #cdbf8e;
+  font-size: .62rem;
+  line-height: 1.15;
+  margin-top: 2px;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-stat {
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 8px;
+  background: rgba(255,255,255,.045);
+  text-align: center;
+  padding: 4px 2px;
+  font-size: .54rem;
+  color: #d7cda5;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-stat strong {
+  display: block;
+  color: #fff;
+  font-size: .72rem;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-text {
+  max-height: 72px;
+  overflow-y: auto;
+  font-size: .64rem;
+  line-height: 1.18;
+  color: #e7ddba;
+  border-top: 1px solid rgba(255,255,255,.08);
+  padding-top: 7px;
+}
+
+body.cg77-layout-reset #cg77Rail .cg85-preview-chip {
+  display: inline-block;
+  margin: 2px 3px 2px 0;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(98,216,255,.12);
+  border: 1px solid rgba(98,216,255,.22);
+  color: #dffaff;
+  font-size: .56rem;
+  font-weight: 850;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions[open] {
+  height: 132px !important;
+  overflow-y: auto !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg85-hand-h: 182px;
+    --cg85-card-w: 92px;
+    --cg85-card-h: 126px;
+  }
+  body.cg77-layout-reset #boardActionDockV084 {
+    bottom: 116px !important;
+    width: 198px !important;
+  }
+  body.cg77-layout-reset #cg77Rail {
+    grid-template-rows: 40px 160px 124px 32px 32px 32px minmax(218px, 1fr) !important;
+  }
+}

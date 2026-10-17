@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Corn Game — Quickstart v0.23</title>
+  <style>
+    :root { --bg:#15150f; --panel:#242316; --text:#f3efd6; --muted:#c8c199; --accent:#f4c430; --line:rgba(244,196,48,.22); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:radial-gradient(circle at top,#2b270f,var(--bg)); color:var(--text); line-height:1.45; }
+    header { padding:1.2rem 1.4rem; background:rgba(20,20,12,.9); border-bottom:2px solid var(--line); position:sticky; top:0; z-index:2; }
+    h1 { margin:0; font-size:1.7rem; } p.sub { margin:.2rem 0 0; color:var(--muted); }
+    main { max-width:1080px; margin:0 auto; padding:1rem; display:grid; gap:1rem; }
+    section { background:rgba(36,35,22,.92); border:1px solid var(--line); border-radius:16px; padding:1rem; }
+    h2 { margin:.1rem 0 .6rem; color:var(--accent); font-size:1.15rem; }
+    ul, ol { padding-left:1.25rem; margin:.45rem 0; }
+    li { margin:.25rem 0; }
+    table { width:100%; border-collapse:collapse; margin:.5rem 0; overflow:hidden; border-radius:10px; }
+    th,td { border:1px solid rgba(255,255,255,.12); padding:.55rem; vertical-align:top; }
+    th { background:#1f1b10; color:#fff2b0; text-align:left; }
+    .callout { background:#3a3215; border-left:5px solid var(--accent); padding:.8rem; border-radius:12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1rem; }
+    code { background:#111; padding:.08rem .25rem; border-radius:5px; color:#fff1a6; }
+    .small { color:var(--muted); font-size:.92rem; }
+    a { color:#ffe17a; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>🌽 The Corn Game — Quickstart</h1>
+  <p class="sub">Prototype v0.23 • mid-game reference</p>
+</header>
+<main>
+  <section class="callout"><strong>Win condition:</strong> reduce the enemy Leader to 0 Health. If a Leader dies, that player loses immediately.</section>
+
+  <section>
+    <h2>Turn structure</h2>
+    <ol>
+      <li><strong>Start:</strong> gain/refill mana, draw 1 after the initial start, resolve start effects and status ticks.</li>
+      <li><strong>Action:</strong> play cards, spawn Units, equip Artifacts, cast Spells, move, attack, Expend, Sacrifice, or use abilities.</li>
+      <li><strong>Combat:</strong> resolve attacks, First Strike, Shield/Armour/Pierce/Cleave, retaliation, deaths, Last Wish, and Slayer.</li>
+      <li><strong>End:</strong> resolve end effects and pass turn.</li>
+    </ol>
+  </section>
+
+  <section class="grid">
+    <div><h2>Core actions</h2><ul>
+      <li><strong>Play Unit:</strong> click Unit card, then legal spawn tile.</li>
+      <li><strong>Move:</strong> click Unit, then green tile. AP cost appears on move tiles.</li>
+      <li><strong>Attack:</strong> click Unit, then red enemy target. Costs 1 AP.</li>
+      <li><strong>Cast Spell:</strong> click Spell, choose allied source Unit/Leader, then target Unit or tile.</li>
+      <li><strong>Equip Artifact:</strong> click Artifact, then allied Unit/Leader.</li>
+      <li><strong>Sacrifice:</strong> destroy your own non-Leader Unit; it goes to Graveyard.</li>
+      <li><strong>Absorb:</strong> select a Unit with Absorb, click <em>Absorb Selected</em>, then choose a legal enemy target.</li>
+    </ul></div>
+    <div><h2>Web UI</h2><ul>
+      <li><strong>Green outline:</strong> legal move/spawn.</li>
+      <li><strong>Red outline:</strong> legal attack.</li>
+      <li><strong>Purple:</strong> spell range/targeting.</li>
+      <li><strong>Dashed overlays:</strong> Aura, Taunt, Shield arc, Reactive, range previews.</li>
+      <li><strong>Inspector:</strong> selected card or Unit details.</li>
+      <li><strong>Active Statuses:</strong> current temporary effects.</li>
+      <li><strong>Game Log:</strong> exact resolution record.</li>
+    </ul></div>
+  </section>
+
+  <section>
+    <h2>Combat reference</h2>
+    <table><tr><th>Rule</th><th>Meaning</th></tr>
+      <tr><td>Ranged</td><td>Can attack within printed range by hex distance. Current rules do not require line of sight.</td></tr>
+      <tr><td>Retaliation</td><td>Defender retaliates only if it can legally attack the attacker.</td></tr>
+      <tr><td>First Strike</td><td>Deals damage before normal combat. If it kills the defender, retaliation may not happen.</td></tr>
+      <tr><td>Shield</td><td><code>Shield (1)</code> by default; reduces frontal combat damage from the 3-hex front arc.</td></tr>
+      <tr><td>Armour</td><td>Reduces incoming damage by its value.</td></tr>
+      <tr><td>Pierce</td><td>Extra damage may continue through a target in a straight line.</td></tr>
+      <tr><td>Cleave</td><td>Hits the main melee target and the two adjacent front-side hexes for full damage.</td></tr>
+      <tr><td>Slayer</td><td>Triggers when this Unit kills an enemy Unit.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Status / keyword quick reference</h2>
+    <table><tr><th>Keyword</th><th>Meaning</th></tr>
+      <tr><td>Aura (X)</td><td>Affects Units/tiles within X hexes.</td></tr>
+      <tr><td>Root (X)</td><td>Cannot move; can still attack if able.</td></tr>
+      <tr><td>Stun (X)</td><td>Cannot move, attack, or use activated abilities.</td></tr>
+      <tr><td>Silence (X)</td><td>Loses printed, keyword, and activated abilities.</td></tr>
+      <tr><td>Nullify (X)</td><td>Silenced, loses buffs/debuffs, and gains no Artifact/Aura/external benefits.</td></tr>
+      <tr><td>Purge</td><td>Removes buffs, debuffs, and statuses, but not printed abilities or Artifacts.</td></tr>
+      <tr><td>Poison (X)</td><td>Applied by combat damage; ticks at Upkeep.</td></tr>
+      <tr><td>Cloak (X)</td><td>Hidden/untargetable for duration unless revealed.</td></tr>
+      <tr><td>Taunt (X)</td><td>Enemies in range must attack the Taunting Unit if able, or forfeit.</td></tr>
+      <tr><td>Reactive</td><td>Free attack when an enemy moves within range, once per enemy per turn.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    
+      <h2>Terrain Randomiser</h2>
+      <ul>
+        <li>The terrain randomiser changes only the central/main board.</li>
+        <li>Player zones stay fixed and are not randomised.</li>
+        <li>Use a seed to reproduce a board layout.</li>
+        <li>Presets: Balanced, Watery, Forested, Rugged.</li>
+        <li>Optional starting Flood can be enabled for Nereid-heavy tests.</li>
+        <li>The randomiser protects zone entry cells and checks for a passable route between player sides.</li>
+      </ul>
+
+      <h2>Terrain and Nereid mechanics</h2>
+    <table><tr><th>Rule</th><th>Meaning</th></tr>
+      <tr><td>Water</td><td>Costs +1 AP to enter. Waterwalk treats Water as normal terrain.</td></tr>
+      <tr><td>Flood</td><td>Counts as Water with no movement penalty. Flood can be created by spells/effects and consumed by Absorb.</td></tr>
+      <tr><td>Mountain</td><td>Impassable except to Flying or special movement.</td></tr>
+      <tr><td>Waterwalk</td><td>Entering Water costs 1 AP instead of 2.</td></tr>
+      <tr><td>Floodwalk</td><td>Flood synergy keyword. Flood is currently normal-cost terrain for all Units.</td></tr>
+      <tr><td>Absorb (X)</td><td>A Unit may use Absorb only while occupying Water or Flood. If on Flood, consume that Flood tile as part of the effect. If on natural Water, Water remains.</td></tr>
+      <tr><td>Push</td><td>Move the target away from the source. Direct tile first; if illegal, use the fixed fallback order.</td></tr>
+      <tr><td>Pull</td><td>Move the target toward the source. If the direct tile is illegal, move to the nearest legal adjacent tile that reduces distance to the source. Ties use deterministic fallback order.</td></tr>
+      <tr><td>Flood tile targeting</td><td>Some Flood spells target a tile rather than a Unit after a spell source is chosen.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Zones, piles, and flow</h2>
+    <ul>
+      <li><strong>Player zones:</strong> Units normally spawn in their player zone unless a card says otherwise.</li>
+      <li><strong>Graveyard:</strong> used Spells, dead Units, sacrificed Units, and attached Artifacts from dead bearers go here.</li>
+      <li><strong>Deck/hand:</strong> draw 1 at the start of each non-initial turn in the current prototype.</li>
+    </ul>
+    <p class="small">Prototype note: the Ability Matrix and current build notes remain the source of truth until the full handbook is consolidated.</p>
+  </section>
+</main>
+<h2>Deck Builder</h2><p>In setup, choose a deck for each player. In the sidebar, use the Deck Builder to load templates, add cards from the Card Library, export/import deck lists, and save custom prototype decks.</p><h2>Turn Flow</h2><p>The prototype uses Start → Action → End. The Action phase contains movement, attacks, spells, artifacts, and abilities; there is no separate Main/Combat split.</p><h2>Cloak targeting reminder</h2><p>Cloaked enemy Units or Leaders cannot be targeted by enemy spells or attacks while Cloak is active. If a target cannot be selected, check Cloak, range, and target restrictions.</p><h2>Cleanse/Purge and Cloak</h2><p>Cleanse and Purge can target Cloaked Units or Leaders. When applied to a Cloaked target, Cloak is suppressed for the effect duration, allowing normal targeting while suppression lasts.</p><h2>Cloak exceptions</h2><p>Cleanse, Purge, Silence, and Nullify can target Cloaked Units or Leaders. Riptide Lure is Pull (1), Range 2.</p><h2>Human playtest UI</h2><p>The prototype now separates a compact Action Feed from the full Game Log. Use the Selected Unit / Card panel for current stats, status effects, keywords, and rules text.</p><h2>Playtest layout</h2><p>The playtest view prioritises board state, selected card/unit, active hand, statuses, and a compact action feed. Developer tools remain available but are collapsed by default.</p><p><a href="starter_playtest_pack_v0_36.html">Open Starter Playtest Pack v0.36</a> for locked decks, recommended seeds, and tester feedback prompts.</p>
+</body>
+</html>

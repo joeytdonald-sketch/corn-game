@@ -1,0 +1,27 @@
+{
+  "version": "v0.82",
+  "basedOn": "v0.81",
+  "userRequestedNextSteps": [
+    "Remove the victory strip label",
+    "Threat preview bottom-left floating above board",
+    "Hand size seems incorrect",
+    "Card preview collapses / is cut off",
+    "Turn actions auto-open"
+  ],
+  "implemented": [
+    "Victory strip label hidden",
+    "Threat preview pinned to cg80ThreatInfo at bottom-left",
+    "Hand cards slightly enlarged and hand dock height increased",
+    "Card preview forced open and expanded in height",
+    "Turn actions forced open"
+  ],
+  "preserved": [
+    "gameplay",
+    "balance",
+    "decks",
+    "card ids",
+    "terrain",
+    "targeting",
+    "bot logic"
+  ]
+}

@@ -1,0 +1,93 @@
+
+/* v0.92 — Card Preview Legacy Override
+   Fixes blank Card Preview caused by older v031/v088 preview renderers overwriting the full-card renderer.
+*/
+
+:root {
+  --cg92-rail-w: 297px;
+  --cg92-preview-h: 280px;
+}
+
+body.cg77-layout-reset #cg77Shell {
+  grid-template-columns: minmax(0, calc(100vw - var(--cg92-rail-w))) var(--cg92-rail-w) !important;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  width: var(--cg92-rail-w) !important;
+  min-width: var(--cg92-rail-w) !important;
+  max-width: var(--cg92-rail-w) !important;
+}
+
+/* Stable card preview viewport. */
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  height: var(--cg92-preview-h) !important;
+  min-height: var(--cg92-preview-h) !important;
+  max-height: var(--cg92-preview-h) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase {
+  width: 100% !important;
+  height: calc(var(--cg92-preview-h) - 34px) !important;
+  min-height: calc(var(--cg92-preview-h) - 34px) !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+
+/* The new v0.92 renderer is the only thing that should be visible inside selectedShowcase. */
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg92-card-only-preview {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg92-card-only-preview img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 94% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  box-shadow: 0 13px 30px rgba(0,0,0,.46) !important;
+}
+
+.cg92-card-only-empty,
+.cg92-card-only-fallback {
+  display: grid !important;
+  place-items: center !important;
+  width: 194px !important;
+  min-height: 224px !important;
+  border: 1px dashed rgba(244,196,48,.34) !important;
+  border-radius: 12px !important;
+  background: rgba(0,0,0,.30) !important;
+  color: #d8c88a !important;
+  text-align: center !important;
+  font-weight: 900 !important;
+  font-size: .74rem !important;
+  line-height: 1.25 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+
+/* If a legacy renderer sneaks markup into the preview, hide it only after v0.92 has a live preview. */
+body.cg77-layout-reset #selectedShowcase.cg92-active > :not(.cg92-card-only-preview):not(.cg92-card-only-empty):not(.cg92-card-only-fallback) {
+  display: none !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg92-preview-h: 258px;
+  }
+}

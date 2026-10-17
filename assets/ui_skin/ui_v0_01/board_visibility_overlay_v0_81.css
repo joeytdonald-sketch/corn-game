@@ -1,0 +1,265 @@
+
+/* v0.81 — Board Visibility & Overlay Placement Patch */
+/* Corrects v0.80: the board SVG must remain the base layer. Info panels float above the board/background near edges. */
+
+:root {
+  --cg81-rail-w: 344px;
+  --cg81-top-h: 126px;
+  --cg81-hand-h: 190px;
+  --cg81-side-w: 224px;
+  --cg81-bottom-w: 306px;
+  --cg81-bottom-h: 110px;
+  --cg81-gold: #f4c430;
+}
+
+/* Undo v0.80's integrated board grid. */
+body.cg77-layout-reset #cg77Board {
+  display: block !important;
+  position: relative !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(244,196,48,.035), transparent 42rem),
+    rgba(0,0,0,.16) !important;
+}
+
+/* The board core wrapper should not layout or clip the board. It becomes a transparent host only. */
+body.cg77-layout-reset #cg80BoardCore {
+  display: contents !important;
+  position: static !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Board SVG restored as the main, visible base layer. */
+body.cg77-layout-reset #cg77Board > #boardSvg,
+body.cg77-layout-reset #cg77Board #boardSvg,
+body.cg77-layout-reset #cg80BoardCore #boardSvg {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: absolute !important;
+  z-index: 1 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  pointer-events: auto !important;
+}
+
+/* Edge info panels float over the background/edge area, not integrated into board size. */
+body.cg77-layout-reset #cg80FriendlyInfo,
+body.cg77-layout-reset #cg80EnemyInfo,
+body.cg77-layout-reset #cg80ThreatInfo,
+body.cg77-layout-reset #cg80CombatInfo {
+  position: absolute !important;
+  z-index: 45 !important;
+  display: block !important;
+  box-sizing: border-box !important;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.075), transparent 10rem),
+    linear-gradient(180deg, rgba(18,25,21,.70), rgba(6,10,8,.80)) !important;
+  backdrop-filter: blur(2px) !important;
+  border: 1px solid rgba(244,196,48,.22) !important;
+  box-shadow: 0 12px 30px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.035) !important;
+  opacity: .76 !important;
+  transition: opacity .16s ease, transform .16s ease;
+  pointer-events: none !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo:hover,
+body.cg77-layout-reset #cg80EnemyInfo:hover,
+body.cg77-layout-reset #cg80ThreatInfo:hover,
+body.cg77-layout-reset #cg80CombatInfo:hover {
+  opacity: .96 !important;
+  transform: translateY(-1px);
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo {
+  left: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: var(--cg81-side-w) !important;
+  max-height: min(380px, calc(100% - 140px)) !important;
+}
+
+body.cg77-layout-reset #cg80EnemyInfo {
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: var(--cg81-side-w) !important;
+  max-height: min(380px, calc(100% - 140px)) !important;
+}
+
+/* Threat bottom-left and combat bottom-right, like the mockup. */
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 10px !important;
+  bottom: 10px !important;
+  width: var(--cg81-bottom-w) !important;
+  height: var(--cg81-bottom-h) !important;
+}
+
+body.cg77-layout-reset #cg80CombatInfo {
+  right: 10px !important;
+  bottom: 10px !important;
+  width: var(--cg81-bottom-w) !important;
+  height: var(--cg81-bottom-h) !important;
+}
+
+/* But important interactive board elements must stay above the SVG and below panels. */
+body.cg77-layout-reset #cg77Board #winnerBanner,
+body.cg77-layout-reset #cg77Board .v072-win-helper,
+body.cg77-layout-reset #cg77Board #boardEndTurnV072 {
+  z-index: 55 !important;
+}
+
+body.cg77-layout-reset #cg77Board #boardEndTurnV072,
+body.cg77-layout-reset #boardEndTurnV072 {
+  position: absolute !important;
+  z-index: 60 !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  min-width: 148px !important;
+  min-height: 34px !important;
+  opacity: .90 !important;
+  pointer-events: auto !important;
+}
+
+/* v0.80 side panels are now compact overlays; allow scroll only on hover if content exceeds. */
+body.cg77-layout-reset #cg80FriendlyInfo,
+body.cg77-layout-reset #cg80EnemyInfo {
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo:hover,
+body.cg77-layout-reset #cg80EnemyInfo:hover {
+  overflow-y: auto !important;
+}
+
+body.cg77-layout-reset .cg80-panel-title {
+  padding: 7px 9px 5px !important;
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset .cg80-panel-body {
+  padding: 7px 9px !important;
+  font-size: .66rem !important;
+  line-height: 1.18 !important;
+}
+
+body.cg77-layout-reset .cg80-stat-grid {
+  gap: 3px !important;
+  margin-bottom: 6px !important;
+}
+
+body.cg77-layout-reset .cg80-stat {
+  min-height: 29px !important;
+  font-size: .56rem !important;
+}
+
+body.cg77-layout-reset .cg80-stat strong {
+  font-size: .76rem !important;
+}
+
+body.cg77-layout-reset .cg80-section {
+  margin-top: 5px !important;
+  padding-top: 5px !important;
+}
+
+body.cg77-layout-reset .cg80-pill {
+  font-size: .56rem !important;
+  padding: 1px 5px !important;
+}
+
+body.cg77-layout-reset .cg80-ability-text {
+  max-height: 42px !important;
+  font-size: .61rem !important;
+  overflow: hidden !important;
+}
+
+/* Threat/combat panels compact at board bottom. */
+body.cg77-layout-reset #cg80ThreatInfo #threatPreviewPanelV069,
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel {
+  height: 100% !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  font-size: .58rem !important;
+  line-height: 1.08 !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel h3 {
+  font-size: .68rem !important;
+  margin: 0 0 3px !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo .legend-row {
+  margin: 1px 0 !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody {
+  padding: 7px !important;
+  font-size: .62rem !important;
+  line-height: 1.12 !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody .v072-combat-box {
+  padding: 5px !important;
+  font-size: .6rem !important;
+}
+
+/* Keep action feed on the right rail. */
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  display: block !important;
+}
+
+/* Hide old full-card side previews permanently. */
+body.cg77-layout-reset #boardFriendlyCardV079,
+body.cg77-layout-reset #boardEnemyCardV079 {
+  display: none !important;
+}
+
+/* If v0.80 hid old v072 panels, keep them hidden. */
+body.cg77-layout-reset #friendlyInspectPanelV072,
+body.cg77-layout-reset #enemyInspectPanelV072 {
+  display: none !important;
+}
+
+/* Preserve fewer/larger cards from v0.80. */
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: 104px !important;
+  width: 104px !important;
+  height: 142px !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 82px !important;
+}
+
+/* On smaller screens, pull panels closer and smaller but keep the board visible. */
+@media (max-width: 1220px) {
+  :root {
+    --cg81-side-w: 202px;
+    --cg81-bottom-w: 270px;
+    --cg81-bottom-h: 100px;
+  }
+}
+
+@media (max-height: 820px) {
+  :root {
+    --cg81-side-w: 190px;
+    --cg81-bottom-w: 250px;
+    --cg81-bottom-h: 92px;
+  }
+  body.cg77-layout-reset #cg80FriendlyInfo,
+  body.cg77-layout-reset #cg80EnemyInfo {
+    max-height: min(300px, calc(100% - 120px)) !important;
+  }
+  body.cg77-layout-reset .cg80-ability-text {
+    display: none !important;
+  }
+}

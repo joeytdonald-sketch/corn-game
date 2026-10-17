@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game Identity + Iconography Import v0.41</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem}td,th{border-bottom:1px solid rgba(244,196,48,.18);padding:.45rem;text-align:left}th{color:#f4c430}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+.small{color:#bdb58d}
+</style>
+</head>
+<body>
+<h1>Identity + Iconography Import v0.41</h1>
+<div class="card">
+<p>Imported Art Department packages:</p>
+<ul>
+<li><code>art_v0_02</code> — faction identity, emblems, palettes, identity sheets</li>
+<li><code>art_v0_03</code> — stat, keyword, terrain, and faction icons</li>
+</ul>
+<p>No gameplay rules, deck lists, or card balance were changed in this build.</p>
+</div>
+
+<h2>v0.41 UI usage</h2>
+<ul>
+<li>Selected-card panel now uses faction emblems beside card names.</li>
+<li>Selected-card stat row now uses Mana, Attack, Health, Move, and Range iconography.</li>
+<li>Keyword and status chips now include approved iconography where available.</li>
+<li>Terrain Interface now includes an icon key for Plains, Forest, Water, Flood, Mountain, and Drenched.</li>
+<li>Match exports include <code>artDepartment.versions</code> with <code>art_v0_01</code>, <code>art_v0_02</code>, and <code>art_v0_03</code>.</li>
+</ul>
+
+<h2>Faction identity assets imported</h2>
+<table><tr><th>Asset type</th><th>File</th></tr><tr><td>faction_emblem</td><td><code>emblems/humanum/humanum_emblem_full.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/humanum/humanum_emblem_medallion.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/humanum/humanum_emblem_stamp.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/humanum/humanum_emblem_monochrome.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/nereids/nereids_emblem_full.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/nereids/nereids_emblem_medallion.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/nereids/nereids_emblem_stamp.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/nereids/nereids_emblem_monochrome.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/elphin/elphin_emblem_full.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/elphin/elphin_emblem_medallion.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/elphin/elphin_emblem_stamp.png</code></td></tr>
+<tr><td>faction_emblem</td><td><code>emblems/elphin/elphin_emblem_monochrome.png</code></td></tr>
+<tr><td>faction_identity_sheet</td><td><code>style_sheets/humanum_faction_identity_sheet_v0_02.png</code></td></tr>
+<tr><td>faction_identity_sheet</td><td><code>style_sheets/nereids_faction_identity_sheet_v0_02.png</code></td></tr>
+<tr><td>faction_identity_sheet</td><td><code>style_sheets/elphin_faction_identity_sheet_v0_02.png</code></td></tr>
+<tr><td>faction_identity_overview</td><td><code>style_sheets/faction_identity_overview_v0_02.png</code></td></tr>
+<tr><td>palette_data</td><td><code>palettes/faction_palettes_v0_02.json</code></td></tr>
+<tr><td>faction_identity_brief</td><td><code>briefs/faction_identity_v0_02.md</code></td></tr>
+<tr><td>template_reference</td><td><code>references/corn_game_card_templates_v0_01.png</code></td></tr></table>
+
+<h2>Iconography assets imported</h2>
+<table><tr><th>Category</th><th>Name</th><th>PNG</th><th>SVG</th></tr><tr><td>stats</td><td>Mana</td><td><code>icons/stats/png/mana.png</code></td><td><code>icons/stats/svg/mana.svg</code></td></tr>
+<tr><td>stats</td><td>Attack</td><td><code>icons/stats/png/attack.png</code></td><td><code>icons/stats/svg/attack.svg</code></td></tr>
+<tr><td>stats</td><td>Health</td><td><code>icons/stats/png/health.png</code></td><td><code>icons/stats/svg/health.svg</code></td></tr>
+<tr><td>stats</td><td>Move</td><td><code>icons/stats/png/move.png</code></td><td><code>icons/stats/svg/move.svg</code></td></tr>
+<tr><td>stats</td><td>Range</td><td><code>icons/stats/png/range.png</code></td><td><code>icons/stats/svg/range.svg</code></td></tr>
+<tr><td>keywords</td><td>Shield</td><td><code>icons/keywords/png/shield.png</code></td><td><code>icons/keywords/svg/shield.svg</code></td></tr>
+<tr><td>keywords</td><td>Taunt</td><td><code>icons/keywords/png/taunt.png</code></td><td><code>icons/keywords/svg/taunt.svg</code></td></tr>
+<tr><td>keywords</td><td>Armour</td><td><code>icons/keywords/png/armour.png</code></td><td><code>icons/keywords/svg/armour.svg</code></td></tr>
+<tr><td>keywords</td><td>Poison</td><td><code>icons/keywords/png/poison.png</code></td><td><code>icons/keywords/svg/poison.svg</code></td></tr>
+<tr><td>keywords</td><td>Root</td><td><code>icons/keywords/png/root.png</code></td><td><code>icons/keywords/svg/root.svg</code></td></tr>
+<tr><td>keywords</td><td>Stun</td><td><code>icons/keywords/png/stun.png</code></td><td><code>icons/keywords/svg/stun.svg</code></td></tr>
+<tr><td>keywords</td><td>Silence</td><td><code>icons/keywords/png/silence.png</code></td><td><code>icons/keywords/svg/silence.svg</code></td></tr>
+<tr><td>keywords</td><td>Cloak</td><td><code>icons/keywords/png/cloak.png</code></td><td><code>icons/keywords/svg/cloak.svg</code></td></tr>
+<tr><td>keywords</td><td>Heal</td><td><code>icons/keywords/png/heal.png</code></td><td><code>icons/keywords/svg/heal.svg</code></td></tr>
+<tr><td>keywords</td><td>Reactive</td><td><code>icons/keywords/png/reactive.png</code></td><td><code>icons/keywords/svg/reactive.svg</code></td></tr>
+<tr><td>keywords</td><td>Construct</td><td><code>icons/keywords/png/construct.png</code></td><td><code>icons/keywords/svg/construct.svg</code></td></tr>
+<tr><td>keywords</td><td>Expend</td><td><code>icons/keywords/png/expend.png</code></td><td><code>icons/keywords/svg/expend.svg</code></td></tr>
+<tr><td>keywords</td><td>Cleave</td><td><code>icons/keywords/png/cleave.png</code></td><td><code>icons/keywords/svg/cleave.svg</code></td></tr>
+<tr><td>keywords</td><td>Pierce</td><td><code>icons/keywords/png/pierce.png</code></td><td><code>icons/keywords/svg/pierce.svg</code></td></tr>
+<tr><td>keywords</td><td>First Strike</td><td><code>icons/keywords/png/first_strike.png</code></td><td><code>icons/keywords/svg/first_strike.svg</code></td></tr>
+<tr><td>keywords</td><td>Aura</td><td><code>icons/keywords/png/aura.png</code></td><td><code>icons/keywords/svg/aura.svg</code></td></tr>
+<tr><td>keywords</td><td>Purge</td><td><code>icons/keywords/png/purge.png</code></td><td><code>icons/keywords/svg/purge.svg</code></td></tr>
+<tr><td>keywords</td><td>Cleanse</td><td><code>icons/keywords/png/cleanse.png</code></td><td><code>icons/keywords/svg/cleanse.svg</code></td></tr>
+<tr><td>keywords</td><td>Absorb</td><td><code>icons/keywords/png/absorb.png</code></td><td><code>icons/keywords/svg/absorb.svg</code></td></tr>
+<tr><td>keywords</td><td>Nullify</td><td><code>icons/keywords/png/nullify.png</code></td><td><code>icons/keywords/svg/nullify.svg</code></td></tr>
+<tr><td>terrain</td><td>Plains</td><td><code>icons/terrain/png/plains.png</code></td><td><code>icons/terrain/svg/plains.svg</code></td></tr>
+<tr><td>terrain</td><td>Forest</td><td><code>icons/terrain/png/forest.png</code></td><td><code>icons/terrain/svg/forest.svg</code></td></tr>
+<tr><td>terrain</td><td>Water</td><td><code>icons/terrain/png/water.png</code></td><td><code>icons/terrain/svg/water.svg</code></td></tr>
+<tr><td>terrain</td><td>Flood</td><td><code>icons/terrain/png/flood.png</code></td><td><code>icons/terrain/svg/flood.svg</code></td></tr>
+<tr><td>terrain</td><td>Mountain</td><td><code>icons/terrain/png/mountain.png</code></td><td><code>icons/terrain/svg/mountain.svg</code></td></tr>
+<tr><td>terrain</td><td>Drenched</td><td><code>icons/terrain/png/drenched.png</code></td><td><code>icons/terrain/svg/drenched.svg</code></td></tr>
+<tr><td>factions</td><td>Humanum Emblem</td><td><code>icons/factions/png/humanum_emblem.png</code></td><td><code>icons/factions/svg/humanum_emblem.svg</code></td></tr>
+<tr><td>factions</td><td>Nereids Emblem</td><td><code>icons/factions/png/nereids_emblem.png</code></td><td><code>icons/factions/svg/nereids_emblem.svg</code></td></tr>
+<tr><td>factions</td><td>Elphin Emblem</td><td><code>icons/factions/png/elphin_emblem.png</code></td><td><code>icons/factions/svg/elphin_emblem.svg</code></td></tr></table>
+</body>
+</html>

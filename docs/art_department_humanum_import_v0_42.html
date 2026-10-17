@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game Humanum Render Import v0.42</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem}td,th{border-bottom:1px solid rgba(244,196,48,.18);padding:.45rem;text-align:left}th{color:#f4c430}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+.small{color:#bdb58d}
+</style>
+</head>
+<body>
+<h1>Humanum Full Card Render Import v0.42</h1>
+<div class="card">
+<p>Imported Art Department packages:</p>
+<ul>
+<li><code>art_v0_05</code> — Corn Game Art Department — Full Card Asset Batch 1</li>
+<li><code>art_v0_06</code> — Corn Game Art Department — Full Card Asset Batch 2</li>
+</ul>
+<p>This is an art ingestion build only. No gameplay rules, deck lists, or balance values were changed.</p>
+</div>
+
+<h2>Approved Humanum full-card renders imported</h2>
+<table>
+<tr><th>Card ID</th><th>Name</th><th>Batch</th><th>Full-card render</th></tr>
+<tr><td>humanum_legionnaire</td><td>Legionnaire</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_legionnaire.png</code></td></tr>
+<tr><td>humanum_shield_bearer</td><td>Shield Bearer</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_shield_bearer.png</code></td></tr>
+<tr><td>humanum_longbowman</td><td>Longbowman</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_longbowman.png</code></td></tr>
+<tr><td>humanum_war_engineer</td><td>War Engineer</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_war_engineer.png</code></td></tr>
+<tr><td>humanum_divine_blessing</td><td>Divine Blessing</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_divine_blessing.png</code></td></tr>
+<tr><td>humanum_pinning_shot</td><td>Pinning Shot</td><td>art_v0_05</td><td><code>assets/art_department/art_v0_05/cards/humanum/humanum_pinning_shot.png</code></td></tr>
+<tr><td>humanum_vanguard_squire</td><td>Vanguard Squire</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_vanguard_squire.png</code></td></tr>
+<tr><td>humanum_holy_light</td><td>Holy Light</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_holy_light.png</code></td></tr>
+<tr><td>humanum_paladin</td><td>Paladin</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_paladin.png</code></td></tr>
+<tr><td>humanum_royal_commander</td><td>Royal Commander</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_royal_commander.png</code></td></tr>
+<tr><td>humanum_cataphract</td><td>Armoured Cataphract</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_cataphract.png</code></td></tr>
+<tr><td>humanum_bastion_knight</td><td>Bastion Knight</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_bastion_knight.png</code></td></tr>
+<tr><td>humanum_aegis</td><td>Aegis</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_aegis.png</code></td></tr>
+<tr><td>humanum_excalibur</td><td>Excalibur</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_excalibur.png</code></td></tr>
+<tr><td>humanum_null_edict</td><td>Null Edict</td><td>art_v0_06</td><td><code>assets/art_department/art_v0_06/cards/humanum/humanum_null_edict.png</code></td></tr>
+</table>
+
+<h2>Still awaiting dedicated Humanum renders</h2>
+<p>The following v0.38 mechanical additions still use fallback/prototype art until their Art Department renders arrive:</p>
+<ul>
+<li><code>humanum_field_chaplain</code></li><li><code>humanum_oathkeeper</code></li><li><code>humanum_eagle_eye_arbalest</code></li><li><code>humanum_rallying_standard</code></li><li><code>humanum_sunlance_volley</code></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Selected-card panel uses the imported full-card render for matching cards.</li>
+<li>Art-only crops and thumbnails are preserved under each batch folder.</li>
+<li>Match exports include <code>artDepartment.humanumFullCardRenderImport</code>.</li>
+<li>Earlier <code>art_v0_01</code> Humanum Legionnaire render is superseded by the newer <code>art_v0_05</code> Legionnaire render.</li>
+</ul>
+</body>
+</html>

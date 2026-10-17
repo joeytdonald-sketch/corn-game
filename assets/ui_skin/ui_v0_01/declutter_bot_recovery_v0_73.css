@@ -1,0 +1,119 @@
+
+/* v0.73 — UI Declutter & Bot Recovery Patch */
+
+body.v073-declutter .tile-inspector-v068,
+body.v073-declutter .v069-threat-panel,
+body.v073-declutter .v072-inspect-panel {
+  transition: opacity .18s ease, transform .18s ease;
+}
+
+body.v073-declutter .tile-inspector-v068.v073-collapsed,
+body.v073-declutter .v069-threat-panel.v073-collapsed,
+body.v073-declutter .v072-inspect-panel.v073-collapsed {
+  display: none !important;
+}
+
+body.v073-declutter .v072-inspect-panel {
+  top: 12rem;
+  max-height: calc(100vh - 16rem);
+  width: min(276px, 22vw);
+  opacity: .96;
+}
+
+body.v073-declutter .v072-inspect-panel .v073-panel-close,
+body.v073-declutter .tile-inspector-v068 .v073-panel-close,
+body.v073-declutter .v069-threat-panel .v073-panel-close {
+  float: right;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(0,0,0,.28);
+  color: #ffe9b5;
+  font-size: .68rem;
+  font-weight: 900;
+  padding: .08rem .38rem;
+  cursor: pointer;
+}
+
+.v073-tool-dock {
+  position: fixed;
+  right: .9rem;
+  top: 7.8rem;
+  z-index: 170;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  align-items: flex-end;
+}
+
+.v073-tool-dock button {
+  border: 1px solid rgba(244,196,48,.30);
+  border-radius: 999px;
+  background: rgba(19, 23, 18, .88);
+  color: #ffe9a8;
+  box-shadow: 0 8px 22px rgba(0,0,0,.34);
+  font-size: .72rem;
+  font-weight: 950;
+  padding: .35rem .62rem;
+  cursor: pointer;
+}
+
+.v073-tool-dock button.on {
+  background: rgba(73, 54, 20, .94);
+  border-color: rgba(244,196,48,.60);
+  color: #fff8d6;
+}
+
+.v073-bot-recovery-panel {
+  position: fixed;
+  right: .9rem;
+  bottom: 5.2rem;
+  z-index: 169;
+  width: min(310px, calc(100vw - 2rem));
+  border: 1px solid rgba(98, 216, 255, .26);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(18,33,40,.95), rgba(10,14,17,.97));
+  color: #e8faff;
+  padding: .62rem .68rem;
+  box-shadow: 0 14px 36px rgba(0,0,0,.42);
+  font-size: .74rem;
+}
+
+.v073-bot-recovery-panel.v073-collapsed { display: none; }
+.v073-bot-recovery-panel h3 { margin: 0 0 .32rem; color: #9eeeff; font-size: .9rem; }
+.v073-bot-recovery-panel .status { margin: .18rem 0 .38rem; color: #d7f6ff; }
+.v073-bot-recovery-panel button {
+  border: 1px solid rgba(98,216,255,.32);
+  border-radius: 999px;
+  background: rgba(29,65,79,.88);
+  color: #ecfbff;
+  font-size: .7rem;
+  font-weight: 950;
+  padding: .28rem .5rem;
+  cursor: pointer;
+  margin: .1rem .16rem .1rem 0;
+}
+
+body.v073-declutter .v072-win-helper {
+  top: 6.35rem;
+  max-width: min(520px, calc(100vw - 2rem));
+  opacity: .92;
+}
+
+body.v073-declutter .v072-board-endturn {
+  bottom: .82rem;
+  z-index: 172;
+}
+
+body.v073-declutter .v069-threat-toggle,
+body.v073-declutter .tile-gallery-toggle-v068 {
+  display: none !important;
+}
+
+body.v073-declutter .hand-card-image.missing-art {
+  outline: 2px solid rgba(255, 112, 112, .55);
+}
+
+@media (max-width: 1180px) {
+  .v073-tool-dock { top: auto; bottom: 4.9rem; right: .7rem; }
+  .v073-bot-recovery-panel { left: .7rem; right: .7rem; width: auto; bottom: 4.9rem; }
+}

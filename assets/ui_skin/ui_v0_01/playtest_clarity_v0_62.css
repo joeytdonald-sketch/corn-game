@@ -1,0 +1,147 @@
+
+/* v0.62 — Playtest Clarity & Reliability Patch */
+
+/* Compact hand: cards flush beside each other; no text captions expanding layout. */
+#hand .traditional-zone-board.v062-compact-hand {
+  display: grid;
+  grid-template-columns: minmax(72px, 92px) minmax(0, 1fr) minmax(72px, 92px);
+  gap: 0.45rem;
+  align-items: stretch;
+}
+#hand .traditional-hand.v062-compact-row {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0.2rem 0.45rem;
+  scroll-snap-type: x proximity;
+}
+#hand .traditional-card.v062-hand-card {
+  flex: 0 0 118px;
+  width: 118px;
+  min-height: 170px;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  scroll-snap-align: start;
+  background: #111;
+}
+#hand .traditional-card.v062-hand-card .hand-card-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 170px;
+  object-fit: contain;
+  background: #15150f;
+}
+#hand .traditional-card.v062-hand-card .hand-card-cost {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  z-index: 2;
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #10130d;
+  background: #ffe9a3;
+  border: 1px solid rgba(0,0,0,.45);
+  font-weight: 1000;
+  font-size: 0.78rem;
+}
+#hand .traditional-card.v062-hand-card .hand-card-name,
+#hand .traditional-card.v062-hand-card .hand-card-type,
+#hand .traditional-card.v062-hand-card .hand-card-state { display: none !important; }
+#hand .traditional-card.v062-hand-card.unaffordable { opacity: .62; filter: grayscale(.25); }
+
+.v062-board-end-row {
+  display: flex;
+  justify-content: flex-end;
+  gap: .55rem;
+  margin: .55rem 0 .45rem;
+}
+.v062-big-end-turn {
+  font-size: 1rem;
+  padding: .85rem 1.25rem;
+  border: 1px solid rgba(255,232,154,.45);
+  box-shadow: 0 0 20px rgba(244,196,48,.18), 0 3px 0 rgba(0,0,0,.35);
+}
+
+.v062-unit-info-hud {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.05fr;
+  gap: .65rem;
+  margin: .5rem 0 .65rem;
+}
+.v062-info-card {
+  min-height: 104px;
+  padding: .7rem .8rem;
+  border: 1px solid rgba(244,196,48,.18);
+  border-radius: 12px;
+  background: rgba(17,18,10,.82);
+  font-size: .82rem;
+  line-height: 1.35;
+}
+.v062-info-card h4 {
+  margin: 0 0 .35rem;
+  color: #f4c430;
+  font-size: .82rem;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.v062-info-card.enemy h4 { color: #ff9c9c; }
+.v062-info-card.forecast h4 { color: #9fe9ff; }
+.v062-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; margin: .35rem 0; }
+.v062-stat { border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: .25rem; text-align: center; background: rgba(255,255,255,.03); }
+.v062-stat span { display:block; color:#c8c199; font-size:.65rem; }
+.v062-stat strong { display:block; color:#fff7d0; font-size:.9rem; }
+.v062-keyword-line { color: #c8c199; }
+.v062-forecast-line { margin: .18rem 0; }
+.v062-forecast-result { margin-top:.35rem; font-weight:900; color:#fff7d0; }
+.v062-forecast-warn { color:#ffd27a; }
+
+.ready-marker-v062 { pointer-events:none; }
+.ready-marker-v062 .ready-pulse-v062 {
+  fill: none;
+  stroke: #f4c430;
+  stroke-width: 4;
+  opacity: .9;
+  animation: v062ReadyPulse 1.25s ease-in-out infinite;
+}
+.ready-marker-v062 .ready-ap-text-v062 {
+  fill: #fff7d0;
+  stroke: rgba(0,0,0,.75);
+  stroke-width: 3px;
+  paint-order: stroke fill;
+  font-size: 10px;
+  font-weight: 1000;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+@keyframes v062ReadyPulse {
+  0%,100% { opacity: .45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.09); }
+}
+
+.v062-win-prompt {
+  position: fixed;
+  inset: auto 1rem 1rem auto;
+  z-index: 9999;
+  width: min(420px, calc(100vw - 2rem));
+  padding: 1rem;
+  border-radius: 16px;
+  border: 1px solid rgba(244,196,48,.45);
+  background: linear-gradient(180deg, rgba(38,36,18,.98), rgba(17,18,10,.98));
+  box-shadow: 0 16px 50px rgba(0,0,0,.45), 0 0 35px rgba(244,196,48,.16);
+}
+.v062-win-prompt h3 { margin: 0 0 .35rem; color:#f4c430; }
+.v062-win-prompt p { margin: .25rem 0; color:#f3efd6; }
+.v062-win-prompt .v062-win-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.7rem; }
+.v062-win-prompt button { padding:.55rem .75rem; }
+
+.v062-keyword-note { color:#bdefff; margin-top:.35rem; font-size:.78rem; }
+.v062-analytics-note { color:#bdefff; font-size:.78rem; margin-top:.4rem; }
+@media (max-width: 980px) { .v062-unit-info-hud { grid-template-columns: 1fr; } }

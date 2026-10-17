@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.66 — Setup Deck Upload</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code,pre{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+pre{padding:1rem;overflow:auto}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.66 — Setup Deck Upload</h1>
+<div class="card">
+<p>This patch lets users upload a deck JSON directly from Match Setup for P1 or P2. This makes balance testing faster because a new starter variant can be tested without patching the runtime.</p>
+</div>
+<h2>How to use</h2>
+<ol>
+<li>Open <strong>Setup / New Match</strong>.</li>
+<li>Choose the player faction.</li>
+<li>Under that player's Deck selector, click <strong>Upload Deck JSON</strong>.</li>
+<li>Select a deck export JSON.</li>
+<li>The uploaded deck is automatically added to the dropdown and selected.</li>
+<li>Start the match.</li>
+</ol>
+<h2>Accepted schema</h2>
+<pre>{
+  "name": "Humanum Test Deck A",
+  "faction": "Humanum",
+  "targetSize": 30,
+  "cardIds": [
+    "humanum_vanguard_squire",
+    "humanum_vanguard_squire"
+  ]
+}</pre>
+<p>The uploader also accepts <code>cards</code>, <code>deck</code>, <code>main</code>, or a plain JSON array of card IDs. Entries can also use <code>{ "id": "...", "count": 2 }</code>.</p>
+<h2>Notes</h2>
+<ul>
+<li>Unknown card IDs are ignored and reported.</li>
+<li>Off-faction cards are warned but allowed for testing.</li>
+<li>Decks that are not exactly 30 cards are warned but allowed in prototype testing.</li>
+<li>Uploaded setup deck metadata is included in match logs.</li>
+</ul>
+</body></html>

@@ -1,0 +1,272 @@
+
+/* v0.52 — Playability UI Polish
+   UI-only usability patch: current-action banner, hover preview, right panel cleanup,
+   dev tools drawer refinement, and board zoom controls.
+*/
+
+body.corn-skin.playability-polish-v052 .board-panel {
+  gap: 0.58rem;
+}
+
+body.corn-skin.playability-polish-v052 .current-action-banner {
+  order: 22;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid rgba(240,209,130,0.34);
+  border-radius: 16px;
+  padding: 0.72rem 0.85rem;
+  background:
+    linear-gradient(90deg, rgba(43,60,55,0.96), rgba(24,28,20,0.98));
+  box-shadow: 0 12px 28px rgba(0,0,0,0.30), inset 0 0 0 1px rgba(255,255,255,0.035);
+}
+
+body.corn-skin.playability-polish-v052 .current-action-main {
+  display: grid;
+  gap: 0.16rem;
+}
+
+body.corn-skin.playability-polish-v052 .current-action-title {
+  color: #fff2be;
+  font-size: 1.02rem;
+  font-weight: 1000;
+  letter-spacing: 0.02em;
+}
+
+body.corn-skin.playability-polish-v052 .current-action-detail {
+  color: #cfc39b;
+  font-size: 0.80rem;
+}
+
+body.corn-skin.playability-polish-v052 .current-action-badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.3rem;
+}
+
+body.corn-skin.playability-polish-v052 .action-badge {
+  border: 1px solid rgba(240,209,130,0.24);
+  border-radius: 999px;
+  padding: 0.14rem 0.5rem;
+  background: rgba(0,0,0,0.24);
+  color: #f2dd9d;
+  font-size: 0.72rem;
+  font-weight: 850;
+}
+
+body.corn-skin.playability-polish-v052 .board-zoom-controls {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+body.corn-skin.playability-polish-v052 .board-zoom-controls span {
+  color: #d8c990;
+  font-size: 0.70rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+body.corn-skin.playability-polish-v052 .board-zoom-controls button {
+  min-width: 3.45rem;
+  padding: 0.42rem 0.54rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240,209,130,0.32);
+  background: linear-gradient(180deg, rgba(40,48,41,0.94), rgba(12,14,12,0.95));
+  color: #f0d182;
+  cursor: pointer;
+  font-weight: 900;
+}
+
+body.corn-skin.playability-polish-v052 .board-zoom-controls button.active {
+  border-color: #f0d182;
+  color: #10130d;
+  background: linear-gradient(180deg, #ffe9a3, #c9952e);
+}
+
+body.corn-skin.playability-polish-v052 #boardSvg {
+  order: 30;
+  width: 100%;
+  min-height: min(70vh, 760px);
+  max-height: 78vh;
+  border-radius: 18px;
+}
+
+body.corn-skin.playability-polish-v052 .board-hand-panel {
+  order: 40;
+}
+
+body.corn-skin.playability-polish-v052 .hand-hover-preview {
+  outline: 3px solid rgba(127,229,255,0.72);
+  outline-offset: 3px;
+}
+
+body.corn-skin.playability-polish-v052 .showcase-card.previewing {
+  border-color: rgba(127,229,255,0.55);
+  box-shadow: 0 0 0 2px rgba(127,229,255,0.14), 0 18px 36px rgba(0,0,0,0.38);
+}
+
+body.corn-skin.playability-polish-v052 .preview-tag {
+  color: #9fe9ff;
+  font-size: 0.7rem;
+  font-weight: 1000;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+}
+
+/* Right side command console cleanup. */
+body.corn-skin.playability-polish-v052 .right-command-panel {
+  display: grid;
+  gap: 0.62rem;
+}
+
+body.corn-skin.playability-polish-v052 .right-command-panel h3 {
+  margin-bottom: 0.15rem;
+}
+
+body.corn-skin.playability-polish-v052 .right-command-helper {
+  margin: -0.25rem 0 0.15rem;
+  color: #baad83;
+  font-size: 0.75rem;
+}
+
+body.corn-skin.playability-polish-v052 .right-command-section {
+  border: 1px solid rgba(240,209,130,0.16);
+  border-radius: 13px;
+  padding: 0.55rem;
+  background: rgba(0,0,0,0.18);
+  display: grid;
+  gap: 0.45rem;
+}
+
+body.corn-skin.playability-polish-v052 .right-command-section-label {
+  color: #d7c07b;
+  font-size: 0.66rem;
+  font-weight: 1000;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+body.corn-skin.playability-polish-v052 #endTurnBtn {
+  font-size: 1rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px rgba(240,209,130,0.18), 0 10px 22px rgba(0,0,0,0.34);
+}
+
+body.corn-skin.playability-polish-v052 .inactive-action {
+  opacity: 0.55;
+  filter: grayscale(0.25);
+}
+
+body.corn-skin.playability-polish-v052 .more-actions-drawer {
+  margin-top: 0;
+}
+
+/* Better deck/graveyard inspection. */
+body.corn-skin.playability-polish-v052 .pile-inspector-card {
+  display: grid;
+  gap: 0.55rem;
+}
+
+body.corn-skin.playability-polish-v052 .pile-list-scroll {
+  max-height: 360px;
+  overflow: auto;
+  display: grid;
+  gap: 0.36rem;
+}
+
+body.corn-skin.playability-polish-v052 .pile-hidden-note {
+  border: 1px dashed rgba(240,209,130,0.26);
+  border-radius: 12px;
+  padding: 0.72rem;
+  color: #cbbd8a;
+  background: rgba(0,0,0,0.16);
+}
+
+/* Dev drawer refinement. */
+body.corn-skin.playability-polish-v052 .developer-tools-panel {
+  border-color: rgba(240,209,130,0.20);
+}
+
+body.corn-skin.playability-polish-v052 .developer-tools-panel > summary {
+  color: #e5c66f;
+  font-weight: 1000;
+}
+
+body.corn-skin.playability-polish-v052 .dev-tools-intro {
+  border: 1px solid rgba(240,209,130,0.16);
+  border-radius: 12px;
+  padding: 0.55rem;
+  background: rgba(0,0,0,0.18);
+  color: #bfb38b;
+  font-size: 0.78rem;
+}
+
+/* First-play overlay. */
+body.corn-skin.playability-polish-v052 .first-play-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(3, 5, 6, 0.78);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-card {
+  width: min(620px, 94vw);
+  border: 1px solid rgba(240,209,130,0.38);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(240,209,130,0.16), transparent 42%),
+    linear-gradient(180deg, #243233, #10130d);
+  box-shadow: 0 26px 80px rgba(0,0,0,0.60);
+  padding: 1.2rem;
+  color: #f3e8c0;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-card h2 {
+  margin: 0 0 0.4rem;
+  color: #f0d182;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-card ol {
+  padding-left: 1.25rem;
+  margin: 0.8rem 0 1rem;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-actions {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-actions button {
+  padding: 0.62rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(240,209,130,0.36);
+  background: linear-gradient(180deg, #ffe9a3, #c9952e);
+  color: #10130d;
+  font-weight: 950;
+  cursor: pointer;
+}
+
+body.corn-skin.playability-polish-v052 .first-play-actions button.secondary {
+  background: rgba(0,0,0,0.26);
+  color: #f0d182;
+}
+
+@media (max-width: 980px) {
+  body.corn-skin.playability-polish-v052 .current-action-banner {
+    grid-template-columns: 1fr;
+  }
+  body.corn-skin.playability-polish-v052 .board-zoom-controls {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "version": "v0.71",
+  "sourceLog": "corn_game_match_log_v0_67.json",
+  "observations": [
+    "P1 won on turn 17 by leader kill.",
+    "P2 bot played units and spells actively, but failed the leader-death win-condition defense.",
+    "In the final P2 turn, Thalassa retreated from (4,-6) to (4,-7), then back to (4,-6).",
+    "The bot killed Longbowman but did not prioritize blocking or flanking Emperor Darius.",
+    "Darius then moved from (3,-7) to (3,-6) and attacked Thalassa at (4,-6) for lethal.",
+    "This points to an emergency leader-guarding gap, not a failure of the Spellveil/Flood/heal loop."
+  ],
+  "patchResponse": [
+    "Add enemy-leader breach detection.",
+    "Make leader death defense override ordinary attacks, Mana Wells, and normal development.",
+    "Prevent leader retreat oscillation.",
+    "Make bodyguards attack the enemy leader if damage is meaningful.",
+    "Otherwise move bodyguards onto enemy leader attack lanes to block lethal leader access."
+  ]
+}

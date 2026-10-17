@@ -1,0 +1,23 @@
+{
+  "version": "v0.76",
+  "reason": "Previous patches treated the Canva mockup as a broad direction instead of a literal layout target.",
+  "implemented": [
+    "Fixed top leader bar region",
+    "Fixed centre board region",
+    "Fixed bottom hand region",
+    "Fixed right command rail",
+    "No normal-play whole rail scrolling",
+    "Board overlays remain translucent and hover-sharpened",
+    "Existing game rules untouched"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

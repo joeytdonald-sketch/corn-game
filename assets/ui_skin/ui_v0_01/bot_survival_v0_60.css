@@ -1,0 +1,2 @@
+/* v0.60 — Bot Survival Patch */
+.bot-control-panel-v058::after { content: "v0.60 survival patch: P2 leader avoids obvious threat tiles and retreats when pressured."; display:block; margin-top:.55rem; color:#bdefff; font-size:.72rem; line-height:1.35; opacity:.92; }

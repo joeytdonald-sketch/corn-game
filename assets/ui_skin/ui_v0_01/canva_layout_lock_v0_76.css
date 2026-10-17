@@ -1,0 +1,508 @@
+
+/* v0.76 — Canva Layout Lock Patch */
+/* Literal target: top leader bars, centre board, bottom hand, fixed command rail in blank right strip. */
+
+:root {
+  --v076-rail-w: 330px;
+  --v076-gap: 8px;
+  --v076-top-h: 104px;
+  --v076-hand-h: 154px;
+  --v076-left-w: calc(100vw - var(--v076-rail-w) - var(--v076-gap));
+  --v076-gold: #f4c430;
+  --v076-gold-soft: #fff0b4;
+  --v076-bg: rgba(7, 10, 9, .985);
+  --v076-panel: rgba(18, 25, 21, .94);
+  --v076-line: rgba(244,196,48,.24);
+}
+
+/* Hard lock the app into the Canva composition. */
+body.v076-layout-lock {
+  overflow: hidden !important;
+  background: #050706 !important;
+}
+
+body.v076-layout-lock #app,
+body.v076-layout-lock.v075-canva-rail #app,
+body.v076-layout-lock.v074-right-rail #app {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  width: var(--v076-left-w) !important;
+  max-width: var(--v076-left-w) !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* Top app chrome becomes the small centre turn box; large title removed for play. */
+body.v076-layout-lock .topbar {
+  position: fixed !important;
+  z-index: 210 !important;
+  top: 6px !important;
+  left: 50% !important;
+  transform: translateX(calc(-50% - (var(--v076-rail-w) / 2))) !important;
+  width: 238px !important;
+  height: 54px !important;
+  padding: 6px 8px !important;
+  border: 1px solid rgba(244,196,48,.24) !important;
+  border-radius: 10px !important;
+  background: rgba(8,12,11,.88) !important;
+  box-shadow: 0 10px 24px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.04) !important;
+  display: grid !important;
+  place-items: center !important;
+}
+
+body.v076-layout-lock .topbar > div:first-child {
+  display: none !important;
+}
+
+body.v076-layout-lock .topbar .turn-box {
+  display: grid !important;
+  gap: 2px !important;
+  text-align: center !important;
+  color: #f5edc8 !important;
+  font-size: .68rem !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+body.v076-layout-lock .topbar .turn-box strong {
+  color: var(--v076-gold-soft) !important;
+}
+
+/* Leader bars are the top row of the play surface, matching the mockup. */
+body.v076-layout-lock #leaderHealthBarsV064,
+body.v076-layout-lock .leader-health-bars-v064 {
+  position: fixed !important;
+  z-index: 205 !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: var(--v076-left-w) !important;
+  height: var(--v076-top-h) !important;
+  box-sizing: border-box !important;
+  padding: 10px 12px !important;
+  margin: 0 !important;
+  border-radius: 0 0 13px 13px !important;
+  background: rgba(8, 12, 10, .88) !important;
+  backdrop-filter: blur(3px) !important;
+  border: 1px solid rgba(244,196,48,.24) !important;
+  display: grid !important;
+  grid-template-columns: minmax(280px, 1fr) 210px minmax(280px, 1fr) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+}
+
+body.v076-layout-lock .v064-leader-card,
+body.v076-layout-lock .v063-leader-card,
+body.v076-layout-lock .leader-health-card {
+  min-height: 72px !important;
+}
+
+/* Board panel occupies centre only. */
+body.v076-layout-lock .layout {
+  display: block !important;
+  position: fixed !important;
+  top: var(--v076-top-h) !important;
+  left: 0 !important;
+  width: var(--v076-left-w) !important;
+  height: calc(100vh - var(--v076-top-h) - var(--v076-hand-h)) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+body.v076-layout-lock .board-panel {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+}
+
+body.v076-layout-lock #boardSvg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  display: block !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+/* Hide board clutter that doesn't exist in the Canva layout. */
+body.v076-layout-lock .match-flow-panel,
+body.v076-layout-lock .overlay-toolbar,
+body.v076-layout-lock .left-utility-stack,
+body.v076-layout-lock #message {
+  display: none !important;
+}
+
+/* Hand is the bottom dock across the left play surface. */
+body.v076-layout-lock #handDockV074,
+body.v076-layout-lock .v074-hand-dock {
+  position: fixed !important;
+  z-index: 190 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: var(--v076-left-w) !important;
+  height: var(--v076-hand-h) !important;
+  max-width: var(--v076-left-w) !important;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  box-sizing: border-box !important;
+  background: rgba(8, 13, 12, .90) !important;
+  border-top: 1px solid rgba(244,196,48,.22) !important;
+  box-shadow: 0 -14px 35px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.04) !important;
+  overflow: hidden !important;
+}
+
+body.v076-layout-lock #handDockV074 details.card-panel,
+body.v076-layout-lock .v074-hand-dock details.card-panel {
+  height: 100% !important;
+  margin: 0 !important;
+  border: 1px solid rgba(244,196,48,.18) !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+body.v076-layout-lock #handDockV074 details.card-panel > summary {
+  padding: .24rem .5rem !important;
+  font-size: .68rem !important;
+  min-height: 22px !important;
+}
+
+body.v076-layout-lock #hand {
+  height: calc(var(--v076-hand-h) - 38px) !important;
+  overflow: hidden !important;
+}
+
+body.v076-layout-lock .traditional-hand {
+  min-height: 0 !important;
+  height: 112px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+body.v076-layout-lock .traditional-card {
+  min-width: 74px !important;
+  width: 74px !important;
+  height: 106px !important;
+}
+
+/* Right command rail is a fixed compact strip in the blank space. */
+body.v076-layout-lock .side-panel,
+body.v076-layout-lock .v075-command-rail,
+body.v076-layout-lock .v074-command-rail,
+body.v076-layout-lock .v076-command-rail {
+  position: fixed !important;
+  z-index: 260 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: var(--v076-rail-w) !important;
+  min-width: var(--v076-rail-w) !important;
+  max-width: var(--v076-rail-w) !important;
+  height: 100vh !important;
+  box-sizing: border-box !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-rows: 34px 218px 86px 142px 98px 32px 32px !important;
+  gap: 6px !important;
+  border-radius: 0 !important;
+  border-left: 2px solid rgba(244,196,48,.34) !important;
+  background:
+    radial-gradient(circle at 40% 0%, rgba(244,196,48,.13), transparent 11rem),
+    radial-gradient(circle at 95% 18%, rgba(98,216,255,.08), transparent 13rem),
+    linear-gradient(180deg, rgba(16, 21, 17, .985), rgba(5, 8, 7, .992)) !important;
+  box-shadow: -14px 0 38px rgba(0,0,0,.48), inset 1px 0 0 rgba(255,255,255,.05) !important;
+}
+
+.v076-rail-title {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid rgba(244,196,48,.26);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(72,52,24,.52), rgba(16,21,17,.76));
+  color: var(--v076-gold-soft);
+  line-height: 1.05;
+}
+
+.v076-rail-title strong {
+  color: var(--v076-gold);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.v076-rail-title span {
+  font-size: .56rem;
+  color: #d8cca0;
+}
+
+body.v076-layout-lock .side-panel details,
+body.v076-layout-lock .side-panel .v074-rail-section {
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(244,196,48,.17) !important;
+  border-radius: 10px !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(244,196,48,.055), transparent 8rem),
+    linear-gradient(180deg, rgba(23,29,24,.94), rgba(8,12,10,.97)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 7px 18px rgba(0,0,0,.22) !important;
+}
+
+body.v076-layout-lock .side-panel details > summary {
+  list-style: none;
+  padding: 5px 8px !important;
+  min-height: 25px !important;
+  border-bottom: 1px solid rgba(244,196,48,.12);
+  color: var(--v076-gold-soft) !important;
+  font-size: .66rem !important;
+  font-weight: 1000 !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+body.v076-layout-lock .side-panel details > summary::-webkit-details-marker { display: none; }
+body.v076-layout-lock .side-panel details > summary::before {
+  content: "▸";
+  color: var(--v076-gold);
+  margin-right: 4px;
+}
+body.v076-layout-lock .side-panel details[open] > summary::before { content: "▾"; }
+
+body.v076-layout-lock .side-panel details > *:not(summary) {
+  margin: 5px 7px 7px !important;
+  font-size: .66rem !important;
+}
+
+body.v076-layout-lock .side-panel details:not([open]) {
+  height: 31px !important;
+}
+
+/* Fixed rail order and heights. */
+body.v076-layout-lock .v075-card-preview,
+body.v076-layout-lock .showcase-panel {
+  grid-row: 2 !important;
+  display: block !important;
+  height: 218px !important;
+}
+body.v076-layout-lock .v075-action-feed,
+body.v076-layout-lock #actionFeedPanel {
+  grid-row: 3 !important;
+  height: 86px !important;
+}
+body.v076-layout-lock .v075-turn-actions,
+body.v076-layout-lock #turnActionsRailV074 {
+  grid-row: 4 !important;
+  height: 142px !important;
+}
+body.v076-layout-lock .v075-combat,
+body.v076-layout-lock #combatRailV074 {
+  grid-row: 5 !important;
+  height: 98px !important;
+}
+body.v076-layout-lock .v075-tools,
+body.v076-layout-lock #tileToolsRailV074 {
+  grid-row: 6 !important;
+  height: 32px !important;
+}
+body.v076-layout-lock .v075-reference,
+body.v076-layout-lock #referenceRailV074 {
+  grid-row: 7 !important;
+  height: 32px !important;
+}
+body.v076-layout-lock .v075-dev,
+body.v076-layout-lock #developerRailV074 {
+  grid-row: 8 !important;
+  height: 32px !important;
+}
+
+body.v076-layout-lock .v075-tools[open],
+body.v076-layout-lock #tileToolsRailV074[open],
+body.v076-layout-lock .v075-reference[open],
+body.v076-layout-lock #referenceRailV074[open],
+body.v076-layout-lock .v075-dev[open],
+body.v076-layout-lock #developerRailV074[open] {
+  position: absolute !important;
+  right: 6px !important;
+  left: 6px !important;
+  bottom: 6px !important;
+  height: 260px !important;
+  z-index: 275 !important;
+  overflow-y: auto !important;
+}
+
+/* Compact content inside fixed boxes. */
+body.v076-layout-lock #selectedShowcase,
+body.v076-layout-lock .selected-showcase {
+  max-height: 170px !important;
+  overflow: hidden !important;
+}
+body.v076-layout-lock #selectedShowcase img,
+body.v076-layout-lock .selected-showcase img {
+  max-height: 145px !important;
+  object-fit: contain !important;
+}
+
+body.v076-layout-lock #actionFeed {
+  max-height: 48px !important;
+  overflow: hidden !important;
+  line-height: 1.2 !important;
+  font-size: .61rem !important;
+}
+
+body.v076-layout-lock #turnActionsRailV074 .board-toolbar,
+body.v076-layout-lock #turnActionsRailV074 .play-toolbar,
+body.v076-layout-lock #turnActionsRailV074 .v074-rail-actions {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 4px !important;
+}
+body.v076-layout-lock #turnActionsRailV074 button,
+body.v076-layout-lock #turnActionsRailV074 a {
+  width: 100% !important;
+  min-height: 27px !important;
+  max-height: 30px !important;
+  font-size: .62rem !important;
+  padding: 4px 6px !important;
+}
+body.v076-layout-lock #turnActionsRailV074 .more-actions-drawer {
+  display: none !important;
+}
+
+body.v076-layout-lock #combatRailBodyV074 {
+  max-height: 60px !important;
+  overflow: hidden !important;
+  line-height: 1.15 !important;
+  font-size: .6rem !important;
+}
+body.v076-layout-lock .v072-combat-box {
+  margin: 0 !important;
+  padding: 4px !important;
+}
+
+/* Board overlay cards: present but translucent, matching the mockup better. */
+body.v076-layout-lock .v072-inspect-panel {
+  position: fixed !important;
+  z-index: 195 !important;
+  width: 270px !important;
+  max-width: 270px !important;
+  max-height: 270px !important;
+  overflow: hidden !important;
+  opacity: .70 !important;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.08), transparent 11rem),
+    linear-gradient(180deg, rgba(18,24,21,.72), rgba(8,12,10,.78)) !important;
+  backdrop-filter: blur(2px);
+  transition: opacity .16s ease, max-height .16s ease;
+}
+body.v076-layout-lock .v072-inspect-panel:hover,
+body.v076-layout-lock .v072-inspect-panel:focus-within {
+  opacity: .96 !important;
+  max-height: calc(100vh - var(--v076-top-h) - var(--v076-hand-h) - 24px) !important;
+  overflow: auto !important;
+}
+
+body.v076-layout-lock .v072-inspect-panel.left {
+  top: calc(var(--v076-top-h) + 10px) !important;
+  left: 10px !important;
+}
+body.v076-layout-lock .v072-inspect-panel.right {
+  top: calc(var(--v076-top-h) + 10px) !important;
+  right: calc(var(--v076-rail-w) + var(--v076-gap) + 10px) !important;
+}
+
+/* Tool panels are only visible inside rail dropdowns. */
+body.v076-layout-lock .tile-inspector-v068,
+body.v076-layout-lock .v069-threat-panel,
+body.v076-layout-lock .bot-recovery-panel-v073,
+body.v076-layout-lock .tile-gallery-v068 {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 180px !important;
+  margin: 5px 0 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+body.v076-layout-lock .tile-gallery-v068 { display: none; }
+body.v076-layout-lock .tile-gallery-v068.open { display: block; }
+
+body.v076-layout-lock .tile-gallery-toggle-v068,
+body.v076-layout-lock .v069-threat-toggle,
+body.v076-layout-lock .v073-tool-toggle,
+body.v076-layout-lock .v072-board-endturn {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 25px !important;
+  margin: 2px 0 !important;
+  font-size: .6rem !important;
+  display: inline-flex !important;
+}
+
+body.v076-layout-lock .v072-board-endturn {
+  position: fixed !important;
+  z-index: 220 !important;
+  left: calc(var(--v076-left-w) / 2) !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  min-width: 132px !important;
+  opacity: .88 !important;
+}
+
+/* Win helper should not crowd leader bars. */
+body.v076-layout-lock .v072-win-helper {
+  top: 84px !important;
+  left: calc(var(--v076-left-w) / 2) !important;
+  transform: translateX(-50%) !important;
+  opacity: .68 !important;
+  font-size: .66rem !important;
+  max-width: 420px !important;
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --v076-rail-w: 300px;
+    --v076-hand-h: 142px;
+  }
+}
+
+@media (max-width: 900px) {
+  body.v076-layout-lock {
+    overflow: auto !important;
+  }
+  body.v076-layout-lock #app {
+    position: static !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    height: auto !important;
+  }
+  body.v076-layout-lock .side-panel {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    display: block !important;
+  }
+}

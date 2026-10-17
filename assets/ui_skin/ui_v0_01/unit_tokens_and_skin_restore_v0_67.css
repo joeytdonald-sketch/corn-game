@@ -1,0 +1,157 @@
+
+/* v0.67 — Unit Token Visuals & Skin Restore Patch */
+
+body.corn-skin.ui-reskin-v047 {
+  background-image:
+    radial-gradient(circle at 20% 12%, rgba(244, 196, 48, 0.11), transparent 28rem),
+    radial-gradient(circle at 82% 24%, rgba(78, 174, 198, 0.10), transparent 30rem),
+    url("ui/background/page_tabletop_texture_dark.png");
+  background-size: auto, auto, 900px 900px;
+}
+
+body.corn-skin.ui-reskin-v047 header,
+body.corn-skin.ui-reskin-v047 .setup-screen,
+body.corn-skin.ui-reskin-v047 .panel,
+body.corn-skin.ui-reskin-v047 aside,
+body.corn-skin.ui-reskin-v047 .right-panel,
+body.corn-skin.ui-reskin-v047 .left-panel {
+  box-shadow: 0 18px 44px rgba(0,0,0,0.32), inset 0 0 0 1px rgba(244,196,48,0.08);
+}
+
+body.corn-skin.ui-reskin-v047 button,
+body.corn-skin.ui-reskin-v047 .button {
+  text-shadow: 0 1px 0 rgba(0,0,0,0.48);
+}
+
+.unit-token.v067-token {
+  cursor: pointer;
+  filter: drop-shadow(0 7px 7px rgba(0,0,0,0.52));
+}
+
+.unit-token.v067-token .body {
+  stroke-width: 3.5px;
+  paint-order: stroke;
+}
+
+.unit-token.v067-token.unit-faction-humanum .body {
+  fill: rgba(86, 60, 31, 0.96);
+  stroke: #f2c95e;
+}
+
+.unit-token.v067-token.unit-faction-nereids .body {
+  fill: rgba(16, 61, 86, 0.97);
+  stroke: #62d8ff;
+}
+
+.unit-token.v067-token.unit-faction-elphin .body {
+  fill: rgba(33, 79, 43, 0.97);
+  stroke: #96ec82;
+}
+
+.unit-token.v067-token.unit-role-leader .body {
+  stroke-width: 4.6px;
+  filter: drop-shadow(0 0 8px rgba(244,196,48,0.42));
+}
+
+.unit-token.v067-token > text:not(.status-text):not(.v067-token-glyph):not(.v067-hp-text):not(.v067-ap-text) {
+  opacity: 0;
+}
+
+.unit-token.v067-token .v067-token-art,
+.unit-token.v067-token .v067-token-ring,
+.unit-token.v067-token .v067-token-glyph,
+.unit-token.v067-token .v067-hp-plate,
+.unit-token.v067-token .v067-hp-text,
+.unit-token.v067-token .v067-ap-pip,
+.unit-token.v067-token .v067-ap-text {
+  pointer-events: none;
+}
+
+.v067-token-art {
+  opacity: 0.92;
+  mix-blend-mode: normal;
+}
+
+.v067-token-ring {
+  fill: none;
+  stroke-width: 2.2px;
+  opacity: 0.92;
+}
+
+.unit-faction-humanum .v067-token-ring { stroke: rgba(255, 225, 135, 0.95); }
+.unit-faction-nereids .v067-token-ring { stroke: rgba(122, 226, 255, 0.95); }
+.unit-faction-elphin .v067-token-ring { stroke: rgba(177, 255, 150, 0.95); }
+
+.v067-token-glyph {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #fff8d6;
+  stroke: rgba(0,0,0,0.68);
+  stroke-width: 2.7px;
+  paint-order: stroke;
+}
+
+.unit-faction-humanum .v067-token-glyph { fill: #ffe08a; }
+.unit-faction-nereids .v067-token-glyph { fill: #d4f8ff; }
+.unit-faction-elphin .v067-token-glyph { fill: #e2ffd5; }
+
+.v067-hp-plate {
+  rx: 5;
+  ry: 5;
+  fill: rgba(13, 18, 14, 0.82);
+  stroke: rgba(255, 246, 198, 0.32);
+  stroke-width: 1;
+}
+
+.v067-hp-text {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 8.5px;
+  font-weight: 950;
+  fill: #fff6cf;
+  text-anchor: middle;
+  dominant-baseline: central;
+  letter-spacing: -0.3px;
+}
+
+.v067-ap-pip {
+  fill: rgba(255,255,255,0.22);
+  stroke: rgba(255,255,255,0.38);
+  stroke-width: .75px;
+}
+
+.v067-ap-pip.ready {
+  fill: rgba(106, 255, 154, 0.92);
+  stroke: rgba(20, 80, 38, 0.9);
+}
+
+.v067-ap-text {
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+  font-size: 7px;
+  font-weight: 950;
+  fill: #f9ffe9;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.unit-token.v067-token.selected .v067-token-ring {
+  stroke-width: 4px;
+  filter: drop-shadow(0 0 8px rgba(255,255,200,0.7));
+}
+
+.unit-token.v067-token .facing {
+  stroke-width: 3.2px;
+  stroke-linecap: round;
+  opacity: 0.92;
+}
+
+.unit-token.v067-token.unit-faction-humanum .facing { stroke: #ffe08a; }
+.unit-token.v067-token.unit-faction-nereids .facing { stroke: #b7f5ff; }
+.unit-token.v067-token.unit-faction-elphin .facing { stroke: #c7ffad; }
+
+.unit-token.v067-token .status-badge {
+  stroke: rgba(255,255,255,0.75);
+  stroke-width: 1.4px;
+}

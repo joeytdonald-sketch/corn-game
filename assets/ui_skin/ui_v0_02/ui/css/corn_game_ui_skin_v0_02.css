@@ -1,0 +1,136 @@
+/* Corn Game UI Skin v0.02 — Art Department Additive Skin Handoff
+
+LOAD ORDER:
+1. Existing v0.47 CSS
+2. This file
+
+RULES:
+- Preserve v0.47 frontskin.
+- Do not replace panels, buttons, scrollbars, inspector layout, rules, data, decks, or gameplay logic.
+- Use these classes as optional/additive skins only.
+*/
+
+/* Optional page/tabletop skin; do not apply if it harms v0.47 readability. */
+.cg-v002-tabletop {
+  background:
+    linear-gradient(rgba(5, 7, 8, 0.55), rgba(5, 7, 8, 0.68)),
+    url("../background/page_tabletop_texture_dark.png") center / cover fixed;
+}
+
+/* Optional board background skin. Apply only to the existing board surface/container. */
+.cg-v002-board-surface {
+  background-image: url("../background/board_background_main.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Terrain tile visual classes. Apply to a tile art layer, not to the gameplay object itself. */
+.cg-v002-tile-plains { background-image: url("../board/tile_terrain_plains.png"); }
+.cg-v002-tile-forest { background-image: url("../board/tile_terrain_forest.png"); }
+.cg-v002-tile-water { background-image: url("../board/tile_terrain_water.png"); }
+.cg-v002-tile-flood { background-image: url("../board/tile_terrain_flood.png"); }
+.cg-v002-tile-mountain { background-image: url("../board/tile_terrain_mountain.png"); }
+
+.cg-v002-tile-plains,
+.cg-v002-tile-forest,
+.cg-v002-tile-water,
+.cg-v002-tile-flood,
+.cg-v002-tile-mountain {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* State overlays. Add above terrain and below unit/building sprite. */
+.cg-v002-state-hover { background-image: url("../board/tile_overlay_hover.png"); }
+.cg-v002-state-selected { background-image: url("../board/tile_overlay_selected.png"); }
+.cg-v002-state-legal-move { background-image: url("../board/tile_overlay_legal_move.png"); }
+.cg-v002-state-legal-attack { background-image: url("../board/tile_overlay_legal_attack.png"); }
+.cg-v002-state-spell-target { background-image: url("../board/tile_overlay_spell_target.png"); }
+.cg-v002-state-disabled { background-image: url("../board/tile_overlay_disabled.png"); }
+.cg-v002-state-player-zone-p1 { background-image: url("../board/tile_overlay_player_zone_p1.png"); }
+.cg-v002-state-player-zone-p2 { background-image: url("../board/tile_overlay_player_zone_p2.png"); }
+
+.cg-v002-state-hover,
+.cg-v002-state-selected,
+.cg-v002-state-legal-move,
+.cg-v002-state-legal-attack,
+.cg-v002-state-spell-target,
+.cg-v002-state-disabled,
+.cg-v002-state-player-zone-p1,
+.cg-v002-state-player-zone-p2 {
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Faction accents: additive border/highlight only. */
+.cg-v002-faction-humanum { --cg-v002-faction: #d2b65c; }
+.cg-v002-faction-nereids { --cg-v002-faction: #49b1c4; }
+.cg-v002-faction-elphin { --cg-v002-faction: #6ebc74; }
+.cg-v002-faction-neutral { --cg-v002-faction: #aaaaaa; }
+
+.cg-v002-faction-accent-border {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cg-v002-faction) 80%, transparent),
+    0 0 16px color-mix(in srgb, var(--cg-v002-faction) 35%, transparent);
+}
+
+/* Button hover/selected/disabled overlays. Use only as overlay pseudo-elements if desired. */
+.cg-v002-button-hover-overlay { background-image: url("../overlays/button_hover_glow.png"); }
+.cg-v002-button-selected-overlay { background-image: url("../overlays/button_selected_glow.png"); }
+.cg-v002-button-disabled-overlay { background-image: url("../overlays/button_disabled_wash.png"); }
+
+.cg-v002-button-hover-overlay,
+.cg-v002-button-selected-overlay,
+.cg-v002-button-disabled-overlay {
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+/* Selected card chop-off fix.
+   Use full runtime card image in selected-card preview, not art-only crop.
+*/
+.selected-card-panel img,
+.selected-card-preview img,
+.card-inspector img,
+.card-detail img,
+.card-preview img,
+[data-card-preview] img,
+[data-selected-card] img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}
+
+/* If card art is being applied as a CSS background, force contain rather than cover. */
+.selected-card-panel .card-image,
+.selected-card-preview .card-image,
+.card-inspector .card-image,
+.card-detail .card-image,
+.card-preview .card-image,
+[data-card-preview] .card-image,
+[data-selected-card] .card-image {
+  background-size: contain !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+}
+
+/* Full leader preview should be a full 2:3 card, not a cropped art window. */
+.selected-card-panel .leader-card,
+.card-inspector .leader-card,
+[data-selected-card] .leader-card,
+.selected-card-panel .full-card-preview,
+.card-inspector .full-card-preview,
+[data-selected-card] .full-card-preview {
+  aspect-ratio: 2 / 3;
+  object-fit: contain !important;
+}
+
+/* High contrast helper only; optional. */
+.cg-v002-high-contrast-text {
+  color: #fff9e7;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.82);
+}

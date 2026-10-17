@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.53 — Board Orientation Toggle</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.53 — Board Orientation Toggle</h1>
+<div class="card">
+<p>This build adds a player-facing board orientation toggle. <strong>Sideways</strong> is the default for better horizontal space usage with the hand below the board and controls on the right.</p>
+<p>No rules, coordinates, targeting, deck lists, card IDs, balance values, or gameplay logic were changed.</p>
+</div>
+<h2>Added</h2>
+<ul>
+<li><code>Board View: Vertical / Sideways</code> controls in the current-action banner.</li>
+<li>Sideways board mode, visually rotating the board 90 degrees.</li>
+<li>Counter-rotated terrain labels, unit symbols, coordinate labels, and status text so labels remain readable.</li>
+<li>Orientation metadata in match log exports.</li>
+</ul>
+<h2>Notes</h2>
+<p>The board is visually rotated. Underlying axial coordinates, legal move detection, targeting, terrain, facing, and all rules remain unchanged.</p>
+</body></html>

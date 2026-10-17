@@ -1,0 +1,23 @@
+{
+  "version": "v0.95",
+  "sourceFeedback": [
+    "Make card preview 10% longer",
+    "Make map filters 20% longer"
+  ],
+  "implemented": [
+    "Card Preview height increased by ~10% from v0.94",
+    "Map Filters height increased by ~20% from v0.94",
+    "Full-card-only renderer preserved",
+    "Narrow rail preserved"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

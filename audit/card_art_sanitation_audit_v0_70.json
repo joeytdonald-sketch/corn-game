@@ -1,0 +1,1199 @@
+{
+  "version": "v0.70",
+  "sourcePackage": "corn_game_art_assets_complete_v0_65(1).zip",
+  "purpose": "Prevent card-in-card rendering by separating full-card renders from embedded art slots.",
+  "policy": {
+    "embeddedArtSlots": "assets/art sanitized crop only",
+    "fullCardViews": "assets/cards only",
+    "thumbnails": "generated from sanitized art; uploaded thumbnails are skipped",
+    "uploadedThumbnailsUsed": false,
+    "uploadedArtDirectlyUsed": false
+  },
+  "counts": {
+    "cards": 69,
+    "art_sanitized": 69,
+    "thumbnails_generated": 69,
+    "package_thumbnails_skipped": 68
+  },
+  "entries": [
+    {
+      "asset": "humanum/humanum_aegis.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_bastion_knight.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_cataphract.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_divine_blessing.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_excalibur.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_holy_light.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_legionnaire.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_longbowman.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_null_edict.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_paladin.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_pinning_shot.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_royal_commander.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_shield_bearer.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_vanguard_squire.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_war_engineer.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_field_chaplain.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_oathkeeper.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_eagle_eye_arbalest.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_rallying_standard.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "humanum/humanum_sunlance_volley.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_call_flood.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_cleansing_tide.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_crashing_surge.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_echoing_wave.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_reef_scout.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_riptide_lure.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_sentinel.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_siren_silence.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_siren_song.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_stalker.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_tidal_bolt.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_tide_hexer.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_tidecaller.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_tideguard.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_void_current.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_water_sprite.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_water_wraith.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_wavewalker.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_floodblade.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_shoal_skirmisher.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_brineblade_rogue.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_undertow_adept.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_mist_veil.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "nereids/nereid_drowning_grip.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_ancient_treant.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_binding_roots.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_briar_warden.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_canopy_runner.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_forest_ambush.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_grove_cleanse.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_grove_healer.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_moonbow_adept.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_moonlit_veil.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_starbloom_mystic.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_sylvan_archer.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_thicket_grasp.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_thorn_scout.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_thorn_volley.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_venomblade.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_verdant_mending.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_rootling_guard.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_duskleaf_ranger.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_wildwood_sentinel.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_thornsnare.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "elphin/elphin_moonwell_ward.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "leaders/elphin_faelan.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art identical to full-card render",
+        "uploaded thumbnail identical to full-card render",
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "leaders/humanum_darius.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art identical to full-card render",
+        "uploaded thumbnail identical to full-card render",
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "leaders/nereid_leader.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": true,
+      "flags": [
+        "uploaded art identical to full-card render",
+        "uploaded thumbnail identical to full-card render",
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    },
+    {
+      "asset": "buildings/building_encampment.png",
+      "sourceArtSize": [
+        1024,
+        1536
+      ],
+      "sanitizedArtSize": [
+        953,
+        1255
+      ],
+      "sanitizedCropRule": "crop x 3.5%-96.5%, y 1.8%-83.5%",
+      "fullCardImported": true,
+      "uploadedThumbnailSkipped": false,
+      "flags": [
+        "uploaded art sanitized by crop before runtime use"
+      ]
+    }
+  ]
+}

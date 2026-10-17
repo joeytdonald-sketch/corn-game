@@ -1,0 +1,110 @@
+
+/* v0.91 — Rail Narrower + Card Preview Repair */
+
+:root {
+  --cg89-rail-w: 297px !important;
+  --cg90-rail-w: 297px !important;
+  --cg91-rail-w: 297px;
+  --cg90-preview-h: 280px !important;
+  --cg91-preview-h: 280px;
+}
+
+/* Narrow the command rail by about 10% from v0.90's 330px. */
+body.cg77-layout-reset #cg77Shell {
+  grid-template-columns: minmax(0, calc(100vw - var(--cg91-rail-w))) var(--cg91-rail-w) !important;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  width: var(--cg91-rail-w) !important;
+  min-width: var(--cg91-rail-w) !important;
+  max-width: var(--cg91-rail-w) !important;
+}
+
+/* Repair blank Card Preview: make selectedShowcase a stable full-card viewport. */
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  height: var(--cg91-preview-h) !important;
+  min-height: var(--cg91-preview-h) !important;
+  max-height: var(--cg91-preview-h) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase {
+  width: 100% !important;
+  height: calc(var(--cg91-preview-h) - 34px) !important;
+  min-height: calc(var(--cg91-preview-h) - 34px) !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  background: radial-gradient(circle at 50% 8%, rgba(244,196,48,.055), transparent 9rem);
+}
+
+.cg91-full-card-preview {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cg91-full-card-preview img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  max-width: 94% !important;
+  max-height: 100% !important;
+  width: auto !important;
+  height: auto !important;
+  object-fit: contain !important;
+  border-radius: 10px;
+  box-shadow: 0 13px 30px rgba(0,0,0,.45);
+}
+
+.cg91-full-card-empty,
+.cg91-full-card-fallback {
+  display: grid;
+  place-items: center;
+  width: 196px;
+  min-height: 224px;
+  border: 1px dashed rgba(244,196,48,.34);
+  border-radius: 12px;
+  background: rgba(0,0,0,.30);
+  color: #d8c88a;
+  text-align: center;
+  font-weight: 900;
+  font-size: .74rem;
+  line-height: 1.25;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+/* Remove/hide prior mixed previews so only the actual card render can appear. */
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg88-preview-card,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg85-preview-card,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg90-full-card-preview:not(.cg91-full-card-preview),
+body.cg77-layout-reset #cg77Rail #selectedShowcase .showcase-card {
+  display: none !important;
+}
+
+/* Compact map filters slightly for the narrower rail. */
+body.cg77-layout-reset #mapFiltersV089 .cg89-filter-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+body.cg77-layout-reset #mapFiltersV089 button {
+  font-size: .54rem !important;
+  min-height: 24px !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg90-preview-h: 258px !important;
+    --cg91-preview-h: 258px;
+  }
+}

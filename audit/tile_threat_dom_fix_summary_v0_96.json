@@ -1,0 +1,24 @@
+{
+  "version": "v0.96",
+  "sourceFeedback": [
+    "Tile Threat Preview is not working."
+  ],
+  "diagnosis": "Old v0.69 decorators depended on window.svg/window.state, while the modern board uses boardSvg/local state; data/panel existed but visual board classes/marks could fail.",
+  "implemented": [
+    "boardSvg lookup via document.getElementById('boardSvg')",
+    "window.svg/window.state bridge",
+    "clear old threat classes and marks before redraw",
+    "redraw threat classes and marks after renderBoard and render",
+    "export metadata reports decorated class counts and mark count"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

@@ -1,0 +1,375 @@
+
+/* v0.75 — Canva Command Rail Layout Patch */
+/* This intentionally overrides v0.74's shrink-and-scroll rail. */
+
+:root {
+  --v075-rail-w: 322px;
+  --v075-rail-gap: 10px;
+  --v075-top-gap: 6px;
+  --v075-bottom-gap: 8px;
+  --v075-gold: #f4c430;
+  --v075-gold-soft: #fff2b9;
+  --v075-ink: rgba(8, 11, 10, .965);
+  --v075-panel: rgba(20, 27, 22, .94);
+  --v075-panel-hi: rgba(36, 41, 29, .94);
+  --v075-line: rgba(244, 196, 48, .24);
+  --v075-blue: #8ee8ff;
+}
+
+/* Put the game back in its natural space. The rail occupies the existing right-side blank area instead of resizing the board. */
+body.v075-canva-rail #app,
+body.v075-canva-rail.v074-right-rail #app {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  margin: 0 !important;
+  padding-right: calc(var(--v075-rail-w) + var(--v075-rail-gap)) !important;
+  box-sizing: border-box !important;
+}
+
+body.v075-canva-rail .layout {
+  grid-template-columns: minmax(0, 1fr) !important;
+  padding-right: 0 !important;
+}
+
+body.v075-canva-rail .board-panel {
+  min-width: 0 !important;
+  padding-right: .2rem !important;
+}
+
+body.v075-canva-rail .match-flow-panel,
+body.v075-canva-rail .overlay-toolbar,
+body.v075-canva-rail .left-utility-stack,
+body.v075-canva-rail .v074-hand-dock,
+body.v075-canva-rail #handDockV074 {
+  max-width: none !important;
+  width: auto !important;
+}
+
+/* Fixed right rail, using the blank side space. No page-like scrolling for normal play. */
+.v075-command-rail,
+body.v075-canva-rail .side-panel.v074-command-rail,
+body.v075-canva-rail .side-panel {
+  position: fixed !important;
+  z-index: 260 !important;
+  top: var(--v075-top-gap) !important;
+  right: var(--v075-rail-gap) !important;
+  bottom: var(--v075-bottom-gap) !important;
+  width: var(--v075-rail-w) !important;
+  max-width: var(--v075-rail-w) !important;
+  min-width: var(--v075-rail-w) !important;
+  padding: 6px !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-rows: auto 212px minmax(82px, 102px) minmax(128px, 160px) minmax(96px, 130px) auto auto auto !important;
+  gap: 6px !important;
+  background:
+    radial-gradient(circle at 45% 0%, rgba(244,196,48,.12), transparent 10rem),
+    radial-gradient(circle at 92% 18%, rgba(98,216,255,.08), transparent 12rem),
+    linear-gradient(180deg, rgba(16, 21, 17, .985), rgba(5, 8, 7, .992)) !important;
+  border: 2px solid rgba(244,196,48,.28) !important;
+  border-radius: 0 !important;
+  box-shadow: -14px 0 38px rgba(0,0,0,.46), inset 0 0 0 1px rgba(255,255,255,.05) !important;
+}
+
+.v075-rail-title {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .42rem;
+  align-items: center;
+  padding: .34rem .42rem;
+  min-height: 34px;
+  border: 1px solid rgba(244,196,48,.26);
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, rgba(80,58,26,.46), rgba(18,24,19,.74));
+  color: var(--v075-gold-soft);
+}
+
+.v075-rail-title strong {
+  color: var(--v075-gold);
+  font-size: .78rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.v075-rail-title span {
+  display: block;
+  color: #d8cca0;
+  font-size: .61rem;
+  line-height: 1.15;
+}
+
+.v075-rail-btn {
+  border: 1px solid rgba(244,196,48,.26);
+  border-radius: 999px;
+  background: rgba(255,255,255,.045);
+  color: #f8edbc;
+  font-size: .6rem;
+  padding: .14rem .38rem;
+  cursor: pointer;
+}
+
+/* Rail sections are compact cards, not long scrolling blocks. */
+.v075-command-rail details,
+.v075-command-rail .v074-rail-section,
+.v075-command-rail .collapsible-panel,
+.v075-command-rail .utility-panel {
+  margin: 0 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(244,196,48,.17) !important;
+  border-radius: 11px !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(244,196,48,.06), transparent 8rem),
+    linear-gradient(180deg, rgba(24,30,24,.94), rgba(8,12,10,.965)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 7px 20px rgba(0,0,0,.24) !important;
+  color: #f1e7bd !important;
+  padding: 0 !important;
+}
+
+.v075-command-rail details > summary {
+  min-height: 28px;
+  padding: .34rem .46rem !important;
+  border-bottom: 1px solid rgba(244,196,48,.12);
+  color: var(--v075-gold-soft) !important;
+  font-size: .68rem !important;
+  font-weight: 1000 !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.v075-command-rail details > summary::-webkit-details-marker { display: none; }
+.v075-command-rail details > summary::before {
+  content: "▸";
+  margin-right: .32rem;
+  color: var(--v075-gold);
+}
+.v075-command-rail details[open] > summary::before { content: "▾"; }
+
+.v075-command-rail details > *:not(summary) {
+  margin: .38rem .45rem .45rem !important;
+  min-height: 0;
+}
+
+.v075-command-rail details:not([open]) {
+  height: 31px !important;
+  min-height: 31px !important;
+}
+
+.v075-card-preview {
+  grid-row: 2;
+}
+.v075-action-feed {
+  grid-row: 3;
+}
+.v075-turn-actions {
+  grid-row: 4;
+}
+.v075-combat {
+  grid-row: 5;
+}
+.v075-tools {
+  grid-row: 6;
+}
+.v075-reference {
+  grid-row: 7;
+}
+.v075-dev {
+  grid-row: 8;
+}
+
+/* Open sections use the fixed grid rows and internal content trimming only. */
+.v075-card-preview[open] #selectedShowcase,
+.v075-card-preview[open] .selected-showcase {
+  max-height: 166px !important;
+  overflow: hidden !important;
+}
+
+.v075-card-preview img {
+  max-height: 142px !important;
+  object-fit: contain !important;
+}
+
+.v075-action-feed[open] #actionFeed {
+  max-height: 54px !important;
+  overflow: hidden !important;
+  font-size: .64rem;
+  line-height: 1.25;
+}
+
+.v075-turn-actions[open] .board-toolbar,
+.v075-turn-actions[open] .play-toolbar,
+.v075-turn-actions[open] .v074-rail-actions {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: .32rem !important;
+}
+
+.v075-turn-actions button,
+.v075-turn-actions a,
+.v075-command-rail button,
+.v075-command-rail .doc-link {
+  min-height: 30px !important;
+  max-height: 36px;
+  width: 100% !important;
+  max-width: 100% !important;
+  font-size: .68rem !important;
+  padding: .32rem .42rem !important;
+}
+
+.v075-turn-actions .more-actions-drawer {
+  display: none !important;
+}
+
+.v075-combat[open] #combatRailBodyV074 {
+  max-height: 86px !important;
+  overflow: hidden !important;
+  font-size: .64rem;
+  line-height: 1.22;
+}
+
+.v075-combat .v072-combat-box {
+  margin: 0 !important;
+  padding: .36rem !important;
+  font-size: .64rem !important;
+}
+
+.v075-tools[open],
+.v075-reference[open],
+.v075-dev[open] {
+  grid-row: auto;
+  max-height: 220px !important;
+  overflow-y: auto !important;
+}
+
+/* Bottom hand remains on the left play surface, never inside the rail. */
+body.v075-canva-rail #handDockV074,
+body.v075-canva-rail .v074-hand-dock {
+  width: auto !important;
+  max-width: none !important;
+  margin-right: 0 !important;
+  margin-top: .4rem !important;
+}
+
+body.v075-canva-rail #handDockV074 .card-panel,
+body.v075-canva-rail .v074-hand-dock .card-panel {
+  margin-right: 0 !important;
+}
+
+/* Board overlays are translucent as requested, and do not dominate the board. */
+body.v075-canva-rail .v072-inspect-panel {
+  opacity: .72 !important;
+  backdrop-filter: blur(2px);
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.08), transparent 12rem),
+    linear-gradient(180deg, rgba(19, 25, 21, .74), rgba(8, 12, 10, .79)) !important;
+  max-width: 252px !important;
+  pointer-events: auto;
+}
+
+body.v075-canva-rail .v072-inspect-panel:hover,
+body.v075-canva-rail .v072-inspect-panel:focus-within {
+  opacity: .95 !important;
+}
+
+body.v075-canva-rail .v072-inspect-panel.left {
+  left: .55rem !important;
+  top: 8.2rem !important;
+}
+
+body.v075-canva-rail .v072-inspect-panel.right {
+  right: calc(var(--v075-rail-w) + var(--v075-rail-gap) + .55rem) !important;
+  top: 8.2rem !important;
+}
+
+body.v075-canva-rail .tile-inspector-v068,
+body.v075-canva-rail .v069-threat-panel,
+body.v075-canva-rail .bot-recovery-panel-v073,
+body.v075-canva-rail .tile-gallery-v068 {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 160px !important;
+  margin: .35rem 0 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+body.v075-canva-rail .tile-gallery-v068 {
+  display: none;
+}
+body.v075-canva-rail .tile-gallery-v068.open {
+  display: block;
+}
+
+body.v075-canva-rail .tile-gallery-toggle-v068,
+body.v075-canva-rail .v069-threat-toggle,
+body.v075-canva-rail .v073-tool-toggle,
+body.v075-canva-rail .v072-board-endturn {
+  position: static !important;
+  transform: none !important;
+  inset: auto !important;
+  display: inline-flex !important;
+  margin: .16rem 0 !important;
+}
+
+body.v075-canva-rail .v072-board-endturn {
+  position: fixed !important;
+  left: calc((100vw - var(--v075-rail-w) - var(--v075-rail-gap)) / 2) !important;
+  bottom: .72rem !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  min-width: 150px !important;
+  opacity: .92;
+}
+
+/* Keep old broad utility stacks out of the board area where possible. */
+body.v075-canva-rail .left-utility-stack {
+  display: none !important;
+}
+
+body.v075-canva-rail .overlay-toolbar {
+  opacity: .56;
+  transition: opacity .16s ease;
+}
+body.v075-canva-rail .overlay-toolbar:hover {
+  opacity: .94;
+}
+
+body.v075-canva-rail .v072-win-helper {
+  opacity: .76;
+  backdrop-filter: blur(2px);
+}
+
+.v075-rail-footnote {
+  color: #bdae7a;
+  font-size: .58rem;
+  line-height: 1.15;
+}
+
+/* Smaller screens: the rail can collapse below, but desktop should match the Canva direction. */
+@media (max-width: 1180px) {
+  :root { --v075-rail-w: 300px; }
+}
+
+@media (max-width: 900px) {
+  body.v075-canva-rail #app {
+    padding-right: 0 !important;
+  }
+  .v075-command-rail,
+  body.v075-canva-rail .side-panel.v074-command-rail,
+  body.v075-canva-rail .side-panel {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    border-radius: 14px !important;
+    margin: .5rem !important;
+  }
+}

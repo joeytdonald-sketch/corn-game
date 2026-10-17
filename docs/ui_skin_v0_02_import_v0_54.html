@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.54 — UI Skin v0.02 Additive Import</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+table{width:100%;border-collapse:collapse;margin:.75rem 0 1rem}td,th{border-bottom:1px solid rgba(244,196,48,.18);padding:.45rem;text-align:left}th{color:#f4c430}
+</style></head><body>
+<h1>v0.54 — Art Department UI Skin v0.02 Additive Import</h1>
+<div class="card">
+<p>This build imports <code>corn_game_ui_skin_v0_02</code> as a safe additive visual layer. It preserves the v0.47 frontskin and current gameplay/runtime art.</p>
+<p>No gameplay rules, deck lists, card IDs, balance values, rules text, or gameplay logic were changed.</p>
+</div>
+<h2>Imported as active safe additive assets</h2>
+<ul>
+<li><code>ui/background</code></li>
+<li><code>ui/board</code></li>
+<li><code>ui/faction_accents</code></li>
+<li><code>ui/icons</code></li>
+<li><code>ui/overlays</code></li>
+<li><code>ui/css</code></li>
+</ul>
+<h2>Reference-only assets not auto-imported</h2>
+<ul>
+<li><code>ui/panels</code></li>
+<li><code>ui/buttons</code></li>
+<li><code>ui/frames</code></li>
+</ul>
+<h2>Runtime usage</h2>
+<table>
+<tr><th>Area</th><th>Usage</th></tr>
+<tr><td>Board tiles</td><td>v0.02 tile art is used as SVG terrain patterns while v0.49 labels/highlights remain active.</td></tr>
+<tr><td>Background</td><td>v0.02 tabletop/board backgrounds are applied additively.</td></tr>
+<tr><td>Icons</td><td>Deck, graveyard, and hand icons are used in the active hand area.</td></tr>
+<tr><td>Selected card</td><td>v0.02 no-crop rule is active; selected-card images use contain behavior.</td></tr>
+<tr><td>Faction accents</td><td>Selected-card showcase receives additive faction accent borders.</td></tr>
+</table>
+</body></html>

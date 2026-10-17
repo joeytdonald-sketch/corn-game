@@ -1,0 +1,26 @@
+{
+  "version": "v0.104",
+  "sourcePackage": "corn_game_art_assets_complete_v0_101_1",
+  "baseRuntime": "corn_game_web_v0_103_runtime",
+  "scope": {
+    "runtimeCards": 65,
+    "leaders": 3,
+    "supportBuildings": 1,
+    "totalEntries": 69,
+    "assetLayersPerEntry": 3,
+    "assetLinksChecked": 207
+  },
+  "result": "PASS",
+  "issueCount": 0,
+  "issues": [],
+  "dimensionSummary": {
+    "fullCardRender": "1024x1536",
+    "artOnly": "1024x1536",
+    "thumbnail": "256x384"
+  },
+  "notes": [
+    "Before v0.104, all expected physical asset files existed, but some CARD_DB vanity links were stale or incomplete.",
+    "v0.104 normalises every CARD_DB/LEADER_DB runtime vanity link to the updated package paths.",
+    "Support building Encampment is also linked to the updated assets/buildings paths."
+  ]
+}

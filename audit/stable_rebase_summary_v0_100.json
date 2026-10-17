@@ -1,0 +1,70 @@
+{
+  "version": "v0.100",
+  "base": "v0.97",
+  "reason": "v0.98/v0.99 introduced setup/board regressions: Start Match failure, tile types disappearing, board orientation instability.",
+  "included": [
+    "Divine Blessing cost 6",
+    "Leader preview runtime crops",
+    "v0.97 stable Start Match / terrain / board orientation path"
+  ],
+  "excluded": [
+    "v0.98 bot emergency defence rewrite",
+    "v0.99 fallback Start Match replacement",
+    "v0.99 safe render wrapper"
+  ],
+  "leaderPreviewCropManifest": {
+    "humanum_darius": {
+      "source": "assets/cards/leaders/humanum_darius.png",
+      "output": "assets/runtime_previews/leaders/humanum_darius_leader_preview.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "cropBox": [
+        0,
+        276,
+        1024,
+        1259
+      ]
+    },
+    "nereid_leader": {
+      "source": "assets/cards/leaders/nereid_leader.png",
+      "output": "assets/runtime_previews/leaders/nereid_leader_leader_preview.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "cropBox": [
+        0,
+        276,
+        1024,
+        1259
+      ]
+    },
+    "elphin_faelan": {
+      "source": "assets/cards/leaders/elphin_faelan.png",
+      "output": "assets/runtime_previews/leaders/elphin_faelan_leader_preview.png",
+      "sourceSize": [
+        1024,
+        1536
+      ],
+      "cropBox": [
+        0,
+        276,
+        1024,
+        1259
+      ]
+    }
+  },
+  "preserved": [
+    "v0.97 threat privacy",
+    "v0.96 tile threat DOM fix",
+    "v0.95 preview/filter length",
+    "decks",
+    "card IDs",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic from v0.97"
+  ]
+}

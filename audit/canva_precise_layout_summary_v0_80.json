@@ -1,0 +1,30 @@
+{
+  "version": "v0.80",
+  "sourceFeedback": {
+    "leftRightInspection": "No full card render; key stats/status/abilities only.",
+    "boardOverlay": "Nothing should overlay board, but panels can get close.",
+    "placement": "Combat forecast bottom right of board line, tile threat preview bottom left, action feed on right.",
+    "hand": "Fewer but slightly larger cards.",
+    "dev": "Developer tools hidden behind dropdown."
+  },
+  "implemented": [
+    "Centre board core with no overlay panels",
+    "Friendly/enemy side stat panels in gutters beside board core",
+    "Threat preview bottom-left side gutter",
+    "Combat forecast bottom-right side gutter",
+    "Action feed visible on right rail",
+    "Card preview/turn actions/tile tools/reference/dev as dropdowns",
+    "Full-card source panels hidden",
+    "Larger fewer hand cards"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

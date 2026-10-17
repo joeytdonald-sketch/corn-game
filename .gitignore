@@ -1,0 +1,18 @@
+# Dependencies and generated build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local tooling and operating-system files
+.DS_Store
+.idea/
+.vscode/
+
+# Local runtime output
+*.log
+*.tmp
+*.swp
+
+# Packaged downloads; source files and authored assets remain tracked
+*.zip

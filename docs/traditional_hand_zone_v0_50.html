@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.50 — Traditional Hand + Deck/Graveyard UI</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.50 — Traditional Hand + Deck/Graveyard UI</h1>
+<div class="card">
+<p>This build changes the active hand from text rows into a more traditional card-game display using card images.</p>
+<p>No gameplay rules, deck lists, card IDs, balance values, or card art were changed.</p>
+</div>
+<h2>What changed</h2>
+<ul>
+<li>Active hand now displays as image cards.</li>
+<li>Deck slot appears beside the hand with a live deck count.</li>
+<li>Graveyard slot appears beside the hand with a live count and top-card preview.</li>
+<li>Clicking a card still selects/plays it through the existing game logic.</li>
+<li>Clicking deck or graveyard shows pile information in the selected-card panel.</li>
+</ul>
+<h2>Layering</h2>
+<pre><code>ui/ui_skin.css              = Art Department frontskin
+ui_runtime_v0_47.css        = v0.47 runtime DOM skin
+terrain_clarity_v0_49.css   = board-only terrain readability patch
+hand_zones_v0_50.css        = hand/deck/graveyard display patch</code></pre>
+</body></html>

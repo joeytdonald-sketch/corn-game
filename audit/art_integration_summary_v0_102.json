@@ -1,0 +1,85 @@
+{
+  "version": "v0.102",
+  "baseRuntime": "corn_game_web_v0_101_runtime",
+  "sourceArtPackage": "corn_game_art_assets_complete_v0_101_1",
+  "sourceArtVersion": "art_v0_101_1",
+  "sourceDirectWebBuildChanges": false,
+  "sourceGoldenRuleCompliant": true,
+  "sourceMissingAfter": 0,
+  "copiedAssetCount": 207,
+  "copiedRoots": [
+    "assets/cards",
+    "assets/art",
+    "assets/thumbnails"
+  ],
+  "assetStatsAfterIntegration": {
+    "assets/cards": {
+      "count": 69,
+      "dimensions": {
+        "(1024, 1536)": 69
+      }
+    },
+    "assets/art": {
+      "count": 69,
+      "dimensions": {
+        "(1024, 1536)": 69
+      }
+    },
+    "assets/thumbnails": {
+      "count": 69,
+      "dimensions": {
+        "(256, 384)": 69
+      }
+    }
+  },
+  "policy": {
+    "assets/art": "Art-only illustrations only",
+    "assets/cards": "Full finished card renders only",
+    "assets/thumbnails": "Generated from art-only only"
+  },
+  "preserved": [
+    "v0.101 stable base",
+    "Divine Blessing cost remains 6",
+    "Start Match path",
+    "board orientation",
+    "terrain/tile rendering",
+    "bot logic",
+    "decks",
+    "card IDs",
+    "movement",
+    "targeting",
+    "terrain rules"
+  ],
+  "copiedAssetsSample": [
+    "assets/cards/humanum/humanum_legionnaire.png",
+    "assets/cards/humanum/humanum_war_engineer.png",
+    "assets/cards/humanum/humanum_shield_bearer.png",
+    "assets/cards/humanum/humanum_longbowman.png",
+    "assets/cards/humanum/humanum_royal_commander.png",
+    "assets/cards/humanum/humanum_paladin.png",
+    "assets/cards/humanum/humanum_cataphract.png",
+    "assets/cards/humanum/humanum_aegis.png",
+    "assets/cards/humanum/humanum_excalibur.png",
+    "assets/cards/humanum/humanum_divine_blessing.png",
+    "assets/cards/humanum/humanum_pinning_shot.png",
+    "assets/cards/humanum/humanum_null_edict.png",
+    "assets/cards/humanum/humanum_vanguard_squire.png",
+    "assets/cards/humanum/humanum_bastion_knight.png",
+    "assets/cards/humanum/humanum_holy_light.png",
+    "assets/cards/humanum/humanum_field_chaplain.png",
+    "assets/cards/humanum/humanum_oathkeeper.png",
+    "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+    "assets/cards/humanum/humanum_rallying_standard.png",
+    "assets/cards/humanum/humanum_sunlance_volley.png",
+    "assets/cards/nereids/nereid_stalker.png",
+    "assets/cards/nereids/nereid_tideguard.png",
+    "assets/cards/nereids/nereid_sentinel.png",
+    "assets/cards/nereids/nereid_tidecaller.png",
+    "assets/cards/nereids/nereid_water_sprite.png",
+    "assets/cards/nereids/nereid_siren_silence.png",
+    "assets/cards/nereids/nereid_wavewalker.png",
+    "assets/cards/nereids/nereid_floodblade.png",
+    "assets/cards/nereids/nereid_water_wraith.png",
+    "assets/cards/nereids/nereid_tidal_bolt.png"
+  ]
+}

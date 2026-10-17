@@ -1,0 +1,27 @@
+{
+  "version": "v0.85",
+  "sourceFeedback": [
+    "Turn End and Card Ability buttons are not where they should be.",
+    "Card Preview is still having issues.",
+    "Hand still has issues.",
+    "One leader healthbar moved and should not have.",
+    "Shift up How-to-win slightly."
+  ],
+  "implemented": [
+    "Action dock moved to board-left edge region.",
+    "Leader bars hard-locked left and right.",
+    "Card preview compact renderer added.",
+    "Hand card sizing retuned.",
+    "How-to-win shifted upward."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

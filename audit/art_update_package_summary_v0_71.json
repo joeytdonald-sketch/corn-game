@@ -1,0 +1,10 @@
+{
+  "version": "v0.71",
+  "uploadedPackage": "corn_game_art_assets_complete_v0_65_1.zip",
+  "status": "not_imported_as_art_assets",
+  "reason": "Package contains audit/notes/mockup metadata and empty assets folders, not replacement PNG art assets.",
+  "runtimeArtPolicy": "v0.70 card art sanitation remains active.",
+  "copiedTo": "audit/source_art_package_v0_65_1/",
+  "zipEntryCount": 14,
+  "assetPngCount": 0
+}

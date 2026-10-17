@@ -1,0 +1,24 @@
+{
+  "version": "v0.108",
+  "title": "Art Rollback / Placeholder Filter",
+  "base": "v0.105 stable runtime",
+  "acceptedReplacementArt": 0,
+  "rejectedQuarantinedArt": 65,
+  "leadersSkippedUnchanged": 2,
+  "unmatchedFiles": 0,
+  "decision": "No supplied named replacement art was integrated. Runtime art is rolled back to v0.105 stable art set.",
+  "why": "The supplied named replacement packages contained placeholder/stick-figure-style art. To protect the playable build, all replacements were quarantined for review instead of integrated.",
+  "preserved": [
+    "v0.105 stable base",
+    "current leader art",
+    "all v0.105 faction art",
+    "No rules changes",
+    "No deck changes",
+    "No card ID changes",
+    "No Start Match changes",
+    "No board/orientation changes",
+    "No terrain/tile rendering changes",
+    "No bot logic changes",
+    "Divine Blessing remains 6 Mana"
+  ]
+}

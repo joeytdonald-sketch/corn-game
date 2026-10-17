@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.68 — Tile Readability & Layering</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.68 — Tile Readability & Layering Patch</h1>
+<div class="card">
+<p>This is a future-proofing and readability patch. Normal matches still use the current active tiles, but the runtime now has a tile registry for current and future tile mechanics.</p>
+</div>
+
+<h2>Active current tiles</h2>
+<ul>
+<li>Plains</li>
+<li>Forest</li>
+<li>Water</li>
+<li>Flood</li>
+<li>Mountain</li>
+<li>Mana Well</li>
+</ul>
+
+<h2>Inactive future / preview tiles</h2>
+<ul>
+<li>Sanctuary — future healing/protection/control point.</li>
+<li>Ruins — future cover/artifact/ancient effects.</li>
+<li>Bridge — future Water crossing/chokepoint/destructible route.</li>
+<li>Road — future movement/logistics pathing.</li>
+<li>Grove — future enhanced Forest/Elphin effects.</li>
+<li>Reef — future Nereid Water obstacle/defensive terrain.</li>
+<li>Fortified — future Humanum armour/building synergy.</li>
+<li>Corrupted — future poison/decay/dark expansion terrain.</li>
+<li>Portal / Rift — future teleport, summon, scenario, or unstable magic mechanics.</li>
+<li>Flame — future burning ground, damage over time, and anti-Forest pressure.</li>
+<li>Desolate — future post-destruction terrain. It cannot be changed, including by Flood.</li>
+<li>Starlit — future fae/cosmic/spell interaction tile.</li>
+</ul>
+
+<h2>Desolate hook</h2>
+<p>Normal matches do not create Desolate yet. However, if a future card/dev test creates a Desolate tile, <code>floodTile</code> and Thalassa's <code>Call the Tide</code> will not overwrite it.</p>
+
+<h2>UI additions</h2>
+<ul>
+<li>Tile Inspector: hover or click a hex to inspect terrain, objective, occupant, and future hook.</li>
+<li>Tile Gallery: button showing all active and future registered tiles.</li>
+</ul>
+
+<h2>Next patch in view</h2>
+<p><strong>v0.69 — Tile Threat Preview</strong>: enemy attack danger, move + attack danger, Reactive danger, and tile-level threat explanation.</p>
+</body></html>

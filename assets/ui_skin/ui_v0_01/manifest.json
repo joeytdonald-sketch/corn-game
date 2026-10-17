@@ -1,0 +1,568 @@
+{
+  "package": "corn_game_ui_skin_v0_01",
+  "version": "ui_v0_01",
+  "scope": {
+    "description": "Visual-only CSS/layout update for The Corn Game web prototype.",
+    "preserve": [
+      "v0.46 rules and data",
+      "art_manifest.json",
+      "current card/leader runtime art",
+      "gameplay logic",
+      "deck lists",
+      "card IDs",
+      "rules text"
+    ],
+    "non_goals": [
+      "no balance changes",
+      "no deck changes",
+      "no gameplay logic changes",
+      "no direct modification of game code in this package"
+    ]
+  },
+  "deliverables": [
+    "UI style sheet / mockup",
+    "Board tile visual style",
+    "Panel/card-frame visual style",
+    "Buttons with normal/hover/selected/disabled states",
+    "Faction UI accents",
+    "Background / tabletop texture",
+    "Icons / ornaments",
+    "Manifest with clear filenames"
+  ],
+  "css": "ui/ui_skin.css",
+  "assets": [
+    {
+      "path": "ui/background/board_background_main.png",
+      "category": "background",
+      "role": "main board surface",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "notes": "Primary board/tabletop artwork."
+    },
+    {
+      "path": "ui/background/page_tabletop_texture_dark.png",
+      "category": "background",
+      "role": "tabletop texture",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "notes": "Dark page/tabletop texture."
+    },
+    {
+      "path": "ui/background/page_tabletop_texture_light.png",
+      "category": "background",
+      "role": "tabletop texture light",
+      "dimensions": {
+        "width": 1600,
+        "height": 900
+      },
+      "notes": "Higher-contrast lightened texture for readability testing."
+    },
+    {
+      "path": "ui/panels/panel_left_main.png",
+      "category": "panel",
+      "role": "left main panel",
+      "dimensions": {
+        "width": 520,
+        "height": 1200
+      }
+    },
+    {
+      "path": "ui/panels/panel_right_main.png",
+      "category": "panel",
+      "role": "right main panel",
+      "dimensions": {
+        "width": 520,
+        "height": 1200
+      }
+    },
+    {
+      "path": "ui/panels/panel_top_hud.png",
+      "category": "panel",
+      "role": "top HUD strip",
+      "dimensions": {
+        "width": 1600,
+        "height": 180
+      }
+    },
+    {
+      "path": "ui/panels/panel_bottom_hand_tray.png",
+      "category": "panel",
+      "role": "bottom hand tray",
+      "dimensions": {
+        "width": 1600,
+        "height": 220
+      }
+    },
+    {
+      "path": "ui/panels/panel_section_header.png",
+      "category": "panel",
+      "role": "section header plaque",
+      "dimensions": {
+        "width": 560,
+        "height": 140
+      }
+    },
+    {
+      "path": "ui/panels/panel_setup_screen.png",
+      "category": "panel",
+      "role": "setup options panel",
+      "dimensions": {
+        "width": 760,
+        "height": 880
+      }
+    },
+    {
+      "path": "ui/frames/frame_selected_card.png",
+      "category": "frame",
+      "role": "selected card frame",
+      "dimensions": {
+        "width": 620,
+        "height": 900
+      }
+    },
+    {
+      "path": "ui/frames/frame_inspector_panel.png",
+      "category": "frame",
+      "role": "inspector frame",
+      "dimensions": {
+        "width": 560,
+        "height": 840
+      }
+    },
+    {
+      "path": "ui/frames/frame_action_feed.png",
+      "category": "frame",
+      "role": "action feed frame",
+      "dimensions": {
+        "width": 760,
+        "height": 360
+      }
+    },
+    {
+      "path": "ui/buttons/button_primary_normal.png",
+      "category": "button",
+      "role": "primary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "normal"
+    },
+    {
+      "path": "ui/buttons/button_primary_hover.png",
+      "category": "button",
+      "role": "primary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "hover"
+    },
+    {
+      "path": "ui/buttons/button_primary_selected.png",
+      "category": "button",
+      "role": "primary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "selected"
+    },
+    {
+      "path": "ui/buttons/button_primary_disabled.png",
+      "category": "button",
+      "role": "primary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "disabled"
+    },
+    {
+      "path": "ui/buttons/button_secondary_normal.png",
+      "category": "button",
+      "role": "secondary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "normal"
+    },
+    {
+      "path": "ui/buttons/button_secondary_hover.png",
+      "category": "button",
+      "role": "secondary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "hover"
+    },
+    {
+      "path": "ui/buttons/button_secondary_selected.png",
+      "category": "button",
+      "role": "secondary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "selected"
+    },
+    {
+      "path": "ui/buttons/button_secondary_disabled.png",
+      "category": "button",
+      "role": "secondary button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "disabled"
+    },
+    {
+      "path": "ui/buttons/button_end_turn_normal.png",
+      "category": "button",
+      "role": "end_turn button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "normal"
+    },
+    {
+      "path": "ui/buttons/button_end_turn_hover.png",
+      "category": "button",
+      "role": "end_turn button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "hover"
+    },
+    {
+      "path": "ui/buttons/button_end_turn_selected.png",
+      "category": "button",
+      "role": "end_turn button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "selected"
+    },
+    {
+      "path": "ui/buttons/button_end_turn_disabled.png",
+      "category": "button",
+      "role": "end_turn button",
+      "dimensions": {
+        "width": 420,
+        "height": 120
+      },
+      "state": "disabled"
+    },
+    {
+      "path": "ui/board/tile_terrain_plains.png",
+      "category": "board",
+      "role": "plains terrain tile",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_forest.png",
+      "category": "board",
+      "role": "forest terrain tile",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_water.png",
+      "category": "board",
+      "role": "water terrain tile",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_flood.png",
+      "category": "board",
+      "role": "flood terrain tile",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_terrain_mountain.png",
+      "category": "board",
+      "role": "mountain terrain tile",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      }
+    },
+    {
+      "path": "ui/board/tile_overlay_hover.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "hover"
+    },
+    {
+      "path": "ui/board/tile_overlay_selected.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "selected"
+    },
+    {
+      "path": "ui/board/tile_overlay_legal_move.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "legal_move"
+    },
+    {
+      "path": "ui/board/tile_overlay_legal_attack.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "legal_attack"
+    },
+    {
+      "path": "ui/board/tile_overlay_spell_target.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "spell_target"
+    },
+    {
+      "path": "ui/board/tile_overlay_disabled.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "disabled"
+    },
+    {
+      "path": "ui/board/tile_overlay_player_zone_p1.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "player_zone_p1"
+    },
+    {
+      "path": "ui/board/tile_overlay_player_zone_p2.png",
+      "category": "board",
+      "role": "tile overlay",
+      "dimensions": {
+        "width": 192,
+        "height": 168
+      },
+      "state": "player_zone_p2"
+    },
+    {
+      "path": "ui/board/player_zone_label_plaque.png",
+      "category": "board",
+      "role": "player zone label plaque",
+      "dimensions": {
+        "width": 320,
+        "height": 100
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_humanum.png",
+      "category": "faction accent",
+      "role": "humanum accent",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_nereids.png",
+      "category": "faction accent",
+      "role": "nereids accent",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_elphin.png",
+      "category": "faction accent",
+      "role": "elphin accent",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/faction_accents/accent_neutral.png",
+      "category": "faction accent",
+      "role": "neutral accent",
+      "dimensions": {
+        "width": 640,
+        "height": 96
+      }
+    },
+    {
+      "path": "ui/icons/icon_mana.png",
+      "category": "icon",
+      "role": "mana icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_deck.png",
+      "category": "icon",
+      "role": "deck icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_graveyard.png",
+      "category": "icon",
+      "role": "graveyard icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_hand.png",
+      "category": "icon",
+      "role": "hand icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_settings.png",
+      "category": "icon",
+      "role": "settings icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_help.png",
+      "category": "icon",
+      "role": "help icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_attack.png",
+      "category": "icon",
+      "role": "attack icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_health.png",
+      "category": "icon",
+      "role": "health icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_move.png",
+      "category": "icon",
+      "role": "move icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_range.png",
+      "category": "icon",
+      "role": "range icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/icons/icon_turn.png",
+      "category": "icon",
+      "role": "turn icon",
+      "dimensions": {
+        "width": 128,
+        "height": 128
+      }
+    },
+    {
+      "path": "ui/ui_skin.css",
+      "category": "stylesheet",
+      "role": "visual-only CSS skin",
+      "notes": "References packaged background, panel, button, and board assets."
+    },
+    {
+      "path": "mockups/desktop_main.png",
+      "category": "mockup",
+      "role": "desktop main screen",
+      "dimensions": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "path": "mockups/selected_card_panel.png",
+      "category": "mockup",
+      "role": "selected card panel",
+      "dimensions": {
+        "width": 900,
+        "height": 1200
+      }
+    },
+    {
+      "path": "mockups/setup_screen.png",
+      "category": "mockup",
+      "role": "setup screen",
+      "dimensions": {
+        "width": 1920,
+        "height": 1080
+      }
+    }
+  ]
+}

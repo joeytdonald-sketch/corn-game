@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.58 — Playtest Bot Alpha</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.58 — Playtest Bot Alpha</h1>
+<div class="card">
+<p>This build adds an optional Human vs Bot setup mode. The bot controls P2 only.</p>
+<p>The bot is a conservative playtest driver, not a strategic AI. It uses the real runtime legal-action system and logs each step into the Action Feed.</p>
+</div>
+<h2>Setup</h2>
+<ul>
+<li>Opponent mode: Local Human vs Human or Human vs Bot.</li>
+<li>Human vs Bot assigns P1 to the human and P2 to Playtest Bot Alpha.</li>
+<li>Bot steps are automatic but delayed so the player can follow the Action Feed.</li>
+</ul>
+<h2>Bot behaviour</h2>
+<ul>
+<li>Uses Absorb when legal.</li>
+<li>Attacks legal high-value targets.</li>
+<li>Plays affordable cards using simple priorities.</li>
+<li>Selects legal spell sources and targets.</li>
+<li>Moves toward enemy leader or nearest enemy.</li>
+<li>Ends turn when no useful legal action is found.</li>
+</ul>
+<h2>Safety controls</h2>
+<ul>
+<li>Pause Bot.</li>
+<li>Resume Bot.</li>
+<li>Take Over P2.</li>
+</ul>
+<h2>Preserved</h2>
+<ul>
+<li>No rules changes.</li>
+<li>No deck changes.</li>
+<li>No balance changes.</li>
+<li>No card ID, movement, targeting, coordinate, or gameplay-logic changes.</li>
+</ul>
+</body></html>

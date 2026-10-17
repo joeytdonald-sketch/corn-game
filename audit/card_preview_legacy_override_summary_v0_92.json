@@ -1,0 +1,25 @@
+{
+  "version": "v0.92",
+  "sourceFeedback": [
+    "Card Preview is still blank.",
+    "Review files as to why this may be the case.",
+    "Fix in next patch."
+  ],
+  "diagnosis": "Legacy v031/v088 preview renderers could still overwrite #selectedShowcase with markup hidden by newer CSS.",
+  "implemented": [
+    "Override legacy preview renderers to v092RenderCardOnlyPreview.",
+    "Use assets/cards/<folder>/<cardId>.png as first candidate.",
+    "Fallback through cardRender/helper/thumbnail/art paths.",
+    "Guard against legacy markup reappearing."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

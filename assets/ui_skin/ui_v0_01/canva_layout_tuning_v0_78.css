@@ -1,0 +1,260 @@
+
+/* v0.78 — Canva Layout Tuning Patch */
+/* Tuning after screenshot review: top bars were too compressed, hand too small, rail text too tiny. */
+
+:root {
+  --cg77-rail-w: 350px !important;
+  --cg77-top-h: 126px !important;
+  --cg77-hand-h: 184px !important;
+  --cg77-gold: #f4c430;
+  --cg77-gold-soft: #fff2b7;
+}
+
+/* Give the top row actual readable leader cards like the Canva target. */
+body.cg77-layout-reset #cg77Top {
+  min-height: var(--cg77-top-h) !important;
+}
+
+body.cg77-layout-reset #cg77Top #leaderHealthBarsV064,
+body.cg77-layout-reset #cg77Top .leader-health-bars-v064 {
+  inset: 10px 10px !important;
+  grid-template-columns: minmax(310px, 1fr) 250px minmax(310px, 1fr) !important;
+  gap: 14px !important;
+  align-items: stretch !important;
+}
+
+body.cg77-layout-reset #cg77Top .v064-leader-card,
+body.cg77-layout-reset #cg77Top .v063-leader-card,
+body.cg77-layout-reset #cg77Top .leader-health-card {
+  min-height: 92px !important;
+  max-height: 106px !important;
+  padding: 10px 12px !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Top .v064-leader-card *,
+body.cg77-layout-reset #cg77Top .v063-leader-card *,
+body.cg77-layout-reset #cg77Top .leader-health-card * {
+  font-size: .78rem !important;
+  line-height: 1.12 !important;
+}
+
+body.cg77-layout-reset #cg77Top .v064-leader-card strong,
+body.cg77-layout-reset #cg77Top .v063-leader-card strong,
+body.cg77-layout-reset #cg77Top .leader-health-card strong {
+  font-size: .9rem !important;
+}
+
+body.cg77-layout-reset #cg77Top .leader-health-fill,
+body.cg77-layout-reset #cg77Top .v064-health-fill,
+body.cg77-layout-reset #cg77Top .v063-health-fill,
+body.cg77-layout-reset #cg77Top .health-fill {
+  min-height: 18px !important;
+}
+
+body.cg77-layout-reset #cg77TurnMini {
+  top: 14px !important;
+  width: 254px !important;
+  min-height: 58px !important;
+  font-size: .76rem !important;
+  border-color: rgba(244,196,48,.36) !important;
+}
+
+/* Board should be centred inside the centre row instead of feeling oversized against the top/hand. */
+body.cg77-layout-reset #cg77Board {
+  display: grid !important;
+  place-items: center !important;
+  padding: 4px 8px !important;
+  box-sizing: border-box !important;
+}
+
+body.cg77-layout-reset #cg77Board #boardSvg {
+  position: relative !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+
+/* Hand: make cards readable and fully visible, not a sliver at the bottom. */
+body.cg77-layout-reset #cg77Hand details.card-panel {
+  inset: 8px 10px !important;
+}
+
+body.cg77-layout-reset #cg77Hand details.card-panel > summary {
+  min-height: 28px !important;
+  padding: 5px 10px !important;
+  font-size: .75rem !important;
+}
+
+body.cg77-layout-reset #cg77Hand #hand {
+  height: calc(var(--cg77-hand-h) - 46px) !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-zone-board,
+body.cg77-layout-reset #cg77Hand .traditional-hand {
+  height: 138px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  align-items: end !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: 92px !important;
+  width: 92px !important;
+  height: 132px !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 72px !important;
+}
+
+/* Rail: larger text/slots, less cramped, still no whole rail scroll. */
+body.cg77-layout-reset #cg77Rail {
+  grid-template-rows: 42px 250px 98px 164px 118px 34px 34px 34px !important;
+  gap: 7px !important;
+  padding: 7px !important;
+}
+
+body.cg77-layout-reset .cg77-rail-title {
+  padding: 5px 9px !important;
+}
+
+body.cg77-layout-reset .cg77-rail-title strong {
+  font-size: .82rem !important;
+}
+
+body.cg77-layout-reset .cg77-rail-title span {
+  font-size: .63rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail details > summary {
+  min-height: 29px !important;
+  padding: 6px 9px !important;
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail details > *:not(summary) {
+  font-size: .72rem !important;
+  margin: 6px 8px 8px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel {
+  height: 250px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] #selectedShowcase,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] .selected-showcase {
+  max-height: 205px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-card-preview img,
+body.cg77-layout-reset #cg77Rail .showcase-panel img {
+  max-height: 178px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-action-feed,
+body.cg77-layout-reset #cg77Rail #actionFeedPanel {
+  height: 98px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-action-feed[open] #actionFeed {
+  max-height: 60px !important;
+  font-size: .68rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions,
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074 {
+  height: 164px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions button,
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions a {
+  min-height: 31px !important;
+  max-height: 34px !important;
+  font-size: .7rem !important;
+  padding: 5px 8px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-combat,
+body.cg77-layout-reset #cg77Rail #combatRailV074 {
+  height: 118px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-combat[open] #combatRailBodyV074 {
+  max-height: 80px !important;
+  font-size: .68rem !important;
+}
+
+body.cg77-layout-reset #cg77Rail .v072-combat-box {
+  padding: 6px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-tools,
+body.cg77-layout-reset #cg77Rail .cg77-reference,
+body.cg77-layout-reset #cg77Rail .cg77-dev,
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074,
+body.cg77-layout-reset #cg77Rail #referenceRailV074,
+body.cg77-layout-reset #cg77Rail #developerRailV074 {
+  height: 34px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-tools[open],
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-reference[open],
+body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-dev[open],
+body.cg77-layout-reset #cg77Rail #developerRailV074[open] {
+  height: 310px !important;
+}
+
+/* Overlay side cards should look like subtle translucent board callouts. */
+body.cg77-layout-reset #cg77Board .v072-inspect-panel {
+  width: 285px !important;
+  max-width: 285px !important;
+  max-height: 300px !important;
+  opacity: .64 !important;
+}
+
+body.cg77-layout-reset #cg77Board .v072-inspect-panel:hover,
+body.cg77-layout-reset #cg77Board .v072-inspect-panel:focus-within {
+  opacity: .94 !important;
+}
+
+/* The top win helper should not cover leader bars; put it in the board row. */
+body.cg77-layout-reset #cg77Board .v072-win-helper,
+body.cg77-layout-reset .v072-win-helper {
+  top: 6px !important;
+  opacity: .55 !important;
+  font-size: .66rem !important;
+}
+
+/* End turn button as board-bottom UX, just above the hand. */
+body.cg77-layout-reset #cg77Board #boardEndTurnV072,
+body.cg77-layout-reset #boardEndTurnV072 {
+  bottom: 12px !important;
+  min-width: 148px !important;
+  min-height: 34px !important;
+  font-size: .72rem !important;
+}
+
+@media (max-width: 1180px) {
+  :root {
+    --cg77-rail-w: 330px !important;
+    --cg77-top-h: 118px !important;
+    --cg77-hand-h: 170px !important;
+  }
+
+  body.cg77-layout-reset #cg77Rail {
+    grid-template-rows: 40px 228px 90px 152px 108px 32px 32px 32px !important;
+  }
+
+  body.cg77-layout-reset #cg77Hand .traditional-card {
+    min-width: 84px !important;
+    width: 84px !important;
+    height: 122px !important;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "version": "v0.110",
+  "title": "Online Multiplayer Prep Layer",
+  "base": "v0.108 rollback/filter runtime",
+  "gameplayChange": false,
+  "rulesChange": false,
+  "deckChange": false,
+  "artChange": false,
+  "startMatchChange": false,
+  "boardChange": false,
+  "botChange": false,
+  "added": [
+    "serializable match snapshot export",
+    "network action envelope helper",
+    "network-prep local action log",
+    "disabled Online Prep panel",
+    "snapshot import/apply helper",
+    "server contract documentation"
+  ],
+  "nextPatch": "v0.111 Local WebSocket Room Prototype"
+}

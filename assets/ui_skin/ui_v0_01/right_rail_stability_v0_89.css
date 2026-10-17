@@ -1,0 +1,285 @@
+
+/* v0.89 — Right Rail Stability Fix
+   Fixes the "skinny rail inside a wide empty rail" failure.
+   The rail and every child panel now share one full-width column.
+*/
+
+:root {
+  --cg89-rail-w: 360px;
+  --cg89-title-h: 42px;
+  --cg89-action-h: 160px;
+  --cg89-preview-h: 254px;
+  --cg89-filter-h: 92px;
+  --cg89-turn-h: 36px;
+  --cg89-utility-h: 36px;
+}
+
+/* Shell and rail must agree on width. */
+body.cg77-layout-reset #cg77Shell {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  grid-template-columns: minmax(0, calc(100vw - var(--cg89-rail-w))) var(--cg89-rail-w) !important;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  grid-area: rail !important;
+  width: var(--cg89-rail-w) !important;
+  min-width: var(--cg89-rail-w) !important;
+  max-width: var(--cg89-rail-w) !important;
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  align-self: stretch !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows:
+    var(--cg89-title-h)
+    var(--cg89-action-h)
+    var(--cg89-preview-h)
+    var(--cg89-filter-h)
+    var(--cg89-turn-h)
+    var(--cg89-utility-h)
+    var(--cg89-utility-h)
+    var(--cg89-utility-h) !important;
+  gap: 7px !important;
+  padding: 7px !important;
+  overflow: hidden !important;
+  contain: layout paint !important;
+}
+
+/* Every direct rail child gets the full rail width, no old max-width/flex leftovers. */
+body.cg77-layout-reset #cg77Rail > *,
+body.cg77-layout-reset #cg77Rail details,
+body.cg77-layout-reset #cg77Rail section,
+body.cg77-layout-reset #cg77Rail .utility-panel,
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074,
+body.cg77-layout-reset #cg77Rail #referenceRailV074,
+body.cg77-layout-reset #cg77Rail #developerRailV074,
+body.cg77-layout-reset #cg77Rail #mapFiltersV089 {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  justify-self: stretch !important;
+  grid-column: 1 / -1 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Rail row order. */
+body.cg77-layout-reset #cg77Rail .cg77-rail-title,
+body.cg77-layout-reset #cg77Rail #rightRailTitleV076,
+body.cg77-layout-reset #cg77Rail #rightRailTitleV075,
+body.cg77-layout-reset #cg77Rail #rightRailTitleV074 {
+  grid-row: 1 !important;
+  height: var(--cg89-title-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #actionFeedPanel,
+body.cg77-layout-reset #cg77Rail .cg77-action-feed {
+  grid-row: 2 !important;
+  height: var(--cg89-action-h) !important;
+  max-height: var(--cg89-action-h) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  grid-row: 3 !important;
+  height: var(--cg89-preview-h) !important;
+  min-height: var(--cg89-preview-h) !important;
+  max-height: var(--cg89-preview-h) !important;
+  overflow: hidden !important;
+  position: relative !important;
+  inset: auto !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #mapFiltersV089 {
+  grid-row: 4 !important;
+  height: var(--cg89-filter-h) !important;
+  min-height: var(--cg89-filter-h) !important;
+  max-height: var(--cg89-filter-h) !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074,
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions {
+  grid-row: 5 !important;
+  height: var(--cg89-turn-h) !important;
+  max-height: var(--cg89-turn-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074 {
+  grid-row: 6 !important;
+  height: var(--cg89-utility-h) !important;
+}
+body.cg77-layout-reset #cg77Rail #referenceRailV074 {
+  grid-row: 7 !important;
+  height: var(--cg89-utility-h) !important;
+}
+body.cg77-layout-reset #cg77Rail #developerRailV074 {
+  grid-row: 8 !important;
+  height: var(--cg89-utility-h) !important;
+}
+
+/* Keep lower utility dropdowns stable and full rail width. */
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open],
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+body.cg77-layout-reset #cg77Rail #developerRailV074[open] {
+  position: absolute !important;
+  left: 7px !important;
+  right: 7px !important;
+  bottom: 7px !important;
+  width: calc(100% - 14px) !important;
+  max-width: calc(100% - 14px) !important;
+  height: 330px !important;
+  max-height: 330px !important;
+  z-index: 10 !important;
+  overflow-y: auto !important;
+}
+
+/* Remove old broken map filters completely. */
+body.cg77-layout-reset #mapFiltersV087,
+body.cg77-layout-reset #mapFiltersV088 {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  overflow: hidden !important;
+}
+
+/* New map filters are proper compact labelled buttons. */
+#mapFiltersV089 {
+  border: 1px solid rgba(244,196,48,.17);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(244,196,48,.055), transparent 8rem),
+    linear-gradient(180deg, rgba(23,29,24,.94), rgba(8,12,10,.97));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 7px 18px rgba(0,0,0,.22);
+}
+
+#mapFiltersV089 .cg89-filter-title {
+  height: 24px;
+  padding: 5px 8px 0;
+  color: #fff1b7;
+  font-size: .66rem;
+  font-weight: 1000;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+#mapFiltersV089 .cg89-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 6px 8px 8px;
+  box-sizing: border-box;
+}
+
+#mapFiltersV089 button {
+  min-width: 0;
+  min-height: 25px;
+  border-radius: 999px;
+  border: 1px solid rgba(244,196,48,.20);
+  background: rgba(255,255,255,.045);
+  color: #d8cda3;
+  font-size: .56rem;
+  font-weight: 900;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#mapFiltersV089 button.on {
+  color: #fff1b7;
+  border-color: rgba(114,245,255,.44);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(114,245,255,.17), transparent 70%),
+    rgba(255,255,255,.065);
+  box-shadow: 0 0 10px rgba(114,245,255,.12);
+}
+
+/* Card preview uses full width and cannot leak into the far-right blank space. */
+body.cg77-layout-reset #cg77Rail #selectedShowcase {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg88-preview-card,
+body.cg77-layout-reset #cg77Rail .cg89-preview-card {
+  display: grid !important;
+  grid-template-columns: 124px minmax(0, 1fr) !important;
+  gap: 10px !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: calc(var(--cg89-preview-h) - 34px) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  padding: 10px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg88-preview-artbox,
+body.cg77-layout-reset #cg77Rail .cg89-preview-artbox {
+  width: 124px !important;
+  height: 168px !important;
+  max-width: 124px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg88-preview-main,
+body.cg77-layout-reset #cg77Rail .cg89-preview-main {
+  min-width: 0 !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg88-preview-title,
+body.cg77-layout-reset #cg77Rail .cg88-preview-meta,
+body.cg77-layout-reset #cg77Rail .cg88-preview-text,
+body.cg77-layout-reset #cg77Rail .cg89-preview-title,
+body.cg77-layout-reset #cg77Rail .cg89-preview-meta,
+body.cg77-layout-reset #cg77Rail .cg89-preview-text {
+  overflow-wrap: anywhere !important;
+}
+
+/* Hide any stale text overflow from old rail content. */
+body.cg77-layout-reset #cg77Rail * {
+  max-width: 100%;
+}
+
+/* Preserve the right rail as one visible surface, no empty gutter. */
+body.cg77-layout-reset #cg77Rail::after {
+  content: none !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg89-action-h: 146px;
+    --cg89-preview-h: 232px;
+    --cg89-filter-h: 88px;
+  }
+
+  body.cg77-layout-reset #cg77Rail .cg88-preview-card,
+  body.cg77-layout-reset #cg77Rail .cg89-preview-card {
+    grid-template-columns: 110px minmax(0, 1fr) !important;
+  }
+
+  body.cg77-layout-reset #cg77Rail .cg88-preview-artbox,
+  body.cg77-layout-reset #cg77Rail .cg89-preview-artbox {
+    width: 110px !important;
+    height: 148px !important;
+  }
+}

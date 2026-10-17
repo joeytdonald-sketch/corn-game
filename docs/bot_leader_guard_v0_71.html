@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.71 — Bot Leader Guard</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.71 — Bot Leader Guard Patch</h1>
+<div class="card">
+<p>This patch responds to a v0.67 playtest where the bot developed units well, but failed to defend Thalassa when the enemy leader breached through the line.</p>
+</div>
+
+<h2>Observed issue</h2>
+<ul>
+<li>Darius pushed through the Nereid units.</li>
+<li>Thalassa retreated from <code>(4,-6)</code> to <code>(4,-7)</code>, then back to <code>(4,-6)</code>.</li>
+<li>The bot killed a unit, but did not bodyguard, block the attack lane, or flank Darius.</li>
+<li>Darius moved to <code>(3,-6)</code> and killed Thalassa at <code>(4,-6)</code>.</li>
+</ul>
+
+<h2>New bot behaviour</h2>
+<ul>
+<li>Detects enemy Leader breach pressure.</li>
+<li>Treats leader death as an emergency priority.</li>
+<li>Prevents repeated leader retreat oscillation.</li>
+<li>Bodyguards attack the enemy Leader if projected damage is meaningful.</li>
+<li>Otherwise bodyguards move onto enemy Leader attack lanes to block lethal access.</li>
+<li>Emergency leader defense overrides ordinary objective holding and normal development.</li>
+</ul>
+
+<h2>Art package note</h2>
+<p>The uploaded art package was audit/notes-focused and contained no replacement asset PNGs under assets. v0.70 card-art sanitation remains active. Its audit files are copied under <code>audit/source_art_package_v0_65_1/</code>.</p>
+
+<h2>Rules impact</h2>
+<p>No card, rule, deck, balance, movement, targeting, or terrain change.</p>
+</body></html>

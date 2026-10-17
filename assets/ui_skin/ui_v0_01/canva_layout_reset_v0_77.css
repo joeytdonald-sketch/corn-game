@@ -1,0 +1,483 @@
+
+/* v0.77 — Canva Layout Reset Patch */
+/* Clean shell replacement. This is intentionally stronger than v0.74-v0.76. */
+
+:root {
+  --cg77-rail-w: 336px;
+  --cg77-top-h: 108px;
+  --cg77-hand-h: 160px;
+  --cg77-gap: 8px;
+  --cg77-gold: #f4c430;
+  --cg77-gold-soft: #fff0b6;
+  --cg77-line: rgba(244, 196, 48, .24);
+  --cg77-panel: rgba(16, 24, 20, .94);
+  --cg77-panel-deep: rgba(5, 8, 7, .985);
+}
+
+body.cg77-layout-reset {
+  margin: 0 !important;
+  overflow: hidden !important;
+  background: #050806 !important;
+}
+
+/* Hide the old app chrome/layout, but keep setup usable when opened. */
+body.cg77-layout-reset #app > header.topbar,
+body.cg77-layout-reset #app > main.layout {
+  display: none !important;
+}
+
+body.cg77-layout-reset #setupScreen:not(.hidden) {
+  position: fixed !important;
+  z-index: 900 !important;
+  inset: 18px !important;
+  overflow: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+}
+
+/* Main replacement shell. */
+#cg77Shell {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--cg77-rail-w);
+  grid-template-rows: var(--cg77-top-h) minmax(0, 1fr) var(--cg77-hand-h);
+  grid-template-areas:
+    "top rail"
+    "board rail"
+    "hand rail";
+  gap: 0;
+  background:
+    radial-gradient(circle at 35% 18%, rgba(244,196,48,.06), transparent 42rem),
+    #050806;
+  color: #f0e6c0;
+}
+
+#cg77Top {
+  grid-area: top;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(244,196,48,.24);
+  background:
+    radial-gradient(circle at 50% -10%, rgba(244,196,48,.08), transparent 20rem),
+    rgba(8, 12, 10, .92);
+}
+
+#cg77Board {
+  grid-area: board;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: rgba(0,0,0,.22);
+}
+
+#cg77Hand {
+  grid-area: hand;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(244,196,48,.22);
+  background:
+    linear-gradient(180deg, rgba(12,18,16,.92), rgba(4,7,6,.98));
+  box-shadow: 0 -14px 35px rgba(0,0,0,.42);
+}
+
+#cg77Rail {
+  grid-area: rail;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 6px;
+  display: grid;
+  grid-template-rows: 36px 220px 82px 142px 104px 32px 32px 32px;
+  gap: 6px;
+  border-left: 2px solid rgba(244,196,48,.32);
+  background:
+    radial-gradient(circle at 38% 0%, rgba(244,196,48,.13), transparent 11rem),
+    radial-gradient(circle at 95% 18%, rgba(98,216,255,.08), transparent 13rem),
+    linear-gradient(180deg, rgba(16,21,17,.99), rgba(5,8,7,.995));
+  box-shadow: -14px 0 38px rgba(0,0,0,.48), inset 1px 0 0 rgba(255,255,255,.05);
+}
+
+/* Leader bar / turn row. */
+#cg77Top #leaderHealthBarsV064,
+#cg77Top .leader-health-bars-v064 {
+  position: absolute !important;
+  inset: 8px 10px !important;
+  width: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(250px, 1fr) 218px minmax(250px, 1fr) !important;
+  gap: 12px !important;
+  align-items: stretch !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#cg77Top .v064-leader-card,
+#cg77Top .v063-leader-card,
+#cg77Top .leader-health-card {
+  min-height: 74px !important;
+  max-height: 90px !important;
+  border-radius: 12px !important;
+  background: rgba(6, 10, 9, .82) !important;
+  border: 1px solid rgba(244,196,48,.22) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.04), 0 8px 22px rgba(0,0,0,.30) !important;
+}
+
+#cg77TurnMini {
+  position: absolute;
+  z-index: 215;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 224px;
+  min-height: 48px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--cg77-gold-soft);
+  border: 1px solid rgba(244,196,48,.25);
+  border-radius: 10px;
+  background: rgba(6, 10, 9, .88);
+  box-shadow: 0 10px 24px rgba(0,0,0,.36), inset 0 0 0 1px rgba(255,255,255,.04);
+  font-weight: 850;
+  font-size: .68rem;
+  line-height: 1.25;
+}
+
+/* Board. */
+#cg77Board #boardSvg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  display: block !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+#cg77Board #winnerBanner {
+  position: absolute !important;
+  z-index: 240 !important;
+  top: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+#cg77Board #message {
+  display: none !important;
+}
+
+/* Hand. */
+#cg77Hand details.card-panel {
+  position: absolute !important;
+  inset: 8px 10px !important;
+  margin: 0 !important;
+  height: auto !important;
+  border: 1px solid rgba(244,196,48,.18) !important;
+  border-radius: 12px !important;
+  background: rgba(7,12,11,.78) !important;
+  overflow: hidden !important;
+}
+
+#cg77Hand details.card-panel > summary {
+  min-height: 24px !important;
+  padding: 4px 8px !important;
+  font-size: .68rem !important;
+  color: var(--cg77-gold-soft) !important;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+
+#cg77Hand #hand {
+  height: calc(var(--cg77-hand-h) - 42px) !important;
+  overflow: hidden !important;
+}
+
+#cg77Hand .traditional-zone-board,
+#cg77Hand .traditional-hand {
+  height: 112px !important;
+  min-height: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+
+#cg77Hand .traditional-card {
+  min-width: 76px !important;
+  width: 76px !important;
+  height: 106px !important;
+}
+
+/* Rail section styling. */
+.cg77-rail-title {
+  display: grid;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid rgba(244,196,48,.26);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(72,52,24,.52), rgba(16,21,17,.76));
+  color: var(--cg77-gold-soft);
+  line-height: 1.05;
+}
+
+.cg77-rail-title strong {
+  color: var(--cg77-gold);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.cg77-rail-title span {
+  font-size: .56rem;
+  color: #d8cca0;
+}
+
+#cg77Rail details,
+#cg77Rail .cg77-panel {
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(244,196,48,.17) !important;
+  border-radius: 10px !important;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(244,196,48,.055), transparent 8rem),
+    linear-gradient(180deg, rgba(23,29,24,.94), rgba(8,12,10,.97)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.03), 0 7px 18px rgba(0,0,0,.22) !important;
+  color: #f0e6c0;
+}
+
+#cg77Rail details > summary {
+  list-style: none;
+  padding: 5px 8px !important;
+  min-height: 25px !important;
+  border-bottom: 1px solid rgba(244,196,48,.12);
+  color: var(--cg77-gold-soft) !important;
+  font-size: .66rem !important;
+  font-weight: 1000 !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#cg77Rail details > summary::-webkit-details-marker { display: none; }
+#cg77Rail details > summary::before {
+  content: "▸";
+  color: var(--cg77-gold);
+  margin-right: 4px;
+}
+#cg77Rail details[open] > summary::before { content: "▾"; }
+
+#cg77Rail details > *:not(summary) {
+  margin: 5px 7px 7px !important;
+  font-size: .66rem !important;
+}
+
+#cg77Rail details:not([open]) {
+  height: 31px !important;
+}
+
+#cg77Rail .cg77-card-preview { grid-row: 2; }
+#cg77Rail .cg77-action-feed { grid-row: 3; }
+#cg77Rail .cg77-turn-actions { grid-row: 4; }
+#cg77Rail .cg77-combat { grid-row: 5; }
+#cg77Rail .cg77-tools { grid-row: 6; }
+#cg77Rail .cg77-reference { grid-row: 7; }
+#cg77Rail .cg77-dev { grid-row: 8; }
+
+#cg77Rail .cg77-card-preview[open] #selectedShowcase,
+#cg77Rail .cg77-card-preview[open] .selected-showcase {
+  max-height: 170px !important;
+  overflow: hidden !important;
+}
+
+#cg77Rail .cg77-card-preview img {
+  max-height: 145px !important;
+  object-fit: contain !important;
+}
+
+#cg77Rail .cg77-action-feed[open] #actionFeed {
+  max-height: 46px !important;
+  overflow: hidden !important;
+  line-height: 1.2 !important;
+  font-size: .61rem !important;
+}
+
+#cg77Rail .cg77-turn-actions[open] .board-toolbar,
+#cg77Rail .cg77-turn-actions[open] .play-toolbar,
+#cg77Rail .cg77-turn-actions[open] .v074-rail-actions {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 4px !important;
+}
+
+#cg77Rail .cg77-turn-actions button,
+#cg77Rail .cg77-turn-actions a {
+  width: 100% !important;
+  min-height: 27px !important;
+  max-height: 30px !important;
+  font-size: .62rem !important;
+  padding: 4px 6px !important;
+}
+
+#cg77Rail .cg77-turn-actions .more-actions-drawer {
+  display: none !important;
+}
+
+#cg77Rail .cg77-combat[open] #combatRailBodyV074 {
+  max-height: 62px !important;
+  overflow: hidden !important;
+  line-height: 1.15 !important;
+  font-size: .6rem !important;
+}
+
+#cg77Rail .v072-combat-box {
+  margin: 0 !important;
+  padding: 4px !important;
+}
+
+/* Expand lower dropdowns as overlays within the rail. */
+#cg77Rail .cg77-tools[open],
+#cg77Rail .cg77-reference[open],
+#cg77Rail .cg77-dev[open] {
+  position: absolute !important;
+  right: 6px !important;
+  left: 6px !important;
+  bottom: 6px !important;
+  height: 260px !important;
+  z-index: 3 !important;
+  overflow-y: auto !important;
+}
+
+/* Board inspection overlays: translucent but not rail/scroll clutter. */
+#cg77Board .v072-inspect-panel {
+  position: absolute !important;
+  z-index: 195 !important;
+  width: 270px !important;
+  max-width: 270px !important;
+  max-height: 270px !important;
+  overflow: hidden !important;
+  opacity: .70 !important;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.08), transparent 11rem),
+    linear-gradient(180deg, rgba(18,24,21,.72), rgba(8,12,10,.78)) !important;
+  backdrop-filter: blur(2px);
+  transition: opacity .16s ease, max-height .16s ease;
+}
+
+#cg77Board .v072-inspect-panel:hover,
+#cg77Board .v072-inspect-panel:focus-within {
+  opacity: .96 !important;
+  max-height: calc(100% - 24px) !important;
+  overflow: auto !important;
+}
+
+#cg77Board .v072-inspect-panel.left {
+  top: 12px !important;
+  left: 12px !important;
+}
+
+#cg77Board .v072-inspect-panel.right {
+  top: 12px !important;
+  right: 12px !important;
+}
+
+/* Tool panels live in the rail only. */
+#cg77Rail .tile-inspector-v068,
+#cg77Rail .v069-threat-panel,
+#cg77Rail .bot-recovery-panel-v073,
+#cg77Rail .tile-gallery-v068 {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  max-height: 180px !important;
+  margin: 5px 0 !important;
+  opacity: 1 !important;
+  box-shadow: none !important;
+}
+
+#cg77Rail .tile-gallery-v068 { display: none; }
+#cg77Rail .tile-gallery-v068.open { display: block; }
+
+#cg77Rail .tile-gallery-toggle-v068,
+#cg77Rail .v069-threat-toggle,
+#cg77Rail .v073-tool-toggle {
+  position: static !important;
+  inset: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 25px !important;
+  margin: 2px 0 !important;
+  font-size: .6rem !important;
+  display: inline-flex !important;
+}
+
+/* Board End Turn button, centered like the mockup. */
+#cg77Board #boardEndTurnV072,
+body.cg77-layout-reset #boardEndTurnV072 {
+  position: absolute !important;
+  z-index: 220 !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  min-width: 132px !important;
+  opacity: .88 !important;
+}
+
+/* Compact win helper. */
+#cg77Board .v072-win-helper,
+body.cg77-layout-reset .v072-win-helper {
+  position: absolute !important;
+  z-index: 210 !important;
+  top: 8px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  opacity: .62 !important;
+  font-size: .62rem !important;
+  max-width: 420px !important;
+}
+
+/* Neutralize old position/layout classes if still present. */
+body.cg77-layout-reset .match-flow-panel,
+body.cg77-layout-reset .overlay-toolbar,
+body.cg77-layout-reset .left-utility-stack,
+body.cg77-layout-reset .v074-hand-dock,
+body.cg77-layout-reset .v075-command-rail,
+body.cg77-layout-reset .v076-command-rail {
+  max-width: none !important;
+}
+
+@media (max-width: 1120px) {
+  :root {
+    --cg77-rail-w: 310px;
+    --cg77-hand-h: 150px;
+  }
+}
+
+@media (max-width: 900px) {
+  body.cg77-layout-reset {
+    overflow: auto !important;
+  }
+  #cg77Shell {
+    position: static;
+    display: block;
+  }
+  #cg77Top, #cg77Board, #cg77Hand, #cg77Rail {
+    position: relative;
+    min-height: 240px;
+  }
+}

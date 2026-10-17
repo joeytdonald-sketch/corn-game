@@ -1,0 +1,55 @@
+{
+  "version": "v0.103",
+  "sourceFeedback": [
+    "Card Preview is locked onto leaders only currently.",
+    "Is Eagle-Eye Arbalest missing art?"
+  ],
+  "diagnosis": [
+    "Preview functions checked v086EnemyUnit leader before selected hand/default hand, so the enemy leader could override card preview.",
+    "Eagle-Eye Arbalest assets were present, but data/cards.js pointed its runtime vanity art to humanum_longbowman.png."
+  ],
+  "implemented": [
+    "Selected hand card now has first priority.",
+    "Explicit selectCard/selectUnit wrappers track intended preview source.",
+    "Enemy inspector leader is no longer a default preview source.",
+    "Default preview shows first active hand card before leaders.",
+    "Eagle-Eye Arbalest vanity art path corrected."
+  ],
+  "eagleEyeArbalestAssets": {
+    "fullCard": {
+      "path": "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    "artOnly": {
+      "path": "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+      "size": [
+        1024,
+        1536
+      ]
+    },
+    "thumbnail": {
+      "path": "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png",
+      "size": [
+        256,
+        384
+      ]
+    },
+    "dataCardsVanityArt": "assets/art/humanum/humanum_eagle_eye_arbalest.png"
+  },
+  "preserved": [
+    "v0.102 updated art integration",
+    "v0.101 stable base",
+    "Divine Blessing cost remains 6",
+    "Start Match path",
+    "board orientation",
+    "terrain/tile rendering",
+    "bot logic",
+    "decks",
+    "card IDs",
+    "movement",
+    "targeting"
+  ]
+}

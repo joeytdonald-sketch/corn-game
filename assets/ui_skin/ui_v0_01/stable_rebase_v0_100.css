@@ -1,0 +1,51 @@
+
+/* v0.100 — Stable Rebase
+   Built from v0.97 stable base. Does not include v0.98/v0.99 start/fallback/bot rewrites.
+*/
+
+#setupStartBtn {
+  pointer-events: auto !important;
+  cursor: pointer !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg100-leader-preview,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg100-card-preview {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg100-leader-preview img,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg100-card-preview img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 96% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  border-radius: 10px !important;
+  box-shadow: 0 13px 30px rgba(0,0,0,.46) !important;
+}
+
+.cg100-card-empty,
+.cg100-card-fallback {
+  display: grid !important;
+  place-items: center !important;
+  width: 194px !important;
+  min-height: 224px !important;
+  border: 1px dashed rgba(244,196,48,.34) !important;
+  border-radius: 12px !important;
+  background: rgba(0,0,0,.30) !important;
+  color: #d8c88a !important;
+  text-align: center !important;
+  font-weight: 900 !important;
+  font-size: .74rem !important;
+  line-height: 1.25 !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}

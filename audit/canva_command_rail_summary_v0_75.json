@@ -1,0 +1,22 @@
+{
+  "version": "v0.75",
+  "sourceFeedback": "v0.74 did not follow the Canva layout closely enough; it made players scroll for information and affected the play surface.",
+  "implemented": [
+    "Command rail fixed in blank right-side space",
+    "No whole-rail scrolling during normal play",
+    "Board and hand remain in the left play surface",
+    "Card Preview, Action Feed, Turn Actions, and Combat Forecast are compact and visible",
+    "Tile/Threat, Reference, and Developer Tools are labelled dropdowns",
+    "Board overlay panels have reduced opacity and sharpen on hover/focus"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "version": "v0.90",
+  "sourceFeedback": [
+    "Make the right command rail slightly more narrow.",
+    "Card preview needs to just show the actual card."
+  ],
+  "implemented": [
+    "Rail width reduced to 330px.",
+    "Card Preview renders only full card render image.",
+    "Old stat/art hybrid preview suppressed."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game Match Analytics Guide v0.41</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:980px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+li{margin:.35rem 0}
+</style>
+</head>
+<body>
+<h1>Match Analytics Guide v0.41</h1>
+<p>This build adds a lightweight analytics layer for local hotseat testing. It is designed to help decide which starter cards and decks need balancing after real games.</p>
+
+<h2>What is tracked</h2>
+<ul>
+<li>Turns started by each player.</li>
+<li>Cards played and top repeated card plays.</li>
+<li>Spells, Units, and Artifacts played where the log exposes card type.</li>
+<li>Moves and attacks declared.</li>
+<li>Combat and non-combat damage estimates.</li>
+<li>Leader damage dealt and taken.</li>
+<li>Unit kills and losses.</li>
+<li>Status applications such as Root, Stun, Silence, Nullify, Poison, Cloak, and Cloak suppression.</li>
+<li>Current hand/deck/graveyard size.</li>
+<li>Cards currently stranded in hand by mana.</li>
+<li>Known cards not yet played.</li>
+</ul>
+
+<h2>How to use it</h2>
+<ol>
+<li>Play a full Humanum vs Nereids game using the recommended setup.</li>
+<li>Open the Match Analytics panel mid-game to spot obvious pacing issues.</li>
+<li>At the end, export the match log.</li>
+<li>Use <code>matchAnalytics</code> in the exported JSON to identify dead cards, overused cards, wasted mana, and damage pacing.</li>
+</ol>
+
+<div class="card">
+<h2>Interpretation warning</h2>
+<p>The analytics are based on the current browser state and readable action log. They are good for playtest direction, not formal statistics. A card looking weak in one match is a signal to observe, not proof to rebalance immediately.</p>
+</div>
+</body>
+</html>

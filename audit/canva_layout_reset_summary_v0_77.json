@@ -1,0 +1,20 @@
+{
+  "version": "v0.77",
+  "reason": "v0.74-v0.76 patched over the legacy layout. v0.77 creates a clean shell and moves live runtime elements into fixed regions.",
+  "shell": {
+    "top": "leader bars and victory state",
+    "board": "board SVG and board overlays",
+    "hand": "active hand panel",
+    "rail": "card preview, action feed, turn actions, combat forecast, tools, reference, developer"
+  },
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

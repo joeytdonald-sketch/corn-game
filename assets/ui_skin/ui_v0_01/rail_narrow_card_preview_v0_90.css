@@ -1,0 +1,94 @@
+
+/* v0.90 — Narrower Command Rail + Full Card Preview */
+
+:root {
+  --cg89-rail-w: 330px !important;
+  --cg90-rail-w: 330px;
+  --cg90-preview-h: 282px;
+}
+
+/* Slightly narrow the right rail while keeping the v0.89 stable full-width behavior. */
+body.cg77-layout-reset #cg77Shell {
+  grid-template-columns: minmax(0, calc(100vw - var(--cg90-rail-w))) var(--cg90-rail-w) !important;
+}
+
+body.cg77-layout-reset #cg77Rail {
+  width: var(--cg90-rail-w) !important;
+  min-width: var(--cg90-rail-w) !important;
+  max-width: var(--cg90-rail-w) !important;
+}
+
+/* Card Preview should only show the actual finished card render. */
+body.cg77-layout-reset #cg77Rail .showcase-panel,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] {
+  height: var(--cg90-preview-h) !important;
+  min-height: var(--cg90-preview-h) !important;
+  max-height: var(--cg90-preview-h) !important;
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase {
+  height: calc(var(--cg90-preview-h) - 34px) !important;
+  width: 100% !important;
+  display: grid !important;
+  place-items: center !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  padding: 8px !important;
+}
+
+.cg90-full-card-preview {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.cg90-full-card-preview img {
+  display: block;
+  max-width: 96%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.42);
+}
+
+.cg90-full-card-empty {
+  color: #cdbf8e;
+  text-align: center;
+  font-weight: 850;
+  font-size: .78rem;
+  line-height: 1.25;
+  padding: 18px;
+}
+
+.cg90-full-card-fallback {
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 252px;
+  border: 1px dashed rgba(244,196,48,.36);
+  border-radius: 12px;
+  background: rgba(0,0,0,.28);
+  color: #d8c88a;
+  text-align: center;
+  font-weight: 900;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+/* Ensure old preview layouts do not leak under the full card render. */
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg88-preview-card,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .cg85-preview-card,
+body.cg77-layout-reset #cg77Rail #selectedShowcase .showcase-card {
+  display: none !important;
+}
+
+@media (max-height: 860px) {
+  :root {
+    --cg90-preview-h: 258px;
+  }
+}

@@ -1,0 +1,123 @@
+
+/* v0.82 — Overlay Follow-up / usability refinement */
+:root {
+  --cg82-hand-h: 212px;
+  --cg82-card-w: 112px;
+  --cg82-card-h: 152px;
+}
+
+/* 1) Remove the redundant victory banner text in the leader strip. */
+body.cg77-layout-reset .v063-victory-label,
+body.cg77-layout-reset .leader-health-bars-v064 .v063-victory-label {
+  display: none !important;
+}
+
+/* 2) Keep threat preview visible at bottom-left over the board. */
+body.cg77-layout-reset #cg80ThreatInfo,
+body.cg77-layout-reset #cg80CombatInfo {
+  z-index: 58 !important;
+  opacity: .82 !important;
+  pointer-events: auto !important;
+}
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 8px !important;
+  bottom: 8px !important;
+  width: 316px !important;
+  height: 116px !important;
+}
+body.cg77-layout-reset #cg80CombatInfo {
+  right: 8px !important;
+  bottom: 8px !important;
+  width: 332px !important;
+  height: 120px !important;
+}
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel,
+body.cg77-layout-reset #cg80ThreatInfo #threatPreviewPanelV069 {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  height: 100% !important;
+  margin: 0 !important;
+}
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel h3 {
+  margin-bottom: 2px !important;
+  font-size: .7rem !important;
+}
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-summary,
+body.cg77-layout-reset #cg80ThreatInfo .legend-row {
+  font-size: .6rem !important;
+  line-height: 1.08 !important;
+}
+body.cg77-layout-reset #cg80CombatBody {
+  font-size: .64rem !important;
+}
+
+/* 3) Hand: keep fewer cards but make them feel fuller/larger. */
+body.cg77-layout-reset #cg77Hand {
+  min-height: var(--cg82-hand-h) !important;
+}
+body.cg77-layout-reset #cg77Hand .traditional-hand-area {
+  padding-bottom: 8px !important;
+}
+body.cg77-layout-reset #cg77Hand .traditional-hand {
+  height: 158px !important;
+  gap: 10px !important;
+}
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: var(--cg82-card-w) !important;
+  width: var(--cg82-card-w) !important;
+  height: var(--cg82-card-h) !important;
+}
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 92px !important;
+}
+
+/* 4) Card preview should stay open, fit fully, and not be cut off. */
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel {
+  min-height: 38px !important;
+}
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open],
+body.cg77-layout-reset #cg77Rail .showcase-panel[open] {
+  height: 430px !important;
+  overflow-y: auto !important;
+}
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] #selectedShowcase,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open] #selectedShowcase,
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open] .selected-showcase,
+body.cg77-layout-reset #cg77Rail .showcase-panel[open] .selected-showcase {
+  max-height: none !important;
+  overflow: visible !important;
+}
+body.cg77-layout-reset #cg77Rail .showcase-card {
+  overflow: visible !important;
+}
+body.cg77-layout-reset #cg77Rail .showcase-art {
+  min-height: 168px !important;
+}
+body.cg77-layout-reset #cg77Rail .showcase-art img,
+body.cg77-layout-reset #cg77Rail .showcase-panel img {
+  height: 176px !important;
+  max-height: 176px !important;
+  object-fit: cover !important;
+}
+
+/* 5) Make turn actions open/visible by default and usable. */
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions[open],
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open] {
+  height: 260px !important;
+  overflow-y: auto !important;
+}
+
+/* Small responsive softening. */
+@media (max-height: 860px) {
+  :root {
+    --cg82-hand-h: 198px;
+    --cg82-card-w: 106px;
+    --cg82-card-h: 146px;
+  }
+  body.cg77-layout-reset #cg80ThreatInfo { width: 294px !important; height: 108px !important; }
+  body.cg77-layout-reset #cg80CombatInfo { width: 308px !important; height: 112px !important; }
+  body.cg77-layout-reset #cg77Rail .cg77-card-preview[open],
+  body.cg77-layout-reset #cg77Rail .showcase-panel[open] { height: 392px !important; }
+}

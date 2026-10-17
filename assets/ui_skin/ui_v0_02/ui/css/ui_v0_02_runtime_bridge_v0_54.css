@@ -1,0 +1,60 @@
+
+/* v0.54 runtime bridge for corn_game_ui_skin_v0_02.
+   Uses safe additive folders only. Preserves v0.47 frontskin and current gameplay UI layout.
+*/
+
+body.corn-ui-v002 .pile-label span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+body.corn-ui-v002 .deck-slot .pile-label span:first-child::before,
+body.corn-ui-v002 .graveyard-slot .pile-label span:first-child::before,
+body.corn-ui-v002 .hand-status-strip span:first-child::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  display: inline-block;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.55));
+}
+
+body.corn-ui-v002 .deck-slot .pile-label span:first-child::before {
+  background-image: url("../icons/icon_deck.png");
+}
+
+body.corn-ui-v002 .graveyard-slot .pile-label span:first-child::before {
+  background-image: url("../icons/icon_graveyard.png");
+}
+
+body.corn-ui-v002 .hand-status-strip span:first-child::before {
+  background-image: url("../icons/icon_hand.png");
+  vertical-align: -0.15rem;
+  margin-right: 0.24rem;
+}
+
+/* Additive board background only; terrain remains readable through v0.54 SVG patterns and labels. */
+body.corn-ui-v002 #boardSvg.cg-v002-board-surface {
+  background-image:
+    linear-gradient(rgba(5, 7, 8, 0.48), rgba(5, 7, 8, 0.58)),
+    url("../background/board_background_main.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* v0.02 faction accent is used on selected card/showcase only, never as a full panel replacement. */
+body.corn-ui-v002 .showcase-card.cg-v002-faction-accent-border {
+  border-color: color-mix(in srgb, var(--cg-v002-faction) 72%, rgba(240,209,130,0.25));
+}
+
+/* Respect the selected-card no-crop rule with the existing runtime full-card render classes. */
+body.corn-ui-v002 .showcase-art.full-card-render img,
+body.corn-ui-v002 .showcase-art.leader-full-card-render img,
+body.corn-ui-v002 .selected-showcase img {
+  object-fit: contain !important;
+  object-position: center center !important;
+}

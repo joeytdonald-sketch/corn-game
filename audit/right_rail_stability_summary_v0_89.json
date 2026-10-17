@@ -1,0 +1,26 @@
+{
+  "version": "v0.89",
+  "sourceFeedback": [
+    "Far-right command rail content is squeezed into a skinny column.",
+    "Map Filters spill repeated stray letters into the empty rail area.",
+    "Card Preview is tiny and trapped in the narrow layout."
+  ],
+  "implemented": [
+    "Hard-locked shell rail column and rail width.",
+    "Forced all rail children to full width.",
+    "Hid old mapFiltersV087/mapFiltersV088.",
+    "Created mapFiltersV089 as clean compact buttons.",
+    "Card Preview forced full rail width under Action Feed.",
+    "Overflow contained across rail child panels."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

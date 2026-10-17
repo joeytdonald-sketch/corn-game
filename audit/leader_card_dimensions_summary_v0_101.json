@@ -1,0 +1,57 @@
+{
+  "version": "v0.101",
+  "sourceFeedback": [
+    "Leader cards are still cut off vertically.",
+    "Bringing the dimensions in line with other cards is more appropriate than adjusting the preview UI."
+  ],
+  "implemented": [
+    "Generated normalized 1024x1536 full-card leader renders for Darius, Thalassa, and Faelan",
+    "Replaced assets/cards/leaders/*.png with normalized full-card renders",
+    "Backed up originals under audit/original_leader_cards_v0_101_backup/",
+    "Card Preview now uses normalized assets/cards/leaders path first"
+  ],
+  "renderManifest": {
+    "humanum_darius": {
+      "target": "assets/cards/leaders/humanum_darius.png",
+      "sourceArt": "assets/art/leaders/humanum_darius.png",
+      "backup": "audit/original_leader_cards_v0_101_backup/humanum_darius_original.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "type": "normalized full-card leader render"
+    },
+    "nereid_leader": {
+      "target": "assets/cards/leaders/nereid_leader.png",
+      "sourceArt": "assets/art/leaders/nereid_leader.png",
+      "backup": "audit/original_leader_cards_v0_101_backup/nereid_leader_original.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "type": "normalized full-card leader render"
+    },
+    "elphin_faelan": {
+      "target": "assets/cards/leaders/elphin_faelan.png",
+      "sourceArt": "assets/art/leaders/elphin_faelan.png",
+      "backup": "audit/original_leader_cards_v0_101_backup/elphin_faelan_original.png",
+      "size": [
+        1024,
+        1536
+      ],
+      "type": "normalized full-card leader render"
+    }
+  },
+  "preserved": [
+    "v0.100 stable base",
+    "Divine Blessing cost remains 6",
+    "Start Match path",
+    "board orientation",
+    "terrain/tile rendering",
+    "bot logic",
+    "decks",
+    "card IDs",
+    "movement",
+    "targeting"
+  ]
+}

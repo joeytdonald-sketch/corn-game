@@ -1,0 +1,419 @@
+
+/* v0.80 — Canva Precise Layout Patch */
+/* Implements user clarified layout:
+   - no full-card renders beside board
+   - no overlays on board
+   - stat/ability panels sit close to board, outside board core
+   - tile threat bottom-left of board line
+   - combat forecast bottom-right of board line
+   - action feed on the right rail
+   - fewer but larger hand cards
+   - dev tools hidden behind dropdown
+*/
+
+:root {
+  --cg80-rail-w: 344px;
+  --cg80-side-w: 238px;
+  --cg80-bottom-info-h: 118px;
+  --cg80-top-h: 126px;
+  --cg80-hand-h: 190px;
+  --cg80-gap: 8px;
+  --cg80-gold: #f4c430;
+  --cg80-gold-soft: #fff1b7;
+  --cg80-panel: rgba(15, 22, 19, .94);
+  --cg80-deep: rgba(5, 8, 7, .985);
+  --cg80-line: rgba(244,196,48,.24);
+}
+
+/* Override shell proportions from v0.78/v0.79. */
+body.cg77-layout-reset {
+  overflow: hidden !important;
+}
+
+body.cg77-layout-reset #cg77Shell {
+  grid-template-columns: minmax(0, 1fr) var(--cg80-rail-w) !important;
+  grid-template-rows: var(--cg80-top-h) minmax(0, 1fr) var(--cg80-hand-h) !important;
+}
+
+/* Board row now has side information gutters and bottom info slots.
+   The actual SVG sits only in the centre core, so nothing overlays the board. */
+body.cg77-layout-reset #cg77Board {
+  display: grid !important;
+  grid-template-columns: var(--cg80-side-w) minmax(0, 1fr) var(--cg80-side-w) !important;
+  grid-template-rows: minmax(0, 1fr) var(--cg80-bottom-info-h) !important;
+  grid-template-areas:
+    "friendly core enemy"
+    "threat   core combat" !important;
+  gap: var(--cg80-gap) !important;
+  padding: var(--cg80-gap) !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(244,196,48,.04), transparent 42rem),
+    rgba(0,0,0,.18);
+}
+
+#cg80BoardCore {
+  grid-area: core;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(244,196,48,.15);
+  border-radius: 6px;
+  background: rgba(0,0,0,.12);
+}
+
+body.cg77-layout-reset #cg80BoardCore #boardSvg {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+}
+
+/* Hide old overlay inspection/full-card panels. v0.80 uses stat-only side panels. */
+body.cg77-layout-reset #boardFriendlyCardV079,
+body.cg77-layout-reset #boardEnemyCardV079,
+body.cg77-layout-reset #cg77Board .v072-inspect-panel {
+  display: none !important;
+}
+
+.cg80-side-panel,
+.cg80-bottom-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(244,196,48,.22);
+  border-radius: 13px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.08), transparent 10rem),
+    linear-gradient(180deg, rgba(18,25,21,.93), rgba(6,10,8,.965));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.035), 0 10px 28px rgba(0,0,0,.28);
+  color: #f1e5bc;
+}
+
+#cg80FriendlyInfo {
+  grid-area: friendly;
+}
+
+#cg80EnemyInfo {
+  grid-area: enemy;
+}
+
+#cg80ThreatInfo {
+  grid-area: threat;
+}
+
+#cg80CombatInfo {
+  grid-area: combat;
+}
+
+.cg80-panel-title {
+  padding: 8px 10px 6px;
+  border-bottom: 1px solid rgba(244,196,48,.14);
+  color: var(--cg80-gold);
+  font-size: .78rem;
+  font-weight: 1000;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+
+.cg80-panel-subtitle {
+  display: block;
+  margin-top: 2px;
+  color: #cabd8c;
+  font-size: .62rem;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+
+.cg80-panel-body {
+  padding: 8px 10px;
+  font-size: .72rem;
+  line-height: 1.25;
+}
+
+.cg80-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 0 0 8px;
+}
+
+.cg80-stat {
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  border: 1px solid rgba(255,255,255,.10);
+  border-radius: 9px;
+  background: rgba(255,255,255,.045);
+  text-align: center;
+  font-size: .62rem;
+  color: #d7cda5;
+}
+
+.cg80-stat strong {
+  display: block;
+  color: #ffffff;
+  font-size: .88rem;
+  line-height: 1.05;
+}
+
+.cg80-section {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(255,255,255,.09);
+}
+
+.cg80-pill {
+  display: inline-block;
+  margin: 2px 3px 2px 0;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(98,216,255,.12);
+  border: 1px solid rgba(98,216,255,.22);
+  color: #dffaff;
+  font-weight: 850;
+  font-size: .62rem;
+}
+
+.cg80-ability-text {
+  max-height: 76px;
+  overflow: hidden;
+  color: #e7ddba;
+  font-size: .68rem;
+}
+
+.cg80-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 120px;
+  color: #bfae78;
+  text-align: center;
+  font-size: .72rem;
+  font-weight: 850;
+  padding: 10px;
+}
+
+/* Tile threat preview bottom-left of board line. */
+#cg80ThreatInfo {
+  padding: 0;
+}
+
+#cg80ThreatInfo .v069-threat-panel,
+#cg80ThreatInfo #threatPreviewPanelV069 {
+  position: static !important;
+  inset: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  font-size: .65rem !important;
+}
+
+#cg80ThreatInfo .v069-threat-panel h3 {
+  font-size: .75rem !important;
+  margin-bottom: 4px !important;
+}
+
+#cg80ThreatInfo .v069-threat-panel .legend-row {
+  margin: 2px 0 !important;
+  line-height: 1.1 !important;
+}
+
+/* Combat forecast bottom-right of board line. */
+#cg80CombatBody {
+  height: 100%;
+  overflow: hidden;
+  padding: 8px;
+  font-size: .68rem;
+  line-height: 1.18;
+}
+
+#cg80CombatBody .v072-combat-box {
+  margin: 0 !important;
+  padding: 6px !important;
+  font-size: .65rem !important;
+}
+
+/* Board end turn button inside the centre board core only. */
+body.cg77-layout-reset #cg80BoardCore #boardEndTurnV072,
+body.cg77-layout-reset #boardEndTurnV072 {
+  position: absolute !important;
+  z-index: 220 !important;
+  left: 50% !important;
+  bottom: 10px !important;
+  transform: translateX(-50%) !important;
+  width: auto !important;
+  min-width: 148px !important;
+  min-height: 34px !important;
+  font-size: .72rem !important;
+  opacity: .88 !important;
+}
+
+/* Win helper at top of board core, not over side panels. */
+body.cg77-layout-reset #cg80BoardCore .v072-win-helper,
+body.cg77-layout-reset .v072-win-helper {
+  position: absolute !important;
+  z-index: 210 !important;
+  top: 6px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  opacity: .55 !important;
+  font-size: .66rem !important;
+  max-width: 420px !important;
+}
+
+/* Right command rail now prioritises action feed and dropdowns.
+   Combat and threat moved out to board-line positions. */
+body.cg77-layout-reset #cg77Rail {
+  width: var(--cg80-rail-w) !important;
+  grid-template-rows: 42px 220px 38px 38px 38px 38px 38px minmax(0, 1fr) !important;
+  gap: 7px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-card-preview,
+body.cg77-layout-reset #cg77Rail .showcase-panel {
+  grid-row: 3 !important;
+  height: 38px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-action-feed,
+body.cg77-layout-reset #cg77Rail #actionFeedPanel {
+  grid-row: 2 !important;
+  height: 220px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions,
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074 {
+  grid-row: 4 !important;
+  height: 38px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-combat,
+body.cg77-layout-reset #cg77Rail #combatRailV074 {
+  display: none !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-tools,
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074 {
+  grid-row: 5 !important;
+  height: 38px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-reference,
+body.cg77-layout-reset #cg77Rail #referenceRailV074 {
+  grid-row: 6 !important;
+  height: 38px !important;
+}
+
+body.cg77-layout-reset #cg77Rail .cg77-dev,
+body.cg77-layout-reset #cg77Rail #developerRailV074 {
+  grid-row: 7 !important;
+  height: 38px !important;
+}
+
+/* Action feed on the right. */
+body.cg77-layout-reset #cg77Rail .cg77-action-feed[open] #actionFeed {
+  max-height: 174px !important;
+  overflow-y: hidden !important;
+  font-size: .68rem !important;
+  line-height: 1.22 !important;
+}
+
+/* Rail dropdowns expand over the lower part of the rail, not by scrolling the full rail. */
+body.cg77-layout-reset #cg77Rail .cg77-card-preview[open],
+body.cg77-layout-reset #cg77Rail .showcase-panel[open],
+body.cg77-layout-reset #cg77Rail .cg77-turn-actions[open],
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-tools[open],
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-reference[open],
+body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+body.cg77-layout-reset #cg77Rail .cg77-dev[open],
+body.cg77-layout-reset #cg77Rail #developerRailV074[open] {
+  position: absolute !important;
+  right: 7px !important;
+  left: 7px !important;
+  bottom: 7px !important;
+  height: 330px !important;
+  z-index: 4 !important;
+  overflow-y: auto !important;
+}
+
+/* Hide Tile Inspector button clutter unless Tile/Threat dropdown is open. */
+body.cg77-layout-reset #cg77Rail #tileToolsRailV074:not([open]) > *:not(summary),
+body.cg77-layout-reset #cg77Rail #referenceRailV074:not([open]) > *:not(summary),
+body.cg77-layout-reset #cg77Rail #developerRailV074:not([open]) > *:not(summary),
+body.cg77-layout-reset #cg77Rail #turnActionsRailV074:not([open]) > *:not(summary),
+body.cg77-layout-reset #cg77Rail .showcase-panel:not([open]) > *:not(summary) {
+  display: none !important;
+}
+
+/* Hand: fewer but slightly larger cards. */
+body.cg77-layout-reset #cg77Hand {
+  min-height: var(--cg80-hand-h) !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-hand {
+  height: 144px !important;
+  gap: 8px !important;
+}
+
+body.cg77-layout-reset #cg77Hand .traditional-card {
+  min-width: 104px !important;
+  width: 104px !important;
+  height: 142px !important;
+}
+
+body.cg77-layout-reset #cg77Hand .hand-card-image {
+  height: 82px !important;
+}
+
+/* Keep dev truly tucked away. */
+body.cg77-layout-reset #developerRailV074:not([open]) {
+  opacity: .84;
+}
+
+/* Responsive compression. */
+@media (max-width: 1220px) {
+  :root {
+    --cg80-rail-w: 330px;
+    --cg80-side-w: 214px;
+    --cg80-hand-h: 178px;
+  }
+  body.cg77-layout-reset #cg77Hand .traditional-card {
+    min-width: 96px !important;
+    width: 96px !important;
+    height: 134px !important;
+  }
+}
+
+@media (max-height: 820px) {
+  :root {
+    --cg80-side-w: 204px;
+    --cg80-bottom-info-h: 104px;
+    --cg80-hand-h: 170px;
+  }
+  .cg80-panel-body {
+    font-size: .66rem;
+    line-height: 1.18;
+  }
+  .cg80-ability-text {
+    max-height: 48px;
+  }
+}

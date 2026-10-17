@@ -1,0 +1,28 @@
+{
+  "version": "v0.88",
+  "sourceFeedback": [
+    "Card preview needs to be more zoomed and focused on the card.",
+    "Turn actions keeps opening by itself on the command rail.",
+    "Map filters is slightly chopped off."
+  ],
+  "implemented": [
+    "Focused larger Card Preview renderer",
+    "Turn Actions state respects user toggle and defaults closed",
+    "Map Filters 4-column/2-row no-chop layout"
+  ],
+  "observationsFromMatchLog": [
+    "Match felt close: P2 had Darius at 1/12 before P1 recovered.",
+    "Divine Blessing appears to resolve three times after one cast; should be investigated as a gameplay bug in the next non-UI patch.",
+    "Right Mana Well produced bonuses for P2, confirming the objective is functioning."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

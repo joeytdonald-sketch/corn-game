@@ -1,0 +1,1451 @@
+{
+  "assets/cards/elphin/elphin_ancient_treant.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 899275
+  },
+  "assets/cards/elphin/elphin_binding_roots.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 833222
+  },
+  "assets/cards/elphin/elphin_briar_warden.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 836019
+  },
+  "assets/cards/elphin/elphin_canopy_runner.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 770872
+  },
+  "assets/cards/elphin/elphin_forest_ambush.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 812996
+  },
+  "assets/cards/elphin/elphin_grove_cleanse.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 834648
+  },
+  "assets/cards/elphin/elphin_grove_healer.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 866728
+  },
+  "assets/cards/elphin/elphin_moonbow_adept.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 765008
+  },
+  "assets/cards/elphin/elphin_moonlit_veil.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 773246
+  },
+  "assets/cards/elphin/elphin_starbloom_mystic.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 759315
+  },
+  "assets/cards/elphin/elphin_sylvan_archer.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 737340
+  },
+  "assets/cards/elphin/elphin_thicket_grasp.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 732045
+  },
+  "assets/cards/elphin/elphin_thorn_scout.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 682662
+  },
+  "assets/cards/elphin/elphin_thorn_volley.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 872339
+  },
+  "assets/cards/elphin/elphin_venomblade.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 730657
+  },
+  "assets/cards/elphin/elphin_verdant_mending.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 837179
+  },
+  "assets/cards/elphin/elphin_rootling_guard.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 560296
+  },
+  "assets/cards/elphin/elphin_duskleaf_ranger.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 596825
+  },
+  "assets/cards/elphin/elphin_wildwood_sentinel.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 561250
+  },
+  "assets/cards/elphin/elphin_thornsnare.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 843757
+  },
+  "assets/cards/elphin/elphin_moonwell_ward.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 734783
+  },
+  "assets/cards/leaders/elphin_faelan.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 1143064
+  },
+  "assets/cards/leaders/humanum_darius.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 1043095
+  },
+  "assets/cards/leaders/nereid_leader.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 1177865
+  },
+  "assets/cards/humanum/humanum_aegis.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 874024
+  },
+  "assets/cards/humanum/humanum_bastion_knight.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 721313
+  },
+  "assets/cards/humanum/humanum_cataphract.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 787543
+  },
+  "assets/cards/humanum/humanum_divine_blessing.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 771632
+  },
+  "assets/cards/humanum/humanum_excalibur.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 710636
+  },
+  "assets/cards/humanum/humanum_holy_light.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 662494
+  },
+  "assets/cards/humanum/humanum_legionnaire.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 849873
+  },
+  "assets/cards/humanum/humanum_longbowman.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 823111
+  },
+  "assets/cards/humanum/humanum_null_edict.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 790413
+  },
+  "assets/cards/humanum/humanum_paladin.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 844162
+  },
+  "assets/cards/humanum/humanum_pinning_shot.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 609018
+  },
+  "assets/cards/humanum/humanum_royal_commander.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 845856
+  },
+  "assets/cards/humanum/humanum_shield_bearer.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 822271
+  },
+  "assets/cards/humanum/humanum_vanguard_squire.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 709956
+  },
+  "assets/cards/humanum/humanum_war_engineer.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 841317
+  },
+  "assets/cards/humanum/humanum_field_chaplain.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 558041
+  },
+  "assets/cards/humanum/humanum_oathkeeper.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 528075
+  },
+  "assets/cards/humanum/humanum_eagle_eye_arbalest.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 563635
+  },
+  "assets/cards/humanum/humanum_rallying_standard.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 655255
+  },
+  "assets/cards/humanum/humanum_sunlance_volley.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 776046
+  },
+  "assets/cards/nereids/nereid_call_flood.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 822254
+  },
+  "assets/cards/nereids/nereid_cleansing_tide.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 769874
+  },
+  "assets/cards/nereids/nereid_crashing_surge.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 679652
+  },
+  "assets/cards/nereids/nereid_echoing_wave.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 805810
+  },
+  "assets/cards/nereids/nereid_reef_scout.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 644841
+  },
+  "assets/cards/nereids/nereid_riptide_lure.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 787270
+  },
+  "assets/cards/nereids/nereid_sentinel.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 815917
+  },
+  "assets/cards/nereids/nereid_siren_silence.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 795715
+  },
+  "assets/cards/nereids/nereid_siren_song.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 771757
+  },
+  "assets/cards/nereids/nereid_stalker.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 814862
+  },
+  "assets/cards/nereids/nereid_tidal_bolt.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 800365
+  },
+  "assets/cards/nereids/nereid_tide_hexer.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 617882
+  },
+  "assets/cards/nereids/nereid_tidecaller.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 897575
+  },
+  "assets/cards/nereids/nereid_tideguard.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 880947
+  },
+  "assets/cards/nereids/nereid_void_current.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 779822
+  },
+  "assets/cards/nereids/nereid_water_sprite.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 779804
+  },
+  "assets/cards/nereids/nereid_water_wraith.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 684697
+  },
+  "assets/cards/nereids/nereid_wavewalker.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 851222
+  },
+  "assets/cards/nereids/nereid_floodblade.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 616153
+  },
+  "assets/cards/nereids/nereid_shoal_skirmisher.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 623257
+  },
+  "assets/cards/nereids/nereid_brineblade_rogue.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 627762
+  },
+  "assets/cards/nereids/nereid_undertow_adept.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 641534
+  },
+  "assets/cards/nereids/nereid_mist_veil.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 667911
+  },
+  "assets/cards/nereids/nereid_drowning_grip.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 879595
+  },
+  "assets/cards/buildings/building_encampment.png": {
+    "size": [
+      1024,
+      1536
+    ],
+    "bytes": 105078
+  },
+  "assets/art/elphin/elphin_ancient_treant.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1825363
+  },
+  "assets/art/elphin/elphin_binding_roots.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1701992
+  },
+  "assets/art/elphin/elphin_briar_warden.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1682545
+  },
+  "assets/art/elphin/elphin_canopy_runner.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1530700
+  },
+  "assets/art/elphin/elphin_forest_ambush.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1621998
+  },
+  "assets/art/elphin/elphin_grove_cleanse.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1739905
+  },
+  "assets/art/elphin/elphin_grove_healer.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1741993
+  },
+  "assets/art/elphin/elphin_moonbow_adept.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1455991
+  },
+  "assets/art/elphin/elphin_moonlit_veil.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1528374
+  },
+  "assets/art/elphin/elphin_starbloom_mystic.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1488281
+  },
+  "assets/art/elphin/elphin_sylvan_archer.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1359335
+  },
+  "assets/art/elphin/elphin_thicket_grasp.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1473941
+  },
+  "assets/art/elphin/elphin_thorn_scout.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1185922
+  },
+  "assets/art/elphin/elphin_thorn_volley.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1745888
+  },
+  "assets/art/elphin/elphin_venomblade.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1347622
+  },
+  "assets/art/elphin/elphin_verdant_mending.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1743253
+  },
+  "assets/art/elphin/elphin_rootling_guard.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 228622
+  },
+  "assets/art/elphin/elphin_duskleaf_ranger.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 235544
+  },
+  "assets/art/elphin/elphin_wildwood_sentinel.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 228473
+  },
+  "assets/art/elphin/elphin_thornsnare.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 310939
+  },
+  "assets/art/elphin/elphin_moonwell_ward.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 284909
+  },
+  "assets/art/leaders/elphin_faelan.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 2203121
+  },
+  "assets/art/leaders/humanum_darius.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1991043
+  },
+  "assets/art/leaders/nereid_leader.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 2258953
+  },
+  "assets/art/humanum/humanum_aegis.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1766738
+  },
+  "assets/art/humanum/humanum_bastion_knight.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1400662
+  },
+  "assets/art/humanum/humanum_cataphract.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1564377
+  },
+  "assets/art/humanum/humanum_divine_blessing.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1512383
+  },
+  "assets/art/humanum/humanum_excalibur.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1333701
+  },
+  "assets/art/humanum/humanum_holy_light.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1279670
+  },
+  "assets/art/humanum/humanum_legionnaire.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1734949
+  },
+  "assets/art/humanum/humanum_longbowman.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1671290
+  },
+  "assets/art/humanum/humanum_null_edict.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1676147
+  },
+  "assets/art/humanum/humanum_paladin.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1767827
+  },
+  "assets/art/humanum/humanum_pinning_shot.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1173527
+  },
+  "assets/art/humanum/humanum_royal_commander.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1689208
+  },
+  "assets/art/humanum/humanum_shield_bearer.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1662757
+  },
+  "assets/art/humanum/humanum_vanguard_squire.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1326210
+  },
+  "assets/art/humanum/humanum_war_engineer.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1724607
+  },
+  "assets/art/humanum/humanum_field_chaplain.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 223896
+  },
+  "assets/art/humanum/humanum_oathkeeper.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 220697
+  },
+  "assets/art/humanum/humanum_eagle_eye_arbalest.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 225632
+  },
+  "assets/art/humanum/humanum_rallying_standard.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 262414
+  },
+  "assets/art/humanum/humanum_sunlance_volley.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 291954
+  },
+  "assets/art/nereids/nereid_call_flood.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1688896
+  },
+  "assets/art/nereids/nereid_cleansing_tide.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1497903
+  },
+  "assets/art/nereids/nereid_crashing_surge.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1324372
+  },
+  "assets/art/nereids/nereid_echoing_wave.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1576628
+  },
+  "assets/art/nereids/nereid_reef_scout.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1236131
+  },
+  "assets/art/nereids/nereid_riptide_lure.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1630525
+  },
+  "assets/art/nereids/nereid_sentinel.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1653171
+  },
+  "assets/art/nereids/nereid_siren_silence.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1605361
+  },
+  "assets/art/nereids/nereid_siren_song.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1518339
+  },
+  "assets/art/nereids/nereid_stalker.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1618089
+  },
+  "assets/art/nereids/nereid_tidal_bolt.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1661306
+  },
+  "assets/art/nereids/nereid_tide_hexer.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1182379
+  },
+  "assets/art/nereids/nereid_tidecaller.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1819835
+  },
+  "assets/art/nereids/nereid_tideguard.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1766056
+  },
+  "assets/art/nereids/nereid_void_current.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1550655
+  },
+  "assets/art/nereids/nereid_water_sprite.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1515398
+  },
+  "assets/art/nereids/nereid_water_wraith.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1345660
+  },
+  "assets/art/nereids/nereid_wavewalker.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 1773681
+  },
+  "assets/art/nereids/nereid_floodblade.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 241402
+  },
+  "assets/art/nereids/nereid_shoal_skirmisher.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 244241
+  },
+  "assets/art/nereids/nereid_brineblade_rogue.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 243970
+  },
+  "assets/art/nereids/nereid_undertow_adept.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 248285
+  },
+  "assets/art/nereids/nereid_mist_veil.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 276141
+  },
+  "assets/art/nereids/nereid_drowning_grip.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 312013
+  },
+  "assets/art/buildings/building_encampment.png": {
+    "size": [
+      953,
+      1255
+    ],
+    "bytes": 20107
+  },
+  "assets/thumbnails/elphin/elphin_ancient_treant.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 238321
+  },
+  "assets/thumbnails/elphin/elphin_binding_roots.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 224276
+  },
+  "assets/thumbnails/elphin/elphin_briar_warden.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 228216
+  },
+  "assets/thumbnails/elphin/elphin_canopy_runner.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 220510
+  },
+  "assets/thumbnails/elphin/elphin_forest_ambush.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 216020
+  },
+  "assets/thumbnails/elphin/elphin_grove_cleanse.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 228951
+  },
+  "assets/thumbnails/elphin/elphin_grove_healer.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 227034
+  },
+  "assets/thumbnails/elphin/elphin_moonbow_adept.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 198774
+  },
+  "assets/thumbnails/elphin/elphin_moonlit_veil.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 205883
+  },
+  "assets/thumbnails/elphin/elphin_starbloom_mystic.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 210763
+  },
+  "assets/thumbnails/elphin/elphin_sylvan_archer.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 193512
+  },
+  "assets/thumbnails/elphin/elphin_thicket_grasp.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 213504
+  },
+  "assets/thumbnails/elphin/elphin_thorn_scout.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 177171
+  },
+  "assets/thumbnails/elphin/elphin_thorn_volley.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 227682
+  },
+  "assets/thumbnails/elphin/elphin_venomblade.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 193470
+  },
+  "assets/thumbnails/elphin/elphin_verdant_mending.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 231586
+  },
+  "assets/thumbnails/elphin/elphin_rootling_guard.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 85868
+  },
+  "assets/thumbnails/elphin/elphin_duskleaf_ranger.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 93096
+  },
+  "assets/thumbnails/elphin/elphin_wildwood_sentinel.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 86343
+  },
+  "assets/thumbnails/elphin/elphin_thornsnare.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 140314
+  },
+  "assets/thumbnails/elphin/elphin_moonwell_ward.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 121846
+  },
+  "assets/thumbnails/leaders/elphin_faelan.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 222326
+  },
+  "assets/thumbnails/leaders/humanum_darius.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 199635
+  },
+  "assets/thumbnails/leaders/nereid_leader.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 225762
+  },
+  "assets/thumbnails/humanum/humanum_aegis.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 243016
+  },
+  "assets/thumbnails/humanum/humanum_bastion_knight.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 203502
+  },
+  "assets/thumbnails/humanum/humanum_cataphract.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 220405
+  },
+  "assets/thumbnails/humanum/humanum_divine_blessing.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 216733
+  },
+  "assets/thumbnails/humanum/humanum_excalibur.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 196134
+  },
+  "assets/thumbnails/humanum/humanum_holy_light.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 192368
+  },
+  "assets/thumbnails/humanum/humanum_legionnaire.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 229907
+  },
+  "assets/thumbnails/humanum/humanum_longbowman.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 225188
+  },
+  "assets/thumbnails/humanum/humanum_null_edict.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 230123
+  },
+  "assets/thumbnails/humanum/humanum_paladin.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 234169
+  },
+  "assets/thumbnails/humanum/humanum_pinning_shot.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 177780
+  },
+  "assets/thumbnails/humanum/humanum_royal_commander.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 222160
+  },
+  "assets/thumbnails/humanum/humanum_shield_bearer.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 223499
+  },
+  "assets/thumbnails/humanum/humanum_vanguard_squire.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 196019
+  },
+  "assets/thumbnails/humanum/humanum_war_engineer.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 228678
+  },
+  "assets/thumbnails/humanum/humanum_field_chaplain.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 84190
+  },
+  "assets/thumbnails/humanum/humanum_oathkeeper.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 79048
+  },
+  "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 85047
+  },
+  "assets/thumbnails/humanum/humanum_rallying_standard.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 85450
+  },
+  "assets/thumbnails/humanum/humanum_sunlance_volley.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 125882
+  },
+  "assets/thumbnails/nereids/nereid_call_flood.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 231089
+  },
+  "assets/thumbnails/nereids/nereid_cleansing_tide.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 214807
+  },
+  "assets/thumbnails/nereids/nereid_crashing_surge.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 196888
+  },
+  "assets/thumbnails/nereids/nereid_echoing_wave.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 222065
+  },
+  "assets/thumbnails/nereids/nereid_reef_scout.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 183876
+  },
+  "assets/thumbnails/nereids/nereid_riptide_lure.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 225735
+  },
+  "assets/thumbnails/nereids/nereid_sentinel.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 224417
+  },
+  "assets/thumbnails/nereids/nereid_siren_silence.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 225444
+  },
+  "assets/thumbnails/nereids/nereid_siren_song.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 215134
+  },
+  "assets/thumbnails/nereids/nereid_stalker.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 223298
+  },
+  "assets/thumbnails/nereids/nereid_tidal_bolt.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 230354
+  },
+  "assets/thumbnails/nereids/nereid_tide_hexer.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 180046
+  },
+  "assets/thumbnails/nereids/nereid_tidecaller.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 242936
+  },
+  "assets/thumbnails/nereids/nereid_tideguard.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 234316
+  },
+  "assets/thumbnails/nereids/nereid_void_current.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 217960
+  },
+  "assets/thumbnails/nereids/nereid_water_sprite.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 215871
+  },
+  "assets/thumbnails/nereids/nereid_water_wraith.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 201045
+  },
+  "assets/thumbnails/nereids/nereid_wavewalker.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 233973
+  },
+  "assets/thumbnails/nereids/nereid_floodblade.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 91184
+  },
+  "assets/thumbnails/nereids/nereid_shoal_skirmisher.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 91374
+  },
+  "assets/thumbnails/nereids/nereid_brineblade_rogue.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 92205
+  },
+  "assets/thumbnails/nereids/nereid_undertow_adept.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 94724
+  },
+  "assets/thumbnails/nereids/nereid_mist_veil.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 123092
+  },
+  "assets/thumbnails/nereids/nereid_drowning_grip.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 138859
+  },
+  "assets/thumbnails/buildings/building_encampment.png": {
+    "size": [
+      256,
+      384
+    ],
+    "bytes": 21242
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": "v0.81",
+  "sourceFeedback": "v0.80 layout was perfect except the board disappeared. User clarified info panels should appear over the board/background like leader bars, not be integrated into board layout.",
+  "implemented": [
+    "Board SVG restored as visible base layer",
+    "v0.80 grid integration undone",
+    "Friendly/enemy stat panels float near board edges",
+    "Threat preview floats bottom-left",
+    "Combat forecast floats bottom-right",
+    "Action feed remains on rail"
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.73 — UI Declutter & Bot Recovery</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}li{margin:.22rem 0}
+</style></head><body>
+<h1>v0.73 — UI Declutter & Bot Recovery Patch</h1>
+<div class="card"><p>This patch responds to feedback that the board became too cluttered and that bot mode was unclear/inactive.</p></div>
+<h2>Declutter changes</h2><ul><li>Tile Inspector, Threat Preview, Tile Gallery, and side inspection panels are now minimisable.</li><li>Side inspection panels no longer auto-fill at match start; they open when pieces are clicked.</li><li>A small tool dock controls tile/inspection panels.</li><li>The existing v0.72 board End Turn and win helper remain.</li></ul>
+<h2>Bot recovery changes</h2><ul><li>Bot Recovery panel shows whether P2 bot is enabled or local-human mode is active.</li><li>Enable P2 Bot Now can switch a live match into bot mode.</li><li>Kick Bot Step can recover a stuck P2 bot turn.</li><li>A watchdog attempts to schedule the bot if P2 bot mode is active and idle.</li></ul>
+<h2>Art fallback</h2><ul><li>Hand card art now uses cache-busted generated thumbnails.</li><li>If thumbnail art fails, the image falls back to sanitized assets/art.</li><li>Full-card renders remain excluded from embedded card frames.</li></ul>
+<h2>Rules impact</h2><p>No card, deck, rule, balance, movement, targeting, or terrain changes.</p>
+</body></html>

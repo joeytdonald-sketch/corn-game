@@ -1,0 +1,55 @@
+
+/* v0.61 — Mana Wells objective tiles */
+
+.mana-well-layer-v061 {
+  pointer-events: none;
+}
+
+.mana-well-ring-v061 {
+  fill: rgba(45, 206, 255, 0.10);
+  stroke: rgba(138, 240, 255, 0.92);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 7px rgba(138, 240, 255, 0.55));
+}
+
+.mana-well-ring-v061.controlled-p1 {
+  stroke: rgba(255, 221, 122, 0.96);
+  fill: rgba(255, 221, 122, 0.13);
+  filter: drop-shadow(0 0 8px rgba(255, 221, 122, 0.56));
+}
+
+.mana-well-ring-v061.controlled-p2 {
+  stroke: rgba(150, 187, 255, 0.96);
+  fill: rgba(150, 187, 255, 0.13);
+  filter: drop-shadow(0 0 8px rgba(150, 187, 255, 0.56));
+}
+
+.mana-well-glyph-v061 {
+  fill: #eaffff;
+  stroke: rgba(3, 21, 24, 0.95);
+  stroke-width: 2;
+  paint-order: stroke;
+  font-size: 20px;
+  font-weight: 950;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.mana-well-label-v061 {
+  fill: #eaffff;
+  stroke: rgba(3, 21, 24, 0.95);
+  stroke-width: 2;
+  paint-order: stroke;
+  font-size: 11px;
+  font-weight: 950;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  letter-spacing: 0.03em;
+}
+
+.mana-well-ui-note-v061 {
+  margin-top: 0.45rem;
+  color: #bdefff;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}

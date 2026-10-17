@@ -1,0 +1,229 @@
+
+/* v0.68 — Tile Readability & Layering Patch */
+
+/* Future-proof tile visual language. These are mostly inactive in normal matches for now. */
+.hex.sanctuary {
+  fill: rgba(244, 231, 170, 0.82);
+  stroke: rgba(255, 242, 181, 0.95);
+  filter: drop-shadow(0 0 7px rgba(255,240,170,0.34));
+}
+
+.hex.ruins {
+  fill: rgba(118, 112, 102, 0.88);
+  stroke: rgba(210, 198, 170, 0.72);
+}
+
+.hex.bridge {
+  fill: rgba(121, 83, 48, 0.90);
+  stroke: rgba(232, 184, 111, 0.72);
+}
+
+.hex.road {
+  fill: rgba(178, 146, 94, 0.78);
+  stroke: rgba(241, 205, 131, 0.62);
+}
+
+.hex.grove {
+  fill: rgba(29, 102, 52, 0.90);
+  stroke: rgba(151, 243, 126, 0.85);
+  filter: drop-shadow(0 0 7px rgba(108,255,145,0.25));
+}
+
+.hex.reef {
+  fill: rgba(20, 91, 111, 0.90);
+  stroke: rgba(111, 236, 255, 0.76);
+  filter: drop-shadow(0 0 7px rgba(78,221,255,0.25));
+}
+
+.hex.fortified {
+  fill: rgba(91, 82, 70, 0.92);
+  stroke: rgba(255, 218, 130, 0.85);
+}
+
+.hex.corrupted {
+  fill: rgba(61, 39, 67, 0.92);
+  stroke: rgba(198, 104, 226, 0.70);
+  filter: drop-shadow(0 0 7px rgba(183,77,218,0.24));
+}
+
+.hex.portal,
+.hex.rift {
+  fill: rgba(49, 39, 102, 0.92);
+  stroke: rgba(156, 154, 255, 0.86);
+  filter: drop-shadow(0 0 9px rgba(124,129,255,0.35));
+}
+
+.hex.flame {
+  fill: rgba(126, 45, 18, 0.94);
+  stroke: rgba(255, 144, 47, 0.92);
+  filter: drop-shadow(0 0 9px rgba(255,109,28,0.36));
+}
+
+.hex.desolate {
+  fill: rgba(46, 43, 39, 0.96);
+  stroke: rgba(143, 132, 118, 0.82);
+  filter: grayscale(0.35) drop-shadow(0 0 4px rgba(0,0,0,0.5));
+}
+
+.hex.starlit {
+  fill: rgba(34, 45, 99, 0.92);
+  stroke: rgba(201, 221, 255, 0.92);
+  filter: drop-shadow(0 0 9px rgba(181,210,255,0.34));
+}
+
+.hex.future-tile-v068 {
+  stroke-dasharray: 4 3;
+}
+
+.hex.flood-overlay-v068 {
+  stroke-width: 3.5px;
+}
+
+/* Tile inspector and gallery. */
+.tile-inspector-v068 {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 130;
+  width: min(340px, calc(100vw - 2rem));
+  max-height: 38vh;
+  overflow: auto;
+  border: 1px solid rgba(98, 216, 255, 0.30);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(34, 43, 41, 0.96), rgba(18, 22, 22, 0.97));
+  box-shadow: 0 20px 50px rgba(0,0,0,0.42), inset 0 0 0 1px rgba(255,255,255,0.05);
+  color: #f4edd0;
+  padding: .78rem .86rem;
+  font-size: .78rem;
+}
+
+.tile-inspector-v068 h3 {
+  margin: 0 0 .35rem;
+  color: #f4c430;
+  font-size: .95rem;
+}
+
+.tile-inspector-v068 .kv {
+  margin: .2rem 0;
+}
+
+.tile-inspector-v068 .inactive-note {
+  margin-top: .42rem;
+  padding: .42rem .5rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 224, 138, 0.24);
+  background: rgba(255, 224, 138, 0.08);
+  color: #ffe6a3;
+  font-weight: 850;
+}
+
+.tile-gallery-toggle-v068 {
+  position: fixed;
+  right: 1rem;
+  bottom: calc(1rem + min(38vh, 250px) + .7rem);
+  z-index: 131;
+  border: 1px solid rgba(98, 216, 255, 0.32);
+  border-radius: 999px;
+  background: rgba(19, 48, 61, 0.88);
+  color: #e2fbff;
+  padding: .42rem .7rem;
+  font-size: .76rem;
+  font-weight: 950;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.36);
+}
+
+.tile-gallery-v068 {
+  position: fixed;
+  inset: 4.5rem 1rem 1rem auto;
+  z-index: 145;
+  width: min(440px, calc(100vw - 2rem));
+  overflow: auto;
+  display: none;
+  border: 1px solid rgba(244, 196, 48, 0.28);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at 20% 12%, rgba(244,196,48,0.13), transparent 16rem),
+    linear-gradient(180deg, rgba(38,39,29,0.98), rgba(17,18,14,0.98));
+  color: #f4edd0;
+  box-shadow: 0 24px 70px rgba(0,0,0,0.52);
+  padding: 1rem;
+}
+
+.tile-gallery-v068.open {
+  display: block;
+}
+
+.tile-gallery-v068 h2 {
+  margin: 0 0 .6rem;
+  color: #f4c430;
+}
+
+.tile-gallery-grid-v068 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: .55rem;
+}
+
+.tile-gallery-card-v068 {
+  display: grid;
+  grid-template-columns: 3.2rem 1fr;
+  gap: .55rem;
+  align-items: start;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 13px;
+  background: rgba(255,255,255,0.045);
+  padding: .55rem;
+}
+
+.tile-swatch-v068 {
+  width: 2.9rem;
+  height: 2.55rem;
+  clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+  border: 2px solid rgba(255,255,255,0.32);
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.28), 0 7px 18px rgba(0,0,0,0.24);
+}
+
+.tile-swatch-v068.plains { background: #867246; }
+.tile-swatch-v068.forest { background: #2f6d38; }
+.tile-swatch-v068.water { background: #1c5b7e; }
+.tile-swatch-v068.flood { background: #277c9a; }
+.tile-swatch-v068.mountain { background: #68635c; }
+.tile-swatch-v068.sanctuary { background: #f0d989; }
+.tile-swatch-v068.ruins { background: #777066; }
+.tile-swatch-v068.bridge { background: #895c31; }
+.tile-swatch-v068.road { background: #b2925e; }
+.tile-swatch-v068.grove { background: #1d6634; }
+.tile-swatch-v068.reef { background: #145b6f; }
+.tile-swatch-v068.fortified { background: #5b5246; }
+.tile-swatch-v068.corrupted { background: #3d2743; }
+.tile-swatch-v068.portal,
+.tile-swatch-v068.rift { background: #312766; }
+.tile-swatch-v068.flame { background: #8d3116; }
+.tile-swatch-v068.desolate { background: #2e2b27; }
+.tile-swatch-v068.starlit { background: #222d63; }
+
+.tile-gallery-card-v068 h3 {
+  margin: 0;
+  font-size: .88rem;
+  color: #fff0b8;
+}
+
+.tile-gallery-card-v068 p {
+  margin: .18rem 0 0;
+  line-height: 1.32;
+  font-size: .74rem;
+}
+
+.tile-gallery-card-v068 .tag {
+  display: inline-block;
+  margin-top: .22rem;
+  padding: .08rem .34rem;
+  border-radius: 999px;
+  background: rgba(98,216,255,0.14);
+  color: #dcf9ff;
+  border: 1px solid rgba(98,216,255,0.24);
+  font-size: .64rem;
+  font-weight: 900;
+}

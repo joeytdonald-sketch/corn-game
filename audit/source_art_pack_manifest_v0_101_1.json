@@ -1,0 +1,17 @@
+{
+  "package": "corn_game_art_assets_complete_v0_101_1",
+  "version": "art_v0_101_1",
+  "directWebBuildChanges": false,
+  "counts": {
+    "runtimeCards": 65,
+    "runtimeLeaders": 3,
+    "supportExtraAssets": 1,
+    "totalEntries": 69,
+    "generatedFullCardRenders": 0
+  },
+  "generated": [],
+  "result": {
+    "missingAfter": 0,
+    "goldenRuleCompliant": true
+  }
+}

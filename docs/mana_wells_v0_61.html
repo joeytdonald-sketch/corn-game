@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.61 — Mana Wells</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.61 — Mana Wells Objective Patch</h1>
+<div class="card">
+<p>Mana Wells are fixed side objectives intended to incentivise players to use the whole board rather than only rushing down the middle.</p>
+</div>
+<h2>Rules</h2>
+<ul>
+<li>There are two Mana Wells: Left Mana Well at <code>(-2,0)</code> and Right Mana Well at <code>(2,0)</code>.</li>
+<li>If you have a Unit or Leader occupying a Mana Well at the start of your turn, gain +1 current Mana for that turn.</li>
+<li>Each Mana Well can grant +1 Mana once per turn.</li>
+<li>Controlling both Mana Wells grants +2 Mana.</li>
+<li>Buildings do not control Mana Wells unless a future card says otherwise.</li>
+<li>The bonus is not immediate: move onto the well, survive there, then gain the Mana at the start of your next turn.</li>
+</ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Setup terrain keeps Mana Wells passable and visible.</li>
+<li>Mana Wells remain special objective tiles even if later affected by terrain effects.</li>
+<li>The Playtest Bot now lightly values Mana Wells when moving non-Leader Units.</li>
+</ul>
+<h2>Preserved</h2>
+<ul>
+<li>No deck changes.</li>
+<li>No card ID changes.</li>
+<li>No card stat changes.</li>
+<li>No movement, targeting, or coordinate-system changes apart from the new objective rule.</li>
+</ul>
+</body></html>

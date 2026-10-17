@@ -1,0 +1,361 @@
+{
+  "package": "corn_game_art_department_unique_art_v0_105_complete",
+  "version": "v0.105-unique-art-complete",
+  "sourceRequest": "corn_game_art_department_unique_art_request_v0_105(1).zip",
+  "sourceRuntime": "corn_game_web_v0_101_runtime(1).zip",
+  "scope": "Unique replacement art for listed P0/P1 cards only.",
+  "goldenRule": {
+    "assets/art": "art-only illustrations only; no card frame/template/text",
+    "assets/cards": "full finished card renders only",
+    "assets/thumbnails": "crops generated from art-only images"
+  },
+  "counts": {
+    "cardsRequested": 18,
+    "deliverablesPerCard": 3,
+    "totalImageDeliverables": 54
+  },
+  "assets": [
+    {
+      "priority": "P0",
+      "cardId": "humanum_field_chaplain",
+      "cardName": "Field Chaplain",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Humanum icon/placeholder, not a unique chaplain illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/humanum/humanum_field_chaplain.png",
+        "fullCardRender": "assets/cards/humanum/humanum_field_chaplain.png",
+        "thumbnail": "assets/thumbnails/humanum/humanum_field_chaplain.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "humanum_oathkeeper",
+      "cardName": "Oathkeeper",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Humanum shield/icon placeholder, not a unique oathkeeper illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/humanum/humanum_oathkeeper.png",
+        "fullCardRender": "assets/cards/humanum/humanum_oathkeeper.png",
+        "thumbnail": "assets/thumbnails/humanum/humanum_oathkeeper.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "humanum_eagle_eye_arbalest",
+      "cardName": "Eagle-Eye Arbalest",
+      "faction": "Humanum",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic arbalest/icon placeholder. File exists but is not real unique art.",
+      "deliverables": {
+        "artOnly": "assets/art/humanum/humanum_eagle_eye_arbalest.png",
+        "fullCardRender": "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
+        "thumbnail": "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "humanum_rallying_standard",
+      "cardName": "Rallying Standard",
+      "faction": "Humanum",
+      "type": "Artifact",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic flag/icon placeholder, not a finished unique standard/banner illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/humanum/humanum_rallying_standard.png",
+        "fullCardRender": "assets/cards/humanum/humanum_rallying_standard.png",
+        "thumbnail": "assets/thumbnails/humanum/humanum_rallying_standard.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "humanum_sunlance_volley",
+      "cardName": "Sunlance Volley",
+      "faction": "Humanum",
+      "type": "Spell",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic lightning/targeting icon placeholder, not a unique spell illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/humanum/humanum_sunlance_volley.png",
+        "fullCardRender": "assets/cards/humanum/humanum_sunlance_volley.png",
+        "thumbnail": "assets/thumbnails/humanum/humanum_sunlance_volley.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_floodblade",
+      "cardName": "Floodblade Duelist",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Nereid icon/arrow placeholder, not a unique duelist illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_floodblade.png",
+        "fullCardRender": "assets/cards/nereids/nereid_floodblade.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_floodblade.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_brineblade_rogue",
+      "cardName": "Brineblade Rogue",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Nereid icon/arrow placeholder, not a unique rogue illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_brineblade_rogue.png",
+        "fullCardRender": "assets/cards/nereids/nereid_brineblade_rogue.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_brineblade_rogue.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_undertow_adept",
+      "cardName": "Undertow Adept",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Nereid icon/arrow placeholder, not a unique adept illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_undertow_adept.png",
+        "fullCardRender": "assets/cards/nereids/nereid_undertow_adept.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_undertow_adept.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_mist_veil",
+      "cardName": "Mist Veil",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic abstract Nereid veil/wave icon placeholder, not a unique spell illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_mist_veil.png",
+        "fullCardRender": "assets/cards/nereids/nereid_mist_veil.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_mist_veil.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_drowning_grip",
+      "cardName": "Drowning Grip",
+      "faction": "Nereids",
+      "type": "Spell",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic wave/lightning icon placeholder, not a unique drowning/grip spell illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_drowning_grip.png",
+        "fullCardRender": "assets/cards/nereids/nereid_drowning_grip.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_drowning_grip.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "nereid_shoal_skirmisher",
+      "cardName": "Shoal Skirmisher",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset appears to be a generic/placeholder Nereid icon. Needs unique skirmisher art.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_shoal_skirmisher.png",
+        "fullCardRender": "assets/cards/nereids/nereid_shoal_skirmisher.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_shoal_skirmisher.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "elphin_rootling_guard",
+      "cardName": "Rootling Guard",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Elphin shield/icon placeholder, not a unique rootling guard illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_rootling_guard.png",
+        "fullCardRender": "assets/cards/elphin/elphin_rootling_guard.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_rootling_guard.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "elphin_duskleaf_ranger",
+      "cardName": "Duskleaf Ranger",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic bow/icon placeholder, not a unique ranger illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_duskleaf_ranger.png",
+        "fullCardRender": "assets/cards/elphin/elphin_duskleaf_ranger.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_duskleaf_ranger.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "elphin_wildwood_sentinel",
+      "cardName": "Wildwood Sentinel",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic Elphin shield/icon placeholder, not a unique sentinel illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_wildwood_sentinel.png",
+        "fullCardRender": "assets/cards/elphin/elphin_wildwood_sentinel.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_wildwood_sentinel.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "elphin_thornsnare",
+      "cardName": "Thornsnare",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic thorn/targeting spell icon placeholder, not a unique Thornsnare spell illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_thornsnare.png",
+        "fullCardRender": "assets/cards/elphin/elphin_thornsnare.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_thornsnare.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P0",
+      "cardId": "elphin_moonwell_ward",
+      "cardName": "Moonwell Ward",
+      "faction": "Elphin",
+      "type": "Spell",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset is a generic healing/cross icon placeholder, not a unique ward illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_moonwell_ward.png",
+        "fullCardRender": "assets/cards/elphin/elphin_moonwell_ward.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_moonwell_ward.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P1",
+      "cardId": "elphin_thorn_scout",
+      "cardName": "Thorn Scout",
+      "faction": "Elphin",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current asset appears to use generic 'Elphin Starter Art' / starter-cover style imagery. Needs review and likely unique Thorn Scout illustration.",
+      "deliverables": {
+        "artOnly": "assets/art/elphin/elphin_thorn_scout.png",
+        "fullCardRender": "assets/cards/elphin/elphin_thorn_scout.png",
+        "thumbnail": "assets/thumbnails/elphin/elphin_thorn_scout.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    },
+    {
+      "priority": "P1",
+      "cardId": "nereid_wavewalker",
+      "cardName": "Wavewalker",
+      "faction": "Nereids",
+      "type": "Unit",
+      "status": "approved_unique_replacement",
+      "currentIssue": "Current image appears to show/title a Nereid Skirmisher-style card rather than a distinct Wavewalker. Needs review for mismatch/unique art.",
+      "deliverables": {
+        "artOnly": "assets/art/nereids/nereid_wavewalker.png",
+        "fullCardRender": "assets/cards/nereids/nereid_wavewalker.png",
+        "thumbnail": "assets/thumbnails/nereids/nereid_wavewalker.png"
+      },
+      "layerRoles": {
+        "artOnly": "art-only illustration, no frame/template/text",
+        "fullCardRender": "finished card render only",
+        "thumbnail": "generated from art-only image"
+      }
+    }
+  ]
+}

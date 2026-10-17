@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Corn Game — Web Prototype v0.105</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui/ui_skin.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/terrain_clarity_v0_49.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/hand_zones_v0_50.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/layout_reflow_v0_51.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/playability_polish_v0_52.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/board_orientation_v0_53.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_02/ui/css/corn_game_ui_skin_v0_02.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_02/ui/css/ui_v0_02_runtime_bridge_v0_54.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_02/ui/css/tile_sync_v0_55.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/playtest_bot_v0_58.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/bot_setup_checkbox_v0_59.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/bot_survival_v0_60.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/mana_wells_v0_61.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/playtest_clarity_v0_62.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/leader_health_bars_v0_63.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/leader_health_bars_v0_64.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/thalassa_spellveil_v0_65.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/setup_deck_upload_v0_66.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/unit_tokens_and_skin_restore_v0_67.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/tile_registry_v0_68.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/tile_threat_preview_v0_69.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_art_sanity_v0_70.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/bot_leader_guard_v0_71.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/playability_hud_v0_72.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/declutter_bot_recovery_v0_73.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/right_rail_layout_v0_74.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/canva_command_rail_v0_75.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/canva_layout_lock_v0_76.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/canva_layout_reset_v0_77.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/canva_layout_tuning_v0_78.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/board_inspection_cards_v0_79.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/canva_precise_layout_v0_80.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/board_visibility_overlay_v0_81.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/overlay_followup_v0_82.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/layout_followup_v0_83.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/board_action_dock_v0_84.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/layout_dock_preview_fix_v0_85.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/inspector_threat_combat_fix_v0_86.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/rail_tools_filters_fix_v0_87.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/preview_turn_filters_v0_88.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/right_rail_stability_v0_89.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/rail_narrow_card_preview_v0_90.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/rail_narrow_preview_repair_v0_91.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_preview_legacy_override_v0_92.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_preview_length_v0_93.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_preview_length_v0_94.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/preview_filter_length_v0_95.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/tile_threat_dom_fix_v0_96.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/threat_privacy_leader_preview_v0_97.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/stable_rebase_v0_100.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/leader_card_dimensions_v0_101.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_preview_source_fix_v0_103.css" />
+</head>
+<body class="corn-skin ui-reskin-v047">
+  <div id="app">
+    <header class="topbar">
+      <div>
+        <h1>🌽 The Corn Game</h1>
+        <p>Web Prototype v0.105 — Board Visibility & Overlay Placement Patch: Restores board visibility and places info panels as board-edge overlays instead of integrating them into board layout</p>
+      </div>
+      <div class="turn-box">
+        <strong id="turnLabel">Turn</strong>
+        <span id="manaLabel">Mana</span>
+      </div>
+    </header>
+    <section id="leaderHealthBarsV064" class="leader-health-bars-v064" aria-label="Leader health and victory condition">
+      <div class="v064-leader-placeholder">Leader health bars loading…</div>
+    </section>
+
+    <section id="setupScreen" class="setup-screen">
+      <div class="setup-card">
+        <div class="setup-header">
+          <div>
+            <h2>Start Match</h2>
+            <p>Choose factions, leaders, terrain, and starting hand size. The seed makes the board reproducible.</p>
+          </div>
+          <span class="setup-version">v0.47</span>
+        </div>
+        <div class="setup-grid">
+          <fieldset>
+            <legend>Player 1</legend>
+            <label>Faction
+              <select id="setupP1Faction">
+                <option value="Humanum">Humanum</option>
+                <option value="Nereids">Nereids</option>
+                <option value="Elphin">Elphin</option>
+              </select>
+            </label>
+            <label>Leader
+              <select id="setupP1Leader"></select>
+            </label>
+            <label>Deck
+              <select id="setupP1Deck"></select>
+            </label>
+            <div id="setupP1DeckInfo" class="setup-deck-info kv">Deck info loading…</div>
+            <div class="setup-deck-upload-v066">
+              <label class="deck-upload-label-v066">Upload Deck JSON
+                <input id="setupP1DeckUpload" type="file" accept=".json,application/json" />
+              </label>
+              <button type="button" id="setupP1DeckClearUpload" class="mini-button-v066">Clear uploads</button>
+              <div id="setupP1DeckUploadStatus" class="setup-deck-upload-status-v066 kv">No uploaded deck selected.</div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Player 2</legend>
+            <label>Faction
+              <select id="setupP2Faction">
+                <option value="Nereids">Nereids</option>
+                <option value="Humanum">Humanum</option>
+                <option value="Elphin">Elphin</option>
+              </select>
+            </label>
+            <label>Leader
+              <select id="setupP2Leader"></select>
+            </label>
+            <label>Deck
+              <select id="setupP2Deck"></select>
+            </label>
+            <div id="setupP2DeckInfo" class="setup-deck-info kv">Deck info loading…</div>
+            <div class="setup-deck-upload-v066">
+              <label class="deck-upload-label-v066">Upload Deck JSON
+                <input id="setupP2DeckUpload" type="file" accept=".json,application/json" />
+              </label>
+              <button type="button" id="setupP2DeckClearUpload" class="mini-button-v066">Clear uploads</button>
+              <div id="setupP2DeckUploadStatus" class="setup-deck-upload-status-v066 kv">No uploaded deck selected.</div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Board</legend>
+            <label>Terrain Preset
+              <select id="setupTerrainPreset">
+                <option value="balanced">Balanced</option>
+                <option value="watery">Watery</option>
+                <option value="forested">Forested</option>
+                <option value="rugged">Rugged</option>
+              </select>
+            </label>
+            <label>Seed
+              <input id="setupTerrainSeed" value="corn-v036-alpha" />
+            </label>
+            <label class="checkbox-line"><input type="checkbox" id="setupIncludeFlood" /> Include starting Flood</label>
+          </fieldset>
+          <fieldset>
+            <legend>Rules</legend>
+            <label>Starting Hand Size
+              <input id="setupHandSize" type="number" min="1" max="10" value="5" />
+            </label>
+            <label>Starting Mana
+              <input id="setupStartingMana" type="number" min="0" max="10" value="1" />
+            </label>
+            <label class="checkbox-line"><input type="checkbox" id="setupDevTerrain" /> Keep terrain toolbar active after start</label>
+            <label class="checkbox-line bot-checkbox-v059"><input type="checkbox" id="setupBotOpponent" /> Play against bot — Bot controls P2</label>
+            <input type="hidden" id="setupOpponentMode" value="local" />
+            <p class="bot-setup-note-v058 bot-setup-note-v059">Bot Alpha acts step-by-step and writes actions into the Action Feed.</p>
+          </fieldset>
+        </div>
+        <details class="setup-playtest-pack" open>
+          <summary>Starter Playtest Pack v0.47</summary>
+          <div class="setup-pack-grid">
+            <div><strong>Primary test</strong><br><span class="kv">Humanum vs Nereids · Balanced · corn-v036-alpha · no starting Flood</span></div>
+            <div><strong>Secondary test</strong><br><span class="kv">Humanum vs Elphin · Forested · corn-v036-forest · no starting Flood</span></div>
+            <div><strong>Stress test</strong><br><span class="kv">Nereids vs Elphin · Watery · corn-v036-river · optional Flood</span></div>
+          </div>
+          <p class="kv">Keep hand size 5 and starting mana 1 for first outside playtests. Use the tester pack link for deck lists and feedback prompts.</p>
+        </details>
+        <div class="setup-actions">
+          <button id="setupRerollSeedBtn" type="button">Reroll Seed</button>
+          <button id="setupStartBtn" type="button" class="primary-action">Start Match</button>
+          <button id="setupHideBtn" type="button">Continue Current Sandbox</button>
+        </div>
+        <p class="setup-note">Starter Playtest Pack v0.47 adds a visual-only UI skin layer while preserving v0.46 gameplay. Recommended first test: Humanum vs Nereids, Balanced, seed corn-v036-alpha, no starting Flood, hand 5, mana 1. <a href="docs/starter_playtest_pack_v0_36.html" target="_blank" rel="noopener">Open tester pack</a>.</p>
+      </div>
+    </section>
+
+    <main class="layout">
+      <section class="board-panel">
+        <div class="match-flow-panel">
+          <div class="phase-chip">
+            <span class="kv">Phase</span>
+            <strong id="phaseLabel">Start → Action → End</strong>
+          </div>
+          <div class="phase-chip">
+            <span class="kv">Active Player</span>
+            <strong id="activePlayerReminder">P1</strong>
+          </div>
+          <div class="phase-chip leader-health-chip">
+            <span class="kv">Leader Health</span>
+            <strong id="leaderHealthSummary">P1 12/12 · P2 12/12</strong>
+          </div>
+          <div class="phase-chip">
+            <span class="kv">Deck</span>
+            <strong id="deckEmptyStatus">Decks ready</strong>
+          </div>
+        </div>
+        <div class="left-utility-stack">
+          <details class="utility-panel terrain-tools-panel">
+            <summary>Terrain Interface</summary>
+            <div class="terrain-toolbar" aria-label="Terrain randomiser controls">
+              <strong>Terrain:</strong>
+              <label>Seed <input id="terrainSeedInput" type="text" value="corn-v036-alpha" /></label>
+              <label>Preset
+                <select id="terrainPresetSelect">
+                  <option value="balanced">Balanced</option>
+                  <option value="watery">Watery</option>
+                  <option value="forested">Forested</option>
+                  <option value="rugged">Rugged</option>
+                </select>
+              </label>
+              <label><input type="checkbox" id="terrainIncludeFlood" /> Include Flood</label>
+              <button id="randomTerrainBtn">Randomise Terrain</button>
+              <button id="rerollTerrainSeedBtn">Reroll Seed</button>
+              <button id="resetRandomTerrainBtn" class="danger">Reset + Random Board</button>
+              <button id="restoreStarterTerrainBtn">Restore Starter Terrain</button>
+              <span id="terrainStats" class="terrain-stats">Terrain stats loading…</span>
+              <div id="terrainIconKey" class="terrain-icon-key" aria-label="Terrain icon key"></div>
+            </div>
+          </details>
+          <details id="actionFeedPanel" class="utility-panel action-feed-panel" open>
+            <summary>Action Feed</summary>
+            <div id="actionFeed" class="action-feed-list"><div class="feed-line muted">Match actions will appear here.</div></div>
+          </details>
+        </div>
+        <div class="board-toolbar play-toolbar">
+          <button id="endTurnBtn" class="primary-action">End Turn</button>
+          <button id="expendBtn">Expend / Construct</button>
+          <button id="absorbBtn">Absorb Selected</button>
+          <a class="doc-link" href="docs/quickstart.html" target="_blank" rel="noopener">Quickstart</a>
+          <details class="more-actions-drawer">
+            <summary>More Actions / Dev</summary>
+            <div class="more-actions-grid">
+              <button id="concedeBtn" class="danger">Concede</button>
+              <button id="forfeitBtn">Forfeit Selected</button>
+              <button id="sacrificeBtn">Sacrifice Selected</button>
+              <button id="drawBtn">Draw Card</button>
+              <button id="addManaBtn">+1 Test Mana</button>
+              <button id="setupBtn">Setup / New Match</button>
+              <button id="resetBtn" class="danger">Reset Match</button>
+            </div>
+          </details>
+        </div>
+        <div class="overlay-toolbar" aria-label="Overlay toggles">
+          <span class="overlay-title">Show overlays:</span>
+          <label><input type="checkbox" id="toggleAttackRange" checked /> Attack range</label>
+          <label><input type="checkbox" id="toggleTauntRange" checked /> Taunt</label>
+          <label><input type="checkbox" id="toggleShieldArc" checked /> Shield arc</label>
+          <label><input type="checkbox" id="toggleReactiveRange" checked /> Reactive</label>
+          <label><input type="checkbox" id="toggleSpellRange" checked /> Spell range</label>
+          <label><input type="checkbox" id="toggleAuraRange" checked /> Aura</label>
+          <label><input type="checkbox" id="toggleAbsorbRange" checked /> Absorb</label>
+        </div>
+        <div id="winnerBanner" class="winner-banner hidden"></div>
+        <div id="message" class="message">Select a unit or card.</div>
+        <svg id="boardSvg" viewBox="0 0 1040 1120" role="img" aria-label="Corn Game hex board"></svg>
+      </section>
+
+      <aside class="side-panel">
+        <details class="showcase-panel collapsible-panel" open>
+          <summary>Selected Unit / Card</summary>
+          <div id="selectedShowcase" class="selected-showcase"><span class="kv">Select a unit on the board or a card in hand.</span></div>
+        </details>
+
+        <details class="card-panel collapsible-panel" open>
+          <summary>Active Hand</summary>
+          <div id="hand"></div>
+        </details>
+
+        <details class="inspector-panel collapsible-panel">
+          <summary>Rules Inspector</summary>
+          <div id="inspector">Nothing selected.</div>
+        </details>
+
+        <details class="status-panel collapsible-panel" open>
+          <summary>Active Statuses</summary>
+          <div id="statusSummary"><span class="kv">No active statuses.</span></div>
+        </details>
+
+        <details class="analytics-panel collapsible-panel">
+          <summary>Match Analytics</summary>
+          <div id="matchAnalyticsPanel"><span class="kv">Play a few turns to populate analytics.</span></div>
+        </details>
+
+        <details class="developer-tools-panel collapsible-panel">
+          <summary>Developer Tools / Reference</summary>
+          <p class="kv small-note">Playtest view keeps core decisions visible. Expand this drawer for rules reference, card library, deck builder, card creator, exports, and full logs.</p>
+        <details class="legend-panel collapsible-panel">
+          <summary>Legend</summary>
+          <div class="legend-grid">
+            <span class="swatch plains"></span><span>Plains</span>
+            <span class="swatch forest"></span><span>Forest</span>
+            <span class="swatch water"></span><span>Water</span>
+            <span class="swatch flood"></span><span>Flood</span>
+            <span class="swatch mountain"></span><span>Mountain</span>
+          </div>
+          <p><strong>P1</strong> units are blue; <strong>P2</strong> units are red. Yellow outline means selected. Green = legal move/spawn. Red = legal attack.</p>
+          <p>Overlays can be toggled above the board. Pale cells = attack range; orange dashed = Taunt range; white dashed = Shield arc; yellow dashed = Reactive range; purple = spell range; green dashed = Aura; blue dashed = Absorb fuel/targeting.</p>
+          <p>Directions: 0=E, 1=NE, 2=NW, 3=W, 4=SW, 5=SE.</p>
+        </details>
+
+        <details class="quickstart-panel collapsible-panel">
+          <summary>Player Reference</summary>
+          <p class="kv">Open the Quickstart in a separate tab for mid-game rules reference.</p>
+          <p><a class="doc-link wide-link" href="docs/quickstart.html" target="_blank" rel="noopener">Open Quickstart</a></p>
+          <p><a class="doc-link wide-link" href="docs/playtest_clarity_reliability_v0_62.html" target="_blank" rel="noopener">Open Playtest Clarity v0.62 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/ui_reskin_foundation_v0_47.html" target="_blank" rel="noopener">Open UI Reskin Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/starter_playtest_pack_v0_36.html" target="_blank" rel="noopener">Open Starter Playtest Pack</a></p>
+          <p><a class="doc-link wide-link" href="docs/Corn_Game_Player_Quickstart_v0_21.docx" target="_blank" rel="noopener">Download Quickstart DOCX</a></p>
+          <p><a class="doc-link wide-link" href="docs/Corn_Game_Record_of_Work_v0_21.docx" target="_blank" rel="noopener">Download Record of Work DOCX</a></p>
+        </details>
+
+        <details class="library-panel collapsible-panel">
+          <summary>Library / Deck</summary>
+          <div id="deckSummary"><span class="kv">Deck data loading…</span></div>
+          <details class="card-library-box">
+            <summary>Card Library</summary>
+            <div class="library-controls">
+              <input id="librarySearch" type="search" placeholder="Search cards…" />
+              <select id="libraryFactionFilter"><option value="">All factions</option></select>
+              <select id="libraryTypeFilter"><option value="">All types</option></select>
+            </div>
+            <div id="cardLibrary" class="card-library-list"><span class="kv">Card library loading…</span></div>
+          </details>
+          <details class="deck-builder-box">
+            <summary>Deck Builder</summary>
+            <div class="deck-builder-controls">
+              <label>Working Slot
+                <select id="deckBuilderPlayer">
+                  <option value="P1">Player 1 Deck</option>
+                  <option value="P2">Player 2 Deck</option>
+                </select>
+              </label>
+              <label>Load Template
+                <select id="deckBuilderTemplate"></select>
+              </label>
+              <button id="deckBuilderLoadBtn" type="button">Load Template</button>
+              <button id="deckBuilderSaveBtn" type="button">Save as Custom Deck</button>
+              <button id="deckBuilderClearBtn" type="button" class="danger">Clear Working Deck</button>
+            </div>
+            <div id="deckBuilderSummary" class="deck-builder-summary kv">Deck builder loading…</div>
+            <div id="deckBuilderList" class="deck-builder-list"></div>
+            <div class="mini-toolbar">
+              <button id="exportDeckBtn" type="button">Export Working Deck</button>
+              <label class="file-button">Import Deck JSON<input id="importDeckInput" type="file" accept="application/json,.json" /></label>
+            </div>
+          </details>
+          <div class="mini-toolbar">
+            <button id="saveLocalDbBtn" type="button">Save Local DB</button>
+            <button id="loadLocalDbBtn" type="button">Load Local DB</button>
+            <button id="clearLocalDbBtn" type="button" class="danger">Clear Local Save</button>
+            <button id="exportDbBtn" type="button">Export Card DB</button>
+            <label class="file-button">Import Card DB<input id="importDbInput" type="file" accept="application/json,.json" /></label>
+            <button id="exportMatchBtn" type="button">Export Match Log</button>
+          </div>
+        </details>
+
+        <details class="creator-panel collapsible-panel">
+          <summary>Internal Card Creator</summary>
+          <p class="kv small-note">Local tool: creates cards in this browser session. Export JSON to preserve them.</p>
+          <form id="cardCreatorForm" class="creator-grid">
+            <label>Name<input id="ccName" value="Test Vanguard" /></label>
+            <label>ID<input id="ccId" value="custom_test_vanguard" /></label>
+            <label>Faction
+              <select id="ccFaction">
+                <option>Humanum</option><option>Nereids</option><option>Elphin</option><option>Daemons</option><option>Neutral</option>
+              </select>
+            </label>
+            <label>Type
+              <select id="ccType">
+                <option>Unit</option><option>Spell</option><option>Artifact</option><option>Building</option><option>Leader</option>
+              </select>
+            </label>
+            <label>Rarity
+              <select id="ccRarity">
+                <option>Common</option><option>Uncommon</option><option>Rare</option><option>Epic</option><option>Legendary</option><option>Test</option>
+              </select>
+            </label>
+            <label>Mana<input id="ccCost" type="number" min="0" max="10" value="2" /></label>
+            <label>Attack<input id="ccAttack" type="number" value="2" /></label>
+            <label>Health<input id="ccHealth" type="number" value="3" /></label>
+            <label>Move/AP<input id="ccMove" type="number" value="2" /></label>
+            <label>Range<input id="ccRange" type="number" value="1" /></label>
+            <label>Frame Style
+              <select id="ccFrame">
+                <option>Auto by Type</option><option>Unit</option><option>Spell</option><option>Artifact</option><option>Leader</option><option>Building</option>
+              </select>
+            </label>
+            <label>Texture
+              <select id="ccTexture">
+                <option>Parchment</option><option>Cornfield</option><option>Water</option><option>Forest</option><option>Ash</option><option>Marble</option>
+              </select>
+            </label>
+            <label>Watermark
+              <select id="ccWatermark">
+                <option>Faction Emblem</option><option>None</option><option>Corn</option><option>Wave</option><option>Tree</option><option>Flame</option><option>Crown</option>
+              </select>
+            </label>
+            <label>Card Art Upload<input id="ccArt" type="file" accept="image/*" /></label>
+            <label class="wide">Keywords, JSON object<input id="ccKeywords" value='{ "Shield": 1 }' /></label>
+            <div class="wide keyword-builder">
+              <label>Keyword Picker
+                <select id="ccKeywordPicker"></select>
+              </label>
+              <label>Value / Duration
+                <input id="ccKeywordValue" type="number" value="1" />
+              </label>
+              <button id="ccInsertKeywordBtn" type="button">Insert Keyword</button>
+              <button id="ccClearKeywordsBtn" type="button">Clear Keywords</button>
+            </div>
+            <details class="wide ability-matrix-box">
+              <summary>Ability Matrix / Keyword Reference</summary>
+              <div id="keywordMatrix"></div>
+            </details>
+            <details class="wide effect-builder-box">
+              <summary>Structured Ability Builder</summary>
+              <p class="kv small-note">Build rules data without hand-writing JSON. Effects are saved into the card JSON; supported Spell effects can be tested in-game immediately.</p>
+              <div class="effect-builder-grid">
+                <label>Trigger
+                  <select id="abTrigger">
+                    <option value="on_cast">On Cast</option>
+                    <option value="on_play">On Play</option>
+                    <option value="on_death">On Death / Last Wish</option>
+                    <option value="slayer">Slayer</option>
+                    <option value="aura">Aura</option>
+                    <option value="activated">Activated / Expend</option>
+                  </select>
+                </label>
+                <label>Effect
+                  <select id="abEffect">
+                    <option value="damage">Damage</option>
+                    <option value="heal">Heal</option>
+                    <option value="status">Apply Status</option>
+                    <option value="damage_status">Damage + Status</option>
+                    <option value="purge">Purge</option>
+                    <option value="cleanse">Cleanse</option>
+                    <option value="flood">Flood Tile</option>
+                    <option value="push">Push</option>
+                    <option value="pull">Pull</option>
+                    <option value="draw">Draw</option>
+                    <option value="gain_mana">Gain Mana</option>
+                  </select>
+                </label>
+                <label>Status
+                  <select id="abStatus">
+                    <option>Root</option><option>Stun</option><option>Silence</option><option>Nullify</option><option>Poison</option><option>Cloak</option>
+                  </select>
+                </label>
+                <label>Target
+                  <select id="abTarget">
+                    <option value="enemy">Enemy Unit or Leader</option>
+                    <option value="ally">Allied Unit or Leader</option>
+                    <option value="any">Any Unit or Leader</option>
+                    <option value="self">Self</option>
+                    <option value="enemy_unit">Enemy Unit only</option>
+                    <option value="enemy_leader">Enemy Leader only</option>
+                    <option value="tile">Tile</option>
+                    <option value="same">Same previous target</option>
+                  </select>
+                </label>
+                <label>Range
+                  <select id="abRangeMode">
+                    <option value="source_attack_range">Source attack range</option>
+                    <option value="fixed">Fixed range</option>
+                    <option value="global">Global</option>
+                    <option value="aura">Aura range</option>
+                  </select>
+                </label>
+                <label>Fixed Range<input id="abRange" type="number" min="0" value="1" /></label>
+                <label>Amount<input id="abAmount" type="number" value="1" /></label>
+                <label>Duration<input id="abDuration" type="number" min="0" value="1" /></label>
+              </div>
+              <div class="mini-toolbar">
+                <button id="abAddEffectBtn" type="button">Add Effect to JSON</button>
+                <button id="abApplyTextBtn" type="button">Suggest Rules Text</button>
+                <button id="abClearEffectsBtn" type="button">Clear Effects</button>
+              </div>
+            </details>
+            <label class="wide">Rules Text<textarea id="ccText">Shield.</textarea></label>
+            <label class="wide">Flavour Text<textarea id="ccFlavor">A fresh recruit with a borrowed shield and a dangerous amount of confidence.</textarea></label>
+            <label>Artist Credit<input id="ccArtist" value="Prototype Art" /></label>
+            <label class="wide">Structured Effects JSON<textarea id="ccEffects" placeholder='[{"trigger":"on_cast","effect":"damage","amount":1}]'></textarea></label>
+          </form>
+          <div class="creator-actions">
+            <button id="ccPreviewBtn" type="button">Preview</button>
+            <button id="ccSaveLibraryBtn" type="button">Save to Card Library</button>
+            <button id="ccAddHandBtn" type="button">Add to Active Hand</button>
+            <button id="ccExportBtn" type="button">Download Card JSON</button>
+            <label class="file-button">Import Card JSON<input id="ccImportCardInput" type="file" accept="application/json,.json" /></label>
+          </div>
+          <div id="cardPreview" class="vanity-card preview humanum unit"></div>
+          <textarea id="ccOutput" class="json-output" readonly placeholder="Generated card JSON appears here."></textarea>
+        </details>
+
+        <details class="log-panel collapsible-panel">
+          <summary>Full Game Log</summary>
+          <div id="log"></div>
+        </details>
+        </details>
+      </aside>
+    </main>
+  </div>
+
+  <script src="data/factions.js"></script>
+  <script src="data/keywords.js"></script>
+  <script src="data/leaders.js"></script>
+  <script src="data/decks.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="game.js"></script>
+<p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
+<p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
+<p><a href="docs/premium_leader_runtime_import_v0_46.html" target="_blank" rel="noopener">Premium Leader Import Notes</a></p>
+<p><a href="docs/terrain_clarity_patch_v0_49.html" target="_blank" rel="noopener">Terrain Clarity Patch Notes</a></p>
+<p><a href="docs/traditional_hand_zone_v0_50.html" target="_blank" rel="noopener">Hand/Deck/Graveyard UI Notes</a></p>
+<p><a href="docs/layout_reflow_v0_51.html" target="_blank" rel="noopener">Layout Reflow Notes</a></p>
+<p><a href="docs/playability_ui_polish_v0_52.html" target="_blank" rel="noopener">Board Visibility & Overlay Placement Patch Notes</a></p>
+<p><a href="docs/board_orientation_toggle_v0_53.html" target="_blank" rel="noopener">Board Orientation Notes</a></p>
+<p><a href="docs/ui_skin_v0_02_import_v0_54.html" target="_blank" rel="noopener">UI Skin v0.02 Import Notes</a></p>
+<p><a href="docs/tile_sync_patch_v0_55.html" target="_blank" rel="noopener">Tile Sync Patch Notes</a></p>
+<p><a href="docs/tile_visual_rollback_v0_57.html" target="_blank" rel="noopener">Board Visibility & Overlay Placement Patch Notes</a></p>
+<p><a href="docs/playtest_bot_alpha_v0_58.html" target="_blank" rel="noopener">Board Visibility & Overlay Placement Patch Notes</a></p>
+<p><a href="docs/bot_setup_checkbox_fix_v0_59.html" target="_blank" rel="noopener">Board Visibility & Overlay Placement Patch Notes</a></p>
+<p><a href="docs/mana_wells_v0_61.html" target="_blank" rel="noopener">Mana Wells v0.61 Notes</a></p>
+<p><a href="docs/leader_health_bars_v0_63.html" target="_blank" rel="noopener">Leader Health Bar Notes</a></p>
+<p><a href="docs/leader_health_bars_v0_64.html" target="_blank" rel="noopener">Board Visibility & Overlay Placement Patch Notes</a></p>
+<p><a href="docs/thalassa_spellveil_v0_65.html" target="_blank" rel="noopener">Thalassa Spellveil Test Notes</a></p>
+<p><a href="docs/setup_deck_upload_v0_66.html" target="_blank" rel="noopener">Setup Deck Upload Notes</a></p>
+<p><a href="docs/unit_tokens_and_skin_restore_v0_67.html" target="_blank" rel="noopener">Unit Token & Skin Restore Notes</a></p>
+<p><a href="docs/tile_registry_v0_68.html" target="_blank" rel="noopener">Tile Registry v0.68 Notes</a></p>
+<p><a href="docs/tile_threat_preview_v0_69.html" target="_blank" rel="noopener">Tile Threat Preview v0.69 Notes</a></p>
+<p><a href="docs/card_art_sanity_v0_70.html" target="_blank" rel="noopener">Card Art Sanity v0.70 Notes</a></p>
+<p><a href="docs/bot_leader_guard_v0_71.html" target="_blank" rel="noopener">Bot Leader Guard v0.71 Notes</a></p>
+<p><a href="docs/playability_hud_v0_72.html" target="_blank" rel="noopener">Playability HUD v0.72 Notes</a></p>
+<p><a href="docs/declutter_bot_recovery_v0_73.html" target="_blank" rel="noopener">UI Declutter & Bot Recovery v0.73 Notes</a></p>
+<p><a href="docs/right_rail_layout_v0_74.html" target="_blank" rel="noopener">Right Rail Layout v0.74 Notes</a></p>
+<p><a href="docs/canva_command_rail_v0_75.html" target="_blank" rel="noopener">Canva Command Rail v0.75 Notes</a></p>
+<p><a href="docs/canva_layout_lock_v0_76.html" target="_blank" rel="noopener">Canva Layout Lock v0.76 Notes</a></p>
+<p><a href="docs/canva_layout_reset_v0_77.html" target="_blank" rel="noopener">Canva Layout Reset v0.77 Notes</a></p>
+<p><a href="docs/canva_layout_tuning_v0_78.html" target="_blank" rel="noopener">Canva Layout Tuning v0.78 Notes</a></p>
+<p><a href="docs/board_inspection_cards_v0_79.html" target="_blank" rel="noopener">Board Inspection Cards v0.79 Notes</a></p>
+<p><a href="docs/canva_precise_layout_v0_80.html" target="_blank" rel="noopener">Canva Precise Layout v0.80 Notes</a></p>
+<p><a href="docs/board_visibility_overlay_v0_81.html" target="_blank" rel="noopener">Board Visibility v0.81 Notes</a></p>
+
+          <p><a class="doc-link wide-link" href="docs/board_overlay_followup_v0_82.html" target="_blank" rel="noopener">Open Overlay Follow-up v0.82 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/layout_followup_v0_83.html" target="_blank" rel="noopener">Open Layout Follow-up v0.83 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/board_action_dock_v0_84.html" target="_blank" rel="noopener">Open Board Action Dock v0.84 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/layout_dock_preview_fix_v0_85.html" target="_blank" rel="noopener">Open Dock/Preview Fix v0.85 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/inspector_threat_combat_fix_v0_86.html" target="_blank" rel="noopener">Open Inspector/Threat/Combat Fix v0.86 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/rail_tools_filters_fix_v0_87.html" target="_blank" rel="noopener">Open Rail Tools / Filters Fix v0.87 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/preview_turn_filters_v0_88.html" target="_blank" rel="noopener">Open Preview / Turn / Filters v0.88 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/right_rail_stability_v0_89.html" target="_blank" rel="noopener">Open Right Rail Stability v0.89 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/rail_narrow_card_preview_v0_90.html" target="_blank" rel="noopener">Open Rail Narrow / Card Preview v0.90 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/rail_narrow_preview_repair_v0_91.html" target="_blank" rel="noopener">Open Rail Narrow / Preview Repair v0.91 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/card_preview_legacy_override_v0_92.html" target="_blank" rel="noopener">Open Card Preview Legacy Override v0.92 Notes</a></p>
+
+          <p><a class="doc-link wide-link" href="docs/card_preview_length_v0_94.html" target="_blank" rel="noopener">Open Card Preview Length v0.94 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/preview_filter_length_v0_95.html" target="_blank" rel="noopener">Open Preview / Filter Length v0.95 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/tile_threat_dom_fix_v0_96.html" target="_blank" rel="noopener">Open Tile Threat DOM Fix v0.96 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/threat_privacy_leader_preview_v0_97.html" target="_blank" rel="noopener">Open Threat Privacy / Leader Preview v0.97 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/stable_rebase_v0_100.html" target="_blank" rel="noopener">Open Stable Rebase v0.100 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/leader_card_dimensions_v0_101.html" target="_blank" rel="noopener">Open Leader Card Dimensions v0.101 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/card_preview_source_fix_v0_103.html" target="_blank" rel="noopener">Open Card Preview Source Fix v0.103 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/art_link_audit_v0_104.html" target="_blank" rel="noopener">Open Art Link Audit v0.104 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/unique_art_implementation_v0_105.html" target="_blank" rel="noopener">Open Unique Art Implementation v0.105 Notes</a></p>
+          <p><a class="doc-link wide-link" href="docs/art_integration_notes_v0_102.md" target="_blank" rel="noopener">Open Art Integration v0.102 Notes</a></p>
+</body>
+</html>

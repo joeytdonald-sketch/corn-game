@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<title>Corn Game v0.65 — Thalassa Spellveil & Bot Combat Sense Test</title>
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;line-height:1.5;background:#17170f;color:#f1e9c8}
+h1,h2{color:#f4c430} code{background:#2b291b;padding:.1rem .3rem;border-radius:4px}
+.card{border:1px solid rgba(244,196,48,.25);border-radius:12px;padding:1rem;margin:1rem 0;background:#222015}
+</style></head><body>
+<h1>v0.65 — Thalassa Spellveil & Bot Combat Sense Test</h1>
+<div class="card">
+<p>This is an experimental balance/rules test for the Nereid leader, plus bot playtest-quality improvements.</p>
+</div>
+<h2>Thalassa redesign</h2>
+<ul>
+<li><strong>Spellveil:</strong> Cannot be targeted by enemy Spells. Can still be attacked normally. Silence and Nullify bypass/suppress it.</li>
+<li><strong>Tide-Sovereign:</strong> At the start of your turn, if Thalassa is on Water or Flood, heal her for 1.</li>
+<li><strong>Expend — Call the Tide:</strong> Expend Thalassa to Flood a non-Mountain tile within Range 2. This consumes all AP/action.</li>
+</ul>
+<h2>Bot changes</h2>
+<ul>
+<li>Bot avoids attacks that would deal 0 final damage.</li>
+<li>Bot avoids obvious suicide into Thorns/retaliation unless the attack is valuable.</li>
+<li>Bot holds Mana Wells instead of stepping on and off them.</li>
+</ul>
+<h2>Analytics changes</h2>
+<ul>
+<li>Unit and artifact play counts are patched from the full log.</li>
+<li>Card Library additions are marked as dev/test interventions.</li>
+</ul>
+</body></html>

@@ -1,0 +1,198 @@
+
+/* v0.86 — Inspector / Threat / Combat Fix
+   Fixes non-updating enemy inspector, tile threat preview, and combat forecast.
+   Moves friendly/enemy inspectors to top-left and top-right corners of board area.
+*/
+
+body.cg77-layout-reset #cg77Board {
+  --cg86-panel-w: 236px;
+  --cg86-panel-h: 232px;
+  --cg86-bottom-w: 334px;
+  --cg86-bottom-h: 116px;
+}
+
+/* Inspectors: top corners, close to board area, not mid-board. */
+body.cg77-layout-reset #cg80FriendlyInfo,
+body.cg77-layout-reset #cg80EnemyInfo {
+  top: 8px !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: var(--cg86-panel-w) !important;
+  height: var(--cg86-panel-h) !important;
+  max-height: var(--cg86-panel-h) !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: .82 !important;
+  pointer-events: auto !important;
+  overflow: hidden !important;
+  z-index: 74 !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo {
+  left: 8px !important;
+  right: auto !important;
+}
+
+body.cg77-layout-reset #cg80EnemyInfo {
+  right: 8px !important;
+  left: auto !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo:hover,
+body.cg77-layout-reset #cg80EnemyInfo:hover,
+body.cg77-layout-reset #cg80FriendlyInfo:focus-within,
+body.cg77-layout-reset #cg80EnemyInfo:focus-within {
+  opacity: .98 !important;
+  overflow-y: auto !important;
+}
+
+/* Make side inspector content dense enough for top-corner panels. */
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-panel-title,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-panel-title {
+  padding: 7px 9px 5px !important;
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-panel-body,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-panel-body {
+  padding: 7px 9px !important;
+  font-size: .64rem !important;
+  line-height: 1.14 !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-stat-grid,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-stat-grid {
+  gap: 3px !important;
+  margin-bottom: 5px !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-stat,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-stat {
+  min-height: 27px !important;
+  font-size: .54rem !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-stat strong,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-stat strong {
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-section,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-section {
+  margin-top: 4px !important;
+  padding-top: 4px !important;
+}
+
+body.cg77-layout-reset #cg80FriendlyInfo .cg80-ability-text,
+body.cg77-layout-reset #cg80EnemyInfo .cg80-ability-text {
+  max-height: 36px !important;
+  overflow: hidden !important;
+}
+
+/* Threat and combat: visible, updating panels over the board/background at bottom corners. */
+body.cg77-layout-reset #cg80ThreatInfo,
+body.cg77-layout-reset #cg80CombatInfo {
+  display: block !important;
+  visibility: visible !important;
+  opacity: .84 !important;
+  pointer-events: auto !important;
+  z-index: 73 !important;
+  overflow: hidden !important;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(244,196,48,.075), transparent 10rem),
+    linear-gradient(180deg, rgba(18,25,21,.72), rgba(6,10,8,.82)) !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo {
+  left: 8px !important;
+  bottom: 8px !important;
+  width: var(--cg86-bottom-w) !important;
+  height: var(--cg86-bottom-h) !important;
+}
+
+body.cg77-layout-reset #cg80CombatInfo {
+  right: 8px !important;
+  bottom: 8px !important;
+  width: var(--cg86-bottom-w) !important;
+  height: var(--cg86-bottom-h) !important;
+}
+
+/* Ensure threat preview content actually appears. */
+body.cg77-layout-reset #cg80ThreatInfo #threatPreviewPanelV069,
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel {
+  position: static !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: 100% !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 8px !important;
+  border: 0 !important;
+  border-radius: 13px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  font-size: .60rem !important;
+  line-height: 1.08 !important;
+}
+
+body.cg77-layout-reset #cg80ThreatInfo .v069-threat-panel h3 {
+  font-size: .68rem !important;
+  margin: 0 0 3px !important;
+}
+
+/* Combat forecast content. */
+body.cg77-layout-reset #cg80CombatInfo .cg80-panel-title {
+  padding: 7px 9px 5px !important;
+  font-size: .72rem !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody {
+  height: calc(100% - 30px) !important;
+  padding: 7px 9px !important;
+  overflow: hidden !important;
+  font-size: .62rem !important;
+  line-height: 1.12 !important;
+}
+
+body.cg77-layout-reset #cg80CombatBody .v072-combat-box {
+  margin: 0 !important;
+  padding: 5px !important;
+  font-size: .60rem !important;
+}
+
+/* Action dock should not collide with the top-left inspector. Keep it low-left above threat. */
+body.cg77-layout-reset #boardActionDockV084 {
+  left: 8px !important;
+  bottom: 132px !important;
+  width: 210px !important;
+  z-index: 78 !important;
+}
+
+/* If a panel is empty, make that visually obvious. */
+.cg86-panel-warning {
+  color: #ffd999;
+  font-weight: 900;
+}
+
+/* Responsive compression. */
+@media (max-height: 820px) {
+  body.cg77-layout-reset #cg77Board {
+    --cg86-panel-w: 206px;
+    --cg86-panel-h: 202px;
+    --cg86-bottom-w: 292px;
+    --cg86-bottom-h: 100px;
+  }
+
+  body.cg77-layout-reset #boardActionDockV084 {
+    bottom: 110px !important;
+    width: 196px !important;
+  }
+
+  body.cg77-layout-reset #cg80FriendlyInfo .cg80-ability-text,
+  body.cg77-layout-reset #cg80EnemyInfo .cg80-ability-text {
+    display: none !important;
+  }
+}

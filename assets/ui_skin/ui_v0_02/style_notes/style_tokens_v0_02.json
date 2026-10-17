@@ -1,0 +1,44 @@
+{
+  "package": "corn_game_ui_skin_v0_02",
+  "palette": {
+    "background_dark": "#0B1113",
+    "panel_dark": "#10171A",
+    "ivory_text": "#F2E7C3",
+    "muted_text": "#B0A17A",
+    "premium_gold": "#CBA558",
+    "premium_gold_bright": "#F0D182",
+    "humanum": "#D2B65C",
+    "nereids": "#49B1C4",
+    "elphin": "#6EBC74",
+    "legal_move": "#4DAF56",
+    "legal_attack": "#B9483A"
+  },
+  "contrast": {
+    "default": "dark UI with ivory/gold text",
+    "lightenedTexture": "ui/background/page_tabletop_texture_light.png",
+    "highContrastHelperClass": ".cg-v002-high-contrast-text"
+  },
+  "states": {
+    "tiles": [
+      "hover",
+      "selected",
+      "legal_move",
+      "legal_attack",
+      "spell_target",
+      "disabled",
+      "player_zone_p1",
+      "player_zone_p2"
+    ],
+    "buttons": [
+      "hover_overlay",
+      "selected_overlay",
+      "disabled_overlay"
+    ],
+    "factions": [
+      "humanum",
+      "nereids",
+      "elphin",
+      "neutral"
+    ]
+  }
+}

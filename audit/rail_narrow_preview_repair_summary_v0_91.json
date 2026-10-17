@@ -1,0 +1,23 @@
+{
+  "version": "v0.91",
+  "sourceFeedback": [
+    "Card preview is blank now.",
+    "We can narrow the command rail more by 10%."
+  ],
+  "implemented": [
+    "Rail narrowed from 330px to ~297px.",
+    "Card Preview uses robust full-card candidate paths.",
+    "Image onerror cycles through fallbacks instead of leaving blank.",
+    "Old mixed previews suppressed."
+  ],
+  "preserved": [
+    "rules",
+    "decks",
+    "card IDs",
+    "balance",
+    "movement",
+    "targeting",
+    "terrain",
+    "bot logic"
+  ]
+}
