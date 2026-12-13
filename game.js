@@ -19107,7 +19107,7 @@ function v110CurrentPlayerKey() {
 function v110NextActionId(player = v110CurrentPlayerKey()) {
   window.v110OnlinePrepSequence += 1;
   const seq = String(window.v110OnlinePrepSequence).padStart(6, "0");
-  const turn = String(state?.turn || 0).padStart(3, "0");
+  const turn = String(state?.turnNumber || 1).padStart(3, "0");
   return `${player}-t${turn}-${seq}`;
 }
 
@@ -19117,8 +19117,7 @@ function v110MakeActionEnvelope(type, payload = {}, player = v110CurrentPlayerKe
     actionId: v110NextActionId(player),
     type,
     player,
-    turn: state?.turn || 0,
-    phase: state?.phase || null,
+    turnNumber: state?.turnNumber || 1,
     createdAt: new Date().toISOString(),
     sessionId: window.v110OnlinePrepSessionId,
     payload: v110SafeClone(payload)
@@ -19157,25 +19156,28 @@ function v110BuildMatchSnapshot(reason = "manual") {
     createdAt: new Date().toISOString(),
     sessionId: window.v110OnlinePrepSessionId,
     sequence: window.v110OnlinePrepSequence,
-    currentPlayer: v110CurrentPlayerKey(),
-    turn: state?.turn || 0,
-    phase: state?.phase || null,
+    activePlayer: state?.activePlayer || "P1",
+    turnNumber: state?.turnNumber || 1,
     winner: state?.winner || null,
     matchSetup: v110SafeClone(state?.matchSetup || (typeof v025CurrentMatchConfig !== "undefined" ? v025CurrentMatchConfig : null)),
+    nextId: state?.nextId || 1,
     players: v110SafeClone(state?.players || {}),
     units: v110SafeClone(state?.units || []),
     buildings: v110SafeClone(state?.buildings || []),
     terrain: v110SafeClone(state?.terrain || {}),
-    selected: v110SafeClone(state?.selected || null),
+    floodBaseTerrain: v110SafeClone(state?.floodBaseTerrain || {}),
+    reactiveMemory: v110SafeClone(state?.reactiveMemory || {}),
+    manaWells: v110SafeClone(state?.manaWells || null),
     logTail: v110SafeClone((state?.fullLog || state?.log || []).slice(-80)),
-    networkPrepLogTail: v110SafeClone((window.v110NetworkPrepLog || []).slice(-120))
+    networkPrepLogTail: v110SafeClone((window.v110NetworkPrepLog || []).slice(-120)),
+    state: v110SafeClone(state)
   };
   return snapshot;
 }
 
 function v110ExportMatchSnapshot() {
   const snapshot = v110BuildMatchSnapshot("manual-export");
-  const name = `corn_game_snapshot_v0_110_turn_${snapshot.turn || 0}.json`;
+  const name = `corn_game_snapshot_v0_110_turn_${snapshot.turnNumber || 1}.json`;
   if (typeof downloadText === "function") downloadText(name, JSON.stringify(snapshot, null, 2));
   else console.log(snapshot);
   try { setMessage("v0.110 snapshot exported for future online sync testing."); } catch {}
@@ -19204,21 +19206,30 @@ function v110ApplyMatchSnapshotObject(snapshot) {
   if (!snapshot.players || !snapshot.units || !snapshot.terrain) {
     throw new Error("Snapshot is missing required state fields.");
   }
-  state = {
+  state = snapshot.state ? v110SafeClone(snapshot.state) : {
     ...state,
-    turn: snapshot.turn,
-    phase: snapshot.phase,
+    turnNumber: snapshot.turnNumber || 1,
+    activePlayer: snapshot.activePlayer || "P1",
+    nextId: snapshot.nextId || 1,
     winner: snapshot.winner || null,
-    currentPlayer: snapshot.currentPlayer,
     matchSetup: snapshot.matchSetup || state.matchSetup,
     players: snapshot.players,
     units: snapshot.units,
     buildings: snapshot.buildings || [],
     terrain: snapshot.terrain,
-    selected: snapshot.selected || null,
+    floodBaseTerrain: snapshot.floodBaseTerrain || {},
+    reactiveMemory: snapshot.reactiveMemory || {},
+    manaWells: snapshot.manaWells || state.manaWells || null,
     log: snapshot.logTail || state.log || [],
     fullLog: snapshot.logTail || state.fullLog || state.log || []
   };
+  selectedUnitId = null;
+  selectedCardIndex = null;
+  selectedSpellSourceId = null;
+  spellProgress = null;
+  mode = "unit";
+  legalCache = emptyLegalCache();
+  if (snapshot.matchSetup && typeof v025CurrentMatchConfig !== "undefined") v025CurrentMatchConfig = v110SafeClone(snapshot.matchSetup);
   window.v110OnlinePrepSequence = Math.max(window.v110OnlinePrepSequence || 0, snapshot.sequence || 0);
   if (typeof render === "function") render();
   try { setMessage("v0.110 snapshot applied locally. This is a sync-prep tool, not online play yet."); } catch {}
