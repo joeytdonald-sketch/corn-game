@@ -117,6 +117,10 @@ function createStaticHandler(rootDir) {
       if (realFilePath !== realRoot && !realFilePath.startsWith(`${realRoot}${path.sep}`)) {
         throw new Error("Asset symlink escapes the static root");
       }
+      const internalHandover = path.join(realRoot, "docs", "CODEX_HANDOVER.md");
+      if (realFilePath.toLowerCase() === internalHandover.toLowerCase()) {
+        throw new Error("Internal project handover is outside the public runtime");
+      }
       filePath = realFilePath;
 
       const contentType = CONTENT_TYPES.get(path.extname(filePath).toLowerCase()) || "application/octet-stream";

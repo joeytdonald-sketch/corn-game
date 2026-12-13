@@ -21,6 +21,8 @@ HOST=0.0.0.0 PORT=5173 npm start
 
 Use the host machine's reachable address in both browsers. Internet use is intended for private playtests: run this Node server behind HTTPS so the browser uses secure wss:// WebSockets. If the page and WebSocket use different trusted origins, provide them through the ALLOWED_ORIGINS environment variable.
 
+The Render Blueprint in `render.yaml` runs the game and WebSocket endpoint on one free web service. Connect a private Git repository and select the branch containing the Blueprint. Use a single instance because rooms live in process memory. A restart, redeploy, or idle shutdown clears active rooms, so deploy between playtests.
+
 ## Validate
 
 ~~~bash

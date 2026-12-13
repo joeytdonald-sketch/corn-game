@@ -155,6 +155,8 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
   assert.equal((await fetch(baseUrl + "/.git")).status, 404);
   assert.equal((await fetch(baseUrl + "/server/index.js")).status, 404);
   assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
+  assert.equal((await fetch(baseUrl + "/docs/CODEX_HANDOVER.md")).status, 404);
+  assert.equal((await fetch(baseUrl + "/docs/starter_playtest_pack_v0_36.html")).status, 200);
   assert.equal(await rejectedUpgradeStatus(wsUrl, "https://evil.example"), 403);
 
   const p1 = await openClient(wsUrl);
