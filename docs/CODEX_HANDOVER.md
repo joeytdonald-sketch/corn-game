@@ -1,5 +1,7 @@
 # The Corn Game — Codex Handover
 
+> **Status update — v0.111 (13 December 2026):** This document describes the pre-multiplayer baseline and is retained as historical planning context. The private two-player WebSocket MVP, automated room tests, reconnect flow, and corrected canonical snapshot schema are now implemented. See docs/online_multiplayer_mvp_v0_111.md and docs/validation_baseline.md. The MVP is server-canonical but browser-resolved; extracting a shared DOM-free rules engine remains the next step toward fully server-executed rules.
+
 ## Project
 
 The Corn Game is a browser-based tactical hex-board card game. The current build is an offline prototype with local hotseat play and a playtest bot.

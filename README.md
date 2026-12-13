@@ -1,4 +1,42 @@
-# Corn Game Web Prototype v0.105 Runtime
+# The Corn Game — Online Multiplayer MVP v0.111
+
+The browser prototype now supports private two-player rooms alongside the existing local hotseat and playtest-bot modes.
+
+## Run the multiplayer build
+
+Requirements: Node.js 20 or newer.
+
+~~~bash
+npm install
+npm start
+~~~
+
+Open http://127.0.0.1:5173/. Player 1 selects **Create Private Room** and shares the invite or four-character code. Player 2 opens the same hosted game, enters the code, and selects **Join Room**. Once both seats are connected, Player 1 configures and starts the match.
+
+For another device on the same network:
+
+~~~bash
+HOST=0.0.0.0 PORT=5173 npm start
+~~~
+
+Use the host machine's reachable address in both browsers. Internet use is intended for private playtests: run this Node server behind HTTPS so the browser uses secure wss:// WebSockets. If the page and WebSocket use different trusted origins, provide them through the ALLOWED_ORIGINS environment variable.
+
+## Validate
+
+~~~bash
+npm run check
+npm test
+~~~
+
+The automated suite covers two-seat room creation, third-player rejection, canonical revisions, turn ownership, stale actions, duplicate action IDs, WebSocket state broadcast, and reconnect. See docs/online_multiplayer_mvp_v0_111.md for the protocol and deployment notes, and docs/validation_multiplayer_v0_111.md for the executed browser test record.
+
+## MVP trust model
+
+The server owns room membership, turn admission, canonical revisions, action deduplication, and the latest snapshot. The active player's existing browser rules resolve each action before submitting the resulting snapshot. This is intentionally a playtest-speed MVP, not a cheat-proof server-side rules engine. Full rule execution should move into a DOM-free shared engine in the next architecture milestone.
+
+---
+
+## v0.105 art baseline
 
 Unique Art Implementation Patch.
 
@@ -78,9 +116,9 @@ cd corn_game_web_v0_105_runtime
 
 Open http://localhost:5173 and hard-refresh with Command + Shift + R.
 
-## v0.110 Online Multiplayer Prep
+## Historical: v0.110 Online Multiplayer Prep
 
-This patch adds the offline prep layer for future barebones online multiplayer. It does not enable live online play yet.
+v0.110 added the offline preparation layer. The live room flow in v0.111 supersedes its disabled Online Prep panel while retaining compatible export/import diagnostics.
 
 Added:
 - snapshot export/import helpers

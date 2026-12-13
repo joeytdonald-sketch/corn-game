@@ -1,5 +1,7 @@
 # v0.110 Online Server Contract Draft
 
+> **Historical contract:** the runnable v0.111 server supersedes this draft. See ../docs/online_multiplayer_mvp_v0_111.md.
+
 This is documentation only. v0.111 should add the first runnable WebSocket room server.
 
 ## Message types

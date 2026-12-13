@@ -1,5 +1,7 @@
 # v0.110 — Online Multiplayer Prep Layer
 
+> **Historical:** v0.111 supersedes this disabled preparation layer with live private rooms. See online_multiplayer_mvp_v0_111.md.
+
 This patch prepares The Corn Game for barebones online multiplayer without changing gameplay.
 
 ## What v0.110 adds
