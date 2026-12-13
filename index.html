@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The Corn Game — Web Prototype v0.105</title>
-  <link rel="stylesheet" href="styles.css" />
+  <title>The Corn Game — Online Multiplayer MVP v0.111</title>
+  <link rel="stylesheet" href="styles.css?v=0.111.1" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui/ui_skin.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/terrain_clarity_v0_49.css" />
@@ -64,7 +64,7 @@
     <header class="topbar">
       <div>
         <h1>🌽 The Corn Game</h1>
-        <p>Web Prototype v0.105 — Board Visibility & Overlay Placement Patch: Restores board visibility and places info panels as board-edge overlays instead of integrating them into board layout</p>
+        <p>Online Multiplayer MVP v0.111 — local hotseat, playtest bot, and private two-player rooms</p>
       </div>
       <div class="turn-box">
         <strong id="turnLabel">Turn</strong>
@@ -82,7 +82,7 @@
             <h2>Start Match</h2>
             <p>Choose factions, leaders, terrain, and starting hand size. The seed makes the board reproducible.</p>
           </div>
-          <span class="setup-version">v0.47</span>
+          <span class="setup-version">v0.111</span>
         </div>
         <div class="setup-grid">
           <fieldset>
@@ -171,6 +171,32 @@
           </div>
           <p class="kv">Keep hand size 5 and starting mana 1 for first outside playtests. Use the tester pack link for deck lists and feedback prompts.</p>
         </details>
+        <section id="v111SetupOnline" class="v111-setup-online" aria-labelledby="v111SetupOnlineTitle">
+          <div class="v111-online-heading">
+            <div>
+              <h3 id="v111SetupOnlineTitle">Online Multiplayer</h3>
+              <p>Create a private room or join with a four-letter code. The room host configures and starts the match.</p>
+            </div>
+            <span id="v111SetupConnectionBadge" class="v111-connection-badge" data-state="offline">Offline</span>
+          </div>
+          <label class="v111-server-field">Server
+            <input id="v111ServerUrl" type="url" inputmode="url" autocomplete="url" />
+          </label>
+          <div class="v111-room-controls">
+            <button id="v111CreateRoomBtn" type="button" class="primary-action">Create Private Room</button>
+            <span class="v111-or">or</span>
+            <label>Room code
+              <input id="v111RoomCodeInput" type="text" inputmode="text" autocomplete="off" maxlength="4" placeholder="ABCD" />
+            </label>
+            <button id="v111JoinRoomBtn" type="button">Join Room</button>
+          </div>
+          <div id="v111SetupRoomStatus" class="v111-room-status" role="status" aria-live="polite">Local play is ready. Online rooms use the server URL above.</div>
+          <div class="v111-connected-actions">
+            <button id="v111CopyInviteBtn" type="button" hidden>Copy Invite</button>
+            <button id="v111ReconnectBtn" type="button" hidden>Reconnect</button>
+            <button id="v111LeaveRoomBtn" type="button" class="danger" hidden>Leave Room</button>
+          </div>
+        </section>
         <div class="setup-actions">
           <button id="setupRerollSeedBtn" type="button">Reroll Seed</button>
           <button id="setupStartBtn" type="button" class="primary-action">Start Match</button>
@@ -512,6 +538,7 @@
   <script src="data/decks.js"></script>
   <script src="data/cards.js"></script>
   <script src="game.js"></script>
+  <script src="multiplayer-client.js?v=0.111.2"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
 <p><a href="docs/premium_leader_runtime_import_v0_46.html" target="_blank" rel="noopener">Premium Leader Import Notes</a></p>

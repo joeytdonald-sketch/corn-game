@@ -1,0 +1,1010 @@
+(function () {
+  "use strict";
+
+  const ACTION_PROTOCOL = "corn-game-action-v0.111";
+  const SNAPSHOT_PROTOCOL = "corn-game-snapshot-v0.111";
+  const SESSION_KEY = "corn-game-v0.111-room-session";
+  const CLIENT_KEY = "corn-game-v0.111-client-id";
+  const SERVER_KEY = "corn-game-v0.111-server-url";
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay";
+  const DEV_CONTROL_SELECTOR = [
+    "#drawBtn",
+    "#addManaBtn",
+    "#resetBtn",
+    "#randomTerrainBtn",
+    "#rerollTerrainSeedBtn",
+    "#resetRandomTerrainBtn",
+    "#restoreStarterTerrainBtn",
+    "#setupBtn",
+    "#setupP1DeckUpload",
+    "#setupP2DeckUpload",
+    "#setupP1DeckClearUpload",
+    "#setupP2DeckClearUpload",
+    "#v111ExportSnapshotBtn",
+    "#v111ImportSnapshotInput",
+    "#ccAddHandBtn",
+    "#loadLocalDbBtn",
+    "#importDbInput",
+    "#enableBotNowV073",
+    "#kickBotNowV073",
+    "#pauseBotV073"
+  ].join(", ");
+  const SETUP_CONFIG_IDS = [
+    "setupP1Faction",
+    "setupP1Leader",
+    "setupP1Deck",
+    "setupP2Faction",
+    "setupP2Leader",
+    "setupP2Deck",
+    "setupTerrainPreset",
+    "setupTerrainSeed",
+    "setupIncludeFlood",
+    "setupHandSize",
+    "setupStartingMana",
+    "setupRerollSeedBtn"
+  ];
+
+  const online = {
+    socket: null,
+    socketGeneration: 0,
+    connected: false,
+    connecting: false,
+    active: false,
+    intentionalClose: false,
+    roomCode: "",
+    assignedPlayer: "",
+    clientId: "",
+    revision: 0,
+    roomStarted: false,
+    peerConnected: false,
+    pendingCommand: null,
+    pendingAction: null,
+    canonicalSnapshot: null,
+    applyingRemote: false,
+    actionSequence: 0,
+    reconnectAttempt: 0,
+    reconnectTimer: null,
+    privacyObserver: null,
+    privacyRefreshQueued: false,
+    notice: "",
+    noticeState: "offline",
+    lastServerMessageAt: 0
+  };
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function safeClone(value) {
+    if (value == null) return value;
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function makeClientId() {
+    const stored = sessionStorage.getItem(CLIENT_KEY);
+    if (stored) return stored;
+    const random = window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    const id = "browser-" + random;
+    sessionStorage.setItem(CLIENT_KEY, id);
+    return id;
+  }
+
+  function defaultServerUrl() {
+    const saved = localStorage.getItem(SERVER_KEY);
+    if (saved) return saved;
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return protocol + "//" + window.location.host + "/ws";
+  }
+
+  function normalizeServerUrl(raw) {
+    let value = String(raw || "").trim();
+    if (!value) value = defaultServerUrl();
+    if (!/^[a-z]+:\/\//i.test(value)) value = "ws://" + value;
+    const url = new URL(value, window.location.href);
+    if (url.protocol === "http:") url.protocol = "ws:";
+    if (url.protocol === "https:") url.protocol = "wss:";
+    if (url.protocol !== "ws:" && url.protocol !== "wss:") throw new Error("Server URL must use ws:// or wss://.");
+    if (!url.pathname || url.pathname === "/") url.pathname = "/ws";
+    return url.toString();
+  }
+
+  function normalizeRoomCode(value) {
+    return String(value || "").toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 4);
+  }
+
+  function captureInteraction() {
+    return {
+      selectedUnitId: typeof selectedUnitId === "undefined" ? null : selectedUnitId,
+      selectedCardIndex: typeof selectedCardIndex === "undefined" ? null : selectedCardIndex,
+      selectedSpellSourceId: typeof selectedSpellSourceId === "undefined" ? null : selectedSpellSourceId,
+      spellProgress: typeof spellProgress === "undefined" ? null : safeClone(spellProgress),
+      mode: typeof mode === "undefined" ? "unit" : mode,
+      legalCache: typeof legalCache === "undefined" ? null : safeClone(legalCache)
+    };
+  }
+
+  function buildSnapshot(reason) {
+    return {
+      protocol: SNAPSHOT_PROTOCOL,
+      version: "v0.111",
+      reason: reason || "state-change",
+      createdAt: new Date().toISOString(),
+      revision: online.revision,
+      state: safeClone(state),
+      interaction: captureInteraction()
+    };
+  }
+
+  function validateSnapshot(snapshot) {
+    if (!snapshot || snapshot.protocol !== SNAPSHOT_PROTOCOL) throw new Error("Unsupported multiplayer snapshot.");
+    const next = snapshot.state;
+    if (!next || typeof next !== "object") throw new Error("Snapshot is missing game state.");
+    if (!next.players || !next.players.P1 || !next.players.P2) throw new Error("Snapshot is missing both players.");
+    if (!["P1", "P2"].includes(next.activePlayer)) throw new Error("Snapshot has an invalid active player.");
+    if (!Number.isInteger(next.turnNumber) || next.turnNumber < 1) throw new Error("Snapshot has an invalid turn number.");
+    if (!Array.isArray(next.units) || !Array.isArray(next.buildings)) throw new Error("Snapshot has invalid board pieces.");
+    if (!next.terrain || typeof next.terrain !== "object") throw new Error("Snapshot is missing terrain.");
+    return true;
+  }
+
+  function applySnapshot(snapshot, reason) {
+    validateSnapshot(snapshot);
+    online.applyingRemote = true;
+    try {
+      state = safeClone(snapshot.state);
+      if (!state.floodBaseTerrain) state.floodBaseTerrain = {};
+      if (!state.reactiveMemory) state.reactiveMemory = {};
+      if (!state.log) state.log = [];
+      if (!state.fullLog) state.fullLog = safeClone(state.log);
+      if (state.matchSetup && typeof v025CurrentMatchConfig !== "undefined") {
+        v025CurrentMatchConfig = safeClone(state.matchSetup);
+      }
+
+      const interaction = snapshot.interaction || {};
+      selectedUnitId = interaction.selectedUnitId || null;
+      selectedCardIndex = Number.isInteger(interaction.selectedCardIndex) ? interaction.selectedCardIndex : null;
+      selectedSpellSourceId = interaction.selectedSpellSourceId || null;
+      spellProgress = interaction.spellProgress ? safeClone(interaction.spellProgress) : null;
+      mode = interaction.mode || "unit";
+      legalCache = interaction.legalCache ? safeClone(interaction.legalCache) : emptyLegalCache();
+
+      disableBotForOnline();
+      if (state.matchSetup && typeof showSetupScreen === "function") showSetupScreen(false);
+      render();
+      setMessage(reason || "Online room synchronized.");
+    } finally {
+      online.applyingRemote = false;
+    }
+  }
+
+  function stateSignature() {
+    try {
+      return JSON.stringify(state);
+    } catch (error) {
+      console.warn("Unable to compare online state", error);
+      return "";
+    }
+  }
+
+  function snapshotStateSignature(snapshot) {
+    try {
+      return JSON.stringify(snapshot && snapshot.state);
+    } catch {
+      return "";
+    }
+  }
+
+  function socketIsOpen() {
+    return !!online.socket && online.socket.readyState === WebSocket.OPEN;
+  }
+
+  function send(message) {
+    if (!socketIsOpen()) throw new Error("The multiplayer server is not connected.");
+    online.socket.send(JSON.stringify(message));
+  }
+
+  function nextActionId() {
+    online.actionSequence += 1;
+    const random = window.crypto && typeof window.crypto.randomUUID === "function"
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    return "action-" + random + "-" + String(online.actionSequence).padStart(4, "0");
+  }
+
+  function commitState(reason, priorActivePlayer) {
+    if (!online.active || online.applyingRemote) return;
+    if (!socketIsOpen()) {
+      restoreCanonical("Connection lost before the action could be synchronized.");
+      return;
+    }
+    if (online.pendingAction) {
+      restoreCanonical("Please wait for the previous action to synchronize.");
+      return;
+    }
+    const initialHostCommit = !online.roomStarted
+      && online.revision === 0
+      && online.assignedPlayer === "P1"
+      && !!state?.matchSetup;
+    if (!initialHostCommit && priorActivePlayer !== online.assignedPlayer) {
+      restoreCanonical("It is not your turn.");
+      return;
+    }
+
+    const snapshot = buildSnapshot(reason);
+    const actionId = nextActionId();
+    const action = {
+      protocol: ACTION_PROTOCOL,
+      actionId: actionId,
+      type: "STATE_COMMIT",
+      player: online.assignedPlayer,
+      turnNumber: state.turnNumber,
+      createdAt: new Date().toISOString(),
+      payload: {
+        reason: reason,
+        snapshot: snapshot
+      }
+    };
+    online.pendingAction = {
+      actionId: actionId,
+      baseRevision: online.revision,
+      localSignature: snapshotStateSignature(snapshot)
+    };
+    send({
+      type: "ACTION_REQUEST",
+      roomCode: online.roomCode,
+      baseRevision: online.revision,
+      action: action
+    });
+    online.notice = "Synchronizing " + humanizeReason(reason) + "…";
+    online.noticeState = "connecting";
+    refreshOnlineUi();
+  }
+
+  function restoreCanonical(message) {
+    online.pendingAction = null;
+    if (online.canonicalSnapshot) {
+      try {
+        applySnapshot(online.canonicalSnapshot, message || "Restored the server state.");
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    online.notice = message || "The action was not accepted.";
+    online.noticeState = "error";
+    refreshOnlineUi();
+  }
+
+  function humanizeReason(value) {
+    return String(value || "action").replace(/^v111-/, "").replace(/[-_]+/g, " ").trim();
+  }
+
+  function dismissFirstPlayOverlay() {
+    sessionStorage.setItem("cornGameV052FirstPlayDismissed", "1");
+    byId("firstPlayOverlay")?.remove();
+  }
+
+  function isOnlineControl(target) {
+    return !!(target && target.closest && target.closest(ONLINE_CONTROL_SELECTOR));
+  }
+
+  function isBroadGameInput(target) {
+    if (!target || !target.closest) return false;
+    return !!target.closest("#boardSvg, #hand, button, input[type='file']");
+  }
+
+  function shouldBlockInput(target) {
+    if (!online.active || isOnlineControl(target)) return false;
+    if (target.closest && target.closest(DEV_CONTROL_SELECTOR)) return true;
+    if (target.closest && target.closest("#setupStartBtn")) {
+      return online.roomStarted || online.assignedPlayer !== "P1" || !online.peerConnected || !!online.pendingAction || !online.connected;
+    }
+    if (target.closest && target.closest("#setupScreen") && !online.roomStarted) {
+      return online.assignedPlayer !== "P1";
+    }
+    if (!isBroadGameInput(target)) return false;
+    if (online.pendingAction || !online.connected) return true;
+    if (!online.roomStarted) return true;
+    if (state && state.activePlayer !== online.assignedPlayer) return true;
+    return false;
+  }
+
+  function observePotentialMutation(event) {
+    if (!online.active || online.applyingRemote || isOnlineControl(event.target)) return;
+    if (shouldBlockInput(event.target)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const dev = event.target.closest && event.target.closest(DEV_CONTROL_SELECTOR);
+      online.notice = dev
+        ? "Developer state controls are disabled during online matches."
+        : online.pendingAction
+          ? "Waiting for the server to accept the previous action."
+          : "Waiting for " + (state && state.activePlayer ? state.activePlayer : "the other player") + ".";
+      online.noticeState = dev ? "error" : "connecting";
+      refreshOnlineUi();
+      return;
+    }
+
+    const before = stateSignature();
+    const priorActivePlayer = state && state.activePlayer;
+    const reason = event.target && event.target.id
+      ? event.target.id
+      : event.target && event.target.closest && event.target.closest("button")
+        ? event.target.closest("button").id || "game-action"
+        : "board-action";
+    window.setTimeout(function () {
+      if (!online.active || online.applyingRemote) return;
+      const after = stateSignature();
+      if (before && after && before !== after) commitState(reason, priorActivePlayer);
+    }, 0);
+  }
+
+  function disableBotForOnline() {
+    const checkbox = byId("setupBotOpponent");
+    if (checkbox) {
+      checkbox.checked = false;
+      checkbox.disabled = online.active;
+    }
+    const modeInput = byId("setupOpponentMode");
+    if (modeInput) modeInput.value = "local";
+    if (typeof v058BotState !== "undefined") {
+      v058BotState.takeover = true;
+      v058BotState.paused = true;
+      if (v058BotState.timer) window.clearTimeout(v058BotState.timer);
+      v058BotState.timer = null;
+    }
+    if (state && state.matchSetup) {
+      state.matchSetup.opponentMode = "local";
+      state.matchSetup.botControls = null;
+      state.matchSetup.botProfile = null;
+    }
+  }
+
+  function setNotice(message, stateName) {
+    online.notice = message;
+    online.noticeState = stateName || "connected";
+    refreshOnlineUi();
+  }
+
+  function saveRoomSession() {
+    if (!online.roomCode) return;
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      roomCode: online.roomCode,
+      serverUrl: byId("v111ServerUrl") ? byId("v111ServerUrl").value : defaultServerUrl(),
+      clientId: online.clientId
+    }));
+  }
+
+  function clearRoomSession() {
+    sessionStorage.removeItem(SESSION_KEY);
+  }
+
+  function updateInviteUrl() {
+    const url = new URL(window.location.href);
+    if (online.roomCode) {
+      url.searchParams.set("room", online.roomCode);
+      const serverInput = byId("v111ServerUrl");
+      if (serverInput && normalizeServerUrl(serverInput.value) !== normalizeServerUrl(defaultServerUrl())) {
+        url.searchParams.set("server", serverInput.value);
+      } else {
+        url.searchParams.delete("server");
+      }
+    } else {
+      url.searchParams.delete("room");
+      url.searchParams.delete("server");
+    }
+    window.history.replaceState({}, "", url);
+  }
+
+  function handleRoomAssignment(message) {
+    online.active = true;
+    online.connected = true;
+    online.connecting = false;
+    online.roomCode = normalizeRoomCode(message.roomCode);
+    online.assignedPlayer = message.assignedPlayer;
+    online.revision = Number.isInteger(message.revision) ? message.revision : 0;
+    online.roomStarted = !!message.snapshot;
+    online.peerConnected = !!message.peerConnected || online.assignedPlayer === "P2";
+    online.reconnectAttempt = 0;
+    online.pendingAction = null;
+    online.noticeState = "connected";
+    online.notice = online.assignedPlayer === "P1"
+      ? (online.peerConnected
+        ? "Room " + online.roomCode + ": Player 2 joined. Configure and start the match."
+        : "Room " + online.roomCode + " created. Share the code with Player 2.")
+      : "Joined room " + online.roomCode + " as Player 2. Waiting for the host to start.";
+    disableBotForOnline();
+    dismissFirstPlayOverlay();
+    saveRoomSession();
+    updateInviteUrl();
+    if (message.snapshot) {
+      online.canonicalSnapshot = safeClone(message.snapshot);
+      applySnapshot(message.snapshot, "Rejoined room " + online.roomCode + ".");
+      online.notice = (message.reconnected ? "Rejoined" : "Joined") + " room " + online.roomCode +
+        " as " + online.assignedPlayer + ". Match synchronized at revision " + online.revision + ".";
+      online.noticeState = "connected";
+    } else if (online.assignedPlayer === "P1" && typeof showNewMatchSetup === "function") {
+      showNewMatchSetup();
+    } else if (typeof showSetupScreen === "function") {
+      showSetupScreen(true);
+    }
+    refreshOnlineUi();
+  }
+
+  function handleStateUpdate(message) {
+    validateSnapshot(message.snapshot);
+    online.roomStarted = true;
+    online.revision = Number.isInteger(message.revision) ? message.revision : online.revision;
+    online.canonicalSnapshot = safeClone(message.snapshot);
+    const isOwnAck = !!online.pendingAction && message.actionId === online.pendingAction.actionId;
+    if (isOwnAck) {
+      const localMatches = stateSignature() === online.pendingAction.localSignature;
+      online.pendingAction = null;
+      if (!localMatches) applySnapshot(message.snapshot, "Server state reconciled.");
+      else render();
+      online.notice = "Action synchronized. Revision " + online.revision + ".";
+    } else {
+      online.pendingAction = null;
+      applySnapshot(message.snapshot, "Opponent action received. Revision " + online.revision + ".");
+      online.notice = "Room synchronized. Revision " + online.revision + ".";
+    }
+    online.noticeState = "connected";
+    refreshOnlineUi();
+  }
+
+  function handleServerMessage(event) {
+    let message;
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      setNotice("The server sent an unreadable message.", "error");
+      return;
+    }
+    online.lastServerMessageAt = Date.now();
+
+    switch (message.type) {
+      case "ROOM_CREATED":
+      case "ROOM_JOINED":
+        handleRoomAssignment(message);
+        break;
+      case "ROOM_STATUS":
+        if (typeof message.peerConnected === "boolean") online.peerConnected = message.peerConnected;
+        if (Array.isArray(message.connectedPlayers)) {
+          online.peerConnected = message.connectedPlayers.some(function (player) {
+            return player !== online.assignedPlayer;
+          });
+        }
+        if (message.players && online.assignedPlayer) {
+          const peer = online.assignedPlayer === "P1" ? "P2" : "P1";
+          online.peerConnected = Boolean(message.players[peer] && message.players[peer].connected);
+        }
+        refreshOnlineUi();
+        break;
+      case "PEER_JOINED":
+        online.peerConnected = true;
+        setNotice(
+          "Room " + online.roomCode + ": the other player connected." +
+          (state && state.matchSetup ? " Match synchronized." : " The host can start the match."),
+          "connected"
+        );
+        break;
+      case "PEER_DISCONNECTED":
+        online.peerConnected = false;
+        setNotice("Room " + online.roomCode + ": the other player disconnected. Their seat is reserved for reconnect.", "connecting");
+        break;
+      case "STATE_UPDATE":
+        handleStateUpdate(message);
+        break;
+      case "ACTION_ACCEPTED":
+        if (message.snapshot) handleStateUpdate({
+          snapshot: message.snapshot,
+          revision: message.revision,
+          actionId: message.actionId
+        });
+        break;
+      case "ERROR":
+        online.connecting = false;
+        if (online.pendingAction) restoreCanonical(message.message || "The server rejected that action.");
+        else setNotice(message.message || "The multiplayer server returned an error.", "error");
+        if (["ROOM_NOT_FOUND", "ROOM_FULL", "INVALID_CLIENT", "INVALID_CLIENT_ID"].includes(message.code)) {
+          online.active = false;
+          online.connected = false;
+          clearRoomSession();
+        }
+        break;
+      case "PONG":
+        break;
+      default:
+        console.debug("Unhandled multiplayer message", message);
+    }
+  }
+
+  function scheduleReconnect() {
+    if (!online.active || online.intentionalClose || !online.roomCode || online.reconnectTimer) return;
+    const delay = Math.min(8000, 600 * Math.pow(2, online.reconnectAttempt));
+    online.reconnectAttempt += 1;
+    online.reconnectTimer = window.setTimeout(function () {
+      online.reconnectTimer = null;
+      connect({
+        type: "JOIN_ROOM",
+        roomCode: online.roomCode,
+        clientId: online.clientId
+      });
+    }, delay);
+    setNotice("Connection lost. Reconnecting…", "connecting");
+  }
+
+  function connect(command) {
+    let serverUrl;
+    try {
+      serverUrl = normalizeServerUrl(byId("v111ServerUrl") && byId("v111ServerUrl").value);
+    } catch (error) {
+      setNotice(error.message, "error");
+      return;
+    }
+    localStorage.setItem(SERVER_KEY, serverUrl);
+    if (byId("v111ServerUrl")) byId("v111ServerUrl").value = serverUrl;
+
+    online.socketGeneration += 1;
+    const generation = online.socketGeneration;
+    if (online.socket) {
+      try { online.socket.close(); } catch {}
+    }
+    online.pendingCommand = command;
+    online.intentionalClose = false;
+    online.connecting = true;
+    online.connected = false;
+    setNotice("Connecting to the multiplayer server…", "connecting");
+
+    let socket;
+    try {
+      socket = new WebSocket(serverUrl);
+    } catch (error) {
+      online.connecting = false;
+      setNotice("Could not open the server connection: " + error.message, "error");
+      return;
+    }
+    online.socket = socket;
+    socket.addEventListener("open", function () {
+      if (generation !== online.socketGeneration) return;
+      online.connecting = false;
+      online.connected = true;
+      try {
+        send(online.pendingCommand);
+      } catch (error) {
+        setNotice(error.message, "error");
+      }
+      refreshOnlineUi();
+    });
+    socket.addEventListener("message", function (event) {
+      if (generation === online.socketGeneration) handleServerMessage(event);
+    });
+    socket.addEventListener("error", function () {
+      if (generation === online.socketGeneration) setNotice("The multiplayer server connection failed.", "error");
+    });
+    socket.addEventListener("close", function () {
+      if (generation !== online.socketGeneration) return;
+      online.connected = false;
+      online.connecting = false;
+      refreshOnlineUi();
+      scheduleReconnect();
+    });
+  }
+
+  function createRoom() {
+    online.clientId = makeClientId();
+    connect({ type: "CREATE_ROOM", clientId: online.clientId });
+  }
+
+  function joinRoom() {
+    const code = normalizeRoomCode(byId("v111RoomCodeInput") && byId("v111RoomCodeInput").value);
+    if (code.length !== 4) {
+      setNotice("Enter the four-letter room code.", "error");
+      return;
+    }
+    if (byId("v111RoomCodeInput")) byId("v111RoomCodeInput").value = code;
+    online.clientId = makeClientId();
+    connect({ type: "JOIN_ROOM", roomCode: code, clientId: online.clientId });
+  }
+
+  function leaveRoom() {
+    online.intentionalClose = true;
+    if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+    online.reconnectTimer = null;
+    if (socketIsOpen() && online.roomCode) {
+      try { send({ type: "LEAVE_ROOM", roomCode: online.roomCode, clientId: online.clientId }); } catch {}
+    }
+    online.socketGeneration += 1;
+    if (online.socket) {
+      try { online.socket.close(); } catch {}
+    }
+    online.socket = null;
+    online.connected = false;
+    online.connecting = false;
+    online.active = false;
+    online.roomCode = "";
+    online.assignedPlayer = "";
+    online.peerConnected = false;
+    online.pendingAction = null;
+    online.canonicalSnapshot = null;
+    online.revision = 0;
+    online.roomStarted = false;
+    online.notice = "Left the online room. Local play is ready.";
+    online.noticeState = "offline";
+    clearRoomSession();
+    updateInviteUrl();
+    const checkbox = byId("setupBotOpponent");
+    if (checkbox) checkbox.disabled = false;
+    render();
+    document.querySelectorAll(DEV_CONTROL_SELECTOR).forEach(function (element) {
+      if (!element.closest(".terrain-toolbar")) element.disabled = false;
+    });
+    if (typeof setTerrainToolbarLocked === "function") {
+      setTerrainToolbarLocked(!!state?.matchSetup && !state.matchSetup.devTerrain);
+    }
+    refreshOnlineUi();
+  }
+
+  function copyInvite() {
+    if (!online.roomCode) return;
+    const invite = new URL(window.location.href);
+    invite.searchParams.set("room", online.roomCode);
+    const server = byId("v111ServerUrl") && byId("v111ServerUrl").value;
+    if (server) invite.searchParams.set("server", server);
+    const text = invite.toString();
+    const completed = function () {
+      setNotice("Invite copied for room " + online.roomCode + ".", "connected");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(completed).catch(function () {
+        window.prompt("Copy this invite link:", text);
+      });
+    } else {
+      window.prompt("Copy this invite link:", text);
+    }
+  }
+
+  function reconnectNow() {
+    if (!online.roomCode) return;
+    if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+    online.reconnectTimer = null;
+    connect({
+      type: "JOIN_ROOM",
+      roomCode: online.roomCode,
+      clientId: online.clientId
+    });
+  }
+
+  function connectionStateName() {
+    if (online.noticeState === "error") return "error";
+    if (online.connecting || (online.active && !online.connected) || online.pendingAction) return "connecting";
+    if (online.active && online.connected) return "connected";
+    return "offline";
+  }
+
+  function derivedStatus() {
+    if (online.notice) return online.notice;
+    if (!online.active) return "Local play is ready. Create or join a private online room.";
+    if (!online.connected) return "Reconnecting to room " + online.roomCode + "…";
+    const seat = "Room " + online.roomCode + " · You are " + online.assignedPlayer + ".";
+    if (!online.roomStarted) {
+      return online.assignedPlayer === "P1"
+        ? seat + (online.peerConnected ? " Player 2 is ready; configure and start." : " Waiting for Player 2.")
+        : seat + " Waiting for the host to start.";
+    }
+    return seat + (state.activePlayer === online.assignedPlayer ? " Your turn." : " Waiting for " + state.activePlayer + ".");
+  }
+
+  function refreshPrivacy() {
+    if (!online.active || !online.roomStarted || !online.assignedPlayer || !state) return;
+    const deckSummary = byId("deckSummary");
+    if (deckSummary && state.players) {
+      const countsKey = ["P1", "P2"].map(function (playerId) {
+        const player = state.players[playerId] || {};
+        return [playerId, player.deck?.length || 0, player.hand?.length || 0, player.graveyard?.length || 0].join(":");
+      }).join("|");
+      if (deckSummary.dataset.v111PrivacyKey !== countsKey || !deckSummary.querySelector(".v111-deck-counts")) {
+        deckSummary.dataset.v111PrivacyKey = countsKey;
+        deckSummary.innerHTML = "<div class=\"v111-deck-counts\">" + ["P1", "P2"].map(function (playerId) {
+        const player = state.players[playerId] || {};
+        return "<div><strong>" + playerId + "</strong> · Deck " + (player.deck?.length || 0) +
+          " · Hand " + (player.hand?.length || 0) + " · Graveyard " + (player.graveyard?.length || 0) + "</div>";
+        }).join("<hr>") + "</div>";
+      }
+    }
+    const opponent = online.assignedPlayer === "P1" ? "P2" : "P1";
+    const drawPattern = new RegExp(opponent + " draws [^.\\n]+\\.", "g");
+    const actionFeed = byId("actionFeed");
+    if (actionFeed) {
+      const walker = document.createTreeWalker(actionFeed, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const current = node.nodeValue || "";
+        const redacted = current.replace(drawPattern, opponent + " draws a card.");
+        if (redacted !== current) node.nodeValue = redacted;
+        drawPattern.lastIndex = 0;
+      }
+    }
+
+    if (state.activePlayer === online.assignedPlayer) return;
+    const count = state.players && state.players[state.activePlayer] && state.players[state.activePlayer].hand
+      ? state.players[state.activePlayer].hand.length
+      : 0;
+    const handPrivacyKey = state.activePlayer + ":" + count;
+    if (handEl && (!handEl.querySelector(".v111-hand-private") || handEl.dataset.v111PrivacyKey !== handPrivacyKey)) {
+      handEl.dataset.v111PrivacyKey = handPrivacyKey;
+      handEl.innerHTML = "<div class=\"v111-hand-private\"><div><strong>" +
+        state.activePlayer + " is choosing a card</strong><br><span>" +
+        count + " card" + (count === 1 ? "" : "s") + " hidden · your controls are locked</span></div></div>";
+    }
+    const preview = byId("selectedShowcase");
+    if (preview && !preview.querySelector(".v111-hand-private")) {
+      preview.innerHTML = "<div class=\"v111-hand-private\"><div><strong>Opponent card preview hidden</strong><br><span>Public units and played cards remain visible on the board.</span></div></div>";
+    }
+  }
+
+  function queuePrivacyRefresh() {
+    if (!online.active || online.privacyRefreshQueued) return;
+    online.privacyRefreshQueued = true;
+    window.queueMicrotask(function () {
+      online.privacyRefreshQueued = false;
+      if (!online.active) return;
+      dismissFirstPlayOverlay();
+      refreshPrivacy();
+    });
+  }
+
+  function installOnlineGuards() {
+    if (online.privacyObserver || typeof MutationObserver !== "function") return;
+    online.privacyObserver = new MutationObserver(queuePrivacyRefresh);
+    online.privacyObserver.observe(document.body, {
+      childList: true,
+      characterData: true,
+      subtree: true
+    });
+  }
+
+  function refreshSetupControls() {
+    const guest = online.active && (online.assignedPlayer !== "P1" || online.roomStarted);
+    SETUP_CONFIG_IDS.forEach(function (id) {
+      const element = byId(id);
+      if (element) element.disabled = guest;
+    });
+    const devTerrain = byId("setupDevTerrain");
+    if (devTerrain) {
+      if (online.active) devTerrain.checked = false;
+      devTerrain.disabled = online.active;
+    }
+    const bot = byId("setupBotOpponent");
+    if (bot) {
+      if (online.active) bot.checked = false;
+      bot.disabled = online.active;
+    }
+    const start = byId("setupStartBtn");
+    if (start) {
+      if (online.active) {
+        start.disabled = online.roomStarted || online.assignedPlayer !== "P1" || !online.peerConnected || !online.connected || !!online.pendingAction;
+        start.textContent = online.roomStarted
+          ? "Online Match In Progress"
+          : online.assignedPlayer === "P1"
+          ? (online.peerConnected ? "Start Online Match" : "Waiting for Player 2")
+          : "Host Starts Match";
+      } else {
+        start.disabled = false;
+        start.textContent = "Start Match";
+      }
+    }
+    const hide = byId("setupHideBtn");
+    if (hide) hide.disabled = online.active && !online.roomStarted;
+  }
+
+  function refreshOnlineUi() {
+    const stateName = connectionStateName();
+    const status = derivedStatus();
+    const badge = byId("v111SetupConnectionBadge");
+    if (badge) {
+      badge.dataset.state = stateName;
+      badge.textContent = stateName === "connected" ? "Connected" : stateName === "connecting" ? "Connecting" : stateName === "error" ? "Error" : "Offline";
+    }
+    const setupStatus = byId("v111SetupRoomStatus");
+    if (setupStatus) setupStatus.textContent = status;
+    const compactStatus = byId("v111CompactStatus");
+    if (compactStatus) compactStatus.textContent = status;
+    const roomValue = byId("v111CompactRoom");
+    if (roomValue) roomValue.textContent = online.roomCode || "—";
+    const seatValue = byId("v111CompactSeat");
+    if (seatValue) seatValue.textContent = online.assignedPlayer || "—";
+    const revisionValue = byId("v111CompactRevision");
+    if (revisionValue) revisionValue.textContent = String(online.revision || 0);
+    const top = byId("v111TopStatus");
+    if (top) {
+      top.hidden = !online.active && !online.connecting;
+      top.dataset.state = stateName;
+      top.textContent = online.active
+        ? online.roomCode + " · " + online.assignedPlayer + (online.roomStarted && state ? " · " + state.activePlayer + " turn" : "")
+        : "Connecting";
+    }
+
+    const create = byId("v111CreateRoomBtn");
+    const join = byId("v111JoinRoomBtn");
+    const roomInput = byId("v111RoomCodeInput");
+    const serverInput = byId("v111ServerUrl");
+    if (create) create.disabled = online.active || online.connecting;
+    if (join) join.disabled = online.active || online.connecting;
+    if (roomInput) roomInput.disabled = online.active || online.connecting;
+    if (serverInput) serverInput.disabled = online.active || online.connecting;
+    ["v111CopyInviteBtn", "v111CompactCopyBtn"].forEach(function (id) {
+      const element = byId(id);
+      if (element) element.hidden = !online.active;
+    });
+    ["v111LeaveRoomBtn", "v111CompactLeaveBtn"].forEach(function (id) {
+      const element = byId(id);
+      if (element) element.hidden = !online.active;
+    });
+    const reconnect = byId("v111ReconnectBtn");
+    if (reconnect) reconnect.hidden = !online.active || online.connected;
+    const compactReconnect = byId("v111CompactReconnectBtn");
+    if (compactReconnect) compactReconnect.hidden = !online.active || online.connected;
+
+    const locked = online.active && (
+      !online.connected ||
+      !!online.pendingAction ||
+      !online.roomStarted ||
+      !state ||
+      state.activePlayer !== online.assignedPlayer
+    );
+    document.body.classList.toggle("v111-online-active", online.active);
+    document.body.classList.toggle("v111-input-locked", locked);
+    if (online.active) {
+      dismissFirstPlayOverlay();
+      document.querySelectorAll(DEV_CONTROL_SELECTOR).forEach(function (element) {
+        element.disabled = true;
+      });
+    }
+    const openSetup = byId("v111OpenSetupBtn");
+    if (openSetup) openSetup.disabled = online.active && online.roomStarted;
+    refreshSetupControls();
+    refreshPrivacy();
+  }
+
+  function installCompactPanel() {
+    const prep = byId("v110OnlinePrepPanel");
+    if (!prep) return;
+    prep.id = "v111OnlinePanel";
+    prep.className = "v110-online-prep-panel v111-online-panel utility-panel";
+    prep.open = true;
+    prep.innerHTML =
+      "<summary>Online Room <span id=\"v111TopInline\"></span></summary>" +
+      "<div class=\"v111-online-panel-body\">" +
+        "<p id=\"v111CompactStatus\" class=\"kv\">Local play is ready.</p>" +
+        "<dl class=\"v111-online-meta\">" +
+          "<dt>Room</dt><dd id=\"v111CompactRoom\">—</dd>" +
+          "<dt>Seat</dt><dd id=\"v111CompactSeat\">—</dd>" +
+          "<dt>Revision</dt><dd id=\"v111CompactRevision\">0</dd>" +
+        "</dl>" +
+        "<div class=\"v111-online-panel-grid\">" +
+          "<button type=\"button\" id=\"v111CompactCopyBtn\" hidden>Copy Invite</button>" +
+          "<button type=\"button\" id=\"v111CompactReconnectBtn\" hidden>Reconnect</button>" +
+          "<button type=\"button\" id=\"v111CompactLeaveBtn\" class=\"danger\" hidden>Leave Room</button>" +
+          "<button type=\"button\" id=\"v111OpenSetupBtn\">Open Match Setup</button>" +
+          "<button type=\"button\" id=\"v111ExportSnapshotBtn\">Export Snapshot</button>" +
+          "<label class=\"v110-import-label\">Import Snapshot<input type=\"file\" id=\"v111ImportSnapshotInput\" accept=\".json,application/json\"></label>" +
+        "</div>" +
+      "</div>";
+    byId("v111CompactCopyBtn").addEventListener("click", copyInvite);
+    byId("v111CompactReconnectBtn").addEventListener("click", reconnectNow);
+    byId("v111CompactLeaveBtn").addEventListener("click", leaveRoom);
+    byId("v111ExportSnapshotBtn").addEventListener("click", function () {
+      if (typeof v110RecordPrepAction === "function") {
+        v110RecordPrepAction("EXPORT_SNAPSHOT", { source: "v0.111-online-panel" });
+      }
+      if (typeof v110ExportMatchSnapshot === "function") v110ExportMatchSnapshot();
+    });
+    byId("v111ImportSnapshotInput").addEventListener("change", function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (file && typeof v110ImportSnapshotFromFile === "function") v110ImportSnapshotFromFile(file);
+      event.target.value = "";
+    });
+    byId("v111OpenSetupBtn").addEventListener("click", function () {
+      if (typeof showNewMatchSetup === "function") showNewMatchSetup();
+    });
+  }
+
+  function installTopStatus() {
+    const turnBox = document.querySelector(".topbar .turn-box");
+    if (!turnBox || byId("v111TopStatus")) return;
+    const status = document.createElement("span");
+    status.id = "v111TopStatus";
+    status.className = "v111-status-pill";
+    status.hidden = true;
+    turnBox.appendChild(status);
+  }
+
+  function bindControls() {
+    byId("v111CreateRoomBtn").addEventListener("click", createRoom);
+    byId("v111JoinRoomBtn").addEventListener("click", joinRoom);
+    byId("v111CopyInviteBtn").addEventListener("click", copyInvite);
+    byId("v111ReconnectBtn").addEventListener("click", reconnectNow);
+    byId("v111LeaveRoomBtn").addEventListener("click", leaveRoom);
+    byId("v111RoomCodeInput").addEventListener("input", function (event) {
+      event.target.value = normalizeRoomCode(event.target.value);
+    });
+    byId("v111RoomCodeInput").addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        joinRoom();
+      }
+    });
+    document.addEventListener("click", observePotentialMutation, true);
+    document.addEventListener("change", observePotentialMutation, true);
+  }
+
+  function wrapRender() {
+    if (window.v111RenderWrapped || typeof render !== "function") return;
+    window.v111RenderWrapped = true;
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      window.queueMicrotask(refreshOnlineUi);
+      return result;
+    };
+  }
+
+  function resumeSavedSession() {
+    const query = new URL(window.location.href);
+    const queryRoom = normalizeRoomCode(query.searchParams.get("room"));
+    const queryServer = query.searchParams.get("server");
+    const serverInput = byId("v111ServerUrl");
+    if (serverInput) serverInput.value = queryServer || defaultServerUrl();
+    if (queryRoom && byId("v111RoomCodeInput")) byId("v111RoomCodeInput").value = queryRoom;
+
+    let saved = null;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null");
+    } catch {}
+    if (!saved || !saved.roomCode || !saved.clientId) return;
+    online.clientId = saved.clientId;
+    sessionStorage.setItem(CLIENT_KEY, saved.clientId);
+    online.roomCode = normalizeRoomCode(saved.roomCode);
+    online.active = true;
+    dismissFirstPlayOverlay();
+    if (serverInput) serverInput.value = saved.serverUrl || serverInput.value;
+    connect({
+      type: "JOIN_ROOM",
+      roomCode: online.roomCode,
+      clientId: online.clientId
+    });
+  }
+
+  function init() {
+    document.title = "The Corn Game — Online Multiplayer MVP v0.111";
+    online.clientId = makeClientId();
+    installCompactPanel();
+    installTopStatus();
+    bindControls();
+    installOnlineGuards();
+    wrapRender();
+    refreshOnlineUi();
+    resumeSavedSession();
+    window.setInterval(function () {
+      if (socketIsOpen()) {
+        try { send({ type: "PING", sentAt: Date.now() }); } catch {}
+      }
+    }, 20000);
+  }
+
+  window.CornOnline = {
+    protocol: ACTION_PROTOCOL,
+    snapshotProtocol: SNAPSHOT_PROTOCOL,
+    session: online,
+    buildSnapshot: buildSnapshot,
+    applySnapshot: applySnapshot,
+    createRoom: createRoom,
+    joinRoom: joinRoom,
+    leaveRoom: leaveRoom,
+    reconnect: reconnectNow
+  };
+
+  init();
+})();

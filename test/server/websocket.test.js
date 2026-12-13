@@ -1,0 +1,251 @@
+import assert from "node:assert/strict";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { WebSocket } from "ws";
+
+import { createServer } from "../../server/index.js";
+import { ACTION_PROTOCOL, SNAPSHOT_PROTOCOL } from "../../server/room-manager.js";
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+function makeSnapshot({ activePlayer = "P1", turnNumber = 1, marker = "initial" } = {}) {
+  return {
+    protocol: SNAPSHOT_PROTOCOL,
+    version: "v0.111",
+    reason: marker,
+    state: {
+      turnNumber,
+      activePlayer,
+      nextId: 1,
+      players: {
+        P1: { hand: [], deck: [], manaCurrent: 1 },
+        P2: { hand: [], deck: [], manaCurrent: 1 }
+      },
+      terrain: {},
+      floodBaseTerrain: {},
+      units: [],
+      buildings: [],
+      log: [marker],
+      winner: null,
+      reactiveMemory: {}
+    },
+    interaction: null
+  };
+}
+
+function makeAction({ id, player, nextSnapshot }) {
+  return {
+    protocol: ACTION_PROTOCOL,
+    actionId: id,
+    type: "STATE_COMMIT",
+    player,
+    turnNumber: nextSnapshot.state.turnNumber,
+    payload: {
+      reason: nextSnapshot.reason,
+      snapshot: nextSnapshot
+    }
+  };
+}
+
+async function openClient(url) {
+  const socket = new WebSocket(url);
+  const messages = [];
+  const waiters = [];
+
+  socket.on("message", (data) => {
+    const message = JSON.parse(data.toString("utf8"));
+    const waiterIndex = waiters.findIndex((waiter) => waiter.predicate(message));
+    if (waiterIndex >= 0) {
+      const [waiter] = waiters.splice(waiterIndex, 1);
+      clearTimeout(waiter.timer);
+      waiter.resolve(message);
+    } else {
+      messages.push(message);
+    }
+  });
+
+  await new Promise((resolve, reject) => {
+    socket.once("open", resolve);
+    socket.once("error", reject);
+  });
+
+  return {
+    socket,
+    send(message) {
+      socket.send(JSON.stringify(message));
+    },
+    next(typeOrPredicate, timeoutMs = 2000) {
+      const predicate = typeof typeOrPredicate === "function"
+        ? typeOrPredicate
+        : (message) => message.type === typeOrPredicate;
+      const messageIndex = messages.findIndex(predicate);
+      if (messageIndex >= 0) {
+        const [message] = messages.splice(messageIndex, 1);
+        return Promise.resolve(message);
+      }
+      return new Promise((resolve, reject) => {
+        const waiter = {
+          predicate,
+          resolve,
+          timer: setTimeout(() => {
+            const index = waiters.indexOf(waiter);
+            if (index >= 0) waiters.splice(index, 1);
+            reject(new Error("Timed out waiting for WebSocket message"));
+          }, timeoutMs)
+        };
+        waiters.push(waiter);
+      });
+    },
+    close() {
+      if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+        socket.close();
+      }
+    }
+  };
+}
+
+function rejectedUpgradeStatus(url, origin) {
+  return new Promise((resolve, reject) => {
+    const socket = new WebSocket(url, { origin });
+    const timer = setTimeout(() => {
+      socket.terminate();
+      reject(new Error("Timed out waiting for rejected WebSocket upgrade"));
+    }, 2000);
+    socket.on("error", () => {
+      // A transport error may follow the HTTP rejection; unexpected-response is authoritative.
+    });
+    socket.once("unexpected-response", (_request, response) => {
+      clearTimeout(timer);
+      const status = response.statusCode;
+      response.resume();
+      resolve(status);
+    });
+    socket.once("open", () => {
+      clearTimeout(timer);
+      socket.close();
+      reject(new Error("Cross-origin WebSocket unexpectedly connected"));
+    });
+  });
+}
+
+test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect", async (t) => {
+  const app = createServer({
+    rootDir: ROOT_DIR,
+    host: "127.0.0.1",
+    port: 0,
+    cleanupIntervalMs: 60_000,
+    roomManagerOptions: { codeGenerator: () => "CORN" }
+  });
+  const address = await app.listen();
+  const baseUrl = "http://127.0.0.1:" + address.port;
+  const wsUrl = "ws://127.0.0.1:" + address.port + "/ws";
+  const clients = [];
+
+  t.after(async () => {
+    clients.forEach((client) => client.close());
+    await app.close();
+  });
+
+  const health = await fetch(baseUrl + "/health");
+  assert.equal(health.status, 200);
+  assert.deepEqual(await health.json(), { ok: true, service: "corn-game", version: "v0.111" });
+  assert.equal((await fetch(baseUrl + "/index.html")).status, 200);
+  assert.equal((await fetch(baseUrl + "/multiplayer-client.js")).status, 200);
+  assert.equal((await fetch(baseUrl + "/.git")).status, 404);
+  assert.equal((await fetch(baseUrl + "/server/index.js")).status, 404);
+  assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
+  assert.equal(await rejectedUpgradeStatus(wsUrl, "https://evil.example"), 403);
+
+  const p1 = await openClient(wsUrl);
+  clients.push(p1);
+  p1.send({ type: "CREATE_ROOM", clientId: "browser-p1" });
+  const created = await p1.next("ROOM_CREATED");
+  assert.equal(created.roomCode, "CORN");
+  assert.equal(created.assignedPlayer, "P1");
+  assert.equal(created.revision, 0);
+
+  const p2 = await openClient(wsUrl);
+  clients.push(p2);
+  p2.send({ type: "JOIN_ROOM", roomCode: "CORN", clientId: "browser-p2" });
+  const joined = await p2.next("ROOM_JOINED");
+  assert.equal(joined.assignedPlayer, "P2");
+  assert.equal(joined.peerConnected, true);
+  assert.equal((await p1.next("PEER_JOINED")).player, "P2");
+
+  const p3 = await openClient(wsUrl);
+  clients.push(p3);
+  p3.send({ type: "JOIN_ROOM", roomCode: "CORN", clientId: "browser-p3" });
+  const roomFull = await p3.next("ERROR");
+  assert.equal(roomFull.code, "ROOM_FULL");
+
+  const initialSnapshot = makeSnapshot({ activePlayer: "P1", marker: "match-start" });
+  initialSnapshot.sourceClientId = "browser-p1-secret";
+  p1.send({
+    type: "ACTION_REQUEST",
+    roomCode: "CORN",
+    baseRevision: 0,
+    action: makeAction({ id: "p1-start", player: "P1", nextSnapshot: initialSnapshot })
+  });
+  const p1Initial = await p1.next("STATE_UPDATE");
+  const p2Initial = await p2.next("STATE_UPDATE");
+  assert.equal(p1Initial.revision, 1);
+  assert.equal(p2Initial.snapshot.sourceClientId, undefined);
+  assert.equal(p2Initial.snapshot.state.activePlayer, initialSnapshot.state.activePlayer);
+
+  p2.send({
+    type: "ACTION_REQUEST",
+    roomCode: "CORN",
+    baseRevision: 1,
+    action: makeAction({
+      id: "p2-wrong-turn",
+      player: "P2",
+      nextSnapshot: makeSnapshot({ activePlayer: "P2", marker: "wrong-turn" })
+    })
+  });
+  assert.equal((await p2.next("ERROR")).code, "NOT_ACTIVE_PLAYER");
+
+  const p2Turn = makeSnapshot({ activePlayer: "P2", marker: "p1-ended-turn" });
+  p1.send({
+    type: "ACTION_REQUEST",
+    roomCode: "CORN",
+    baseRevision: 1,
+    action: makeAction({ id: "p1-end-turn", player: "P1", nextSnapshot: p2Turn })
+  });
+  assert.equal((await p1.next("STATE_UPDATE")).revision, 2);
+  assert.equal((await p2.next("STATE_UPDATE")).snapshot.state.activePlayer, "P2");
+
+  const p2Move = makeSnapshot({ activePlayer: "P2", marker: "p2-move" });
+  p2.send({
+    type: "ACTION_REQUEST",
+    roomCode: "CORN",
+    baseRevision: 2,
+    action: makeAction({ id: "p2-move", player: "P2", nextSnapshot: p2Move })
+  });
+  assert.equal((await p1.next("STATE_UPDATE")).revision, 3);
+  assert.equal((await p2.next("STATE_UPDATE")).revision, 3);
+
+  p2.close();
+  assert.equal((await p1.next("PEER_DISCONNECTED")).player, "P2");
+
+  const p2Reconnect = await openClient(wsUrl);
+  clients.push(p2Reconnect);
+  p2Reconnect.send({ type: "JOIN_ROOM", roomCode: "CORN", clientId: "browser-p2" });
+  const resumed = await p2Reconnect.next("ROOM_JOINED");
+  assert.equal(resumed.assignedPlayer, "P2");
+  assert.equal(resumed.reconnected, true);
+  assert.equal(resumed.revision, 3);
+  assert.deepEqual(resumed.snapshot, p2Move);
+
+  p2Reconnect.send({
+    type: "ACTION_REQUEST",
+    roomCode: "CORN",
+    baseRevision: 2,
+    action: makeAction({
+      id: "p2-stale",
+      player: "P2",
+      nextSnapshot: makeSnapshot({ activePlayer: "P2", marker: "stale" })
+    })
+  });
+  assert.equal((await p2Reconnect.next("ERROR")).code, "REVISION_MISMATCH");
+});

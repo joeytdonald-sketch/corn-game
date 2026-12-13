@@ -1,0 +1,462 @@
+import { createReadStream } from "node:fs";
+import { realpath, stat } from "node:fs/promises";
+import { createServer as createHttpServer } from "node:http";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { WebSocket, WebSocketServer } from "ws";
+
+import { ProtocolError, RoomManager } from "./room-manager.js";
+
+const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
+const DEFAULT_ROOT_DIR = path.resolve(SERVER_DIR, "..");
+const DEFAULT_HOST = "127.0.0.1";
+const DEFAULT_PORT = 5173;
+const PUBLIC_ROOT_FILES = new Set([
+  "/index.html",
+  "/game.js",
+  "/styles.css",
+  "/multiplayer-client.js",
+  "/deck_upload_template_v0_66.json",
+  "/favicon.ico"
+]);
+const PUBLIC_PATH_PREFIXES = ["/assets/", "/public/", "/data/", "/docs/"];
+
+const CONTENT_TYPES = new Map([
+  [".css", "text/css; charset=utf-8"],
+  [".gif", "image/gif"],
+  [".html", "text/html; charset=utf-8"],
+  [".ico", "image/x-icon"],
+  [".jpeg", "image/jpeg"],
+  [".jpg", "image/jpeg"],
+  [".js", "text/javascript; charset=utf-8"],
+  [".json", "application/json; charset=utf-8"],
+  [".md", "text/markdown; charset=utf-8"],
+  [".png", "image/png"],
+  [".svg", "image/svg+xml"],
+  [".webp", "image/webp"],
+  [".woff", "font/woff"],
+  [".woff2", "font/woff2"]
+]);
+
+function parsePort(value) {
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 65_535) {
+    throw new Error(`Invalid PORT: ${value}`);
+  }
+  return parsed;
+}
+
+function sendJson(socket, message) {
+  if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+function sendError(socket, error, requestType = null) {
+  const protocolError = error instanceof ProtocolError
+    ? error
+    : new ProtocolError("INTERNAL_ERROR", "The server could not process the request.");
+  sendJson(socket, {
+    type: "ERROR",
+    code: protocolError.code,
+    message: protocolError.message,
+    ...(requestType ? { requestType } : {})
+  });
+}
+
+function safeRequestPath(requestUrl, rootDir) {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(requestUrl, "http://localhost").pathname);
+  } catch {
+    throw new ProtocolError("INVALID_PATH", "The request path is invalid.");
+  }
+  if (pathname.includes("\0")) throw new ProtocolError("INVALID_PATH", "The request path is invalid.");
+  if (pathname === "/") pathname = "/index.html";
+  const isPublicPath = PUBLIC_ROOT_FILES.has(pathname)
+    || PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const hasPrivateSegment = pathname.split("/").some((segment) => segment.startsWith("."));
+  if (!isPublicPath || hasPrivateSegment) throw new Error("Not a public asset");
+  const filePath = path.resolve(rootDir, `.${pathname}`);
+  if (filePath !== rootDir && !filePath.startsWith(`${rootDir}${path.sep}`)) {
+    throw new ProtocolError("INVALID_PATH", "The request path is outside the static root.");
+  }
+  return filePath;
+}
+
+function createStaticHandler(rootDir) {
+  const realRootPromise = realpath(rootDir);
+  return async (request, response) => {
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      response.writeHead(405, { Allow: "GET, HEAD", "Content-Type": "text/plain; charset=utf-8" });
+      response.end("Method not allowed\n");
+      return;
+    }
+
+    try {
+      const requestUrl = new URL(request.url || "/", "http://localhost");
+      if (requestUrl.pathname === "/health") {
+        const body = JSON.stringify({ ok: true, service: "corn-game", version: "v0.111" });
+        response.writeHead(200, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Content-Length": Buffer.byteLength(body),
+          "Cache-Control": "no-store"
+        });
+        response.end(request.method === "HEAD" ? undefined : body);
+        return;
+      }
+      let filePath = safeRequestPath(request.url || "/", rootDir);
+      let fileStat = await stat(filePath);
+      if (fileStat.isDirectory()) {
+        filePath = path.join(filePath, "index.html");
+        fileStat = await stat(filePath);
+      }
+      if (!fileStat.isFile()) throw new Error("Not a file");
+      const [realRoot, realFilePath] = await Promise.all([
+        realRootPromise,
+        realpath(filePath)
+      ]);
+      if (realFilePath !== realRoot && !realFilePath.startsWith(`${realRoot}${path.sep}`)) {
+        throw new Error("Asset symlink escapes the static root");
+      }
+      filePath = realFilePath;
+
+      const contentType = CONTENT_TYPES.get(path.extname(filePath).toLowerCase()) || "application/octet-stream";
+      const shouldRevalidate = contentType.startsWith("text/html")
+        || contentType.startsWith("text/javascript")
+        || contentType.startsWith("text/css");
+      response.writeHead(200, {
+        "Content-Type": contentType,
+        "Content-Length": fileStat.size,
+        "Cache-Control": shouldRevalidate ? "no-cache" : "public, max-age=300"
+      });
+      if (request.method === "HEAD") {
+        response.end();
+        return;
+      }
+      createReadStream(filePath).on("error", () => response.destroy()).pipe(response);
+    } catch (error) {
+      const status = error instanceof ProtocolError ? 400 : 404;
+      response.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+      response.end(status === 400 ? "Bad request\n" : "Not found\n");
+    }
+  };
+}
+
+export function createServer(options = {}) {
+  const rootDir = path.resolve(options.rootDir ?? process.env.STATIC_ROOT ?? DEFAULT_ROOT_DIR);
+  const host = options.host ?? process.env.HOST ?? DEFAULT_HOST;
+  const port = parsePort(options.port ?? process.env.PORT ?? DEFAULT_PORT);
+  const roomManager = options.roomManager ?? new RoomManager(options.roomManagerOptions);
+  const socketMembership = new Map();
+  const socketRateState = new WeakMap();
+  const maxMessagesPerWindow = options.maxMessagesPerWindow ?? 120;
+  const messageWindowMs = options.messageWindowMs ?? 10_000;
+  const configuredOrigins = options.allowedOrigins ?? process.env.ALLOWED_ORIGINS ?? "";
+  const allowedOrigins = new Set(
+    (Array.isArray(configuredOrigins) ? configuredOrigins : String(configuredOrigins).split(","))
+      .map((origin) => String(origin).trim())
+      .filter(Boolean)
+  );
+  const httpServer = createHttpServer(createStaticHandler(rootDir));
+  const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 768 * 1024 });
+
+  const broadcastRoom = (roomCode, message, except = null) => {
+    for (const connection of roomManager.connections(roomCode)) {
+      if (connection !== except) sendJson(connection, message);
+    }
+  };
+
+  const broadcastStatus = (roomCode) => {
+    broadcastRoom(roomCode, roomManager.roomStatus(roomCode));
+  };
+
+  const requireSocketMembership = (socket, roomCode) => {
+    const membership = socketMembership.get(socket);
+    if (!membership) throw new ProtocolError("NOT_IN_ROOM", "Join or create a room first.");
+    const normalizedCode = roomManager.requireRoom(roomCode).code;
+    if (membership.roomCode !== normalizedCode) {
+      throw new ProtocolError("NOT_IN_ROOM", "This connection is not a player in that room.");
+    }
+    return membership;
+  };
+
+  const handleCreateRoom = (socket, message) => {
+    if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
+    const result = roomManager.createRoom({ clientId: message.clientId, connection: socket });
+    socketMembership.set(socket, {
+      roomCode: result.roomCode,
+      clientId: message.clientId,
+      assignedPlayer: result.assignedPlayer
+    });
+    sendJson(socket, {
+      type: "ROOM_CREATED",
+      roomCode: result.roomCode,
+      assignedPlayer: result.assignedPlayer,
+      revision: result.revision,
+      snapshot: result.snapshot
+    });
+    broadcastStatus(result.roomCode);
+  };
+
+  const handleJoinRoom = (socket, message) => {
+    if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
+    const result = roomManager.joinRoom({
+      roomCode: message.roomCode,
+      clientId: message.clientId,
+      connection: socket
+    });
+    if (result.replacedConnection) {
+      socketMembership.delete(result.replacedConnection);
+      try {
+        result.replacedConnection.close(4001, "Seat reconnected in another session");
+      } catch {
+        result.replacedConnection.terminate?.();
+      }
+    }
+    socketMembership.set(socket, {
+      roomCode: result.roomCode,
+      clientId: message.clientId,
+      assignedPlayer: result.assignedPlayer
+    });
+    sendJson(socket, {
+      type: "ROOM_JOINED",
+      roomCode: result.roomCode,
+      assignedPlayer: result.assignedPlayer,
+      revision: result.revision,
+      snapshot: result.snapshot,
+      reconnected: result.reconnected,
+      peerConnected: Boolean(
+        result.status.players[result.assignedPlayer === "P1" ? "P2" : "P1"].connected
+      )
+    });
+    broadcastRoom(result.roomCode, {
+      type: "PEER_JOINED",
+      roomCode: result.roomCode,
+      player: result.assignedPlayer,
+      reconnected: result.reconnected
+    }, socket);
+    broadcastStatus(result.roomCode);
+  };
+
+  const handleActionRequest = (socket, message) => {
+    const membership = requireSocketMembership(socket, message.roomCode);
+    const result = roomManager.commitAction({
+      roomCode: membership.roomCode,
+      clientId: membership.clientId,
+      baseRevision: message.baseRevision,
+      action: message.action
+    });
+    if (result.duplicate) {
+      sendJson(socket, {
+        type: "ACTION_ACCEPTED",
+        roomCode: result.roomCode,
+        revision: result.revision,
+        actionId: result.actionId,
+        duplicate: true,
+        snapshot: result.snapshot
+      });
+      return;
+    }
+    broadcastRoom(result.roomCode, {
+      type: "STATE_UPDATE",
+      roomCode: result.roomCode,
+      revision: result.revision,
+      actionId: result.actionId,
+      snapshot: result.snapshot
+    });
+  };
+
+  const handleLeaveRoom = (socket, message) => {
+    const membership = requireSocketMembership(socket, message.roomCode);
+    const result = roomManager.leaveRoom({
+      roomCode: membership.roomCode,
+      clientId: membership.clientId,
+      connection: socket
+    });
+    socketMembership.delete(socket);
+    if (!result.deleted) broadcastStatus(result.roomCode);
+  };
+
+  const handleMessage = (socket, rawData, isBinary) => {
+    let message;
+    try {
+      const now = Date.now();
+      const previousRate = socketRateState.get(socket);
+      const rate = !previousRate || now - previousRate.startedAt >= messageWindowMs
+        ? { startedAt: now, count: 1 }
+        : { startedAt: previousRate.startedAt, count: previousRate.count + 1 };
+      socketRateState.set(socket, rate);
+      if (rate.count > maxMessagesPerWindow) {
+        socket.close(1008, "Message rate limit exceeded");
+        return;
+      }
+      if (isBinary) throw new ProtocolError("INVALID_MESSAGE", "Binary messages are not supported.");
+      message = JSON.parse(rawData.toString("utf8"));
+      if (!message || typeof message !== "object" || Array.isArray(message) || typeof message.type !== "string") {
+        throw new ProtocolError("INVALID_MESSAGE", "Message must be a JSON object with a type.");
+      }
+
+      switch (message.type) {
+        case "CREATE_ROOM":
+          handleCreateRoom(socket, message);
+          break;
+        case "JOIN_ROOM":
+          handleJoinRoom(socket, message);
+          break;
+        case "ACTION_REQUEST":
+          handleActionRequest(socket, message);
+          break;
+        case "LEAVE_ROOM":
+          handleLeaveRoom(socket, message);
+          break;
+        case "PING":
+          sendJson(socket, { type: "PONG", nonce: message.nonce ?? null, serverTime: new Date().toISOString() });
+          break;
+        default:
+          throw new ProtocolError("UNKNOWN_MESSAGE_TYPE", `Unsupported message type: ${message.type}`);
+      }
+    } catch (error) {
+      if (!(error instanceof ProtocolError)) console.error("WebSocket request failed", error);
+      sendError(socket, error, message?.type ?? null);
+    }
+  };
+
+  const handleDisconnect = (socket) => {
+    const membership = socketMembership.get(socket);
+    socketMembership.delete(socket);
+    if (!membership) return;
+    try {
+      const result = roomManager.disconnect({
+        roomCode: membership.roomCode,
+        clientId: membership.clientId,
+        connection: socket
+      });
+      if (!result) return;
+      broadcastRoom(result.roomCode, {
+        type: "PEER_DISCONNECTED",
+        roomCode: result.roomCode,
+        player: result.player
+      });
+      broadcastStatus(result.roomCode);
+    } catch (error) {
+      if (!(error instanceof ProtocolError) || error.code !== "ROOM_NOT_FOUND") {
+        console.error("WebSocket disconnect handling failed", error);
+      }
+    }
+  };
+
+  webSocketServer.on("connection", (socket) => {
+    socket.isAlive = true;
+    socket.on("pong", () => {
+      socket.isAlive = true;
+    });
+    socket.on("message", (data, isBinary) => handleMessage(socket, data, isBinary));
+    socket.on("close", () => handleDisconnect(socket));
+    socket.on("error", () => {
+      // The close event performs membership cleanup. Avoid logging client transport noise.
+    });
+  });
+
+  httpServer.on("upgrade", (request, socket, head) => {
+    let pathname;
+    try {
+      pathname = new URL(request.url || "/", "http://localhost").pathname;
+    } catch {
+      pathname = "";
+    }
+    if (pathname !== "/ws") {
+      socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+      socket.destroy();
+      return;
+    }
+    const origin = request.headers.origin;
+    if (origin) {
+      let sameHost = false;
+      try {
+        sameHost = new URL(origin).host === request.headers.host;
+      } catch {
+        sameHost = false;
+      }
+      if (!sameHost && !allowedOrigins.has(origin)) {
+        socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+    webSocketServer.handleUpgrade(request, socket, head, (webSocket) => {
+      webSocketServer.emit("connection", webSocket, request);
+    });
+  });
+
+  const cleanupIntervalMs = options.cleanupIntervalMs ?? 60_000;
+  const cleanupTimer = setInterval(() => roomManager.sweepStaleRooms(), cleanupIntervalMs);
+  cleanupTimer.unref();
+  const heartbeatIntervalMs = options.heartbeatIntervalMs ?? 30_000;
+  const heartbeatTimer = setInterval(() => {
+    for (const socket of webSocketServer.clients) {
+      if (socket.isAlive === false) {
+        socket.terminate();
+        continue;
+      }
+      socket.isAlive = false;
+      socket.ping();
+    }
+  }, heartbeatIntervalMs);
+  heartbeatTimer.unref();
+
+  return {
+    httpServer,
+    webSocketServer,
+    roomManager,
+    host,
+    port,
+    rootDir,
+    async listen() {
+      if (!httpServer.listening) {
+        await new Promise((resolve, reject) => {
+          const onError = (error) => {
+            httpServer.off("listening", onListening);
+            reject(error);
+          };
+          const onListening = () => {
+            httpServer.off("error", onError);
+            resolve();
+          };
+          httpServer.once("error", onError);
+          httpServer.once("listening", onListening);
+          httpServer.listen(port, host);
+        });
+      }
+      return httpServer.address();
+    },
+    address() {
+      return httpServer.address();
+    },
+    async close() {
+      clearInterval(cleanupTimer);
+      clearInterval(heartbeatTimer);
+      for (const client of webSocketServer.clients) client.terminate();
+      await new Promise((resolve) => webSocketServer.close(() => resolve()));
+      if (httpServer.listening) {
+        await new Promise((resolve, reject) => {
+          httpServer.close((error) => error ? reject(error) : resolve());
+        });
+      }
+    }
+  };
+}
+
+const isMain = process.argv[1]
+  && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isMain) {
+  const app = createServer();
+  app.listen()
+    .then((address) => {
+      const shownHost = address.address === "::" ? "localhost" : address.address;
+      console.log(`Corn Game v0.111 server listening on http://${shownHost}:${address.port}`);
+    })
+    .catch((error) => {
+      console.error(error);
+      process.exitCode = 1;
+    });
+}

@@ -1427,3 +1427,144 @@ button.danger { background: #7a3030; }
 .v110-import-label input {
   display: none;
 }
+
+/* ---- v0.111 Online Multiplayer MVP ---- */
+.v111-setup-online {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 16px;
+  border: 1px solid rgba(112, 214, 154, 0.42);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(24, 55, 42, 0.72), rgba(15, 25, 29, 0.88));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 12px 30px rgba(0,0,0,0.2);
+}
+.v111-online-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.v111-online-heading h3,
+.v111-online-heading p { margin: 0; }
+.v111-online-heading p {
+  margin-top: 4px;
+  color: #c9d8d0;
+  font-size: 0.88rem;
+}
+.v111-connection-badge,
+.v111-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding: 3px 9px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  color: #d7ddd9;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.v111-connection-badge::before,
+.v111-status-pill::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #89928e;
+  content: "";
+}
+.v111-connection-badge[data-state="connected"]::before,
+.v111-status-pill[data-state="connected"]::before { background: #65e69b; box-shadow: 0 0 0 3px rgba(101,230,155,0.15); }
+.v111-connection-badge[data-state="connecting"]::before,
+.v111-status-pill[data-state="connecting"]::before { background: #f4c430; }
+.v111-connection-badge[data-state="error"]::before,
+.v111-status-pill[data-state="error"]::before { background: #ff6b6b; }
+.v111-server-field {
+  display: grid;
+  grid-template-columns: minmax(70px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.v111-server-field input,
+.v111-room-controls input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.v111-room-controls {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) auto minmax(130px, 0.8fr) minmax(90px, auto);
+  align-items: end;
+  gap: 10px;
+}
+.v111-room-controls label { display: grid; gap: 4px; }
+.v111-or { align-self: center; color: #9faea7; font-weight: 800; }
+.v111-room-status {
+  min-height: 22px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(0,0,0,0.22);
+  color: #e6eee9;
+  font-size: 0.86rem;
+}
+.v111-connected-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v111-online-panel {
+  border-color: rgba(112, 214, 154, 0.42);
+  background: rgba(15, 31, 25, 0.86);
+}
+.v111-online-panel-body { display: grid; gap: 8px; margin-top: 8px; }
+.v111-online-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.v111-online-panel-grid button { width: 100%; }
+.v111-online-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 8px;
+  font-size: 0.78rem;
+}
+.v111-online-meta dt { color: #9eaaa4; }
+.v111-online-meta dd { margin: 0; font-weight: 800; overflow-wrap: anywhere; }
+.v111-status-pill { margin-left: 10px; }
+.v111-hand-private {
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  padding: 20px;
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 12px;
+  background: rgba(0,0,0,0.28);
+  color: #c8d1cc;
+  text-align: center;
+}
+body.v111-input-locked #boardSvg,
+body.v111-input-locked #hand,
+body.v111-input-locked .board-panel button,
+body.v111-input-locked .board-action-dock-v084 button {
+  pointer-events: none !important;
+  cursor: wait !important;
+}
+body.v111-input-locked #boardSvg,
+body.v111-input-locked #hand { filter: saturate(0.82); }
+body.v111-online-active #drawBtn,
+body.v111-online-active #addManaBtn,
+body.v111-online-active #resetBtn,
+body.v111-online-active #randomTerrainBtn,
+body.v111-online-active #rerollTerrainSeedBtn,
+body.v111-online-active #resetRandomTerrainBtn,
+body.v111-online-active #restoreStarterTerrainBtn,
+body.v111-online-active #enableBotNowV073,
+body.v111-online-active #kickBotNowV073,
+body.v111-online-active #pauseBotV073,
+body.v111-online-active #botControlPanelV058 {
+  display: none !important;
+}
+@media (max-width: 760px) {
+  .v111-room-controls { grid-template-columns: 1fr 1fr; }
+  .v111-or { display: none; }
+  .v111-online-heading { align-items: center; }
+}
