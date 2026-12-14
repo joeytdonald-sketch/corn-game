@@ -40,7 +40,7 @@ body.corn-ui-v002 .hand-status-strip span:first-child::before {
 body.corn-ui-v002 #boardSvg.cg-v002-board-surface {
   background-image:
     linear-gradient(rgba(5, 7, 8, 0.48), rgba(5, 7, 8, 0.58)),
-    url("../background/board_background_main.png");
+    url("../../../ui_v0_01/ui/background/board_background_main.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

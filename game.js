@@ -3,6 +3,15 @@ const ORIGIN = { x: 520, y: 570 };
 const BOARD_RADIUS = 5;
 const BOARD_SIDE_LENGTH = BOARD_RADIUS + 1;
 
+// Both skin versions ship the same bytes for these five terrain images.
+const BOARD_TERRAIN_ART_ROOT = "assets/ui_skin/ui_v0_01/ui/board/";
+
+// Smaller board portraits keep the full-size artwork available elsewhere.
+const BOARD_UNIT_PORTRAITS = new Map([
+  ["nereid_water_wraith", "assets/board-portraits/nereids/nereid_water_wraith.png"],
+  ["nereid_wavewalker", "assets/board-portraits/nereids/nereid_wavewalker.png"]
+]);
+
 function emptyLegalCache() {
   return { moves: [], attacks: [], spawns: [], cardTargets: [], cardSources: [], attackRange: [], tauntRange: [], shieldArc: [], reactiveRange: [], spellRange: [], auraRange: [], spellTileTargets: [], absorbTargets: [], absorbFuel: [] };
 }
@@ -6320,11 +6329,11 @@ function v047InstallUiTilePatterns() {
   if (!svg) return;
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
   const tiles = {
-    cgUiTilePlains: "assets/ui_skin/ui_v0_01/ui/board/tile_terrain_plains.png",
-    cgUiTileForest: "assets/ui_skin/ui_v0_01/ui/board/tile_terrain_forest.png",
-    cgUiTileWater: "assets/ui_skin/ui_v0_01/ui/board/tile_terrain_water.png",
-    cgUiTileFlood: "assets/ui_skin/ui_v0_01/ui/board/tile_terrain_flood.png",
-    cgUiTileMountain: "assets/ui_skin/ui_v0_01/ui/board/tile_terrain_mountain.png"
+    cgUiTilePlains: BOARD_TERRAIN_ART_ROOT + "tile_terrain_plains.png",
+    cgUiTileForest: BOARD_TERRAIN_ART_ROOT + "tile_terrain_forest.png",
+    cgUiTileWater: BOARD_TERRAIN_ART_ROOT + "tile_terrain_water.png",
+    cgUiTileFlood: BOARD_TERRAIN_ART_ROOT + "tile_terrain_flood.png",
+    cgUiTileMountain: BOARD_TERRAIN_ART_ROOT + "tile_terrain_mountain.png"
   };
   Object.entries(tiles).forEach(([id, href]) => {
     const pattern = document.createElementNS("http://www.w3.org/2000/svg", "pattern");
@@ -7445,19 +7454,19 @@ function v054InstallUiV002TilePatterns() {
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
   defs.innerHTML = `
     <pattern id="cgClearTilePlains" patternUnits="userSpaceOnUse" width="96" height="84">
-      <image href="assets/ui_skin/ui_v0_02/ui/board/tile_terrain_plains.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
+      <image href="${BOARD_TERRAIN_ART_ROOT}tile_terrain_plains.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
     </pattern>
     <pattern id="cgClearTileForest" patternUnits="userSpaceOnUse" width="96" height="84">
-      <image href="assets/ui_skin/ui_v0_02/ui/board/tile_terrain_forest.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
+      <image href="${BOARD_TERRAIN_ART_ROOT}tile_terrain_forest.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
     </pattern>
     <pattern id="cgClearTileWater" patternUnits="userSpaceOnUse" width="96" height="84">
-      <image href="assets/ui_skin/ui_v0_02/ui/board/tile_terrain_water.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
+      <image href="${BOARD_TERRAIN_ART_ROOT}tile_terrain_water.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
     </pattern>
     <pattern id="cgClearTileFlood" patternUnits="userSpaceOnUse" width="96" height="84">
-      <image href="assets/ui_skin/ui_v0_02/ui/board/tile_terrain_flood.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
+      <image href="${BOARD_TERRAIN_ART_ROOT}tile_terrain_flood.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
     </pattern>
     <pattern id="cgClearTileMountain" patternUnits="userSpaceOnUse" width="96" height="84">
-      <image href="assets/ui_skin/ui_v0_02/ui/board/tile_terrain_mountain.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
+      <image href="${BOARD_TERRAIN_ART_ROOT}tile_terrain_mountain.png" x="0" y="0" width="96" height="84" preserveAspectRatio="xMidYMid slice"></image>
     </pattern>`;
   svg.appendChild(defs);
 }
@@ -7562,11 +7571,11 @@ const V055_TILE_SYNC_PATCH = {
   css: "assets/ui_skin/ui_v0_02/ui/css/tile_sync_v0_55.css",
   gameplayChange: false,
   issue: "v0.54 used global SVG patterns, so tile art could drift or look out of sync with individual hexes, especially in Sideways board view.",
-  fix: "Render one clipped v0.02 tile image per hex inside the board orientation group; keep original hex polygons as clickable outline/hit areas."
+  fix: "Render one clipped terrain image per hex inside the board orientation group; keep original hex polygons as clickable outline/hit areas."
 };
 
 function v055TileImageForTerrain(t) {
-  const base = "assets/ui_skin/ui_v0_02/ui/board/";
+  const base = BOARD_TERRAIN_ART_ROOT;
   if (t === Terrain.FOREST) return base + "tile_terrain_forest.png";
   if (t === Terrain.WATER) return base + "tile_terrain_water.png";
   if (t === Terrain.FLOOD) return base + "tile_terrain_flood.png";
@@ -7642,7 +7651,7 @@ function v055TileSyncMetadata() {
   return {
     ...V055_TILE_SYNC_PATCH,
     activeLayer: "v055SyncedTileArt",
-    artSource: "assets/ui_skin/ui_v0_02/ui/board/tile_terrain_*.png",
+    artSource: BOARD_TERRAIN_ART_ROOT + "tile_terrain_*.png",
     hexImageMode: "one clipped image per rendered hex",
     clickableLayer: "original .hex polygons preserved above tile art"
   };
@@ -10760,7 +10769,9 @@ function v067AddTokenNode(g, unit, c) {
   defs.appendChild(clip);
   g.insertBefore(defs, g.firstChild);
 
-  const artPath = v067ArtPathForUnit(unit);
+  const fullArtPath = v067ArtPathForUnit(unit);
+  const boardPortrait = BOARD_UNIT_PORTRAITS.get(unit.cardId);
+  const artPath = boardPortrait || fullArtPath;
   if (artPath) {
     const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
     img.setAttribute("href", artPath);
@@ -10772,7 +10783,14 @@ function v067AddTokenNode(g, unit, c) {
     img.setAttribute("preserveAspectRatio", "xMidYMid slice");
     img.setAttribute("clip-path", `url(#${clipId})`);
     img.setAttribute("class", "v067-token-art");
-    img.addEventListener("error", () => img.remove());
+    img.addEventListener("error", () => {
+      if (boardPortrait && fullArtPath && img.getAttribute("href") === boardPortrait) {
+        img.setAttribute("href", fullArtPath);
+        img.setAttributeNS("http://www.w3.org/1999/xlink", "href", fullArtPath);
+      } else {
+        img.remove();
+      }
+    });
     const originalText = Array.from(g.children).find(n => n.tagName && n.tagName.toLowerCase() === "text" && !n.classList.contains("status-text"));
     if (originalText) g.insertBefore(img, originalText);
     else v067InsertBeforeStatus(g, img);
@@ -12685,7 +12703,7 @@ const V073_UI_DECLUTTER_BOT_RECOVERY = {
   cardIdChange: false,
   uiChange: true,
   botUxChange: true,
-  artFix: "Card image tags now fall back from generated thumbnail to sanitized art with a cache-busting version query."
+  artFix: "Card image tags share the runtime thumbnail URL and fall back to sanitized art."
 };
 
 let v073TileInspectorOpen = false;
@@ -12707,8 +12725,8 @@ function v073FallbackArtForCard(cardId, card = null) {
 }
 
 function v073ThumbForCard(cardId, card = null) {
-  if (typeof v072ThumbSrc === "function") return v073AssetUrl(v072ThumbSrc(cardId, card));
-  return typeof v072CardImageSrc === "function" ? v073AssetUrl(v072CardImageSrc(cardId, card)) : "";
+  if (typeof v072ThumbSrc === "function") return v072ThumbSrc(cardId, card);
+  return typeof v072CardImageSrc === "function" ? v072CardImageSrc(cardId, card) : "";
 }
 
 function v073CardImageTag(cardId, card, alt, cls = "") {

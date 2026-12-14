@@ -19,18 +19,18 @@ RULES:
 
 /* Optional board background skin. Apply only to the existing board surface/container. */
 .cg-v002-board-surface {
-  background-image: url("../background/board_background_main.png");
+  background-image: url("../../../ui_v0_01/ui/background/board_background_main.png");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
 /* Terrain tile visual classes. Apply to a tile art layer, not to the gameplay object itself. */
-.cg-v002-tile-plains { background-image: url("../board/tile_terrain_plains.png"); }
-.cg-v002-tile-forest { background-image: url("../board/tile_terrain_forest.png"); }
-.cg-v002-tile-water { background-image: url("../board/tile_terrain_water.png"); }
-.cg-v002-tile-flood { background-image: url("../board/tile_terrain_flood.png"); }
-.cg-v002-tile-mountain { background-image: url("../board/tile_terrain_mountain.png"); }
+.cg-v002-tile-plains { background-image: url("../../../ui_v0_01/ui/board/tile_terrain_plains.png"); }
+.cg-v002-tile-forest { background-image: url("../../../ui_v0_01/ui/board/tile_terrain_forest.png"); }
+.cg-v002-tile-water { background-image: url("../../../ui_v0_01/ui/board/tile_terrain_water.png"); }
+.cg-v002-tile-flood { background-image: url("../../../ui_v0_01/ui/board/tile_terrain_flood.png"); }
+.cg-v002-tile-mountain { background-image: url("../../../ui_v0_01/ui/board/tile_terrain_mountain.png"); }
 
 .cg-v002-tile-plains,
 .cg-v002-tile-forest,
