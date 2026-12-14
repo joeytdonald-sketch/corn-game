@@ -8,6 +8,28 @@ const DEFAULT_ACTION_HISTORY_LIMIT = 512;
 const DEFAULT_ROOM_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_MAX_ROOMS = 1000;
 const MAX_SNAPSHOT_BYTES = 512 * 1024;
+const ALL_SEATS = ["P1", "P2", "P3", "P4"];
+const SEAT_COUNT_WORDS = { 2: "two", 3: "three", 4: "four" };
+const DEFAULT_SKIP_GRACE_MS = 20 * 1000;
+
+export const MIN_SEATS = 2;
+export const MAX_SEATS = 4;
+
+export function normalizeSeatCount(seatCount) {
+  if (seatCount == null) return MIN_SEATS;
+  if (!Number.isInteger(seatCount) || seatCount < MIN_SEATS || seatCount > MAX_SEATS) {
+    throw new ProtocolError("INVALID_SEAT_COUNT", `seatCount must be an integer from ${MIN_SEATS} to ${MAX_SEATS}.`);
+  }
+  return seatCount;
+}
+
+export function seatIdsFor(seatCount) {
+  return ALL_SEATS.slice(0, seatCount);
+}
+
+function isSeatId(value) {
+  return ALL_SEATS.includes(value);
+}
 
 export class ProtocolError extends Error {
   constructor(code, message) {
@@ -59,11 +81,14 @@ export function validateSnapshot(snapshot) {
   if (!Number.isInteger(state.turnNumber) || state.turnNumber < 1) {
     throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.turnNumber must be a positive integer.");
   }
-  if (state.activePlayer !== "P1" && state.activePlayer !== "P2") {
-    throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.activePlayer must be P1 or P2.");
+  if (!isSeatId(state.activePlayer)) {
+    throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.activePlayer must be P1, P2, P3, or P4.");
   }
   if (!isPlainObject(state.players) || !isPlainObject(state.players.P1) || !isPlainObject(state.players.P2)) {
     throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.players must contain P1 and P2 objects.");
+  }
+  if (!isPlainObject(state.players[state.activePlayer])) {
+    throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.activePlayer must have a players entry.");
   }
   if (!Array.isArray(state.units)) {
     throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.units must be an array.");
@@ -89,8 +114,11 @@ export function validateActionEnvelope(action) {
   if (action.type !== "STATE_COMMIT") {
     throw new ProtocolError("INVALID_ACTION", "Only STATE_COMMIT actions are supported in v0.111.");
   }
-  if (action.player !== "P1" && action.player !== "P2") {
-    throw new ProtocolError("INVALID_ACTION", "action.player must be P1 or P2.");
+  if (!isSeatId(action.player)) {
+    throw new ProtocolError("INVALID_ACTION", "action.player must be P1, P2, P3, or P4.");
+  }
+  if (action.skipDisconnectedPlayer != null && !isSeatId(action.skipDisconnectedPlayer)) {
+    throw new ProtocolError("INVALID_ACTION", "action.skipDisconnectedPlayer must name a seat.");
   }
   if (!Number.isInteger(action.turnNumber) || action.turnNumber < 1) {
     throw new ProtocolError("INVALID_ACTION", "action.turnNumber must be a positive integer.");
@@ -112,13 +140,15 @@ export class RoomManager {
     roomTtlMs = DEFAULT_ROOM_TTL_MS,
     maxRooms = DEFAULT_MAX_ROOMS,
     now = () => Date.now(),
-    codeGenerator = null
+    codeGenerator = null,
+    skipGraceMs = DEFAULT_SKIP_GRACE_MS
   } = {}) {
     this.rooms = new Map();
     this.actionHistoryLimit = actionHistoryLimit;
     this.roomTtlMs = roomTtlMs;
     this.maxRooms = maxRooms;
     this.now = now;
+    this.skipGraceMs = skipGraceMs;
     this.codeGenerator = codeGenerator || (() => this.generateRoomCode());
   }
 
@@ -138,19 +168,21 @@ export class RoomManager {
     throw new ProtocolError("ROOM_CODE_EXHAUSTED", "Could not allocate a unique room code.");
   }
 
-  createRoom({ clientId, connection = null }) {
+  createRoom({ clientId, connection = null, seatCount = MIN_SEATS }) {
     validateClientId(clientId);
+    const normalizedSeatCount = normalizeSeatCount(seatCount);
     if (this.rooms.size >= this.maxRooms) {
       throw new ProtocolError("SERVER_CAPACITY", "The server has reached its active room limit.");
     }
     const roomCode = this.createUniqueRoomCode();
     const timestamp = this.now();
+    const seats = {};
+    for (const seatId of seatIdsFor(normalizedSeatCount)) seats[seatId] = null;
+    seats.P1 = { clientId, connection, connected: true, disconnectedAt: null };
     const room = {
       code: roomCode,
-      seats: {
-        P1: { clientId, connection, connected: true },
-        P2: null
-      },
+      seatCount: normalizedSeatCount,
+      seats,
       revision: 0,
       snapshot: null,
       processedActions: new Map(),
@@ -173,6 +205,7 @@ export class RoomManager {
         : null;
       seat.connection = connection;
       seat.connected = true;
+      seat.disconnectedAt = null;
       room.lastActivityAt = this.now();
       return {
         ...this.membershipResult(room, existingPlayer, true),
@@ -180,12 +213,15 @@ export class RoomManager {
       };
     }
 
-    const assignedPlayer = !room.seats.P1 ? "P1" : !room.seats.P2 ? "P2" : null;
+    const assignedPlayer = this.seatIds(room).find((seatId) => !room.seats[seatId]) || null;
     if (!assignedPlayer) {
-      throw new ProtocolError("ROOM_FULL", "This room already has two reserved player seats.");
+      throw new ProtocolError(
+        "ROOM_FULL",
+        `This room already has ${SEAT_COUNT_WORDS[room.seatCount] || room.seatCount} reserved player seats.`
+      );
     }
 
-    room.seats[assignedPlayer] = { clientId, connection, connected: true };
+    room.seats[assignedPlayer] = { clientId, connection, connected: true, disconnectedAt: null };
     room.lastActivityAt = this.now();
     return this.membershipResult(room, assignedPlayer, false);
   }
@@ -197,8 +233,17 @@ export class RoomManager {
       revision: room.revision,
       snapshot: copy(room.snapshot),
       reconnected,
+      seatCount: room.seatCount,
       status: this.roomStatus(room)
     };
+  }
+
+  seatIds(room) {
+    return seatIdsFor(room.seatCount || MIN_SEATS);
+  }
+
+  occupiedSeats(room) {
+    return this.seatIds(room).map((seatId) => room.seats[seatId]).filter(Boolean);
   }
 
   requireRoom(roomCode) {
@@ -209,28 +254,28 @@ export class RoomManager {
   }
 
   playerForClient(room, clientId) {
-    if (room.seats.P1?.clientId === clientId) return "P1";
-    if (room.seats.P2?.clientId === clientId) return "P2";
-    return null;
+    return this.seatIds(room).find((seatId) => room.seats[seatId]?.clientId === clientId) || null;
   }
 
   roomStatus(roomOrCode) {
     const room = typeof roomOrCode === "string" ? this.requireRoom(roomOrCode) : roomOrCode;
+    const players = {};
+    for (const seatId of this.seatIds(room)) {
+      players[seatId] = { occupied: Boolean(room.seats[seatId]), connected: Boolean(room.seats[seatId]?.connected) };
+    }
     return {
       type: "ROOM_STATUS",
       roomCode: room.code,
       revision: room.revision,
       hasSnapshot: room.snapshot !== null,
-      players: {
-        P1: { occupied: Boolean(room.seats.P1), connected: Boolean(room.seats.P1?.connected) },
-        P2: { occupied: Boolean(room.seats.P2), connected: Boolean(room.seats.P2?.connected) }
-      }
+      seatCount: room.seatCount,
+      players
     };
   }
 
   connections(roomCode) {
     const room = this.requireRoom(roomCode);
-    return [room.seats.P1?.connection, room.seats.P2?.connection].filter(Boolean);
+    return this.occupiedSeats(room).map((seat) => seat.connection).filter(Boolean);
   }
 
   disconnect({ roomCode, clientId, connection = null }) {
@@ -241,6 +286,7 @@ export class RoomManager {
     if (connection && seat.connection && seat.connection !== connection) return null;
     seat.connection = null;
     seat.connected = false;
+    seat.disconnectedAt = this.now();
     room.lastActivityAt = this.now();
     return { roomCode: room.code, player, status: this.roomStatus(room) };
   }
@@ -255,7 +301,7 @@ export class RoomManager {
     }
     room.seats[player] = null;
     room.lastActivityAt = this.now();
-    if (!room.seats.P1 && !room.seats.P2) {
+    if (this.occupiedSeats(room).length === 0) {
       this.rooms.delete(room.code);
       return { roomCode: room.code, player, deleted: true, status: null };
     }
@@ -299,8 +345,18 @@ export class RoomManager {
     if (!room.snapshot && assignedPlayer !== "P1") {
       throw new ProtocolError("INITIAL_STATE_REQUIRES_P1", "Only P1 may submit the initial canonical snapshot.");
     }
+    const nextState = action.payload.snapshot.state;
+    for (const seatId of ALL_SEATS) {
+      const seatInRoom = this.seatIds(room).includes(seatId);
+      if (seatInRoom && !isPlainObject(nextState.players[seatId])) {
+        throw new ProtocolError("SEAT_COUNT_MISMATCH", `This ${room.seatCount}-player room needs a ${seatId} entry in the snapshot.`);
+      }
+      if (!seatInRoom && nextState.players[seatId] != null) {
+        throw new ProtocolError("SEAT_COUNT_MISMATCH", `This ${room.seatCount}-player room has no ${seatId} seat.`);
+      }
+    }
     if (room.snapshot && room.snapshot.state.activePlayer !== assignedPlayer) {
-      throw new ProtocolError("NOT_ACTIVE_PLAYER", `It is ${room.snapshot.state.activePlayer}'s turn.`);
+      this.assertCanSkipDisconnectedPlayer(room, action, nextState);
     }
 
     const canonicalSnapshot = copy(action.payload.snapshot);
@@ -329,10 +385,30 @@ export class RoomManager {
     };
   }
 
+  assertCanSkipDisconnectedPlayer(room, action, nextState) {
+    const activePlayer = room.snapshot.state.activePlayer;
+    const notActive = new ProtocolError("NOT_ACTIVE_PLAYER", `It is ${activePlayer}'s turn.`);
+    if (room.seatCount <= MIN_SEATS || action.skipDisconnectedPlayer !== activePlayer) throw notActive;
+    const activeSeat = room.seats[activePlayer];
+    if (activeSeat?.connected) {
+      throw new ProtocolError("SKIP_NOT_ALLOWED", `${activePlayer} is connected; only a disconnected player's turn can be skipped.`);
+    }
+    const disconnectedFor = activeSeat?.disconnectedAt == null ? Infinity : this.now() - activeSeat.disconnectedAt;
+    if (disconnectedFor < this.skipGraceMs) {
+      throw new ProtocolError(
+        "SKIP_TOO_EARLY",
+        `${activePlayer} disconnected ${Math.round(disconnectedFor / 1000)}s ago; wait ${Math.ceil(this.skipGraceMs / 1000)}s before skipping.`
+      );
+    }
+    if (nextState.activePlayer === activePlayer) {
+      throw new ProtocolError("SKIP_NOT_ALLOWED", "A skip must pass the turn to another player.");
+    }
+  }
+
   sweepStaleRooms(now = this.now()) {
     const removed = [];
     for (const [roomCode, room] of this.rooms) {
-      const occupiedSeats = [room.seats.P1, room.seats.P2].filter(Boolean);
+      const occupiedSeats = this.occupiedSeats(room);
       const allDisconnected = occupiedSeats.length === 0 || occupiedSeats.every((seat) => !seat.connected);
       if (allDisconnected && now - room.lastActivityAt >= this.roomTtlMs) {
         this.rooms.delete(roomCode);
