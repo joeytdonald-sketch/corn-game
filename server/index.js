@@ -17,6 +17,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/styles.css",
   "/multiplayer-client.js",
   "/multiseat.js",
+  "/mana-pips.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
