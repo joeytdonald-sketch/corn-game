@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>The Corn Game — Online Multiplayer MVP v0.111</title>
-  <link rel="stylesheet" href="styles.css?v=0.111.1" />
+  <link rel="stylesheet" href="styles.css?v=0.112.1" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui/ui_skin.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/terrain_clarity_v0_49.css" />
@@ -197,6 +197,12 @@
             </label>
             <button id="v111JoinRoomBtn" type="button">Join Room</button>
           </div>
+          <fieldset id="v112OnlineBotSeats" class="v112-online-bot-seats" hidden>
+            <legend>Online bot players</legend>
+            <label class="checkbox-line"><input type="checkbox" value="P2" /> Player 2</label>
+            <label class="checkbox-line"><input type="checkbox" value="P3" /> Player 3</label>
+            <label class="checkbox-line"><input type="checkbox" value="P4" /> Player 4</label>
+          </fieldset>
           <div id="v111SetupRoomStatus" class="v111-room-status" role="status" aria-live="polite">Local play is ready. Online rooms use the server URL above.</div>
           <div class="v111-connected-actions">
             <button id="v111CopyInviteBtn" type="button" hidden>Copy Invite</button>
@@ -544,9 +550,9 @@
   <script src="data/leaders.js"></script>
   <script src="data/decks.js"></script>
   <script src="data/cards.js"></script>
-  <script src="game.js?v=0.111.6"></script>
-  <script src="multiseat.js?v=0.112.0"></script>
-  <script src="multiplayer-client.js?v=0.111.2"></script>
+  <script src="game.js?v=0.112.2"></script>
+  <script src="multiseat.js?v=0.112.2"></script>
+  <script src="multiplayer-client.js?v=0.112.2"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
 <p><a href="docs/premium_leader_runtime_import_v0_46.html" target="_blank" rel="noopener">Premium Leader Import Notes</a></p>

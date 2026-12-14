@@ -9,7 +9,11 @@ import { ACTION_PROTOCOL, SNAPSHOT_PROTOCOL } from "../../server/room-manager.js
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
-function makeSnapshot({ activePlayer = "P1", turnNumber = 1, marker = "initial" } = {}) {
+function makeSnapshot({ activePlayer = "P1", turnNumber = 1, marker = "initial", seatCount = 2 } = {}) {
+  const players = {};
+  for (let seat = 1; seat <= seatCount; seat += 1) {
+    players[`P${seat}`] = { hand: [], deck: [], manaCurrent: 1 };
+  }
   return {
     protocol: SNAPSHOT_PROTOCOL,
     version: "v0.111",
@@ -18,10 +22,7 @@ function makeSnapshot({ activePlayer = "P1", turnNumber = 1, marker = "initial" 
       turnNumber,
       activePlayer,
       nextId: 1,
-      players: {
-        P1: { hand: [], deck: [], manaCurrent: 1 },
-        P2: { hand: [], deck: [], manaCurrent: 1 }
-      },
+      players,
       terrain: {},
       floodBaseTerrain: {},
       units: [],
@@ -269,4 +270,48 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
     })
   });
   assert.equal((await p2Reconnect.next("ERROR")).code, "REVISION_MISMATCH");
+});
+
+test("WebSocket rooms advertise bot seats and broadcast host bot actions", async (t) => {
+  const app = createServer({
+    rootDir: ROOT_DIR,
+    host: "127.0.0.1",
+    port: 0,
+    roomManagerOptions: { codeGenerator: () => "BOTS" }
+  });
+  const clients = [];
+  t.after(async () => {
+    clients.forEach((client) => client.close());
+    await app.close();
+  });
+  const address = await app.listen();
+  const url = `ws://127.0.0.1:${address.port}/ws`;
+  const host = await openClient(url);
+  clients.push(host);
+  host.send({ type: "CREATE_ROOM", clientId: "browser-p1", seatCount: 3, botSeats: ["P2"] });
+  const room = await host.next("ROOM_CREATED");
+  assert.deepEqual(room.botSeats, ["P2"]);
+  assert.deepEqual((await host.next("ROOM_STATUS")).players.P2, { occupied: true, connected: false, bot: true });
+
+  const guest = await openClient(url);
+  clients.push(guest);
+  guest.send({ type: "JOIN_ROOM", roomCode: room.roomCode, clientId: "browser-p3" });
+  const joined = await guest.next("ROOM_JOINED");
+  assert.equal(joined.assignedPlayer, "P3");
+  assert.deepEqual(joined.botSeats, ["P2"]);
+
+  const commit = async (revision, id, activePlayer, botPlayer) => {
+    const nextSnapshot = makeSnapshot({ seatCount: 3, activePlayer });
+    const action = makeAction({ id, player: "P1", nextSnapshot });
+    if (botPlayer) action.botPlayer = botPlayer;
+    host.send({ type: "ACTION_REQUEST", roomCode: room.roomCode, baseRevision: revision, action });
+    const [hostUpdate, guestUpdate] = await Promise.all([host.next("STATE_UPDATE"), guest.next("STATE_UPDATE")]);
+    assert.equal(hostUpdate.revision, revision + 1);
+    assert.deepEqual(hostUpdate, guestUpdate);
+    assert.equal(guestUpdate.snapshot.state.activePlayer, activePlayer);
+  };
+
+  await commit(0, "start", "P1");
+  await commit(1, "host-ends", "P2");
+  await commit(2, "bot-ends", "P3", "P2");
 });

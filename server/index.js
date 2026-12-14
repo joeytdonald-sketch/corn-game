@@ -212,7 +212,8 @@ export function createServer(options = {}) {
     const result = roomManager.createRoom({
       clientId: message.clientId,
       connection: socket,
-      seatCount: message.seatCount ?? undefined
+      seatCount: message.seatCount ?? undefined,
+      botSeats: message.botSeats
     });
     socketMembership.set(socket, {
       roomCode: result.roomCode,
@@ -224,6 +225,7 @@ export function createServer(options = {}) {
       roomCode: result.roomCode,
       assignedPlayer: result.assignedPlayer,
       seatCount: result.seatCount,
+      botSeats: result.botSeats,
       revision: result.revision,
       snapshot: result.snapshot
     });
@@ -258,6 +260,7 @@ export function createServer(options = {}) {
       snapshot: result.snapshot,
       reconnected: result.reconnected,
       seatCount: result.seatCount,
+      botSeats: result.botSeats,
       peerConnected: Object.entries(result.status.players)
         .some(([seatId, seat]) => seatId !== result.assignedPlayer && seat.connected)
     });

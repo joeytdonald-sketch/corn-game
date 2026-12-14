@@ -27,6 +27,16 @@ export function seatIdsFor(seatCount) {
   return ALL_SEATS.slice(0, seatCount);
 }
 
+function normalizeBotSeats(botSeats, seatCount) {
+  if (botSeats == null) return new Set();
+  const allowedSeats = seatCount > MIN_SEATS ? seatIdsFor(seatCount).slice(1) : [];
+  if (!Array.isArray(botSeats) || botSeats.length > allowedSeats.length
+    || botSeats.some((seatId) => !allowedSeats.includes(seatId)) || new Set(botSeats).size !== botSeats.length) {
+    throw new ProtocolError("INVALID_BOT_SEATS", "botSeats must list distinct non-host seats in a three- or four-player room.");
+  }
+  return new Set(allowedSeats.filter((seatId) => botSeats.includes(seatId)));
+}
+
 function isSeatId(value) {
   return ALL_SEATS.includes(value);
 }
@@ -120,6 +130,9 @@ export function validateActionEnvelope(action) {
   if (action.skipDisconnectedPlayer != null && !isSeatId(action.skipDisconnectedPlayer)) {
     throw new ProtocolError("INVALID_ACTION", "action.skipDisconnectedPlayer must name a seat.");
   }
+  if (action.botPlayer != null && (!isSeatId(action.botPlayer) || action.skipDisconnectedPlayer != null)) {
+    throw new ProtocolError("INVALID_ACTION", "action.botPlayer must name a seat and cannot be combined with a disconnected skip.");
+  }
   if (!Number.isInteger(action.turnNumber) || action.turnNumber < 1) {
     throw new ProtocolError("INVALID_ACTION", "action.turnNumber must be a positive integer.");
   }
@@ -168,9 +181,10 @@ export class RoomManager {
     throw new ProtocolError("ROOM_CODE_EXHAUSTED", "Could not allocate a unique room code.");
   }
 
-  createRoom({ clientId, connection = null, seatCount = MIN_SEATS }) {
+  createRoom({ clientId, connection = null, seatCount = MIN_SEATS, botSeats = null }) {
     validateClientId(clientId);
     const normalizedSeatCount = normalizeSeatCount(seatCount);
+    const normalizedBotSeats = normalizeBotSeats(botSeats, normalizedSeatCount);
     if (this.rooms.size >= this.maxRooms) {
       throw new ProtocolError("SERVER_CAPACITY", "The server has reached its active room limit.");
     }
@@ -182,6 +196,7 @@ export class RoomManager {
     const room = {
       code: roomCode,
       seatCount: normalizedSeatCount,
+      botSeats: normalizedBotSeats,
       seats,
       revision: 0,
       snapshot: null,
@@ -213,7 +228,7 @@ export class RoomManager {
       };
     }
 
-    const assignedPlayer = this.seatIds(room).find((seatId) => !room.seats[seatId]) || null;
+    const assignedPlayer = this.seatIds(room).find((seatId) => !room.seats[seatId] && !room.botSeats.has(seatId)) || null;
     if (!assignedPlayer) {
       throw new ProtocolError(
         "ROOM_FULL",
@@ -234,6 +249,7 @@ export class RoomManager {
       snapshot: copy(room.snapshot),
       reconnected,
       seatCount: room.seatCount,
+      botSeats: [...room.botSeats],
       status: this.roomStatus(room)
     };
   }
@@ -261,7 +277,10 @@ export class RoomManager {
     const room = typeof roomOrCode === "string" ? this.requireRoom(roomOrCode) : roomOrCode;
     const players = {};
     for (const seatId of this.seatIds(room)) {
-      players[seatId] = { occupied: Boolean(room.seats[seatId]), connected: Boolean(room.seats[seatId]?.connected) };
+      const humanSeat = room.seats[seatId];
+      players[seatId] = room.botSeats.has(seatId)
+        ? { occupied: true, connected: false, bot: true }
+        : { occupied: Boolean(humanSeat), connected: Boolean(humanSeat?.connected) };
     }
     return {
       type: "ROOM_STATUS",
@@ -355,7 +374,13 @@ export class RoomManager {
         throw new ProtocolError("SEAT_COUNT_MISMATCH", `This ${room.seatCount}-player room has no ${seatId} seat.`);
       }
     }
-    if (room.snapshot && room.snapshot.state.activePlayer !== assignedPlayer) {
+    const currentState = room.snapshot?.state;
+    if (action.botPlayer != null) {
+      if (assignedPlayer !== "P1" || !room.botSeats.has(action.botPlayer)
+        || currentState?.activePlayer !== action.botPlayer || currentState.winner) {
+        throw new ProtocolError("BOT_TURN_NOT_ALLOWED", "Only the host can submit an action for the room's active bot seat.");
+      }
+    } else if (currentState && currentState.activePlayer !== assignedPlayer) {
       this.assertCanSkipDisconnectedPlayer(room, action, nextState);
     }
 
@@ -389,6 +414,9 @@ export class RoomManager {
     const activePlayer = room.snapshot.state.activePlayer;
     const notActive = new ProtocolError("NOT_ACTIVE_PLAYER", `It is ${activePlayer}'s turn.`);
     if (room.seatCount <= MIN_SEATS || action.skipDisconnectedPlayer !== activePlayer) throw notActive;
+    if (room.botSeats.has(activePlayer)) {
+      throw new ProtocolError("SKIP_NOT_ALLOWED", `${activePlayer} is a bot seat.`);
+    }
     const activeSeat = room.seats[activePlayer];
     if (activeSeat?.connected) {
       throw new ProtocolError("SKIP_NOT_ALLOWED", `${activePlayer} is connected; only a disconnected player's turn can be skipped.`);

@@ -1500,6 +1500,23 @@ button.danger { background: #7a3030; }
   gap: 10px;
 }
 .v111-room-controls label { display: grid; gap: 4px; }
+.v112-online-bot-seats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 10px 9px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+}
+.v112-online-bot-seats label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.v112-online-bot-seats[hidden],
+.v112-online-bot-seats label[hidden] { display: none; }
 .v111-or { align-self: center; color: #9faea7; font-weight: 800; }
 .v111-room-status {
   min-height: 22px;

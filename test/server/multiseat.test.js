@@ -35,7 +35,7 @@ function snapshot({ seatCount = 3, activePlayer = "P1", turnNumber = 1, marker =
   };
 }
 
-function action({ id, player = "P1", nextSnapshot = snapshot(), skipDisconnectedPlayer }) {
+function action({ id, player = "P1", nextSnapshot = snapshot(), skipDisconnectedPlayer, botPlayer }) {
   const envelope = {
     protocol: ACTION_PROTOCOL,
     actionId: id,
@@ -45,6 +45,7 @@ function action({ id, player = "P1", nextSnapshot = snapshot(), skipDisconnected
     payload: { reason: nextSnapshot.reason, snapshot: nextSnapshot }
   };
   if (skipDisconnectedPlayer) envelope.skipDisconnectedPlayer = skipDisconnectedPlayer;
+  if (botPlayer) envelope.botPlayer = botPlayer;
   return envelope;
 }
 
@@ -195,4 +196,69 @@ test("two-seat rooms never allow skipping", () => {
     baseRevision: 1,
     action: twoSeat("P1", "skip", "P2")
   }));
+});
+
+test("bot seats are reserved without keeping a room open after the humans leave", () => {
+  const hostSocket = {};
+  const guestSocket = {};
+  const manager = new RoomManager({ codeGenerator: () => "BOTS" });
+
+  for (const [seatCount, botSeats] of [[2, ["P2"]], [3, ["P1"]], [3, ["P4"]], [4, ["P2", "P2"]], [3, "P3"]]) {
+    expectProtocolError("INVALID_BOT_SEATS", () => manager.createRoom({ clientId: "client-p1", seatCount, botSeats }));
+  }
+
+  const room = manager.createRoom({ clientId: "client-p1", connection: hostSocket, seatCount: 4, botSeats: ["P4", "P2"] });
+  assert.deepEqual(room.botSeats, ["P2", "P4"]);
+  assert.deepEqual(room.status.players.P2, { occupied: true, connected: false, bot: true });
+  assert.equal(room.status.players.P3.occupied, false);
+
+  const guest = manager.joinRoom({ roomCode: "BOTS", clientId: "client-guest", connection: guestSocket });
+  assert.equal(guest.assignedPlayer, "P3");
+  assert.deepEqual(guest.botSeats, ["P2", "P4"]);
+  assert.ok(Object.values(guest.status.players).every((seat) => seat.connected || seat.bot));
+  assert.deepEqual(manager.connections("BOTS"), [hostSocket, guestSocket]);
+  expectProtocolError("ROOM_FULL", () => manager.joinRoom({ roomCode: "BOTS", clientId: "client-extra" }));
+  assert.equal(manager.leaveRoom({ roomCode: "BOTS", clientId: "client-p1" }).deleted, false);
+  assert.equal(manager.leaveRoom({ roomCode: "BOTS", clientId: "client-guest" }).deleted, true);
+
+  const solo = manager.createRoom({ clientId: "client-solo", seatCount: 4, botSeats: ["P2", "P3", "P4"] });
+  assert.ok(Object.values(solo.status.players).every((seat) => seat.connected || seat.bot));
+  manager.disconnect({ roomCode: "BOTS", clientId: "client-solo" });
+  assert.deepEqual(manager.sweepStaleRooms(manager.now() + manager.roomTtlMs), ["BOTS"]);
+});
+
+test("only the room host may commit actions for the active bot seat", () => {
+  const manager = new RoomManager({ codeGenerator: () => "BOTS" });
+  manager.createRoom({ clientId: "client-p1", seatCount: 4, botSeats: ["P3", "P4"] });
+  manager.joinRoom({ roomCode: "BOTS", clientId: "client-p2" });
+  let revision = 0;
+  const commit = (player, activePlayer, id, options = {}) => {
+    const result = manager.commitAction({
+      roomCode: "BOTS",
+      clientId: `client-${player.toLowerCase()}`,
+      baseRevision: revision,
+      action: action({ id, player, nextSnapshot: snapshot({ seatCount: 4, activePlayer }), ...options })
+    });
+    revision = result.revision;
+    return result;
+  };
+
+  expectProtocolError("BOT_TURN_NOT_ALLOWED", () => commit("P1", "P1", "initial-bot", { botPlayer: "P3" }));
+  commit("P1", "P1", "start");
+  expectProtocolError("BOT_TURN_NOT_ALLOWED", () => commit("P1", "P2", "early-bot", { botPlayer: "P3" }));
+  commit("P1", "P2", "p1-ends");
+  expectProtocolError("BOT_TURN_NOT_ALLOWED", () => commit("P1", "P3", "host-acts-for-human", { botPlayer: "P2" }));
+  commit("P2", "P3", "p2-ends");
+
+  expectProtocolError("BOT_TURN_NOT_ALLOWED", () => commit("P2", "P4", "guest-acts-for-bot", { botPlayer: "P3" }));
+  expectProtocolError("BOT_TURN_NOT_ALLOWED", () => commit("P1", "P1", "wrong-bot", { botPlayer: "P4" }));
+  expectProtocolError("NOT_ACTIVE_PLAYER", () => commit("P1", "P4", "unmarked-bot"));
+  expectProtocolError("SKIP_NOT_ALLOWED", () => commit("P2", "P4", "skip-bot", { skipDisconnectedPlayer: "P3" }));
+  expectProtocolError("INVALID_ACTION", () => commit("P1", "P4", "bot-skip", { botPlayer: "P3", skipDisconnectedPlayer: "P3" }));
+
+  assert.equal(commit("P1", "P3", "p3-move", { botPlayer: "P3" }).revision, 4);
+  assert.equal(commit("P1", "P4", "p3-ends", { botPlayer: "P3" }).snapshot.state.activePlayer, "P4");
+  const backToHost = commit("P1", "P1", "p4-ends", { botPlayer: "P4" });
+  assert.equal(backToHost.snapshot.state.activePlayer, "P1");
+  assert.equal(backToHost.revision, 6);
 });

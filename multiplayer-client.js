@@ -67,6 +67,7 @@
     roomStarted: false,
     peerConnected: false,
     seatCount: 2,
+    botSeats: [],
     seatStatus: {},
     seatDisconnectedAt: {},
     allSeatsReady: false,
@@ -183,7 +184,7 @@
       mode = interaction.mode || "unit";
       legalCache = interaction.legalCache ? safeClone(interaction.legalCache) : emptyLegalCache();
 
-      disableBotForOnline();
+      configureOnlineBots();
       if (state.matchSetup && typeof showSetupScreen === "function") showSetupScreen(false);
       render();
       setMessage(reason || "Online room synchronized.");
@@ -227,7 +228,7 @@
   }
 
   function commitState(reason, priorActivePlayer, options) {
-    const skipDisconnectedPlayer = options && options.skipDisconnectedPlayer;
+    const { skipDisconnectedPlayer, botPlayer } = options || {};
     if (!online.active || online.applyingRemote) return;
     if (!socketIsOpen()) {
       restoreCanonical("Connection lost before the action could be synchronized.");
@@ -241,7 +242,8 @@
       && online.revision === 0
       && online.assignedPlayer === "P1"
       && !!state?.matchSetup;
-    if (!initialHostCommit && !skipDisconnectedPlayer && priorActivePlayer !== online.assignedPlayer) {
+    const hostBotTurn = online.assignedPlayer === "P1" && botPlayer === priorActivePlayer && online.botSeats.includes(botPlayer);
+    if (!initialHostCommit && !skipDisconnectedPlayer && !hostBotTurn && priorActivePlayer !== online.assignedPlayer) {
       restoreCanonical("It is not your turn.");
       return;
     }
@@ -261,6 +263,7 @@
       }
     };
     if (skipDisconnectedPlayer) action.skipDisconnectedPlayer = skipDisconnectedPlayer;
+    if (hostBotTurn) action.botPlayer = botPlayer;
     online.pendingAction = {
       actionId: actionId,
       baseRevision: online.revision,
@@ -355,7 +358,16 @@
     }, 0);
   }
 
-  function disableBotForOnline() {
+  function resetBotController(enabled) {
+    if (typeof v058BotState === "undefined") return;
+    v058BotState.takeover = !enabled;
+    v058BotState.paused = !enabled;
+    v058BotState.stepCount = 0;
+    if (v058BotState.timer) window.clearTimeout(v058BotState.timer);
+    v058BotState.timer = null;
+  }
+
+  function configureOnlineBots() {
     const checkbox = byId("setupBotOpponent");
     if (checkbox) {
       checkbox.checked = false;
@@ -363,17 +375,39 @@
     }
     const modeInput = byId("setupOpponentMode");
     if (modeInput) modeInput.value = "local";
-    if (typeof v058BotState !== "undefined") {
-      v058BotState.takeover = true;
-      v058BotState.paused = true;
-      if (v058BotState.timer) window.clearTimeout(v058BotState.timer);
-      v058BotState.timer = null;
-    }
-    if (state && state.matchSetup) {
+    resetBotController(online.assignedPlayer === "P1" && online.botSeats.length > 0);
+    if (state?.matchSetup) {
       state.matchSetup.opponentMode = "local";
       state.matchSetup.botControls = null;
-      state.matchSetup.botProfile = null;
+      state.matchSetup.botProfile = online.roomStarted && online.botSeats.length ? "Playtest Bot Alpha" : null;
+      if (online.roomStarted && online.seatCount > 2) state.matchSetup.botSeats = [...online.botSeats];
     }
+  }
+
+  function canRunBotTurn() {
+    const player = state?.activePlayer;
+    return online.active && online.roomStarted && online.connected && !online.applyingRemote &&
+      online.assignedPlayer === "P1" && !online.pendingAction && !state?.winner &&
+      online.botSeats.includes(player) && online.canonicalSnapshot?.state.activePlayer === player;
+  }
+
+  function scheduleOnlineBot() {
+    if (canRunBotTurn()) v058MaybeScheduleBot("online bot turn");
+  }
+
+  function wrapBotStep() {
+    const previousStep = v058RunBotStep;
+    v058RunBotStep = function () {
+      if (!online.active) return previousStep();
+      if (!canRunBotTurn()) {
+        v058BotState.timer = null;
+        return;
+      }
+      const botPlayer = state.activePlayer;
+      const before = stateSignature();
+      previousStep();
+      if (stateSignature() !== before) commitState(botPlayer + " bot move", botPlayer, { botPlayer });
+    };
   }
 
   function setNotice(message, stateName) {
@@ -422,16 +456,21 @@
     online.roomStarted = !!message.snapshot;
     online.peerConnected = !!message.peerConnected || online.assignedPlayer !== "P1";
     online.seatCount = Number.isInteger(message.seatCount) ? message.seatCount : 2;
+    online.botSeats = Array.isArray(message.botSeats)
+      ? ALL_SEATS.slice(1, online.seatCount).filter(seat => message.botSeats.includes(seat))
+      : [];
     lockSeatCount(online.seatCount);
     online.reconnectAttempt = 0;
     online.pendingAction = null;
     online.noticeState = "connected";
-    online.notice = online.assignedPlayer === "P1"
+    online.notice = online.botSeats.length === online.seatCount - 1
+      ? "Room " + online.roomCode + " is ready with " + online.botSeats.length + " bots."
+      : online.assignedPlayer === "P1"
       ? (online.peerConnected
         ? "Room " + online.roomCode + ": players are joining. Configure and start the match when everyone is in."
         : "Room " + online.roomCode + " created for " + online.seatCount + " players. Share the code.")
       : "Joined room " + online.roomCode + " as " + online.assignedPlayer + ". Waiting for the host to start.";
-    disableBotForOnline();
+    configureOnlineBots();
     dismissFirstPlayOverlay();
     saveRoomSession();
     updateInviteUrl();
@@ -447,6 +486,7 @@
       showSetupScreen(true);
     }
     refreshOnlineUi();
+    scheduleOnlineBot();
   }
 
   function handleStateUpdate(message) {
@@ -468,6 +508,7 @@
     }
     online.noticeState = "connected";
     refreshOnlineUi();
+    scheduleOnlineBot();
   }
 
   function handleServerMessage(event) {
@@ -613,7 +654,12 @@
     const seatSelect = byId("v111RoomSeatCount");
     const seatCount = Math.min(4, Math.max(2, parseInt(seatSelect ? seatSelect.value : "2", 10) || 2));
     const command = { type: "CREATE_ROOM", clientId: online.clientId };
-    if (seatCount > 2) command.seatCount = seatCount;
+    if (seatCount > 2) {
+      command.seatCount = seatCount;
+      const botSeats = [...document.querySelectorAll("#v112OnlineBotSeats input:checked")]
+        .map(input => input.value).filter(seat => ALL_SEATS.slice(1, seatCount).includes(seat));
+      if (botSeats.length) command.botSeats = botSeats;
+    }
     connect(command);
   }
 
@@ -630,6 +676,14 @@
 
   function leaveRoom() {
     online.intentionalClose = true;
+    resetBotController(false);
+    if (state?.matchSetup?.botSeats?.length) {
+      state.matchSetup.botSeats = [];
+      state.matchSetup.botProfile = null;
+    }
+    if (typeof v025CurrentMatchConfig !== "undefined" && v025CurrentMatchConfig?.botSeats?.length) {
+      v025CurrentMatchConfig.botSeats = [];
+    }
     if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
     online.reconnectTimer = null;
     if (socketIsOpen() && online.roomCode) {
@@ -647,6 +701,7 @@
     online.assignedPlayer = "";
     online.peerConnected = false;
     online.seatCount = 2;
+    online.botSeats = [];
     online.seatStatus = {};
     online.seatDisconnectedAt = {};
     online.allSeatsReady = false;
@@ -720,7 +775,10 @@
           : (online.seatCount > 2 ? " Waiting for players (" + seatsJoinedText() + ")." : " Waiting for Player 2."))
         : seat + " Waiting for the host to start.";
     }
-    return seat + (state.activePlayer === online.assignedPlayer ? " Your turn." : " Waiting for " + state.activePlayer + ".");
+    const active = state.activePlayer;
+    return seat + (active === online.assignedPlayer ? " Your turn."
+      : online.botSeats.includes(active) ? " " + active + " (bot) is playing."
+      : " Waiting for " + active + ".");
   }
 
   function escapeText(value) {
@@ -743,6 +801,10 @@
     let othersConnected = false;
     Object.keys(online.seatStatus).forEach(function (seatId) {
       const seat = online.seatStatus[seatId] || {};
+      if (seat.bot) {
+        delete online.seatDisconnectedAt[seatId];
+        return;
+      }
       if (!seat.occupied || !seat.connected) allReady = false;
       if (seatId !== online.assignedPlayer && seat.connected) othersConnected = true;
       if (seat.occupied && !seat.connected) {
@@ -756,17 +818,15 @@
   }
 
   function seatsJoinedText() {
-    const joined = Object.keys(online.seatStatus).filter(function (seatId) {
-      return online.seatStatus[seatId] && online.seatStatus[seatId].occupied && online.seatStatus[seatId].connected;
-    }).length;
-    return joined + "/" + online.seatCount + " joined";
+    const ready = Object.values(online.seatStatus).filter(seat => seat.bot || (seat.occupied && seat.connected)).length;
+    return ready + "/" + online.seatCount + (online.botSeats.length ? " ready" : " joined");
   }
 
   function skippableSeat() {
     if (!online.active || !online.connected || !online.roomStarted || online.seatCount <= 2 || !state || state.winner) return null;
     if (online.pendingAction) return null;
     const activeSeat = state.activePlayer;
-    if (!activeSeat || activeSeat === online.assignedPlayer) return null;
+    if (!activeSeat || activeSeat === online.assignedPlayer || online.botSeats.includes(activeSeat)) return null;
     const since = online.seatDisconnectedAt[activeSeat];
     if (!since || Date.now() - since < SKIP_AFTER_MS) return null;
     return activeSeat;
@@ -925,6 +985,19 @@
     if (hide) hide.disabled = online.active && !online.roomStarted;
   }
 
+  function refreshOnlineBotOptions(roomSeatCount) {
+    const group = byId("v112OnlineBotSeats");
+    if (!group) return;
+    const count = Number(roomSeatCount?.value || "2");
+    const activeSeats = ALL_SEATS.slice(1, count);
+    group.hidden = count < 3;
+    group.disabled = online.active || online.connecting;
+    group.querySelectorAll("input").forEach(function (input) {
+      input.closest("label").hidden = !activeSeats.includes(input.value);
+      if (online.active) input.checked = online.botSeats.includes(input.value);
+    });
+  }
+
   function refreshOnlineUi() {
     const stateName = connectionStateName();
     const status = derivedStatus();
@@ -962,6 +1035,7 @@
       roomSeatCount.disabled = online.active || online.connecting;
       if (online.active) roomSeatCount.value = String(online.seatCount);
     }
+    refreshOnlineBotOptions(roomSeatCount);
     refreshSkipButton();
     if (join) join.disabled = online.active || online.connecting;
     if (roomInput) roomInput.disabled = online.active || online.connecting;
@@ -1061,6 +1135,7 @@
     byId("v111CopyInviteBtn").addEventListener("click", copyInvite);
     byId("v111ReconnectBtn").addEventListener("click", reconnectNow);
     byId("v111LeaveRoomBtn").addEventListener("click", leaveRoom);
+    byId("v111RoomSeatCount").addEventListener("change", refreshOnlineUi);
     byId("v111RoomCodeInput").addEventListener("input", function (event) {
       event.target.value = normalizeRoomCode(event.target.value);
     });
@@ -1118,6 +1193,7 @@
     installTopStatus();
     bindControls();
     installOnlineGuards();
+    wrapBotStep();
     wrapRender();
     refreshOnlineUi();
     resumeSavedSession();
@@ -1135,6 +1211,7 @@
     session: online,
     buildSnapshot: buildSnapshot,
     applySnapshot: applySnapshot,
+    canRunBotTurn: canRunBotTurn,
     createRoom: createRoom,
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,

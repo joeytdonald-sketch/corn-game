@@ -56,6 +56,9 @@ function msSeatCount() {
 function msIsMulti() { return msSeatCount() > 2; }
 function msSeats(n = msSeatCount()) { return MS_ALL_SEATS.slice(0, n); }
 function msIsSeat(id) { return msSeats().includes(id); }
+function msNormalizeBotSeats(botSeats, n) {
+  return Array.isArray(botSeats) ? msSeats(n).slice(1).filter(seat => botSeats.includes(seat)) : [];
+}
 function msRotateHex(h, steps) {
   let q = h.q, r = h.r;
   for (let i = 0; i < steps; i++) {
@@ -274,6 +277,14 @@ function msConcede(event) {
   }
 }
 
+function msGuardLocalBotInput(event) {
+  if (!msIsMulti() || window.CornOnline?.session?.active || !v058IsBotTurn() || v058BotState.paused) return;
+  const gameControl = event.target.closest?.("#boardSvg, #hand, #boardActionDockV084, #turnActionsRailV074 .play-toolbar button");
+  if (!gameControl) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+}
+
 // ---- Damage ledger (who hit whom), for playtest measurement ----
 
 const msPreviousDealDamage = dealDamage;
@@ -417,6 +428,10 @@ function msSetUpExtraSeats(cfg, n) {
   msRewriteRecentLog(/^Mana Wells fixed at .*$/, `Mana Wells fixed at ${msWellListText()}; setup terrain kept them passable.`);
   msRewriteRecentLog(/^Mana Wells active: .*$/, `Mana Wells active: ${msWellListText()}. Occupy at start of turn for +1 Mana each.`);
   log(`${n}-player free-for-all. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader eliminates that player; the last Leader standing wins.`);
+  if (cfg.botSeats.length) {
+    state.matchSetup.botProfile = "Playtest Bot Alpha";
+    log(`Bot seats: ${cfg.botSeats.join(", ")}.`);
+  }
 }
 
 const msPreviousStartConfiguredMatch = startConfiguredMatch;
@@ -425,6 +440,7 @@ startConfiguredMatch = function(config, options = {}) {
   if (n === 2) return msPreviousStartConfiguredMatch.apply(this, arguments);
   const cfg = clone(config);
   cfg.seatCount = n;
+  cfg.botSeats = msNormalizeBotSeats(cfg.botSeats, n);
   cfg.opponentMode = "local";
   cfg.botControls = null;
   cfg.botProfile = null;
@@ -446,6 +462,10 @@ readSetupConfig = function() {
   const n = msClampSeatCount(document.getElementById("setupSeatCount")?.value);
   if (n > 2) {
     cfg.seatCount = n;
+    const online = window.CornOnline?.session;
+    const selectedBots = online?.active ? online.botSeats : msSeats(n).slice(1)
+      .filter(seat => document.getElementById(`setup${seat}Controller`)?.value === "bot");
+    cfg.botSeats = msNormalizeBotSeats(selectedBots, n);
     cfg.opponentMode = "local";
     cfg.botControls = null;
     cfg.botProfile = null;
@@ -491,6 +511,17 @@ function msRefreshSetupSeat(seat) {
   if (deck && info && typeof v026DeckInfoText === "function") info.textContent = v026DeckInfoText(deck.value, faction);
 }
 
+function msInstallSetupController(seat, fieldset) {
+  const label = document.createElement("label");
+  label.className = "ms-setup-controller";
+  label.innerHTML = `Controlled by
+    <select id="setup${seat}Controller">
+      <option value="human">Human</option>
+      <option value="bot">Bot</option>
+    </select>`;
+  fieldset.querySelector("legend").after(label);
+}
+
 function msApplySetupSeatCount() {
   const select = document.getElementById("setupSeatCount");
   const n = msClampSeatCount(select?.value);
@@ -499,18 +530,24 @@ function msApplySetupSeatCount() {
     if (fieldset) fieldset.hidden = MS_ALL_SEATS.indexOf(seat) >= n;
   }
   const onlineActive = !!window.CornOnline?.session?.active;
+  for (const seat of MS_ALL_SEATS.slice(1)) {
+    const control = document.getElementById(`setup${seat}Controller`);
+    if (!control) continue;
+    control.disabled = onlineActive || n === 2;
+    control.closest("label").hidden = control.disabled;
+  }
   const bot = document.getElementById("setupBotOpponent");
   const mode = document.getElementById("setupOpponentMode");
   if (bot) {
     if (n > 2) bot.checked = false;
     bot.disabled = n > 2 || onlineActive;
-    bot.closest("label")?.classList.toggle("ms-disabled", n > 2);
+    bot.closest("label").hidden = bot.disabled;
   }
   if (mode && n > 2) mode.value = "local";
   const note = document.getElementById("msSeatNote");
   if (note) {
     note.textContent = n > 2
-      ? `${n}-player free-for-all: a fallen Leader eliminates that player; the last Leader standing wins. The bot is 2-player only.`
+      ? `${n}-player free-for-all: a fallen Leader eliminates that player; the last Leader standing wins.`
       : "";
   }
 }
@@ -532,6 +569,7 @@ function msInstallSetupControls() {
   note.className = "ms-seat-note kv";
   rules.appendChild(note);
 
+  msInstallSetupController("P2", p2Fieldset);
   let anchor = p2Fieldset;
   for (const seat of MS_EXTRA_SEATS) {
     const fieldset = document.createElement("fieldset");
@@ -539,6 +577,7 @@ function msInstallSetupControls() {
     fieldset.className = `ms-setup-seat ms-setup-${seat.toLowerCase()}`;
     fieldset.hidden = true;
     fieldset.innerHTML = msSetupSeatFieldsetHtml(seat);
+    msInstallSetupController(seat, fieldset);
     anchor.after(fieldset);
     anchor = fieldset;
     document.getElementById(`setup${seat}Faction`).addEventListener("change", () => msRefreshSetupSeat(seat));
@@ -589,6 +628,7 @@ function msDecorateBoard() {
 
 function msSeatStripHtml() {
   const matrix = msLeaderDamageMatrix();
+  const botSeats = v058BotSeats();
   return msSeats().map(seat => {
     const player = state.players[seat] || {};
     const leader = state.units.find(u => u.owner === seat && u.type === "Leader");
@@ -602,7 +642,7 @@ function msSeatStripHtml() {
     const health = out ? "Out" : leader ? `${Math.max(0, leader.health)}/${leader.maxHealth}` : "—";
     const title = `${seat} — ${player.faction || ""}. Leader damage taken: ${taken || "none"}.`;
     return `<span class="${classes.join(" ")}" title="${escapeHtml(title)}">
-      <strong>${seat}</strong> ${escapeHtml(player.faction || "")}
+      <strong>${seat}</strong> ${escapeHtml(player.faction || "")}${botSeats.includes(seat) ? " · Bot" : ""}
       · ♥ ${health} · Hand ${(player.hand || []).length} · Wells ${wells}${out ? ` · ${escapeHtml(state.eliminated[seat].reason)}` : ""}
     </span>`;
   }).join("");
@@ -675,11 +715,10 @@ function msInstallStyles() {
     .hex.zone-p3 { stroke: ${MS_SEAT_COLORS.P3} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
     .hex.zone-p4 { stroke: ${MS_SEAT_COLORS.P4} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
     .setup-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-    .ms-setup-seat[hidden] { display: none; }
+    .ms-setup-seat[hidden], .ms-setup-controller[hidden], .bot-checkbox-v059[hidden] { display: none; }
     .ms-setup-p3 legend { color: var(--p3); }
     .ms-setup-p4 legend { color: var(--p4); }
     .ms-seat-note { font-size: 12px; margin: 6px 0 0; }
-    .ms-disabled { opacity: 0.5; }
     [aria-label="Board play area"] { position: relative; }
     .ms-seat-strip { position: absolute; left: 10px; top: 250px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 11px; max-width: 260px; }
     .ms-seat-strip[hidden] { display: none; }
@@ -716,6 +755,7 @@ function msMetadata() {
 (function msInit() {
   msInstallStyles();
   msInstallSetupControls();
+  document.addEventListener("click", msGuardLocalBotInput, true);
   document.getElementById("concedeBtn")?.addEventListener("click", msConcede, true);
   window.CornMultiSeat = {
     version: MS_VERSION,

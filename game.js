@@ -4557,12 +4557,15 @@ function v039AddStatusCount(playerStats, status) {
 }
 
 function v039ComputeAnalytics() {
+  const seats = ["P1", "P2", ...["P3", "P4"].filter(seat => state?.players?.[seat])];
+  // Legacy log entries name the target, but only a duel identifies its attacker.
+  const duelOpponent = seat => seats.length === 2 && seats.includes(seat) ? (seat === "P1" ? "P2" : "P1") : null;
   const analytics = {
     version: "v0.44",
-    turnsStarted: { P1: 0, P2: 0 },
+    turnsStarted: Object.fromEntries(seats.map(seat => [seat, 0])),
     totalLogEntries: state?.log?.length || 0,
     winner: state?.winner || null,
-    players: { P1: v039EmptyPlayerAnalytics(), P2: v039EmptyPlayerAnalytics() },
+    players: Object.fromEntries(seats.map(seat => [seat, v039EmptyPlayerAnalytics()])),
     cardUse: {},
     notableEvents: [],
     warnings: []
@@ -4571,16 +4574,18 @@ function v039ComputeAnalytics() {
 
   for (const raw of state?.log || []) {
     const line = String(raw || "");
+    const loggedSeat = /^P[1-4](?= )/.exec(line)?.[0];
+    if (loggedSeat && !analytics.players[loggedSeat]) continue;
     let m;
 
-    if ((m = line.match(/^(P[12]) starts turn\. Mana (\d+)\/(\d+)\./))) {
+    if ((m = line.match(/^(P[1-4]) starts turn\. Mana (\d+)\/(\d+)\./))) {
       const p = m[1];
       analytics.turnsStarted[p] += 1;
       analytics.players[p].manaStarts.push({ current: Number(m[2]), max: Number(m[3]) });
       continue;
     }
 
-    if ((m = line.match(/^(P[12]) ends turn\./))) {
+    if ((m = line.match(/^(P[1-4]) ends turn\./))) {
       const p = m[1];
       const player = state?.players?.[p];
       if (player) {
@@ -4589,7 +4594,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[12]) casts (.+?) from .+? for (\d+) Mana\./))) {
+    if ((m = line.match(/^(P[1-4]) casts (.+?) from .+? for (\d+) Mana\./))) {
       const p = m[1], cardName = m[2];
       const card = v039CardByName(cardName);
       analytics.players[p].cardsPlayed += 1;
@@ -4599,7 +4604,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[12]) plays (.+?)\./))) {
+    if ((m = line.match(/^(P[1-4]) plays (.+?)\./))) {
       const p = m[1], cardName = m[2];
       const card = v039CardByName(cardName);
       analytics.players[p].cardsPlayed += 1;
@@ -4611,7 +4616,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[12]) adds (.+?) from Card Library to hand\./))) {
+    if ((m = line.match(/^(P[1-4]) adds (.+?) from Card Library to hand\./))) {
       const p = m[1];
       analytics.players[p].cardsAddedFromLibrary += 1;
       continue;
@@ -4619,21 +4624,21 @@ function v039ComputeAnalytics() {
 
     if ((m = line.match(/^(.+?) moves from /))) {
       const owner = v039UnitOwnerByName(m[1]);
-      if (owner) analytics.players[owner].moves += 1;
+      if (analytics.players[owner]) analytics.players[owner].moves += 1;
       continue;
     }
 
     if ((m = line.match(/^(.+?) attacks (.+?)\./))) {
       const attackerOwner = v039UnitOwnerByName(m[1]);
-      if (attackerOwner) analytics.players[attackerOwner].attacksDeclared += 1;
+      if (analytics.players[attackerOwner]) analytics.players[attackerOwner].attacksDeclared += 1;
       continue;
     }
 
     if ((m = line.match(/^(.+?) takes (\d+) combat (?:damage|retaliation damage) \((\d+)\/(\d+)\)\./))) {
       const targetName = m[1], dmg = Number(m[2]);
       const targetOwner = v039UnitOwnerByName(targetName);
-      const other = targetOwner === "P1" ? "P2" : targetOwner === "P2" ? "P1" : null;
-      if (targetOwner) {
+      const other = duelOpponent(targetOwner);
+      if (analytics.players[targetOwner]) {
         analytics.players[targetOwner].combatDamageTaken += dmg;
         if (targetName === leaderNames[targetOwner]) analytics.players[targetOwner].leaderDamageTaken += dmg;
       }
@@ -4647,8 +4652,8 @@ function v039ComputeAnalytics() {
     if ((m = line.match(/^(.+?) takes (\d+) damage \((\d+)\/(\d+)\)\./))) {
       const targetName = m[1], dmg = Number(m[2]);
       const targetOwner = v039UnitOwnerByName(targetName);
-      const other = targetOwner === "P1" ? "P2" : targetOwner === "P2" ? "P1" : null;
-      if (targetOwner) {
+      const other = duelOpponent(targetOwner);
+      if (analytics.players[targetOwner]) {
         analytics.players[targetOwner].combatDamageTaken += dmg;
         if (targetName === leaderNames[targetOwner]) analytics.players[targetOwner].leaderDamageTaken += dmg;
       }
@@ -4661,25 +4666,25 @@ function v039ComputeAnalytics() {
 
     if ((m = line.match(/^(.+?) heals (\d+) /))) {
       const owner = v039UnitOwnerByName(m[1]);
-      if (owner) analytics.players[owner].healingDone += Number(m[2]);
+      if (analytics.players[owner]) analytics.players[owner].healingDone += Number(m[2]);
       continue;
     }
 
     if ((m = line.match(/^(.+?) gains ([A-Za-z]+) /))) {
       const targetOwner = v039UnitOwnerByName(m[1]);
       const status = m[2];
-      const other = targetOwner === "P1" ? "P2" : targetOwner === "P2" ? "P1" : null;
+      const other = duelOpponent(targetOwner);
       // Positive statuses usually belong to the target owner; negative statuses usually belong to opponent pressure.
       const negative = ["Root","Stun","Silence","Nullify","Poison","CloakSuppressed"].includes(status);
       const credited = negative ? other : targetOwner;
-      if (credited) v039AddStatusCount(analytics.players[credited], status);
+      if (analytics.players[credited]) v039AddStatusCount(analytics.players[credited], status);
       continue;
     }
 
     if ((m = line.match(/^(.+?) dies\./))) {
       const owner = v039UnitOwnerByName(m[1]);
-      if (owner) analytics.players[owner].unitsLost += 1;
-      const other = owner === "P1" ? "P2" : owner === "P2" ? "P1" : null;
+      if (analytics.players[owner]) analytics.players[owner].unitsLost += 1;
+      const other = duelOpponent(owner);
       if (other) analytics.players[other].kills += 1;
       continue;
     }
@@ -4687,7 +4692,7 @@ function v039ComputeAnalytics() {
     if (/wins the game/i.test(line) || /concedes/i.test(line)) analytics.notableEvents.push(line);
   }
 
-  for (const p of ["P1", "P2"]) {
+  for (const p of seats) {
     // Conservative estimate: use current hand/deck state plus exact log starts.
     const starts = analytics.players[p].manaStarts;
     analytics.players[p].turnsTaken = starts.length;
@@ -4705,14 +4710,14 @@ function v039ComputeAnalytics() {
   }
 
   const neverPlayed = {};
-  for (const p of ["P1", "P2"]) {
+  for (const p of seats) {
     const player = state?.players?.[p];
     const allKnown = [...(player?.hand || []), ...(player?.deck || []), ...(player?.graveyard || [])];
     neverPlayed[p] = Array.from(new Set(allKnown.map(cid => window.CARD_DB?.[cid]?.name || cid))).filter(name => !analytics.players[p].cardPlayCounts[name]);
   }
   analytics.neverPlayedAmongKnownCards = neverPlayed;
 
-  if (!analytics.players.P1.cardsPlayed && !analytics.players.P2.cardsPlayed) analytics.warnings.push("No card plays detected yet; play/cast cards before judging deck maturity.");
+  if (seats.every(seat => !analytics.players[seat].cardsPlayed)) analytics.warnings.push("No card plays detected yet; play/cast cards before judging deck maturity.");
   return analytics;
 }
 
@@ -7777,7 +7782,7 @@ exportMatchLog = v057ExportMatchLog;
 const V058_PLAYTEST_BOT = {
   version: "v0.58",
   name: "Playtest Bot Alpha",
-  controls: "P2 only",
+  controls: "Configured bot seats",
   defaultMode: "Local Human",
   botMode: "Human vs Bot",
   actionMode: "step-by-step auto turn with visible Action Feed log lines",
@@ -7797,20 +7802,35 @@ const v058BotState = {
 };
 
 function v058$(id) { return document.getElementById(id); }
-function v058OpponentMode() {
-  return state?.matchSetup?.opponentMode || "local";
+function v058BotSeats() {
+  const setup = state?.matchSetup;
+  if (Array.isArray(setup?.botSeats)) {
+    return setup.botSeats.filter(seat => seat !== "P1" && state.players?.[seat]);
+  }
+  return setup?.opponentMode === "bot" ? ["P2"] : [];
 }
 function v058BotEnabled() {
-  return !!state?.matchSetup && v058OpponentMode() === "bot" && !v058BotState.takeover;
+  return v058BotSeats().length > 0 && !v058BotState.takeover;
 }
 function v058IsBotTurn() {
-  return v058BotEnabled() && state.activePlayer === "P2" && !state.winner;
+  if (!v058BotEnabled() || state.winner || !v058BotSeats().includes(state.activePlayer)) return false;
+  const online = window.CornOnline;
+  return !online?.session?.active || !!online.canRunBotTurn?.();
 }
 function v058BotLog(msg) {
-  log(`Bot: ${msg}`);
-  setMessage(`Bot: ${msg}`);
+  const label = (state?.seatCount || 2) > 2 ? `${state.activePlayer} Bot` : "Bot";
+  log(`${label}: ${msg}`);
+  setMessage(`${label}: ${msg}`);
 }
-function v058Other(owner) { return owner === "P1" ? "P2" : "P1"; }
+function v058Other(owner) {
+  if ((state?.seatCount || 2) <= 2) return owner === "P1" ? "P2" : "P1";
+  const leader = v058Leader(owner);
+  const opponents = enemies(owner).filter(unit => unit.type === "Leader");
+  if (leader) {
+    opponents.sort((a, b) => distance(a.pos, leader.pos) - distance(b.pos, leader.pos));
+  }
+  return opponents[0]?.owner;
+}
 function v058Leader(owner) {
   return state.units.find(u => u.owner === owner && u.type === "Leader" && u.alive)
     || state.units.find(u => u.owner === owner && u.type === "Leader");
@@ -8104,6 +8124,7 @@ function v058MaybeScheduleBot(reason = "turn check") {
 }
 
 function v058PauseBot() {
+  if (window.CornOnline?.session?.active) return;
   v058BotState.paused = true;
   if (v058BotState.timer) clearTimeout(v058BotState.timer);
   v058BotState.timer = null;
@@ -8111,25 +8132,29 @@ function v058PauseBot() {
   v058UpdateBotPanel();
 }
 function v058ResumeBot() {
+  if (window.CornOnline?.session?.active) return;
   v058BotState.paused = false;
   v058BotLog("resumed.");
   v058MaybeScheduleBot("resume");
 }
 function v058TakeOverBot() {
+  if (window.CornOnline?.session?.active) return;
   v058BotState.takeover = true;
   v058BotState.paused = true;
   if (state?.matchSetup) {
     state.matchSetup.opponentMode = "local";
     state.matchSetup.botControls = null;
+    if (Array.isArray(state.matchSetup.botSeats)) state.matchSetup.botSeats = [];
   }
   if (v025CurrentMatchConfig) {
     v025CurrentMatchConfig.opponentMode = "local";
     v025CurrentMatchConfig.botControls = null;
+    if (Array.isArray(v025CurrentMatchConfig.botSeats)) v025CurrentMatchConfig.botSeats = [];
   }
   if (v058BotState.timer) clearTimeout(v058BotState.timer);
   v058BotState.timer = null;
   document.body.classList.remove("bot-turn-v058");
-  v058BotLog("takeover enabled. P2 is now human-controlled.");
+  v058BotLog("takeover enabled. All seats are now human-controlled.");
   v058UpdateBotPanel();
   render();
 }
@@ -8139,11 +8164,11 @@ function v058UpdateBotPanel() {
   if (!status || !controls) return;
 
   const enabled = v058BotEnabled();
-  controls.style.display = enabled || state?.matchSetup?.opponentMode === "local" ? "" : "";
-  const modeText = enabled ? "Human vs Bot" : "Local Human vs Human";
+  controls.hidden = !!window.CornOnline?.session?.active;
+  const modeText = enabled ? `Bot seats: ${v058BotSeats().join(", ")}` : "Human-controlled seats";
   const turnText = state?.activePlayer || "—";
   const stateText = enabled
-    ? (v058IsBotTurn() ? (v058BotState.paused ? "Paused on bot turn" : "Bot thinking / acting") : "Waiting for P1")
+    ? (v058IsBotTurn() ? (v058BotState.paused ? "Paused on bot turn" : "Bot thinking / acting") : "Waiting for a bot turn")
     : "Bot inactive";
 
   status.innerHTML = `
@@ -8173,7 +8198,7 @@ function v058EnsureBotPanel() {
     <div class="bot-button-row-v058">
       <button id="pauseBotBtnV058" type="button">Pause Bot</button>
       <button id="resumeBotBtnV058" type="button" class="primary">Resume Bot</button>
-      <button id="takeOverBotBtnV058" type="button" class="danger">Take Over P2</button>
+      <button id="takeOverBotBtnV058" type="button" class="danger">Take Over Bot Seats</button>
     </div>
   `;
   if (actionPanel && actionPanel.parentNode) actionPanel.parentNode.insertBefore(panel, actionPanel.nextSibling);
@@ -8242,8 +8267,7 @@ if (typeof endTurn === "function") {
   endTurn = function() {
     const ending = state.activePlayer;
     const result = v058PreviousEndTurn();
-    if (ending === "P2") v058BotState.stepCount = 0;
-    if (state.activePlayer === "P2") v058BotState.stepCount = 0;
+    if (ending !== state.activePlayer) v058BotState.stepCount = 0;
     v058MaybeScheduleBot("turn changed");
     return result;
   };
@@ -8616,7 +8640,7 @@ function v060TryLeaderRetreat() {
     const moves = [...(legalCache.moves || [])];
     if (!moves.length) return false;
     const nearestEnemy = v058NearestEnemy(leader);
-    const home = owner === "P2" ? { q: 4, r: -8 } : { q: -4, r: 8 };
+    const home = v025TipCell(owner);
     const currentProjected = v060ProjectedThreatScore(leader.pos, owner);
     const ranked = moves.map(h => ({ h, immediate: v060ImmediateThreatScore(h, owner), projected: v060ProjectedThreatScore(h, owner), enemyDistance: nearestEnemy ? distance(h, nearestEnemy.pos) : 0, homeDistance: distance(h, home), terrain: terrainAt(h) }))
       .filter(x => x.immediate === 0 || x.projected < currentProjected)
@@ -9300,8 +9324,12 @@ if (v062PreviousComputeAnalytics) {
     v062EnsureFullLog();
     const visible = state.log;
     state.log = state.fullLog || visible;
-    const a = v062PreviousComputeAnalytics();
-    state.log = visible;
+    let a;
+    try {
+      a = v062PreviousComputeAnalytics();
+    } finally {
+      state.log = visible;
+    }
     a.version = 'v0.62';
     a.totalVisibleLogEntries = visible?.length || 0;
     a.totalFullLogEntries = state.fullLog?.length || 0;
@@ -11810,16 +11838,12 @@ function v071EnsureTurnMemory() {
   }
 }
 
-function v071Other(owner) {
-  return owner === "P1" ? "P2" : "P1";
-}
-
 function v071Leader(owner) {
   return state?.units?.find(u => u.alive && u.owner === owner && u.type === "Leader") || null;
 }
 
 function v071EnemyLeader(owner) {
-  return v071Leader(v071Other(owner));
+  return v071Leader(v058Other(owner));
 }
 
 function v071CombatDamage(attacker, target) {
@@ -12122,6 +12146,14 @@ v058RunBotStep = function() {
   if (!v058IsBotTurn()) return v058UpdateBotPanel();
   if (v058BotState.paused) return v058UpdateBotPanel();
 
+  const match = state;
+  const turn = v071TurnKey();
+  const stillBotTurn = () => state === match && !state.winner && v071TurnKey() === turn;
+  let endingTurn = false;
+  const finishTurn = () => {
+    endingTurn = true;
+    endTurn();
+  };
   v058BotState.busy = true;
   v058BotState.stepCount += 1;
   document.body.classList.add("bot-turn-v058");
@@ -12129,42 +12161,38 @@ v058RunBotStep = function() {
   try {
     if (v058BotState.stepCount > V058_PLAYTEST_BOT.maxStepsPerTurn) {
       v058BotLog("safety limit reached; ending turn.");
-      endTurn();
+      finishTurn();
       return;
     }
 
-    let acted = false;
     const emergency = v071LeaderEmergency(state.activePlayer);
     if (emergency) v058BotLog("Leader guard emergency: enemy Leader breach detected.");
-
-    if (!acted) acted = v060TryLeaderRetreat();
-    if (!acted) acted = v071TryBodyguardAttack();
-    if (!acted) acted = v071TryBodyguardBlock();
-    if (!acted && emergency) acted = v060TryPlayDefensiveCard() || acted;
-    if (!acted) acted = v058TryAbsorb() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-    if (!acted) acted = v058TryPlayCard() || acted;
-    if (!acted) acted = v065TryCallTheTideForBot() || acted;
-    if (!acted) acted = v071TryBodyguardBlock() || acted;
-    if (!acted) acted = v058TryMove() || acted;
-    if (!acted && !emergency) acted = v060TryLeaderRetreat() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-
-    if (!acted) {
+    const actions = [
+      v060TryLeaderRetreat, v071TryBodyguardAttack, v071TryBodyguardBlock,
+      ...(emergency ? [v060TryPlayDefensiveCard] : []),
+      v058TryAbsorb, v058TryAttack, v058TryPlayCard, v065TryCallTheTideForBot,
+      v071TryBodyguardBlock, v058TryMove,
+      ...(!emergency ? [v060TryLeaderRetreat] : []),
+      v058TryAttack
+    ];
+    for (const action of actions) {
+      if (!stillBotTurn() || action()) return;
+    }
+    if (stillBotTurn()) {
       v058BotLog("has no useful legal action and ends turn.");
-      endTurn();
-      return;
+      finishTurn();
     }
   } catch (e) {
-    v058BotLog(`encountered an error: ${e.message}. Ending turn safely.`);
-    try { endTurn(); } catch (endErr) { setMessage(endErr.message); }
-    return;
+    if (!endingTurn && stillBotTurn()) {
+      v058BotLog(`encountered an error: ${e.message}. Ending turn safely.`);
+      try { finishTurn(); } catch (endErr) { setMessage(endErr.message); }
+    } else {
+      setMessage(e.message);
+    }
   } finally {
     v058BotState.busy = false;
-    v058UpdateBotPanel();
+    v058MaybeScheduleBot("next step");
   }
-
-  v058MaybeScheduleBot("next step");
 };
 
 function v071BotLeaderGuardMetadata() {
@@ -12854,9 +12882,10 @@ if (typeof v072BestEnemyInspect === "function") {
 }
 
 function v073BotModeActive() {
-  return !!state?.matchSetup && state.matchSetup.opponentMode === "bot" && state.matchSetup.botControls === "P2";
+  return v058BotEnabled();
 }
 function v073EnableP2BotNow() {
+  if ((state?.seatCount || 2) > 2 || window.CornOnline?.session?.active) return;
   state.matchSetup = state.matchSetup || {};
   state.matchSetup.opponentMode = "bot";
   state.matchSetup.botControls = "P2";
@@ -12866,11 +12895,8 @@ function v073EnableP2BotNow() {
     v025CurrentMatchConfig.botControls = "P2";
     v025CurrentMatchConfig.botProfile = "Playtest Bot Alpha";
   }
-  if (window.v058BotState) {
-    v058BotState.takeover = false;
-    v058BotState.paused = false;
-    v058BotState.busy = false;
-  }
+  v058BotState.takeover = false;
+  v058BotState.paused = false;
   log?.("Bot Recovery: P2 bot enabled mid-match.");
   setMessage("P2 bot enabled. It will act on P2 turns.");
   v058MaybeScheduleBot?.("v0.73 enable bot now");
@@ -12879,11 +12905,8 @@ function v073EnableP2BotNow() {
 }
 
 function v073KickBotIfStuck(reason = "watchdog") {
-  if (!v073BotModeActive()) return false;
-  if (state.activePlayer !== "P2") return false;
-  if (!window.v058BotState || v058BotState.paused || v058BotState.busy) return false;
-  if (state.winner) return false;
-  v058MaybeScheduleBot?.(`v0.73 ${reason}`);
+  if (!v058IsBotTurn() || v058BotState.paused || v058BotState.busy) return false;
+  v058MaybeScheduleBot(`v0.73 ${reason}`);
   return true;
 }
 
@@ -12910,23 +12933,29 @@ function v073UpdateBotRecoveryPanel() {
   const p = document.getElementById("botRecoveryPanelV073");
   if (!p || !state) return;
   const active = v073BotModeActive();
-  const botTurn = active && state.activePlayer === "P2";
-  const paused = !!window.v058BotState?.paused;
-  const busy = !!window.v058BotState?.busy;
-  const modeLabel = active ? "P2 Bot enabled" : "Local human mode — bot off";
-  const status = botTurn ? (paused ? "Bot paused on P2 turn" : busy ? "Bot acting" : "Bot turn ready") : active ? "Waiting for P2 turn" : "Bot will not act unless enabled";
+  const online = !!window.CornOnline?.session?.active;
+  const botSeats = v058BotSeats();
+  const botTurn = active && botSeats.includes(state.activePlayer);
+  const { paused, busy } = v058BotState;
+  const modeLabel = active ? `Bot seats: ${botSeats.join(", ")}` : "Bot off";
+  const status = online && active ? "The host runs online bot turns."
+    : botTurn ? (paused ? `Bot paused on ${state.activePlayer} turn` : busy ? "Bot acting" : "Bot turn ready")
+      : active ? "Waiting for a bot turn" : "Choose bot seats in Match Setup.";
+  const enable = !online && (state.seatCount || 2) === 2;
   p.innerHTML = `<h3>Bot Recovery</h3>
     <div class="status"><strong>${escapeHtml(modeLabel)}</strong><br>${escapeHtml(status)}</div>
-    <button type="button" id="enableBotNowV073">Enable P2 Bot Now</button>
-    <button type="button" id="kickBotNowV073">Kick Bot Step</button>
-    <button type="button" id="pauseBotV073">${paused ? "Resume Bot" : "Pause Bot"}</button>
-    <div class="status">If the panel says local human mode, the bot will not move. Use Enable P2 Bot Now or tick Play against bot before starting a match.</div>`;
+    ${enable ? '<button type="button" id="enableBotNowV073">Enable P2 Bot Now</button>' : ""}
+    ${!online && active ? `
+      <button type="button" id="kickBotNowV073">Kick Bot Step</button>
+      <button type="button" id="pauseBotV073">${paused ? "Resume Bot" : "Pause Bot"}</button>
+    ` : ""}`;
   document.getElementById("enableBotNowV073")?.addEventListener("click", v073EnableP2BotNow);
-  document.getElementById("kickBotNowV073")?.addEventListener("click", () => { if (!v073KickBotIfStuck("manual kick")) setMessage("Bot kick had no effect: bot is off, paused, busy, or it is not P2's turn."); });
+  document.getElementById("kickBotNowV073")?.addEventListener("click", () => {
+    if (!v073KickBotIfStuck("manual kick")) setMessage("A bot step can start on an unpaused bot turn.");
+  });
   document.getElementById("pauseBotV073")?.addEventListener("click", () => {
-    if (!window.v058BotState) return;
-    v058BotState.paused = !v058BotState.paused;
-    if (!v058BotState.paused) v058MaybeScheduleBot?.("v0.73 resume");
+    if (paused) v058ResumeBot();
+    else v058PauseBot();
     v073UpdateBotRecoveryPanel();
   });
   v073ApplyDeclutterState();
