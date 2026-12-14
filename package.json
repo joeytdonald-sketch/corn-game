@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test test/server/*.test.js",
-    "check": "node --check game.js && node --check multiplayer-client.js && node --check server/index.js && node --check server/room-manager.js && node --check test/server/room-manager.test.js && node --check test/server/websocket.test.js"
+    "check": "node --check game.js && node --check multiseat.js && node --check multiplayer-client.js && node --check server/index.js && node --check server/room-manager.js && node --check test/server/room-manager.test.js && node --check test/server/websocket.test.js && node --check test/server/multiseat.test.js"
   },
   "engines": {
     "node": ">=20"

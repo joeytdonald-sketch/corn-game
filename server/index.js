@@ -16,6 +16,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/game.js",
   "/styles.css",
   "/multiplayer-client.js",
+  "/multiseat.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
@@ -208,7 +209,11 @@ export function createServer(options = {}) {
 
   const handleCreateRoom = (socket, message) => {
     if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
-    const result = roomManager.createRoom({ clientId: message.clientId, connection: socket });
+    const result = roomManager.createRoom({
+      clientId: message.clientId,
+      connection: socket,
+      seatCount: message.seatCount ?? undefined
+    });
     socketMembership.set(socket, {
       roomCode: result.roomCode,
       clientId: message.clientId,
@@ -218,6 +223,7 @@ export function createServer(options = {}) {
       type: "ROOM_CREATED",
       roomCode: result.roomCode,
       assignedPlayer: result.assignedPlayer,
+      seatCount: result.seatCount,
       revision: result.revision,
       snapshot: result.snapshot
     });
@@ -251,9 +257,9 @@ export function createServer(options = {}) {
       revision: result.revision,
       snapshot: result.snapshot,
       reconnected: result.reconnected,
-      peerConnected: Boolean(
-        result.status.players[result.assignedPlayer === "P1" ? "P2" : "P1"].connected
-      )
+      seatCount: result.seatCount,
+      peerConnected: Object.entries(result.status.players)
+        .some(([seatId, seat]) => seatId !== result.assignedPlayer && seat.connected)
     });
     broadcastRoom(result.roomCode, {
       type: "PEER_JOINED",

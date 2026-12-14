@@ -1,0 +1,730 @@
+// ---- v0.112 Multi-seat layer: 3- and 4-player free-for-all ----
+//
+// Loaded after game.js and before multiplayer-client.js. Like the earlier
+// layers, it wraps the functions it changes. With two seats, every wrapper
+// hands straight back to the original code, so two-player matches, saves and
+// snapshots stay exactly as before.
+//
+// Board layout: seat zones are the P1 zone rotated around the board centre.
+//   2 players: P1 0°, P2 180° (the original layout).
+//   3 players: P1 0°, P2 120°, P3 240° (alternate board edges).
+//   4 players: P1 0°, P2 60°, P3 180°, P4 240° (two opposite pairs).
+// Elimination: a fallen Leader eliminates that seat (units leave the board,
+// hand is discarded). The last Leader standing wins.
+
+const MS_VERSION = "v0.112";
+const MS_ALL_SEATS = ["P1", "P2", "P3", "P4"];
+const MS_EXTRA_SEATS = ["P3", "P4"];
+// Rotation of the P1 zone, in 60° steps, for each seat at each table size.
+const MS_ROTATIONS = {
+  2: { P1: 0, P2: 3 },
+  3: { P1: 0, P2: 2, P3: 4 },
+  4: { P1: 0, P2: 1, P3: 3, P4: 4 }
+};
+// Mana Wells by table size. 3 players: each well is 7 hexes from two leaders'
+// start tiles and 10 from the third. 4 players: every seat has two wells at 6
+// and two at 10, and each well is shared by exactly two seats.
+const MS_WELLS = {
+  3: [
+    { id: "seam_well_p1_p2", name: "P1–P2 Seam Well", q: -2, r: 1 },
+    { id: "seam_well_p2_p3", name: "P2–P3 Seam Well", q: 1, r: -2 },
+    { id: "seam_well_p3_p1", name: "P3–P1 Seam Well", q: 1, r: 1 }
+  ],
+  4: [
+    { id: "well_p1_p2", name: "P1–P2 Well", q: -2, r: 2 },
+    { id: "well_p2_p3", name: "P2–P3 Well", q: -2, r: -2 },
+    { id: "well_p3_p4", name: "P3–P4 Well", q: 2, r: -2 },
+    { id: "well_p4_p1", name: "P4–P1 Well", q: 2, r: 2 }
+  ]
+};
+const MS_DEFAULT_FACTIONS = { P3: "Elphin", P4: "Humanum" };
+const MS_SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+const MS_DAMAGE_LEDGER_LIMIT = 600;
+
+// While a match is being built, the new state is not assigned yet, so the
+// seat count comes from here instead of state.seatCount.
+let msPendingSeatCount = null;
+
+function msClampSeatCount(value) {
+  const n = Number(value);
+  return n === 3 || n === 4 ? n : 2;
+}
+function msSeatCount() {
+  if (msPendingSeatCount) return msPendingSeatCount;
+  return msClampSeatCount(typeof state === "undefined" ? 2 : state?.seatCount);
+}
+function msIsMulti() { return msSeatCount() > 2; }
+function msSeats(n = msSeatCount()) { return MS_ALL_SEATS.slice(0, n); }
+function msIsSeat(id) { return msSeats().includes(id); }
+function msRotateHex(h, steps) {
+  let q = h.q, r = h.r;
+  for (let i = 0; i < steps; i++) {
+    const nq = -r;
+    const nr = q + r;
+    q = nq;
+    r = nr;
+  }
+  return { q, r };
+}
+
+// ---- Zones, facing, board cells ----
+
+const msOriginalP1ZoneCells = p1ZoneCells;
+const msOriginalP2ZoneCells = p2ZoneCells;
+const msZoneKeyCache = {};
+
+function msZoneCells(owner, n = msSeatCount()) {
+  if (n === 2) {
+    if (owner === "P1") return msOriginalP1ZoneCells();
+    if (owner === "P2") return msOriginalP2ZoneCells();
+    return [];
+  }
+  const steps = MS_ROTATIONS[n]?.[owner];
+  if (steps == null) return [];
+  return msOriginalP1ZoneCells().map(h => msRotateHex(h, steps));
+}
+function msZoneKeys(owner, n = msSeatCount()) {
+  const cacheKey = `${n}:${owner}`;
+  if (!msZoneKeyCache[cacheKey]) msZoneKeyCache[cacheKey] = new Set(msZoneCells(owner, n).map(h => key(h.q, h.r)));
+  return msZoneKeyCache[cacheKey];
+}
+function msZoneOwnerAt(h, n = msSeatCount()) {
+  const k = key(h.q, h.r);
+  return msSeats(n).find(seat => msZoneKeys(seat, n).has(k)) || null;
+}
+function msFacing(owner, n = msSeatCount()) {
+  const steps = MS_ROTATIONS[n]?.[owner];
+  // DIRECTIONS index i rotates to i - 1 for each 60° step of the zone rotation.
+  return steps == null ? 0 : (6 - steps) % 6;
+}
+
+p1ZoneCells = function() { return msZoneCells("P1"); };
+p2ZoneCells = function() { return msZoneCells("P2"); };
+isPlayerZone = function(h, owner) {
+  if (!h || !msIsSeat(owner)) return false;
+  return msZoneKeys(owner).has(key(h.q, h.r));
+};
+isPlayableCell = function(h) {
+  return isMainBoard(h) || !!msZoneOwnerAt(h);
+};
+allCells = function() {
+  const map = new Map();
+  for (const h of mainBoardCells()) map.set(key(h.q, h.r), h);
+  for (const seat of msSeats()) {
+    for (const h of msZoneCells(seat)) map.set(key(h.q, h.r), h);
+  }
+  return [...map.values()];
+};
+zoneEntryCells = function(owner) {
+  const seen = new Map();
+  for (const z of msZoneCells(owner)) {
+    for (const h of DIRECTIONS.map(d => add(z, d))) {
+      if (isMainBoard(h)) seen.set(key(h.q, h.r), h);
+    }
+  }
+  return [...seen.values()];
+};
+v025TipCell = function(owner) {
+  const zone = msZoneCells(owner);
+  return zone[zone.length - 1];
+};
+
+const msPreviousMakeUnitFromCard = makeUnitFromCard;
+makeUnitFromCard = function(card, owner, pos) {
+  const unit = msPreviousMakeUnitFromCard.apply(this, arguments);
+  if (unit && msIsMulti()) unit.facing = msFacing(owner);
+  return unit;
+};
+
+// ---- Mana Wells ----
+
+const msPreviousManaWells = v061ManaWells;
+v061ManaWells = function() {
+  const n = msSeatCount();
+  if (n === 2) return msPreviousManaWells();
+  return MS_WELLS[n].map(w => ({ ...w, pos: { q: w.q, r: w.r } }));
+};
+function msWellListText() {
+  return v061ManaWells().map(w => `${w.name} (${w.q},${w.r})`).join(", ");
+}
+
+// ---- Turn order and elimination ----
+
+function msIsEliminated(seat) { return !!state?.eliminated?.[seat]; }
+function msAliveSeats() { return msSeats().filter(seat => !msIsEliminated(seat)); }
+function msNextSeat(from = state.activePlayer) {
+  const order = msSeats();
+  const start = order.indexOf(from);
+  for (let step = 1; step <= order.length; step++) {
+    const seat = order[(start + step) % order.length];
+    if (!msIsEliminated(seat)) return seat;
+  }
+  return from;
+}
+
+const msPreviousInactivePlayerId = inactivePlayerId;
+inactivePlayerId = function() {
+  if (!msIsMulti()) return msPreviousInactivePlayerId.apply(this, arguments);
+  return msNextSeat();
+};
+
+// The base endTurn advances the round only when P1 is next. With P1
+// eliminated that never happens, so the round number is corrected here.
+const msPreviousEndTurn = endTurn;
+endTurn = function() {
+  if (!msIsMulti() || !state) return msPreviousEndTurn.apply(this, arguments);
+  const order = msSeats();
+  const before = state.activePlayer;
+  const roundBefore = state.turnNumber;
+  const result = msPreviousEndTurn.apply(this, arguments);
+  const after = state.activePlayer;
+  if (!state.winner && after !== before) {
+    const wrapped = order.indexOf(after) <= order.indexOf(before);
+    const expected = roundBefore + (wrapped ? 1 : 0);
+    if (state.turnNumber !== expected) {
+      state.turnNumber = expected;
+      render();
+    }
+  }
+  return result;
+};
+
+function msRewriteRecentLog(pattern, replacer) {
+  for (const list of [state?.log, state?.fullLog]) {
+    if (!Array.isArray(list)) continue;
+    for (let i = Math.max(0, list.length - 16); i < list.length; i++) {
+      if (typeof list[i] === "string" && pattern.test(list[i])) list[i] = list[i].replace(pattern, replacer);
+    }
+  }
+}
+
+function msEliminate(seat, reason) {
+  if (!state || !msIsSeat(seat) || msIsEliminated(seat)) return false;
+  state.eliminated = state.eliminated || {};
+  state.eliminated[seat] = { round: state.turnNumber, reason, place: msAliveSeats().length };
+  const player = state.players[seat];
+  for (const unit of state.units) {
+    if (!unit.alive || unit.owner !== seat) continue;
+    unit.alive = false;
+    if (unit.cardId && player && unit.type !== "Leader") player.graveyard.push(unit.cardId);
+  }
+  if (player) {
+    player.discard = [...(player.discard || []), ...(player.hand || [])];
+    player.hand = [];
+  }
+  log(`${seat} is eliminated (${reason}). Their units leave the board and their hand is discarded.`);
+  return true;
+}
+
+function msCheckLastStanding(fallen = []) {
+  if (!state || state.winner) return;
+  const alive = msAliveSeats();
+  if (alive.length === 1) {
+    state.winner = alive[0];
+  } else if (alive.length === 0 && fallen.length) {
+    // Simultaneous final knockout: the active player takes it if they were
+    // part of it, otherwise the first seat to fall in this step.
+    state.winner = fallen.includes(state.activePlayer) ? state.activePlayer : fallen[0];
+    log(`The last Leaders fell together; ${state.winner} takes the win.`);
+  }
+  if (state.winner) {
+    log(`${state.winner} is the last Leader standing and wins!`);
+    setMessage(`GAME WON — ${state.winner} wins!`);
+  }
+}
+
+const msPreviousCleanupDead = cleanupDead;
+cleanupDead = function() {
+  if (!msIsMulti() || !state) return msPreviousCleanupDead.apply(this, arguments);
+  const fallen = state.units
+    .filter(u => u.alive && u.type === "Leader" && u.health <= 0)
+    .map(u => u.owner);
+  const winnerBefore = state.winner;
+  const result = msPreviousCleanupDead.apply(this, arguments);
+  if (!fallen.length) return result;
+  // The base rule ends the match on the first Leader death; here it only
+  // eliminates that seat.
+  if (!winnerBefore) state.winner = null;
+  msRewriteRecentLog(/^(P\d)'s Leader has fallen\. P\d wins!$/, "$1's Leader has fallen.");
+  for (const seat of fallen) msEliminate(seat, "Leader fell");
+  msCheckLastStanding(fallen);
+  if (!state.winner) {
+    const names = fallen.join(" and ");
+    const activeOut = fallen.includes(state.activePlayer);
+    setMessage(`${names} ${fallen.length === 1 ? "is" : "are"} eliminated.${activeOut ? " End the turn to continue." : ""}`);
+  }
+  return result;
+};
+
+function msConcede(event) {
+  if (!msIsMulti() || !state) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (state.winner) return setMessage(`Game already over — ${state.winner} has won.`);
+  const seat = state.activePlayer;
+  if (!confirm(`${seat}: concede and leave the match? The other players keep playing.`)) return;
+  log(`${seat} concedes.`);
+  msEliminate(seat, "conceded");
+  msCheckLastStanding([seat]);
+  if (state.winner) {
+    if (typeof v027ShowTurnBanner === "function") v027ShowTurnBanner(`${state.winner} wins`);
+    render();
+  } else {
+    endTurn();
+  }
+}
+
+// ---- Damage ledger (who hit whom), for playtest measurement ----
+
+const msPreviousDealDamage = dealDamage;
+dealDamage = function(source, target, amount, sourceText) {
+  const result = msPreviousDealDamage.apply(this, arguments);
+  if (result && target && msIsMulti()) {
+    state.damageLedger = state.damageLedger || [];
+    // [round, attacker seat or "-", target seat, 1 if Leader hit, amount]
+    state.damageLedger.push([state.turnNumber, source?.owner || "-", target.owner, target.type === "Leader" ? 1 : 0, amount]);
+    if (state.damageLedger.length > MS_DAMAGE_LEDGER_LIMIT) state.damageLedger.shift();
+  }
+  return result;
+};
+function msLeaderDamageMatrix() {
+  const matrix = {};
+  for (const [, from, to, leaderHit, amount] of state?.damageLedger || []) {
+    if (!leaderHit) continue;
+    matrix[to] = matrix[to] || {};
+    matrix[to][from] = (matrix[to][from] || 0) + amount;
+  }
+  return matrix;
+}
+
+// ---- Threat preview: show danger from every opponent, not just one ----
+
+const msPreviousThreatEnemyPlayer = v069ThreatEnemyPlayer;
+v069ThreatEnemyPlayer = function() {
+  if (!msIsMulti()) return msPreviousThreatEnemyPlayer.apply(this, arguments);
+  return "all opponents";
+};
+const msPreviousEnemyUnits = v069EnemyUnits;
+v069EnemyUnits = function() {
+  if (!msIsMulti()) return msPreviousEnemyUnits.apply(this, arguments);
+  const me = v069ThreatPerspectivePlayer();
+  return state?.units ? state.units.filter(u => u.alive && u.owner !== me) : [];
+};
+const msPreviousEnemyHandSpells = v069EnemyHandSpells;
+v069EnemyHandSpells = function() {
+  if (!msIsMulti()) return msPreviousEnemyHandSpells.apply(this, arguments);
+  const me = v069ThreatPerspectivePlayer();
+  return msAliveSeats()
+    .filter(seat => seat !== me)
+    .flatMap(seat => state.players[seat]?.hand || [])
+    .map(id => CARD_DB[id])
+    .filter(card => card && card.type === "Spell");
+};
+
+// ---- Match setup ----
+
+function msFallbackDeckId(faction) {
+  if (faction === "Humanum") return "humanum_starter";
+  if (faction === "Nereids") return "nereids_starter";
+  return (typeof v026FactionDecks === "function" ? v026FactionDecks(faction)[0]?.id : null) || null;
+}
+
+function msPassable(h) {
+  return isPlayableCell(h) && terrainAt(h) !== Terrain.MOUNTAIN;
+}
+function msSeatsConnected(a, b) {
+  const goals = new Set(zoneEntryCells(b).filter(msPassable).map(h => key(h.q, h.r)));
+  const queue = zoneEntryCells(a).filter(msPassable);
+  const seen = new Set(queue.map(h => key(h.q, h.r)));
+  while (queue.length) {
+    const cur = queue.shift();
+    if (goals.has(key(cur.q, cur.r))) return true;
+    for (const next of DIRECTIONS.map(d => add(cur, d))) {
+      const k = key(next.q, next.r);
+      if (seen.has(k) || !msPassable(next)) continue;
+      seen.add(k);
+      queue.push(next);
+    }
+  }
+  return false;
+}
+// The base terrain generator only guarantees a P1–P2 path. Make sure every
+// pair of seats can reach each other by clearing Mountains toward the centre.
+function msEnsureConnectivity() {
+  const seats = msSeats();
+  let carved = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    let broken = false;
+    for (let i = 0; i < seats.length; i++) {
+      for (let j = i + 1; j < seats.length; j++) {
+        if (msSeatsConnected(seats[i], seats[j])) continue;
+        broken = true;
+        for (const seat of [seats[i], seats[j]]) {
+          const entries = zoneEntryCells(seat);
+          const start = entries[Math.floor(entries.length / 2)];
+          for (const h of axialLine(start, { q: 0, r: 0 })) {
+            const k = key(h.q, h.r);
+            if (state.terrain[k] === Terrain.MOUNTAIN) {
+              delete state.terrain[k];
+              carved++;
+            }
+          }
+        }
+      }
+    }
+    if (!broken) break;
+  }
+  if (carved) log(`Setup cleared ${carved} Mountain tile${carved === 1 ? "" : "s"} so every seat can reach every other seat.`);
+}
+
+function msSetUpExtraSeats(cfg, n) {
+  state.seatCount = n;
+  state.seatOrder = msSeats(n);
+  state.eliminated = {};
+  state.damageLedger = [];
+  const p2Leader = state.units.find(u => u.owner === "P2" && u.type === "Leader");
+  if (p2Leader) p2Leader.facing = msFacing("P2", n);
+  const template = state.players.P2;
+  for (const seat of MS_EXTRA_SEATS.slice(0, n - 2)) {
+    const lower = seat.toLowerCase();
+    const faction = cfg[`${lower}Faction`] || MS_DEFAULT_FACTIONS[seat];
+    const leaderId = cfg[`${lower}Leader`] || v025LeaderOptionsForFaction(faction)[0]?.id;
+    const deckId = cfg[`${lower}Deck`] || msFallbackDeckId(faction);
+    const list = v026DeckForMatch(deckId, faction);
+    const shuffled = v025Shuffle(list, `${cfg.terrainSeed}|${seat}|${faction}|${deckId}`);
+    const opening = v025DrawOpeningHand(shuffled, cfg.startingHandSize);
+    state.players[seat] = {
+      ...clone(template),
+      name: `${seat} — ${faction}`,
+      faction,
+      leaderId,
+      deckId,
+      manaMax: Math.max(0, (cfg.startingMana ?? 1) - 1),
+      manaCurrent: 0,
+      deck: opening.deck,
+      hand: opening.hand,
+      discard: [],
+      graveyard: []
+    };
+    const leader = v025LeaderUnit(leaderId, seat, v025TipCell(seat));
+    leader.facing = msFacing(seat, n);
+    state.units.push(leader);
+    log(`${seat}: ${faction} (${LEADER_DB[leaderId]?.name || leaderId}) joins the match.`);
+  }
+  msEnsureConnectivity();
+  v061EnsureManaWellTerrain();
+  state.manaWells = v061ManaWellSummary();
+  msRewriteRecentLog(/^Mana Wells fixed at .*$/, `Mana Wells fixed at ${msWellListText()}; setup terrain kept them passable.`);
+  msRewriteRecentLog(/^Mana Wells active: .*$/, `Mana Wells active: ${msWellListText()}. Occupy at start of turn for +1 Mana each.`);
+  log(`${n}-player free-for-all. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader eliminates that player; the last Leader standing wins.`);
+}
+
+const msPreviousStartConfiguredMatch = startConfiguredMatch;
+startConfiguredMatch = function(config, options = {}) {
+  const n = msClampSeatCount(config?.seatCount);
+  if (n === 2) return msPreviousStartConfiguredMatch.apply(this, arguments);
+  const cfg = clone(config);
+  cfg.seatCount = n;
+  cfg.opponentMode = "local";
+  cfg.botControls = null;
+  cfg.botProfile = null;
+  msPendingSeatCount = n;
+  let result;
+  try {
+    result = msPreviousStartConfiguredMatch.call(this, cfg, options);
+    if (state) msSetUpExtraSeats(cfg, n);
+  } finally {
+    msPendingSeatCount = null;
+  }
+  render();
+  return result;
+};
+
+const msPreviousReadSetupConfig = readSetupConfig;
+readSetupConfig = function() {
+  const cfg = msPreviousReadSetupConfig.apply(this, arguments);
+  const n = msClampSeatCount(document.getElementById("setupSeatCount")?.value);
+  if (n > 2) {
+    cfg.seatCount = n;
+    cfg.opponentMode = "local";
+    cfg.botControls = null;
+    cfg.botProfile = null;
+    for (const seat of MS_EXTRA_SEATS.slice(0, n - 2)) {
+      const lower = seat.toLowerCase();
+      cfg[`${lower}Faction`] = document.getElementById(`setup${seat}Faction`)?.value || MS_DEFAULT_FACTIONS[seat];
+      cfg[`${lower}Leader`] = document.getElementById(`setup${seat}Leader`)?.value || null;
+      cfg[`${lower}Deck`] = document.getElementById(`setup${seat}Deck`)?.value || null;
+    }
+  }
+  return cfg;
+};
+
+function msSetupSeatFieldsetHtml(seat) {
+  const factions = ["Humanum", "Nereids", "Elphin"];
+  const preferred = MS_DEFAULT_FACTIONS[seat];
+  const ordered = [preferred, ...factions.filter(f => f !== preferred)];
+  return `
+    <legend>Player ${seat.slice(1)}</legend>
+    <label>Faction
+      <select id="setup${seat}Faction">${ordered.map(f => `<option value="${f}">${f}</option>`).join("")}</select>
+    </label>
+    <label>Leader
+      <select id="setup${seat}Leader"></select>
+    </label>
+    <label>Deck
+      <select id="setup${seat}Deck"></select>
+    </label>
+    <div id="setup${seat}DeckInfo" class="setup-deck-info kv">Deck info loading…</div>`;
+}
+
+function msRefreshSetupSeat(seat) {
+  populateSetupLeaders(seat);
+  if (typeof v026PopulateSetupDecks === "function") {
+    const setupVisible = document.getElementById("setupScreen")?.classList.contains("hidden") === false;
+    v026PopulateSetupDecks(seat);
+    // The base deck refresh reopens the setup screen; keep it as it was.
+    if (!setupVisible && typeof showSetupScreen === "function") showSetupScreen(false);
+  }
+  const deck = document.getElementById(`setup${seat}Deck`);
+  const info = document.getElementById(`setup${seat}DeckInfo`);
+  const faction = document.getElementById(`setup${seat}Faction`)?.value;
+  if (deck && info && typeof v026DeckInfoText === "function") info.textContent = v026DeckInfoText(deck.value, faction);
+}
+
+function msApplySetupSeatCount() {
+  const select = document.getElementById("setupSeatCount");
+  const n = msClampSeatCount(select?.value);
+  for (const seat of MS_EXTRA_SEATS) {
+    const fieldset = document.getElementById(`msSetup${seat}`);
+    if (fieldset) fieldset.hidden = MS_ALL_SEATS.indexOf(seat) >= n;
+  }
+  const onlineActive = !!window.CornOnline?.session?.active;
+  const bot = document.getElementById("setupBotOpponent");
+  const mode = document.getElementById("setupOpponentMode");
+  if (bot) {
+    if (n > 2) bot.checked = false;
+    bot.disabled = n > 2 || onlineActive;
+    bot.closest("label")?.classList.toggle("ms-disabled", n > 2);
+  }
+  if (mode && n > 2) mode.value = "local";
+  const note = document.getElementById("msSeatNote");
+  if (note) {
+    note.textContent = n > 2
+      ? `${n}-player free-for-all: a fallen Leader eliminates that player; the last Leader standing wins. The bot is 2-player only.`
+      : "";
+  }
+}
+
+function msInstallSetupControls() {
+  const p2Fieldset = document.getElementById("setupP2Faction")?.closest("fieldset");
+  const rules = document.getElementById("setupHandSize")?.closest("fieldset");
+  if (!p2Fieldset || !rules || document.getElementById("setupSeatCount")) return;
+  const seatLabel = document.createElement("label");
+  seatLabel.innerHTML = `Players
+    <select id="setupSeatCount">
+      <option value="2">2 players</option>
+      <option value="3">3 players (free-for-all)</option>
+      <option value="4">4 players (free-for-all)</option>
+    </select>`;
+  rules.insertBefore(seatLabel, rules.querySelector("label"));
+  const note = document.createElement("p");
+  note.id = "msSeatNote";
+  note.className = "ms-seat-note kv";
+  rules.appendChild(note);
+
+  let anchor = p2Fieldset;
+  for (const seat of MS_EXTRA_SEATS) {
+    const fieldset = document.createElement("fieldset");
+    fieldset.id = `msSetup${seat}`;
+    fieldset.className = `ms-setup-seat ms-setup-${seat.toLowerCase()}`;
+    fieldset.hidden = true;
+    fieldset.innerHTML = msSetupSeatFieldsetHtml(seat);
+    anchor.after(fieldset);
+    anchor = fieldset;
+    document.getElementById(`setup${seat}Faction`).addEventListener("change", () => msRefreshSetupSeat(seat));
+    document.getElementById(`setup${seat}Deck`).addEventListener("change", () => {
+      const info = document.getElementById(`setup${seat}DeckInfo`);
+      const faction = document.getElementById(`setup${seat}Faction`)?.value;
+      if (info && typeof v026DeckInfoText === "function") info.textContent = v026DeckInfoText(document.getElementById(`setup${seat}Deck`).value, faction);
+    });
+    msRefreshSetupSeat(seat);
+  }
+  document.getElementById("setupSeatCount").addEventListener("change", msApplySetupSeatCount);
+  msApplySetupSeatCount();
+}
+
+// Lets the online client fix the table size to the room's seat count.
+function msLockSetupSeatCount(n) {
+  const select = document.getElementById("setupSeatCount");
+  if (!select) return;
+  if (n) {
+    select.value = String(msClampSeatCount(n));
+    select.disabled = true;
+  } else {
+    select.disabled = false;
+  }
+  msApplySetupSeatCount();
+}
+
+// ---- Board decoration and seat status strip ----
+
+function msDecorateBoard() {
+  if (!msIsMulti()) return;
+  const board = document.getElementById("boardSvg");
+  if (!board) return;
+  for (const poly of board.querySelectorAll("polygon.hex")) {
+    if (poly.dataset.q == null) continue;
+    const owner = msZoneOwnerAt({ q: Number(poly.dataset.q), r: Number(poly.dataset.r) });
+    if (owner === "P3" || owner === "P4") poly.classList.add(`zone-${owner.toLowerCase()}`);
+  }
+  const owners = new Map(state.units.map(u => [u.id, u.owner]));
+  for (const token of board.querySelectorAll("g.unit-token")) {
+    const owner = owners.get(token.dataset.v067UnitId);
+    if (owner === "P3" || owner === "P4") {
+      token.classList.remove("p1", "p2");
+      token.classList.add(owner.toLowerCase());
+    }
+  }
+}
+
+function msSeatStripHtml() {
+  const matrix = msLeaderDamageMatrix();
+  return msSeats().map(seat => {
+    const player = state.players[seat] || {};
+    const leader = state.units.find(u => u.owner === seat && u.type === "Leader");
+    const out = msIsEliminated(seat);
+    const wells = typeof v061ManaWellsControlledBy === "function" ? v061ManaWellsControlledBy(seat).length : 0;
+    const taken = Object.entries(matrix[seat] || {}).map(([from, amount]) => `${from === "-" ? "effects" : from}: ${amount}`).join(", ");
+    const classes = ["ms-seat", `ms-seat-${seat.toLowerCase()}`];
+    if (seat === state.activePlayer && !state.winner) classes.push("ms-seat-active");
+    if (out) classes.push("ms-seat-out");
+    if (state.winner === seat) classes.push("ms-seat-winner");
+    const health = out ? "Out" : leader ? `${Math.max(0, leader.health)}/${leader.maxHealth}` : "—";
+    const title = `${seat} — ${player.faction || ""}. Leader damage taken: ${taken || "none"}.`;
+    return `<span class="${classes.join(" ")}" title="${escapeHtml(title)}">
+      <strong>${seat}</strong> ${escapeHtml(player.faction || "")}
+      · ♥ ${health} · Hand ${(player.hand || []).length} · Wells ${wells}${out ? ` · ${escapeHtml(state.eliminated[seat].reason)}` : ""}
+    </span>`;
+  }).join("");
+}
+
+function msRenderSeatStrip() {
+  let strip = document.getElementById("msSeatStrip");
+  if (!msIsMulti() || !state) {
+    if (strip) strip.hidden = true;
+    return;
+  }
+  if (!strip) {
+    const host = document.querySelector('[aria-label="Board play area"]') || document.querySelector(".topbar");
+    if (!host) return;
+    strip = document.createElement("div");
+    strip.id = "msSeatStrip";
+    strip.className = "ms-seat-strip";
+    strip.setAttribute("aria-label", "Players");
+    host.appendChild(strip);
+  }
+  strip.hidden = false;
+  const html = msSeatStripHtml();
+  if (strip.dataset.html !== html) {
+    strip.dataset.html = html;
+    strip.innerHTML = html;
+  }
+}
+
+// The board's view box is tuned for the two-player layout and crops the
+// extra zones, so 3- and 4-player matches fit the view to the drawn board.
+let msBoardFitted = false;
+function msFitBoardView() {
+  const board = document.getElementById("boardSvg");
+  if (!board || typeof board.getBBox !== "function") return;
+  if (!msIsMulti()) {
+    if (msBoardFitted && typeof v053ViewBoxFor === "function") board.setAttribute("viewBox", v053ViewBoxFor());
+    msBoardFitted = false;
+    return;
+  }
+  const box = board.getBBox();
+  if (!box.width || !box.height) return;
+  const pad = 16;
+  board.setAttribute("viewBox", [box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2].map(Math.round).join(" "));
+  msBoardFitted = true;
+}
+
+const msPreviousRenderBoard = renderBoard;
+renderBoard = function() {
+  const result = msPreviousRenderBoard.apply(this, arguments);
+  try { msDecorateBoard(); } catch (error) { console.warn("Multi-seat board decoration failed", error); }
+  try { msFitBoardView(); } catch (error) { console.warn("Multi-seat board fit failed", error); }
+  return result;
+};
+const msPreviousRender = render;
+render = function() {
+  const result = msPreviousRender.apply(this, arguments);
+  try { msRenderSeatStrip(); } catch (error) { console.warn("Multi-seat status strip failed", error); }
+  try { msFitBoardView(); } catch (error) { console.warn("Multi-seat board fit failed", error); }
+  return result;
+};
+
+function msInstallStyles() {
+  if (document.getElementById("msStyles")) return;
+  const style = document.createElement("style");
+  style.id = "msStyles";
+  style.textContent = `
+    :root { --p3: ${MS_SEAT_COLORS.P3}; --p4: ${MS_SEAT_COLORS.P4}; }
+    .unit-token.p3 .body { stroke: var(--p3); stroke-width: 3; }
+    .unit-token.p4 .body { stroke: var(--p4); stroke-width: 3; }
+    .hex.zone-p3 { stroke: ${MS_SEAT_COLORS.P3} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
+    .hex.zone-p4 { stroke: ${MS_SEAT_COLORS.P4} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
+    .setup-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .ms-setup-seat[hidden] { display: none; }
+    .ms-setup-p3 legend { color: var(--p3); }
+    .ms-setup-p4 legend { color: var(--p4); }
+    .ms-seat-note { font-size: 12px; margin: 6px 0 0; }
+    .ms-disabled { opacity: 0.5; }
+    [aria-label="Board play area"] { position: relative; }
+    .ms-seat-strip { position: absolute; left: 10px; top: 250px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 11px; max-width: 260px; }
+    .ms-seat-strip[hidden] { display: none; }
+    .ms-seat { padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #f3ead2; }
+    .ms-seat-p1 strong { color: ${MS_SEAT_COLORS.P1}; }
+    .ms-seat-p2 strong { color: ${MS_SEAT_COLORS.P2}; }
+    .ms-seat-p3 strong { color: ${MS_SEAT_COLORS.P3}; }
+    .ms-seat-p4 strong { color: ${MS_SEAT_COLORS.P4}; }
+    .ms-seat-active { border-color: #f2c76b; box-shadow: 0 0 0 1px #f2c76b inset; }
+    .ms-seat-out { opacity: 0.5; text-decoration: line-through; }
+    .ms-seat-winner { border-color: #7ee08a; }
+    .v112-own-hand { margin-top: 8px; text-align: left; }
+    .v112-own-hand ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+    .v112-own-hand li { padding: 3px 8px; border-radius: 6px; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.15); font-size: 12px; }
+    .v112-own-hand li span { opacity: 0.7; margin-left: 6px; }
+    .v112-seat-field select { margin-left: 4px; }
+    .v112-skip-float { position: fixed; top: 140px; left: 42%; transform: translateX(-50%); z-index: 5000; padding: 8px 16px; border-radius: 999px; font-weight: 700; box-shadow: 0 4px 16px rgba(0,0,0,0.5); }
+    .v112-skip-float[hidden] { display: none; }
+  `;
+  document.head.appendChild(style);
+}
+
+function msMetadata() {
+  return {
+    version: MS_VERSION,
+    seatCount: msSeatCount(),
+    seatOrder: msSeats(),
+    eliminated: state?.eliminated || {},
+    manaWells: v061ManaWells().map(w => ({ id: w.id, q: w.q, r: w.r })),
+    leaderDamageMatrix: msLeaderDamageMatrix()
+  };
+}
+
+(function msInit() {
+  msInstallStyles();
+  msInstallSetupControls();
+  document.getElementById("concedeBtn")?.addEventListener("click", msConcede, true);
+  window.CornMultiSeat = {
+    version: MS_VERSION,
+    seatCount: msSeatCount,
+    seats: msSeats,
+    zoneCells: msZoneCells,
+    nextSeat: msNextSeat,
+    isEliminated: msIsEliminated,
+    lockSetupSeatCount: msLockSetupSeatCount,
+    metadata: msMetadata
+  };
+})();

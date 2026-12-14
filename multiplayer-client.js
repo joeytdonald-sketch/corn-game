@@ -6,7 +6,7 @@
   const SESSION_KEY = "corn-game-v0.111-room-session";
   const CLIENT_KEY = "corn-game-v0.111-client-id";
   const SERVER_KEY = "corn-game-v0.111-server-url";
-  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay";
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat";
   const DEV_CONTROL_SELECTOR = [
     "#drawBtn",
     "#addManaBtn",
@@ -36,6 +36,12 @@
     "setupP2Faction",
     "setupP2Leader",
     "setupP2Deck",
+    "setupP3Faction",
+    "setupP3Leader",
+    "setupP3Deck",
+    "setupP4Faction",
+    "setupP4Leader",
+    "setupP4Deck",
     "setupTerrainPreset",
     "setupTerrainSeed",
     "setupIncludeFlood",
@@ -43,6 +49,9 @@
     "setupStartingMana",
     "setupRerollSeedBtn"
   ];
+
+  const ALL_SEATS = ["P1", "P2", "P3", "P4"];
+  const SKIP_AFTER_MS = 25000;
 
   const online = {
     socket: null,
@@ -57,6 +66,10 @@
     revision: 0,
     roomStarted: false,
     peerConnected: false,
+    seatCount: 2,
+    seatStatus: {},
+    seatDisconnectedAt: {},
+    allSeatsReady: false,
     pendingCommand: null,
     pendingAction: null,
     canonicalSnapshot: null,
@@ -142,7 +155,7 @@
     const next = snapshot.state;
     if (!next || typeof next !== "object") throw new Error("Snapshot is missing game state.");
     if (!next.players || !next.players.P1 || !next.players.P2) throw new Error("Snapshot is missing both players.");
-    if (!["P1", "P2"].includes(next.activePlayer)) throw new Error("Snapshot has an invalid active player.");
+    if (!ALL_SEATS.includes(next.activePlayer) || !next.players[next.activePlayer]) throw new Error("Snapshot has an invalid active player.");
     if (!Number.isInteger(next.turnNumber) || next.turnNumber < 1) throw new Error("Snapshot has an invalid turn number.");
     if (!Array.isArray(next.units) || !Array.isArray(next.buildings)) throw new Error("Snapshot has invalid board pieces.");
     if (!next.terrain || typeof next.terrain !== "object") throw new Error("Snapshot is missing terrain.");
@@ -213,7 +226,8 @@
     return "action-" + random + "-" + String(online.actionSequence).padStart(4, "0");
   }
 
-  function commitState(reason, priorActivePlayer) {
+  function commitState(reason, priorActivePlayer, options) {
+    const skipDisconnectedPlayer = options && options.skipDisconnectedPlayer;
     if (!online.active || online.applyingRemote) return;
     if (!socketIsOpen()) {
       restoreCanonical("Connection lost before the action could be synchronized.");
@@ -227,7 +241,7 @@
       && online.revision === 0
       && online.assignedPlayer === "P1"
       && !!state?.matchSetup;
-    if (!initialHostCommit && priorActivePlayer !== online.assignedPlayer) {
+    if (!initialHostCommit && !skipDisconnectedPlayer && priorActivePlayer !== online.assignedPlayer) {
       restoreCanonical("It is not your turn.");
       return;
     }
@@ -246,6 +260,7 @@
         snapshot: snapshot
       }
     };
+    if (skipDisconnectedPlayer) action.skipDisconnectedPlayer = skipDisconnectedPlayer;
     online.pendingAction = {
       actionId: actionId,
       baseRevision: online.revision,
@@ -298,7 +313,7 @@
     if (!online.active || isOnlineControl(target)) return false;
     if (target.closest && target.closest(DEV_CONTROL_SELECTOR)) return true;
     if (target.closest && target.closest("#setupStartBtn")) {
-      return online.roomStarted || online.assignedPlayer !== "P1" || !online.peerConnected || !!online.pendingAction || !online.connected;
+      return online.roomStarted || online.assignedPlayer !== "P1" || !online.allSeatsReady || !!online.pendingAction || !online.connected;
     }
     if (target.closest && target.closest("#setupScreen") && !online.roomStarted) {
       return online.assignedPlayer !== "P1";
@@ -405,15 +420,17 @@
     online.assignedPlayer = message.assignedPlayer;
     online.revision = Number.isInteger(message.revision) ? message.revision : 0;
     online.roomStarted = !!message.snapshot;
-    online.peerConnected = !!message.peerConnected || online.assignedPlayer === "P2";
+    online.peerConnected = !!message.peerConnected || online.assignedPlayer !== "P1";
+    online.seatCount = Number.isInteger(message.seatCount) ? message.seatCount : 2;
+    lockSeatCount(online.seatCount);
     online.reconnectAttempt = 0;
     online.pendingAction = null;
     online.noticeState = "connected";
     online.notice = online.assignedPlayer === "P1"
       ? (online.peerConnected
-        ? "Room " + online.roomCode + ": Player 2 joined. Configure and start the match."
-        : "Room " + online.roomCode + " created. Share the code with Player 2.")
-      : "Joined room " + online.roomCode + " as Player 2. Waiting for the host to start.";
+        ? "Room " + online.roomCode + ": players are joining. Configure and start the match when everyone is in."
+        : "Room " + online.roomCode + " created for " + online.seatCount + " players. Share the code.")
+      : "Joined room " + online.roomCode + " as " + online.assignedPlayer + ". Waiting for the host to start.";
     disableBotForOnline();
     dismissFirstPlayOverlay();
     saveRoomSession();
@@ -476,22 +493,21 @@
           });
         }
         if (message.players && online.assignedPlayer) {
-          const peer = online.assignedPlayer === "P1" ? "P2" : "P1";
-          online.peerConnected = Boolean(message.players[peer] && message.players[peer].connected);
+          updateSeatStatus(message.players, message.seatCount);
         }
         refreshOnlineUi();
         break;
       case "PEER_JOINED":
         online.peerConnected = true;
         setNotice(
-          "Room " + online.roomCode + ": the other player connected." +
+          "Room " + online.roomCode + ": " + (message.player || "another player") + " connected." +
           (state && state.matchSetup ? " Match synchronized." : " The host can start the match."),
           "connected"
         );
         break;
       case "PEER_DISCONNECTED":
-        online.peerConnected = false;
-        setNotice("Room " + online.roomCode + ": the other player disconnected. Their seat is reserved for reconnect.", "connecting");
+        if (online.seatCount <= 2) online.peerConnected = false;
+        setNotice("Room " + online.roomCode + ": " + (message.player || "a player") + " disconnected. Their seat is reserved for reconnect.", "connecting");
         break;
       case "STATE_UPDATE":
         handleStateUpdate(message);
@@ -594,7 +610,11 @@
 
   function createRoom() {
     online.clientId = makeClientId();
-    connect({ type: "CREATE_ROOM", clientId: online.clientId });
+    const seatSelect = byId("v111RoomSeatCount");
+    const seatCount = Math.min(4, Math.max(2, parseInt(seatSelect ? seatSelect.value : "2", 10) || 2));
+    const command = { type: "CREATE_ROOM", clientId: online.clientId };
+    if (seatCount > 2) command.seatCount = seatCount;
+    connect(command);
   }
 
   function joinRoom() {
@@ -626,6 +646,11 @@
     online.roomCode = "";
     online.assignedPlayer = "";
     online.peerConnected = false;
+    online.seatCount = 2;
+    online.seatStatus = {};
+    online.seatDisconnectedAt = {};
+    online.allSeatsReady = false;
+    lockSeatCount(null);
     online.pendingAction = null;
     online.canonicalSnapshot = null;
     online.revision = 0;
@@ -690,38 +715,127 @@
     const seat = "Room " + online.roomCode + " · You are " + online.assignedPlayer + ".";
     if (!online.roomStarted) {
       return online.assignedPlayer === "P1"
-        ? seat + (online.peerConnected ? " Player 2 is ready; configure and start." : " Waiting for Player 2.")
+        ? seat + (online.allSeatsReady
+          ? (online.seatCount > 2 ? " All " + online.seatCount + " players are ready; configure and start." : " Player 2 is ready; configure and start.")
+          : (online.seatCount > 2 ? " Waiting for players (" + seatsJoinedText() + ")." : " Waiting for Player 2."))
         : seat + " Waiting for the host to start.";
     }
     return seat + (state.activePlayer === online.assignedPlayer ? " Your turn." : " Waiting for " + state.activePlayer + ".");
+  }
+
+  function escapeText(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function lockSeatCount(seatCount) {
+    if (window.CornMultiSeat && typeof window.CornMultiSeat.lockSetupSeatCount === "function") {
+      window.CornMultiSeat.lockSetupSeatCount(seatCount);
+    }
+  }
+
+  function updateSeatStatus(players, seatCount) {
+    if (Number.isInteger(seatCount)) online.seatCount = seatCount;
+    online.seatStatus = players || {};
+    const now = Date.now();
+    let allReady = true;
+    let othersConnected = false;
+    Object.keys(online.seatStatus).forEach(function (seatId) {
+      const seat = online.seatStatus[seatId] || {};
+      if (!seat.occupied || !seat.connected) allReady = false;
+      if (seatId !== online.assignedPlayer && seat.connected) othersConnected = true;
+      if (seat.occupied && !seat.connected) {
+        if (!online.seatDisconnectedAt[seatId]) online.seatDisconnectedAt[seatId] = now;
+      } else {
+        delete online.seatDisconnectedAt[seatId];
+      }
+    });
+    online.allSeatsReady = allReady && Object.keys(online.seatStatus).length === online.seatCount;
+    online.peerConnected = othersConnected;
+  }
+
+  function seatsJoinedText() {
+    const joined = Object.keys(online.seatStatus).filter(function (seatId) {
+      return online.seatStatus[seatId] && online.seatStatus[seatId].occupied && online.seatStatus[seatId].connected;
+    }).length;
+    return joined + "/" + online.seatCount + " joined";
+  }
+
+  function skippableSeat() {
+    if (!online.active || !online.connected || !online.roomStarted || online.seatCount <= 2 || !state || state.winner) return null;
+    if (online.pendingAction) return null;
+    const activeSeat = state.activePlayer;
+    if (!activeSeat || activeSeat === online.assignedPlayer) return null;
+    const since = online.seatDisconnectedAt[activeSeat];
+    if (!since || Date.now() - since < SKIP_AFTER_MS) return null;
+    return activeSeat;
+  }
+
+  function ensureFloatingSkipButton() {
+    let button = byId("v112SkipTurnFloat");
+    if (button) return button;
+    button = document.createElement("button");
+    button.type = "button";
+    button.id = "v112SkipTurnFloat";
+    button.className = "danger v112-skip-float";
+    button.hidden = true;
+    button.addEventListener("click", skipDisconnectedTurn);
+    document.body.appendChild(button);
+    return button;
+  }
+
+  function refreshSkipButton() {
+    const seat = skippableSeat();
+    [byId("v112SkipTurnBtn"), ensureFloatingSkipButton()].forEach(function (button) {
+      if (!button) return;
+      button.hidden = !seat;
+      if (seat) button.textContent = "Skip " + seat + "'s Turn (disconnected)";
+    });
+  }
+
+  function skipDisconnectedTurn() {
+    const seat = skippableSeat();
+    if (!seat || typeof endTurn !== "function") return;
+    if (!window.confirm(seat + " has been disconnected for a while. End their turn so the match can continue?")) return;
+    const before = stateSignature();
+    endTurn();
+    if (stateSignature() === before || state.activePlayer === seat) {
+      restoreCanonical("Could not skip " + seat + "'s turn.");
+      return;
+    }
+    commitState("skip-disconnected-" + seat, seat, { skipDisconnectedPlayer: seat });
   }
 
   function refreshPrivacy() {
     if (!online.active || !online.roomStarted || !online.assignedPlayer || !state) return;
     const deckSummary = byId("deckSummary");
     if (deckSummary && state.players) {
-      const countsKey = ["P1", "P2"].map(function (playerId) {
+      const seatIds = ALL_SEATS.filter(function (playerId) { return !!state.players[playerId]; });
+      const countsKey = seatIds.map(function (playerId) {
         const player = state.players[playerId] || {};
         return [playerId, player.deck?.length || 0, player.hand?.length || 0, player.graveyard?.length || 0].join(":");
       }).join("|");
       if (deckSummary.dataset.v111PrivacyKey !== countsKey || !deckSummary.querySelector(".v111-deck-counts")) {
         deckSummary.dataset.v111PrivacyKey = countsKey;
-        deckSummary.innerHTML = "<div class=\"v111-deck-counts\">" + ["P1", "P2"].map(function (playerId) {
+        deckSummary.innerHTML = "<div class=\"v111-deck-counts\">" + seatIds.map(function (playerId) {
         const player = state.players[playerId] || {};
         return "<div><strong>" + playerId + "</strong> · Deck " + (player.deck?.length || 0) +
           " · Hand " + (player.hand?.length || 0) + " · Graveyard " + (player.graveyard?.length || 0) + "</div>";
         }).join("<hr>") + "</div>";
       }
     }
-    const opponent = online.assignedPlayer === "P1" ? "P2" : "P1";
-    const drawPattern = new RegExp(opponent + " draws [^.\\n]+\\.", "g");
+    const opponents = ALL_SEATS.filter(function (playerId) {
+      return playerId !== online.assignedPlayer && !!state.players[playerId];
+    });
+    const drawPattern = new RegExp("(" + opponents.join("|") + ") draws [^.\\n]+\\.", "g");
     const actionFeed = byId("actionFeed");
     if (actionFeed) {
       const walker = document.createTreeWalker(actionFeed, NodeFilter.SHOW_TEXT);
       let node;
       while ((node = walker.nextNode())) {
         const current = node.nodeValue || "";
-        const redacted = current.replace(drawPattern, opponent + " draws a card.");
+        const redacted = current.replace(drawPattern, "$1 draws a card.");
         if (redacted !== current) node.nodeValue = redacted;
         drawPattern.lastIndex = 0;
       }
@@ -731,12 +845,22 @@
     const count = state.players && state.players[state.activePlayer] && state.players[state.activePlayer].hand
       ? state.players[state.activePlayer].hand.length
       : 0;
-    const handPrivacyKey = state.activePlayer + ":" + count;
+    const mine = state.players && state.players[online.assignedPlayer];
+    const ownHand = mine && Array.isArray(mine.hand) ? mine.hand : [];
+    const handPrivacyKey = state.activePlayer + ":" + count + ":" + ownHand.join(",");
     if (handEl && (!handEl.querySelector(".v111-hand-private") || handEl.dataset.v111PrivacyKey !== handPrivacyKey)) {
       handEl.dataset.v111PrivacyKey = handPrivacyKey;
+      const ownCards = ownHand.map(function (cardId) {
+        const card = window.CARD_DB && window.CARD_DB[cardId];
+        const name = card && card.name ? card.name : cardId;
+        const cost = card && card.cost != null ? " · " + card.cost : "";
+        return "<li>" + escapeText(name) + "<span>" + escapeText((card && card.type ? card.type : "") + cost) + "</span></li>";
+      }).join("");
       handEl.innerHTML = "<div class=\"v111-hand-private\"><div><strong>" +
         state.activePlayer + " is choosing a card</strong><br><span>" +
-        count + " card" + (count === 1 ? "" : "s") + " hidden · your controls are locked</span></div></div>";
+        count + " card" + (count === 1 ? "" : "s") + " hidden · your controls are locked</span>" +
+        "<div class=\"v112-own-hand\"><strong>Your hand (" + online.assignedPlayer + ")</strong>" +
+        (ownCards ? "<ul>" + ownCards + "</ul>" : "<p>No cards in hand.</p>") + "</div></div></div>";
     }
     const preview = byId("selectedShowcase");
     if (preview && !preview.querySelector(".v111-hand-private")) {
@@ -784,11 +908,13 @@
     const start = byId("setupStartBtn");
     if (start) {
       if (online.active) {
-        start.disabled = online.roomStarted || online.assignedPlayer !== "P1" || !online.peerConnected || !online.connected || !!online.pendingAction;
+        start.disabled = online.roomStarted || online.assignedPlayer !== "P1" || !online.allSeatsReady || !online.connected || !!online.pendingAction;
         start.textContent = online.roomStarted
           ? "Online Match In Progress"
           : online.assignedPlayer === "P1"
-          ? (online.peerConnected ? "Start Online Match" : "Waiting for Player 2")
+          ? (online.allSeatsReady
+            ? "Start Online Match"
+            : online.seatCount > 2 ? "Waiting for Players (" + seatsJoinedText() + ")" : "Waiting for Player 2")
           : "Host Starts Match";
       } else {
         start.disabled = false;
@@ -831,6 +957,12 @@
     const roomInput = byId("v111RoomCodeInput");
     const serverInput = byId("v111ServerUrl");
     if (create) create.disabled = online.active || online.connecting;
+    const roomSeatCount = byId("v111RoomSeatCount");
+    if (roomSeatCount) {
+      roomSeatCount.disabled = online.active || online.connecting;
+      if (online.active) roomSeatCount.value = String(online.seatCount);
+    }
+    refreshSkipButton();
     if (join) join.disabled = online.active || online.connecting;
     if (roomInput) roomInput.disabled = online.active || online.connecting;
     if (serverInput) serverInput.disabled = online.active || online.connecting;
@@ -887,6 +1019,7 @@
           "<button type=\"button\" id=\"v111CompactCopyBtn\" hidden>Copy Invite</button>" +
           "<button type=\"button\" id=\"v111CompactReconnectBtn\" hidden>Reconnect</button>" +
           "<button type=\"button\" id=\"v111CompactLeaveBtn\" class=\"danger\" hidden>Leave Room</button>" +
+          "<button type=\"button\" id=\"v112SkipTurnBtn\" class=\"danger\" hidden>Skip Turn</button>" +
           "<button type=\"button\" id=\"v111OpenSetupBtn\">Open Match Setup</button>" +
           "<button type=\"button\" id=\"v111ExportSnapshotBtn\">Export Snapshot</button>" +
           "<label class=\"v110-import-label\">Import Snapshot<input type=\"file\" id=\"v111ImportSnapshotInput\" accept=\".json,application/json\"></label>" +
@@ -895,6 +1028,7 @@
     byId("v111CompactCopyBtn").addEventListener("click", copyInvite);
     byId("v111CompactReconnectBtn").addEventListener("click", reconnectNow);
     byId("v111CompactLeaveBtn").addEventListener("click", leaveRoom);
+    byId("v112SkipTurnBtn").addEventListener("click", skipDisconnectedTurn);
     byId("v111ExportSnapshotBtn").addEventListener("click", function () {
       if (typeof v110RecordPrepAction === "function") {
         v110RecordPrepAction("EXPORT_SNAPSHOT", { source: "v0.111-online-panel" });
@@ -978,7 +1112,7 @@
   }
 
   function init() {
-    document.title = "The Corn Game — Online Multiplayer MVP v0.111";
+    document.title = "The Corn Game — Online Multiplayer v0.112";
     online.clientId = makeClientId();
     installCompactPanel();
     installTopStatus();
@@ -987,6 +1121,7 @@
     wrapRender();
     refreshOnlineUi();
     resumeSavedSession();
+    window.setInterval(refreshSkipButton, 2000);
     window.setInterval(function () {
       if (socketIsOpen()) {
         try { send({ type: "PING", sentAt: Date.now() }); } catch {}

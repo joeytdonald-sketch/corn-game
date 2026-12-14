@@ -1,0 +1,40 @@
+# v0.112 — 3- and 4-player free-for-all
+
+## What changed
+
+- **Setup:** Match Setup has a **Players** choice (2, 3 or 4). Players 3 and 4 get their own faction, leader and deck. The bot is two-player only, so it is switched off for 3+ seats.
+- **Board:** seat zones are the original P1 triangle rotated around the board centre.
+  - 3 players: P1, P2 and P3 on alternate board edges (0°, 120°, 240°).
+  - 4 players: 0°, 60°, 180° and 240°, which gives two opposite pairs.
+  - Two-player zones are unchanged.
+- **Mana Wells** depend on the table size:
+  - 3 players: three seam wells at (−2,1), (1,−2) and (1,1). Each is 7 hexes from two leaders' start tiles and 10 from the third.
+  - 4 players: wells at (±2,±2). Every seat has two wells at 6 and two at 10, and each well is shared by two seats.
+  - 2 players: unchanged, at (±2,0).
+- **Turn order:** P1 → P2 → P3 (→ P4). Eliminated seats are skipped, and the round number advances whenever play wraps around, even if P1 is out.
+- **Elimination:** a fallen Leader eliminates that seat. Their units leave the board, their hand is discarded, and the last Leader standing wins. Conceding with 3+ seats eliminates only the conceding player. If the last Leaders fall together, the active player wins.
+- **Terrain:** after generation, setup clears Mountains toward the centre if any pair of seats cannot reach each other.
+- **Threat preview** shows danger from all opponents.
+- **Seat strip:** a strip on the board lists each seat's leader health, hand size, wells held and elimination status. Hovering a seat shows its leader damage broken down by attacker.
+- **Damage ledger:** `state.damageLedger` records each hit as `[round, attacker seat, target seat, leaderHit, amount]`, capped at 600 entries, for playtest analysis.
+
+All game changes live in `multiseat.js`, which loads after `game.js`. With two seats every wrapper defers to the original code. A two-player match produces the same state as v0.111 for the same seed.
+
+## Online rooms
+
+- The host picks **Players** (2–4) before **Create Private Room**. The setup screen then locks to that count. Start unlocks when every seat is filled and connected.
+- The server enforces the room's seat count:
+  - extra joiners get `ROOM_FULL`;
+  - snapshots must have exactly the room's seats (`SEAT_COUNT_MISMATCH`);
+  - turns are still checked against the active seat.
+- **Skipping a disconnected player:** in 3–4 player rooms, if the active player has been disconnected for 25 seconds, the other players see **Skip P#'s Turn (disconnected)**.
+  - The server accepts that commit only if the seat really is disconnected, has been for at least 20 seconds (`skipGraceMs`), and the turn actually moves on.
+  - Two-player rooms never allow skips.
+- **Hands:** when it isn't your turn you see your own hand read-only, and all opponents' hands stay covered. This applies to two-player rooms too.
+
+## Known limits
+
+- Rules are still resolved by the active player's browser. Every browser holds the full state, including other players' hands.
+- The 2v2 team mode is not built. It would need team-aware enemy checks, team elimination and teammates seated on adjacent edges.
+- The analytics panel (v0.39) still assumes two players. Use `state.damageLedger` or `CornMultiSeat.metadata()` for multi-seat numbers.
+- The gold "ready" pulse ring scales around the board origin rather than its own centre, so it drifts a little. This also happens in v0.111 two-player games; it is just more visible on the larger 3–4 player view.

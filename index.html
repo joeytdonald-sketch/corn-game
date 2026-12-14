@@ -183,6 +183,13 @@
             <input id="v111ServerUrl" type="url" inputmode="url" autocomplete="url" />
           </label>
           <div class="v111-room-controls">
+            <label class="v112-seat-field">Players
+              <select id="v111RoomSeatCount">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
             <button id="v111CreateRoomBtn" type="button" class="primary-action">Create Private Room</button>
             <span class="v111-or">or</span>
             <label>Room code
@@ -538,6 +545,7 @@
   <script src="data/decks.js"></script>
   <script src="data/cards.js"></script>
   <script src="game.js?v=0.111.6"></script>
+  <script src="multiseat.js?v=0.112.0"></script>
   <script src="multiplayer-client.js?v=0.111.2"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
