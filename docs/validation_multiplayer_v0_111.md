@@ -38,6 +38,13 @@ The test suite exercised two-seat room creation, third-seat rejection, room code
 - Snapshot export/import controls and handlers are present and syntax-checked, but a full browser download-and-reupload round trip was not completed in this pass.
 - Full-match victory, extended soak testing, balance, and adversarial cheating tests are outside this MVP smoke test.
 
+## Startup asset follow-up (2026-12-14)
+
+- Browser asset inventory on local startup showed 91 distinct resource URLs plus the HTML document, down from 107 in the hosted baseline. The repeat terrain, board background, and thumbnail URLs are absent. All 52 linked stylesheets resolve.
+- Water Wraith and Wavewalker render with the new 256 × 384 board portraits. Their originals and card artwork are preserved. The two board portraits total 400,040 bytes, down from 5,498,273 bytes.
+- The Forested bot match and two-client local multiplayer (create, join, start, pass, reconnect) worked without console errors.
+- Removing the 68 byte-identical copies reclaimed 192,510,069 bytes from the checkout. All 69 legacy PNG paths returned the expected content type and size on the Node server. The differing legacy Eagle-Eye Arbalest file remains at its old path.
+
 ## Trust boundary
 
 This MVP is server-canonical for rooms, seats, turn admission, revisions, deduplication, and snapshots. Gameplay resolution still runs in the active player's browser and each peer receives the full canonical state, so UI privacy is suitable for a trusted private playtest rather than an adversarial public game. The next hardening milestone is a DOM-free shared rules engine executed by the server with per-seat state projection.

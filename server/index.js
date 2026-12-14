@@ -21,6 +21,13 @@ const PUBLIC_ROOT_FILES = new Set([
 ]);
 const PUBLIC_PATH_PREFIXES = ["/assets/", "/public/", "/data/", "/docs/"];
 
+const LEGACY_ART_RELOCATIONS = new Map([
+  ["assets/art/elphin/elphin_faelan.png", "assets/art/leaders/elphin_faelan.png"],
+  ["assets/art/humanum/humanum_darius.png", "assets/art/leaders/humanum_darius.png"],
+  ["assets/art/nereids/nereid_leader.png", "assets/art/leaders/nereid_leader.png"],
+  ["assets/art/support/building_encampment.png", "assets/art/buildings/building_encampment.png"]
+]);
+
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
   [".gif", "image/gif"],
@@ -82,6 +89,13 @@ function safeRequestPath(requestUrl, rootDir) {
   return filePath;
 }
 
+function legacyArtReplacement(filePath, rootDir) {
+  const relativePath = path.relative(rootDir, filePath).split(path.sep).join("/");
+  if (!/^public\/assets\/art\/[a-z0-9_-]+\/[a-z0-9_-]+\.png$/.test(relativePath)) return null;
+  const canonicalPath = relativePath.slice("public/".length);
+  return safeRequestPath("/" + (LEGACY_ART_RELOCATIONS.get(canonicalPath) ?? canonicalPath), rootDir);
+}
+
 function createStaticHandler(rootDir) {
   const realRootPromise = realpath(rootDir);
   return async (request, response) => {
@@ -104,7 +118,16 @@ function createStaticHandler(rootDir) {
         return;
       }
       let filePath = safeRequestPath(request.url || "/", rootDir);
-      let fileStat = await stat(filePath);
+      let fileStat;
+      try {
+        fileStat = await stat(filePath);
+      } catch (error) {
+        const replacement = error.code === "ENOENT" && legacyArtReplacement(filePath, rootDir);
+        if (!replacement) throw error;
+        // A retained public file takes precedence over its canonical counterpart.
+        filePath = replacement;
+        fileStat = await stat(filePath);
+      }
       if (fileStat.isDirectory()) {
         filePath = path.join(filePath, "index.html");
         fileStat = await stat(filePath);

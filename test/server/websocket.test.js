@@ -157,6 +157,25 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
   assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
   assert.equal((await fetch(baseUrl + "/docs/CODEX_HANDOVER.md")).status, 404);
   assert.equal((await fetch(baseUrl + "/docs/starter_playtest_pack_v0_36.html")).status, 200);
+  const artHead = (file) => fetch(baseUrl + "/" + file, { method: "HEAD" });
+  const regularArt = "assets/art/elphin/elphin_grove_healer.png";
+  const retainedArt = "assets/art/humanum/humanum_eagle_eye_arbalest.png";
+  const [regular, regularLegacy, leader, leaderLegacy, eagleEye, eagleEyeLegacy] = await Promise.all([
+    artHead(regularArt),
+    artHead("public/" + regularArt),
+    artHead("assets/art/leaders/elphin_faelan.png"),
+    artHead("public/assets/art/elphin/elphin_faelan.png"),
+    artHead(retainedArt),
+    artHead("public/" + retainedArt)
+  ]);
+  for (const art of [regular, regularLegacy, leader, leaderLegacy, eagleEye, eagleEyeLegacy]) {
+    assert.equal(art.status, 200);
+    assert.equal(art.headers.get("content-type"), "image/png");
+  }
+  assert.equal(regularLegacy.headers.get("content-length"), regular.headers.get("content-length"));
+  assert.equal(leaderLegacy.headers.get("content-length"), leader.headers.get("content-length"));
+  assert.notEqual(eagleEyeLegacy.headers.get("content-length"), eagleEye.headers.get("content-length"));
+  assert.equal((await artHead("public/assets/art/elphin/missing.png")).status, 404);
   assert.equal(await rejectedUpgradeStatus(wsUrl, "https://evil.example"), 403);
 
   const p1 = await openClient(wsUrl);
