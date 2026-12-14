@@ -1,0 +1,81 @@
+body.cg77-layout-reset #cg77Rail details.cg77-card-preview[open] #selectedShowcase {
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 10px 12px 12px !important;
+  overflow: visible !important;
+}
+
+.v111-card-inspector {
+  min-width: 0;
+  color: #ece5ce;
+  font-size: .875rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.v111-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body.cg77-layout-reset #cg77Rail #selectedShowcase .v111-card-art {
+  display: block !important;
+  flex: 0 0 54px;
+  width: 54px !important;
+  height: 60px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+}
+
+.v111-card-heading h3 {
+  margin: 0 0 4px;
+  color: #fff3cc;
+  font-size: 1.05rem;
+  line-height: 1.18;
+}
+
+.v111-card-meta,
+.v111-card-stats {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.v111-card-meta { color: #c9c4b5; }
+.v111-card-cost { color: #ffe091; font-weight: 700; }
+
+.v111-card-stats {
+  margin-top: 10px;
+  color: #d7ceba;
+  font-size: .8rem;
+}
+
+.v111-card-inspector p {
+  margin: 10px 0 0;
+}
+
+.v111-card-inspector .v111-card-block {
+  padding-left: 8px;
+  border-left: 2px solid #e8ad75;
+  color: #ffceaa;
+}
+
+.v111-card-terms {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid rgba(241, 220, 159, .25);
+}
+
+.v111-card-terms dt { color: #f2d394; font-weight: 700; }
+.v111-card-terms dd { margin: 0; color: #d7ceba; }
+.v111-inspector-empty { margin: 0; }

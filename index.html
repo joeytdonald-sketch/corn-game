@@ -56,6 +56,8 @@
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/stable_rebase_v0_100.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/leader_card_dimensions_v0_101.css" />
   <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_preview_source_fix_v0_103.css" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/playtest_tools_v0_111.css?v=2" />
+  <link rel="stylesheet" href="assets/ui_skin/ui_v0_01/card_details_v0_111.css?v=1" />
 </head>
 <body class="corn-skin ui-reskin-v047">
   <div id="app">
@@ -288,7 +290,7 @@
       <aside class="side-panel">
         <details class="showcase-panel collapsible-panel" open>
           <summary>Selected Unit / Card</summary>
-          <div id="selectedShowcase" class="selected-showcase"><span class="kv">Select a unit on the board or a card in hand.</span></div>
+          <div id="selectedShowcase" class="selected-showcase" aria-live="polite"><span class="kv">Select a unit on the board or a card in hand.</span></div>
         </details>
 
         <details class="card-panel collapsible-panel" open>
@@ -535,7 +537,7 @@
   <script src="data/leaders.js"></script>
   <script src="data/decks.js"></script>
   <script src="data/cards.js"></script>
-  <script src="game.js?v=0.111.3"></script>
+  <script src="game.js?v=0.111.6"></script>
   <script src="multiplayer-client.js?v=0.111.2"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>

@@ -6623,7 +6623,7 @@ renderHand = function() {
     </div>
   `;
   handEl.querySelectorAll("[data-hand-index]").forEach(btn => {
-    btn.addEventListener("click", () => selectCard(Number(btn.dataset.handIndex)));
+    btn.addEventListener("click", () => selectCard(Number(btn.dataset.handIndex), { revealDetails: true }));
   });
   handEl.querySelectorAll("[data-pile-kind]").forEach(btn => {
     btn.addEventListener("click", () => v050PilePreview(btn.dataset.pileKind));
@@ -6963,40 +6963,8 @@ function v052UpdateCurrentActionBanner() {
   v052SetBoardZoom(v052BoardZoomMode);
 }
 
-function v052ShowCardPreview(cardId, idx) {
-  const card = CARD_DB[cardId];
-  const el = document.getElementById("selectedShowcase");
-  if (!card || !el) return;
-  const reason = typeof v027CardCannotPlayReason === "function" ? v027CardCannotPlayReason(card) : "";
-  const current = {
-    hp: card.type === "Unit" || card.type === "Leader" ? String(card.health ?? "—") : "—",
-    atk: card.type === "Unit" || card.type === "Leader" ? String(card.attack ?? "—") : "—",
-    ap: card.type === "Unit" || card.type === "Leader" ? String(card.move ?? "—") : "—",
-    rng: String(card.range || card.targetRange || "—"),
-    keywords: card.keywords || {},
-    statuses: {},
-    text: card.text || "No card text.",
-    cost: card.cost ?? "—"
-  };
-  const subtitle = `${state.activePlayer} hand preview · ${card.faction || "Neutral"} ${card.type || "Card"}`;
-  const playableLine = reason ? `<div class="showcase-meta">Not currently playable: ${escapeHtml(reason)}</div>` : `<div class="showcase-meta">Playable now. Click to select.</div>`;
-  el.innerHTML = `<div class="showcase-card previewing ${escapeHtml(String(card.faction || 'neutral').toLowerCase())} ${escapeHtml(String(card.type || 'card').toLowerCase())}">
-    <div class="preview-tag">Preview</div>
-    ${typeof v031ShowcaseArt === "function" ? v031ShowcaseArt(card) : ""}
-    <div class="showcase-body">
-      <div class="showcase-name"><span>${escapeHtml(card.name || "Unknown Card")}</span><span>${escapeHtml(String(current.cost))} Mana</span></div>
-      <div class="showcase-meta">${escapeHtml(subtitle)}</div>
-      ${playableLine}
-      <div class="showcase-stat-row">
-        <div class="showcase-stat"><span>ATK</span><strong>${escapeHtml(current.atk)}</strong></div>
-        <div class="showcase-stat"><span>HP</span><strong>${escapeHtml(current.hp)}</strong></div>
-        <div class="showcase-stat"><span>AP</span><strong>${escapeHtml(current.ap)}</strong></div>
-        <div class="showcase-stat"><span>RNG</span><strong>${escapeHtml(current.rng)}</strong></div>
-      </div>
-      <div class="showcase-chips">${typeof v031KeywordChips === "function" ? v031KeywordChips(current.keywords) : ""}</div>
-      <div class="showcase-text">${escapeHtml(current.text)}</div>
-    </div>
-  </div>`;
+function v052ShowCardPreview(cardId) {
+  if (CARD_DB[cardId]) v103RenderCardPreview(v103InfoFromCardId(cardId, "hand-hover"));
 }
 
 function v052BindHandHoverPreview() {
@@ -7007,12 +6975,12 @@ function v052BindHandHoverPreview() {
     btn.addEventListener("mouseenter", () => {
       const cardId = activePlayer().hand[index];
       btn.classList.add("hand-hover-preview");
-      v052ShowCardPreview(cardId, index);
+      v052ShowCardPreview(cardId);
     });
     btn.addEventListener("focus", () => {
       const cardId = activePlayer().hand[index];
       btn.classList.add("hand-hover-preview");
-      v052ShowCardPreview(cardId, index);
+      v052ShowCardPreview(cardId);
     });
     const restore = () => {
       btn.classList.remove("hand-hover-preview");
@@ -9180,7 +9148,9 @@ renderHand = function() {
       </div>
       ${typeof v050PileSlot === "function" ? v050PileSlot("graveyard", player) : ""}
     </div>`;
-  handEl.querySelectorAll("[data-hand-index]").forEach(btn => btn.addEventListener("click", () => selectCard(Number(btn.dataset.handIndex))));
+  handEl.querySelectorAll("[data-hand-index]").forEach(btn => {
+    btn.addEventListener("click", () => selectCard(Number(btn.dataset.handIndex), { revealDetails: true }));
+  });
   handEl.querySelectorAll("[data-pile-kind]").forEach(btn => btn.addEventListener("click", () => typeof v050PilePreview === "function" && v050PilePreview(btn.dataset.pileKind)));
 };
 
@@ -11479,7 +11449,7 @@ if (typeof v068TileInspectorHtml === "function") {
     const body = dangerRows.length ? dangerRows.join("") : `<div>No enemy threat preview on this tile.</div>`;
     return base + `
       <div class="v069-threat-detail">
-        <strong>v0.69 Threat Preview</strong>
+        <strong>Threats to this tile</strong>
         <div>Perspective: ${escapeHtml(threat.perspective)} checking danger from ${escapeHtml(threat.enemy)}.</div>
         ${body}
       </div>
@@ -13174,7 +13144,7 @@ function v074EnsureRightRail() {
   const botPanel = document.getElementById("botRecoveryPanelV073");
   const botBtn = document.getElementById("botRecoveryToggleV073");
   [threatBtn, tileGalleryBtn, botBtn, tileInspector, threatPanel, tileGallery, botPanel].forEach(el => {
-    if (el && !el.closest("#tileToolsRailV074")) tileTools.appendChild(el);
+    if (el && !el.closest("#tileToolsRailV074, #developerRailV074")) tileTools.appendChild(el);
   });
 
   // Reference
@@ -13877,7 +13847,7 @@ function v077EnsureShell() {
 
   // Ensure lower tools are inside Tile/Threat tools.
   const toolsRail = document.getElementById("tileToolsRailV074");
-  if (toolsRail) {
+  if (toolsRail && !document.getElementById("playtestToolsDockBodyV111")) {
     ["threatPreviewToggleV069", "tileGalleryToggleV068", "botRecoveryToggleV073", "tileInspectorV068", "threatPreviewPanelV069", "tileGalleryV068", "botRecoveryPanelV073"].forEach(id => {
       const el = document.getElementById(id);
       if (el) v077Move(el, toolsRail);
@@ -14429,7 +14399,9 @@ function v080MoveThreatAndCombat() {
   if (!shell) return;
 
   const threatPanel = document.getElementById("threatPreviewPanelV069");
-  if (threatPanel && threatPanel.parentNode !== shell.threat) shell.threat.appendChild(threatPanel);
+  if (threatPanel && !document.getElementById("playtestToolsContentV111") && threatPanel.parentNode !== shell.threat) {
+    shell.threat.appendChild(threatPanel);
+  }
 
   const combatBody = document.getElementById("cg80CombatBody");
   if (combatBody) {
@@ -14672,7 +14644,7 @@ function v081PlaceInfoPanelsAsOverlays() {
 
   // Threat panel remains bottom-left.
   const threatPanel = document.getElementById("threatPreviewPanelV069");
-  const threatHost = document.getElementById("cg80ThreatInfo");
+  const threatHost = document.getElementById("playtestToolsContentV111") || document.getElementById("cg80ThreatInfo");
   if (threatPanel && threatHost) v081Move(threatPanel, threatHost);
 
   // Combat host remains bottom-right and updates using current selected/enemy units.
@@ -14809,7 +14781,7 @@ function v082RemoveVictoryStripLabel() {
 }
 
 function v082EnsureThreatBottomLeft() {
-  const host = document.getElementById('cg80ThreatInfo');
+  const host = document.getElementById('playtestToolsContentV111') || document.getElementById('cg80ThreatInfo');
   const panel = document.getElementById('threatPreviewPanelV069');
   if (host && panel) {
     v082Move(panel, host);
@@ -14818,7 +14790,7 @@ function v082EnsureThreatBottomLeft() {
     panel.style.opacity = '1';
   }
   const toggle = document.getElementById('threatPreviewToggleV069');
-  const tools = document.getElementById('tileToolsRailV074');
+  const tools = document.getElementById('playtestToolsControlsV111') || document.getElementById('tileToolsRailV074');
   if (toggle && tools && toggle.parentNode !== tools) tools.appendChild(toggle);
 }
 
@@ -15663,6 +15635,7 @@ function v086EnsurePanelHosts() {
 
 function v086EnsureThreatPanelVisible() {
   const { threat } = v086EnsurePanelHosts();
+  const host = document.getElementById("playtestToolsContentV111") || threat;
   let panel = document.getElementById("threatPreviewPanelV069");
 
   if (!panel) {
@@ -15672,7 +15645,7 @@ function v086EnsureThreatPanelVisible() {
     panel.innerHTML = `<h3>v0.69 Tile Threat Preview</h3><div class="v069-threat-summary">Showing danger to P1 from P2.</div>`;
   }
 
-  if (panel.parentNode !== threat) threat.appendChild(panel);
+  if (panel.parentNode !== host) host.appendChild(panel);
   panel.hidden = false;
   panel.style.display = "block";
   panel.style.visibility = "visible";
@@ -15982,6 +15955,7 @@ function v087EnsureRailToolControls() {
 }
 
 function v087MoveToolPanelsIntoRail() {
+  if (document.getElementById("playtestToolsDockBodyV111")) return;
   const tools = document.getElementById("tileToolsRailV074");
   if (!tools) return;
 
@@ -15998,7 +15972,8 @@ function v087MoveToolPanelsIntoRail() {
 }
 
 function v087EnsureThreatPreviewWorking() {
-  const host = document.getElementById("cg80ThreatInfo") || document.getElementById("cg77Board");
+  const host = document.getElementById("playtestToolsContentV111")
+    || document.getElementById("cg80ThreatInfo") || document.getElementById("cg77Board");
   if (!host) return;
   let panel = document.getElementById("threatPreviewPanelV069");
   if (!panel && typeof v069EnsureThreatPanel === "function") {
@@ -17795,6 +17770,7 @@ function v097UpdateThreatPanelNoSpell() {
   if (btn && typeof v069ThreatPreviewEnabled !== "undefined") {
     btn.classList.toggle("on", v069ThreatPreviewEnabled);
     btn.textContent = v069ThreatPreviewEnabled ? "Threat Preview: On" : "Threat Preview: Off";
+    btn.setAttribute("aria-pressed", String(v069ThreatPreviewEnabled));
   }
   if (!panel) return;
 
@@ -17809,7 +17785,7 @@ function v097UpdateThreatPanelNoSpell() {
   }
 
   panel.innerHTML = `
-    <h3>Tile Threat Preview</h3>
+    <h3>Threat legend</h3>
     <div>Showing visible danger to <strong>${escapeHtml(perspective)}</strong> from <strong>${escapeHtml(enemy)}</strong>.</div>
     <div class="legend-row"><span class="chip attack">⚔</span><span><strong>Direct attack</strong>: enemy already attacks this tile.</span></div>
     <div class="legend-row"><span class="chip moveattack">➜</span><span><strong>Move + attack</strong>: enemy can plausibly reach and attack next turn.</span></div>
@@ -18018,6 +17994,181 @@ exportMatchLog = v097ExportMatchLog;
   v097RenderCardOnlyPreview();
   render();
   setMessage("v0.97 ready: spell-source threat preview removed and leader card preview lookup improved.");
+})();
+
+
+// ---- v0.111 Docked Playtest Tools Layout ----
+const V111_DOCKED_PLAYTEST_TOOLS = {
+  version: "v0.111",
+  purpose: "Keep tile and visible-threat tools in one in-flow rail pane and move Bot Recovery under Developer Tools.",
+  gameplayChange: false,
+  rulesChange: false,
+  balanceChange: false,
+  uiChange: true
+};
+
+function v111HideObsoletePlaytestControls() {
+  [
+    "toolDockV073",
+    "toggleTileInspectorV073",
+    "toggleThreatPanelV073",
+    "toggleTileGalleryV073",
+    "toggleBotPanelV073",
+    "tileGalleryToggleV068",
+    "railToolControlsV087",
+    "botRecoveryToggleV073"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.hidden = true;
+    el.setAttribute("aria-hidden", "true");
+    el.style.setProperty("display", "none", "important");
+  });
+}
+
+function v111RememberDetailsState(details, storageKey) {
+  if (!details || details.dataset.v111StateBound === "1") return;
+  details.dataset.v111StateBound = "1";
+  let stored = null;
+  try { stored = sessionStorage.getItem(storageKey); } catch {}
+  details.dataset.v111PreferredOpen = stored === "1" ? "1" : "0";
+  details.querySelector(":scope > summary")?.addEventListener("click", () => {
+    const next = details.open ? "0" : "1";
+    details.dataset.v111PreferredOpen = next;
+    try { sessionStorage.setItem(storageKey, next); } catch {}
+  });
+}
+
+function v111SetAuxiliaryTool(name) {
+  const body = document.getElementById("playtestToolsDockBodyV111");
+  if (!body) return;
+  body.dataset.v111Auxiliary = (body.dataset.v111Auxiliary || "none") === name ? "none" : name;
+  v111SyncAuxiliaryTools();
+}
+
+function v111SyncAuxiliaryTools() {
+  const body = document.getElementById("playtestToolsDockBodyV111");
+  if (!body) return;
+  const tile = document.getElementById("tileInspectorV068");
+  const gallery = document.getElementById("tileGalleryV068");
+  const active = body.dataset.v111Auxiliary || "none";
+
+  if (tile) {
+    const show = active === "tile";
+    v073TileInspectorOpen = show;
+    tile.hidden = !show;
+    tile.classList.toggle("v073-collapsed", !show);
+  }
+  if (gallery) {
+    const show = active === "gallery";
+    gallery.hidden = !show;
+    gallery.classList.toggle("open", show);
+  }
+
+  [["v111TileInspectorButton", "tile"], ["v111TileGalleryButton", "gallery"]].forEach(([id, key]) => {
+    const button = document.getElementById(id);
+    if (!button) return;
+    button.classList.toggle("on", active === key);
+    button.setAttribute("aria-pressed", active === key ? "true" : "false");
+  });
+}
+
+function v111EnsurePlaytestToolsBody(tools) {
+  let body = document.getElementById("playtestToolsDockBodyV111");
+  if (!body) {
+    body = document.createElement("div");
+    body.id = "playtestToolsDockBodyV111";
+    body.className = "v111-playtest-tools-body";
+    body.dataset.v111Auxiliary = "none";
+    body.innerHTML = `
+      <div id="playtestToolsControlsV111" class="v111-playtest-tools-controls" aria-label="Tile and threat controls">
+        <button type="button" id="v111TileInspectorButton" aria-pressed="false">Tile Inspector</button>
+        <button type="button" id="v111TileGalleryButton" aria-pressed="false">Tile Gallery</button>
+      </div>
+      <div id="playtestToolsContentV111" class="v111-playtest-tools-content"></div>`;
+    tools.appendChild(body);
+    document.getElementById("v111TileInspectorButton")?.addEventListener("click", () => v111SetAuxiliaryTool("tile"));
+    document.getElementById("v111TileGalleryButton")?.addEventListener("click", () => v111SetAuxiliaryTool("gallery"));
+  } else if (body.parentNode !== tools) {
+    tools.appendChild(body);
+  }
+  return body;
+}
+
+function v111DockThreatTools(tools) {
+  const body = v111EnsurePlaytestToolsBody(tools);
+  const controls = document.getElementById("playtestToolsControlsV111");
+  const content = document.getElementById("playtestToolsContentV111");
+  const threatToggle = document.getElementById("threatPreviewToggleV069");
+  const threatPanel = document.getElementById("threatPreviewPanelV069");
+  const tile = document.getElementById("tileInspectorV068");
+  const gallery = document.getElementById("tileGalleryV068");
+
+  if (threatToggle && controls && threatToggle.parentNode !== controls) controls.prepend(threatToggle);
+  [threatPanel, tile, gallery].forEach(el => {
+    if (el && content && el.parentNode !== content) content.appendChild(el);
+  });
+
+  if (threatPanel) {
+    threatPanel.hidden = false;
+    threatPanel.classList.remove("v073-collapsed");
+    threatPanel.removeAttribute("aria-hidden");
+    threatPanel.style.removeProperty("display");
+    threatPanel.querySelectorAll(".v073-panel-close").forEach(button => button.hidden = true);
+  }
+
+  const oldHost = document.getElementById("cg80ThreatInfo");
+  if (oldHost) {
+    oldHost.classList.add("v111-threat-host-retired");
+    oldHost.hidden = true;
+    oldHost.setAttribute("aria-hidden", "true");
+    oldHost.style.setProperty("display", "none", "important");
+  }
+
+  v111SyncAuxiliaryTools();
+}
+
+function v111DockBotRecovery() {
+  const developer = document.getElementById("developerRailV074");
+  const bot = document.getElementById("botRecoveryPanelV073");
+  if (!developer || !bot) return;
+  v111RememberDetailsState(developer, "cg111DeveloperToolsOpen");
+  developer.open = developer.dataset.v111PreferredOpen === "1";
+  v073BotPanelOpen = true;
+  bot.classList.add("v111-bot-recovery-docked");
+  bot.classList.remove("v073-collapsed");
+  bot.hidden = false;
+  bot.removeAttribute("aria-hidden");
+  bot.style.removeProperty("display");
+  if (bot.parentNode !== developer) developer.insertBefore(bot, developer.querySelector(":scope > summary")?.nextElementSibling || null);
+}
+
+function v111DockPlaytestTools() {
+  const rail = document.getElementById("cg77Rail");
+  const tools = document.getElementById("tileToolsRailV074");
+  if (!rail || !tools) return;
+
+  tools.classList.add("v111-playtest-tools-dock");
+  const summary = tools.querySelector(":scope > summary");
+  if (summary) summary.textContent = "Tile / Threat Tools";
+  if (tools.parentNode !== rail) rail.appendChild(tools);
+  v111RememberDetailsState(tools, "cg111PlaytestToolsOpen");
+  tools.open = tools.dataset.v111PreferredOpen === "1";
+  v111HideObsoletePlaytestControls();
+  v111DockThreatTools(tools);
+  v111DockBotRecovery();
+  document.body.classList.add("v111-docked-playtest-tools");
+}
+
+const v111PreviousRender = render;
+render = function() {
+  const result = v111PreviousRender();
+  v111DockPlaytestTools();
+  return result;
+};
+
+(function v111PlaytestToolsInit() {
+  v111DockPlaytestTools();
 })();
 
 
@@ -18562,6 +18713,8 @@ const v103PreviewState = {
   source: null,
   cardId: null,
   unitId: null,
+  playerId: null,
+  turnNumber: null,
   updatedAt: 0
 };
 
@@ -18602,7 +18755,7 @@ function v103InfoFromUnit(unit, source = "unit") {
   const isLeader = unit.type === "Leader";
   const cardId = isLeader ? v103LeaderIdFromUnit(unit) : unit.cardId;
   const card = v103CardFromId(cardId);
-  return { cardId, card, label: unit.name || card?.name || cardId, isLeader, source };
+  return { cardId, card, unit, label: unit.name || card?.name || cardId, isLeader, source };
 }
 
 function v103CurrentPreviewInfo() {
@@ -18614,7 +18767,10 @@ function v103CurrentPreviewInfo() {
   }
 
   // 2. Explicit v103 preview state from selectCard/selectUnit wrappers.
-  if (v103PreviewState.source === "card" && v103PreviewState.cardId) {
+  if (v103PreviewState.source === "card" &&
+      v103PreviewState.playerId === state.activePlayer &&
+      v103PreviewState.turnNumber === state.turnNumber &&
+      hand.includes(v103PreviewState.cardId)) {
     return v103InfoFromCardId(v103PreviewState.cardId, "explicit-card");
   }
   if (v103PreviewState.source === "unit" && v103PreviewState.unitId) {
@@ -18654,22 +18810,21 @@ function v103PreviewCandidates(info) {
   const out = [];
   const push = src => { if (src && !out.includes(src)) out.push(src); };
 
-  // Full card render first for Card Preview.
+  // The text inspector uses the same thumbnail as the hand when available.
+  push(card?.vanity?.thumbnail?.src);
+  push(art.thumbnail);
+  push(card.thumbnail);
+  push(v072ThumbSrc(id, card));
+  push(card?.vanity?.art?.src);
+  push(art.art);
+  push(card.art);
   if (info.isLeader) push(`assets/cards/leaders/${id}.png`);
   push(card?.vanity?.cardRender?.src);
   push(art.cardRender);
   push(card.cardRender);
   push(`assets/cards/${folder}/${id}.png`);
 
-  // Then thumbnail/art fallbacks.
-  push(card?.vanity?.thumbnail?.src);
-  push(art.thumbnail);
-  push(card.thumbnail);
-  push(card?.vanity?.art?.src);
-  push(art.art);
-  push(card.art);
-
-  return out.filter(Boolean);
+  return out;
 }
 
 function v103SwapPreviewImage(img) {
@@ -18682,49 +18837,166 @@ function v103SwapPreviewImage(img) {
       return;
     }
   } catch {}
-  const fallback = document.createElement("div");
-  fallback.className = "cg103-card-fallback";
-  fallback.textContent = "Card preview unavailable";
-  img.replaceWith(fallback);
+  img.remove();
 }
 window.v103SwapPreviewImage = v103SwapPreviewImage;
 
-function v103RenderCardPreview() {
+function v111CardTargetText(card) {
+  if (card.type === "Unit") return "Choose an empty, non-Mountain tile in your Player Zone or on an allied Encampment.";
+  if (card.type === "Artifact") return "Equip an allied Unit or Leader.";
+  if (card.type !== "Spell") return "";
+
+  const targetsTile = spellTargetsTiles(card);
+  const targetKind = card.target || firstSpellEffect(card).target;
+  const target = targetsTile ? "a non-Mountain tile"
+    : targetKind === "self" ? "an allied Unit or Leader"
+    : v028TargetLabel(card).replace("Unit/Leader", "Unit or Leader");
+  const range = card.targetRange ? `within ${card.targetRange} hexes` : "within the source’s range";
+  const bypass = !targetsTile && v065SpellBypassesSpellveil(card)
+    ? " This spell can target through Cloak and Spellveil."
+    : "";
+  return `Cast from an allied Unit or Leader without Stun. Choose ${target} ${range}.${bypass}`;
+}
+
+function v111CardPlayBlock(card) {
+  const reason = v027CardCannotPlayReason(card);
+  if (reason || card.type !== "Spell") return reason;
+
+  const owner = state.activePlayer;
+  const targetsFor = spellTargetsTiles(card) ? legalSpellTargetTiles : legalSpellTargets;
+  return legalSpellSources(card.id, owner).some(source => targetsFor(card.id, owner, source).length)
+    ? ""
+    : "No legal target in range of an allied spell source.";
+}
+
+function v111CardEffectText(card) {
+  if (card.type === "Spell") {
+    const effects = normalizedSpellEffects(card).filter(effect => effect.kind);
+    const text = card.text || effects.map(readableEffect).join(" ");
+    const repeats = spellRepeatCount(card);
+    if (repeats > 1) return `${text} Choose a target for each of the ${repeats} resolutions. You can pick the same target again if it remains legal.`;
+    return text;
+  }
+  if (card.type === "Artifact") {
+    const stats = [["attack", "Attack"], ["health", "Health"], ["move", "Move"]]
+      .filter(([key]) => card.grants?.[key])
+      .map(([key, label]) => `${card.grants[key] > 0 ? "+" : ""}${card.grants[key]} ${label}`);
+    return [card.text, stats.length && `Stat change: ${stats.join(", ")}.`].filter(Boolean).join(" ");
+  }
+  return card.text || "";
+}
+
+function v111CardTerms(card, unit) {
+  const keywords = unit?.keywords || card.keywords || card.grants?.keywords || {};
+  const terms = new Map(Object.entries(keywords).map(([keyword, value]) => {
+    const name = keyword.replace(/([a-z])([A-Z])/g, "$1 $2");
+    return [keyword, value === 1 ? name : `${name} (${value})`];
+  }));
+  if (card.type === "Spell") {
+    for (const effect of normalizedSpellEffects(card)) {
+      if (!effect.status) continue;
+      const duration = Number(effect.duration || 1);
+      terms.set(effect.status, `${effect.status} · ${duration} ${duration === 1 ? "turn" : "turns"}`);
+    }
+  }
+  return [...terms].map(([keyword, label]) =>
+    `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(v062KeywordText(keyword))}</dd></div>`
+  ).join("");
+}
+
+function v103RenderCardPreview(previewInfo = null) {
   const el = document.getElementById("selectedShowcase");
-  if (!el) return;
+  if (!el || !state?.players?.[state.activePlayer]) return;
+
+  const online = window.CornOnline?.session;
+  if (online?.active && online.roomStarted && online.assignedPlayer !== state.activePlayer) return;
 
   v103FixKnownArtPaths();
-  const info = v103CurrentPreviewInfo();
+  const info = previewInfo || v103CurrentPreviewInfo();
+  el.classList.remove("cg92-active");
 
-  if (!info?.cardId) {
-    el.innerHTML = `<div class="cg103-card-empty">Select a card or unit to preview it.</div>`;
+  if (!info) {
+    if (!el.querySelector(".v111-inspector-empty")) {
+      el.innerHTML = `<p class="v111-inspector-empty">Select a card in hand or a unit on the board.</p>`;
+    }
     return;
   }
 
+  const { unit, label, source } = info;
+  const card = info.card || {};
+  const isHand = !unit && card === v103CardDb()[info.cardId];
+  const isResolving = isHand && spellProgress?.paid && activePlayer().hand[selectedCardIndex] === info.cardId;
+  const block = isHand && !isResolving ? v111CardPlayBlock(card) : "";
+  const cost = Number.isFinite(card.cost) ? `<span class="v111-card-cost">${card.cost} Mana</span>` : "";
+  const stats = [
+    [unit ? attackValue(unit) : card.attack, "Attack"],
+    [unit && Number.isFinite(unit.health) ? `${unit.health}/${unit.maxHealth}` : card.health, "Health"],
+    [unit?.move ?? card.move, "Move"],
+    [unit?.range ?? card.range, "Range"]
+  ].filter(([value]) => value != null)
+    .map(([value, name]) => `<span><strong>${escapeHtml(value)}</strong> ${name}</span>`).join("");
+  const effects = v111CardEffectText(card);
+  const target = isHand ? v111CardTargetText(card) : "";
+  const terms = v111CardTerms(card, unit);
   const candidates = v103PreviewCandidates(info);
-  if (!candidates.length) {
-    el.innerHTML = `<div class="cg103-card-fallback">Card preview unavailable</div>`;
-    return;
-  }
-
-  const encoded = encodeURIComponent(JSON.stringify(candidates));
-  el.innerHTML = `<div class="cg103-card-preview">
-    <img src="${candidates[0]}" alt="${escapeHtml(info.label || "card")} preview" data-cg103-candidates="${encoded}" data-cg103-index="0" data-cg103-source="${escapeHtml(info.source || "")}" onerror="v103SwapPreviewImage(this)" />
+  const art = candidates.length
+    ? `<img class="v111-card-art" src="${escapeHtml(candidates[0])}" alt="" data-cg103-candidates="${encodeURIComponent(JSON.stringify(candidates))}" data-cg103-index="0" data-cg103-source="${escapeHtml(source)}" onerror="v103SwapPreviewImage(this)" />`
+    : "";
+  const markup = `<div class="v111-card-inspector">
+    <div class="v111-card-heading">
+      ${art}
+      <div>
+        <h3>${escapeHtml(label || "Card")}</h3>
+        <div class="v111-card-meta"><span>${escapeHtml(unit?.type || card.type || "")}</span>${cost}</div>
+      </div>
+    </div>
+    ${stats ? `<div class="v111-card-stats">${stats}</div>` : ""}
+    ${block ? `<p class="v111-card-block"><strong>Unavailable</strong><br>${escapeHtml(block)}</p>` : ""}
+    ${isResolving ? `<p>${spellProgress.remaining} target${spellProgress.remaining === 1 ? "" : "s"} remaining.</p>` : ""}
+    ${effects ? `<p>${escapeHtml(effects)}</p>` : ""}
+    ${target ? `<p><strong>Target</strong><br>${escapeHtml(target)}</p>` : ""}
+    ${terms ? `<dl class="v111-card-terms">${terms}</dl>` : ""}
   </div>`;
+  if (el.v111CardMarkup !== markup || !el.querySelector(".v111-card-inspector")) {
+    el.innerHTML = markup;
+    el.v111CardMarkup = markup;
+  }
 }
 
 const v103PreviousSelectCard = typeof selectCard === "function" ? selectCard : null;
 if (v103PreviousSelectCard) {
-  selectCard = function(index) {
+  selectCard = function(index, { revealDetails = false } = {}) {
+    if (!revealDetails) return v103PreviousSelectCard(index);
+
     const player = activePlayer();
     const cardId = player?.hand?.[index];
-    const result = v103PreviousSelectCard(index);
-    v103PreviewState.source = "card";
-    v103PreviewState.cardId = cardId || null;
-    v103PreviewState.unitId = null;
-    v103PreviewState.updatedAt = Date.now();
-    v103RenderCardPreview();
-    return result;
+    const card = v103CardDb()[cardId];
+    if (!card) return;
+    const panel = document.getElementById("selectedShowcase")?.closest("details");
+    if (panel) panel.open = true;
+
+    if (spellProgress?.paid && selectedCardIndex === index) {
+      panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      return;
+    }
+
+    const block = v111CardPlayBlock(card);
+    if (block) v103PreviousClearSelection();
+    Object.assign(v103PreviewState, {
+      source: "card",
+      cardId,
+      unitId: null,
+      playerId: state.activePlayer,
+      turnNumber: state.turnNumber,
+      updatedAt: Date.now()
+    });
+    if (block) {
+      setMessage(`${card.name} cannot be played now: ${block}`);
+      render();
+    } else {
+      v103PreviousSelectCard(index);
+    }
+    panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 }
 
@@ -18770,7 +19042,7 @@ if (v103PreviousRender) {
 }
 
 function v103Metadata() {
-  const img = document.querySelector("#selectedShowcase .cg103-card-preview img");
+  const img = document.querySelector("#selectedShowcase .v111-card-art");
   const arbalest = v103CardDb().humanum_eagle_eye_arbalest;
   return {
     ...V103_CARD_PREVIEW_SOURCE_FIX,
