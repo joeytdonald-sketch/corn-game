@@ -20,6 +20,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/mana-pips.js",
   "/board-overlay.js",
   "/visual-pass.js",
+  "/forest-cover.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);

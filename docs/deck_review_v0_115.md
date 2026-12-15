@@ -28,12 +28,18 @@ The average unit has 2 Attack. Armour reduces every hit by its value, so **Armou
 - Aegis (2 mana): gives any unit Armour 2 and Thorns 1.
 - Bastion Knight, Royal Commander and Rallying Standard add Armour 1 each.
 
-**Fix:** cap Armour at 2 from all sources combined. Make Cataphract Armour 1. Make Aegis "Armour 1 and Thorns 1" (or raise it to 3 mana). Give every faction a clean answer. Armour only reduces combat damage, so damage spells and Silence/Nullify (which strip keywords) already get around it. Poison doesn't: it's only applied when an attack deals damage, so an attack Armour blocks completely never poisons. Each starter deck has 4–5 such answers today, but Elphin's Poison units, a core part of its plan, do nothing against an Armour 2 unit.
+**Applied in v0.117: every hit deals at least 1.** An attack or retaliation from a Unit with at least 1 Attack always deals at least 1 damage after Shield and Armour (0-Attack units still deal 0). This was chosen over capping Armour at 2 because a cap still lets a 2-Attack unit deal 0 to Armour 2, and most units have 2 Attack. The minimum also repairs Poison, which is only applied when an attack deals damage: every hit now lands it. The attack, both combat forecasts and the bots' planning all use the same rule. Spells and Poison ticks already ignore Armour and are unchanged.
+
+With the minimum in place, the Cataphract and Aegis nerfs below are optional: a Cataphract with Aegis now takes 1 per hit instead of 0, so swarms, spells and Silence can deal with it. Decide after playtests. If heavily armoured units still dominate, add a cap at 3 rather than 2.
 
 ### 3. Elphin's signature keyword does nothing
 The glossary says it outright: *"Forest currently has no base movement penalty"*. So Forestwalk is blank text on 8 Elphin cards and their leader. By contrast, Water costs 2 AP to enter, which makes Waterwalk real.
 
-**Fix:** entering Forest costs 2 AP for units without Forestwalk, mirroring Water. That one rule change gives Elphin its identity, makes Forest tiles strategic for everyone, and makes forest-heavy maps play differently from water-heavy ones.
+**Applied in v0.117: Forest hides, Water slows.** A movement penalty would have made Forest a copy of Water, so Forest became the hiding terrain instead. A non-Leader Unit with Forestwalk standing on Forest is hidden:
+- enemy Spells can't target it (Cleanse and Purge still can, as with Cloak);
+- enemy attacks, Reactive attacks and Absorb can only reach it from an adjacent tile.
+
+Silence, Nullify or a suppressed Cloak remove the cover, and Forest still has no movement penalty. Leaders are left out, because a Ranged Leader that can't be shot or targeted would be very hard to beat; revisit after playtests. Hidden units show a green glow and dashed ring on the board. This gives Elphin an ambush identity, makes Forest tiles worth contesting, and keeps forest maps playing differently from water maps.
 
 ### 4. Leaders are lopsided
 Thalassa has three abilities (Spellveil, self-heal on Water, and Call the Tide to create Flood). Darius has only Shield. Faelan has Ranged (3) and 1 less Health: a ranged Leader that chips away from safety is strong in a game where the Leader is the win condition.
@@ -61,8 +67,8 @@ Thalassa has three abilities (Spellveil, self-heal on Water, and Call the Tide t
 
 | Change | Why |
 |---|---|
-| Cataphract: Armour 2 → **1** | See Armour above. |
-| Aegis: Armour 2 → **1** (Thorns stays) | Two mana for Armour 2 on any unit is the strongest card per mana in the game. |
+| Cataphract: Armour 2 → **1** *(optional since v0.117)* | See Armour above: the 1-damage minimum already stops it being immune. |
+| Aegis: Armour 2 → **1** (Thorns stays) *(optional since v0.117)* | Two mana for Armour 2 on any unit is very efficient, but no longer creates immunity. |
 | Legionnaire: 2/4 → **2/3** | 2 mana for 6 stats plus Shield is well above the curve (2-drops elsewhere are 4–5 stats). |
 | Excalibur: 10 → **7 mana, and +2 Attack** | At 10 mana for keywords alone it's rarely worth playing; at 7 it's the faction finisher. |
 | Divine Blessing: Heal 3 ×3 → **Heal 3 ×2**, stays 6 | 9 healing on a 12-Health Leader effectively undoes most of a turn's damage. |
@@ -87,7 +93,7 @@ Thalassa has three abilities (Spellveil, self-heal on Water, and Call the Tide t
 
 | Change | Why |
 |---|---|
-| **Rules: Forest costs 2 AP without Forestwalk** | Makes 8 cards and the Leader do something. |
+| **Rules (applied in v0.117): Forestwalk units on Forest are hidden** | Makes Forestwalk do something on 8 cards; Elphin plays as ambushers. |
 | Forest Ambush: "Deal 2" (3 mana) → **"Deal 3 to a unit on or next to Forest"**, stays 3 | It's worse than Tidal Bolt (2 damage for 2) with no upside. |
 | Grove Healer, Starbloom Mystic, Thicket Grasp: rework (see above) | Name/duplicate fixes. |
 | Wildwood Sentinel: Armour 1 → **"Regenerate: Heal (1) at start of turn on Forest"** | Keeps Elphin off the Armour axis so factions feel different. |
@@ -119,7 +125,7 @@ Thalassa has three abilities (Spellveil, self-heal on Water, and Call the Tide t
 If you want deckbuilding to feel more like a card game, use rarity for copy limits instead of rule 3 alone: **Common up to 3, Rare up to 2, Legendary 1.** That adds deck customisation, but it needs a bigger card pool (about 30 cards per faction) to avoid every deck looking the same. I'd start with the simpler 2-copy rule above.
 
 ## Suggested order of work
-1. **Forest movement rule and the Armour cap.** These are rules changes, not card changes, and fix the two most structural problems.
+1. ~~Forest rule and Armour fix.~~ **Done in v0.117** as Forest cover and the 1-damage minimum (see sections 2 and 3).
 2. **Name/duplicate reworks.** These change the text of existing cards, so there's no new art needed.
 3. **Number tweaks** (Legionnaire, Cataphract, Aegis, Tideguard, Siren Song, Excalibur, Divine Blessing).
 4. **Leader parity.**

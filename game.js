@@ -505,6 +505,14 @@ function shieldReduction(defender, source) {
 function armourReduction(defender) {
   return keywordValue(defender, "Armour", 0);
 }
+// v0.117 combat floor: an attack or retaliation from a Unit with at least 1
+// Attack always deals at least 1 damage after Shield and Armour. Every combat
+// calculation (the attack itself, forecasts, bot planning) goes through this.
+function combatDamageAfterReductions(raw, reduction) {
+  const attack = Number(raw) || 0;
+  if (attack <= 0) return 0;
+  return Math.max(1, attack - (Number(reduction) || 0));
+}
 function resolveAttack(attacker, defender, opts = {}) {
   if (!attacker.alive || !defender.alive) return;
   const aliveEnemyIdsBefore = new Set(enemies(attacker.owner).map(u => u.id));
@@ -512,16 +520,17 @@ function resolveAttack(attacker, defender, opts = {}) {
   log(`${reactiveText}${attacker.name} attacks ${defender.name}.`);
   const shieldInfo = shieldReductionDetail(defender, attacker);
   const attackReduction = shieldInfo.amount + armourReduction(defender);
-  const attackerDamage = Math.max(0, attackValue(attacker) - attackReduction);
+  const attackerDamage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   if (shieldInfo.amount > 0) log(`${defender.name}'s ${shieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces damage by ${shieldInfo.amount}.`);
   if (armourReduction(defender) > 0) log(`${defender.name}'s Armour reduces damage by ${armourReduction(defender)}.`);
+  if (attackReduction >= attackValue(attacker) && attackerDamage > 0) log(`Minimum damage: the hit still deals ${attackerDamage}.`);
 
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
   let defenderDamage = 0;
   if (canRetaliate) {
     const defenderShieldInfo = shieldReductionDetail(attacker, defender);
     const defenderReduction = defenderShieldInfo.amount + armourReduction(attacker);
-    defenderDamage = Math.max(0, attackValue(defender) - defenderReduction);
+    defenderDamage = combatDamageAfterReductions(attackValue(defender), defenderReduction);
   }
 
   const attackDidDamage = dealDamage(attacker, defender, attackerDamage, "combat damage");
@@ -9216,7 +9225,7 @@ function v062DamagePreview(attacker, defender) {
   const shieldInfo = shieldReductionDetail(defender, attacker);
   const armour = armourReduction(defender);
   const raw = attackValue(attacker);
-  const final = Math.max(0, raw - shieldInfo.amount - armour);
+  const final = combatDamageAfterReductions(raw, shieldInfo.amount + armour);
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
   let retRaw = 0, retShield = 0, retArmour = 0, retFinal = 0;
   if (canRetaliate) {
@@ -9224,7 +9233,7 @@ function v062DamagePreview(attacker, defender) {
     const retShieldInfo = shieldReductionDetail(attacker, defender);
     retShield = retShieldInfo.amount;
     retArmour = armourReduction(attacker);
-    retFinal = Math.max(0, retRaw - retShield - retArmour);
+    retFinal = combatDamageAfterReductions(retRaw, retShield + retArmour);
   }
   return { raw, shield: shieldInfo.amount, armour, final, kill: final >= defender.health, canRetaliate, retRaw, retShield, retArmour, retFinal, attackerDies: retFinal >= attacker.health };
 }
@@ -9234,9 +9243,9 @@ function v062ForecastHtml(attacker, defender) {
   const p = v062DamagePreview(attacker, defender);
   const dist = distance(attacker.pos, defender.pos);
   return `<div class="v062-forecast-line">Distance: <strong>${dist}</strong> · ${legal ? "Legal attack" : "Not currently a legal attack"}</div>
-    <div class="v062-forecast-line">Your attack: ${p.raw} − Shield ${p.shield} − Armour ${p.armour} = <strong>${p.final}</strong></div>
+    <div class="v062-forecast-line">Your attack: ${p.raw} − Shield ${p.shield} − Armour ${p.armour} = <strong>${p.final}</strong>${p.raw > 0 && p.raw - p.shield - p.armour < 1 ? " (minimum 1)" : ""}</div>
     <div class="v062-forecast-line">Target after hit: <strong>${Math.max(0, defender.health - p.final)}/${defender.maxHealth}</strong>${p.kill ? " · target dies" : ""}</div>
-    <div class="v062-forecast-line">Retaliation: ${p.canRetaliate ? `${p.retRaw} − Shield ${p.retShield} − Armour ${p.retArmour} = <strong>${p.retFinal}</strong>` : "none"}</div>
+    <div class="v062-forecast-line">Retaliation: ${p.canRetaliate ? `${p.retRaw} − Shield ${p.retShield} − Armour ${p.retArmour} = <strong>${p.retFinal}</strong>${p.retRaw > 0 && p.retRaw - p.retShield - p.retArmour < 1 ? " (minimum 1)" : ""}` : "none"}</div>
     <div class="v062-forecast-result ${!legal || p.final === 0 ? "v062-forecast-warn" : ""}">${!legal ? "Move closer or use a ranged/source ability." : p.final === 0 ? "This attack currently deals 0 damage after reductions." : p.kill ? "This can kill the target." : "This damages but does not kill the target."}</div>`;
 }
 
@@ -9972,14 +9981,14 @@ function v065CombatForecast(attacker, target) {
   if (!attacker || !target) return null;
   const shieldInfo = shieldReductionDetail(target, attacker);
   const attackReduction = (shieldInfo?.amount || 0) + armourReduction(target);
-  const damage = Math.max(0, attackValue(attacker) - attackReduction);
+  const damage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   const targetDies = target.health <= damage;
   const thorns = (!targetDies && hasKeyword(target, "Thorns")) ? keywordValue(target, "Thorns", 1) : 0;
   let retaliation = 0;
   const canRetaliate = !targetDies && distance(target.pos, attacker.pos) <= target.range && !target.statuses.Stun && !hasKeyword(attacker, "FirstStrike");
   if (canRetaliate) {
     const retShield = shieldReductionDetail(attacker, target);
-    retaliation = Math.max(0, attackValue(target) - ((retShield?.amount || 0) + armourReduction(attacker)));
+    retaliation = combatDamageAfterReductions(attackValue(target), (retShield?.amount || 0) + armourReduction(attacker));
   }
   const attackerDamageTaken = thorns + retaliation;
   const attackerDies = attacker.health <= attackerDamageTaken;
@@ -11851,7 +11860,7 @@ function v071CombatDamage(attacker, target) {
   if (typeof v065CombatForecast === "function") return v065CombatForecast(attacker, target)?.damage || 0;
   const shieldInfo = typeof shieldReductionDetail === "function" ? shieldReductionDetail(target, attacker) : { amount: 0 };
   const reduction = (shieldInfo?.amount || 0) + (typeof armourReduction === "function" ? armourReduction(target) : 0);
-  return Math.max(0, attackValue(attacker) - reduction);
+  return combatDamageAfterReductions(attackValue(attacker), reduction);
 }
 
 function v071ReachableTiles(unit, budget = null) {
@@ -12486,8 +12495,8 @@ function v072CombatForecastHtml(attacker, target) {
       damage = f?.damage || 0;
       retaliation = f?.retaliation || 0;
     } else {
-      damage = Math.max(0, attackValue(attacker) - (typeof armourReduction === "function" ? armourReduction(target) : 0));
-      retaliation = Math.max(0, attackValue(target) - (typeof armourReduction === "function" ? armourReduction(attacker) : 0));
+      damage = combatDamageAfterReductions(attackValue(attacker), typeof armourReduction === "function" ? armourReduction(target) : 0);
+      retaliation = combatDamageAfterReductions(attackValue(target), typeof armourReduction === "function" ? armourReduction(attacker) : 0);
     }
   } catch {
     damage = Math.max(0, attackValue(attacker));
