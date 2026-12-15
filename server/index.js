@@ -31,6 +31,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/card-pool.js",
   "/draft.js",
   "/sim.js",
+  "/leader-banners.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
