@@ -294,13 +294,17 @@ export function createServer(options = {}) {
       });
       return;
     }
-    broadcastRoom(result.roomCode, {
-      type: "STATE_UPDATE",
-      roomCode: result.roomCode,
-      revision: result.revision,
-      actionId: result.actionId,
-      snapshot: result.snapshot
-    });
+    for (const connection of roomManager.connections(result.roomCode)) {
+      const viewer = socketMembership.get(connection)?.assignedPlayer;
+      if (!viewer) continue;
+      sendJson(connection, {
+        type: "STATE_UPDATE",
+        roomCode: result.roomCode,
+        revision: result.revision,
+        actionId: result.actionId,
+        snapshot: roomManager.snapshotFor(result.roomCode, viewer)
+      });
+    }
   };
 
   const handleLeaveRoom = (socket, message) => {

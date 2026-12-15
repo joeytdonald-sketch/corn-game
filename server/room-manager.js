@@ -1,5 +1,7 @@
 import { createHash, randomInt } from "node:crypto";
 
+import { redactSnapshot, resolveHiddenCards } from "./hidden-cards.js";
+
 export const ACTION_PROTOCOL = "corn-game-action-v0.111";
 export const SNAPSHOT_PROTOCOL = "corn-game-snapshot-v0.111";
 
@@ -53,10 +55,6 @@ function isPlainObject(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const prototype = Object.getPrototypeOf(value);
   return prototype === Object.prototype || prototype === null;
-}
-
-function copy(value) {
-  return value == null ? value : structuredClone(value);
 }
 
 function assertString(value, code, message, { min = 1, max = 128 } = {}) {
@@ -246,12 +244,22 @@ export class RoomManager {
       roomCode: room.code,
       assignedPlayer,
       revision: room.revision,
-      snapshot: copy(room.snapshot),
+      snapshot: this.snapshotView(room, assignedPlayer),
       reconnected,
       seatCount: room.seatCount,
       botSeats: [...room.botSeats],
       status: this.roomStatus(room)
     };
+  }
+
+  // The room's snapshot as one seat may see it: other players' hands and decks
+  // are replaced by placeholder tokens.
+  snapshotView(room, viewer) {
+    return redactSnapshot(room.snapshot, { viewer, botSeats: room.botSeats });
+  }
+
+  snapshotFor(roomCode, viewer) {
+    return this.snapshotView(this.requireRoom(roomCode), viewer);
   }
 
   seatIds(room) {
@@ -353,7 +361,7 @@ export class RoomManager {
         revision: room.revision,
         acceptedRevision: previous.revision,
         actionId: action.actionId,
-        snapshot: copy(room.snapshot)
+        snapshot: this.snapshotView(room, assignedPlayer)
       };
     }
 
@@ -384,7 +392,10 @@ export class RoomManager {
       this.assertCanSkipDisconnectedPlayer(room, action, nextState);
     }
 
-    const canonicalSnapshot = copy(action.payload.snapshot);
+    const canonicalSnapshot = resolveHiddenCards(action.payload.snapshot, room.snapshot, {
+      committer: assignedPlayer,
+      botSeats: room.botSeats
+    });
     delete canonicalSnapshot.sourceClientId;
     delete canonicalSnapshot.clientId;
     room.snapshot = canonicalSnapshot;
@@ -406,7 +417,7 @@ export class RoomManager {
       roomCode: room.code,
       revision: room.revision,
       actionId: action.actionId,
-      snapshot: copy(room.snapshot)
+      snapshot: this.snapshotView(room, assignedPlayer)
     };
   }
 

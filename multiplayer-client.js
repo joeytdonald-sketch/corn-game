@@ -496,7 +496,10 @@
     online.canonicalSnapshot = safeClone(message.snapshot);
     const isOwnAck = !!online.pendingAction && message.actionId === online.pendingAction.actionId;
     if (isOwnAck) {
-      const localMatches = stateSignature() === online.pendingAction.localSignature;
+      // The server hides other players' cards (and may reshuffle a fresh deal),
+      // so its copy can differ from what was sent: keep the local state only if
+      // it is exactly what the server stored for this seat.
+      const localMatches = stateSignature() === snapshotStateSignature(message.snapshot);
       online.pendingAction = null;
       if (!localMatches) applySnapshot(message.snapshot, "Server state reconciled.");
       else render();
@@ -1149,6 +1152,31 @@
     document.addEventListener("change", observePotentialMutation, true);
   }
 
+  function isHiddenCard(cardId) {
+    return typeof cardId === "string" && cardId.indexOf("hidden:") === 0;
+  }
+
+  // Online, the server sends other players' hands as hidden placeholders. The
+  // game's hand view shows the active player's hand, so while another player
+  // is active skip it: refreshPrivacy draws the "choosing a card" panel there.
+  function wrapRenderHand() {
+    if (window.v115RenderHandWrapped || typeof renderHand !== "function") return;
+    window.v115RenderHandWrapped = true;
+    const previousRenderHand = renderHand;
+    renderHand = function () {
+      const hand = state && state.players && state.players[state.activePlayer] && state.players[state.activePlayer].hand;
+      if (online.active && Array.isArray(hand) && hand.some(isHiddenCard)) {
+        if (handEl && !handEl.querySelector(".v111-hand-private")) {
+          handEl.innerHTML = "";
+          delete handEl.dataset.v111PrivacyKey;
+        }
+        queuePrivacyRefresh();
+        return;
+      }
+      return previousRenderHand.apply(this, arguments);
+    };
+  }
+
   function wrapRender() {
     if (window.v111RenderWrapped || typeof render !== "function") return;
     window.v111RenderWrapped = true;
@@ -1194,6 +1222,7 @@
     bindControls();
     installOnlineGuards();
     wrapBotStep();
+    wrapRenderHand();
     wrapRender();
     refreshOnlineUi();
     resumeSavedSession();
