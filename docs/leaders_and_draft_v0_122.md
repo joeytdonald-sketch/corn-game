@@ -77,12 +77,116 @@ Impact is the win rate when the card is played by turn 10 minus the win rate whe
 - **Highest:** Lava Bath +47, Siege Ballista +47, Crossbowman +40, Volley Master +31, Venom Siren +28, Envenom +27, Hawkeye Sentinel +27, Starfall Archer +27.
 - **Lowest:** Prayer of Mending −46, Drowned Sentry −38, Nightblade Huntress −37, Soul Bomb −37, Canopy Strike −30, Glade Stalker −25.
 
+## Ranged pass (v0.122.4)
+- **Changes kept:**
+  - Siege Ballista: Ranged 3 → 2.
+  - Hawkeye Sentinel: 3/4 → 3/3.
+  - Starfall Archer: 4/5 → 4/4.
+  - Venom Siren: 2/3 → 2/2.
+  - Corwin's Volley Command now applies only to Ranged (2) Units that cost 3 or less.
+- **Tried and reverted:** Crossbowman 2/2 and Volley Master 3/2. They cut Humanum, already the weakest faction, from 41% to 37%.
+
+Re-run, 180 drafted games:
+
+| Faction | Before | After |
+|---|---|---|
+| Nereids | 51–34–5 (57%) | 59–27–4 (66%) |
+| Elphin | 47–39–4 (52%) | 41–44–5 (46%) |
+| Humanum | 37–49–4 (41%) | 34–50–6 (38%) |
+| Daemons | 35–48–7 (39%) | 36–49–5 (40%) |
+
+- **Leader kills:** 25.6%. **First player:** won 47.6%. **Bot errors:** none.
+- **What it shows:**
+  - The shooters' impact numbers barely moved. Cheap cards played early in won games score high whatever their stats.
+  - Taking stats off shooters doesn't fix balance. The spread comes from Nereids.
+  - With 30 games per pairing, each faction's rate is only accurate to about ±5 points.
+- **Corwin** is still 15–4, but he is what keeps Humanum competitive.
+
+## Nereid pass (v0.122.5)
+Each Leader was forced and drafted against the other three factions, 20 games per pairing:
+
+| Leader | Before | After |
+|---|---|---|
+| Morwen | 78% (70% with Executioner removed) | 63% |
+| Ketos | 58% | – |
+| Thalassa | 37% | 45% |
+
+**Changes:**
+- **Morwen's Executioner** triggers against Stunned or Rooted enemies only, no longer Poisoned. Her deck poisons nearly everything, so it was almost always on.
+- **Abyssal Assassin** loses First Strike: now 4/4, Poison (2), Cloak (1).
+- **Thalassa's tide cards:**
+  - Floodtide Runner: 3/3 → 3/4.
+  - Drowned Sentry: costs 3 instead of 4.
+
+Re-run, 180 drafted games:
+
+| Faction | After the Ranged pass | Now |
+|---|---|---|
+| Nereids | 66% | 47–37–6 (52%) |
+| Elphin | 46% | 44–40–6 (49%) |
+| Daemons | 40% | 40–43–7 (44%) |
+| Humanum | 38% | 37–48–5 (41%) |
+
+- **Leader kills:** 25%. **First player:** won 46%. **Bot errors:** none.
+- **Every pairing is within 16–14**, except Elphin vs Humanum (19–9) and Elphin vs Nereids (11–17).
+
+**Leaders in draft** (about 25 games each):
+- **Strong:** Corwin 16–3, Nyx'a 15–3, Karzul 15–4, Faelan 14–4, Morwen 17–9, Ketos 16–8.
+- **Weak:** Thalassa 4–11, Malgrith 6–18, Seraphine 6–17, Darius 6–14, Sylvae 6–16.
+
+## Weak-Leader pass (v0.122.7)
+**Main finding:** in draft, a Leader's win rate mostly comes from its archetype's cards, because the drafting bot favours them. With archery cards, Oakheart went 15–3; with her own Grove cards she went 6–14. Removing her Taunt or Azhkar's Brimstone Throne changed nothing. Three archetypes had cards the bot can't win with:
+- **Grove:** slow, low-Attack Taunt walls.
+- **Formation:** low-Attack Shield bodies.
+- **Flame:** small Ignite Units and spells that add nothing to the board.
+
+Games that reach the turn limit are decided on board strength, so those decks lost.
+
+**Leader changes**
+- **Darius:** Imperial Guard. Your Units with Shield or Taunt enter play with +1 Health.
+- **Seraphine:** Benediction now heals 2 on your two most damaged Units anywhere (was: one Unit within 2).
+- **Thalassa:** adds Tide Surge. On your turn, your Units on Water or Flood have +1 Attack.
+- **Oakheart:** Grovewarden now gives Armour (1) to Taunt Units as well as Units in Forest, and Taunt Units get +1 Attack.
+- **Sylvae:** Ambush now applies to Units with Forestwalk as well as Units in Forest.
+- **Malgrith:** Pyre Rite deals 2 damage (was 1).
+- **Azhkar:** adds Pyre Legion. Your Units with Ignite enter play with +1 Attack and +1 Health. A first try, Searing (+1 damage against enemies on Flame), did nothing.
+
+**Card changes**
+- **Formation:** Shieldwall Recruit 2/3, Phalanx Sergeant 3/6, Tower Warden 4/7.
+- **Grove:** Sapling Guard 2/4. Mossback Treant 4/6 and Elder Ironbark 6/9, both now Move 2.
+- **Flame:** Ember Sprite 2/2, Firebrand Cultist 2/4, Inferno Drake 5/6.
+
+**Tests.** Each Leader was forced and drafted against the other three factions, 20 games per pairing:
+
+| Leader | Before | After |
+|---|---|---|
+| Darius | 30% | 58% |
+| Oakheart | 25% | 48% |
+| Azhkar | 20% | 53% |
+| Seraphine | 25–30% | 48% |
+| Sylvae | about 27% | 43% |
+| Thalassa | 37% | 40% |
+| Malgrith | 24% | 40% |
+
+**Full run, 180 drafted games**
+
+| Faction | After the Nereid pass | Now |
+|---|---|---|
+| Elphin | 49% | 53–34–3 (59%) |
+| Daemons | 44% | 41–43–6 (46%) |
+| Humanum | 41% | 38–47–5 (42%) |
+| Nereids | 52% | 38–46–6 (42%) |
+
+- **Leader kills:** 22%. **First player:** won 52%. **Bot errors:** none.
+- **Elphin rose** with Oakheart's buff.
+
+In the full run each Leader plays only about 24 games, so its result can be off by about 10 points either way. The forced tests above are more reliable.
+- **Steady across every run:** Corwin 16–3, Nyx'a 14–4 and Faelan 15–5 stay on top.
+- **Lowest here,** though not in their forced tests: Aldreth 6–16, Malgrith 6–18, Seraphine 7–16 and Thalassa 5–10.
+
 ## What to look at next
-1. **Ranged is still the bot's best plan.** Five of the eight highest-impact pool cards are shooters, and Corwin leads Humanum in draft. Options:
-   - drop Siege Ballista to Ranged 2;
-   - make Crossbowman 2/2;
-   - give Corwin's boost only to Units that cost 3 or less.
-2. **Melee ambush cards underperform** (Nightblade Huntress, Glade Stalker). The bot doesn't plan Forest approaches, so Sylvae's archetype may test worse than it plays. That calls for a human playtest, not a nerf or buff.
-3. **Daemons and Humanum trail in draft** by about 15 points. The next Daemon lever is the flame archetype's payoff cards: more Flameborn bodies that gain from fire.
+1. **Archery is still the strongest archetype.** Corwin, Faelan and the Ranged Leader Nyx'a top every run. Oakheart with archery cards went 15–3. Archery as a whole needs toning down, including starter shooters such as Longbowman and Sylvan Archer, not individual pool cards.
+2. **Aldreth** (Artifacts) was never tuned. Drafted decks rarely hold enough Artifacts for her discount to matter.
+3. **The bot can't use some archetypes well:** ambush (Forest approaches), currents (Push and Pull). Human playtests should judge those before more number changes.
 4. **Draft in online rooms** needs server support for picks: step 2 of the draft plan.
 5. **Art:** the 12 new Leaders and 76 pool cards use placeholder art.

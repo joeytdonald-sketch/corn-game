@@ -20,7 +20,7 @@ They also asked: if usage runs out, schedule the remaining steps to finish after
 6. [x] Daemons drafted badly (28%). Fixes: more spells and a 7-drop in their pool, +1 Health on three Units, a better core, and the bot now drafts spells. Now 39%.
 7. [x] Final run (180 drafted games) and write-up: `docs/leaders_and_draft_v0_122.md`.
 
-**All steps are done.** Open follow-ups are listed at the end of the write-up.
+**All steps are done.** A Ranged pass, a Nereid pass and a weak-Leader pass followed (see the write-up). Open follow-ups are listed at the end of the write-up.
 
 ## Archetypes (one per Leader)
 | Faction | Archetype → Leader |

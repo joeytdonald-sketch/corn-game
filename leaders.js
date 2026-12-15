@@ -83,30 +83,45 @@
     for (const [tag, a] of Object.entries(set)) if (LEADER_DB[a.leader]) Object.assign(LEADER_DB[a.leader], { archetype: tag, faction });
   }
 
+  // ---- powers for the original Leaders ---------------------------------------------
+  // Darius, Thalassa and Azhkar were built for starter decks and fell to about
+  // 25-35% in draft, so each gets a whole-board power that fits its archetype.
+  const ORIGINAL_POWERS = {
+    humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Health." },
+    nereid_leader: { keyword: "TideSurge", append: " Tide Surge: on your turn, your Units on Water or Flood have +1 Attack." },
+    daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Attack and +1 Health." }
+  };
+  for (const [id, power] of Object.entries(ORIGINAL_POWERS)) {
+    const leader = LEADER_DB[id];
+    if (!leader) continue;
+    leader.keywords = { ...(leader.keywords || {}), [power.keyword]: 1 };
+    leader.text = power.text || `${leader.text || ""}${power.append}`;
+  }
+
   // ---- the 12 new Leaders ---------------------------------------------------------
   const L = (id, faction, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const NEW_LEADERS = [
     L("humanum_seraphine", "Humanum", "healing", "Seraphine, High Priestess", 2, 11, 2, 2, { Ranged: 2, Benediction: 2 },
-      "Ranged (2). Benediction: at the start of your turn, heal 2 to your most damaged Unit within 2.", "Her prayers are answered before they are finished."),
+      "Ranged (2). Benediction: at the start of your turn, heal 2 to your two most damaged Units.", "Her prayers are answered before they are finished."),
     L("humanum_corwin", "Humanum", "archery", "Marshal Corwin", 2, 11, 2, 2, { Ranged: 2, VolleyCommand: 1 },
-      "Ranged (2). Volley Command: your Ranged (2) Units enter play with Ranged (3).", "Loose on my mark. My mark is now."),
+      "Ranged (2). Volley Command: your Ranged (2) Units that cost 3 or less enter play with Ranged (3).", "Loose on my mark. My mark is now."),
     L("humanum_aldreth", "Humanum", "knights", "Queen Aldreth, Forgemother", 2, 12, 2, 1, { Armour: 1, Forgemother: 2 },
       "Armour (1). Forgemother: your Artifacts cost 2 less (minimum 1).", "Every blade in the realm was blessed at her anvil."),
     L("nereid_ondine", "Nereids", "currents", "Ondine, Voice of the Deep", 2, 11, 2, 2, { Ranged: 2, Undertow: 1 },
       "Ranged (2). Undertow: an enemy your spell Pushes or Pulls takes 1 damage.", "The sea does not strike. It drags."),
     L("nereid_morwen", "Nereids", "assassins", "Morwen, the Drowned Blade", 3, 10, 3, 1, { Poison: 1, Executioner: 1 },
-      "Poison (1). Executioner: your Units deal +1 combat damage to Stunned, Rooted or Poisoned enemies.", "She waits until you cannot run."),
+      "Poison (1). Executioner: your Units deal +1 combat damage to Stunned or Rooted enemies.", "She waits until you cannot run."),
     L("nereid_ketos", "Nereids", "leviathans", "Ketos, Leviathan-Keeper", 2, 13, 2, 1, { Waterwalk: 1, Deepcall: 1 },
       "Waterwalk. Deepcall: at the start of your turn, Flood a tile within 2, and your Tidemend Units heal 1 more.", "The deep follows him onto the land."),
     L("elphin_nyxa", "Elphin", "venom", "Nyx'a, Venomweaver", 2, 11, 2, 2, { Ranged: 2, Poison: 1, Venomweaver: 1 },
       "Ranged (2). Poison (1). Venomweaver: Poison your side applies is 1 stronger.", "Patience is the sharpest poison."),
     L("elphin_oakheart", "Elphin", "grove", "Oakheart the Elder", 2, 14, 1, 1, { Taunt: 1, Grovewarden: 1 },
-      "Taunt. Grovewarden: your Units in Forest gain Armour (1).", "The oldest tree in the wood, and it remembers every axe."),
+      "Taunt. Grovewarden: your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.", "The oldest tree in the wood, and it remembers every axe."),
     L("elphin_sylvae", "Elphin", "ambush", "Sylvae, Moonshadow", 3, 10, 3, 1, { Forestwalk: 1, Ambush: 1 },
-      "Forestwalk. Ambush: on your turn, your Units attacking from Forest deal +1 damage.", "You will see the leaves move. That is all."),
+      "Forestwalk. Ambush: on your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
     L("daemon_malgrith", "Daemons", "sacrifice", "Malgrith, the Pyre Priest", 2, 11, 2, 1, { Flameborn: 1, PyreRite: 1 },
-      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 1 damage to an enemy next to it.", "Every death is a prayer."),
+      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 2 damage to an enemy next to it.", "Every death is a prayer."),
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
       "Flameborn. Broodmother: at the start of every third turn, a Cinder Imp appears next to Vex, if you have none.", "She has never once been alone."),
     L("daemon_karzul", "Daemons", "molten", "Karzul, the Molten King", 3, 13, 2, 1, { Flameborn: 1, Ignite: 1, MoltenCrown: 1 },
@@ -124,17 +139,20 @@
   }
 
   const KEYWORDS = {
-    Benediction: "At the start of your turn, heal X to your most damaged Unit within 2 of this Leader.",
-    VolleyCommand: "Your Ranged (2) Units enter play with Ranged (3).",
+    Benediction: "At the start of your turn, heal X to your two most damaged Units.",
+    VolleyCommand: "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3).",
     Forgemother: "Your Artifacts cost X less (minimum 1).",
     Undertow: "An enemy your spell Pushes or Pulls takes 1 damage.",
-    Executioner: "Your Units deal +1 combat damage to Stunned, Rooted or Poisoned enemies.",
+    Executioner: "Your Units deal +1 combat damage to Stunned or Rooted enemies.",
     Deepcall: "At the start of your turn, Flood a tile within 2 of this Leader; your Tidemend Units heal 1 more.",
     Venomweaver: "Poison your side applies is 1 stronger.",
-    Grovewarden: "Your Units in Forest gain Armour (1).",
-    Ambush: "On your turn, your Units attacking from Forest deal +1 damage.",
-    PyreRite: "Whenever one of your Units dies, deal 1 damage to an enemy next to it.",
+    Grovewarden: "Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.",
+    Ambush: "On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
+    PyreRite: "Whenever one of your Units dies, deal 2 damage to an enemy next to it.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
+    ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
+    TideSurge: "On your turn, your Units on Water or Flood have +1 Attack.",
+    PyreLegion: "Your Units with Ignite enter play with +1 Attack and +1 Health.",
     MoltenCrown: "Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame."
   };
   for (const [name, text] of Object.entries(KEYWORDS)) {
@@ -155,11 +173,11 @@
     const lead = leaderWith(owner, "Benediction");
     if (!lead) return;
     const hurt = state.units
-      .filter((u) => u.alive && u.owner === owner && u !== lead && u.health < u.maxHealth && distance(u.pos, lead.pos) <= 2)
-      .sort((a, b) => (b.maxHealth - b.health) - (a.maxHealth - a.health));
-    if (!hurt.length) return;
-    healUnit(hurt[0], keywordValue(lead, "Benediction", 2));
-    log(`${lead.name}'s Benediction heals ${hurt[0].name}.`);
+      .filter((u) => u.alive && u.owner === owner && u !== lead && u.health < u.maxHealth)
+      .sort((a, b) => (b.maxHealth - b.health) - (a.maxHealth - a.health) || a.id.localeCompare(b.id))
+      .slice(0, 2);
+    for (const unit of hurt) healUnit(unit, keywordValue(lead, "Benediction", 2));
+    if (hurt.length) log(`${lead.name}'s Benediction heals ${hurt.map((u) => u.name).join(" and ")}.`);
   }
   function deepcall(owner) {
     const lead = leaderWith(owner, "Deepcall");
@@ -202,9 +220,19 @@
   const previousMakeUnit = makeUnitFromCard;
   makeUnitFromCard = function (card, owner, pos) {
     const unit = previousMakeUnit.apply(this, arguments);
-    if (unit.type !== "Leader" && hasKeyword(unit, "Ranged") && unit.range === 2 && leaderWith(owner, "VolleyCommand")) {
+    if (unit.type !== "Leader" && hasKeyword(unit, "Ranged") && unit.range === 2 && (Number(card?.cost) || 0) <= 3 &&
+        leaderWith(owner, "VolleyCommand")) {
       unit.range = 3;
       unit.keywords.Ranged = 3;
+    }
+    if (unit.type !== "Leader" && (hasKeyword(unit, "Shield") || hasKeyword(unit, "Taunt")) && leaderWith(owner, "ImperialGuard")) {
+      unit.health += 1;
+      unit.maxHealth += 1;
+    }
+    if (unit.type !== "Leader" && hasKeyword(unit, "Ignite") && leaderWith(owner, "PyreLegion")) {
+      unit.attack += 1;
+      unit.health += 1;
+      unit.maxHealth += 1;
     }
     if (unit.keywords?.Flameborn && leaderWith(owner, "MoltenCrown") && window.CornDaemons) {
       window.CornDaemons.ignite(pos, `${unit.name}'s Molten Crown`, owner);
@@ -217,20 +245,24 @@
   attackValue = function (unit) {
     let value = previousAttackValue.apply(this, arguments);
     if (!unit || typeof state === "undefined" || !state) return value;
-    if (state.activePlayer === unit.owner && terrainAt(unit.pos) === Terrain.FOREST && leaderWith(unit.owner, "Ambush")) value += 1;
+    if (state.activePlayer === unit.owner && unit.type !== "Leader" &&
+        (terrainAt(unit.pos) === Terrain.FOREST || hasKeyword(unit, "Forestwalk")) && leaderWith(unit.owner, "Ambush")) value += 1;
+    if (state.activePlayer === unit.owner && unit.type !== "Leader" && isWaterish(unit.pos) && leaderWith(unit.owner, "TideSurge")) value += 1;
     if (hasKeyword(unit, "Flameborn") && window.CornDaemons?.isAflame(unit.pos) && leaderWith(unit.owner, "MoltenCrown")) value += 1;
+    if (unit.type !== "Leader" && hasKeyword(unit, "Taunt") && leaderWith(unit.owner, "Grovewarden")) value += 1;
     return value;
   };
   const previousArmour = armourReduction;
   armourReduction = function (defender) {
     let value = previousArmour.apply(this, arguments);
-    if (defender && terrainAt(defender.pos) === Terrain.FOREST && leaderWith(defender.owner, "Grovewarden")) value += 1;
+    if (defender && defender.type !== "Leader" && (terrainAt(defender.pos) === Terrain.FOREST || hasKeyword(defender, "Taunt")) &&
+        leaderWith(defender.owner, "Grovewarden")) value += 1;
     return value;
   };
   const previousAttackUnit = attackUnit;
   attackUnit = function (attacker, target) {
     const execute = attacker && target && leaderWith(attacker.owner, "Executioner") &&
-      ["Stun", "Root", "Poison"].some((s) => target.statuses?.[s]);
+      ["Stun", "Root"].some((s) => target.statuses?.[s]); // not Poison: her deck poisons nearly everything (78% wins)
     if (!execute) return previousAttackUnit.apply(this, arguments);
     attacker.attack += 1;
     try {
@@ -277,7 +309,7 @@
           .filter((u) => u.alive && u.owner !== d.owner && distance(u.pos, d.pos) <= 1)
           .sort((a, b) => distance(a.pos, d.pos) - distance(b.pos, d.pos) || a.health - b.health)[0];
         if (!target) continue;
-        dealDamage(null, target, 1, `${lead.name}'s Pyre Rite (for ${d.name})`);
+        dealDamage(null, target, 2, `${lead.name}'s Pyre Rite (for ${d.name})`);
       }
       cleanupDead();
     } finally {
