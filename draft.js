@@ -281,7 +281,7 @@
     const stats = card.type === "Unit" || isLeader
       ? `<span class="dr-stats">${esc(card.attack)}/${esc(card.health)}</span> · Move ${esc(card.move)}${(card.range || 1) > 1 ? ` · Range ${esc(card.range)}` : ""}`
       : "";
-    return `<button type="button" class="dr-card" data-id="${esc(card.id)}">
+    return `<button type="button" class="dr-card" data-id="${esc(card.id)}" data-faction="${esc(card.faction || faction)}" data-type="${esc(isLeader ? "Leader" : card.type)}">
       <img class="dr-art" src="${esc(artOf(card))}" alt="">
       <div class="dr-body">
         <div class="dr-name"><span>${esc(card.name)}</span>${isLeader ? "" : `<span class="dr-cost">${esc(card.cost)}</span>`}</div>

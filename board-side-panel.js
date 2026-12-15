@@ -246,7 +246,12 @@
       if (src) lastPreview = src;
       // A remembered unit that has since died, or a card from a past turn's hand, is dropped.
       if (!src && lastPreview?.unit && !lastPreview.unit.alive) lastPreview = null;
-      setHtml(panel.querySelector(".bs-preview"), previewHtml(src || lastPreview || defaultSource()));
+      const shown = src || lastPreview || defaultSource();
+      const previewNode = panel.querySelector(".bs-preview");
+      // The card frame (art-pass.js) takes its colours from the card's faction and type.
+      previewNode.dataset.faction = shown?.card?.faction || "";
+      previewNode.dataset.type = shown?.card?.type || "";
+      setHtml(previewNode, previewHtml(shown));
     } catch (error) {
       console.warn("board-side-panel: update failed", error);
     }

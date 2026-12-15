@@ -13,7 +13,7 @@
 
   const VERSION = "0.116.0";
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const FACTIONS = { Humanum: "humanum", Nereids: "nereids", Elphin: "elphin" };
+  const FACTIONS = { Humanum: "humanum", Nereids: "nereids", Elphin: "elphin", Daemons: "daemons" };
   const TYPE_ICONS = { Unit: "⚔", Spell: "✦", Artifact: "⛨" };
   const TERRAINS = ["plains", "forest", "water", "flood", "mountain"];
   const RIM_SCALE = 0.86;
@@ -35,6 +35,7 @@
         --vp-humanum: #e0b75c; --vp-humanum-deep: #5a4216;
         --vp-nereids: #48c1d2; --vp-nereids-deep: #123f4a;
         --vp-elphin: #79c76b;  --vp-elphin-deep: #1f4a22;
+        --vp-daemons: #ff7a3c; --vp-daemons-deep: #4a140a;
         --vp-neutral: #b9b2a2; --vp-neutral-deep: #3b382f;
       }
 
@@ -68,6 +69,7 @@
       #hand .vp-card.vp-f-humanum { --vp-c: var(--vp-humanum); --vp-d: var(--vp-humanum-deep); }
       #hand .vp-card.vp-f-nereids { --vp-c: var(--vp-nereids); --vp-d: var(--vp-nereids-deep); }
       #hand .vp-card.vp-f-elphin  { --vp-c: var(--vp-elphin);  --vp-d: var(--vp-elphin-deep); }
+      #hand .vp-card.vp-f-daemons { --vp-c: var(--vp-daemons); --vp-d: var(--vp-daemons-deep); }
 
       #hand .vp-card .hand-card-image {
         display: block; width: 100%; height: 56%; flex: 0 0 56%; object-fit: cover;
