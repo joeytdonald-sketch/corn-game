@@ -14,6 +14,20 @@ NEGATIVE = "No text, no lettering, no card frame, no border, no watermark, no lo
 NO = "--no text, lettering, frame, border, watermark, logo"
 DAEMON_LINE = "Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette."
 DAEMON_SPELL_LINE = "Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette."
+NEREID_LINE = "Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light."
+NEREID_SPELL_LINE = "Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light."
+# Faction lines that describe the people paint those people into every
+# spell; spells keep only the faction's palette and light.
+SPELL_LINES = [
+    (DAEMON_LINE, DAEMON_SPELL_LINE, ", creature, monster, demon, horns"),
+    (NEREID_LINE, NEREID_SPELL_LINE, ", mermaid, fish tail"),
+]
+
+NEREID_BEAST_LINE = "Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light."
+# Beast cards: the people in the faction line turn the animal into an armoured
+# humanoid, so they get the palette only and an animal framing.
+BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle"}
+BEAST_FRAME = "Character/creature portrait, three-quarter view, full upper body."
 
 ENTRY = re.compile(
     r"### (\d+)\. (.+?)\n(.*?)```text\n(.+?)\n```", re.S)
@@ -25,11 +39,16 @@ def main():
         extra = ", full body, legs" if "Close-up bust portrait" in prompt else ""
         # For Daemon spells the creature wording in the faction line paints a
         # horned daemon into every scene; keep only the palette.
-        if "Spell effect scene" in prompt and DAEMON_LINE in prompt:
-            prompt = prompt.replace(DAEMON_LINE, DAEMON_SPELL_LINE)
-            extra_no = ", creature, monster, demon, horns"
-        else:
-            extra_no = ""
+        extra_no = ""
+        if "Spell effect scene" in prompt:
+            for line, spell_line, no in SPELL_LINES:
+                if line in prompt:
+                    prompt = prompt.replace(line, spell_line)
+                    extra_no = no
+        if name.split(" (")[0] in BEASTS:
+            prompt = prompt.replace(NEREID_LINE, NEREID_BEAST_LINE).replace(
+                BEAST_FRAME, "Wild sea animal, whole body in frame.")
+            extra_no += ", humanoid, person, armour, weapon"
         # Quoted mood lines make Midjourney paint words onto the picture.
         prompt = re.sub(r' Mood: "[^"]*"', '', prompt)
         prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}{extra}{extra_no}"
