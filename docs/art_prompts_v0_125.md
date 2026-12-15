@@ -1,0 +1,964 @@
+# Art prompts, ready to paste (v0.125)
+
+One prompt per card: 117 in all. Read `docs/art_framing_rules.md` first: it says where each image gets cropped in the game. Paste a prompt into the image generator, set portrait 2:3 (1024 × 1536) if it lets you, then save the image under the **Save as** path inside the game folder.
+
+Work top to bottom: the 13 Leaders first, then one faction at a time. Tick each box as you go.
+
+## Leaders (13)
+
+### 1. Azhkar, the Ember Tyrant (Daemons Leader)
+
+- [ ] Save as `assets/art/leaders/daemon_azhkar.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/daemon_azhkar.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Azhkar, the Ember Tyrant: a towering horned daemon warlord seated on a throne of cooling brimstone, cloak of smoke, crown of embers.
+```
+
+### 2. Seraphine, High Priestess (Humanum Leader)
+
+- [ ] Save as `assets/art/leaders/humanum_seraphine.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/humanum_seraphine.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Seraphine, High Priestess: a serene human high priestess in white and gold vestments, staff with a sun-disc, soft holy light.
+```
+
+### 3. Marshal Corwin (Humanum Leader)
+
+- [ ] Save as `assets/art/leaders/humanum_corwin.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/humanum_corwin.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Marshal Corwin: a weathered human field marshal in a red cloak raising a hand to signal a volley, rows of archers behind him.
+```
+
+### 4. Queen Aldreth, Forgemother (Humanum Leader)
+
+- [ ] Save as `assets/art/leaders/humanum_aldreth.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/humanum_aldreth.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Queen Aldreth, Forgemother: a crowned human queen in forge-leather over plate, hammer in hand at a glowing anvil, sparks flying.
+```
+
+### 5. Ondine, Voice of the Deep (Nereids Leader)
+
+- [ ] Save as `assets/art/leaders/nereid_ondine.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/nereid_ondine.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Ondine, Voice of the Deep: a Nereid sea-sorceress with flowing hair like currents, one hand pulling a whirling undertow of water.
+```
+
+### 6. Morwen, the Drowned Blade (Nereids Leader)
+
+- [ ] Save as `assets/art/leaders/nereid_morwen.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/nereid_morwen.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Morwen, the Drowned Blade: a pale Nereid assassin with a curved poisoned blade, wet hair, cold storm light.
+```
+
+### 7. Ketos, Leviathan-Keeper (Nereids Leader)
+
+- [ ] Save as `assets/art/leaders/nereid_ketos.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/nereid_ketos.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Ketos, Leviathan-Keeper: a broad Nereid warden with a trident, a huge leviathan's eye and coils rising from the water behind him.
+```
+
+### 8. Nyx'a, Venomweaver (Elphin Leader)
+
+- [ ] Save as `assets/art/leaders/elphin_nyxa.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/elphin_nyxa.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Nyx'a, Venomweaver: an elven poisoner weaving glowing green threads of venom between her fingers, spiders in the branches.
+```
+
+### 9. Oakheart the Elder (Elphin Leader)
+
+- [ ] Save as `assets/art/leaders/elphin_oakheart.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/elphin_oakheart.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Oakheart the Elder: an ancient walking oak with a bearded bark face, moss and birds in its branches, enormous and calm.
+```
+
+### 10. Sylvae, Moonshadow (Elphin Leader)
+
+- [ ] Save as `assets/art/leaders/elphin_sylvae.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/elphin_sylvae.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Sylvae, Moonshadow: an elven huntress crouched in moonlit leaves, hood up, twin blades, only her eyes clearly visible.
+```
+
+### 11. Malgrith, the Pyre Priest (Daemons Leader)
+
+- [ ] Save as `assets/art/leaders/daemon_malgrith.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/daemon_malgrith.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Malgrith, the Pyre Priest: a gaunt robed daemon priest holding a burning censer above a funeral pyre, ash-grey robes, eyes like coals.
+```
+
+### 12. Vex, Mother of Imps (Daemons Leader)
+
+- [ ] Save as `assets/art/leaders/daemon_vex.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/daemon_vex.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Vex, Mother of Imps: a sly winged daemon matriarch surrounded by small cackling fire imps clinging to her shoulders and skirts.
+```
+
+### 13. Karzul, the Molten King (Daemons Leader)
+
+- [ ] Save as `assets/art/leaders/daemon_karzul.png`
+- [ ] Crop portrait to `assets/art/leaders/portraits/daemon_karzul.png` (see `docs/art_framing_rules.md`)
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Karzul, the Molten King: a massive daemon king whose crown and shoulders are liquid magma, standing in a lava river.
+```
+
+## Humanum (28)
+
+### 14. Crossbowman (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_crossbowman.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Crossbowman, a ranged weapon or casting pose, aiming into the distance. Mood: "Slow to load. Quick to end things."
+```
+
+### 15. Field Engineer (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_field_engineer.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Field Engineer, carrying engineering tools, stakes and rope. Mood: "Give her an hour and she'll give you a fort."
+```
+
+### 16. Grand Paladin (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_grand_paladin.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Grand Paladin, carrying a large shield; a wide sweeping weapon swing; poised to strike first, fast and precise. Mood: "The kingdom's last answer, and its best."
+```
+
+### 17. Knight Errant (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_knight_errant.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Knight Errant, carrying a large shield. Mood: "Wherever the trouble is, she rides."
+```
+
+### 18. Lionheart Champion (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_lionheart_champion.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Lionheart Champion, carrying a large shield; a wide sweeping weapon swing. Mood: "Where the banner falls, she lifts it."
+```
+
+### 19. Phalanx Sergeant (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_phalanx_sergeant.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Phalanx Sergeant, carrying a large shield; a stubborn, immovable defensive stance; heavily armoured. Mood: "Nobody passes. Nobody."
+```
+
+### 20. Shieldwall Recruit (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_shieldwall_recruit.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Shieldwall Recruit, carrying a large shield. Mood: "Day one: hold the shield. Day two: hold the line."
+```
+
+### 21. Siege Ballista (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_ballista.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Siege Ballista, a ranged weapon or casting pose, aiming into the distance; a heavy bolt that punches through. Mood: "It goes through shields, and through what's behind them."
+```
+
+### 22. Siege Sapper (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_siege_sapper.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Siege Sapper, carrying engineering tools, stakes and rope. Mood: "Digs in under fire, and digs out the other side."
+```
+
+### 23. Sister of Mercy (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_sister_of_mercy.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Sister of Mercy, holy light gathering in one hand. Mood: "She mends the soldiers she walks beside."
+```
+
+### 24. Squire of the Rose (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_rose_squire.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Squire of the Rose, poised to strike first, fast and precise. Mood: "Eager to earn the spurs."
+```
+
+### 25. Templar of the Dawn (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_templar.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Templar of the Dawn, carrying a large shield; holy light gathering in one hand. Mood: "Sword in one hand, prayer in the other."
+```
+
+### 26. Temple Acolyte (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_temple_acolyte.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Temple Acolyte, holy light gathering in one hand. Mood: "Still learning the words."
+```
+
+### 27. Tower Warden (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_tower_warden.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Tower Warden, a stubborn, immovable defensive stance; heavily armoured. Mood: "A wall that walks."
+```
+
+### 28. Volley Master (Humanum Unit)
+
+- [ ] Save as `assets/art/humanum/humanum_volley_master.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Volley Master, a ranged weapon or casting pose, aiming into the distance. Mood: "He counts the volleys. The enemy counts the losses."
+```
+
+### 29. Call to Arms (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_call_to_arms.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Call to Arms. Mood: "The muster bell never rings once."
+```
+
+### 30. Hail of Arrows (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_hail_of_arrows.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Hail of Arrows. Mood: "Look up. Too late."
+```
+
+### 31. Judgement of Dawn (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_judgement_of_dawn.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Judgement of Dawn. Mood: "At first light, every shadow is counted."
+```
+
+### 32. Prayer of Mending (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_prayer_of_mending.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Prayer of Mending. Mood: "Asked once, answered twice."
+```
+
+### 33. Purifying Light (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_purifying_light.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Purifying Light. Mood: "A single candle, a clean wound."
+```
+
+### 34. Steady the Line (Humanum Spell)
+
+- [ ] Save as `assets/art/humanum/humanum_steady_the_line.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Steady the Line. Mood: "Breathe. Brace. Again."
+```
+
+### 35. Chainmail Hauberk (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_chainmail_hauberk.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Chainmail Hauberk. Mood: "Ten thousand rings, one promise."
+```
+
+### 36. Knight's Lance (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_knights_lance.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Knight's Lance. Mood: "The charge ends where the lance does."
+```
+
+### 37. Royal Plate (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_royal_plate.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Royal Plate. Mood: "Forged for a king. Worn by whoever holds the line."
+```
+
+### 38. Smith's Hammer (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_smiths_hammer.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Smith's Hammer. Mood: "Every blade starts as a hammer blow."
+```
+
+### 39. Standard of the Dawn (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_standard_of_dawn.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Standard of the Dawn. Mood: "Where it flies, no one stands alone."
+```
+
+### 40. Tower Shield (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_tower_shield.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Tower Shield. Mood: "Heavy. Worth it."
+```
+
+### 41. Warhorse Barding (Humanum Artifact)
+
+- [ ] Save as `assets/art/humanum/humanum_warhorse_barding.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Warhorse Barding. Mood: "The horse wears more steel than the rider."
+```
+
+## Nereids (21)
+
+### 42. Abyssal Assassin (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_abyssal_assassin.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Abyssal Assassin, dripping green venom; half-hidden in shadow or mist. Mood: "No one has seen her face and lived to describe it."
+```
+
+### 43. Ancient Kraken (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_ancient_kraken.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Ancient Kraken, standing in or rising from water; seawater healing its wounds. Mood: "Sailors' stories were too small."
+```
+
+### 44. Brine Skimmer (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_brine_skimmer.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Brine Skimmer, standing in or rising from water; racing across flooded ground. Mood: "It barely touches the water."
+```
+
+### 45. Coral Warden (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_coral_warden.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Coral Warden, standing in or rising from water; seawater healing its wounds. Mood: "Coral grows back. So does she."
+```
+
+### 46. Current Warden (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_current_warden.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Current Warden, a coiled, ready-to-answer stance; a stubborn, immovable defensive stance. Mood: "Come at her, and the tide comes back at you."
+```
+
+### 47. Drowned Sentry (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_drowned_sentry.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Drowned Sentry, standing in or rising from water; water pouring from its armour. Mood: "It guarded the harbour. It still does."
+```
+
+### 48. Eel Assassin (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_eel_assassin.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Eel Assassin, dripping green venom; half-hidden in shadow or mist. Mood: "A ripple, then a sting."
+```
+
+### 49. Floodtide Runner (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_floodtide_runner.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Floodtide Runner, standing in or rising from water; racing across flooded ground. Mood: "Wherever the water goes, she's already there."
+```
+
+### 50. Kraken Spawn (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_kraken_spawn.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Kraken Spawn, standing in or rising from water; seawater healing its wounds. Mood: "It's only a baby. That's the worrying part."
+```
+
+### 51. Leviathan of the Deep (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_leviathan.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Leviathan of the Deep, standing in or rising from water; seawater healing its wounds. Mood: "The deep sends one answer."
+```
+
+### 52. Pearl Diver (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_pearl_diver.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Pearl Diver, standing in or rising from water. Mood: "Down where the light gives up."
+```
+
+### 53. Shellback Turtle (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_shellback_turtle.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Shellback Turtle, a stubborn, immovable defensive stance; standing in or rising from water; seawater healing its wounds. Mood: "Older than the reef it sleeps on."
+```
+
+### 54. Tidebreaker (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_tidebreaker.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Tidebreaker, standing in or rising from water; racing across flooded ground. Mood: "The wave that comes after the wave."
+```
+
+### 55. Venom Siren (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_venom_siren.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Venom Siren, a ranged weapon or casting pose, aiming into the distance; dripping green venom. Mood: "Her song has a bite in it."
+```
+
+### 56. Whirlpool Adept (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_whirlpool_adept.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Whirlpool Adept, a ranged weapon or casting pose, aiming into the distance; a coiled, ready-to-answer stance. Mood: "She stirs, and the sea turns."
+```
+
+### 57. Abyssal Renewal (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_abyssal_renewal.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Abyssal Renewal. Mood: "The deep keeps its own alive."
+```
+
+### 58. Breaker Wave (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_breaker_wave.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Breaker Wave. Mood: "It hits, and then it carries."
+```
+
+### 59. Deep Sting (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_deep_sting.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Deep Sting. Mood: "The jellyfish don't apologise either."
+```
+
+### 60. Maelstrom (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_maelstrom.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Maelstrom. Mood: "Everything the current touches, it keeps."
+```
+
+### 61. Tidal Renewal (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_tidal_renewal.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Tidal Renewal. Mood: "The sea gives back what it takes."
+```
+
+### 62. Undertow (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_undertow.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Undertow. Mood: "Just one step closer."
+```
+
+## Elphin (19)
+
+### 63. Blightfang Spider (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_blightfang_spider.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Blightfang Spider, dripping green venom. Mood: "It waits. That's the whole plan."
+```
+
+### 64. Deathcap Lurker (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_deathcap_lurker.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Deathcap Lurker, dripping green venom; half-hidden in shadow or mist. Mood: "Don't pick the mushrooms. Don't step near them either."
+```
+
+### 65. Elder Ironbark (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_elder_ironbark.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Elder Ironbark, a stubborn, immovable defensive stance; heavily armoured. Mood: "Axes break on it. Ages break on it."
+```
+
+### 66. Glade Stalker (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_glade_stalker.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Glade Stalker, moving through dense forest; poised to strike first, fast and precise. Mood: "The first sound you hear is the last."
+```
+
+### 67. Hawkeye Sentinel (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_hawkeye_sentinel.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Hawkeye Sentinel, a ranged weapon or casting pose, aiming into the distance; moving through dense forest. Mood: "She saw you three valleys ago."
+```
+
+### 68. Heartwood Colossus (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_heartwood_colossus.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Heartwood Colossus, heavily armoured; moving through dense forest. Mood: "When the oldest tree walks, the forest walks with it."
+```
+
+### 69. Leafshot Novice (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_leafshot_novice.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Leafshot Novice, a ranged weapon or casting pose, aiming into the distance. Mood: "Her first bow was a bent twig."
+```
+
+### 70. Mossback Treant (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_mossback_treant.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Mossback Treant, a stubborn, immovable defensive stance; heavily armoured. Mood: "It has been standing there for two hundred years."
+```
+
+### 71. Nettle Sprite (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_nettle_sprite.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Nettle Sprite, dripping green venom. Mood: "Tiny, bright and furious."
+```
+
+### 72. Nightblade Huntress (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_nightblade_huntress.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Nightblade Huntress, moving through dense forest; poised to strike first, fast and precise. Mood: "She hunts what hunts the forest."
+```
+
+### 73. Sapling Guard (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_sapling_guard.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Sapling Guard, a stubborn, immovable defensive stance; moving through dense forest. Mood: "Young wood bends. It doesn't break."
+```
+
+### 74. Shadowleaf Scout (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_shadowleaf_scout.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Shadowleaf Scout, moving through dense forest. Mood: "Gone before the branch stops swaying."
+```
+
+### 75. Starfall Archer (Elphin Unit)
+
+- [ ] Save as `assets/art/elphin/elphin_starfall_archer.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Starfall Archer, a ranged weapon or casting pose, aiming into the distance. Mood: "Her arrows fall like the night sky."
+```
+
+### 76. Canopy Strike (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_canopy_strike.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Canopy Strike. Mood: "From above, without warning."
+```
+
+### 77. Entangling Grove (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_entangling_grove.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Entangling Grove. Mood: "The ground holds on."
+```
+
+### 78. Envenom (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_envenom.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Envenom. Mood: "A scratch is all it takes."
+```
+
+### 79. Moonlit Volley (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_moonlit_volley.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Moonlit Volley. Mood: "Silver arrows, silver light."
+```
+
+### 80. Plague Bloom (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_plague_bloom.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Plague Bloom. Mood: "Beautiful, for a while."
+```
+
+### 81. Wrath of the Wildwood (Elphin Spell)
+
+- [ ] Save as `assets/art/elphin/elphin_wrath_of_the_wildwood.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Wrath of the Wildwood. Mood: "The forest rises all at once."
+```
+
+## Daemons (36)
+
+### 82. Abyssal Pyrelord (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_abyssal_pyrelord.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Abyssal Pyrelord, wreathed in fire and unharmed by it; trailing flames that set the ground alight. Mood: "The pit opens, and it climbs out burning."
+```
+
+### 83. Ashborn Thrall (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_ashborn_thrall.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Ashborn Thrall, wreathed in fire and unharmed by it. Mood: "Forged in the pit, it remembers no other warmth."
+```
+
+### 84. Bloodbound Cultist (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_bloodbound_cultist.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Bloodbound Cultist, glowing as if about to burst. Mood: "He signed in blood. The ink was his."
+```
+
+### 85. Brimstone Brute (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_brimstone_brute.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Brimstone Brute, a stubborn, immovable defensive stance; wreathed in fire and unharmed by it. Mood: "Stand in the fire with it. See who leaves."
+```
+
+### 86. Chittering Horror (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_chittering_horror.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Chittering Horror, trailing flames that set the ground alight. Mood: "You hear it long before you see it."
+```
+
+### 87. Cinder Imp (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_cinder_imp.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Cinder Imp, glowing as if about to burst; smouldering with barely-held fire. Mood: "It laughs all the way down."
+```
+
+### 88. Ember Sprite (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_ember_sprite.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Ember Sprite, trailing flames that set the ground alight; wreathed in fire and unharmed by it. Mood: "A spark with ambitions."
+```
+
+### 89. Ember Whelp (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_ember_whelp.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Ember Whelp, trailing flames that set the ground alight. Mood: "Small, hungry, and very flammable."
+```
+
+### 90. Firebrand Cultist (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_firebrand_cultist.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Firebrand Cultist, trailing flames that set the ground alight. Mood: "He carries the torch so you don't have to."
+```
+
+### 91. Flame Warlock (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_flame_warlock.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Flame Warlock, a ranged weapon or casting pose, aiming into the distance; trailing flames that set the ground alight. Mood: "Every word a spark."
+```
+
+### 92. Hellhound (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_hellhound.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Hellhound, trailing flames that set the ground alight. Mood: "Its trail smoulders for days."
+```
+
+### 93. Imp Matron (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_imp_matron.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Imp Matron, a stubborn, immovable defensive stance; glowing as if about to burst. Mood: "Lay a finger on her brood. Go on."
+```
+
+### 94. Imp Trickster (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_imp_trickster.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Imp Trickster, half-hidden in shadow or mist. Mood: "Was it ever there? It was. Check your purse."
+```
+
+### 95. Infernal Martyr (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_infernal_martyr.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Infernal Martyr, glowing as if about to burst; glowing as if about to burst into a firestorm. Mood: "Death is only the fuse."
+```
+
+### 96. Inferno Drake (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_inferno_drake.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Inferno Drake, trailing flames that set the ground alight; wreathed in fire and unharmed by it. Mood: "Its wings fan the fire it leaves behind."
+```
+
+### 97. Lesser Fiend (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_lesser_fiend.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Lesser Fiend. Mood: "There are always more of them."
+```
+
+### 98. Magma Hulk (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_magma_hulk.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Magma Hulk, wreathed in fire and unharmed by it; a stubborn, immovable defensive stance. Mood: "Hitting it only makes it warmer."
+```
+
+### 99. Martyr of Ash (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_martyr_of_ash.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Martyr of Ash, glowing as if about to burst; glowing as if about to burst into a firestorm. Mood: "Her last breath is a firestorm."
+```
+
+### 100. Molten Warden (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_molten_warden.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Molten Warden, heavily armoured; wreathed in fire and unharmed by it. Mood: "Its armour is still cooling."
+```
+
+### 101. Obsidian Golem (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_obsidian_golem.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Obsidian Golem, wreathed in fire and unharmed by it; heavily armoured. Mood: "Cooled lava, with a grudge."
+```
+
+### 102. Pit Fiend (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_pit_fiend.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Pit Fiend, wreathed in fire and unharmed by it; trailing flames that set the ground alight; heavily armoured. Mood: "The pit's oldest resident, and its angriest."
+```
+
+### 103. Pyre Zealot (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_pyre_zealot.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Pyre Zealot, glowing as if about to burst into a firestorm. Mood: "Her faith is the kindling."
+```
+
+### 104. Slag Brute (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_slag_brute.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Slag Brute, wreathed in fire and unharmed by it. Mood: "Dripping, steaming, smiling."
+```
+
+### 105. Soul Bomb (Daemons Unit)
+
+- [ ] Save as `assets/art/daemons/daemon_soul_bomb.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Soul Bomb, glowing as if about to burst. Mood: "Handle with no care at all."
+```
+
+### 106. Blood Tithe (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_blood_tithe.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Blood Tithe. Mood: "Someone always pays. Today it's you."
+```
+
+### 107. Brimstone Chains (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_brimstone_chains.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Brimstone Chains. Mood: "Hot iron holds better than cold."
+```
+
+### 108. Dark Pact (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_dark_pact.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Dark Pact. Mood: "The price is always a life. Usually someone else's."
+```
+
+### 109. Hellfire Bolt (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_hellfire_bolt.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Hellfire Bolt. Mood: "It burns twice: once in the air, once on the ground."
+```
+
+### 110. Hellfire Lance (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_hellfire_lance.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Hellfire Lance. Mood: "A spear of the pit's own fire."
+```
+
+### 111. Immolate (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_immolate.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Immolate. Mood: "A gift to the pyre is never wasted."
+```
+
+### 112. Lava Bath (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_lava_bath.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Lava Bath. Mood: "Restorative, if you were born in it."
+```
+
+### 113. Rain of Cinders (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_rain_of_cinders.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Rain of Cinders. Mood: "The sky itself joins the war."
+```
+
+### 114. Scorched Earth (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_scorched_earth.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Scorched Earth. Mood: "Nothing grows here now. Nothing needs to."
+```
+
+### 115. Searing Brand (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_searing_brand.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Searing Brand. Mood: "A mark that never quite heals."
+```
+
+### 116. Swarm of Embers (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_swarm_of_embers.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Swarm of Embers. Mood: "A thousand tiny fires, all hungry."
+```
+
+### 117. Wildfire (Daemons Spell)
+
+- [ ] Save as `assets/art/daemons/daemon_wildfire.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Wildfire. Mood: "It spreads faster than the screams."
+```

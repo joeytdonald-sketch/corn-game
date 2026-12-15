@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.124.1";
+  const VERSION = "0.125.0";
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const SIDE = { P1: "left", P2: "right", P3: "left", P4: "right" };
   const lastHp = {};
@@ -91,7 +91,17 @@
     return Object.keys(globalThis.state?.players || {}).filter((seat) => /^P[1-4]$/.test(seat));
   }
 
+  // Square face crops cut from each Leader's full art (tools/crop_leader_portrait.py).
+  // The list says which exist, so Leaders without one never request a missing file.
+  const PORTRAIT_DIR = "assets/art/leaders/portraits/";
+  let portraitIds = new Set();
+  fetch(`${PORTRAIT_DIR}index.json`, { cache: "no-cache" })
+    .then((response) => (response.ok ? response.json() : []))
+    .then((ids) => { portraitIds = new Set(Array.isArray(ids) ? ids : []); update(); })
+    .catch(() => {});
+
   function portraitUrl(leader) {
+    if (leader?.cardId && portraitIds.has(leader.cardId)) return `${PORTRAIT_DIR}${leader.cardId}.png`;
     try {
       const card = CARD_DB?.[leader?.cardId] || globalThis.LEADER_DB?.[leader?.cardId];
       return (typeof v050CardImageSrc === "function" && card && v050CardImageSrc(card)) || "";
