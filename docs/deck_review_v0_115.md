@@ -127,9 +127,9 @@ If you want deckbuilding to feel more like a card game, use rarity for copy limi
 ## Suggested order of work
 1. ~~Forest rule and Armour fix.~~ **Done in v0.117** as Forest cover and the 1-damage minimum (see sections 2 and 3).
 2. **Name/duplicate reworks.** These change the text of existing cards, so there's no new art needed.
-3. **Number tweaks** (Legionnaire, Cataphract, Aegis, Tideguard, Siren Song, Excalibur, Divine Blessing).
+3. **Number tweaks** (Legionnaire, Cataphract, Aegis, Tideguard, Siren Song, Excalibur, Divine Blessing). *Nereid tweaks done in v0.120; see `card_expansion_v0_120.md`.*
 4. **Leader parity.**
-5. **New 5–6 mana finishers.** These need new art, so they're best batched for the art pipeline.
+5. **New 5–6 mana finishers.** These need new art, so they're best batched for the art pipeline. *Done in v0.120 with placeholder art (one board-breaker and one late threat per deck); see `card_expansion_v0_120.md`.*
 6. Before and after each step, run bot-vs-bot matches across all faction matchups to measure the change, then confirm with human playtests. **The simulator now exists (v0.119); the baseline is below.**
 
 ## Bot-vs-bot baseline (v0.119)

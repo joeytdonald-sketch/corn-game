@@ -22,7 +22,7 @@
   "use strict";
 
   const VERSION = "0.119.0";
-  const FACTIONS = ["Humanum", "Nereids", "Elphin"];
+  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons"];
   const PRESETS = ["balanced", "watery", "forested", "rugged"];
   const STEP_LIMIT = 6000; // per match, a backstop against a bot that never ends its turn
 
