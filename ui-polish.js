@@ -1,0 +1,113 @@
+// v0.128 — One game version everywhere, and buttons without painted words.
+//
+// Version
+//   CORN_GAME_VERSION is the single version number for the whole game. The tab
+//   title, the header, the Start Match badge and the match log export all read
+//   it. Older code still sets its own "v0.36" / "v0.105" titles while loading;
+//   the title is put back whenever that happens. History is in CHANGELOG.md.
+//
+// Buttons
+//   The old button skin images (ui/buttons/*.png) have words painted into them
+//   ("Open Setup", "Play Card", "End Turn"), which showed through behind any
+//   button wider than its label. Buttons are now drawn with CSS: a bronze frame
+//   for ordinary buttons, gold for main actions, ember for End Turn and red for
+//   dangerous ones.
+(function () {
+  const VERSION = "0.128.0";
+  window.CORN_GAME_VERSION = VERSION;
+  const TITLE = `The Corn Game v${VERSION}`;
+
+  function installStyles() {
+    if (document.getElementById("uiPolishStyles")) return;
+    const style = document.createElement("style");
+    style.id = "uiPolishStyles";
+    style.textContent = `
+      body.corn-skin button,
+      body.corn-skin .doc-link,
+      body.corn-skin .file-button {
+        background: linear-gradient(180deg, #4a3a1c 0%, #33270f 55%, #241a09 100%) !important;
+        border: 1px solid rgba(216, 180, 93, .62);
+        border-radius: 10px;
+        color: #f7e7bd;
+        box-shadow: inset 0 1px 0 rgba(255, 230, 160, .18), inset 0 -2px 0 rgba(0, 0, 0, .35), 0 3px 8px rgba(0, 0, 0, .4);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .75);
+      }
+      body.corn-skin button:hover,
+      body.corn-skin .doc-link:hover,
+      body.corn-skin .file-button:hover {
+        background: linear-gradient(180deg, #5c4823 0%, #3f3013 55%, #2c200b 100%) !important;
+        border-color: rgba(242, 212, 136, .85);
+        filter: none;
+      }
+      body.corn-skin button:disabled,
+      body.corn-skin button:disabled:hover {
+        background: linear-gradient(180deg, #2c2a24, #1c1a15) !important;
+        border-color: rgba(160, 150, 120, .3);
+        color: rgba(230, 220, 190, .55);
+        box-shadow: none;
+      }
+      body.corn-skin button.primary-action,
+      body.corn-skin #setupStartBtn {
+        background: linear-gradient(180deg, #d4a23a 0%, #a8771f 55%, #7c5512 100%) !important;
+        border-color: #f2d488;
+        color: #1f1405;
+        font-weight: 800;
+        text-shadow: 0 1px 0 rgba(255, 236, 180, .45);
+      }
+      body.corn-skin button.primary-action:hover,
+      body.corn-skin #setupStartBtn:hover {
+        background: linear-gradient(180deg, #e6b44a 0%, #b98625 55%, #8a5f16 100%) !important;
+      }
+      body.corn-skin #endTurnBtn {
+        background: linear-gradient(180deg, #c8682c 0%, #8f3f17 60%, #66290c 100%) !important;
+        border-color: #f0a868;
+        color: #fff1dc;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+      }
+      body.corn-skin #endTurnBtn:hover {
+        background: linear-gradient(180deg, #da7a38 0%, #a14a1c 60%, #74300f 100%) !important;
+      }
+      body.corn-skin button.danger {
+        background: linear-gradient(180deg, #9d3e30 0%, #6e2419 60%, #4e1a16 100%) !important;
+        border-color: rgba(255, 128, 104, .55);
+      }
+      .ui-version-badge { cursor: help; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function applyLabels() {
+    if (document.title !== TITLE) document.title = TITLE;
+    const header = document.querySelector("header.topbar p");
+    if (header && !header.dataset.uiVersion) {
+      header.dataset.uiVersion = VERSION;
+      header.textContent = `v${VERSION} · local hotseat, playtest bot and private online rooms`;
+    }
+    const badge = document.querySelector("#setupScreen .setup-version");
+    if (badge && badge.textContent !== `v${VERSION}`) {
+      badge.textContent = `v${VERSION}`;
+      badge.classList.add("ui-version-badge");
+      badge.title = "Game version. Include it when reporting a bug.";
+    }
+  }
+
+  function watchTitle() {
+    const title = document.querySelector("title");
+    if (!title || title.__uiWatched) return;
+    title.__uiWatched = true;
+    new MutationObserver(() => { if (document.title !== TITLE) document.title = TITLE; })
+      .observe(title, { childList: true, characterData: true, subtree: true });
+  }
+
+  function init() {
+    installStyles();
+    applyLabels();
+    watchTitle();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+  setTimeout(init, 0);
+
+  window.CornUiPolish = { version: VERSION };
+})();

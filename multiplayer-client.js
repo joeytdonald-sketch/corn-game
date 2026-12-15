@@ -1306,7 +1306,7 @@
   }
 
   function init() {
-    document.title = "The Corn Game — Online Multiplayer v0.112";
+    document.title = `The Corn Game v${window.CORN_GAME_VERSION || "0.128.0"}`;
     online.clientId = makeClientId();
     installCompactPanel();
     installTopStatus();

@@ -1,4 +1,4 @@
-// v0.126 — Match log export, rebuilt.
+// v0.126 — Match log export, rebuilt. v0.128: whole-match log and unit IDs.
 //
 // The old export had been wrapped by every patch since v0.17: the file was
 // mostly stale patch notes, and its analytics were wrong for anything but a
@@ -11,12 +11,88 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.126.0";
+  const VERSION = "0.128.0";
   const SEATS = ["P1", "P2", "P3", "P4"];
   const HAZARDS = /^(Flame|Poison|Burn|Ignite)$/i;
   const NEGATIVE_STATUSES = ["Root", "Stun", "Silence", "Nullify", "Poison", "Burn", "Slow", "Ignite", "CloakSuppressed"];
 
   const seats = () => SEATS.filter((seat) => state?.players?.[seat]);
+
+  // ---- unit IDs beside the log (v0.128) ---------------------------------------
+  // state.logRefs maps an index in state.fullLog to the units that line is
+  // about: { unit, target, by }. Analytics use these IDs instead of matching
+  // names, which could not tell apart two units with the same name.
+  const context = [];
+
+  function fullLog() {
+    if (!state) return [];
+    if (!Array.isArray(state.fullLog)) state.fullLog = [...(state.log || [])];
+    return state.fullLog;
+  }
+
+  function refsFor(length) {
+    let refs = state.logRefs;
+    // A new match starts a new log: drop references from the old one.
+    if (!refs || typeof refs !== "object" || Object.keys(refs).some((i) => +i >= length)) {
+      refs = state.logRefs = {};
+      state.logRefsDead = [];
+    }
+    return refs;
+  }
+
+  function within(ref, fn, self, args) {
+    context.push(ref);
+    try { return fn.apply(self, args); } finally { context.pop(); }
+  }
+
+  // Runs the original with `ref` as the context for every line it logs.
+  function withRef(previous, makeRef) {
+    if (typeof previous !== "function" || previous.__mlRefs) return previous;
+    const wrapped = function () {
+      let ref = null;
+      try { ref = makeRef.apply(null, arguments); } catch { ref = null; }
+      return ref ? within(ref, previous, this, arguments) : previous.apply(this, arguments);
+    };
+    wrapped.__mlRefs = true;
+    return wrapped;
+  }
+
+  function recordLine(msg) {
+    if (!state) return;
+    const lines = fullLog();
+    const index = lines.length - 1;
+    if (index < 0 || lines[index] !== msg) return;
+    const refs = refsFor(lines.length);
+    let ref = context[context.length - 1] || null;
+    const died = /^(.+?) dies\.$/.exec(String(msg));
+    if (died) {
+      // cleanupDead marks the unit dead just before it logs this line.
+      const seen = new Set(state.logRefsDead || []);
+      const unit = (state.units || []).find((u) => u.name === died[1] && !u.alive && !seen.has(u.id));
+      if (unit) {
+        ref = { unit: unit.id };
+        (state.logRefsDead = state.logRefsDead || []).push(unit.id);
+      }
+    }
+    if (ref) refs[index] = ref;
+  }
+
+  function installRefs() {
+    resolveAttack = withRef(resolveAttack, (attacker, defender) => (attacker && defender ? { unit: attacker.id, target: defender.id } : null));
+    dealDamage = withRef(dealDamage, (source, target) => (target ? { unit: target.id, by: source?.id || null } : null));
+    healUnit = withRef(healUnit, (unit) => (unit ? { unit: unit.id } : null));
+    moveUnit = withRef(moveUnit, (unit) => (unit ? { unit: unit.id } : null));
+    applyStatus = withRef(applyStatus, (unit) => (unit ? { unit: unit.id } : null));
+    if (!log.__mlRefs) {
+      const previousLog = log;
+      log = function (msg) {
+        const result = previousLog.apply(this, arguments);
+        try { recordLine(msg); } catch { /* references are best effort */ }
+        return result;
+      };
+      log.__mlRefs = true;
+    }
+  }
 
   function cardByName(name) {
     const lower = String(name || "").toLowerCase();
@@ -74,9 +150,13 @@
     };
   }
 
-  function computeAnalytics(lines = state?.log || []) {
+  function computeAnalytics(lines = state ? fullLog() : [], refs = state?.logRefs || {}) {
     const order = seats();
     const { owners, leaders } = nameIndex();
+    const byId = new Map((state?.units || []).map((u) => [u.id, u]));
+    const ownerById = (id) => byId.get(id)?.owner || null;
+    const isLeaderId = (id) => byId.get(id)?.type === "Leader";
+    let usedRefs = 0;
     const players = Object.fromEntries(order.map((seat) => [seat, blankPlayer(seat)]));
     const turns = [];
     const cardUse = {};
@@ -114,8 +194,10 @@
       }
     };
 
-    for (const raw of lines) {
-      const line = String(raw || "");
+    for (let i = 0; i < lines.length; i++) {
+      const line = String(lines[i] || "");
+      const ref = refs && refs[i] && byId.has(refs[i].unit) ? refs[i] : null;
+      if (ref) usedRefs += 1;
       let m;
 
       if ((m = /^(P[1-4]) starts turn\. Mana (\d+)\/(\d+)\./.exec(line))) {
@@ -159,15 +241,18 @@
         const from = `${m[2]},${m[3]}`;
         const to = `${m[4]},${m[5]}`;
         // Stepping straight back to the tile it just left (often only to turn).
-        const prev = lastMoves[m[1]];
+        const key = ref?.unit || m[1];
+        const prev = lastMoves[key];
         if (prev && prev.from === to && prev.to === from) stats.movesUndone += 1;
-        lastMoves[m[1]] = { from, to };
+        lastMoves[key] = { from, to };
         continue;
       }
       if ((m = /^(.+?) attacks (.+?)\.$/.exec(line))) {
         if (players[active]) players[active].attacksDeclared += 1;
         if (turn) turn.attacks += 1;
-        lastDefender = { name: m[2], owner: ownerOf(m[2], { exclude: active }) };
+        lastDefender = ref?.target && byId.has(ref.target)
+          ? { name: m[2], owner: ownerById(ref.target) }
+          : { name: m[2], owner: ownerOf(m[2], { exclude: active }) };
         continue;
       }
       if ((m = /^(.+?) takes (\d+) (.+?) damage \((-?\d+)\/(\d+)\)\./.exec(line))) {
@@ -194,29 +279,35 @@
           dealer = active;
           bucket = "ability";
         }
+        if (ref) {
+          // Exact units from the recorded IDs.
+          targetOwner = ownerById(ref.unit);
+          if (ref.by && byId.has(ref.by)) dealer = ownerById(ref.by);
+        }
+        const hitLeader = ref ? isLeaderId(ref.unit) : target === leaders[targetOwner];
         const victim = players[targetOwner];
         if (victim) {
           if (bucket === "combat") victim.combatDamageTaken += amount;
           else if (bucket === "hazard") victim.hazardDamageTaken += amount;
           else victim.spellAndAbilityDamageTaken += amount;
-          if (target === leaders[targetOwner]) victim.leaderDamageTaken += amount;
+          if (hitLeader) victim.leaderDamageTaken += amount;
         }
         if (dealer && dealer !== targetOwner && players[dealer]) {
           if (bucket === "combat") players[dealer].combatDamageDealt += amount;
           else players[dealer].spellAndAbilityDamageDealt += amount;
-          if (target === leaders[targetOwner]) players[dealer].leaderDamageDealt += amount;
-          lastHitBy[target] = dealer;
+          if (hitLeader) players[dealer].leaderDamageDealt += amount;
+          lastHitBy[ref?.unit || target] = dealer;
         }
         continue;
       }
       if ((m = /^(.+?) heals (\d+)/.exec(line))) {
-        const owner = ownerOf(m[1], { prefer: active });
+        const owner = ref ? ownerById(ref.unit) : ownerOf(m[1], { prefer: active });
         if (players[owner]) players[owner].healingDone += +m[2];
         continue;
       }
       if ((m = /^(.+?) gains ([A-Z][A-Za-z]+)\b/.exec(line))) {
         const status = m[2];
-        const owner = ownerOf(m[1], { exclude: active });
+        const owner = ref ? ownerById(ref.unit) : ownerOf(m[1], { exclude: active });
         if (NEGATIVE_STATUSES.includes(status) && owner && owner !== active && players[active]) {
           const inflicted = players[active].statusesInflicted;
           inflicted[status] = (inflicted[status] || 0) + 1;
@@ -224,12 +315,14 @@
         continue;
       }
       if ((m = /^(.+?) dies\./.exec(line))) {
-        const owner = ownerOf(m[1], { exclude: active });
-        const killer = lastHitBy[m[1]] || null;
+        const owner = ref ? ownerById(ref.unit) : ownerOf(m[1], { exclude: active });
+        const key = ref?.unit || m[1];
+        const killer = lastHitBy[key] || lastHitBy[m[1]] || null;
         if (players[owner]) players[owner].unitsLost += 1;
         if (killer && killer !== owner && players[killer]) players[killer].kills += 1;
+        delete lastHitBy[key];
         delete lastHitBy[m[1]];
-        if (m[1] === leaders[owner]) lastHitBy[`leader:${owner}`] = killer;
+        if (ref ? isLeaderId(ref.unit) : m[1] === leaders[owner]) lastHitBy[`leader:${owner}`] = killer;
         continue;
       }
       if ((m = /^(P[1-4]) is eliminated/.exec(line))) {
@@ -247,7 +340,9 @@
     if (turn && turn.manaUnused == null) turn.manaUnused = Math.max(0, turn.manaAvailable - turn.manaSpent);
 
     return {
-      version: "2",
+      version: "3",
+      logLines: lines.length,
+      linesWithUnitIds: usedRefs,
       rounds: round,
       winner: state?.winner || null,
       eliminations,
@@ -258,7 +353,7 @@
         "Each line of the log is credited to the player whose turn it is; combat retaliation goes to the defender.",
         "hazardDamageTaken is Flame and Poison ticks, which name no attacker.",
         "movesUndone counts steps straight back to the tile a unit just left, often made only to change facing.",
-        "Units are matched to players by name, so in mirror matches a unit both players own can be credited to the wrong side."
+        "Lines with recorded unit IDs (linesWithUnitIds) are credited exactly; older lines fall back to matching unit names, which can mix up two units with the same name."
       ]
     };
   }
@@ -280,8 +375,8 @@
     const clone = (value) => JSON.parse(JSON.stringify(value ?? null));
     return {
       format: "corn-game-match-log",
-      formatVersion: 2,
-      gameVersion: VERSION,
+      formatVersion: 3,
+      gameVersion: window.CORN_GAME_VERSION || VERSION,
       exportedAt: new Date().toISOString(),
       online: isOnline,
       exportedBySeat: isOnline ? online.assignedPlayer : null,
@@ -301,7 +396,9 @@
       buildings: clone(state.buildings),
       terrain: clone(state.terrain),
       terrainCounts: terrainCounts(),
-      log: clone(state.log)
+      // The whole match: state.log is only the last 120 lines shown in the feed.
+      log: clone(fullLog()),
+      logUnitIds: clone(state.logRefs || {})
     };
   }
 
@@ -309,11 +406,12 @@
     if (!state) return;
     const payload = buildPayload();
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
-    const name = `corn_game_match_log_v${VERSION}_${payload.seats.length}p_${stamp}.json`;
+    const name = `corn_game_match_log_v${window.CORN_GAME_VERSION || VERSION}_${payload.seats.length}p_${stamp}.json`;
     downloadText(name, JSON.stringify(payload, null, 2));
     try { setMessage(`Match log exported (${name}).`); } catch (error) { /* message bar optional */ }
   }
 
+  installRefs();
   exportMatchLog = exportLog;
   // Earlier patches bound the button to their own copy of the function.
   const button = document.getElementById("exportMatchBtn");

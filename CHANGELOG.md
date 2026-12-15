@@ -1,0 +1,48 @@
+# The Corn Game: version log
+
+From v0.128.0 the game has one version number, shown in the browser tab, the
+header, the Start Match screen and every match log export. It lives in
+`ui-polish.js` (`CORN_GAME_VERSION`). Raise it with each release and add an
+entry here, newest first.
+
+Versions before v0.128.0 were numbered per patch file (v0.36 through v0.127),
+and their notes are in `docs/`. The entries below cover the online-playtest
+releases that led up to the new numbering.
+
+Numbering: the middle number goes up for a release with new features or rule
+changes; the last number goes up for fixes only.
+
+## v0.128.0 (2026-12-15)
+
+- One version number everywhere, and this log.
+- Buttons are drawn in CSS, so the words painted into the old button images
+  ("Open Setup", "Play Card") no longer show through.
+- Shields: Shield units carry a shield badge with their Shield value at the
+  front of the token, and a brighter arc over the three sides Shield covers.
+- Combat forecast on the board: with one of your units selected, every enemy
+  it can attack shows what the attack does (damage, "Kills", Shield and
+  Armour reductions, retaliation, and a warning if your unit would die).
+- Leader banners show each player's standing: mana, Mana Wells held, units on
+  the board and cards in hand.
+- The match log records unit IDs for every attack, damage and death, so
+  analytics no longer mix up two units with the same name. Export format 3.
+
+## v0.127.1 (2026-12-15)
+
+- Zone markers no longer hide where units can move: the "Units only" tag shows
+  only while placing a Unit, and zone tint never covers a highlighted tile.
+
+## v0.127.0 (2026-12-15)
+
+- Sound effects and movement animation, first pass, with a speaker button in
+  the Overlay bar for sound, volume and motion.
+- Clicking a unit's portrait while playing a card targets it, instead of
+  dropping the card.
+
+## v0.126.0 (2026-12-15)
+
+- Start Match screen tidied, with each player's Leader shown as you choose.
+- Your own hand stays visible, and inspectable, when it is not your turn.
+- Turn banner over the board, and End Turn glows on your turn.
+- Player starting zones marked on the board.
+- Match log export rebuilt with correct per-player analytics.

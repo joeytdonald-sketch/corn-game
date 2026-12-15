@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.126.0";
+  const VERSION = "0.128.0";
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const SIDE = { P1: "left", P2: "right", P3: "left", P4: "right" };
   const lastHp = {};
@@ -57,6 +57,13 @@
       .lb-bar > i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 7px; transition: width .4s ease;
         background: linear-gradient(180deg, #9be37f, #3f9a4c 55%, #2b7a3a); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
       .lb-banner.right .lb-bar > i { left: auto; right: 0; }
+      .lb-stand { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+      .lb-banner.right .lb-stand { justify-content: flex-end; }
+      .lb-stand span { font: 700 11px/1 system-ui, sans-serif; color: #d9c9a0; padding: 3px 6px; border-radius: 6px;
+        background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 1px rgba(233, 200, 115, .22); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .lb-stand span b { color: #fff1c9; }
+      .lb-stand span.lead { color: #1f1405; background: linear-gradient(180deg, #f6d27a, #c9962e); box-shadow: 0 0 6px rgba(246, 210, 122, .55); }
+      .lb-stand span.lead b { color: #1f1405; }
       .lb-bar.mid > i { background: linear-gradient(180deg, #ffd978, #d39a26 55%, #a8731a); }
       .lb-bar.low > i { background: linear-gradient(180deg, #ff8a74, #d6392b 55%, #9e2118); }
       .lb-bar > b { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--seg) - 1px), rgba(0, 0, 0, .55) calc(var(--seg) - 1px) var(--seg)); }
@@ -181,7 +188,41 @@
     call._hide = setTimeout(() => call.classList.remove("show"), 2200);
   }
 
-  function bannerHtml(seat) {
+  // Public standing for each seat: mana, Mana Wells held, units on the board and
+  // cards in hand. The single highest value in each (if any) is lit gold, so a
+  // runaway player stands out in 3-4 player games.
+  function standings() {
+    const rows = {};
+    for (const seat of seats()) {
+      const p = state.players?.[seat] || {};
+      let wells = 0;
+      try { wells = typeof v061ManaWellsControlledBy === "function" ? v061ManaWellsControlledBy(seat).length : 0; } catch { wells = 0; }
+      const units = (state.units || []).filter((u) => u.alive && u.owner === seat && u.type !== "Leader").length;
+      rows[seat] = { mana: p.manaMax || 0, manaNow: p.manaCurrent ?? 0, wells, units, hand: (p.hand || []).length };
+    }
+    const lead = {};
+    const live = seats().filter((s) => !((typeof msIsEliminated === "function" && msIsEliminated(s))));
+    for (const key of ["mana", "wells", "units"]) {
+      const values = live.map((s) => rows[s][key]);
+      const top = Math.max(...values, 0);
+      if (top > 0 && values.filter((v) => v === top).length === 1) lead[key] = live.find((s) => rows[s][key] === top);
+    }
+    return { rows, lead, multi: seats().length > 2 };
+  }
+
+  function standHtml(seat, table) {
+    const r = table.rows[seat];
+    if (!r) return "";
+    const cls = (key) => (table.lead[key] === seat ? ` class="lead"` : "");
+    return `<div class="lb-stand">
+      <span${cls("mana")} title="Mana: ${r.manaNow} left of ${r.mana} this turn"><b>${r.manaNow}/${r.mana}</b> mana</span>
+      <span${cls("wells")} title="Mana Wells held (+1 mana each at the start of the turn)"><b>${r.wells}</b> well${r.wells === 1 ? "" : "s"}</span>
+      <span${cls("units")} title="Units on the board"><b>${r.units}</b> unit${r.units === 1 ? "" : "s"}</span>
+      <span title="Cards in hand"><b>${r.hand}</b> in hand</span>
+    </div>`;
+  }
+
+  function bannerHtml(seat, table) {
     const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
     const hp = Math.max(0, leader?.health ?? 0);
     const max = leader?.maxHealth || 1;
@@ -204,6 +245,7 @@
         <div class="lb-name">${esc(short)}</div>
         <div class="lb-title">${esc(title)}</div>
         <div class="lb-hp-row"><span class="lb-hp-num">${hp}<small>/${max}</small></span><div class="lb-bar ${band}" style="--seg:${(100 / Math.min(max, 30)).toFixed(3)}%"><i style="width:${pct.toFixed(1)}%"></i><b></b></div></div>
+        ${out || !table ? "" : standHtml(seat, table)}
       </div>
     </div>`;
   }
@@ -243,7 +285,9 @@
       announceTurn(visible);
       if (!visible) return;
       const html = { left: "", right: "" };
-      for (const seat of seats()) html[SIDE[seat]] += bannerHtml(seat);
+      let table = null;
+      try { table = standings(); } catch { table = null; }
+      for (const seat of seats()) html[SIDE[seat]] += bannerHtml(seat, table);
       for (const side of ["left", "right"]) {
         const col = node.querySelector(`.lb-${side}`);
         if (col.dataset.html !== html[side]) {

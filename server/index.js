@@ -14,6 +14,8 @@ const DEFAULT_PORT = 5173;
 const PUBLIC_ROOT_FILES = new Set([
   "/index.html",
   "/game.js",
+  "/ui-polish.js",
+  "/combat-forecast.js",
   "/styles.css",
   "/multiplayer-client.js",
   "/multiseat.js",

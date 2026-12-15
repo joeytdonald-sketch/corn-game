@@ -81,8 +81,10 @@
       #boardSvg .bp-badge.atk circle { fill: #3a2a12; stroke: #f0b54a; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp circle { fill: #2c1414; stroke: #e2685c; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp.hurt circle { fill: #9c2a22; stroke: #ffb3a8; }
-      #boardSvg .bp-shield-arc { fill: none !important; stroke: #bfe2ff !important; stroke-width: 3.2 !important; stroke-linecap: round; }
-      #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .85) !important; stroke-width: 6 !important; }
+      #boardSvg .bp-shield-arc { fill: none !important; stroke: #d6ecff !important; stroke-width: 4.2 !important; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(120, 190, 255, .9)); }
+      #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .9) !important; stroke-width: 7.5 !important; filter: none; }
+      #boardSvg .bp-shield-badge path { fill: #24476e !important; stroke: #d6ecff !important; stroke-width: 1.6 !important; stroke-linejoin: round; }
+      #boardSvg .bp-shield-badge text { font: 900 9px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff !important; }
       #boardSvg .bp-status circle { fill: rgba(12, 10, 8, .92); stroke-width: 1.3; }
       #boardSvg .bp-status text { font: 800 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
     `;
@@ -208,6 +210,16 @@
     return g;
   }
 
+  // Shield strength as combat uses it: printed or granted by an Aura, at least 1.
+  function shieldValue(unit) {
+    try {
+      if (typeof hasKeyword !== "function" || !hasKeyword(unit, "Shield")) return 0;
+      const own = typeof rawKeywordValue === "function" ? rawKeywordValue(unit, "Shield") || 0 : 0;
+      const aura = typeof auraGrantedValue === "function" ? auraGrantedValue(unit, "Shield") || 0 : 0;
+      return Math.max(own, aura, 1);
+    } catch { return 0; }
+  }
+
   function decorateToken(token) {
     token.querySelectorAll(".bp-piece").forEach((n) => n.remove());
     const unit = unitFor(token);
@@ -224,15 +236,23 @@
       const fy = Number(line.getAttribute("y2")) - c.y;
       const facing = Math.atan2(fy, fx);
       const pt = (r, a) => `${(c.x + r * Math.cos(a)).toFixed(2)},${(c.y + r * Math.sin(a)).toFixed(2)}`;
-      if (typeof hasKeyword === "function" && hasKeyword(unit, "Shield")) {
+      const shield = shieldValue(unit);
+      if (shield) {
         const r = c.r + 5;
         const a1 = facing - Math.PI / 2;
         const a2 = facing + Math.PI / 2;
         const d = `M${pt(r, a1)} A${r} ${r} 0 0 1 ${pt(r, a2)}`;
         el("path", { class: "bp-piece bp-shield-arc under", d }, token);
-        el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: "Shield applies to attacks from this side" }));
-      }
-      el("polygon", {
+        el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: `Shield ${shield}: attacks from this side deal ${shield} less` }));
+        // A shield emblem at the front, standing in for the facing wedge.
+        const fx2 = c.x + (c.r + 10) * Math.cos(facing);
+        const fy2 = c.y + (c.r + 10) * Math.sin(facing);
+        const g = el("g", { class: "bp-piece bp-shield-badge", transform: upright(fx2, fy2, angle) }, token);
+        const x = fx2, y = fy2;
+        el("path", { d: `M${x - 7},${y - 7.5} L${x + 7},${y - 7.5} L${x + 7},${y} Q${x + 7},${y + 6} ${x},${y + 9} Q${x - 7},${y + 6} ${x - 7},${y} Z` }, g);
+        el("text", { x, y: y - 0.5 }, g).textContent = String(shield);
+        el("title", {}, g).textContent = `Shield ${shield}: attacks from the front (the three sides under the arc) deal ${shield} less damage`;
+      } else el("polygon", {
         class: "bp-piece bp-facing",
         points: [pt(c.r + 9, facing), pt(c.r + 1, facing - 0.32), pt(c.r + 1, facing + 0.32)].join(" "),
         fill: seatColor, stroke: "rgba(0, 0, 0, .7)", "stroke-width": 1
