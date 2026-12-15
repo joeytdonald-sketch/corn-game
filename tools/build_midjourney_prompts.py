@@ -16,17 +16,24 @@ DAEMON_LINE = "Daemons: fire daemons from a burning pit. Charred obsidian skin, 
 DAEMON_SPELL_LINE = "Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette."
 NEREID_LINE = "Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light."
 NEREID_SPELL_LINE = "Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light."
+ELPHIN_LINE = "Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight."
+ELPHIN_SPELL_LINE = "Elphin forest magic: deep forest greens, moss, leaves and silver moonlight."
 # Faction lines that describe the people paint those people into every
 # spell; spells keep only the faction's palette and light.
 SPELL_LINES = [
     (DAEMON_LINE, DAEMON_SPELL_LINE, ", creature, monster, demon, horns"),
     (NEREID_LINE, NEREID_SPELL_LINE, ", mermaid, fish tail"),
+    (ELPHIN_LINE, ELPHIN_SPELL_LINE, ""),
 ]
 
 NEREID_BEAST_LINE = "Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light."
+ELPHIN_BEAST_LINE = "Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight."
+BEAST_LINES = [(NEREID_LINE, NEREID_BEAST_LINE), (ELPHIN_LINE, ELPHIN_BEAST_LINE)]
 # Beast cards: the people in the faction line turn the animal into an armoured
 # humanoid, so they get the palette only and an animal framing.
-BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle"}
+BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
+          "Blightfang Spider", "Deathcap Lurker", "Elder Ironbark",
+          "Heartwood Colossus", "Mossback Treant"}
 BEAST_FRAME = "Character/creature portrait, three-quarter view, full upper body."
 
 ENTRY = re.compile(
@@ -46,8 +53,10 @@ def main():
                     prompt = prompt.replace(line, spell_line)
                     extra_no = no
         if name.split(" (")[0] in BEASTS:
-            prompt = prompt.replace(NEREID_LINE, NEREID_BEAST_LINE).replace(
-                BEAST_FRAME, "Wild sea animal, whole body in frame.")
+            for line, beast_line in BEAST_LINES:
+                prompt = prompt.replace(line, beast_line)
+            kind = "sea animal" if NEREID_BEAST_LINE in prompt else "creature"
+            prompt = prompt.replace(BEAST_FRAME, f"Wild {kind}, whole body in frame.")
             extra_no += ", humanoid, person, armour, weapon"
         # Quoted mood lines make Midjourney paint words onto the picture.
         prompt = re.sub(r' Mood: "[^"]*"', '', prompt)
