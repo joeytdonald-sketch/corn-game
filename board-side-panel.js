@@ -47,7 +47,8 @@
       #bfSide .bs-phase { margin-top: 3px; color: #d8caa6; font-size: 11.5px; }
       #bfSide .bs-chip { font-weight: 800; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; color: #fff; }
 
-      #bfSide .bs-leaders { display: flex; flex-direction: column; gap: 5px; }
+      /* Leader mana, hand and units are on the portrait banners; not repeated here. */
+      #bfSide .bs-leaders { display: none; }
       #bfSide .bs-leader { padding: 5px 8px 6px; border-radius: 8px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
       #bfSide .bs-leader.active { border-color: var(--seat); box-shadow: 0 0 0 1px var(--seat) inset, 0 0 12px rgba(0, 0, 0, .4); }
       #bfSide .bs-leader.out { opacity: .45; }
@@ -241,7 +242,6 @@
     const panel = ensurePanel();
     try {
       setHtml(panel.querySelector(".bs-turn"), turnHtml());
-      setHtml(panel.querySelector(".bs-leaders"), leadersHtml());
       const src = previewSource();
       if (src) lastPreview = src;
       // A remembered unit that has since died, or a card from a past turn's hand, is dropped.

@@ -13,7 +13,7 @@
 //   for ordinary buttons, gold for main actions, ember for End Turn and red for
 //   dangerous ones.
 (function () {
-  const VERSION = "0.129.0";
+  const VERSION = "0.129.1";
   window.CORN_GAME_VERSION = VERSION;
   const TITLE = `The Corn Game v${VERSION}`;
 

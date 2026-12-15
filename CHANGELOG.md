@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.129.1 (2026-12-15)
+
+- The top-left panel no longer repeats each Leader's mana, hand, deck and
+  wells: the portrait banners already show them. The Card Preview gets the
+  space.
+- The Tile panel now appears only after you click a tile, instead of following
+  the mouse and resizing the Card Preview. Close it with ×, Esc, or by
+  clicking the same tile again; it also closes when the turn changes.
+
 ## v0.129.0 (2026-12-15): tiles that show what they do
 
 - Mountains now stand up off the board as rock pillars with cliff sides, a

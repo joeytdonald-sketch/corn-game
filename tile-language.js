@@ -7,15 +7,16 @@
 //     rounds left before they burn out.
 //   - Empty Water tiles say "+1 AP", Flood "0 AP extra", Mana Wells "+1 Mana".
 // Tile panel
-//   - Under the Card Preview (bottom left). Hover a tile to see its terrain
+//   - Under the Card Preview (bottom left). Click a tile to see its terrain
 //     rules and current state: flame (who lit it, damage, rounds left), Mana
 //     Well holder, starting zone, who stands there, and what moving there costs
-//     the selected unit. Clicking a tile keeps it shown when you move away.
+//     the selected unit. Shown only after a tile is clicked; closes with ×, Esc,
+//     clicking the same tile again, or a new turn.
 // Keywords
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.129.0";
+  const VERSION = "0.129.1";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
 
@@ -69,7 +70,9 @@
       #tlPanel.floating { position: fixed; z-index: 70; width: 260px; box-shadow: 0 8px 22px rgba(0, 0, 0, .55); }
       #bfSide #tlPanel { flex: none; max-height: 42%; overflow-y: auto; }
       #tlPanel .tl-label { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #f0d182; display: flex; justify-content: space-between; margin-bottom: 4px; }
-      #tlPanel .tl-label span { color: #a8987a; font-weight: 600; letter-spacing: 0; }
+      #tlPanel .tl-label span { color: #a8987a; font-weight: 600; letter-spacing: 0; flex: 1; margin-left: 6px; }
+      #tlPanel .tl-close { all: unset; cursor: pointer; color: #d8caa6; font-size: 15px; line-height: 1; padding: 0 3px; }
+      #tlPanel .tl-close:hover { color: #fff3cf; }
       #tlPanel .tl-head { display: flex; align-items: center; gap: 8px; }
       #tlPanel .tl-swatch { width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center; font-size: 15px; color: #fff; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
       #tlPanel .tl-name { font-weight: 900; font-size: 14px; color: #f6e7b8; }
@@ -281,7 +284,6 @@
 
   // ---- tile panel ---------------------------------------------------------------------------
 
-  let hovered = null;
   let pinned = null;
 
   function pointerHex(event) {
@@ -371,12 +373,13 @@
         else if (step === Infinity) rows.push(`<div class="tl-row block"><b>${esc(sel.name)}</b> can't enter this tile.</div>`);
       }
     } catch {}
-    return `<div class="tl-label">Tile <span>(${h.q}, ${h.r})${pinned && key(pinned) === key(h) && !hovered ? " · pinned" : ""}</span></div>
+    return `<div class="tl-label">Tile <span>(${h.q}, ${h.r})</span><button type="button" class="tl-close" aria-label="Close tile info" title="Close (Esc)">×</button></div>
       <div class="tl-head"><div class="tl-swatch" style="background:${SWATCH[t] || "#555"}">${meta.icon}</div><div class="tl-name">${esc(t)}</div></div>
       <div class="tl-rule">${esc(meta.rule)}</div>${rows.join("")}`;
   }
 
   let lastHtml = "";
+  let lastTurnKey = "";
   function refreshPanel() {
     try {
       const board = document.getElementById("boardSvg");
@@ -389,8 +392,12 @@
       panel.style.display = playing && !setupShown && (onScreen || !panel.classList.contains("floating")) ? "" : "none";
       if (!playing) return;
       installStyles();
-      const h = hovered || pinned;
-      const html = h ? tileHtml(h) : `<div class="tl-label">Tile</div><div class="tl-hint">Hover or click a tile to see what it does.</div>`;
+      // A new turn closes the panel.
+      const turnKey = `${state.turnNumber}:${state.activePlayer}`;
+      if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; pinned = null; }
+      const h = pinned;
+      if (!h) { panel.style.display = "none"; return; }
+      const html = tileHtml(h);
       if (html !== lastHtml) { panel.innerHTML = html; lastHtml = html; }
     } catch (error) {
       console.warn("Tile panel:", error);
@@ -398,17 +405,6 @@
   }
 
   function bindBoard() {
-    document.addEventListener("mousemove", (event) => {
-      const board = document.getElementById("boardSvg");
-      if (!board || !board.contains(event.target)) {
-        if (hovered) { hovered = null; refreshPanel(); }
-        return;
-      }
-      const h = pointerHex(event);
-      if ((h && hovered && key(h) === key(hovered)) || (!h && !hovered)) return;
-      hovered = h;
-      refreshPanel();
-    }, { passive: true });
     let scrollQueued = false;
     const onScroll = () => {
       if (scrollQueued) return;
@@ -421,8 +417,17 @@
       const board = document.getElementById("boardSvg");
       if (!board || !board.contains(event.target)) return;
       const h = pointerHex(event);
-      if (h) { pinned = h; setTimeout(refreshPanel, 0); }
+      if (!h) return;
+      // Clicking the shown tile again closes the panel.
+      pinned = pinned && key(pinned) === key(h) ? null : h;
+      setTimeout(refreshPanel, 0);
     }, true);
+    document.addEventListener("click", (event) => {
+      if (event.target.closest?.("#tlPanel .tl-close")) { pinned = null; refreshPanel(); }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && pinned) { pinned = null; refreshPanel(); }
+    });
   }
 
   // ---- keyword tooltips -----------------------------------------------------------------------
