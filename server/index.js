@@ -37,6 +37,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/setup-screen.js",
   "/zone-markers.js",
   "/target-clicks.js",
+  "/match-log.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
