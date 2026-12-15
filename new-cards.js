@@ -70,6 +70,9 @@
     Leader: `<g transform="translate(200 180)"><path d="M-66 34 L-70 -40 L-34 -6 L0 -60 L34 -6 L70 -40 L66 34Z"/><rect x="-66" y="40" width="132" height="16" rx="4"/></g>`,
   };
   function placeholderArt(card) {
+    // Painted art saved so far (art-manifest.js) replaces the drawn placeholder.
+    const painted = window.CORN_ART?.[card.id];
+    if (painted) return painted;
     const faction = FACTION_LOOK[card.faction] ? card.faction : "Neutral";
     const look = FACTION_LOOK[faction];
     const rand = seeded(card.id || card.name);
