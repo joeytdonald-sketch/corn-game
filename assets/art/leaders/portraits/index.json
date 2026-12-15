@@ -1,7 +1,18 @@
 [
   "daemon_azhkar",
+  "daemon_karzul",
+  "daemon_malgrith",
+  "daemon_vex",
   "elphin_faelan",
+  "elphin_nyxa",
+  "elphin_oakheart",
+  "elphin_sylvae",
+  "humanum_aldreth",
+  "humanum_corwin",
   "humanum_darius",
   "humanum_seraphine",
-  "nereid_leader"
+  "nereid_ketos",
+  "nereid_leader",
+  "nereid_morwen",
+  "nereid_ondine"
 ]

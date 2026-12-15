@@ -2,5 +2,16 @@
 // Cards listed here use the real image instead of the drawn placeholder.
 window.CORN_ART = {
   "daemon_azhkar": "assets/art/leaders/daemon_azhkar.png",
-  "humanum_seraphine": "assets/art/leaders/humanum_seraphine.png"
+  "daemon_karzul": "assets/art/leaders/daemon_karzul.png",
+  "daemon_malgrith": "assets/art/leaders/daemon_malgrith.png",
+  "daemon_vex": "assets/art/leaders/daemon_vex.png",
+  "elphin_nyxa": "assets/art/leaders/elphin_nyxa.png",
+  "elphin_oakheart": "assets/art/leaders/elphin_oakheart.png",
+  "elphin_sylvae": "assets/art/leaders/elphin_sylvae.png",
+  "humanum_aldreth": "assets/art/leaders/humanum_aldreth.png",
+  "humanum_corwin": "assets/art/leaders/humanum_corwin.png",
+  "humanum_seraphine": "assets/art/leaders/humanum_seraphine.png",
+  "nereid_ketos": "assets/art/leaders/nereid_ketos.png",
+  "nereid_morwen": "assets/art/leaders/nereid_morwen.png",
+  "nereid_ondine": "assets/art/leaders/nereid_ondine.png"
 };

@@ -1,3 +1,14 @@
 card_id,midjourney_job,image_index,note
 daemon_azhkar,9b562439-3b89-463e-a5dc-1ad17c098dde,2,close-up bust prompt (full-scene version hid the face)
 humanum_seraphine,b455d75b-11e4-4af8-9d89-70b08124becb,1,full-scene prompt
+humanum_corwin,44aaa156-7dbc-4d06-9cef-7ae78fb6e64c,2,full-scene prompt
+humanum_aldreth,84d2c445-9c1d-4e46-a3b2-c66bc69366a0,0,full-scene prompt
+nereid_ondine,0a350078-39ac-4bb5-a1f5-804b09c35a3d,1,full-scene prompt
+nereid_morwen,80f63c82-9e3e-42ef-a85f-582fe8332485,0,full-scene prompt
+nereid_ketos,9448f64c-f05b-48d5-a037-50084bde81da,2,full-scene prompt
+elphin_nyxa,52af2353-8c76-41f7-b3c7-409707560c68,0,full-scene prompt
+elphin_oakheart,3ad6be3c-b2b4-4574-914e-a950b70b4190,1,full-scene prompt
+elphin_sylvae,49c5960c-79a8-4508-80c7-32cbab4d7dbc,1,close-up prompt (full scene hid the face)
+daemon_malgrith,22bdeb45-1089-4f87-8676-03d32623a1f2,1,close-up prompt (full scene hid the face)
+daemon_vex,f7b1bd5a-5485-4b0b-9b4b-866ccb649985,1,close-up prompt with female/imps wording
+daemon_karzul,5adf9969-3552-4d87-952c-61ce240bcd43,1,close-up prompt (full scene hid the face)

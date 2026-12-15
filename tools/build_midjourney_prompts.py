@@ -20,7 +20,8 @@ def main():
     entries = ENTRY.findall(SRC.read_text())
     plain, named = [], []
     for number, name, meta, prompt in entries:
-        prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}"
+        extra = ", full body, legs" if "Close-up bust portrait" in prompt else ""
+        prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}{extra}"
         save = re.search(r"Save as `([^`]+)`", meta).group(1)
         crop = re.search(r"Crop portrait to `([^`]+)`", meta)
         head = f"#{number} {name}\nSave as: {save}\n"
