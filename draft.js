@@ -34,7 +34,7 @@
     Humanum: ["humanum_legionnaire", "humanum_legionnaire", "humanum_longbowman", "humanum_longbowman", "humanum_shield_bearer",
       "humanum_vanguard_squire", "humanum_war_engineer", "humanum_holy_light", "humanum_pinning_shot", "humanum_null_edict"],
     Nereids: ["nereid_stalker", "nereid_stalker", "nereid_tidecaller", "nereid_tidecaller", "nereid_sentinel",
-      "nereid_water_sprite", "nereid_wavewalker", "nereid_tidal_bolt", "nereid_riptide_lure", "nereid_tidal_renewal"],
+      "nereid_water_sprite", "nereid_wavewalker", "nereid_tidal_bolt", "nereid_coral_warden", "nereid_tidal_renewal"],
     Elphin: ["elphin_venomblade", "elphin_venomblade", "elphin_sylvan_archer", "elphin_sylvan_archer", "elphin_thorn_scout",
       "elphin_canopy_runner", "elphin_rootling_guard", "elphin_binding_roots", "elphin_thorn_volley", "elphin_verdant_mending"],
     Daemons: ["daemon_cinder_imp", "daemon_cinder_imp", "daemon_ember_whelp", "daemon_ember_whelp", "daemon_ashborn_thrall",
@@ -120,8 +120,10 @@
     take(arch.filter((id) => bucketOf(CARD_DB[id]) === need)) || take(arch);
     // 2: any card at the needed cost.
     take(available.filter((id) => bucketOf(CARD_DB[id]) === need));
-    // 3: anything; fall back to any available card if the pool is thin.
-    take(available);
+    // 3: Aldreth (Forgemother) is built around Artifacts, so every third offer
+    // includes one; otherwise anything.
+    const forge = LEADER_DB[draft.leader]?.keywords?.Forgemother && draft.picks.length % 3 === 0;
+    (forge && take(available.filter((id) => CARD_DB[id].type === "Artifact"))) || take(available);
     while (offer.length < 3 && take(available)) { /* fill */ }
     draft.offer = shuffle(offer, draft.rand);
     return draft.offer;
@@ -151,6 +153,11 @@
     // with no removal loses: take spells until the picks hold about 5 of them.
     const spells = draft.picks.filter((id) => CARD_DB[id].type === "Spell").length;
     if (card.type === "Spell" && spells < 5) score += 30;
+    // Forgemother (Aldreth) makes Artifacts cheap: take a few.
+    const artifacts = draft.picks.filter((id) => CARD_DB[id].type === "Artifact").length;
+    if (card.type === "Artifact" && artifacts < 5 && LEADER_DB[draft.leader]?.keywords?.Forgemother) score += 35;
+    // The bot can't use Expend abilities yet, so it leaves the engineers to people.
+    if (card.keywords?.Expend) score -= 40;
     if (card.type === "Spell" && /damage|area/.test(JSON.stringify(card.effect || card.effects || ""))) score += 10;
     return score + draft.rand() * 6; // a little variety between bot drafts
   }

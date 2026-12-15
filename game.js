@@ -8038,7 +8038,9 @@ function v058TryPlayCard() {
       if (card.type === "Artifact") {
         const targets = [...(legalCache.cardTargets || [])];
         if (!targets.length) continue;
-        targets.sort((a,b) => ((b.attack || 0) + (b.health || 0)) - ((a.attack || 0) + (a.health || 0)));
+        // Leaders rarely fight, so an Artifact on one is mostly wasted: arm a Unit first.
+        const artifactValue = (u) => (u.type === "Leader" ? -100 : 0) + (u.attack || 0) + (u.health || 0);
+        targets.sort((a,b) => artifactValue(b) - artifactValue(a));
         onHexClick(targets[0].pos);
         v058BotLog(`equips ${card.name} to ${targets[0].name}.`);
         return true;

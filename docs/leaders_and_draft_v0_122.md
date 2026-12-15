@@ -228,9 +228,98 @@ The bot almost never attacks with its Leader: with fixed seeds, the 180-game re-
 - **Morwen:** 63%. **Azhkar:** 50%, down from 79%.
 - **Lowest:** Aldreth 20%, Sylvae 29%.
 
+## Aldreth and Sylvae (v0.123.0)
+**Why they were weak.** Both powers did almost nothing in bot play. Each Leader was forced and drafted against the other three factions, 20 games per pairing:
+- **Aldreth:** 32% with her Knights cards, 20% with Formation cards (Darius wins 58% with those). The bot drafted about one Artifact per ten decks, so her discount never applied.
+- **Sylvae:** 37% with her ambush cards, 35% with Grove cards (Oakheart wins about 50% with those). Her ambushers are fragile.
+
+**Changes**
+- **Aldreth's Forgemother** keeps the Artifact discount and adds: your Units that cost 3 or more enter play with +1 Attack.
+- **Drafting bot:** with Forgemother, it now takes up to 4 Artifacts (1.6 per deck on average).
+- **Sylvae's Ambush** adds: your Units with Forestwalk enter play with +1 Health.
+- **Tried and reverted:** +1 Health on Shadowleaf Scout, Glade Stalker and Nightblade Huntress. It lifted every Elphin deck (Elphin reached 64%), and Sylvae already gets the Health from her power.
+
+**Leader tests:**
+
+| Leader | Before | After |
+|---|---|---|
+| Aldreth | 32% | 47% |
+| Sylvae | 37% | 52% |
+
+**Full run, 180 drafted games**
+
+| Faction | Before | Now |
+|---|---|---|
+| Elphin | 52% | 52–29–9 (58%) |
+| Humanum | 40% | 41–43–6 (46%) |
+| Daemons | 51% | 40–41–9 (44%) |
+| Nereids | 47% | 32–52–6 (36%) |
+
+- **Leader kills:** 19%. **First player:** won 45%. **Bot errors:** none.
+- **Leaders in this run:** Aldreth 48%, Sylvae 50%.
+
+Nereids dropped although nothing Nereid changed: Elphin and Humanum got stronger. Faction rates here (90 games each) can be off by about 7 points either way. Ondine (29%) and Ketos (31%) are the low Nereid Leaders in this run.
+
+## Aldreth's Forge identity and the Nereid pass (v0.123.1)
+**Aldreth: from Knights to Forge.** Her +1 Attack for Units costing 3 or more is gone. Her power is now about Artifacts and Expend abilities:
+- Armour (1). Forgemother: your Artifacts cost 2 less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP.
+- **Expend:** normally a Unit can Expend only with every AP unspent. Under Aldreth it may Expend after moving one tile, provided it has not attacked.
+- **Her archetype is renamed** Forge. It now includes War Engineer.
+
+**Seven new Humanum Forge cards** (the pool is now 83 cards):
+
+| Card | Cost | Effect |
+|---|---|---|
+| Smith's Hammer | 1 | +1 Attack |
+| Chainmail Hauberk | 2 | +2 Health |
+| Knight's Lance | 3 | +2 Attack, First Strike |
+| Royal Plate | 4 | +2 Health, Armour (1) |
+| Standard of the Dawn | 4 | +1 Health, Aura (1): allies gain Shield |
+| Field Engineer | 2 | 1/3, Expend: Construct Encampment |
+| Siege Sapper | 4 | 3/4, Expend: Construct Encampment |
+
+**Bot fixes found on the way**
+- **The bot put every Artifact on its Leader**, the Unit with the most Attack plus Health, and Leaders rarely fight. It now arms a Unit first. This affects every faction.
+- **Half of Aldreth's drafts were never offered an Artifact.** Every third offer now includes one.
+- **The bot drafts Artifacts** until it holds 5.
+- **The bot cannot use Expend yet**, so it avoids engineers in drafts.
+
+**Aldreth tested alone** (60 games):
+
+| Version | Win rate |
+|---|---|
+| Discount and +1 Attack on the first Artifact | 17% |
+| Discount and card draw | 18% |
+| Plus Units armed first and Artifacts offered | 28% |
+| Plus +1 Attack and +1 Health on the first Artifact | 37% |
+
+In the full run she wins 44%. The bot plays Artifacts and Expend poorly, so a person playing her should do better than these numbers.
+
+**Nereids**
+- **Thalassa's Tide Surge:** your Units with Waterwalk or Floodwalk enter play with +1 Attack. The old version (+1 Attack on Water or Flood) scored 20%; she now scores 47%.
+- **Maelstrom** deals 2 damage, up from 1. It tested worst among Nereid cards.
+- **Tidecaller** has 4 Health, after losing a tile of range earlier.
+- **The Nereid draft core** swaps Riptide Lure, their weakest card, for Coral Warden.
+
+**Ondine, before these changes:** 38%. **Morwen:** 47%. **Ketos:** 45%. After them, Ondine scores 42% tested alone.
+
+**Full run** (180 drafted games, no bot errors)
+
+| Faction | v0.123.0 | Now |
+|---|---|---|
+| Elphin | 58% | 51–28–11 (57%) |
+| Nereids | 36% | 41–44–5 (46%) |
+| Daemons | 44% | 37–46–7 (41%) |
+| Humanum | 46% | 36–47–7 (40%) |
+
+**Leaders far from 50%**
+- **Above:** Corwin 79%, Faelan 70%, Nyx'a 61%.
+- **Below:** Darius 14%, Malgrith 28%, Seraphine 29%.
+- **Aldreth:** 44%. **Sylvae:** 42%.
+
 ## What to look at next
 1. **Archery is toned down** (see the archery pass above). Corwin, Faelan and Nyx'a still lead at 65–68%.
-2. **Aldreth** (Artifacts) was never tuned. Drafted decks rarely hold enough Artifacts for her discount to matter.
+2. **Humanum's spread is wide:** Corwin wins 79%, while Darius (14%) and Seraphine (29%) lose. Elphin are still highest overall at 57%.
 3. **The bot can't use some archetypes well:** ambush (Forest approaches), currents (Push and Pull). Human playtests should judge those before more number changes.
 4. **Draft in online rooms** needs server support for picks: step 2 of the draft plan.
 5. **Art:** the 12 new Leaders and 76 pool cards use placeholder art.

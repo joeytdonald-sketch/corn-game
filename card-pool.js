@@ -1,4 +1,4 @@
-// v0.122 — Draft card pool: 76 new cards (18 per faction, 22 for Daemons, whose pool was smallest).
+// v0.122 — Draft card pool: 83 new cards (25 Humanum, 18 Nereids, 18 Elphin, 22 Daemons).
 //
 // These cards are offered in draft mode (draft.js) and can go in custom decks.
 // The starter decks don't change. Every card uses rules the engine already has
@@ -60,6 +60,21 @@
       { text: "Equipped Unit gains +1 Attack and +1 Move.", flavour: "The horse wears more steel than the rider." }),
     A(H, "knights", "humanum_tower_shield", "Tower Shield", 1, { health: 1, keywords: { Shield: 1 } },
       { text: "Equipped Unit gains +1 Health and Shield.", flavour: "Heavy. Worth it." }),
+    // Forge (Aldreth): more Artifacts and engineers
+    A(H, "knights", "humanum_smiths_hammer", "Smith's Hammer", 1, { attack: 1 },
+      { text: "Equipped Unit gains +1 Attack.", flavour: "Every blade starts as a hammer blow." }),
+    A(H, "knights", "humanum_chainmail_hauberk", "Chainmail Hauberk", 2, { health: 2 },
+      { text: "Equipped Unit gains +2 Health.", flavour: "Ten thousand rings, one promise." }),
+    A(H, "knights", "humanum_knights_lance", "Knight's Lance", 3, { attack: 2, keywords: { FirstStrike: 1 } },
+      { text: "Equipped Unit gains +2 Attack and First Strike.", flavour: "The charge ends where the lance does." }),
+    A(H, "knights", "humanum_royal_plate", "Royal Plate", 4, { health: 2, keywords: { Armour: 1 } },
+      { text: "Equipped Unit gains +2 Health and Armour (1).", flavour: "Forged for a king. Worn by whoever holds the line." }),
+    A(H, "knights", "humanum_standard_of_dawn", "Standard of the Dawn", 4, { health: 1, keywords: { AuraShield: 1 } },
+      { text: "Equipped Unit gains +1 Health and Aura (1): allied Units gain Shield.", flavour: "Where it flies, no one stands alone." }),
+    U(H, "knights", "humanum_field_engineer", "Field Engineer", 2, 1, 3, { Expend: 1, Construct: 1 },
+      { text: "Expend: Construct Encampment.", flavour: "Give her an hour and she'll give you a fort." }),
+    U(H, "knights", "humanum_siege_sapper", "Siege Sapper", 4, 3, 4, { Expend: 1, Construct: 1 },
+      { text: "Expend: Construct Encampment.", flavour: "Digs in under fire, and digs out the other side." }),
     U(H, "knights", "humanum_grand_paladin", "Grand Paladin", 7, 6, 7, { Shield: 1, Cleave: 1, FirstStrike: 1 },
       { text: "Shield. Cleave. First Strike.", flavour: "The kingdom's last answer, and its best." }),
 
@@ -204,6 +219,14 @@
     nereid_tidecaller: 2,
     humanum_eagle_eye_arbalest: 3
   };
+  // Tidecaller lost its third tile of range above; +1 Health keeps it in the Nereid core.
+  if (window.CARD_DB.nereid_tidecaller) window.CARD_DB.nereid_tidecaller.health = 4;
+  // Maelstrom tested worst of the Nereid spells for 5 mana: 2 damage, up from 1.
+  if (window.CARD_DB.nereid_maelstrom) {
+    const m = window.CARD_DB.nereid_maelstrom;
+    m.effect = { ...m.effect, amount: 2 };
+    m.text = "Deal 2 damage and Stun (1) to target enemy and each enemy next to it. Flood the target's tile.";
+  }
   for (const [id, range] of Object.entries(RANGE_CUTS)) {
     const card = window.CARD_DB[id];
     if (!card) continue;

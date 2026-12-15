@@ -21,7 +21,7 @@
       formation: { name: "Formation", leader: "humanum_darius", text: "Shields, Taunt walls and Armour that hold a line." },
       healing: { name: "Faith", leader: "humanum_seraphine", text: "Healers and blessings that outlast the enemy." },
       archery: { name: "Archery", leader: "humanum_corwin", text: "Longbows and siege engines that strike from far away." },
-      knights: { name: "Knights", leader: "humanum_aldreth", text: "Heavy knights and the Artifacts that arm them." }
+      knights: { name: "Forge", leader: "humanum_aldreth", text: "Artifacts, the engineers who use abilities, and the knights they arm." }
     },
     Nereids: {
       tide: { name: "Tide", leader: "nereid_leader", text: "Water and Flood, and the Units that move through them." },
@@ -49,7 +49,7 @@
     humanum_oathkeeper: "formation", humanum_bastion_knight: "formation", humanum_war_engineer: "formation",
     humanum_paladin: "healing", humanum_holy_light: "healing", humanum_divine_blessing: "healing", humanum_field_chaplain: "healing",
     humanum_longbowman: "archery", humanum_eagle_eye_arbalest: "archery", humanum_pinning_shot: "archery", humanum_sunlance_volley: "archery",
-    humanum_cataphract: "knights", humanum_aegis: "knights", humanum_excalibur: "knights", humanum_rallying_standard: "knights",
+    humanum_war_engineer: "knights", humanum_cataphract: "knights", humanum_aegis: "knights", humanum_excalibur: "knights", humanum_rallying_standard: "knights",
     humanum_lionheart_champion: "knights", humanum_vanguard_squire: "knights",
     humanum_null_edict: "core", humanum_judgement_of_dawn: "core", humanum_call_to_arms: "core",
     // Nereids
@@ -88,7 +88,7 @@
   // 25-35% in draft, so each gets a whole-board power that fits its archetype.
   const ORIGINAL_POWERS = {
     humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Health." },
-    nereid_leader: { keyword: "TideSurge", append: " Tide Surge: on your turn, your Units on Water or Flood have +1 Attack." },
+    nereid_leader: { keyword: "TideSurge", append: " Tide Surge: your Units with Waterwalk or Floodwalk enter play with +1 Attack." },
     daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Health." }
   };
   // Faelan was the only Leader with Range 3 and topped every draft run (75%):
@@ -113,7 +113,7 @@
     L("humanum_corwin", "Humanum", "archery", "Marshal Corwin", 2, 11, 2, 2, { Ranged: 2, VolleyCommand: 1 },
       "Ranged (2). Volley Command: your Ranged (2) Units that cost 3 or less enter play with Ranged (3).", "Loose on my mark. My mark is now."),
     L("humanum_aldreth", "Humanum", "knights", "Queen Aldreth, Forgemother", 2, 12, 2, 1, { Armour: 1, Forgemother: 2 },
-      "Armour (1). Forgemother: your Artifacts cost 2 less (minimum 1).", "Every blade in the realm was blessed at her anvil."),
+      "Armour (1). Forgemother: your Artifacts cost 2 less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP.", "Every blade in the realm was blessed at her anvil."),
     L("nereid_ondine", "Nereids", "currents", "Ondine, Voice of the Deep", 2, 11, 2, 2, { Ranged: 2, Undertow: 1 },
       "Ranged (2). Undertow: an enemy your spell Pushes or Pulls takes 1 damage.", "The sea does not strike. It drags."),
     L("nereid_morwen", "Nereids", "assassins", "Morwen, the Drowned Blade", 3, 10, 3, 1, { Poison: 1, Executioner: 1 },
@@ -125,7 +125,7 @@
     L("elphin_oakheart", "Elphin", "grove", "Oakheart the Elder", 2, 14, 1, 1, { Taunt: 1, Grovewarden: 1 },
       "Taunt. Grovewarden: your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.", "The oldest tree in the wood, and it remembers every axe."),
     L("elphin_sylvae", "Elphin", "ambush", "Sylvae, Moonshadow", 3, 10, 3, 1, { Forestwalk: 1, Ambush: 1 },
-      "Forestwalk. Ambush: on your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
+      "Forestwalk. Ambush: your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
     L("daemon_malgrith", "Daemons", "sacrifice", "Malgrith, the Pyre Priest", 2, 11, 2, 1, { Flameborn: 1, PyreRite: 1 },
       "Flameborn. Pyre Rite: whenever one of your Units dies, deal 2 damage to an enemy next to it.", "Every death is a prayer."),
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
@@ -147,17 +147,17 @@
   const KEYWORDS = {
     Benediction: "At the start of your turn, heal X to your two most damaged Units.",
     VolleyCommand: "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3).",
-    Forgemother: "Your Artifacts cost X less (minimum 1).",
+    Forgemother: "Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP.",
     Undertow: "An enemy your spell Pushes or Pulls takes 1 damage.",
     Executioner: "Your Units deal +1 combat damage to Stunned or Rooted enemies.",
     Deepcall: "At the start of your turn, Flood a tile within 2 of this Leader; your Tidemend Units heal 1 more.",
     Venomweaver: "Poison your side applies is 1 stronger.",
     Grovewarden: "Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.",
-    Ambush: "On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
+    Ambush: "Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
     PyreRite: "Whenever one of your Units dies, deal 2 damage to an enemy next to it.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
-    TideSurge: "On your turn, your Units on Water or Flood have +1 Attack.",
+    TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack.",
     PyreLegion: "Your Units with Ignite enter play with +1 Health.",
     MoltenCrown: "Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame."
   };
@@ -235,6 +235,13 @@
       unit.health += 1;
       unit.maxHealth += 1;
     }
+    // Thalassa: the on-Water version still left her at 20% in draft; this one always applies.
+    if (unit.type !== "Leader" && (hasKeyword(unit, "Waterwalk") || hasKeyword(unit, "Floodwalk")) && leaderWith(owner, "TideSurge")) unit.attack += 1;
+    // Sylvae: her ambushers were too fragile to survive the first hit (37% wins).
+    if (unit.type !== "Leader" && hasKeyword(unit, "Forestwalk") && leaderWith(owner, "Ambush")) {
+      unit.health += 1;
+      unit.maxHealth += 1;
+    }
     if (unit.type !== "Leader" && hasKeyword(unit, "Ignite") && leaderWith(owner, "PyreLegion")) {
       unit.health += 1;
       unit.maxHealth += 1;
@@ -252,7 +259,6 @@
     if (!unit || typeof state === "undefined" || !state) return value;
     if (state.activePlayer === unit.owner && unit.type !== "Leader" &&
         (terrainAt(unit.pos) === Terrain.FOREST || hasKeyword(unit, "Forestwalk")) && leaderWith(unit.owner, "Ambush")) value += 1;
-    if (state.activePlayer === unit.owner && unit.type !== "Leader" && isWaterish(unit.pos) && leaderWith(unit.owner, "TideSurge")) value += 1;
     if (hasKeyword(unit, "Flameborn") && window.CornDaemons?.isAflame(unit.pos) && leaderWith(unit.owner, "MoltenCrown")) value += 1;
     if (unit.type !== "Leader" && hasKeyword(unit, "Taunt") && leaderWith(unit.owner, "Grovewarden")) value += 1;
     return value;
@@ -276,6 +282,53 @@
       attacker.attack -= 1;
     }
   };
+
+  // ---- Aldreth's forge: Artifacts and Expend ------------------------------------------
+  const previousEquip = equipArtifact;
+  equipArtifact = function (card, unit) {
+    const first = unit && !(unit.artifacts || []).length;
+    const result = previousEquip.apply(this, arguments);
+    const lead = unit && leaderWith(unit.owner, "Forgemother");
+    if (lead && first && unit.type !== "Leader") {
+      unit.attack += 1;
+      unit.health += 1;
+      unit.maxHealth += 1;
+    }
+    // An Artifact costs a card and adds no body; Forgemother gives the card back.
+    if (lead && typeof drawCard === "function") {
+      drawCard(unit.owner);
+      log(`${lead.name}'s Forgemother: ${unit.owner} draws a card.`);
+    }
+    return result;
+  };
+  // Expend normally needs every AP unspent. With Forgemother, a Unit that has
+  // spent 1 AP (moved one tile) and not attacked may still Expend.
+  function withForgeAP(unit, run) {
+    const eligible = unit && unit.alive && unit.attacksMade === 0 && !unit.expended &&
+      unit.remainingAP === unit.move - 1 && unit.move > 1 && leaderWith(unit.owner, "Forgemother");
+    if (!eligible) return run();
+    const saved = unit.remainingAP;
+    unit.remainingAP = unit.move;
+    try {
+      return run();
+    } finally {
+      if (unit.remainingAP === unit.move) unit.remainingAP = saved; // nothing was spent: put it back
+    }
+  }
+  if (typeof expendSelected === "function") {
+    const previousExpend = expendSelected;
+    expendSelected = function () {
+      const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+      return withForgeAP(unit, () => previousExpend.apply(this, arguments));
+    };
+  }
+  if (typeof v084AbilityInfo === "function") {
+    const previousAbilityInfo = v084AbilityInfo;
+    v084AbilityInfo = function () {
+      const unit = typeof v084SelectedFriendlyUnit === "function" ? v084SelectedFriendlyUnit() : null;
+      return withForgeAP(unit, () => previousAbilityInfo.apply(this, arguments));
+    };
+  }
 
   // ---- statuses, movement, deaths ----------------------------------------------------------------
   const previousApplyStatus = applyStatus;
