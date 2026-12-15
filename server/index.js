@@ -16,6 +16,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/game.js",
   "/ui-polish.js",
   "/combat-forecast.js",
+  "/tile-language.js",
   "/styles.css",
   "/multiplayer-client.js",
   "/multiseat.js",

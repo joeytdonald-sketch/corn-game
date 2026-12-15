@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.129.0 (2026-12-15): tiles that show what they do
+
+- Mountains now stand up off the board as rock pillars with cliff sides, a
+  big peak and a shadow, so they read as walls. Hovering one says it is
+  impassable unless a Unit has Flying.
+- Flame tiles flicker and carry a "🔥2" badge for the damage they deal, with
+  two pips for the rounds they have left. The pips empty as the flame burns
+  down.
+- Empty Water tiles show "+1 AP" (they cost 2 AP to enter), Flood tiles show
+  "Flood", and Mana Wells show "+1 Mana".
+- New Tile panel under the Card Preview (bottom left). Hover a tile to see its
+  terrain rules and its current state: flame (who lit it, the damage, how long
+  it burns), Mana Well and who holds it, starting zone, who stands there, and
+  whether your selected Unit can move there and what it costs. Click a tile to
+  keep it shown.
+- Hovering a keyword now explains it: keyword chips (such as Shield or
+  Poison (1)) and keyword names inside card and Leader rules text, which are
+  now dotted-underlined.
+- New file: `tile-language.js`.
+
 ## v0.128.1 (2026-12-15)
 
 - game.js clean-up, first pass: removed 25 replaced versions of functions
