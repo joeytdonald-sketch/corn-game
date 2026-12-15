@@ -35,6 +35,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/art-pass.js",
   "/art-manifest.js",
   "/setup-screen.js",
+  "/zone-markers.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);

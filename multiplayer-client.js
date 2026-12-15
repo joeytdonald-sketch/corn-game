@@ -314,6 +314,8 @@
 
   function shouldBlockInput(target) {
     if (!online.active || isOnlineControl(target)) return false;
+    // Inspecting your own cards off-turn changes nothing (see installHandLock).
+    if (target.closest && target.closest("#hand.v126-hand-off-turn [data-v126-index]")) return false;
     if (target.closest && target.closest(DEV_CONTROL_SELECTOR)) return true;
     if (target.closest && target.closest("#setupStartBtn")) {
       return online.roomStarted || online.assignedPlayer !== "P1" || !online.allSeatsReady || !!online.pendingAction || !online.connected;
@@ -905,28 +907,22 @@
     }
 
     if (state.activePlayer === online.assignedPlayer) return;
-    const count = state.players && state.players[state.activePlayer] && state.players[state.activePlayer].hand
-      ? state.players[state.activePlayer].hand.length
-      : 0;
+    // Off-turn the hand bar shows your own cards, locked (see wrapRenderHand).
+    // Redraw it if something drew another seat's hand there instead.
     const mine = state.players && state.players[online.assignedPlayer];
     const ownHand = mine && Array.isArray(mine.hand) ? mine.hand : [];
-    const handPrivacyKey = state.activePlayer + ":" + count + ":" + ownHand.join(",");
-    if (handEl && (!handEl.querySelector(".v111-hand-private") || handEl.dataset.v111PrivacyKey !== handPrivacyKey)) {
-      handEl.dataset.v111PrivacyKey = handPrivacyKey;
-      const ownCards = ownHand.map(function (cardId) {
-        const card = window.CARD_DB && window.CARD_DB[cardId];
-        const name = card && card.name ? card.name : cardId;
-        const cost = card && card.cost != null ? " · " + card.cost : "";
-        return "<li>" + escapeText(name) + "<span>" + escapeText((card && card.type ? card.type : "") + cost) + "</span></li>";
-      }).join("");
-      handEl.innerHTML = "<div class=\"v111-hand-private\"><div><strong>" +
-        state.activePlayer + " is choosing a card</strong><br><span>" +
-        count + " card" + (count === 1 ? "" : "s") + " hidden · your controls are locked</span>" +
-        "<div class=\"v112-own-hand\"><strong>Your hand (" + online.assignedPlayer + ")</strong>" +
-        (ownCards ? "<ul>" + ownCards + "</ul>" : "<p>No cards in hand.</p>") + "</div></div></div>";
+    const handKey = state.activePlayer + ":" + online.assignedPlayer + ":" + ownHand.join(",");
+    if (handEl && typeof renderHand === "function" &&
+        (!handEl.classList.contains("v126-hand-off-turn") || handEl.dataset.v126HandKey !== handKey)) {
+      handEl.dataset.v126HandKey = handKey;
+      renderHand();
     }
     const preview = byId("selectedShowcase");
-    if (preview && !preview.querySelector(".v111-hand-private")) {
+    const ownCard = preview && preview.dataset.v126Own;
+    const showingOwn = ownCard && window.CARD_DB && window.CARD_DB[ownCard] &&
+      ownHand.indexOf(ownCard) !== -1 && (preview.textContent || "").indexOf(window.CARD_DB[ownCard].name) !== -1;
+    if (preview && !showingOwn && !preview.querySelector(".v111-hand-private")) {
+      delete preview.dataset.v126Own;
       preview.innerHTML = "<div class=\"v111-hand-private\"><div><strong>Opponent card preview hidden</strong><br><span>Public units and played cards remain visible on the board.</span></div></div>";
     }
   }
@@ -1156,24 +1152,119 @@
     return typeof cardId === "string" && cardId.indexOf("hidden:") === 0;
   }
 
-  // Online, the server sends other players' hands as hidden placeholders. The
-  // game's hand view shows the active player's hand, so while another player
-  // is active skip it: refreshPrivacy draws the "choosing a card" panel there.
+  // Whose hand the hand bar shows. The game draws the active player's hand,
+  // which is right for pass-and-play on one screen. Online it would be another
+  // player's hidden placeholders, and against the bot it would be the bot's
+  // cards, so there the bar shows the viewer's own seat instead.
+  function handViewerSeat() {
+    if (!state || !state.players) return null;
+    if (online.active && online.roomStarted && online.assignedPlayer) return online.assignedPlayer;
+    const botSeats = typeof v058BotSeats === "function" && typeof v058BotEnabled === "function" && v058BotEnabled()
+      ? v058BotSeats() : [];
+    if (botSeats.includes(state.activePlayer)) {
+      const human = ALL_SEATS.find(function (seat) { return state.players[seat] && botSeats.indexOf(seat) === -1; });
+      return human || state.activePlayer;
+    }
+    return state.activePlayer;
+  }
+
+  function installHandLock() {
+    if (!handEl || handEl.dataset.v126HandLock) return;
+    handEl.dataset.v126HandLock = "1";
+    // Off-turn the cards are for looking at: block clicks before they reach
+    // the card buttons, which would select a card for the active player.
+    // Clicking or hovering a card instead shows it in the Card Preview.
+    handEl.addEventListener("click", function (event) {
+      if (!handEl.classList.contains("v126-hand-off-turn")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      inspectOwnCard(event.target.closest && event.target.closest("[data-v126-index]"), true);
+    }, true);
+    handEl.addEventListener("mouseover", function (event) {
+      if (!handEl.classList.contains("v126-hand-off-turn")) return;
+      inspectOwnCard(event.target.closest && event.target.closest("[data-v126-index]"), false);
+    });
+    const style = document.createElement("style");
+    style.textContent =
+      "#hand.v126-hand-off-turn .v062-hand-card { cursor: zoom-in; filter: saturate(.85) brightness(.88); }" +
+      "#hand.v126-hand-off-turn .v062-hand-card:hover, #hand.v126-hand-off-turn .v062-hand-card.v126-inspected { filter: none; }" +
+      "#hand.v126-hand-off-turn .v062-hand-card.v126-inspected { outline: 2px solid #ffd98b; outline-offset: 2px; }" +
+      "#hand .v126-off-turn-note { color: #ffd98b; font-weight: 700; }";
+    document.head.appendChild(style);
+  }
+
+  // Show one of the viewer's own cards in the Card Preview while another seat
+  // is active. Online the preview is otherwise kept hidden off-turn (it would
+  // show the active player's choices), so this marks it as the viewer's own.
+  function inspectOwnCard(button, pinned) {
+    if (!button || !state) return;
+    const viewer = handViewerSeat();
+    const mine = viewer && state.players[viewer];
+    const cardId = mine && Array.isArray(mine.hand) ? mine.hand[Number(button.dataset.v126Index)] : null;
+    if (!cardId || isHiddenCard(cardId) || !window.CARD_DB || !window.CARD_DB[cardId]) return;
+    const preview = byId("selectedShowcase");
+    if (pinned && handEl) {
+      handEl.querySelectorAll(".v126-inspected").forEach(function (el) { el.classList.remove("v126-inspected"); });
+      button.classList.add("v126-inspected");
+    }
+    online.inspectingOwn = true;
+    try {
+      if (typeof v103RenderCardPreview === "function" && typeof v103InfoFromCardId === "function") {
+        v103RenderCardPreview(v103InfoFromCardId(cardId, "hand-hover"));
+      } else if (typeof v052ShowCardPreview === "function") {
+        v052ShowCardPreview(cardId);
+      }
+    } finally {
+      online.inspectingOwn = false;
+    }
+    if (preview) preview.dataset.v126Own = cardId;
+  }
+
+  // While another seat is active, draw the viewer's own hand with the normal
+  // renderer (so cards keep their art, cost and name), then lock it.
   function wrapRenderHand() {
     if (window.v115RenderHandWrapped || typeof renderHand !== "function") return;
     window.v115RenderHandWrapped = true;
     const previousRenderHand = renderHand;
     renderHand = function () {
-      const hand = state && state.players && state.players[state.activePlayer] && state.players[state.activePlayer].hand;
-      if (online.active && Array.isArray(hand) && hand.some(isHiddenCard)) {
-        if (handEl && !handEl.querySelector(".v111-hand-private")) {
-          handEl.innerHTML = "";
-          delete handEl.dataset.v111PrivacyKey;
+      installHandLock();
+      const viewer = handViewerSeat();
+      const active = state && state.activePlayer;
+      const offTurn = !!(viewer && active && viewer !== active && state.players[viewer]);
+      if (handEl) handEl.classList.toggle("v126-hand-off-turn", offTurn);
+      if (!offTurn) {
+        const hand = state && state.players && state.players[active] && state.players[active].hand;
+        if (online.active && Array.isArray(hand) && hand.some(isHiddenCard)) {
+          if (handEl) handEl.innerHTML = "";
+          return;
         }
-        queuePrivacyRefresh();
-        return;
+        return previousRenderHand.apply(this, arguments);
       }
-      return previousRenderHand.apply(this, arguments);
+      let result;
+      state.activePlayer = viewer;
+      try {
+        result = previousRenderHand.apply(this, arguments);
+      } finally {
+        state.activePlayer = active;
+      }
+      const label = handEl && handEl.querySelector(".hand-status-strip > span");
+      if (label) {
+        label.textContent = active + "'s turn · your hand (" + viewer + ")";
+        label.classList.add("v126-off-turn-note");
+      }
+      if (handEl) {
+        handEl.querySelectorAll(".hand-card-state").forEach(function (el) { el.textContent = "Click to inspect"; });
+        // Fresh copies of the card buttons without the game's own listeners
+        // (select for play, hover preview of the active player's hand).
+        handEl.querySelectorAll("[data-hand-index]").forEach(function (btn) {
+          const copy = btn.cloneNode(true);
+          copy.dataset.v126Index = btn.dataset.handIndex;
+          copy.removeAttribute("data-hand-index");
+          copy.classList.remove("selected", "unaffordable", "unplayable");
+          btn.replaceWith(copy);
+        });
+      }
+      return result;
     };
   }
 
@@ -1244,7 +1335,14 @@
     createRoom: createRoom,
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
-    reconnect: reconnectNow
+    reconnect: reconnectNow,
+    // Whose screen this is: online, the assigned seat; against the bot, the
+    // human seat; in pass-and-play, whoever is active (personal: false).
+    turnView: function () {
+      const viewer = handViewerSeat();
+      const bots = typeof v058BotEnabled === "function" && v058BotEnabled();
+      return { viewer: viewer, personal: !!((online.active && online.roomStarted && online.assignedPlayer) || bots) };
+    }
   };
 
   init();

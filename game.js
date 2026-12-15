@@ -18981,7 +18981,7 @@ function v103RenderCardPreview(previewInfo = null) {
   if (!el || !state?.players?.[state.activePlayer]) return;
 
   const online = window.CornOnline?.session;
-  if (online?.active && online.roomStarted && online.assignedPlayer !== state.activePlayer) return;
+  if (online?.active && online.roomStarted && online.assignedPlayer !== state.activePlayer && !online.inspectingOwn) return;
 
   v103FixKnownArtPaths();
   const info = previewInfo || v103CurrentPreviewInfo();

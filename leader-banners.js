@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.125.0";
+  const VERSION = "0.126.0";
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const SIDE = { P1: "left", P2: "right", P3: "left", P4: "right" };
   const lastHp = {};
@@ -60,8 +60,28 @@
       .lb-bar.mid > i { background: linear-gradient(180deg, #ffd978, #d39a26 55%, #a8731a); }
       .lb-bar.low > i { background: linear-gradient(180deg, #ff8a74, #d6392b 55%, #9e2118); }
       .lb-bar > b { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 calc(var(--seg) - 1px), rgba(0, 0, 0, .55) calc(var(--seg) - 1px) var(--seg)); }
-      .lb-turn { position: absolute; top: -9px; padding: 1px 9px; border-radius: 8px; font: 800 9.5px/1.5 system-ui, sans-serif; letter-spacing: .08em;
-        text-transform: uppercase; color: #1b1308; background: linear-gradient(180deg, #ffe7a3, #d9a93e); box-shadow: 0 2px 6px rgba(0,0,0,.6); }
+      .lb-turn { position: absolute; top: -13px; padding: 2px 12px; border-radius: 9px; font: 800 12px/1.5 system-ui, sans-serif; letter-spacing: .08em;
+        text-transform: uppercase; color: #1b1308; background: linear-gradient(180deg, #ffe7a3, #d9a93e); box-shadow: 0 2px 8px rgba(0,0,0,.7); }
+      .lb-turn.mine { background: linear-gradient(180deg, #fff3c4, #f2c14e); animation: lb-tag 1.6s ease-in-out infinite; }
+      .lb-turn.theirs { color: #f4e6c4; background: linear-gradient(180deg, color-mix(in srgb, var(--seat) 75%, #222), color-mix(in srgb, var(--seat) 45%, #000)); }
+      @keyframes lb-tag { 50% { box-shadow: 0 0 0 2px rgba(255, 231, 163, .55), 0 0 18px rgba(255, 210, 110, .9); } }
+
+      /* Turn announcement over the board when the turn passes. */
+      #lbTurnCall { position: fixed; z-index: 120; pointer-events: none; display: flex; align-items: center; gap: 18px;
+        padding: 16px 30px 16px 16px; border-radius: 70px 22px 22px 70px; color: #fbeccb; opacity: 0;
+        transform: translate(-50%, -50%) scale(.92); transition: opacity .28s ease, transform .28s ease;
+        background: radial-gradient(130% 160% at 0% 50%, color-mix(in srgb, var(--seat) 30%, transparent), transparent 62%),
+          linear-gradient(180deg, rgba(42, 32, 18, .97), rgba(14, 11, 7, .97));
+        border: 2px solid #e9c873; box-shadow: 0 0 0 1px var(--seat), 0 0 40px color-mix(in srgb, var(--seat) 55%, transparent), 0 18px 50px rgba(0,0,0,.7); }
+      #lbTurnCall.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      #lbTurnCall .lbt-portrait { width: 92px; height: 92px; border-radius: 50%; overflow: hidden; flex: none; background: #0c0906;
+        box-shadow: 0 0 0 3px #ffe39a, 0 0 22px var(--seat); }
+      #lbTurnCall .lbt-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+      #lbTurnCall .lbt-big { font: 700 40px/1.05 Georgia, "Times New Roman", serif; letter-spacing: .01em; text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+      #lbTurnCall.mine .lbt-big { color: #ffe39a; }
+      #lbTurnCall .lbt-sub { margin-top: 4px; font: 600 14px/1.3 system-ui, sans-serif; color: #d8c79c; letter-spacing: .04em; text-transform: uppercase; }
+      body.lb-my-turn button[id*="endTurn" i], body.lb-my-turn .bf-end-turn, body.lb-my-turn #v084EndTurn { animation: lb-end 1.8s ease-in-out infinite; }
+      @keyframes lb-end { 50% { box-shadow: 0 0 0 2px #ffe39a, 0 0 22px rgba(255, 205, 100, .85); } }
       .lb-banner.left .lb-turn { right: 14px; }
       .lb-banner.right .lb-turn { left: 14px; }
       .lb-banner.active { border-color: #f3d27e; box-shadow: inset 0 0 0 1px rgba(0,0,0,.6), 0 0 0 1px var(--seat), 0 0 24px color-mix(in srgb, var(--seat) 50%, transparent), 0 8px 22px rgba(0, 0, 0, .6); }
@@ -110,6 +130,57 @@
     }
   }
 
+  function turnView() {
+    try {
+      const view = window.CornOnline?.turnView?.();
+      if (view?.viewer) return view;
+    } catch (error) { /* fall through */ }
+    return { viewer: state?.activePlayer, personal: false };
+  }
+
+  function turnTag(seat) {
+    const { viewer, personal } = turnView();
+    if (!personal) return `<span class="lb-turn mine">To play</span>`;
+    return seat === viewer ? `<span class="lb-turn mine">Your turn</span>` : `<span class="lb-turn theirs">Their turn</span>`;
+  }
+
+  // Announce each new turn over the board, on every screen: online the other
+  // players never run startTurn, so this watches the shared state instead.
+  let lastTurnKey = null;
+  function announceTurn(visible) {
+    const seat = state?.activePlayer;
+    if (!visible || !seat || state.winner) return;
+    const key = `${state.turnNumber}:${seat}`;
+    const { viewer, personal } = turnView();
+    const mine = !personal || seat === viewer;
+    document.body.classList.toggle("lb-my-turn", mine);
+    if (key === lastTurnKey) return;
+    lastTurnKey = key;
+    const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
+    const [short] = String(leader?.name || seat).split(/,\s*/);
+    const big = personal ? (mine ? "Your turn" : `${short}'s turn`) : `Player ${seat.slice(1)} to play`;
+    const sub = `Turn ${state.turnNumber ?? 1} · Player ${seat.slice(1)}${personal && mine ? "" : ` · ${short}`}`;
+    let call = document.getElementById("lbTurnCall");
+    if (!call) {
+      call = document.createElement("div");
+      call.id = "lbTurnCall";
+      call.setAttribute("role", "status");
+      call.setAttribute("aria-live", "polite");
+      document.body.appendChild(call);
+    }
+    const img = portraitUrl(leader);
+    call.style.setProperty("--seat", SEAT_COLORS[seat] || "#888");
+    call.classList.toggle("mine", personal && mine);
+    call.innerHTML = `${img ? `<div class="lbt-portrait"><img src="${esc(img)}" alt="" onerror="this.parentNode.remove()"></div>` : ""}
+      <div><div class="lbt-big">${esc(big)}</div><div class="lbt-sub">${esc(sub)}</div></div>`;
+    const rect = document.getElementById("boardSvg")?.getBoundingClientRect();
+    call.style.left = `${Math.round(rect ? rect.left + rect.width / 2 : innerWidth / 2)}px`;
+    call.style.top = `${Math.round(rect ? rect.top + rect.height * 0.42 : innerHeight / 2)}px`;
+    requestAnimationFrame(() => call.classList.add("show"));
+    clearTimeout(call._hide);
+    call._hide = setTimeout(() => call.classList.remove("show"), 2200);
+  }
+
   function bannerHtml(seat) {
     const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
     const hp = Math.max(0, leader?.health ?? 0);
@@ -127,7 +198,7 @@
     const img = portraitUrl(leader);
     return `<div class="${cls}" data-seat="${seat}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
         title="${esc(name)}: ${hp}/${max} Health. Reduce a Leader to 0 Health to win.">
-      ${active ? `<span class="lb-turn">Their turn</span>` : ""}
+      ${active ? turnTag(seat) : ""}
       <div class="lb-portrait"><span class="lb-initial">${esc(short.charAt(0))}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<span class="lb-seat">${seat}</span></div>
       <div class="lb-body">
         <div class="lb-name">${esc(short)}</div>
@@ -168,7 +239,9 @@
     try {
       installStyles();
       const node = root();
-      if (!place(node)) return;
+      const visible = place(node);
+      announceTurn(visible);
+      if (!visible) return;
       const html = { left: "", right: "" };
       for (const seat of seats()) html[SIDE[seat]] += bannerHtml(seat);
       for (const side of ["left", "right"]) {
