@@ -130,4 +130,50 @@ If you want deckbuilding to feel more like a card game, use rarity for copy limi
 3. **Number tweaks** (Legionnaire, Cataphract, Aegis, Tideguard, Siren Song, Excalibur, Divine Blessing).
 4. **Leader parity.**
 5. **New 5–6 mana finishers.** These need new art, so they're best batched for the art pipeline.
-6. Before and after each step, run bot-vs-bot matches across all faction matchups to measure the change, then confirm with human playtests.
+6. Before and after each step, run bot-vs-bot matches across all faction matchups to measure the change, then confirm with human playtests. **The simulator now exists (v0.119); the baseline is below.**
+
+## Bot-vs-bot baseline (v0.119)
+
+### How it was measured
+`sim.js` plays complete matches with the built-in Playtest Bot on both seats, using the real game rules. Open the game with `?sim` in the URL for a control panel, or run `await CornSim.run({ gamesPerMatchup: 40 })` in the console. The board isn't drawn during a run, so a match takes about half a second. The same seeds give the same games, so a before/after comparison of a card change is like for like.
+
+The baseline is 240 games: each of the 6 pairings (including mirrors) 40 times. Each faction sits in P1 (first player) for half its games, and the four terrain presets are used equally. Games are capped at 30 rounds. It took 2¼ minutes with no bot errors.
+
+**How a game is scored.** Only 11 of the 240 games (4.6%) ended with a Leader killed. The bots trade Units but rarely press an attack on a Leader, so almost every game reached the cap. A capped game goes to the side whose Leader took less damage. If that's equal, it goes to the side whose surviving Units have a total Attack + Health at least 10% higher. Otherwise it's a draw. So these numbers measure **who wins the board fight**, not who closes games out.
+
+### Results
+
+| Faction | Win rate (non-mirror) | W–L–D | Units it destroyed | Units it lost |
+|---|---|---|---|---|
+| Humanum | 70% | 56–20–4 | 1,052 | 766 |
+| Elphin | 70% | 56–20–4 | 972 | 777 |
+| Nereids | **2.5%** | 2–74–4 | 624 | 1,105 |
+
+| Matchup (40 games each) | Result |
+|---|---|
+| Humanum vs Elphin | Humanum 20, Elphin 18, draws 2: even |
+| Humanum vs Nereids | Humanum 36, Nereids 2, draws 2 |
+| Elphin vs Nereids | Elphin 38, Nereids 0, draws 2 |
+
+- **First-player advantage: none.** P1 won 48.4% of decided games, and the mirrors also came out even.
+- **Terrain:** Humanum was strongest on balanced and forested maps (80%) and weakest on rugged (55%). Elphin was strongest on watery (80%). Nereids lost on every preset, including watery (0%), even though watery maps should favour their Waterwalk units.
+- **Board at the cap:** on average Elphin had 49 Attack + Health left, Humanum 44 and Nereids 15. Nereids lose about 17 Units a game against 10 for the others.
+
+### What this says
+1. **Humanum and Elphin are balanced against each other.** That pairing is a coin flip, which is a good sign for the Forest and Armour fixes in v0.117.
+2. **Nereids are far behind, at least as the bot plays them.** Their Units have the same stats per mana as the others (1.94 Attack + Health per mana, against Humanum's 2.09). Their health is lower (2.8 against 3.4), and their deck has no healing, while Humanum has Holy Light and Divine Blessing and Elphin has Verdant Mending and Grove Healer. The bot does aim Nereid spells correctly: damage, Stun, Push and Pull at enemies, Mist Veil and Cleansing Tide at its own Units. But it uses Push, Pull and Stun one at a time, with no plan, and those effects are where the deck's strength is meant to be. **Both causes are probably real.** The fair conclusion is: Nereids need either more raw value (health or healing) or a bot that plays for position before the number is trusted. The changes in the Nereids section above (Tideguard, Siren Song) are not enough on their own to close a gap this size.
+3. **Games don't end.** Only 1 game in 20 reaches a Leader kill by turn 30. Part of that is the bot. But it agrees with problem 1 (no late game): there are no finishers to break a stalled board. The 5–6 mana finishers in step 5 should be measured by this number.
+
+### Cards that stand out
+The simulator compares each card's win rate when its side played it by turn 10 with its win rate when it didn't. About 20–60 games sit on each side of that comparison, so gaps under about 15 points are noise.
+
+- **Humanum, strong when played early:** Sunlance Volley (+28 points), Eagle-Eye Arbalest (+24), Bastion Knight (+19), Null Edict (+19). These are removal and the strongest bodies.
+- **Humanum, weak when played early:** Shield Bearer (−23), Rallying Standard (−13), Royal Commander (−12). A turn spent on a 1-cost body or a buff falls behind.
+- **Elphin, strong when played early:** Moonbow Adept (+19), Duskleaf Ranger (+14).
+- **Elphin, weak when played early:** Rootling Guard (−20), Thicket Grasp (−19), Sylvan Archer (−12), Binding Roots (−11).
+- **Nereids:** they lost almost every game, so their card numbers say nothing.
+
+The pattern matches problem 1: cheap bodies and buffs played early lose to removal and to the strongest 3–5 cost Units. That supports the guideline of fewer 1–2 cost cards.
+
+### A rules bug found while building it (fixed in v0.119)
+A repeat spell is paid for on its first cast; Divine Blessing, for example, is Heal 3 three times. If the player or bot stopped partway, the card stayed in hand and could be paid for and cast again every turn. The bot did this every game: in one test it paid for Verdant Mending 99 times but the card left the hand none of those times. A partly cast spell now goes to the Graveyard when the turn ends or another card or Unit is selected. The remaining casts are lost, and the log says so. Selecting the same card again continues it without paying again. This affects Humanum and Elphin, so the earlier test run (before the fix) overstated Elphin at 79%.

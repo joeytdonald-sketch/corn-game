@@ -312,6 +312,7 @@ function startTurn(playerId, first = false) {
 
 function endTurn() {
   if (state.winner) return setMessage(`Game over — ${state.winner} has won.`);
+  forfeitPartialSpell();
   log(`${state.activePlayer} ends turn.`);
   tickDurations(state.activePlayer);
   const next = inactivePlayerId();
@@ -820,7 +821,10 @@ function chooseSpellSource(cardIndex, source) {
   if (!card || card.type !== "Spell") throw new Error("That card is not a Spell.");
   if (!legalSpellSources(cardId, state.activePlayer).some(u => u.id === source.id)) throw new Error("Choose an allied Unit/Leader as the spell source.");
   selectedSpellSourceId = source.id;
-  spellProgress = { cardIndex, remaining: spellRepeatCount(card), paid: false };
+  if (forfeitPartialSpell(cardIndex) >= 0) throw new Error("The half-cast spell was forfeited; choose the card again.");
+  if (!(spellProgress && spellProgress.cardIndex === cardIndex && spellProgress.paid)) {
+    spellProgress = { cardIndex, cardId, remaining: spellRepeatCount(card), paid: false };
+  }
   mode = "spell_target";
   legalCache = previewForSpellSource(source, card);
   const targetWord = spellTargetsTiles(card) ? "tile target" : "target";
@@ -835,7 +839,7 @@ function playSpellOnTarget(cardIndex, target) {
   if (!source) throw new Error("Choose a living allied Unit/Leader as the spell source.");
   if (!target || !target.alive) throw new Error("Choose a living target.");
   if (!legalSpellTargets(cardId, state.activePlayer, source).some(u => u.id === target.id)) throw new Error("That target is outside the spell source's legal range.");
-  if (!spellProgress || spellProgress.cardIndex !== cardIndex) spellProgress = { cardIndex, remaining: spellRepeatCount(card), paid: false };
+  if (!spellProgress || spellProgress.cardIndex !== cardIndex) { if (forfeitPartialSpell(cardIndex) >= 0) throw new Error("The half-cast spell was forfeited; choose the card again."); spellProgress = { cardIndex, cardId, remaining: spellRepeatCount(card), paid: false }; }
   if (!spellProgress.paid) {
     spendManaForCard(card);
     spellProgress.paid = true;
@@ -859,7 +863,7 @@ function playSpellOnTile(cardIndex, tile) {
   if (!card || card.type !== "Spell") throw new Error("That card is not a Spell.");
   if (!source) throw new Error("Choose a living allied Unit/Leader as the spell source.");
   if (!legalSpellTargetTiles(cardId, state.activePlayer, source).some(h => sameHex(h, tile))) throw new Error("That tile is outside the spell source's legal range.");
-  if (!spellProgress || spellProgress.cardIndex !== cardIndex) spellProgress = { cardIndex, remaining: spellRepeatCount(card), paid: false };
+  if (!spellProgress || spellProgress.cardIndex !== cardIndex) { if (forfeitPartialSpell(cardIndex) >= 0) throw new Error("The half-cast spell was forfeited; choose the card again."); spellProgress = { cardIndex, cardId, remaining: spellRepeatCount(card), paid: false }; }
   if (!spellProgress.paid) {
     spendManaForCard(card);
     spellProgress.paid = true;
@@ -1041,7 +1045,30 @@ function resolveSpell(card, target, times = null, source = null) {
   cleanupDead();
 }
 
+// v0.119: a repeat spell (e.g. Heal x3) is paid on its first cast. If the
+// player then stops partway (ends the turn, cancels, or selects something
+// else), the card still goes to the graveyard and the remaining casts are
+// forfeited. Before this, the card stayed in hand and could be paid for and
+// cast again every turn.
+// Returns the hand index of the card it removed, or -1.
+function forfeitPartialSpell(keepCardIndex = null) {
+  const progress = spellProgress;
+  if (!progress || !progress.paid || progress.remaining <= 0) return -1;
+  if (keepCardIndex != null && keepCardIndex === progress.cardIndex) return -1;
+  spellProgress = null;
+  const player = state?.players?.[state.activePlayer];
+  const cardId = player?.hand?.[progress.cardIndex];
+  if (!cardId || (progress.cardId && cardId !== progress.cardId)) return -1;
+  removeCardFromHand(progress.cardIndex, "discard");
+  log(`${CARD_DB[cardId]?.name || "Spell"}: ${progress.remaining} remaining cast(s) forfeited; the card goes to the Graveyard.`);
+  return progress.cardIndex;
+}
+// A hand index chosen before a forfeit, corrected for the card that left the hand.
+function handIndexAfterForfeit(index, removed) {
+  return removed >= 0 && index > removed ? index - 1 : index;
+}
 function clearSelection() {
+  forfeitPartialSpell();
   selectedCardIndex = null;
   selectedUnitId = null;
   selectedSpellSourceId = null;
@@ -1053,6 +1080,7 @@ function selectedUnit() { return state.units.find(u => u.id === selectedUnitId &
 function selectUnit(unitId) {
   const unit = state.units.find(u => u.id === unitId && u.alive);
   if (!unit) return;
+  forfeitPartialSpell();
   selectedUnitId = unitId;
   selectedCardIndex = null;
   selectedSpellSourceId = null;
@@ -1064,12 +1092,16 @@ function selectUnit(unitId) {
 }
 function selectCard(index) {
   const player = activePlayer();
+  index = handIndexAfterForfeit(index, forfeitPartialSpell(index));
+  // Re-selecting a half-cast spell continues it (already paid) instead of paying again.
+  const resumed = spellProgress && spellProgress.cardIndex === index ? spellProgress : null;
+  // A forfeited spell left the hand, so look the card up after that.
   const cardId = player.hand[index];
   const card = CARD_DB[cardId];
   selectedCardIndex = index;
   selectedUnitId = null;
   selectedSpellSourceId = null;
-  spellProgress = null;
+  spellProgress = resumed;
   if (card.type === "Spell") mode = "spell_source";
   else mode = "card";
   legalCache = {
@@ -3585,7 +3617,7 @@ playSpellOnTarget = function(cardIndex, target) {
   if (!legalSpellTargets(cardId, state.activePlayer, source).some(u => u.id === target.id)) {
     throw new Error(v028ExplainSpellTargetIssue(cardId, state.activePlayer, source, target));
   }
-  if (!spellProgress || spellProgress.cardIndex !== cardIndex) spellProgress = { cardIndex, remaining: spellRepeatCount(card), paid: false };
+  if (!spellProgress || spellProgress.cardIndex !== cardIndex) { if (forfeitPartialSpell(cardIndex) >= 0) throw new Error("The half-cast spell was forfeited; choose the card again."); spellProgress = { cardIndex, cardId, remaining: spellRepeatCount(card), paid: false }; }
   if (!spellProgress.paid) {
     spendManaForCard(card);
     spellProgress.paid = true;

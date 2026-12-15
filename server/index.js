@@ -25,6 +25,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/board-hud.js",
   "/board-pieces.js",
   "/board-side-panel.js",
+  "/sim.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
