@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.125.2";
+  const VERSION = "0.125.3";
   const W = 220;
   const H = 200;
 
@@ -258,7 +258,36 @@
     };
     render.__apWrapped = true;
   }
+  // Painted art is 2:3 portrait, but the art windows in the hand, card
+  // preview and draft are wider, so `cover` keeps only a band of each picture.
+  // Centring that band cut heads off: people's faces sit in the upper third.
+  // Most art is aimed a little above centre; scenes (Spells), objects
+  // (Artifacts) and animals or tiny creatures, whose subject fills the
+  // middle of the picture, stay centred.
+  const CENTRED_UNITS = [
+    "nereid_ancient_kraken", "nereid_kraken_spawn", "nereid_shellback_turtle",
+    "elphin_blightfang_spider", "elphin_deathcap_lurker", "elphin_elder_ironbark",
+    "elphin_heartwood_colossus", "elphin_mossback_treant", "elphin_nettle_sprite",
+    "daemon_cinder_imp", "daemon_ember_sprite", "daemon_imp_matron"
+  ];
+  const ART_IMAGES = ["#draftOverlay .dr-art", "#hand .hand-card-image", "#bfSide .bs-art img",
+    ".showcase-art img", ".vanity-card .vc-art img"];
+
+  function installArtFocus() {
+    if (document.getElementById("apArtFocus")) return;
+    const db = window.CARD_DB || {};
+    const centred = Object.keys(db).filter((id) => db[id] && (db[id].type === "Spell" || db[id].type === "Artifact"))
+      .concat(CENTRED_UNITS);
+    const pick = (ids) => ids.flatMap((id) => ART_IMAGES.map((sel) => `${sel}[src*="/${id}.png"]`)).join(",\n");
+    const style = document.createElement("style");
+    style.id = "apArtFocus";
+    style.textContent = `${ART_IMAGES.join(", ")} { object-position: 50% 22% !important; }\n`
+      + (centred.length ? `${pick(centred)} { object-position: 50% 50% !important; }\n` : "");
+    document.head.appendChild(style);
+  }
+
   installStyles();
+  installArtFocus();
   try { paintTiles(); } catch (error) { /* board not drawn yet */ }
   window.CornArtPass = { version: VERSION, TEXTURES, paintTiles };
 })();
