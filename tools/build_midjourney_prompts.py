@@ -21,6 +21,8 @@ def main():
     plain, named = [], []
     for number, name, meta, prompt in entries:
         extra = ", full body, legs" if "Close-up bust portrait" in prompt else ""
+        # Quoted mood lines make Midjourney paint words onto the picture.
+        prompt = re.sub(r' Mood: "[^"]*"', '', prompt)
         prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}{extra}"
         save = re.search(r"Save as `([^`]+)`", meta).group(1)
         crop = re.search(r"Crop portrait to `([^`]+)`", meta)
