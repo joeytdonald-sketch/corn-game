@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.128.1 (2026-12-15)
+
+- game.js clean-up, first pass: removed 25 replaced versions of functions
+  that later patches had fully superseded (old match-log and card-database
+  exports, bot move/attack steps, spell targeting and others) and 16 helper
+  functions nothing used: 19,704 → 19,140 lines. No change to how the game
+  plays: 21 seeded bot matches and 37 on-screen states of a scripted game
+  come out identical before and after.
+- Fix: buttons that are switched on (filter toggles such as "Closer" and
+  "Auto: Danger") and the quick-start "Start playing" button had dark text
+  on the new bronze buttons; they are gold again.
+
 ## v0.128.0 (2026-12-15)
 
 - One version number everywhere, and this log.

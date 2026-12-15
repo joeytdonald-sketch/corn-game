@@ -13,7 +13,7 @@
 //   for ordinary buttons, gold for main actions, ember for End Turn and red for
 //   dangerous ones.
 (function () {
-  const VERSION = "0.128.0";
+  const VERSION = "0.128.1";
   window.CORN_GAME_VERSION = VERSION;
   const TITLE = `The Corn Game v${VERSION}`;
 
@@ -46,16 +46,28 @@
         color: rgba(230, 220, 190, .55);
         box-shadow: none;
       }
+      /* Main actions, and toggles that are switched on (older styles give
+         these dark text, expecting a light background). */
       body.corn-skin button.primary-action,
-      body.corn-skin #setupStartBtn {
+      body.corn-skin #setupStartBtn,
+      body.corn-skin #firstPlayStartBtn,
+      body.corn-skin button.active,
+      body.corn-skin button.on,
+      body.corn-skin button.selected,
+      body.corn-skin button[aria-pressed="true"] {
         background: linear-gradient(180deg, #d4a23a 0%, #a8771f 55%, #7c5512 100%) !important;
         border-color: #f2d488;
-        color: #1f1405;
+        color: #1f1405 !important;
         font-weight: 800;
         text-shadow: 0 1px 0 rgba(255, 236, 180, .45);
       }
       body.corn-skin button.primary-action:hover,
-      body.corn-skin #setupStartBtn:hover {
+      body.corn-skin #setupStartBtn:hover,
+      body.corn-skin #firstPlayStartBtn:hover,
+      body.corn-skin button.active:hover,
+      body.corn-skin button.on:hover,
+      body.corn-skin button.selected:hover,
+      body.corn-skin button[aria-pressed="true"]:hover {
         background: linear-gradient(180deg, #e6b44a 0%, #b98625 55%, #8a5f16 100%) !important;
       }
       body.corn-skin #endTurnBtn {

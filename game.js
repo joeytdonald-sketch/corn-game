@@ -117,7 +117,6 @@ function isPlayerZone(h, owner) {
   return false;
 }
 function isPlayableCell(h) { return isMainBoard(h) || isPlayerZone(h, "P1") || isPlayerZone(h, "P2"); }
-function isOnBoard(h) { return isPlayableCell(h); }
 function neighbors(h) { return DIRECTIONS.map(d => add(h, d)).filter(isPlayableCell); }
 function directionToAdjacent(source, target) {
   for (let i = 0; i < 6; i++) if (sameHex(add(source, DIRECTIONS[i]), target)) return i;
@@ -192,7 +191,6 @@ function keywordValue(unit, name, fallback = 1) {
   const val = Math.max(own, aura);
   return val || fallback;
 }
-function hasKeyword(unit, name) { return keywordValue(unit, name, 0) > 0; }
 function attackValue(unit) { return unit.attack + auraGrantedValue(unit, "AttackAura"); }
 function activePlayer() { return state.players[state.activePlayer]; }
 function inactivePlayerId() { return state.activePlayer === "P1" ? "P2" : "P1"; }
@@ -389,14 +387,6 @@ function legalMoves(unit) {
     return movementCost(unit, h) <= unit.remainingAP;
   });
 }
-function legalAttacks(unit) {
-  if (canActWith(unit)) return [];
-  if (unit.remainingAP < 1 || unit.attacksMade >= 1) return [];
-  let targets = enemies(unit.owner).filter(e => distance(unit.pos, e.pos) <= unit.range && !hasKeyword(e, "Cloak"));
-  const pressure = tauntPressure(unit);
-  if (pressure.length) targets = targets.filter(t => pressure.some(p => p.id === t.id));
-  return targets;
-}
 function legalSpawns(cardId, owner) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Unit") return [];
@@ -435,15 +425,6 @@ function targetMatchesCardTarget(card, owner, unit) {
   if (target === "enemy_leader") return unit.owner !== owner && unit.type === "Leader";
   if (target === "self") return unit.owner === owner;
   return true;
-}
-function legalSpellTargets(cardId, owner, source) {
-  const card = CARD_DB[cardId];
-  if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
-  const living = state.units.filter(u => u.alive);
-  const range = card.targetRange || source.range || 1;
-  return living
-    .filter(u => targetMatchesCardTarget(card, owner, u))
-    .filter(u => distance(source.pos, u.pos) <= range && !(u.owner !== owner && hasKeyword(u, "Cloak")));
 }
 function legalSpellTargetTiles(cardId, owner, source) {
   const card = CARD_DB[cardId];
@@ -499,9 +480,6 @@ function shieldReductionDetail(defender, source) {
   const aura = auraGrantedValue(defender, "Shield") || 0;
   const amount = Math.max(own, aura, 1);
   return { amount, fromAura: aura >= amount && own < amount };
-}
-function shieldReduction(defender, source) {
-  return shieldReductionDetail(defender, source).amount;
 }
 function armourReduction(defender) {
   return keywordValue(defender, "Armour", 0);
@@ -830,31 +808,6 @@ function chooseSpellSource(cardIndex, source) {
   const targetWord = spellTargetsTiles(card) ? "tile target" : "target";
   setMessage(`${card.name}: source is ${source.name}. Choose ${spellProgress.remaining} ${targetWord}(s) within range ${card.targetRange || source.range || 1}.`);
 }
-function playSpellOnTarget(cardIndex, target) {
-  const player = activePlayer();
-  const cardId = player.hand[cardIndex];
-  const card = CARD_DB[cardId];
-  const source = state.units.find(u => u.id === selectedSpellSourceId && u.alive);
-  if (!card || card.type !== "Spell") throw new Error("That card is not a Spell.");
-  if (!source) throw new Error("Choose a living allied Unit/Leader as the spell source.");
-  if (!target || !target.alive) throw new Error("Choose a living target.");
-  if (!legalSpellTargets(cardId, state.activePlayer, source).some(u => u.id === target.id)) throw new Error("That target is outside the spell source's legal range.");
-  if (!spellProgress || spellProgress.cardIndex !== cardIndex) { if (forfeitPartialSpell(cardIndex) >= 0) throw new Error("The half-cast spell was forfeited; choose the card again."); spellProgress = { cardIndex, cardId, remaining: spellRepeatCount(card), paid: false }; }
-  if (!spellProgress.paid) {
-    spendManaForCard(card);
-    spellProgress.paid = true;
-    log(`${state.activePlayer} casts ${card.name} from ${source.name} for ${card.cost} Mana.`);
-  }
-  resolveSpell(card, target, 1, source);
-  log(`${card.name} resolves on ${target.name}.`);
-  spellProgress.remaining -= 1;
-  if (spellProgress.remaining <= 0) {
-    removeCardFromHand(cardIndex, "discard");
-    clearSelection();
-  } else {
-    setMessage(`${card.name}: choose ${spellProgress.remaining} more target(s). You may choose the same target again if it remains legal.`);
-  }
-}
 function playSpellOnTile(cardIndex, tile) {
   const player = activePlayer();
   const cardId = player.hand[cardIndex];
@@ -919,13 +872,6 @@ function spellRepeatCount(card) {
   const direct = Number(card.effect?.repeats || 0);
   return Math.max(1, direct, ...values);
 }
-function cube(h) { return { x: h.q, z: h.r, y: -h.q - h.r }; }
-function cubeDiff(a, b) {
-  const ac = cube(a), bc = cube(b);
-  return { x: ac.x - bc.x, y: ac.y - bc.y, z: ac.z - bc.z };
-}
-function cubeDot(a, b) { return a.x*b.x + a.y*b.y + a.z*b.z; }
-function cubeLen2(a) { return cubeDot(a, a); }
 function dirIndexForBestStep(targetHex, sourceHex, modeName) {
   const currentDistance = distance(sourceHex, targetHex);
   let best = null;
@@ -1379,50 +1325,6 @@ function renderBoard() {
     svg.appendChild(g);
   }
 }
-function addZoneFill(owner, cls) {
-  const zoneCells = allCells().filter(h => isPlayerZone(h, owner));
-  const pts = [];
-  for (const h of zoneCells) {
-    const center = axialToPixel(h);
-    for (let i = 0; i < 6; i++) {
-      const angle = Math.PI / 180 * (60 * i - 30);
-      pts.push({ x: center.x + HEX_SIZE * Math.cos(angle), y: center.y + HEX_SIZE * Math.sin(angle) });
-    }
-  }
-  const hull = convexHull(pts);
-  const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-  poly.setAttribute("points", hull.map(p => `${p.x},${p.y}`).join(" "));
-  poly.setAttribute("class", cls);
-  svg.appendChild(poly);
-}
-function convexHull(points) {
-  const sorted = [...points].sort((a, b) => a.x === b.x ? a.y - b.y : a.x - b.x);
-  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lower = [];
-  for (const p of sorted) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper = [];
-  for (let i = sorted.length - 1; i >= 0; i--) {
-    const p = sorted[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  upper.pop(); lower.pop();
-  return lower.concat(upper);
-}
-function addZoneLabel(text, hex, cls) {
-  const c = axialToPixel(hex);
-  const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  label.setAttribute("x", c.x);
-  label.setAttribute("y", c.y);
-  label.setAttribute("class", cls);
-  label.setAttribute("text-anchor", "middle");
-  label.textContent = text;
-  svg.appendChild(label);
-}
-
 function cardStatsLine(card) {
   if (card.type === "Unit") return `${card.faction} ${card.type} — ${card.attack}/${card.health}/${card.move}${card.range && card.range > 1 ? `, Range ${card.range}` : ""}`;
   if (card.type === "Artifact") return `${card.faction} ${card.type} — equip allied Unit/Leader`;
@@ -2350,27 +2252,6 @@ addCreatorCardToHand = function() {
   render();
 };
 
-exportCardDb = function() {
-  const artBytes = embeddedArtBytesInCardDb();
-  if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
-  downloadText("corn_game_cards_export_v0_17.json", JSON.stringify(window.CARD_DB, null, 2));
-};
-
-exportMatchLog = function() {
-  const payload = {
-    version: "web_v0_17",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_17.json", JSON.stringify(payload, null, 2));
-};
-
 const v016BaseFilteredLibraryCards = filteredLibraryCards;
 filteredLibraryCards = function() {
   const cards = safeCardEntries()
@@ -2719,26 +2600,6 @@ resetGame = function() {
   setMessage("Select a unit or card. v0.36 starter playtest pack is ready.");
   updateTerrainStats("Starter terrain");
 };
-exportCardDb = function() {
-  const artBytes = embeddedArtBytesInCardDb();
-  if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
-  downloadText("corn_game_cards_export_v0_25_legacy.json", JSON.stringify(window.CARD_DB, null, 2));
-};
-exportMatchLog = function() {
-  const payload = {
-    version: "web_v0_25_legacy",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_25_legacy.json", JSON.stringify(payload, null, 2));
-};
 attachTerrainRandomiserControls();
 updateTerrainStats("Starter terrain");
 
@@ -2861,53 +2722,6 @@ function setTerrainToolbarLocked(locked) {
   toolbar.classList.toggle("locked", locked);
   toolbar.querySelectorAll("input, select, button").forEach(el => { el.disabled = locked; });
 }
-function startConfiguredMatch(config, options = {}) {
-  const cfg = clone(config);
-  v025CurrentMatchConfig = cfg;
-  setupPresetToToolbar();
-  const p1DeckFull = v025Shuffle(v025CuratedDeckForFaction(cfg.p1Faction), `${cfg.terrainSeed}|P1|${cfg.p1Faction}`);
-  const p2DeckFull = v025Shuffle(v025CuratedDeckForFaction(cfg.p2Faction), `${cfg.terrainSeed}|P2|${cfg.p2Faction}`);
-  const p1Draw = v025DrawOpeningHand(p1DeckFull, cfg.startingHandSize);
-  const p2Draw = v025DrawOpeningHand(p2DeckFull, cfg.startingHandSize);
-  const p1Start = Math.max(0, cfg.startingMana - 1);
-  const p2Start = Math.max(0, cfg.startingMana - 1);
-  state = {
-    turnNumber: 1,
-    activePlayer: "P1",
-    nextId: 1,
-    players: {
-      P1: { name: `P1 — ${cfg.p1Faction}`, faction: cfg.p1Faction, leaderId: cfg.p1Leader, manaMax: p1Start, manaCurrent: 0, deck: p1Draw.deck, hand: p1Draw.hand, discard: [], graveyard: [] },
-      P2: { name: `P2 — ${cfg.p2Faction}`, faction: cfg.p2Faction, leaderId: cfg.p2Leader, manaMax: p2Start, manaCurrent: 0, deck: p2Draw.deck, hand: p2Draw.hand, discard: [], graveyard: [] }
-    },
-    terrain: {},
-    floodBaseTerrain: {},
-    units: [
-      v025LeaderUnit(cfg.p1Leader, "P1", v025TipCell("P1")),
-      v025LeaderUnit(cfg.p2Leader, "P2", v025TipCell("P2"))
-    ],
-    buildings: [],
-    log: [],
-    winner: null,
-    reactiveMemory: {},
-    matchSetup: cfg
-  };
-  selectedUnitId = null;
-  selectedCardIndex = null;
-  selectedSpellSourceId = null;
-  spellProgress = null;
-  mode = "unit";
-  legalCache = emptyLegalCache();
-  const map = buildRandomTerrainMap(cfg.terrainSeed, cfg.terrainPreset, cfg.includeFlood);
-  applyTerrainMapToMainBoard(map, `Setup ${cfg.terrainPreset} seed ${cfg.terrainSeed}`);
-  startTurn("P1", true);
-  log(`Match setup: P1 ${cfg.p1Faction} (${LEADER_DB[cfg.p1Leader]?.name || cfg.p1Leader}) vs P2 ${cfg.p2Faction} (${LEADER_DB[cfg.p2Leader]?.name || cfg.p2Leader}).`);
-  log(`Terrain: preset=${cfg.terrainPreset}, seed=${cfg.terrainSeed}, includeFlood=${cfg.includeFlood}. Starting hand ${cfg.startingHandSize}.`);
-  setTerrainToolbarLocked(!cfg.devTerrain);
-  showSetupScreen(false);
-  setMessage(`Match started: ${cfg.p1Faction} vs ${cfg.p2Faction}. Terrain seed ${cfg.terrainSeed}.`);
-  updateTerrainStats(`Setup ${cfg.terrainPreset}`);
-  render();
-}
 const v025PreviousResetGame = resetGame;
 resetGame = function() {
   if (v025CurrentMatchConfig) {
@@ -2943,28 +2757,6 @@ function attachSetupControls() {
 attachSetupControls();
 showSetupScreen(true);
 setMessage("v0.36 Match Setup is ready. Choose factions, leaders, terrain, and starting hand, then Start Match.");
-
-exportCardDb = function() {
-  const artBytes = embeddedArtBytesInCardDb();
-  if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
-  downloadText("corn_game_cards_export_v0_25.json", JSON.stringify(window.CARD_DB, null, 2));
-};
-exportMatchLog = function() {
-  const payload = {
-    version: V025_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_25.json", JSON.stringify(payload, null, 2));
-};
 
 
 // ---- v0.36 Deck Builder Starter ----
@@ -3032,8 +2824,7 @@ function v026DeckForMatch(deckId, faction) {
   if (ids.length) return ids;
   return v025CuratedDeckForFaction(faction);
 }
-const v026PreviousStartConfiguredMatch = startConfiguredMatch;
-startConfiguredMatch = function(config, options = {}) {
+var startConfiguredMatch = function(config, options = {}) {
   const cfg = clone(config);
   if (!cfg.p1Deck || !cfg.p2Deck) {
     const enriched = v026ReadSetupConfig();
@@ -3320,22 +3111,6 @@ exportCardDb = function() {
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
   downloadText("corn_game_cards_export_v0_26.json", JSON.stringify(window.CARD_DB, null, 2));
 };
-exportMatchLog = function() {
-  const payload = {
-    version: V026_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_26.json", JSON.stringify(payload, null, 2));
-};
 v026InitialiseDeckBuilder();
 
 
@@ -3422,31 +3197,6 @@ startTurn = function(playerId, first = false) {
   v027UpdateMatchFlowPanel();
   return result;
 };
-const v027PreviousRenderHand = renderHand;
-renderHand = function() {
-  const player = activePlayer();
-  handEl.innerHTML = "";
-  if (!player.hand.length) {
-    handEl.innerHTML = `<span class="kv">No cards in hand.</span>`;
-    return;
-  }
-  player.hand.forEach((cardId, idx) => {
-    const card = CARD_DB[cardId];
-    const reason = v027CardCannotPlayReason(card);
-    const affordable = !reason;
-    const div = document.createElement("div");
-    div.className = `card ${String(card.type || "").toLowerCase()}${mode === "card" && selectedCardIndex === idx ? " selected" : ""}${affordable ? "" : " unaffordable unplayable"}`;
-    div.title = affordable ? "Playable now." : reason;
-    div.innerHTML = `
-      <div class="card-title"><span>${escapeHtml(card.name)}</span><span>${card.cost} Mana</span></div>
-      <small>${escapeHtml(cardStatsLine(card))}</small>
-      <p>${escapeHtml(card.text)}</p>
-      <span class="card-play-state">${affordable ? "Playable" : escapeHtml(reason)}</span>
-    `;
-    div.addEventListener("click", () => selectCard(idx));
-    handEl.appendChild(div);
-  });
-};
 const v027PreviousSelectCard = selectCard;
 selectCard = function(index) {
   const player = activePlayer();
@@ -3522,9 +3272,6 @@ render = function() {
   v027UpdateMatchFlowPanel();
   return result;
 };
-function v027NewMatch() {
-  showNewMatchSetup();
-}
 function v027AttachMatchFlowControls() {
   const concede = v027$("concedeBtn");
   if (concede) concede.addEventListener("click", v027Concede);
@@ -3578,35 +3325,7 @@ function v028TargetLabel(card) {
   if (t === "any") return "any Unit/Leader";
   return t;
 }
-function v028ExplainSpellTargetIssue(cardId, owner, source, target) {
-  const card = CARD_DB[cardId];
-  if (!card || card.type !== "Spell") return "That card is not a Spell.";
-  if (!source || !source.alive) return "Choose a living allied Unit/Leader as the spell source.";
-  if (!target || !target.alive) return "Choose a living target.";
-
-  if (!targetMatchesCardTarget(card, owner, target)) {
-    return `Illegal target: ${card.name} must target ${v028TargetLabel(card)}.`;
-  }
-
-  const range = card.targetRange || source.range || 1;
-  const dist = distance(source.pos, target.pos);
-
-  if (target.owner !== owner && hasKeyword(target, "Cloak")) {
-    return `That target is not legal because ${target.name} has Cloak. Cloaked enemy Units/Leaders cannot be targeted by enemy spells.`;
-  }
-
-  if (dist > range) {
-    return `That target is outside the spell source's legal range: ${source.name} has spell range ${range}, but ${target.name} is ${dist} hexes away.`;
-  }
-
-  if (source.statuses.Stun) {
-    return `${source.name} is Stunned and cannot be used as a spell source.`;
-  }
-
-  return "That target is not legal for this spell.";
-}
-
-playSpellOnTarget = function(cardIndex, target) {
+var playSpellOnTarget = function(cardIndex, target) {
   const player = activePlayer();
   const cardId = player.hand[cardIndex];
   const card = CARD_DB[cardId];
@@ -3725,20 +3444,7 @@ keywordValue = function(unit, name, fallback = 1) {
   }
   return v029BaseKeywordValue(unit, name, fallback);
 };
-hasKeyword = function(unit, name) { return keywordValue(unit, name, 0) > 0; };
-
-const v029BaseLegalSpellTargets = legalSpellTargets;
-legalSpellTargets = function(cardId, owner, source) {
-  const card = CARD_DB[cardId];
-  if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
-  const range = card.targetRange || source.range || 1;
-  const bypassCloak = v029CardHasCleanseOrPurge(card);
-  return state.units
-    .filter(u => u.alive)
-    .filter(u => targetMatchesCardTarget(card, owner, u))
-    .filter(u => distance(source.pos, u.pos) <= range)
-    .filter(u => !(u.owner !== owner && hasKeyword(u, "Cloak") && !bypassCloak));
-};
+var hasKeyword = function(unit, name) { return keywordValue(unit, name, 0) > 0; };
 
 const v029BaseResolveSingleSpellEffect = resolveSingleSpellEffect;
 resolveSingleSpellEffect = function(card, effect, target, source = null) {
@@ -3769,32 +3475,7 @@ resolveSingleSpellEffect = function(card, effect, target, source = null) {
 };
 
 // Re-override the v0.28 spell target message so Cleanse/Purge explain their Cloak exception correctly.
-v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
-  const card = CARD_DB[cardId];
-  if (!card || card.type !== "Spell") return "That card is not a Spell.";
-  if (!source || !source.alive) return "Choose a living allied Unit/Leader as the spell source.";
-  if (!target || !target.alive) return "Choose a living target.";
-
-  if (!targetMatchesCardTarget(card, owner, target)) {
-    return `Illegal target: ${card.name} must target ${v028TargetLabel(card)}.`;
-  }
-
-  const range = card.targetRange || source.range || 1;
-  const dist = distance(source.pos, target.pos);
-  if (dist > range) {
-    return `That target is outside the spell source's legal range: ${source.name} has spell range ${range}, but ${target.name} is ${dist} hexes away.`;
-  }
-
-  if (target.owner !== owner && hasKeyword(target, "Cloak") && !v029CardHasCleanseOrPurge(card)) {
-    return `That target is not legal because ${target.name} has Cloak. Cloaked enemy Units/Leaders cannot be targeted by enemy spells unless the spell is Cleanse or Purge.`;
-  }
-
-  if (source.statuses.Stun) return `${source.name} is Stunned and cannot be used as a spell source.`;
-  return "That target is not legal for this spell.";
-};
-
-const v029BaseLegalAttacks = legalAttacks;
-legalAttacks = function(unit) {
+var legalAttacks = function(unit) {
   if (canActWith(unit)) return [];
   if (unit.remainingAP < 1 || unit.attacksMade >= 1) return [];
   let targets = enemies(unit.owner).filter(e => distance(unit.pos, e.pos) <= unit.range && !hasKeyword(e, "Cloak"));
@@ -3804,13 +3485,6 @@ legalAttacks = function(unit) {
 };
 
 const v029BaseAttackUnit = attackUnit;
-attackUnit = function(attacker, target) {
-  if (target && target.owner !== attacker.owner && hasKeyword(target, "Cloak")) {
-    throw new Error(`${target.name} has Cloak and cannot be attacked until Cloak expires, is suppressed by Cleanse/Purge, or is otherwise removed.`);
-  }
-  return v029BaseAttackUnit(attacker, target);
-};
-
 const v029BaseApplyUpkeep = applyUpkeep;
 applyUpkeep = function(playerId) {
   for (const unit of allies(playerId)) {
@@ -3833,14 +3507,6 @@ statusText = function(status) {
 };
 
 const v029BaseReadSetupConfig = readSetupConfig;
-readSetupConfig = function() {
-  const cfg = v029BaseReadSetupConfig();
-  cfg.version = V029_VERSION;
-  cfg.p1Deck = document.getElementById("setupP1Deck")?.value || cfg.p1Deck || "humanum_starter";
-  cfg.p2Deck = document.getElementById("setupP2Deck")?.value || cfg.p2Deck || "nereids_starter";
-  return cfg;
-};
-
 function v029ExportCardDb() {
   const artBytes = embeddedArtBytesInCardDb();
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
@@ -3926,19 +3592,7 @@ if (window.CARD_DB && CARD_DB.nereid_riptide_lure) {
   CARD_DB.nereid_riptide_lure.text = "Pull (1), Range 2.";
 }
 
-legalSpellTargets = function(cardId, owner, source) {
-  const card = CARD_DB[cardId];
-  if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
-  const range = card.targetRange || source.range || 1;
-  const bypassCloak = v030CardBypassesCloak(card);
-  return state.units
-    .filter(u => u.alive)
-    .filter(u => targetMatchesCardTarget(card, owner, u))
-    .filter(u => distance(source.pos, u.pos) <= range)
-    .filter(u => !(u.owner !== owner && hasKeyword(u, "Cloak") && !bypassCloak));
-};
-
-v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
+var v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Spell") return "That card is not a Spell.";
   if (!source || !source.alive) return "Choose a living allied Unit/Leader as the spell source.";
@@ -4403,23 +4057,6 @@ if (typeof v026ReadSetupConfig === "function") {
   };
 }
 
-function v036ExportStarterPackDecks() {
-  const pack = {
-    version: "v0.36",
-    recommendedSetups: [
-      { name: "Primary", p1: "Humanum Starter Deck", p2: "Nereids Starter Deck", terrainPreset: "balanced", seed: "corn-v036-alpha", includeFlood: false, handSize: 5, startingMana: 1 },
-      { name: "Secondary", p1: "Humanum Starter Deck", p2: "Elphin Starter Deck", terrainPreset: "forested", seed: "corn-v036-forest", includeFlood: false, handSize: 5, startingMana: 1 },
-      { name: "Stress", p1: "Nereids Starter Deck", p2: "Elphin Starter Deck", terrainPreset: "watery", seed: "corn-v036-river", includeFlood: true, handSize: 5, startingMana: 1 }
-    ],
-    decks: {
-      humanum_starter: window.DECK_DB?.humanum_starter || null,
-      nereids_starter: window.DECK_DB?.nereids_starter || null,
-      elphin_starter: window.DECK_DB?.elphin_starter || null
-    }
-  };
-  downloadText("corn_game_starter_playtest_pack_v0_36.json", JSON.stringify(pack, null, 2));
-}
-
 function v036ExportMatchLog() {
   const payload = {
     version: "v0.36",
@@ -4486,18 +4123,6 @@ function v038DeckRoleSummary(deckId) {
     spells: unique.filter(cid => window.CARD_DB?.[cid]?.type === "Spell").length,
     artifacts: unique.filter(cid => window.CARD_DB?.[cid]?.type === "Artifact").length
   };
-}
-function v038ExportStarterDeckAudit() {
-  const payload = {
-    version: "v0.44",
-    purpose: "Starter Deck Maturity Pass",
-    decks: {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    }
-  };
-  downloadText("corn_game_starter_deck_audit_v0_38.json", JSON.stringify(payload, null, 2));
 }
 function v038ExportMatchLog() {
   const payload = {
@@ -7934,30 +7559,6 @@ function v058ResetSelectionIfNeeded() {
   legalCache = emptyLegalCache();
 }
 
-function v058TryAttack() {
-  const owner = state.activePlayer;
-  const candidates = allies(owner)
-    .filter(u => u.alive && u.remainingAP > 0 && !u.statuses.Stun)
-    .sort((a,b) => (b.type === "Leader") - (a.type === "Leader") || (attackValue(b) || 0) - (attackValue(a) || 0));
-
-  for (const unit of candidates) {
-    try {
-      selectUnit(unit.id);
-      const legal = [...(legalCache.attacks || [])];
-      if (!legal.length) continue;
-      legal.sort((a,b) => v058ScoreTarget(b, unit) - v058ScoreTarget(a, unit));
-      const target = legal[0];
-      onHexClick(target.pos);
-      v058BotLog(`${unit.name} attacks ${target.name}.`);
-      return true;
-    } catch (e) {
-      v058BotLog(`could not attack with ${unit.name}: ${e.message}`);
-      v058ResetSelectionIfNeeded();
-    }
-  }
-  return false;
-}
-
 function v058TryAbsorb() {
   const owner = state.activePlayer;
   const candidates = allies(owner)
@@ -8067,45 +7668,6 @@ function v058TryPlayCard() {
       v058ResetSelectionIfNeeded();
     } catch (e) {
       v058BotLog(`could not play ${card?.name || option.id}: ${e.message}`);
-      v058ResetSelectionIfNeeded();
-    }
-  }
-
-  return false;
-}
-
-function v058TryMove() {
-  const owner = state.activePlayer;
-  const enemyLeader = v058Leader(v058Other(owner));
-  const units = allies(owner)
-    .filter(u => u.alive && u.remainingAP > 0 && !u.statuses.Stun && !u.statuses.Root)
-    .sort((a,b) => {
-      const targetA = enemyLeader ? distance(a.pos, enemyLeader.pos) : 0;
-      const targetB = enemyLeader ? distance(b.pos, enemyLeader.pos) : 0;
-      return targetB - targetA || (b.move || 0) - (a.move || 0);
-    });
-
-  for (const unit of units) {
-    try {
-      selectUnit(unit.id);
-      const moves = [...(legalCache.moves || [])];
-      if (!moves.length) continue;
-
-      const target = enemyLeader || v058NearestEnemy(unit);
-      if (!target) continue;
-
-      const before = distance(unit.pos, target.pos);
-      const ranked = moves
-        .map(h => ({ h, dist: distance(h, target.pos), terrain: terrainAt(h) }))
-        .filter(x => x.dist < before)
-        .sort((a,b) => a.dist - b.dist || (a.terrain === Terrain.WATER ? 1 : 0) - (b.terrain === Terrain.WATER ? 1 : 0));
-
-      if (!ranked.length) continue;
-      onHexClick(ranked[0].h);
-      v058BotLog(`${unit.name} moves toward ${target.name}.`);
-      return true;
-    } catch (e) {
-      v058BotLog(`could not move ${unit.name}: ${e.message}`);
       v058ResetSelectionIfNeeded();
     }
   }
@@ -8626,52 +8188,6 @@ function v060SortBotAttackers(a, b) {
   return (attackValue(b) || 0) - (attackValue(a) || 0) || (b.range || 1) - (a.range || 1);
 }
 
-v058TryAttack = function() {
-  const owner = state.activePlayer;
-  const candidates = allies(owner).filter(u => u.alive && u.remainingAP > 0 && !u.statuses.Stun).sort(v060SortBotAttackers);
-  for (const unit of candidates) {
-    try {
-      selectUnit(unit.id);
-      let legal = [...(legalCache.attacks || [])];
-      if (!legal.length) continue;
-      if (unit.type === "Leader") {
-        legal = legal.filter(target => v060LeaderAttackAllowed(unit, target));
-        if (!legal.length) { v058BotLog(`${unit.name} holds position instead of taking an unsafe leader attack.`); continue; }
-      }
-      legal.sort((a,b) => v058ScoreTarget(b, unit) - v058ScoreTarget(a, unit));
-      onHexClick(legal[0].pos);
-      v058BotLog(`${unit.name} attacks ${legal[0].name}.`);
-      return true;
-    } catch (e) { v058BotLog(`could not attack with ${unit.name}: ${e.message}`); v058ResetSelectionIfNeeded(); }
-  }
-  return false;
-};
-
-v058TryMove = function() {
-  const owner = state.activePlayer;
-  const enemyLeader = v058Leader(v058Other(owner));
-  const units = allies(owner).filter(u => u.alive && u.type !== "Leader" && u.remainingAP > 0 && !u.statuses.Stun && !u.statuses.Root)
-    .sort((a,b) => (enemyLeader ? distance(b.pos, enemyLeader.pos) - distance(a.pos, enemyLeader.pos) : 0) || (b.move || 0) - (a.move || 0));
-  for (const unit of units) {
-    try {
-      selectUnit(unit.id);
-      const moves = [...(legalCache.moves || [])];
-      if (!moves.length) continue;
-      const target = enemyLeader || v058NearestEnemy(unit);
-      if (!target) continue;
-      const before = distance(unit.pos, target.pos);
-      const ranked = moves.map(h => ({ h, dist: distance(h, target.pos), danger: v060ProjectedThreatScore(h, owner), terrain: terrainAt(h) }))
-        .filter(x => x.dist < before)
-        .sort((a,b) => a.danger - b.danger || a.dist - b.dist || (a.terrain === Terrain.WATER ? 1 : 0) - (b.terrain === Terrain.WATER ? 1 : 0));
-      if (!ranked.length) continue;
-      onHexClick(ranked[0].h);
-      v058BotLog(`${unit.name} moves toward ${target.name}.`);
-      return true;
-    } catch (e) { v058BotLog(`could not move ${unit.name}: ${e.message}`); v058ResetSelectionIfNeeded(); }
-  }
-  return false;
-};
-
 function v060TryLeaderRetreat() {
   const owner = state.activePlayer;
   const leader = v058Leader(owner);
@@ -8719,28 +8235,6 @@ function v060TryPlayDefensiveCard() {
   v058ResetSelectionIfNeeded();
   return false;
 }
-
-v058RunBotStep = function() {
-  v058BotState.timer = null;
-  if (!v058IsBotTurn()) return v058UpdateBotPanel();
-  if (v058BotState.paused) return v058UpdateBotPanel();
-  v058BotState.busy = true; v058BotState.stepCount += 1; document.body.classList.add("bot-turn-v058");
-  try {
-    if (v058BotState.stepCount > V058_PLAYTEST_BOT.maxStepsPerTurn) { v058BotLog("safety limit reached; ending turn."); endTurn(); return; }
-    let acted = false;
-    acted = v060TryLeaderRetreat() || acted;
-    if (!acted) acted = v060TryPlayDefensiveCard() || acted;
-    if (!acted) acted = v058TryAbsorb() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-    if (!acted) acted = v058TryPlayCard() || acted;
-    if (!acted) acted = v058TryMove() || acted;
-    if (!acted) acted = v060TryLeaderRetreat() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-    if (!acted) { v058BotLog("has no useful legal action and ends turn."); endTurn(); return; }
-  } catch (e) { v058BotLog(`encountered an error: ${e.message}. Ending turn safely.`); try { endTurn(); } catch (endErr) { setMessage(endErr.message); } return; }
-  finally { v058BotState.busy = false; v058UpdateBotPanel(); }
-  v058MaybeScheduleBot("next step");
-};
 
 function v060BotSurvivalMetadata() { return { ...V060_BOT_SURVIVAL_PATCH, active: true, threatMap: "simple projected enemy move + attack range danger score", leaderPolicy: "defensive by default; attacks only for lethal, kill-confirm, or low-danger pressure" }; }
 
@@ -9162,12 +8656,6 @@ if (window.KEYWORD_DB) {
 function v062KeywordText(name) {
   return (window.KEYWORD_DB && window.KEYWORD_DB[name]?.text) || STATUS_RULES[name] || "Keyword / ability.";
 }
-function v062KeywordLine(unit) {
-  const entries = Object.entries(unit?.keywords || {});
-  if (!entries.length) return "—";
-  return entries.map(([k,v]) => `${v === 1 ? k : `${k} (${v})`}: ${v062KeywordText(k)}`).join(" | ");
-}
-
 // Bot: do not waste healing/cleanse-style spells on full-health targets unless the target has a meaningful removable negative status.
 const v062PreviousChooseSpellTarget = typeof v058ChooseSpellTarget === "function" ? v058ChooseSpellTarget : null;
 if (v062PreviousChooseSpellTarget) {
@@ -9871,7 +9359,7 @@ function v065HasSpellveil(unit) {
 }
 
 const v065PreviousLegalSpellTargets = legalSpellTargets;
-legalSpellTargets = function(cardId, owner, source) {
+var legalSpellTargets = function(cardId, owner, source) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
   const range = card.targetRange || source.range || 1;
@@ -10053,7 +9541,7 @@ function v065ScoreBotAttackTarget(target, attacker) {
   return score;
 }
 
-v058TryAttack = function() {
+var v058TryAttack = function() {
   const owner = state.activePlayer;
   const candidates = allies(owner).filter(u => u.alive && u.remainingAP > 0 && !u.statuses.Stun).sort(v060SortBotAttackers);
   for (const unit of candidates) {
@@ -10082,7 +9570,7 @@ function v065BotShouldHoldManaWell(unit) {
   return !!(unit && unit.type !== "Leader" && typeof v061IsManaWell === "function" && v061IsManaWell(unit.pos));
 }
 
-v058TryMove = function() {
+var v058TryMove = function() {
   const owner = state.activePlayer;
   const enemyLeader = v058Leader(v058Other(owner));
   const units = allies(owner)
@@ -10154,29 +9642,6 @@ function v065TryCallTheTideForBot() {
     return false;
   }
 }
-
-v058RunBotStep = function() {
-  v058BotState.timer = null;
-  if (!v058IsBotTurn()) return v058UpdateBotPanel();
-  if (v058BotState.paused) return v058UpdateBotPanel();
-  v058BotState.busy = true; v058BotState.stepCount += 1; document.body.classList.add("bot-turn-v058");
-  try {
-    if (v058BotState.stepCount > V058_PLAYTEST_BOT.maxStepsPerTurn) { v058BotLog("safety limit reached; ending turn."); endTurn(); return; }
-    let acted = false;
-    acted = v060TryLeaderRetreat() || acted;
-    if (!acted) acted = v060TryPlayDefensiveCard() || acted;
-    if (!acted) acted = v058TryAbsorb() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-    if (!acted) acted = v058TryPlayCard() || acted;
-    if (!acted) acted = v065TryCallTheTideForBot() || acted;
-    if (!acted) acted = v058TryMove() || acted;
-    if (!acted) acted = v060TryLeaderRetreat() || acted;
-    if (!acted) acted = v058TryAttack() || acted;
-    if (!acted) { v058BotLog("has no useful legal action and ends turn."); endTurn(); return; }
-  } catch (e) { v058BotLog(`encountered an error: ${e.message}. Ending turn safely.`); try { endTurn(); } catch (endErr) { setMessage(endErr.message); } return; }
-  finally { v058BotState.busy = false; v058UpdateBotPanel(); }
-  v058MaybeScheduleBot("next step");
-};
 
 // Patch analytics counts for Units/Artifacts and dev interventions.
 const v065PreviousComputeAnalytics = typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics : null;
@@ -11743,12 +11208,6 @@ function v070PatchAssetRefs() {
   patch(window.BUILDING_ART_DB);
 }
 
-function v070EmbeddedCardArtSrc(card) {
-  if (!card) return "";
-  // Runtime embedded frames must never use full card renders.
-  return card?.vanity?.art?.src || card?.artOnlySrc || v070SanitizedArtSrc(card);
-}
-
 function v070CompactCardImageSrc(card) {
   if (!card) return "";
   // Hand/deck/graveyard images use sanitized art crops, not full-card thumbnails.
@@ -13100,10 +12559,6 @@ const V074_RIGHT_RAIL_LAYOUT = {
   defaultOpenSections: ["Card Preview", "Turn Actions", "Combat Forecast"],
   collapsedByDefault: ["Tile / Threat Tools", "Reference", "Developer Tools", "Full Action Feed"]
 };
-
-function v074Text(el, text) {
-  if (el) el.textContent = text;
-}
 
 function v074EnsureDetails(id, summary, open = false) {
   let d = document.getElementById(id);
@@ -19490,24 +18945,6 @@ function v110RecordPrepAction(type, payload = {}, player = v110CurrentPlayerKey(
   const action = v110MakeActionEnvelope(type, payload, player);
   window.v110NetworkPrepLog.push(action);
   return action;
-}
-
-function v110SummariseUnit(unit) {
-  if (!unit) return null;
-  return {
-    id: unit.id || unit.instanceId || null,
-    cardId: unit.cardId || null,
-    name: unit.name || null,
-    owner: unit.owner || unit.player || null,
-    q: unit.q ?? unit.x ?? null,
-    r: unit.r ?? unit.y ?? null,
-    hp: unit.hp ?? unit.health ?? null,
-    maxHp: unit.maxHp ?? unit.maxHealth ?? null,
-    attack: unit.attack ?? null,
-    range: unit.range ?? null,
-    move: unit.move ?? null,
-    ap: unit.ap ?? unit.actions ?? null
-  };
 }
 
 function v110BuildMatchSnapshot(reason = "manual") {
