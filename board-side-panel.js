@@ -133,15 +133,13 @@
       const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
       const hp = Math.max(0, leader?.health ?? 0);
       const max = leader?.maxHealth || 1;
-      const pct = Math.max(0, Math.min(100, (100 * hp) / max));
-      const band = pct <= 33 ? " low" : pct <= 60 ? " mid" : "";
+      // Health is shown by the Leader banners over the board (leader-banners.js).
       const out = (typeof msIsEliminated === "function" && msIsEliminated(seat)) || !leader?.alive;
       const wells = (state.manaWells || []).filter((w) => w.controller === seat).length;
       const meta = `Mana ${player.manaCurrent ?? 0}/${player.manaMax ?? 0} · Hand ${(player.hand || []).length} · Deck ${(player.deck || []).length} · Wells ${wells}`;
       return `<div class="bs-leader${seat === state.activePlayer ? " active" : ""}${out ? " out" : ""}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
           title="${esc(leader?.name || seat)}: ${hp}/${max} Health. Reduce a Leader to 0 to knock that player out.">
-        <div class="bs-leader-head">${chip(seat)}<span class="bs-leader-name">${esc(leader?.name || player.name || seat)}</span><span class="bs-hp-text">${hp}/${max}</span></div>
-        <div class="bs-hp${band}"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="bs-leader-head">${chip(seat)}<span class="bs-leader-name">${esc(leader?.name || player.name || seat)}</span></div>
         <div class="bs-meta">${out ? "Knocked out" : esc(meta)}</div>
       </div>`;
     }).join("");

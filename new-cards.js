@@ -20,26 +20,73 @@
   if (!db || !decks) return;
 
   // ---- placeholder art -------------------------------------------------------
-  // A faction-coloured picture with the faction emblem and the card's name, so a
-  // new card never shows a broken image. Replace by giving the card real art.
+  // v0.125 art pass: until a card has a painting, it gets a small scene in its
+  // faction's style (dawn fields, the deep, moonlit forest, the burning pit)
+  // with a sigil for its type. The card id seeds the details, so no two
+  // placeholders look quite the same. Replace by giving the card real art.
   const FACTION_LOOK = {
-    Humanum: { top: "#4a3c18", bottom: "#1c160a", ink: "#f2dc8c", emblem: "♛" },
-    Nereids: { top: "#123f4f", bottom: "#071a22", ink: "#8fe6f5", emblem: "≋" },
-    Elphin: { top: "#1d4423", bottom: "#0a1a0c", ink: "#a6efa6", emblem: "♣" },
-    Daemons: { top: "#5a1a10", bottom: "#1c0704", ink: "#ffb27a", emblem: "♦" }
+    Humanum: { sky: ["#f3c46b", "#b5622d", "#3a2414"], ink: "#ffe3a0", glow: "#ffd27a" },
+    Nereids: { sky: ["#2a8fa6", "#0d4a63", "#04151f"], ink: "#a8f0ff", glow: "#7fe3f5" },
+    Elphin: { sky: ["#3c5f7a", "#183424", "#07130a"], ink: "#c9f5c0", glow: "#e9f7ff" },
+    Daemons: { sky: ["#1a0605", "#5a1409", "#ff6a1a"], ink: "#ffc48a", glow: "#ff8a2a" },
+    Neutral: { sky: ["#555", "#2a2a2a", "#111"], ink: "#eee", glow: "#fff" }
+  };
+  function seeded(text) {
+    let h = 2166136261;
+    for (const ch of String(text)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+  }
+  function sceneryFor(faction, rand, look) {
+    const n = (k, f) => Array.from({ length: k }, (_, i) => f(i)).join("");
+    if (faction === "Humanum") {
+      const hills = `<path d="M0 300 Q70 ${262 + rand() * 20} 140 290 T280 ${280 + rand() * 12} T400 284 V400 H0Z" fill="#2a1a0e" opacity=".9"/>`;
+      const wheat = n(26, (i) => { const x = i * 16 + rand() * 8; const h = 30 + rand() * 26; return `<path d="M${x} 400 Q${x + 3} ${400 - h / 2} ${x + 1} ${400 - h}" stroke="#d9a441" stroke-width="2.4" fill="none" opacity=".75"/><ellipse cx="${x + 1}" cy="${400 - h}" rx="3" ry="7" fill="#e8b94e" opacity=".8"/>`; });
+      return `<circle cx="${120 + rand() * 160}" cy="300" r="70" fill="${look.glow}" opacity=".55"/>${hills}${wheat}`;
+    }
+    if (faction === "Nereids") {
+      const rays = n(5, () => { const x = rand() * 400; return `<path d="M${x} 0 L${x + 40} 0 L${x + 120} 400 L${x + 60} 400Z" fill="#bff4ff" opacity=".07"/>`; });
+      const bubbles = n(16, () => `<circle cx="${rand() * 400}" cy="${rand() * 400}" r="${2 + rand() * 6}" fill="none" stroke="#bff4ff" stroke-opacity=".35"/>`);
+      const kelp = n(7, () => { const x = rand() * 400; const h = 90 + rand() * 120; return `<path d="M${x} 400 C${x - 20} ${400 - h / 3} ${x + 20} ${400 - h / 1.5} ${x} ${400 - h}" stroke="#06303d" stroke-width="${6 + rand() * 6}" fill="none" stroke-linecap="round"/>`; });
+      return rays + kelp + bubbles;
+    }
+    if (faction === "Elphin") {
+      const stars = n(22, () => `<circle cx="${rand() * 400}" cy="${rand() * 180}" r="${0.6 + rand() * 1.4}" fill="#fff" opacity="${0.3 + rand() * 0.5}"/>`);
+      const tree = (x, base, h, c) => `<path d="M${x} ${base - h} L${x - h * 0.28} ${base} H${x + h * 0.28}Z" fill="${c}"/>`;
+      const far = n(9, (i) => tree(i * 50 + rand() * 30, 330, 110 + rand() * 60, "#12301c"));
+      const near = n(6, (i) => tree(i * 75 + rand() * 40, 410, 150 + rand() * 80, "#081a0e"));
+      return `${stars}<circle cx="${280 + rand() * 60}" cy="${70 + rand() * 30}" r="34" fill="${look.glow}" opacity=".85"/>${far}${near}`;
+    }
+    if (faction === "Daemons") {
+      const cracks = n(6, () => { let x = rand() * 400, y = 400; let d = `M${x} ${y}`; for (let i = 0; i < 5; i++) { x += rand() * 50 - 25; y -= 18 + rand() * 18; d += ` L${x} ${y}`; } return `<path d="${d}" stroke="#ffb347" stroke-width="${1.5 + rand() * 2}" fill="none" opacity=".75"/>`; });
+      const embers = n(26, () => `<circle cx="${rand() * 400}" cy="${rand() * 360}" r="${1 + rand() * 2.6}" fill="#ffb066" opacity="${0.35 + rand() * 0.6}"/>`);
+      return `<path d="M0 330 Q100 ${300 + rand() * 20} 200 325 T400 318 V400 H0Z" fill="#140403"/>${cracks}${embers}`;
+    }
+    return "";
+  }
+  const SIGILS = {
+    Unit: `<g transform="translate(200 175)"><path d="M-62 62 L44 -44 L54 -66 L32 -56 L-74 50Z M62 62 L-44 -44 L-54 -66 L-32 -56 L74 50Z"/><path d="M-70 40 L-40 70 M70 40 L40 70" stroke-width="10" stroke-linecap="round"/></g>`,
+    Spell: `<g transform="translate(200 175)"><circle r="70" fill="none" stroke-width="3"/><circle r="56" fill="none" stroke-width="1.5" stroke-dasharray="4 7"/><path d="M0 -60 L12 -12 L60 0 L12 12 L0 60 L-12 12 L-60 0 L-12 -12Z"/></g>`,
+    Artifact: `<g transform="translate(200 175)"><path d="M0 -70 L58 -48 C58 10 38 46 0 72 C-38 46 -58 10 -58 -48Z" fill-opacity=".25" stroke-width="5"/><path d="M0 -40 V40 M-28 -6 H28" stroke-width="8" stroke-linecap="round"/></g>`,
+    Leader: `<g transform="translate(200 180)"><path d="M-66 34 L-70 -40 L-34 -6 L0 -60 L34 -6 L70 -40 L66 34Z"/><rect x="-66" y="40" width="132" height="16" rx="4"/></g>`,
   };
   function placeholderArt(card) {
-    const look = FACTION_LOOK[card.faction] || { top: "#333", bottom: "#111", ink: "#ddd", emblem: "✦" };
-    const name = String(card.name).replace(/[&<>"]/g, "");
+    const faction = FACTION_LOOK[card.faction] ? card.faction : "Neutral";
+    const look = FACTION_LOOK[faction];
+    const rand = seeded(card.id || card.name);
+    const sigil = SIGILS[card.type] || SIGILS.Unit;
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
-      <defs><radialGradient id="g" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="${look.top}"/><stop offset="1" stop-color="${look.bottom}"/></radialGradient></defs>
-      <rect width="400" height="400" fill="url(#g)"/>
-      <circle cx="200" cy="170" r="104" fill="none" stroke="${look.ink}" stroke-opacity=".28" stroke-width="3"/>
-      <text x="200" y="212" text-anchor="middle" font-family="Georgia,serif" font-size="120" fill="${look.ink}" fill-opacity=".85">${look.emblem}</text>
-      <text x="200" y="330" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="${look.ink}">${name}</text>
-      <text x="200" y="364" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" letter-spacing="3" fill="${look.ink}" fill-opacity=".6">ART TO COME</text>
+      <defs>
+        <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${look.sky[0]}"/><stop offset=".55" stop-color="${look.sky[1]}"/><stop offset="1" stop-color="${look.sky[2]}"/></linearGradient>
+        <radialGradient id="v" cx="50%" cy="45%" r="72%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+        <radialGradient id="h" cx="50%" cy="44%" r="32%"><stop offset="0" stop-color="${look.glow}" stop-opacity=".45"/><stop offset="1" stop-color="${look.glow}" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="400" height="400" fill="url(#s)"/>
+      ${sceneryFor(faction, rand, look)}
+      <circle cx="200" cy="176" r="130" fill="url(#h)"/>
+      <g fill="${look.ink}" stroke="${look.ink}" fill-opacity=".82" stroke-opacity=".82">${sigil}</g>
+      <rect width="400" height="400" fill="url(#v)"/>
     </svg>`;
-    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace(/\s{2,}/g, " "))}`;
   }
 
   // ---- new cards ------------------------------------------------------------
