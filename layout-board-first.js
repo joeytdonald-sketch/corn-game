@@ -1,9 +1,11 @@
 // v0.118 Phase 1 — board-first layout.
 //
 // On screens at least 1000x600 the board gets nearly the whole window:
-//   - the top bar shrinks to one 46px strip (Leader health + turn);
+//   - there is no top bar: turn info, Leader health and an always-visible card
+//     preview sit in a left side panel (board-side-panel.js), using the space
+//     the board leaves free beside it (the board is limited by height);
 //   - the hand docks over the board's bottom edge: it rests as a short strip
-//     (title bar and the tops of the cards) and rises when hovered or focused;
+//     (its title bar) and rises when hovered or focused;
 //   - the Command Rail becomes a drawer, opened from a tab on the board's right
 //     edge (or the R key; Escape closes it).
 // Smaller screens keep the previous layout.
@@ -17,9 +19,8 @@
   const MIN_WIDTH = 1000;
   const MIN_HEIGHT = 600;
   const RAIL_KEY = "cornBoardFirstRailOpen";
-  const TOP_H = 46;
-  const HAND_H = 232;
-  const HAND_PEEK = 92;
+    const HAND_H = 232;
+  const HAND_PEEK = 58;
 
   function byId(id) {
     return document.getElementById(id);
@@ -30,29 +31,26 @@
     const style = document.createElement("style");
     style.id = "bfStyles";
     style.textContent = `
-      body.bf-wide { --bf-top-h: ${TOP_H}px; --bf-hand-h: ${HAND_H}px; --bf-hand-peek: ${HAND_PEEK}px; }
+      body.bf-wide {
+        --bf-hand-h: ${HAND_H}px; --bf-hand-peek: ${HAND_PEEK}px;
+        --bf-side-w: clamp(196px, 19vw, 290px);
+      }
 
+      /* No top bar: turn info and Leader health live in the side panel (board-side-panel.js). */
       html body.bf-wide #cg77Shell#cg77Shell {
-        grid-template-rows: var(--bf-top-h) minmax(0, 1fr) !important;
+        grid-template-rows: 0px minmax(0, 1fr) !important;
         grid-template-columns: minmax(0, 1fr) 0px !important;
         grid-template-areas: "top rail" "board rail" !important;
       }
-      html body.bf-wide #cg77Top#cg77Top {
-        height: var(--bf-top-h) !important; min-height: 0 !important; overflow: hidden !important;
-      }
-      html body.bf-wide #cg77Top#cg77Top .v063-leader-meta { display: none !important; }
-      html body.bf-wide #cg77TurnMini#cg77TurnMini {
-        top: 4px !important; height: 38px !important; min-height: 0 !important; padding: 3px 14px !important;
-        display: flex !important; align-items: center !important; overflow: hidden !important;
-      }
-      html body.bf-wide #cg77TurnMini#cg77TurnMini > div { font-size: 10.5px !important; line-height: 1.3 !important; text-align: center; white-space: nowrap; }
-      html body.bf-wide #cg77TurnMini#cg77TurnMini strong { font-size: 12.5px !important; }
-      /* The top bar already shows both Leaders' health, so the board's win reminder is redundant here. */
-      html body.bf-wide #winHelperV072 { display: none !important; }
+      html body.bf-wide #cg77Top#cg77Top { display: none !important; }
+      /* Shown in the side panel instead. */
+      html body.bf-wide #winHelperV072, html body.bf-wide #turnBanner#turnBanner,
+      html body.bf-wide #msSeatStrip#msSeatStrip { display: none !important; }
       html body.bf-wide #cg77Board#cg77Board { grid-area: board !important; height: auto !important; min-height: 0 !important; }
-      /* The board stops above the resting hand strip, so no tile is ever under it. */
+      /* The board sits right of the side panel and above the resting hand strip, so nothing covers a tile. */
       html body.bf-wide #boardSvg#boardSvg {
-        top: 0 !important; left: 0 !important; width: 100% !important;
+        /* Margins keep end-zone Leader tokens clear of the panel and the drawer tab when width is the limit. */
+        top: 0 !important; left: calc(var(--bf-side-w) + 12px) !important; width: calc(100% - var(--bf-side-w) - 46px) !important;
         height: calc(100% - var(--bf-hand-peek)) !important;
       }
 
@@ -78,7 +76,7 @@
 
       /* Command Rail: a drawer over the right side of the board. */
       html body.bf-wide #cg77Rail#cg77Rail {
-        position: fixed !important; top: var(--bf-top-h) !important; right: 0 !important; bottom: 0 !important;
+        position: fixed !important; top: 0 !important; right: 0 !important; bottom: 0 !important;
         width: 320px !important; min-width: 320px !important; max-width: 320px !important; height: auto !important; max-height: none !important; z-index: 120 !important;
         overflow-y: auto !important; transform: translateX(100%); visibility: hidden;
         transition: transform .2s ease, visibility 0s linear .2s;
@@ -88,10 +86,10 @@
         transform: translateX(0); visibility: visible; transition: transform .2s ease;
       }
 
-      /* The drawer's handle: a tab on the right edge of the board that travels with the drawer. */
+      /* The drawer's handle: a tab in the board's empty top-right corner that travels with the drawer. */
       #bfRailToggle {
-        display: none; position: fixed; top: 50%; right: 0; z-index: 130; padding: 14px 7px;
-        transform: translateY(-50%); writing-mode: vertical-rl; border-radius: 8px 0 0 8px;
+        display: none; position: fixed; top: 14px; right: 0; z-index: 130; padding: 14px 7px;
+        writing-mode: vertical-rl; border-radius: 8px 0 0 8px;
         border: 1px solid rgba(240, 209, 130, .55); border-right: 0; background: rgba(16, 13, 8, .92);
         color: #f1e2b6; font: 700 12px/1 system-ui, sans-serif; letter-spacing: .06em; cursor: pointer;
         transition: right .2s ease;

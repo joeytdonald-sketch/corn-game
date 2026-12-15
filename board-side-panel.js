@@ -1,0 +1,303 @@
+// v0.118 — side panel for the board-first layout (body.bf-wide).
+//
+// The board's size is limited by the window's height, which leaves empty
+// space beside it. This panel uses that space on the left for:
+//   - the turn: whose turn it is, and the game's current prompt;
+//   - every Leader's health (2-4 players), with mana, hand, deck and Wells;
+//   - a card preview that is always visible. It shows the hand card you are
+//     hovering, else the hand card you selected, else your selected unit,
+//     else the last thing it showed, else your Leader. Text comes from the live card data, so
+//     it always matches the current rules.
+(function () {
+  "use strict";
+
+  const VERSION = "0.118.0";
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+
+  let hoverHandIndex = null;
+  let lastPreview = null;
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function wide() {
+    return document.body.classList.contains("bf-wide");
+  }
+
+  function installStyles() {
+    if (byId("bsStyles")) return;
+    const style = document.createElement("style");
+    style.id = "bsStyles";
+    style.textContent = `
+      #bfSide { display: none; }
+      body.bf-wide #bfSide {
+        display: flex; flex-direction: column; gap: 8px; position: fixed; z-index: 65;
+        left: 0; top: 0; bottom: var(--bf-hand-peek, 58px); width: var(--bf-side-w, 260px);
+        padding: 10px 10px 8px; box-sizing: border-box; overflow: hidden;
+        background: linear-gradient(180deg, rgba(24, 19, 11, .96), rgba(12, 10, 7, .96));
+        border-right: 1px solid rgba(240, 209, 130, .28); color: #efe3c2; font: 12px/1.35 system-ui, sans-serif;
+      }
+      #bfSide .bs-turn { padding: 7px 9px; border-radius: 8px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 209, 130, .22); }
+      #bfSide .bs-turn-line { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #f6e7b8; }
+      #bfSide .bs-phase { margin-top: 3px; color: #d8caa6; font-size: 11.5px; }
+      #bfSide .bs-chip { font-weight: 800; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; color: #fff; }
+
+      #bfSide .bs-leaders { display: flex; flex-direction: column; gap: 5px; }
+      #bfSide .bs-leader { padding: 5px 8px 6px; border-radius: 8px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); }
+      #bfSide .bs-leader.active { border-color: var(--seat); box-shadow: 0 0 0 1px var(--seat) inset, 0 0 12px rgba(0, 0, 0, .4); }
+      #bfSide .bs-leader.out { opacity: .45; }
+      #bfSide .bs-leader-head { display: flex; align-items: center; gap: 6px; }
+      #bfSide .bs-leader-name { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #bfSide .bs-hp-text { font-weight: 800; color: #fff3cf; font-variant-numeric: tabular-nums; }
+      #bfSide .bs-hp { height: 7px; margin: 4px 0 3px; border-radius: 4px; background: rgba(0, 0, 0, .55); overflow: hidden; }
+      #bfSide .bs-hp > i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, #3fa357, #79d36b); }
+      #bfSide .bs-hp.mid > i { background: linear-gradient(90deg, #c98a1f, #f0c04a); }
+      #bfSide .bs-hp.low > i { background: linear-gradient(90deg, #b3271f, #ef5a46); }
+      #bfSide .bs-meta { font-size: 10.5px; color: #bfae86; }
+
+      #bfSide .bs-preview { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden;
+        background: rgba(0, 0, 0, .3); border: 1px solid rgba(240, 209, 130, .3); }
+      #bfSide .bs-preview-label { padding: 5px 9px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #f0d182;
+        border-bottom: 1px solid rgba(240, 209, 130, .18); display: flex; justify-content: space-between; }
+      #bfSide .bs-art { position: relative; flex: 0 1 auto; min-height: 60px; aspect-ratio: 4 / 3; max-height: 42%; background: #1a140c; }
+      #bfSide .bs-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #bfSide .bs-cost { position: absolute; left: 7px; top: 7px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+        background: radial-gradient(circle at 35% 30%, #9ad1ff, #2763b8); border: 2px solid #e8f3ff; color: #fff; font-weight: 900; font-size: 14px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+      #bfSide .bs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 6px; }
+      #bfSide .bs-name { font-weight: 900; font-size: 15px; color: #f6e7b8; line-height: 1.15; }
+      #bfSide .bs-type { font-size: 10.5px; color: #bfae86; text-transform: uppercase; letter-spacing: .05em; }
+      #bfSide .bs-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      #bfSide .bs-stat { text-align: center; background: rgba(255, 255, 255, .05); border-radius: 6px; padding: 3px 0; }
+      #bfSide .bs-stat b { display: block; font-size: 14px; color: #fff3cf; }
+      #bfSide .bs-stat span { font-size: 9px; color: #bfae86; text-transform: uppercase; }
+      #bfSide .bs-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+      #bfSide .bs-kw { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: rgba(240, 209, 130, .14); border: 1px solid rgba(240, 209, 130, .25); }
+      #bfSide .bs-kw.status { background: rgba(200, 90, 70, .2); border-color: rgba(230, 120, 100, .45); }
+      #bfSide .bs-text { color: #e6d9b6; font-size: 12px; line-height: 1.4; }
+      #bfSide .bs-flavour { color: #a8987a; font-size: 11px; font-style: italic; }
+      #bfSide .bs-play { font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 6px; background: rgba(255, 255, 255, .06); color: #d8caa6; }
+      #bfSide .bs-play.ok { background: rgba(70, 160, 90, .22); color: #bdf0c6; }
+      #bfSide .bs-play.no { background: rgba(200, 90, 70, .2); color: #ffc2b5; }
+      #bfSide .bs-empty { padding: 14px 12px; color: #bfae86; font-size: 12px; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  function ensurePanel() {
+    let panel = byId("bfSide");
+    if (!panel) {
+      panel = document.createElement("aside");
+      panel.id = "bfSide";
+      panel.setAttribute("aria-label", "Turn, Leaders and card preview");
+      panel.innerHTML = `<div class="bs-turn" aria-live="polite"></div><div class="bs-leaders"></div><section class="bs-preview" aria-label="Card preview"></section>`;
+    }
+    // The layout shell is its own stacking context, so the panel lives inside it.
+    const host = byId("cg77Shell") || document.body;
+    if (panel.parentNode !== host) host.appendChild(panel);
+    return panel;
+  }
+
+  function setHtml(node, html) {
+    if (node && node.dataset.html !== html) {
+      node.innerHTML = html;
+      node.dataset.html = html;
+    }
+  }
+
+  function seats() {
+    return Object.keys(state?.players || {}).filter((seat) => /^P[1-4]$/.test(seat));
+  }
+
+  function chip(seat) {
+    return `<span class="bs-chip" style="background:${SEAT_COLORS[seat] || "#666"}">${esc(seat)}</span>`;
+  }
+
+  function turnHtml() {
+    const seat = state.activePlayer;
+    const banner = byId("turnBanner")?.textContent?.trim() || "";
+    const mine = window.CornOnline?.session?.assignedPlayer;
+    const who = mine === seat ? "to play (you)" : "to play";
+    const winner = state.winner ? `<div class="bs-phase"><b>${esc(state.winner)} wins.</b></div>` : "";
+    return `<div class="bs-turn-line">Turn ${esc(state.turnNumber)} · ${chip(seat)} ${esc(who)}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
+  }
+
+  function leadersHtml() {
+    return seats().map((seat) => {
+      const player = state.players[seat];
+      const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
+      const hp = Math.max(0, leader?.health ?? 0);
+      const max = leader?.maxHealth || 1;
+      const pct = Math.max(0, Math.min(100, (100 * hp) / max));
+      const band = pct <= 33 ? " low" : pct <= 60 ? " mid" : "";
+      const out = (typeof msIsEliminated === "function" && msIsEliminated(seat)) || !leader?.alive;
+      const wells = (state.manaWells || []).filter((w) => w.controller === seat).length;
+      const meta = `Mana ${player.manaCurrent ?? 0}/${player.manaMax ?? 0} · Hand ${(player.hand || []).length} · Deck ${(player.deck || []).length} · Wells ${wells}`;
+      return `<div class="bs-leader${seat === state.activePlayer ? " active" : ""}${out ? " out" : ""}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
+          title="${esc(leader?.name || seat)}: ${hp}/${max} Health. Reduce a Leader to 0 to knock that player out.">
+        <div class="bs-leader-head">${chip(seat)}<span class="bs-leader-name">${esc(leader?.name || player.name || seat)}</span><span class="bs-hp-text">${hp}/${max}</span></div>
+        <div class="bs-hp${band}"><i style="width:${pct.toFixed(1)}%"></i></div>
+        <div class="bs-meta">${out ? "Knocked out" : esc(meta)}</div>
+      </div>`;
+    }).join("");
+  }
+
+  function cardFor(id) {
+    if (!id || String(id).startsWith("hidden:")) return null;
+    return (window.CARD_DB && CARD_DB[id]) || (window.LEADER_DB && LEADER_DB[id]) || null;
+  }
+
+  function activeHand() {
+    return state?.players?.[state.activePlayer]?.hand || [];
+  }
+
+  function selectedHandIndex() {
+    try {
+      if (typeof selectedCardIndex === "undefined" || selectedCardIndex == null) return null;
+      if (typeof mode !== "undefined" && !["card", "spell_source", "spell_target"].includes(mode)) return null;
+      return selectedCardIndex;
+    } catch {
+      return null;
+    }
+  }
+
+  function keywordChips(keywords, cls = "") {
+    return Object.entries(keywords || {}).filter(([, v]) => !!v)
+      .map(([k, v]) => `<span class="bs-kw ${cls}">${esc(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}</span>`).join("");
+  }
+
+  // What the preview should show right now, or null to keep the last one.
+  function previewSource() {
+    if (hoverHandIndex != null) {
+      const card = cardFor(activeHand()[hoverHandIndex]);
+      if (card) return { kind: "hand", card, seat: state.activePlayer, label: "In hand" };
+    }
+    const sel = selectedHandIndex();
+    if (sel != null) {
+      const card = cardFor(activeHand()[sel]);
+      if (card) return { kind: "hand", card, seat: state.activePlayer, label: "Selected card" };
+    }
+    const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+    if (unit) {
+      const card = cardFor(unit.cardId);
+      if (card) return { kind: "unit", card, unit, label: `Selected · ${unit.owner}` };
+    }
+    return null;
+  }
+
+  // With nothing hovered or selected yet: your Leader (online), or the active player's.
+  function defaultSource() {
+    const seat = window.CornOnline?.session?.assignedPlayer || state.activePlayer;
+    const unit = state.units.find((u) => u.owner === seat && u.type === "Leader" && u.alive);
+    const card = unit && cardFor(unit.cardId);
+    return card ? { kind: "unit", card, unit, label: `${seat} Leader` } : null;
+  }
+
+  function previewHtml(src) {
+    if (!src) return `<div class="bs-preview-label"><span>Card preview</span></div><div class="bs-empty">Hover a card in your hand, or select a card or unit, to see it here.</div>`;
+    const { card, unit } = src;
+    const isUnit = card.type === "Unit" || card.type === "Leader";
+    const art = card.artOnlySrc || card.vanity?.art?.src || card.thumbnailSrc || "";
+    const fallback = card.thumbnailSrc && card.thumbnailSrc !== art ? ` onerror="this.onerror=null;this.src='${esc(card.thumbnailSrc)}'"` : "";
+    let stats = "";
+    if (unit) {
+      const atk = typeof attackValue === "function" ? attackValue(unit) : unit.attack;
+      stats = [[atk, "Attack"], [`${Math.max(0, unit.health)}/${unit.maxHealth}`, "Health"], [`${unit.remainingAP}/${unit.move}`, "AP"], [unit.range || 1, "Range"]];
+    } else if (isUnit) {
+      stats = [[card.attack ?? "—", "Attack"], [card.health ?? "—", "Health"], [card.move ?? "—", "Move"], [card.range || 1, "Range"]];
+    }
+    const statsHtml = stats ? `<div class="bs-stats">${stats.map(([v, l]) => `<div class="bs-stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>` : "";
+    const chips = keywordChips(unit ? unit.keywords : card.keywords) + (unit ? keywordChips(unit.statuses, "status") : "");
+    let play = "";
+    if (src.kind === "hand" && src.seat !== state.activePlayer) {
+      // A card remembered from your own turn: mana is only checked while it is that player's turn.
+      play = `<div class="bs-play">Costs ${esc(card.cost ?? 0)} mana. Playable on ${esc(src.seat)}'s turn.</div>`;
+    } else if (src.kind === "hand") {
+      const player = state.players[src.seat];
+      const have = player?.manaCurrent ?? 0;
+      const cost = Number(card.cost) || 0;
+      play = cost <= have
+        ? `<div class="bs-play ok">Playable: costs ${cost}, you have ${have} mana.</div>`
+        : `<div class="bs-play no">Needs ${cost} mana; you have ${have}.</div>`;
+    }
+    const flavour = card.flavour || card.flavor;
+    return `<div class="bs-preview-label"><span>Card preview</span><span>${esc(src.label)}</span></div>
+      <div class="bs-art">${art ? `<img src="${esc(art)}" alt=""${fallback}>` : ""}${card.cost != null ? `<div class="bs-cost" title="Mana cost">${esc(card.cost)}</div>` : ""}</div>
+      <div class="bs-body">
+        <div><div class="bs-name">${esc(card.name)}</div><div class="bs-type">${esc([card.faction, card.type].filter(Boolean).join(" "))}${card.rarity ? ` · ${esc(card.rarity)}` : ""}</div></div>
+        ${statsHtml}
+        ${chips ? `<div class="bs-chips">${chips}</div>` : ""}
+        ${play}
+        ${card.text ? `<div class="bs-text">${esc(card.text)}</div>` : (unit ? "" : `<div class="bs-text">No rules text.</div>`)}
+        ${flavour ? `<div class="bs-flavour">“${esc(flavour)}”</div>` : ""}
+      </div>`;
+  }
+
+  function update() {
+    if (!wide() || typeof state === "undefined" || !state?.players || !state?.units) return;
+    const panel = ensurePanel();
+    try {
+      setHtml(panel.querySelector(".bs-turn"), turnHtml());
+      setHtml(panel.querySelector(".bs-leaders"), leadersHtml());
+      const src = previewSource();
+      if (src) lastPreview = src;
+      // A remembered unit that has since died, or a card from a past turn's hand, is dropped.
+      if (!src && lastPreview?.unit && !lastPreview.unit.alive) lastPreview = null;
+      setHtml(panel.querySelector(".bs-preview"), previewHtml(src || lastPreview || defaultSource()));
+    } catch (error) {
+      console.warn("board-side-panel: update failed", error);
+    }
+  }
+
+  function bind() {
+    document.addEventListener("mouseover", (event) => {
+      const button = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      if (!button) return;
+      const index = Number(button.dataset.handIndex);
+      if (index !== hoverHandIndex) {
+        hoverHandIndex = index;
+        update();
+      }
+    });
+    document.addEventListener("mouseout", (event) => {
+      const from = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      if (!from) return;
+      const to = event.relatedTarget?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      if (to) return;
+      hoverHandIndex = null;
+      update();
+    });
+    document.addEventListener("focusin", (event) => {
+      const button = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      if (!button) return;
+      hoverHandIndex = Number(button.dataset.handIndex);
+      update();
+    });
+    window.addEventListener("resize", () => window.requestAnimationFrame(update));
+  }
+
+  function wrapRender() {
+    if (typeof render !== "function" || render.__bsWrapped) return;
+    const previous = render;
+    render = function () {
+      const result = previous.apply(this, arguments);
+      // The hand is redrawn on render, so a hovered card may no longer be under the pointer.
+      if (hoverHandIndex != null && !document.querySelector(`#hand .v062-hand-card[data-hand-index="${hoverHandIndex}"]:hover`)) hoverHandIndex = null;
+      update();
+      return result;
+    };
+    render.__bsWrapped = true;
+  }
+
+  installStyles();
+  ensurePanel();
+  bind();
+  wrapRender();
+  update();
+  window.CornBoardSide = { version: VERSION, update };
+})();
