@@ -194,5 +194,23 @@
     window.CARD_DB[card.id] = entry;
   }
 
+  // ---- archery pass: shorter range on the cheap long-range shooters ---------------
+  // Ranged Units take no retaliation from melee, and Range 3 for 2 mana made
+  // archery the strongest archetype in every draft run (Corwin 84%, Faelan 75%).
+  // Only printed numbers change, so the cards read exactly as they play.
+  const RANGE_CUTS = {
+    humanum_longbowman: 2,
+    elphin_sylvan_archer: 2,
+    nereid_tidecaller: 2,
+    humanum_eagle_eye_arbalest: 3
+  };
+  for (const [id, range] of Object.entries(RANGE_CUTS)) {
+    const card = window.CARD_DB[id];
+    if (!card) continue;
+    card.range = range;
+    card.keywords = { ...(card.keywords || {}), Ranged: range };
+    if (typeof card.text === "string") card.text = card.text.replace(/Ranged \(\d\)/, `Ranged (${range})`);
+  }
+
   window.CornCardPool = { version: "0.122.0", ids: POOL.map((c) => c.id) };
 })();

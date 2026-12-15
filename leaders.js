@@ -89,8 +89,14 @@
   const ORIGINAL_POWERS = {
     humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Health." },
     nereid_leader: { keyword: "TideSurge", append: " Tide Surge: on your turn, your Units on Water or Flood have +1 Attack." },
-    daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Attack and +1 Health." }
+    daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Health." }
   };
+  // Faelan was the only Leader with Range 3 and topped every draft run (75%):
+  // a Leader that shoots from 3 tiles away is very hard to pin down.
+  if (LEADER_DB.elphin_faelan) {
+    Object.assign(LEADER_DB.elphin_faelan, { range: 2, text: "Ranged (2). Forestwalk." });
+    if (LEADER_DB.elphin_faelan.keywords?.Ranged) LEADER_DB.elphin_faelan.keywords.Ranged = 2;
+  }
   for (const [id, power] of Object.entries(ORIGINAL_POWERS)) {
     const leader = LEADER_DB[id];
     if (!leader) continue;
@@ -152,7 +158,7 @@
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
     TideSurge: "On your turn, your Units on Water or Flood have +1 Attack.",
-    PyreLegion: "Your Units with Ignite enter play with +1 Attack and +1 Health.",
+    PyreLegion: "Your Units with Ignite enter play with +1 Health.",
     MoltenCrown: "Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame."
   };
   for (const [name, text] of Object.entries(KEYWORDS)) {
@@ -230,7 +236,6 @@
       unit.maxHealth += 1;
     }
     if (unit.type !== "Leader" && hasKeyword(unit, "Ignite") && leaderWith(owner, "PyreLegion")) {
-      unit.attack += 1;
       unit.health += 1;
       unit.maxHealth += 1;
     }

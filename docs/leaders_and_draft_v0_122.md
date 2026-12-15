@@ -184,8 +184,52 @@ In the full run each Leader plays only about 24 games, so its result can be off 
 - **Steady across every run:** Corwin 16–3, Nyx'a 14–4 and Faelan 15–5 stay on top.
 - **Lowest here,** though not in their forced tests: Aldreth 6–16, Malgrith 6–18, Seraphine 7–16 and Thalassa 5–10.
 
+## Archery options (v0.122.8)
+**Applied:** Faelan has Ranged (2), down from 3. He was the only Leader with Range 3. A Leader shooting from 3 tiles away is hard to pin down in human games.
+
+The bot almost never attacks with its Leader: with fixed seeds, the 180-game re-run came out identical game for game. In bot games Faelan's results therefore come from his archery cards.
+
+**Tested, not applied** (180 drafted games each, applied temporarily in the browser):
+
+| Option | Corwin / Faelan / Nyx'a | Humanum | Nereids | Elphin | Daemons |
+|---|---|---|---|---|---|
+| Before | 84 / 75 / 78% | 42% | 42% | 59% | 46% |
+| Attacks from 3+ tiles deal 1 less | 63 / 65 / 72% | 38% | 39% | 53% | 57% |
+| All Units capped at Range 2 | 37 / 25 / 39% | 31% | 46% | 36% | 68% |
+| Card numbers only* | 63 / 65 / 67% | 38% | 43% | 50% | 61% |
+
+\* Card numbers only: Longbowman, Sylvan Archer and Tidecaller go to Range 2; Eagle-Eye Arbalest goes from Range 4 to 3.
+
+**What the tests show:**
+- **Every cut to shooting helps Daemons most.** They have only two shooters, so a Daemon trim (Azhkar reached 79%) has to come with any archery cut.
+- **Clarity:** the long-range rule adds something new for players to learn. The card-number option only changes numbers printed on cards, so it reads the same on the card as in play.
+
+## Archery pass applied (v0.122.9)
+**Range cuts.** These are printed numbers only, and they change the starter decks too:
+- Longbowman, Sylvan Archer and Tidecaller: Range 3 → 2.
+- Eagle-Eye Arbalest: Range 4 → 3.
+
+**Daemon trim.** Azhkar's Pyre Legion now gives Ignite Units +1 Health only (was +1 Attack and +1 Health). Azhkar reached 79% once archery was cut.
+
+**Re-run, 180 drafted games:**
+
+| Faction | Before the archery pass | Now |
+|---|---|---|
+| Elphin | 59% | 47–39–4 (52%) |
+| Daemons | 46% | 46–38–6 (51%) |
+| Nereids | 42% | 42–44–4 (47%) |
+| Humanum | 42% | 36–50–4 (40%) |
+
+- **Leader kills:** 21%. **First player:** won 44%. **Bot errors:** none.
+- **Spread:** the factions are within 12 points, the closest so far.
+
+**Leaders** (about 24 games each, so each figure can be off by about 10 points):
+- **Archery Leaders, down from 75–84%:** Corwin 68%, Faelan 65%, Nyx'a 67%.
+- **Morwen:** 63%. **Azhkar:** 50%, down from 79%.
+- **Lowest:** Aldreth 20%, Sylvae 29%.
+
 ## What to look at next
-1. **Archery is still the strongest archetype.** Corwin, Faelan and the Ranged Leader Nyx'a top every run. Oakheart with archery cards went 15–3. Archery as a whole needs toning down, including starter shooters such as Longbowman and Sylvan Archer, not individual pool cards.
+1. **Archery is toned down** (see the archery pass above). Corwin, Faelan and Nyx'a still lead at 65–68%.
 2. **Aldreth** (Artifacts) was never tuned. Drafted decks rarely hold enough Artifacts for her discount to matter.
 3. **The bot can't use some archetypes well:** ambush (Forest approaches), currents (Push and Pull). Human playtests should judge those before more number changes.
 4. **Draft in online rooms** needs server support for picks: step 2 of the draft plan.
