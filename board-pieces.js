@@ -1,0 +1,313 @@
+// v0.118 Phase 3 — tiles and units that show what they do.
+//
+// Tiles
+//   - Forest, Mountain and Water get a drawn emblem instead of a tiny glyph,
+//     and coordinate labels are hidden (press C to show them again).
+//   - Mountains sit raised in a shadow; Mana Wells glow in their holder's colour.
+//   - Move costs ("1 AP", "2 AP") on reachable tiles are larger and outlined.
+//   - With a Forestwalk unit selected, reachable Forest tiles say "Hidden",
+//     because the unit would get Forest cover there (see forest-cover.js).
+// Units
+//   - Attack and Health badges on every token (Health turns red when hurt).
+//   - A facing wedge in the owner's colour, and for Shield units the shaded
+//     front arc where Shield applies.
+//   - Status icons (Poison, Stun, Root, Silence...) on the token's left edge.
+//   - AP pips in a row along the top (they replace the sideways "2 AP" text);
+//     Leaders drawn slightly larger.
+//
+// The board is drawn inside a rotated group, so every badge's position and
+// text is laid out in screen space and converted back into the group's space.
+(function () {
+  "use strict";
+
+  const VERSION = "0.118.0";
+  const NS = "http://www.w3.org/2000/svg";
+  const COORDS_KEY = "cornBoardShowCoords";
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const STATUS_ICONS = {
+    Poison: { glyph: "☠", color: "#7bd389" },
+    Stun: { glyph: "✷", color: "#ffd54a" },
+    Root: { glyph: "⌀", color: "#c79a5b" },
+    Silence: { glyph: "⊘", color: "#b9c2d0" },
+    Nullify: { glyph: "∅", color: "#b9c2d0" },
+    CloakSuppressed: { glyph: "◐", color: "#e0b0ff" }
+  };
+
+  function byId(id) {
+    return document.getElementById(id);
+  }
+
+  function el(tag, attrs, parent) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) node.setAttribute(k, v);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function installStyles() {
+    if (byId("bpStyles")) return;
+    const style = document.createElement("style");
+    style.id = "bpStyles";
+    style.textContent = `
+      #boardSvg text.terrain-icon { display: none !important; }
+      body:not(.bp-show-coords) #boardSvg text.coord-label { display: none !important; }
+      #boardSvg .bp-emblem { pointer-events: none; }
+      #boardSvg polygon.hex.mountain { filter: drop-shadow(0 0 4px rgba(0, 0, 0, .75)); }
+      #boardSvg text.move-cost-label {
+        font-size: 12px !important; font-weight: 800 !important; fill: #fff6d6 !important;
+        paint-order: stroke; stroke: rgba(10, 8, 4, .85); stroke-width: 3px; stroke-linejoin: round;
+      }
+
+      #boardSvg .mana-well-marker-v061 .mana-well-ring-v061 { stroke-width: 3; }
+      ${Object.entries(SEAT_COLORS).map(([seat, color]) => `
+      #boardSvg .mana-well-marker-v061[data-controller="${seat}"] .mana-well-ring-v061 { stroke: ${color} !important; filter: drop-shadow(0 0 6px ${color}); }`).join("")}
+      #boardSvg .mana-well-marker-v061[data-controller="neutral"] .mana-well-ring-v061 { animation: bpWellPulse 2.4s ease-in-out infinite; }
+      @keyframes bpWellPulse { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #boardSvg .mana-well-marker-v061 .mana-well-ring-v061 { animation: none !important; } }
+
+      #boardSvg .bp-hidden-tag { pointer-events: none; }
+      #boardSvg .bp-hidden-tag rect { fill: rgba(18, 60, 30, .92); stroke: #7ddc8f; stroke-width: 1; }
+      #boardSvg .bp-hidden-tag text { fill: #d9ffe0; font: 800 7.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+
+      /* Unit tokens: replace the old HP plate, facing line and status letters. */
+      #boardSvg g.unit-token rect.v067-hp-plate, #boardSvg g.unit-token text.v067-hp-text,
+      #boardSvg g.unit-token line.facing, #boardSvg g.unit-token .v067-ap-text, #boardSvg .ready-ap-text-v062, #boardSvg g.unit-token .status-badge, #boardSvg g.unit-token .status-text { display: none !important; }
+      #boardSvg g.unit-token[data-role="leader"] { transform-box: fill-box; transform-origin: center; transform: scale(1.14); }
+      #boardSvg g.unit-token .v067-token-ring { stroke-width: 3 !important; }
+      ${Object.entries(SEAT_COLORS).map(([seat, color]) => `
+      #boardSvg g.unit-token.${seat.toLowerCase()} .v067-token-ring { stroke: ${color} !important; }`).join("")}
+      #boardSvg .bp-piece { pointer-events: none; }
+      #boardSvg .bp-badge text { font: 800 9.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff; }
+      #boardSvg .bp-badge.atk circle { fill: #3a2a12; stroke: #f0b54a; stroke-width: 1.6; }
+      #boardSvg .bp-badge.hp circle { fill: #2c1414; stroke: #e2685c; stroke-width: 1.6; }
+      #boardSvg .bp-badge.hp.hurt circle { fill: #9c2a22; stroke: #ffb3a8; }
+      #boardSvg .bp-shield-arc { fill: none !important; stroke: #bfe2ff !important; stroke-width: 3.2 !important; stroke-linecap: round; }
+      #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .85) !important; stroke-width: 6 !important; }
+      #boardSvg .bp-status circle { fill: rgba(12, 10, 8, .92); stroke-width: 1.3; }
+      #boardSvg .bp-status text { font: 800 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // ---- geometry -------------------------------------------------------
+
+  // The rotation (degrees) of the board group as seen on screen.
+  function screenAngle(node) {
+    const m = node.getCTM?.();
+    if (!m) return 0;
+    return Math.atan2(m.b, m.a) * 180 / Math.PI;
+  }
+
+  // A screen-space offset turned into the node's local space.
+  function local(dx, dy, angle) {
+    const a = -angle * Math.PI / 180;
+    return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+  }
+
+  function upright(x, y, angle) {
+    return `rotate(${(-angle).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})`;
+  }
+
+  // ---- tiles ----------------------------------------------------------
+
+  const EMBLEMS = {
+    forest: (g) => {
+      el("path", { d: "M-12 6 L-6.5 -6 L-1 6 Z M-3 8 L4 -10 L11 8 Z", fill: "rgba(14, 52, 24, .55)" }, g);
+      el("path", { d: "M-7.3 6 h1.6 v3 h-1.6 Z M3.2 8 h1.6 v3.5 h-1.6 Z", fill: "rgba(40, 24, 10, .55)" }, g);
+    },
+    mountain: (g) => {
+      el("path", { d: "M-13 9 L-3 -9 L2 -1 L5.5 -5 L13 9 Z", fill: "rgba(28, 28, 34, .6)" }, g);
+      el("path", { d: "M-3 -9 L-6.4 -2.9 L-3.2 -4.6 L-0.6 -2.6 Z", fill: "rgba(255, 255, 255, .7)" }, g);
+    },
+    water: (g) => {
+      const wave = "q3 -3.2 6 0 t6 0 t6 0";
+      ["M-9 -5 ", "M-12 1 ", "M-6 7 "].forEach((start) => el("path", { d: start + wave, fill: "none", stroke: "rgba(225, 242, 255, .55)", "stroke-width": 1.8, "stroke-linecap": "round" }, g));
+    }
+  };
+
+  function terrainKind(hex) {
+    for (const kind of Object.keys(EMBLEMS)) if (hex.classList.contains(kind)) return kind;
+    return null;
+  }
+
+  function hexCentre(hex) {
+    const b = hex.getBBox();
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  }
+
+  function decorateTiles(svg) {
+    for (const hex of svg.querySelectorAll("polygon.hex")) {
+      const kind = terrainKind(hex);
+      const existing = hex.bpEmblem;
+      const angle = screenAngle(hex);
+      const c = kind ? hexCentre(hex) : null;
+      const transform = c ? `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${(-angle).toFixed(2)}) translate(0 3)` : "";
+      if (existing && existing.isConnected && existing.dataset.kind === kind) {
+        // Later layers rotate the board after it is drawn, so keep the emblem upright.
+        if (existing.getAttribute("transform") !== transform) existing.setAttribute("transform", transform);
+        continue;
+      }
+      if (existing) existing.remove();
+      hex.bpEmblem = null;
+      if (!kind || !hex.parentNode) continue;
+      const g = el("g", { class: `bp-emblem ${kind}`, transform });
+      g.dataset.kind = kind;
+      EMBLEMS[kind](g);
+      // After the visual-pass bevel and rim, before the tile's labels.
+      let after = hex;
+      while (after.nextElementSibling && /\bvp-(bevel|rim)\b|\bbo-heat\b/.test(after.nextElementSibling.getAttribute("class") || "")) after = after.nextElementSibling;
+      after.after(g);
+      hex.bpEmblem = g;
+    }
+  }
+
+  function forestCoverEligible(unit) {
+    if (!unit || !unit.alive || unit.type === "Leader") return false;
+    if (unit.statuses?.CloakSuppressed) return false;
+    return typeof hasKeyword === "function" && hasKeyword(unit, "Forestwalk");
+  }
+
+  function decorateHiddenPreview(svg) {
+    svg.querySelectorAll(".bp-hidden-tag").forEach((n) => n.remove());
+    const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+    if (!forestCoverEligible(unit) || typeof legalCache === "undefined") return;
+    const moves = Array.isArray(legalCache?.moves) ? legalCache.moves : [];
+    const forest = typeof Terrain !== "undefined" ? Terrain.FOREST : "Forest";
+    for (const pos of moves) {
+      if (typeof terrainAt !== "function" || terrainAt(pos) !== forest) continue;
+      const hex = svg.querySelector(`polygon.hex[data-q="${pos.q}"][data-r="${pos.r}"]`);
+      if (!hex) continue;
+      const c = hexCentre(hex);
+      const angle = screenAngle(hex);
+      const o = local(0, -19, angle);
+      const x = c.x + o.x;
+      const y = c.y + o.y;
+      const tag = el("g", { class: "bp-hidden-tag", transform: upright(x, y, angle) }, hex.parentNode);
+      el("rect", { x: x - 16, y: y - 6, width: 32, height: 12, rx: 6 }, tag);
+      el("text", { x, y }, tag).textContent = "HIDDEN";
+    }
+  }
+
+  // ---- units ----------------------------------------------------------
+
+  function unitFor(token) {
+    const id = token.dataset.v067UnitId;
+    return (state?.units || []).find((u) => u.id === id) || null;
+  }
+
+  function tokenCentre(token) {
+    const body = token.querySelector("circle.body");
+    if (!body) return null;
+    return { x: Number(body.getAttribute("cx")), y: Number(body.getAttribute("cy")), r: Number(body.getAttribute("r")) || 22 };
+  }
+
+  function badge(token, cls, value, at, angle) {
+    const g = el("g", { class: `bp-piece bp-badge ${cls}`, transform: upright(at.x, at.y, angle) }, token);
+    el("circle", { cx: at.x, cy: at.y, r: 8 }, g);
+    el("text", { x: at.x, y: at.y + 0.5 }, g).textContent = String(value);
+    return g;
+  }
+
+  function decorateToken(token) {
+    token.querySelectorAll(".bp-piece").forEach((n) => n.remove());
+    const unit = unitFor(token);
+    const c = tokenCentre(token);
+    if (!unit || !c) return;
+    const angle = screenAngle(token);
+    const at = (dx, dy) => { const o = local(dx, dy, angle); return { x: c.x + o.x, y: c.y + o.y }; };
+    const seatColor = SEAT_COLORS[unit.owner] || "#ddd";
+
+    // Facing: a wedge on the ring, and the Shield front arc.
+    const line = token.querySelector("line.facing");
+    if (line) {
+      const fx = Number(line.getAttribute("x2")) - c.x;
+      const fy = Number(line.getAttribute("y2")) - c.y;
+      const facing = Math.atan2(fy, fx);
+      const pt = (r, a) => `${(c.x + r * Math.cos(a)).toFixed(2)},${(c.y + r * Math.sin(a)).toFixed(2)}`;
+      if (typeof hasKeyword === "function" && hasKeyword(unit, "Shield")) {
+        const r = c.r + 5;
+        const a1 = facing - Math.PI / 2;
+        const a2 = facing + Math.PI / 2;
+        const d = `M${pt(r, a1)} A${r} ${r} 0 0 1 ${pt(r, a2)}`;
+        el("path", { class: "bp-piece bp-shield-arc under", d }, token);
+        el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: "Shield applies to attacks from this side" }));
+      }
+      el("polygon", {
+        class: "bp-piece bp-facing",
+        points: [pt(c.r + 9, facing), pt(c.r + 1, facing - 0.32), pt(c.r + 1, facing + 0.32)].join(" "),
+        fill: seatColor, stroke: "rgba(0, 0, 0, .7)", "stroke-width": 1
+      }, token);
+    }
+
+    // AP pips: a row along the top.
+    const pips = [...token.querySelectorAll("circle.v067-ap-pip")];
+    pips.forEach((pip, i) => {
+      const p = at((i - (pips.length - 1) / 2) * 6.5, -c.r - 3);
+      pip.setAttribute("cx", p.x.toFixed(2));
+      pip.setAttribute("cy", p.y.toFixed(2));
+      pip.setAttribute("r", "2.6");
+    });
+
+    // Attack and Health.
+    const atk = typeof attackValue === "function" ? attackValue(unit) : unit.attack;
+    badge(token, "atk", atk, at(-15, c.r - 2), angle).appendChild(Object.assign(el("title"), { textContent: `Attack ${atk}` }));
+    const hp = badge(token, `hp${unit.health < unit.maxHealth ? " hurt" : ""}`, Math.max(0, unit.health), at(15, c.r - 2), angle);
+    hp.appendChild(Object.assign(el("title"), { textContent: `Health ${Math.max(0, unit.health)}/${unit.maxHealth}` }));
+
+    // Status icons down the left edge.
+    const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v);
+    statuses.slice(0, 3).forEach(([name, value], i) => {
+      const meta = STATUS_ICONS[name] || { glyph: name[0], color: "#e8d8b0" };
+      const p = at(-c.r - 6, -14 + i * 12);
+      const g = el("g", { class: "bp-piece bp-status", transform: upright(p.x, p.y, angle) }, token);
+      el("circle", { cx: p.x, cy: p.y, r: 6, stroke: meta.color }, g);
+      const t = el("text", { x: p.x, y: p.y + 0.4 }, g);
+      t.style.setProperty("fill", meta.color, "important");
+      t.textContent = meta.glyph;
+      el("title", {}, g).textContent = `${name}${typeof value === "number" && value !== true ? ` (${value})` : ""}`;
+    });
+  }
+
+  function decorate() {
+    const svg = byId("boardSvg");
+    if (!svg || typeof state === "undefined" || !state?.units) return;
+    try {
+      decorateTiles(svg);
+      decorateHiddenPreview(svg);
+      svg.querySelectorAll("g.unit-token").forEach(decorateToken);
+    } catch (error) {
+      console.warn("board-pieces: decorate failed", error);
+    }
+  }
+
+  function wrapped(fn) {
+    if (typeof fn !== "function" || fn.__bpWrapped) return fn;
+    const next = function () {
+      const result = fn.apply(this, arguments);
+      decorate();
+      return result;
+    };
+    next.__bpWrapped = true;
+    return next;
+  }
+
+  function bindKeys() {
+    try { if (localStorage.getItem(COORDS_KEY) === "1") document.body.classList.add("bp-show-coords"); } catch {}
+    document.addEventListener("keydown", (event) => {
+      const target = event.target;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "c" && event.key !== "C") return;
+      const on = document.body.classList.toggle("bp-show-coords");
+      try { localStorage.setItem(COORDS_KEY, on ? "1" : "0"); } catch {}
+    });
+  }
+
+  installStyles();
+  // Top-level function bindings in classic scripts can be reassigned from here.
+  if (typeof renderBoard === "function") renderBoard = wrapped(renderBoard);
+  if (typeof render === "function") render = wrapped(render);
+  bindKeys();
+  decorate();
+  window.CornBoardPieces = { version: VERSION, decorate };
+})();

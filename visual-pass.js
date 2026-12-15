@@ -194,7 +194,14 @@
     // Fit inside every ancestor that clips (the panel, its <details>, the
     // hand zone) and the window: the page doesn't scroll, and at some sizes
     // the panel runs past the window's bottom edge.
-    let limit = window.innerHeight;
+    // An ancestor may be slid out of view (the board-first layout tucks the
+    // hand below the window until hovered), so measure as if it were slid in.
+    let slide = 0;
+    for (let node = row.parentElement; node && node !== document.body; node = node.parentElement) {
+      const transform = getComputedStyle(node).transform;
+      if (transform && transform !== "none") slide += new DOMMatrixReadOnly(transform).m42;
+    }
+    let limit = window.innerHeight + slide;
     for (let node = row.parentElement; node && node !== document.body; node = node.parentElement) {
       const style = getComputedStyle(node);
       if (style.overflowY !== "visible" || style.overflowX !== "visible") {
