@@ -91,13 +91,25 @@
 
   let current = null;
 
-  function startMatch(p1, p2, preset, seed) {
+  // leaders: optional { P1: leaderId, P2: leaderId }; otherwise each faction's default Leader.
+  // decks: optional { P1: [cardIds], P2: [cardIds] } to play a custom (e.g. drafted) list.
+  function startMatch(p1, p2, preset, seed, leaders = {}, decks = {}) {
     if (byId("setupSeatCount")) setField("setupSeatCount", "2");
     setField("setupP1Faction", p1);
     setField("setupP2Faction", p2);
+    if (leaders.P1) setField("setupP1Leader", leaders.P1);
+    if (leaders.P2) setField("setupP2Leader", leaders.P2);
     setField("setupTerrainPreset", preset);
     setField("setupTerrainSeed", seed);
     if (byId("setupP2Controller")) setField("setupP2Controller", "bot");
+    for (const seat of ["P1", "P2"]) {
+      if (!decks[seat]) continue;
+      const id = `__sim_${seat}`;
+      const faction = seat === "P1" ? p1 : p2;
+      window.DECK_DB[id] = { id, name: `Simulator deck (${seat})`, faction, targetSize: decks[seat].length, cardIds: [...decks[seat]] };
+      if (typeof v026PopulateSetupDecks === "function") v026PopulateSetupDecks(seat);
+      setField(`setup${seat}Deck`, id);
+    }
     const config = readSetupConfig();
     config.opponentMode = "bot";
     startConfiguredMatch(config);
@@ -107,10 +119,10 @@
     }
   }
 
-  async function playMatch({ p1, p2, preset, seed, maxTurns }) {
+  async function playMatch({ p1, p2, preset, seed, maxTurns, leaders: leaderChoice, decks }) {
     current = { plays: [] };
     const started = performance.now();
-    startMatch(p1, p2, preset, seed);
+    startMatch(p1, p2, preset, seed, leaderChoice || {}, decks || {});
     let steps = 0;
     let errors = 0;
     let lastError = null;
@@ -208,7 +220,23 @@
     patchPage();
     try {
       for (let i = 0; i < games.length && !runState.stop; i++) {
-        const game = await playMatch({ ...games[i], maxTurns: opts.maxTurns });
+        // setupGame(game, index) may return { leaders: {P1, P2}, decks: {P1, P2} } for this game.
+        const extra = opts.setupGame ? (opts.setupGame(games[i], i) || {}) : {};
+        if (!extra.leaders && opts.leaders) extra.leaders = { P1: opts.leaders[games[i].p1], P2: opts.leaders[games[i].p2] };
+        // draft: true → both sides bot-draft a deck (and Leader) from the game's seed.
+        // draft: ["Elphin"] → only those factions draft; the others play their starter deck.
+        if (opts.draft && window.CornDraft && !extra.decks) {
+          extra.leaders = extra.leaders || {};
+          extra.decks = {};
+          for (const [seat, faction] of [["P1", games[i].p1], ["P2", games[i].p2]]) {
+            if (Array.isArray(opts.draft) && !opts.draft.includes(faction)) continue;
+            const drafted = window.CornDraft.autoDraft(faction, `${games[i].seed}|${seat}`);
+            extra.leaders[seat] = drafted.leader;
+            extra.decks[seat] = drafted.cardIds;
+          }
+        }
+        const game = await playMatch({ ...games[i], ...extra, maxTurns: opts.maxTurns });
+        game.leaders = { P1: state.units.find((u) => u.owner === "P1" && u.type === "Leader")?.cardId, P2: state.units.find((u) => u.owner === "P2" && u.type === "Leader")?.cardId };
         results.push(game);
         runState.progress = { done: i + 1, total: games.length };
         if (opts.onProgress) opts.onProgress(runState.progress, game);
