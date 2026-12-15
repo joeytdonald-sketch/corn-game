@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.126.0";
+  const VERSION = "0.127.1";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const SEATS = ["P1", "P2", "P3", "P4"];
@@ -28,6 +28,10 @@
       #zmLayer .zm-tag text { fill: #f6e8c6; font: 800 11px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
       #zmLayer .zm-tag text .zm-seat { fill: var(--zc); }
       #zmLayer .zm-zone.dim { opacity: .35; }
+      #zmLayer .zm-zone.quiet .zm-fill { fill-opacity: .07; }
+      #zmLayer .zm-zone.quiet .zm-pawn { display: none; }
+      #zmLayer .zm-zone.quiet .zm-edge { stroke-width: 3; stroke-opacity: .7; }
+      #zmLayer .zm-zone.quiet .zm-edge-glow { display: none; }
       #zmLayer .zm-zone.hot .zm-fill { fill-opacity: .34; animation: zm-pulse 1.3s ease-in-out infinite; }
       #zmLayer .zm-zone.hot .zm-edge-glow { stroke-opacity: .5; }
       #zmLayer .zm-zone.hot .zm-pawn { fill-opacity: .9; }
@@ -98,6 +102,9 @@
     const mine = seat === state.activePlayer;
     if (picked === "Unit" && mine) group.classList.add("hot");
     else if (picked && picked !== "Unit") group.classList.add("dim");
+    // Moving or targeting: the zone steps back so nothing hides the highlights.
+    else if (busy()) group.classList.add("quiet");
+    const open = highlighted();
 
     // Border: hex edges that only one zone tile uses.
     const edges = new Map();
@@ -108,7 +115,8 @@
       const center = axialToPixel(h);
       sx += center.x;
       sy += center.y;
-      group.appendChild(el("polygon", { class: "zm-fill", points: hexPoints(center) }));
+      // Never tint over a tile the player can move to, place on or target.
+      if (!open.has(`${h.q},${h.r}`)) group.appendChild(el("polygon", { class: "zm-fill", points: hexPoints(center) }));
       const pts = corners(center);
       for (let i = 0; i < 6; i++) {
         const a = pts[i];
@@ -119,7 +127,7 @@
         else edges.set(k, { a, b, count: 1 });
       }
       const occupied = (state.units || []).some((u) => u.alive && sameHex(u.pos, h));
-      if (!occupied && (typeof terrainAt !== "function" || terrainClass(terrainAt(h)) !== "mountain")) {
+      if (!occupied && !open.has(`${h.q},${h.r}`) && (typeof terrainAt !== "function" || terrainClass(terrainAt(h)) !== "mountain")) {
         group.appendChild(pawn(center.x, center.y + 2));
       }
     }
@@ -127,6 +135,9 @@
     group.appendChild(el("path", { class: "zm-edge-glow", d: border }));
     group.appendChild(el("path", { class: "zm-edge", d: border }));
 
+    // The "Units only" tag shows only while placing a Unit: it sits over
+    // board tiles, and at other times it hid where units could move.
+    if (!group.classList.contains("hot")) { layer.appendChild(group); return; }
     // Label just above the zone as seen on screen (zones sit at the board's
     // outer edge, so "outward" would be off the board).
     const cx = sx / cells.length;
@@ -152,6 +163,25 @@
     tag.appendChild(text);
     group.appendChild(tag);
     layer.appendChild(group);
+  }
+
+  // Tiles the game is highlighting as choices right now.
+  function highlighted() {
+    const keys = new Set();
+    try {
+      const cache = legalCache || {};
+      for (const list of [cache.moves, cache.spawns, cache.spellTileTargets]) {
+        for (const h of list || []) keys.add(`${h.q},${h.r}`);
+      }
+      for (const list of [cache.attacks, cache.cardTargets, cache.cardSources, cache.absorbTargets]) {
+        for (const u of list || []) if (u?.pos) keys.add(`${u.pos.q},${u.pos.r}`);
+      }
+    } catch (error) { /* no selection */ }
+    return keys;
+  }
+
+  function busy() {
+    try { return selectedUnitId != null || ["spell_source", "spell_target", "absorb_target"].includes(mode); } catch (error) { return false; }
   }
 
   function decorate() {
