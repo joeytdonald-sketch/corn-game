@@ -40,3 +40,39 @@ humanum_smiths_hammer,205e3669-eb59-4f0b-9801-0358b2f833b9,1,
 humanum_standard_of_dawn,c9261c99-cec7-46d5-9687-ac33148e6d1f,1,
 humanum_tower_shield,8f775231-dc82-43e7-b51c-24078f7cc9a8,2,
 humanum_warhorse_barding,27588026-f965-4f6b-a07a-ca03408eb298,1,
+daemon_abyssal_pyrelord,8d5e35f4-c7c6-407e-9b8e-aef43dd760c8,2,
+daemon_ashborn_thrall,9f4b6cc8-7ce0-4bd0-8a50-5b760fdce45d,0,
+daemon_bloodbound_cultist,fc92ea80-06bd-4204-a72e-9885629a0600,1,
+daemon_brimstone_brute,84ba0083-810b-422c-98b8-d14d2598bbbf,3,
+daemon_chittering_horror,757c96ff-1f9d-4473-b106-e66c96e84f3d,1,
+daemon_cinder_imp,3f58f2bd-c985-47b5-bb51-e5cf20c2271e,1,
+daemon_ember_whelp,32cbb748-10b8-4f10-9561-68d7dc22b415,0,
+daemon_firebrand_cultist,279dfb98-4c02-4f1a-9428-fcd0979d9b31,3,
+daemon_flame_warlock,7801ddad-fd21-42e7-9c2c-d9852c9de9f4,2,
+daemon_hellhound,b4609a6a-f42d-4e1f-946d-27512c8478e9,3,
+daemon_infernal_martyr,c19c991d-dbeb-42de-ac64-eee69b33b93d,3,
+daemon_inferno_drake,996c10cd-d2c8-4095-95dd-84b9676880bd,3,
+daemon_lesser_fiend,b0877540-3396-4224-924c-9560ba8861c8,1,
+daemon_magma_hulk,5bf963c1-8f7a-4f34-968f-eaccc716f7b6,1,
+daemon_martyr_of_ash,2bfcb3d0-8c21-421f-b0ca-af2280911905,1,
+daemon_molten_warden,dc9d2f00-0470-4dd2-b225-13e48e3f79e1,3,
+daemon_obsidian_golem,43f0c4d4-f150-4a6e-a340-d8e85a0b6fff,1,
+daemon_pit_fiend,e218a30c-6f78-4f02-820b-e9f9a8f4a663,0,
+daemon_pyre_zealot,1a634cdc-1de1-4b6c-a8dd-e48e55e60609,1,
+daemon_slag_brute,5468ef2c-611a-4c01-b35e-66b35c409634,3,
+daemon_soul_bomb,50b35aa6-3af2-4983-b938-7251834d93e0,2,
+daemon_ember_sprite,baaf485f-e036-41c2-8745-e438ffe7a990,3,re-run; still a horned flame figure rather than a tiny wisp
+daemon_imp_matron,7a4f6954-1c46-4104-995f-f610f6ab3865,2,re-run with child-sized imp wording
+daemon_imp_trickster,e424192d-1456-4033-8e06-18a2ee5e0841,1,re-run with goblin-sized imp wording
+daemon_blood_tithe,db3d59ef-091d-4ad9-b70a-c996dfc7b71e,2,re-run with spell palette line
+daemon_brimstone_chains,89196e1b-49c6-4bff-a141-14a5e57ddfd1,2,re-run with spell palette line
+daemon_dark_pact,f11d3786-e01f-4fb5-b110-e54ea3321778,0,re-run with spell palette line
+daemon_hellfire_bolt,a5849ad1-31e3-45c8-b99f-f2aaf97176cc,3,re-run with spell palette line
+daemon_hellfire_lance,a0c25c55-3fcf-43d3-9d70-484f0b482958,2,re-run with spell palette line
+daemon_immolate,22d6fb2f-c4d3-4c69-9989-c9ea0f07fa25,2,re-run with spell palette line
+daemon_lava_bath,54b2b07c-2e74-45d4-b8d8-081bd079784d,2,re-run with spell palette line
+daemon_rain_of_cinders,8b1d8dab-a987-482d-9714-fee2c5ab22ce,1,re-run with spell palette line
+daemon_scorched_earth,51ca7462-4c62-4ade-ae48-5dabc47126c3,2,re-run with spell palette line
+daemon_searing_brand,c9fc7877-6548-4afb-b09c-2fc5eca4dc1f,0,re-run with spell palette line
+daemon_swarm_of_embers,d9ce5239-5ea6-4580-80cb-1585151b4d07,2,re-run with spell palette line
+daemon_wildfire,988026ac-179e-407d-b681-b979f5af449a,3,re-run with spell palette line
