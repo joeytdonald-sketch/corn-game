@@ -5,21 +5,21 @@ humanum_corwin,44aaa156-7dbc-4d06-9cef-7ae78fb6e64c,2,full-scene prompt
 humanum_aldreth,84d2c445-9c1d-4e46-a3b2-c66bc69366a0,0,full-scene prompt
 nereid_ondine,0a350078-39ac-4bb5-a1f5-804b09c35a3d,1,full-scene prompt
 nereid_morwen,80f63c82-9e3e-42ef-a85f-582fe8332485,0,full-scene prompt
-nereid_ketos,9448f64c-f05b-48d5-a037-50084bde81da,2,full-scene prompt
+nereid_ketos,db33e478-c58f-4a90-b5d0-a68b55fd1778,0,retake: close-up bust
 elphin_nyxa,52af2353-8c76-41f7-b3c7-409707560c68,0,full-scene prompt
 elphin_oakheart,3ad6be3c-b2b4-4574-914e-a950b70b4190,1,full-scene prompt
 elphin_sylvae,49c5960c-79a8-4508-80c7-32cbab4d7dbc,1,close-up prompt (full scene hid the face)
 daemon_malgrith,22bdeb45-1089-4f87-8676-03d32623a1f2,1,close-up prompt (full scene hid the face)
-daemon_vex,f7b1bd5a-5485-4b0b-9b4b-866ccb649985,1,close-up prompt with female/imps wording
+daemon_vex,b61cdfd5-2009-4680-9dfd-9c75f556e88d,1,retake: imp on shoulder
 daemon_karzul,5adf9969-3552-4d87-952c-61ce240bcd43,1,close-up prompt (full scene hid the face)
 humanum_crossbowman,0c2c9e3d-def2-4925-9d4b-d82c90673f1d,1,
 humanum_field_engineer,b0052c7e-2b25-4f07-b3a8-f0e37987c3c3,2,
 humanum_grand_paladin,bf8fe781-3a12-41de-9033-449922e1db7f,3,
-humanum_knight_errant,21430e83-4c31-48aa-9bdc-eb54862ee772,1,not mounted
+humanum_knight_errant,1fc42d05-4f18-472e-b9f7-04e3437359c5,1,retake: mounted
 humanum_lionheart_champion,446265ed-73f4-4b4f-b0a7-0db4887ee879,1,
 humanum_phalanx_sergeant,2d0ee78b-dfac-4e84-96df-35fb1f1fe88e,0,
 humanum_shieldwall_recruit,909c761b-f7a5-4387-8254-3ab6b31953cb,0,
-humanum_ballista,5c31f21c-14c1-452d-8895-f2521317156e,3,crew with heavy crossbow
+humanum_ballista,61829b65-e2e9-45f1-b335-d9fa23a8fc7a,1,retake: wheeled siege engine
 humanum_siege_sapper,7e685c33-3101-4cee-9ea3-cfb5e9596c32,1,
 humanum_sister_of_mercy,be4a2cd5-3dca-4b80-afb1-34f6ab4b4c71,1,
 humanum_rose_squire,2fe14f9b-efa5-46c2-b505-ea2a700fcba4,2,
@@ -61,7 +61,7 @@ daemon_pit_fiend,e218a30c-6f78-4f02-820b-e9f9a8f4a663,0,
 daemon_pyre_zealot,1a634cdc-1de1-4b6c-a8dd-e48e55e60609,1,
 daemon_slag_brute,5468ef2c-611a-4c01-b35e-66b35c409634,3,
 daemon_soul_bomb,50b35aa6-3af2-4983-b938-7251834d93e0,2,
-daemon_ember_sprite,baaf485f-e036-41c2-8745-e438ffe7a990,3,re-run; still a horned flame figure rather than a tiny wisp
+daemon_ember_sprite,2270a4c3-d47f-4f27-881b-f5c93ac7a7db,2,retake: flame wisp
 daemon_imp_matron,7a4f6954-1c46-4104-995f-f610f6ab3865,2,re-run with child-sized imp wording
 daemon_imp_trickster,e424192d-1456-4033-8e06-18a2ee5e0841,1,re-run with goblin-sized imp wording
 daemon_blood_tithe,db3d59ef-091d-4ad9-b70a-c996dfc7b71e,2,re-run with spell palette line
@@ -95,13 +95,13 @@ nereid_abyssal_renewal,85ae628f-a3bd-42a6-86c2-8e008fa2a5bd,0,
 nereid_breaker_wave,19c7df9e-0973-44a1-aaa1-37fa8d95edfd,3,
 nereid_deep_sting,6a6c2794-d32f-4d23-98ab-35dbdbd3dba6,2,
 nereid_maelstrom,41ee77fa-d528-4e74-a527-1d7ab9d89104,1,
-nereid_tidal_renewal,15267361-8a64-4d1c-bd1a-d8710741518b,3,re-run brighter
+nereid_tidal_renewal,7de065d8-5d12-4929-a28a-50ad76277d77,1,retake: bright
 nereid_undertow,34b11925-84a9-4d0b-ad8b-12dba1f0e70a,2,
 elphin_blightfang_spider,9464d1dd-ab91-4362-bc29-9ce6f267fdac,2,
 elphin_deathcap_lurker,e73cf3ba-f57d-431e-a1c7-bbb96948307e,2,
 elphin_elder_ironbark,8ee96ef5-ebe8-420d-85e2-2c3296098437,0,
 elphin_glade_stalker,28b52b32-c845-467b-9525-a531b9b43b22,3,
-elphin_hawkeye_sentinel,3ee140a5-f47d-4e55-9d1e-d48c48cfe408,2,no hawk in any of the four
+elphin_hawkeye_sentinel,20b95d12-e23a-49e6-a50c-1b8d6135f78d,2,retake: hawk on forearm
 elphin_heartwood_colossus,a9f55eeb-a9a4-49a8-b113-9da144db97cb,1,
 elphin_leafshot_novice,87133e66-a701-4023-b0ca-cf5b4f4f3a95,1,
 elphin_mossback_treant,e641bb26-f2dc-42dc-b7a1-08f0eedee9c1,0,
@@ -110,9 +110,9 @@ elphin_nightblade_huntress,0a428614-a157-4c18-91e2-489d9860403b,1,
 elphin_sapling_guard,ece7f403-9f19-48a9-9856-383728598431,3,
 elphin_shadowleaf_scout,da6dca36-4b90-4c87-bf89-4e1fa224aecc,1,
 elphin_starfall_archer,65a25185-a130-44b8-961d-8f68bbf8088d,3,
-elphin_canopy_strike,252f9bc3-8a65-45a2-a058-72041118c2eb,3,weak: murky leaves; re-run e025b335 was no better
+elphin_canopy_strike,9e49230c-de70-43cc-b088-c6a23051f80a,1,"retake: sunlit, archers visible"
 elphin_entangling_grove,5980eb53-9a97-4433-803c-15a26bb55ea1,0,
 elphin_envenom,d9dc27dd-a4c4-4638-83ea-8fed187a34a3,0,
 elphin_moonlit_volley,85edde50-cd46-450c-913c-db43cf3dd87b,2,
 elphin_plague_bloom,38921e49-89e0-4b6b-919c-e661a071d699,2,
-elphin_wrath_of_the_wildwood,6232e3a8-0fa4-4849-9f01-d370a1ef64be,0,
+elphin_wrath_of_the_wildwood,498038d2-6155-42bb-a24e-a3356d58aece,3,retake: fleeing soldiers

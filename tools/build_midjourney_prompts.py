@@ -35,6 +35,25 @@ BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
           "Blightfang Spider", "Deathcap Lurker", "Elder Ironbark",
           "Heartwood Colossus", "Mossback Treant"}
 BEAST_FRAME = "Character/creature portrait, three-quarter view, full upper body."
+SPELL_FIGURES = "any figures small or silhouetted."
+# Cards whose first pictures missed the subject: the shared framing or light
+# fought the description, so these swap it out. (old, new) pairs, extra --no.
+RETAKES = {
+    "Knight Errant": ([(BEAST_FRAME, "Rider and warhorse, the whole horse in frame.")], ""),
+    "Siege Ballista": ([(BEAST_FRAME, "Siege engine on a battlefield, the whole machine in frame, crew small beside it.")], ", crossbow"),
+    "Ember Sprite": ([(DAEMON_LINE, DAEMON_SPELL_LINE),
+                      (BEAST_FRAME, "Tiny creature, small in a large dark cave, whole body in frame.")],
+                     ", horns, humanoid, person, demon, arms, legs"),
+    "Hawkeye Sentinel": ([], ""),
+    "Ketos, Leviathan-Keeper": ([("Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow.",
+                                  "Close-up bust portrait: head and shoulders fill the frame, face large and sharply lit, eyes one third of the way down from the top, looking at the viewer, no helmet, the whole head inside the frame with a little headroom.")],
+                                ", full body, legs, helmet"),
+    "Tidal Renewal": ([("underwater or storm-sea light.", "bright clear morning sunlight, high-key and luminous.")], ", night, storm"),
+    "Canopy Strike": ([(ELPHIN_SPELL_LINE, "Elphin forest: bright sunlit canopy, golden shafts of light through vivid green leaves."),
+                       (SPELL_FIGURES, "the archers clearly visible and well lit.")], ", night"),
+    "Wrath of the Wildwood": ([(ELPHIN_SPELL_LINE, "Elphin forest magic: golden evening light, vivid greens, glowing green runes in the bark."),
+                               (SPELL_FIGURES, "the fleeing soldiers small but clearly visible in the foreground.")], ", night"),
+}
 
 ENTRY = re.compile(
     r"### (\d+)\. (.+?)\n(.*?)```text\n(.+?)\n```", re.S)
@@ -58,6 +77,10 @@ def main():
             kind = "sea animal" if NEREID_BEAST_LINE in prompt else "creature"
             prompt = prompt.replace(BEAST_FRAME, f"Wild {kind}, whole body in frame.")
             extra_no += ", humanoid, person, armour, weapon"
+        swaps, retake_no = RETAKES.get(name.split(" (")[0], ([], ""))
+        for old, new in swaps:
+            prompt = prompt.replace(old, new)
+        extra_no += retake_no
         # Quoted mood lines make Midjourney paint words onto the picture.
         prompt = re.sub(r' Mood: "[^"]*"', '', prompt)
         prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}{extra}{extra_no}"
