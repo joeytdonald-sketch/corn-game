@@ -351,6 +351,21 @@ function boInstallStyles() {
   style.id = "boStyles";
   style.textContent = `
     .bo-retired { display: none !important; }
+    /* The bar floats right in the hand panel's title bar. When it wraps to a
+       second line it must not hang below the title bar: #hand would then be
+       squeezed beside the float down to a sliver. */
+    summary:has(> #boardOverlayBar)::after { content: ""; display: block; clear: both; }
+    /* In a narrow title bar drop the extras so the bar stays on one line and
+       leaves the height to the cards. The legend is also in each mode's tooltip. */
+    summary:has(> #boardOverlayBar) { container-type: inline-size; container-name: bo-host; }
+    @container bo-host (max-width: 1000px) {
+      .bo-bar .bo-legend, .bo-bar .bo-key, .bo-bar .bo-title { display: none; }
+      .bo-bar { gap: 4px; margin-left: 6px; }
+      .bo-bar button { padding-left: 4px; padding-right: 4px; }
+      /* The mana pips share this line: drop their "P1 Mana" label and shrink them a little. */
+      .mp-hand-mana .mp-seat { display: none; }
+      .mp-hand-mana .mp-pip { width: 15px; height: 15px; }
+    }
     .bo-bar {
       float: right; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px;
       margin-left: 12px; max-width: 100%; font-size: 11px; color: #f1e2b6;
