@@ -46,6 +46,7 @@
         // A Unit card that can't be placed here: picking a unit instead is the
         // normal way to change your mind, unless a spell is already part-cast.
         if (card?.type === "Unit" && !spellProgress?.paid) return previous.apply(this, arguments);
+        window.CornSoundMotion?.play("buzz");
         setMessage(`${unit.name} isn't a legal choice for ${card?.name || "this"}. ${hint()} Click the card again to cancel.`);
         if (typeof render === "function") render();
         return;

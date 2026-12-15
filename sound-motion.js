@@ -1,0 +1,459 @@
+// v0.127 — Sound and movement, first pass.
+//
+// Sounds are made in code with the browser's Web Audio API: no sound files.
+// They are driven by new lines in the action log, so they play the same way
+// for local moves, the bot and other players' moves arriving online.
+//
+// Movement: a unit slides tile by tile along its path, with one click for
+// each AP spent (Water's extra AP clicks twice). New units drop in, and
+// units that die fade out. Pushes and pulls slide too.
+//
+// A small sound button (bottom left) mutes, sets the volume, and turns
+// motion off; settings are kept between visits. Motion is off by default
+// when the system asks for reduced motion.
+(function () {
+  "use strict";
+
+  const VERSION = "0.127.0";
+  const KEY = "cornSoundMotionV1";
+  const STEP_MS = 190;
+  const MAX_BACKLOG_S = 2.5;
+  const reducedBySystem = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+  const settings = Object.assign({ muted: false, volume: 0.6, motion: !reducedBySystem }, readSettings());
+  function readSettings() {
+    try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (error) { return {}; }
+  }
+  function saveSettings() {
+    try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch (error) { /* private mode */ }
+  }
+
+  // ---------------------------------------------------------------- audio
+  let ctx = null;
+  let master = null;
+  let noiseBuffer = null;
+  let cursor = 0;
+
+  function audio() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      ctx = new AC();
+      master = ctx.createGain();
+      master.connect(ctx.destination);
+      applyVolume();
+      noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function applyVolume() {
+    if (master) master.gain.value = settings.muted ? 0 : Math.pow(settings.volume, 1.6) * 0.9;
+  }
+  // Browsers only start audio after the player has clicked or pressed a key.
+  const unlock = () => { audio(); };
+  window.addEventListener("pointerdown", unlock, { capture: true });
+  window.addEventListener("keydown", unlock, { capture: true });
+
+  function tone(t, { freq = 440, to = null, dur = 0.12, type = "sine", gain = 0.3, attack = 0.005 }) {
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + dur);
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(gain, t + attack);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(amp).connect(master);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+  function noise(t, { dur = 0.1, filter = "bandpass", freq = 1200, to = null, q = 1, gain = 0.25, attack = 0.004 }) {
+    const src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    const biquad = ctx.createBiquadFilter();
+    biquad.type = filter;
+    biquad.frequency.setValueAtTime(freq, t);
+    if (to) biquad.frequency.exponentialRampToValueAtTime(to, t + dur);
+    biquad.Q.value = q;
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(gain, t + attack);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(biquad).connect(amp).connect(master);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + dur + 0.02);
+  }
+
+  const SOUNDS = {
+    click: (t, v) => { noise(t, { dur: 0.035, filter: "highpass", freq: 2400, gain: 0.32 * v }); tone(t, { freq: 1900, dur: 0.03, type: "square", gain: 0.05 * v }); },
+    settle: (t, v) => { tone(t, { freq: 190, to: 120, dur: 0.09, type: "triangle", gain: 0.22 * v }); },
+    splash: (t, v) => { noise(t, { dur: 0.28, freq: 700, to: 2200, q: 0.8, gain: 0.22 * v, attack: 0.02 }); },
+    rustle: (t, v) => { noise(t, { dur: 0.2, filter: "highpass", freq: 3500, gain: 0.12 * v, attack: 0.03 }); },
+    turnMine: (t) => { [660, 880, 1320].forEach((f, i) => tone(t + i * 0.09, { freq: f, dur: 0.35, type: "triangle", gain: 0.22 })); },
+    turnOther: (t) => { tone(t, { freq: 440, dur: 0.3, type: "sine", gain: 0.16 }); tone(t + 0.12, { freq: 330, dur: 0.4, type: "sine", gain: 0.14 }); },
+    draw: (t, v) => { noise(t, { dur: 0.08, freq: 2600, to: 5000, q: 1.5, gain: 0.18 * v }); },
+    thud: (t, v) => { tone(t, { freq: 130, to: 48, dur: 0.22, type: "sine", gain: 0.5 * v }); noise(t, { dur: 0.1, filter: "lowpass", freq: 600, gain: 0.25 * v }); },
+    whoosh: (t, v) => { noise(t, { dur: 0.38, freq: 400, to: 2600, q: 2, gain: 0.28 * v, attack: 0.08 }); },
+    clink: (t, v) => { tone(t, { freq: 2350, dur: 0.18, type: "triangle", gain: 0.16 * v }); tone(t + 0.05, { freq: 3150, dur: 0.22, type: "triangle", gain: 0.12 * v }); },
+    mana: (t, v) => { tone(t, { freq: 1480, dur: 0.12, type: "sine", gain: 0.12 * v }); tone(t + 0.05, { freq: 1980, dur: 0.16, type: "sine", gain: 0.1 * v }); },
+    swing: (t, v) => { noise(t, { dur: 0.14, freq: 1800, to: 500, q: 1.2, gain: 0.25 * v, attack: 0.03 }); },
+    hit: (t, v) => { tone(t, { freq: 170, to: 70, dur: 0.14, type: "square", gain: 0.13 * v }); noise(t, { dur: 0.09, filter: "lowpass", freq: 1800, gain: 0.35 * v }); },
+    clank: (t, v) => { tone(t, { freq: 1150, dur: 0.3, type: "triangle", gain: 0.16 * v }); tone(t, { freq: 1730, dur: 0.24, type: "triangle", gain: 0.1 * v }); noise(t, { dur: 0.06, filter: "highpass", freq: 3000, gain: 0.2 * v }); },
+    leaderHit: (t, v) => { tone(t, { freq: 95, to: 38, dur: 0.42, type: "sine", gain: 0.6 * v }); noise(t, { dur: 0.2, filter: "lowpass", freq: 900, gain: 0.35 * v }); },
+    zap: (t, v) => { tone(t, { freq: 950, to: 180, dur: 0.18, type: "sawtooth", gain: 0.09 * v }); },
+    fire: (t, v) => { for (let i = 0; i < 5; i++) noise(t + i * 0.04 + Math.random() * 0.03, { dur: 0.05, filter: "highpass", freq: 1500 + Math.random() * 2000, gain: 0.14 * v }); noise(t, { dur: 0.3, filter: "lowpass", freq: 500, gain: 0.12 * v, attack: 0.05 }); },
+    heal: (t, v) => { tone(t, { freq: 520, to: 790, dur: 0.32, type: "sine", gain: 0.14 * v, attack: 0.04 }); },
+    death: (t, v) => { tone(t, { freq: 420, to: 70, dur: 0.5, type: "triangle", gain: 0.24 * v }); },
+    fallen: (t) => { tone(t, { freq: 110, to: 52, dur: 1.0, type: "sawtooth", gain: 0.12 }); tone(t, { freq: 165, to: 78, dur: 1.0, type: "sine", gain: 0.25 }); },
+    heartbeat: (t, v) => { tone(t, { freq: 62, dur: 0.14, gain: 0.55 * v }); tone(t + 0.2, { freq: 55, dur: 0.16, gain: 0.45 * v }); },
+    buzz: (t) => { tone(t, { freq: 140, dur: 0.16, type: "square", gain: 0.07 }); tone(t, { freq: 147, dur: 0.16, type: "square", gain: 0.05 }); },
+    win: (t) => { [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.13, { freq: f, dur: i === 3 ? 0.8 : 0.3, type: "triangle", gain: 0.22 })); },
+    lose: (t) => { [392, 311, 262].forEach((f, i) => tone(t + i * 0.22, { freq: f, dur: i === 2 ? 0.9 : 0.35, type: "triangle", gain: 0.18 })); }
+  };
+
+  // Play now, or `delay` seconds from now. Sounds from one batch are spread
+  // out so a bot turn doesn't play as one blare; a long backlog is dropped.
+  const history = [];  // the last sounds asked for, for checking by hand
+  function play(name, delay = 0, volume = 1) {
+    history.push({ name, delay: +delay.toFixed(2) });
+    if (history.length > 40) history.shift();
+    if (settings.muted || !SOUNDS[name]) return;
+    const ac = audio();
+    if (!ac || ac.state !== "running") return;
+    if (delay > MAX_BACKLOG_S) return;
+    try { SOUNDS[name](ac.currentTime + 0.01 + delay, volume); } catch (error) { /* ignore a bad node */ }
+  }
+
+  // ---------------------------------------------------------------- motion
+  const known = new Map();  // unit id -> { pos, name, owner, alive, token }
+  const paths = new Map();  // unit id -> [{ from, to, start, dur }] (ms, performance.now)
+  let firstFrame = true;
+  let lastLogLength = 0;
+
+  const keyOf = (p) => `${p.q},${p.r}`;
+  const px = (p) => axialToPixel(p);
+
+  function viewTurn() {
+    try { return window.CornOnline?.turnView?.() || { viewer: state.activePlayer, personal: false }; } catch (error) { return { viewer: state?.activePlayer, personal: false }; }
+  }
+
+  function addSegment(id, from, to, dur) {
+    const list = paths.get(id) || [];
+    const now = performance.now();
+    const lastEnd = list.length ? list[list.length - 1].start + list[list.length - 1].dur : now;
+    const start = Math.max(now, lastEnd);
+    list.push({ from, to, start, dur });
+    paths.set(id, list);
+    return (start - now) / 1000;
+  }
+
+  // Re-apply each unit's remaining path to its freshly drawn token.
+  function animateTokens(board) {
+    const now = performance.now();
+    for (const [id, list] of paths) {
+      const live = list.filter((s) => s.start + s.dur > now);
+      if (!live.length) { paths.delete(id); continue; }
+      paths.set(id, live);
+      const token = board.querySelector(`g.unit-token[data-v067-unit-id="${CSS.escape(id)}"]`);
+      if (!token) continue;
+      const end = px(live[live.length - 1].to);
+      const begin = Math.min(now, live[0].start);
+      const total = live[live.length - 1].start + live[live.length - 1].dur - begin;
+      const frames = [];
+      const at = (p, time) => {
+        const c = px(p);
+        frames.push({ transform: `translate(${(c.x - end.x).toFixed(1)}px, ${(c.y - end.y).toFixed(1)}px)`, offset: Math.min(1, Math.max(0, (time - begin) / total)) });
+      };
+      at(live[0].from, begin);
+      for (const s of live) { at(s.from, s.start); at(s.to, s.start + s.dur); }
+      // Keyframe offsets must not go backwards.
+      for (let i = 1; i < frames.length; i++) frames[i].offset = Math.max(frames[i].offset, frames[i - 1].offset);
+      const wrap = wrapToken(token);
+      const anim = wrap.animate(frames, { duration: total, easing: "linear", fill: "both" });
+      anim.currentTime = now - begin;
+      anim.onfinish = () => anim.cancel();
+    }
+  }
+
+  function wrapToken(token) {
+    if (token.parentNode?.classList?.contains("sm-wrap")) return token.parentNode;
+    const wrap = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    wrap.setAttribute("class", "sm-wrap");
+    token.replaceWith(wrap);
+    wrap.appendChild(token);
+    return wrap;
+  }
+
+  function dropIn(board, id) {
+    const token = board.querySelector(`g.unit-token[data-v067-unit-id="${CSS.escape(id)}"]`);
+    if (!token) return;
+    const wrap = wrapToken(token);
+    wrap.style.transformBox = "fill-box";
+    wrap.style.transformOrigin = "center";
+    wrap.animate([
+      { transform: "translateY(-26px) scale(1.25)", opacity: 0 },
+      { transform: "translateY(0) scale(0.94)", opacity: 1, offset: 0.7 },
+      { transform: "translateY(0) scale(1)", opacity: 1 }
+    ], { duration: 320, easing: "ease-out" });
+  }
+
+  function fadeOut(board, record) {
+    const host = board.querySelector("g.unit-token")?.closest("g:not(.unit-token):not(.sm-wrap)") || board.querySelector("#boardOrientationGroupV053") || board;
+    if (!record.token) return;
+    const ghost = record.token.cloneNode(true);
+    ghost.style.pointerEvents = "none";
+    ghost.style.transformBox = "fill-box";
+    ghost.style.transformOrigin = "center";
+    host.appendChild(ghost);
+    const anim = ghost.animate([
+      { opacity: 1, transform: "scale(1)", filter: "none" },
+      { opacity: 0, transform: "scale(0.55)", filter: "grayscale(1) brightness(0.6)" }
+    ], { duration: 520, easing: "ease-in" });
+    anim.onfinish = () => ghost.remove();
+  }
+
+  // ---------------------------------------------------------------- events
+  function lineSounds(lines) {
+    const { viewer, personal } = viewTurn();
+    const loud = (seat) => (!personal || !seat || seat === viewer ? 1 : 0.7);
+    const leaders = {};
+    for (const u of state.units || []) if (u.type === "Leader") leaders[u.name] = u;
+    let t = 0;
+    const step = (name, gap = 0.12, volume = 1) => { play(name, t, volume); t += gap; };
+    const moves = [];
+
+    for (const raw of lines) {
+      const line = String(raw || "");
+      let m;
+      if ((m = /^(P[1-4]) starts turn\./.exec(line))) {
+        step(personal && m[1] !== viewer ? "turnOther" : "turnMine", 0.35);
+      } else if ((m = /^(P[1-4]) draws /.exec(line))) {
+        step("draw", 0.08, loud(m[1]) * 0.8);
+      } else if ((m = /^(P[1-4]) gains \+\d+ Mana from /.exec(line))) {
+        step("mana", 0.12, loud(m[1]));
+      } else if ((m = /^(P[1-4]) plays .+ for \d+ Mana\./.exec(line))) {
+        step("mana", 0.06, loud(m[1]) * 0.7); step("thud", 0.18, loud(m[1]));
+      } else if ((m = /^(P[1-4]) casts .+ for \d+ Mana\./.exec(line))) {
+        step("mana", 0.06, loud(m[1]) * 0.7); step("whoosh", 0.25, loud(m[1]));
+      } else if ((m = /^(P[1-4]) equips .+ for \d+ Mana\./.exec(line))) {
+        step("mana", 0.06, loud(m[1]) * 0.7); step("clink", 0.18, loud(m[1]));
+      } else if ((m = /^(.+?) moves from \((-?\d+),(-?\d+)\) to \((-?\d+),(-?\d+)\), spending (\d+) AP\./.exec(line))) {
+        moves.push({ name: m[1], from: { q: +m[2], r: +m[3] }, to: { q: +m[4], r: +m[5] }, ap: Math.max(1, +m[6]) });
+      } else if (/ attacks /.test(line)) {
+        step("swing", 0.12);
+      } else if (/(Shield|Armour) reduces/.test(line)) {
+        step("clank", 0.1);
+      } else if ((m = /^(.+?) takes (\d+) (.+?) damage \((-?\d+)\/(\d+)\)\./.exec(line))) {
+        const leader = leaders[m[1]];
+        const kind = m[3];
+        if (/flame/i.test(kind)) step("fire", 0.15);
+        else if (leader) step("leaderHit", 0.2);
+        else if (/combat/.test(kind)) step("hit", 0.14, kind.includes("retaliation") ? 0.7 : 1);
+        else step("zap", 0.14);
+        if (leader && +m[4] > 0 && +m[4] <= +m[5] / 3) step("heartbeat", 0.45);
+      } else if (/ heals \d+/.test(line)) {
+        step("heal", 0.16);
+      } else if (/aflame|sets .* tiles aflame/.test(line)) {
+        step("fire", 0.15);
+      } else if (/floods |Flood/.test(line) && !/put out/.test(line)) {
+        step("splash", 0.15);
+      } else if (/ dies\./.test(line)) {
+        step("death", 0.22);
+      } else if (/Leader has fallen/.test(line)) {
+        step("fallen", 0.6);
+      } else if ((m = /^(P[1-4]) is the last Leader standing|^(P[1-4]) wins/.exec(line))) {
+        const winner = m[1] || m[2];
+        step(personal && winner !== viewer ? "lose" : "win", 0.5);
+      }
+    }
+    return moves;
+  }
+
+  function terrainSound(pos) {
+    try {
+      const cls = terrainClass(terrainAt(pos));
+      if (/water|flood/.test(cls)) return "splash";
+      if (/forest/.test(cls)) return "rustle";
+    } catch (error) { /* no terrain */ }
+    return null;
+  }
+
+  function update() {
+    const board = document.getElementById("boardSvg");
+    if (!board || !state?.units) return;
+    const log = state.log || [];
+    // A new match (log restarted) or the first frame: take things as they are.
+    const reset = firstFrame || log.length < lastLogLength;
+    const lines = reset ? [] : log.slice(lastLogLength);
+    lastLogLength = log.length;
+    if (reset) { known.clear(); paths.clear(); }
+
+    const moves = lines.length ? lineSounds(lines) : [];
+    const byName = {};
+    for (const mv of moves) (byName[mv.name] ||= []).push(mv);
+
+    const seen = new Set();
+    for (const unit of state.units) {
+      const before = known.get(unit.id);
+      seen.add(unit.id);
+      if (!unit.alive) {
+        if (before?.alive && settings.motion && !reset) fadeOut(board, before);
+        known.set(unit.id, { ...before, alive: false });
+        continue;
+      }
+      if (!before?.alive && !reset && !firstFrame) {
+        if (settings.motion) dropIn(board, unit.id);
+      } else if (before && keyOf(before.pos) !== keyOf(unit.pos)) {
+        // The logged steps for this unit, if they lead to where it is now.
+        const steps = byName[unit.name] || [];
+        const chain = steps.length && keyOf(steps[0].from) === keyOf(before.pos) && keyOf(steps[steps.length - 1].to) === keyOf(unit.pos) ? steps : null;
+        if (chain) {
+          delete byName[unit.name];
+          for (const mv of chain) {
+            const dur = STEP_MS * mv.ap;
+            const delay = settings.motion ? addSegment(unit.id, mv.from, mv.to, dur) : 0;
+            for (let i = 0; i < mv.ap; i++) play("click", delay + (i * dur) / mv.ap / 1000);
+            const land = terrainSound(mv.to);
+            play(land || "settle", delay + dur / 1000 - 0.03, land ? 0.8 : 1);
+          }
+        } else if (settings.motion) {
+          // Pushed, pulled or otherwise moved without a step: slide straight there.
+          addSegment(unit.id, before.pos, unit.pos, 260);
+        }
+      }
+      known.set(unit.id, { pos: { ...unit.pos }, name: unit.name, owner: unit.owner, alive: true, token: before?.token || null });
+    }
+    // Units taken off the board (an eliminated player's army) fade out too.
+    for (const [id, record] of known) {
+      if (!seen.has(id) && record.alive) {
+        if (settings.motion && !reset) fadeOut(board, record);
+        record.alive = false;
+      }
+    }
+    if (settings.motion) animateTokens(board);
+    // Remember each token as drawn, to fade it out if the unit dies.
+    board.querySelectorAll("g.unit-token[data-v067-unit-id]").forEach((token) => {
+      const record = known.get(token.dataset.v067UnitId);
+      if (record) record.token = token;
+    });
+    firstFrame = false;
+  }
+
+  // ---------------------------------------------------------------- controls
+  function installControls() {
+    if (document.getElementById("smControls")) return;
+    const style = document.createElement("style");
+    style.textContent = `
+      #smControls { position: fixed; left: 12px; bottom: 12px; z-index: 140; font: 600 12px system-ui, sans-serif; color: #f4e6c4; }
+      /* Normally it sits at the start of the board's Overlay bar, above the hand. */
+      #smControls.sm-docked { position: relative; left: auto; bottom: auto; display: inline-block; margin-right: 8px; vertical-align: middle; }
+      #smControls.sm-docked > button { width: 26px !important; height: 26px !important; min-height: 0 !important; }
+      #smControls.sm-docked > button svg { width: 15px; height: 15px; }
+      #smControls > button { width: 38px; height: 38px; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer;
+        background: linear-gradient(180deg, #3c2d14, #1d150a) !important; border: 1px solid rgba(233, 200, 115, .7); box-shadow: 0 4px 12px rgba(0,0,0,.55); }
+      #smControls > button svg { width: 20px; height: 20px; fill: none; stroke: #f2d488; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .sm-panel { position: fixed; z-index: 150; width: 210px; font: 600 12px system-ui, sans-serif; color: #f4e6c4; padding: 12px; border-radius: 12px; display: grid; gap: 10px;
+        background: rgba(20, 15, 9, .97); border: 1px solid rgba(233, 200, 115, .55); box-shadow: 0 10px 28px rgba(0,0,0,.6); }
+      .sm-panel[hidden] { display: none; }
+      .sm-panel label { display: flex; align-items: center; gap: 8px; }
+      .sm-panel input[type=range] { flex: 1; accent-color: #d9a93e; }
+      .sm-panel input[type=checkbox] { accent-color: #d9a93e; }
+      .sm-panel .sm-title { font: 700 13px Georgia, serif; color: #ffe39a; }
+    `;
+    document.head.appendChild(style);
+    const box = document.createElement("div");
+    box.id = "smControls";
+    box.innerHTML = `
+      <button type="button" aria-label="Sound and motion settings" aria-expanded="false" aria-controls="smPanel"></button>`;
+    // The panel lives outside the Overlay bar: that bar sits in the hand
+    // panel's fold-away header, which swallows clicks on checkboxes.
+    const panel = document.createElement("div");
+    panel.id = "smPanel";
+    panel.className = "sm-panel";
+    panel.hidden = true;
+    panel.innerHTML = `
+        <div class="sm-title">Sound and motion</div>
+        <label><input type="checkbox" data-sm="sound"> Sound</label>
+        <label>Volume <input type="range" min="0" max="1" step="0.05" data-sm="volume"></label>
+        <label><input type="checkbox" data-sm="motion"> Movement animation</label>`;
+    document.body.appendChild(panel);
+    dock(box);
+    setInterval(() => dock(box), 1500);
+    const button = box.querySelector("button");
+    const sound = panel.querySelector('[data-sm="sound"]');
+    const volume = panel.querySelector('[data-sm="volume"]');
+    const motion = panel.querySelector('[data-sm="motion"]');
+    const icon = () => {
+      button.innerHTML = settings.muted
+        ? `<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>`
+        : `<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>`;
+      button.title = settings.muted ? "Sound off" : "Sound on";
+      sound.checked = !settings.muted;
+      volume.value = settings.volume;
+      motion.checked = settings.motion;
+    };
+    icon();
+    button.addEventListener("click", () => {
+      panel.hidden = !panel.hidden;
+      button.setAttribute("aria-expanded", String(!panel.hidden));
+      follow();
+    });
+    // The hand panel grows when the pointer is over it, moving the button:
+    // keep the panel just above the button while it is open.
+    function follow() {
+      if (panel.hidden) return;
+      const r = button.getBoundingClientRect();
+      panel.style.left = `${Math.max(8, Math.round(r.left))}px`;
+      panel.style.bottom = `${Math.round(window.innerHeight - r.top + 8)}px`;
+      requestAnimationFrame(follow);
+    }
+    document.addEventListener("click", (event) => {
+      if (!box.contains(event.target) && !panel.contains(event.target)) { panel.hidden = true; button.setAttribute("aria-expanded", "false"); }
+    });
+    sound.addEventListener("change", () => { settings.muted = !sound.checked; applyVolume(); saveSettings(); icon(); if (!settings.muted) play("click"); });
+    volume.addEventListener("input", () => { settings.volume = +volume.value; if (settings.muted) settings.muted = false; applyVolume(); saveSettings(); icon(); });
+    volume.addEventListener("change", () => play("thud"));
+    motion.addEventListener("change", () => { settings.motion = motion.checked; saveSettings(); if (!settings.motion) paths.clear(); });
+  }
+
+  function dock(box) {
+    const bar = document.getElementById("boardOverlayBar");
+    if (bar && bar.getClientRects().length) {
+      if (box.parentNode !== bar) { bar.prepend(box); box.classList.add("sm-docked"); }
+    } else if (box.parentNode !== document.body) {
+      document.body.appendChild(box);
+      box.classList.remove("sm-docked");
+    }
+  }
+
+  // ---------------------------------------------------------------- hooks
+  if (typeof render === "function" && !render.__smWrapped) {
+    const previous = render;
+    render = function () {
+      const result = previous.apply(this, arguments);
+      try { update(); } catch (error) { console.warn("Sound/motion:", error); }
+      return result;
+    };
+    render.__smWrapped = true;
+  }
+
+  // A board click that changed nothing (an illegal tile or target) buzzes.
+  if (typeof onHexClick === "function" && !onHexClick.__smWrapped) {
+    const previous = onHexClick;
+    onHexClick = function () {
+      const snap = () => JSON.stringify([state?.log?.length, mode, selectedUnitId, selectedCardIndex]);
+      const before = snap();
+      const holding = selectedUnitId != null || selectedCardIndex != null;
+      const result = previous.apply(this, arguments);
+      if (holding && snap() === before) play("buzz");
+      return result;
+    };
+    onHexClick.__smWrapped = true;
+  }
+
+  installControls();
+  window.CornSoundMotion = { version: VERSION, play, settings, update, history };
+})();
