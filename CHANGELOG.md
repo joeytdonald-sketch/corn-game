@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.130.1 (2026-12-16)
+
+- Fixed: Daemon creatures showed as plain blue discs on the board. The art
+  lookup only knew the Humanum, Nereid and Elphin folders and looked for
+  Daemon art under "neutral", where it doesn't exist. It now finds
+  `assets/art/daemons/`, and for any other faction it uses the folder named
+  in the card's own art path, so new factions show their art without code
+  changes.
+- Daemon tokens have their own colours (dark ember body, orange ring) instead
+  of the default.
+
 ## v0.130.0 (2026-12-16): tile review
 
 - Burning tiles now look on fire: a glowing ember floor, three animated

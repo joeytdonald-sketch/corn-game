@@ -403,6 +403,9 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const style = document.createElement("style");
   style.textContent = `
+    .unit-token.v067-token.unit-faction-daemons .body { fill: rgba(70, 18, 10, .97); stroke: #ff8a3d; }
+    .unit-faction-daemons .v067-token-ring { stroke: rgba(255, 150, 80, .95); }
+    .unit-faction-daemons .v067-token-glyph { fill: #ffd2a0; }
     #boardSvg .dm-flame { pointer-events: none; }
     #boardSvg .dm-flame polygon { fill: url(#dmFlameFill); stroke: #ffcf5a; stroke-width: 2.6; animation: dmFlicker 1.4s ease-in-out infinite alternate; }
     #boardSvg .dm-flame path { fill: #ff7a1a; stroke: #5a0d02; stroke-width: .9; }

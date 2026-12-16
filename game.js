@@ -10192,6 +10192,7 @@ function v067FactionSlugForUnit(unit) {
   if (/humanum/i.test(faction)) return "humanum";
   if (/nereid/i.test(faction)) return "nereids";
   if (/elphin|elf/i.test(faction)) return "elphin";
+  if (/daemon/i.test(faction)) return "daemons";
   return "neutral";
 }
 
@@ -11164,6 +11165,10 @@ function v070FolderForCard(cardId, card = null) {
   if (faction.includes("humanum") || String(cardId).startsWith("humanum_")) return "humanum";
   if (faction.includes("nereid") || String(cardId).startsWith("nereid_")) return "nereids";
   if (faction.includes("elphin") || faction.includes("elf") || String(cardId).startsWith("elphin_")) return "elphin";
+  if (faction.includes("daemon") || String(cardId).startsWith("daemon_")) return "daemons";
+  // Any other faction: use the folder named in the card's own art path, if it has one.
+  const own = /assets\/art\/([a-z0-9_-]+)\//i.exec(String(c.artOnlySrc || c.image || ""));
+  if (own && own[1] !== "leaders") return own[1];
   return "neutral";
 }
 
