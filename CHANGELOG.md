@@ -12,6 +12,21 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.130.2 (2026-12-16): missing art
+
+- An art check of all 185 cards and Leaders found that 117 had their painting
+  but no thumbnail and no full card image: every Daemon card, the whole draft
+  card pool, the newer Leaders and a few older cards (including the two
+  Nereid cards that always showed errors). Views that asked for those showed
+  broken images or loaded the 3–4 MB painting for a small hand card.
+- Made the 117 missing thumbnails (256×384, same as the others).
+  `tools/build_art_manifest.py` now makes a thumbnail for any new painting
+  automatically and lists which thumbnails and card renders exist.
+- New `art-lookup.js`: if a thumbnail or full card render doesn't exist, the
+  game uses the card's painting instead of a broken image.
+- After the fix, every image path for every card resolves to a real file,
+  and a 4-turn game loaded no missing images.
+
 ## v0.130.1 (2026-12-16)
 
 - Fixed: Daemon creatures showed as plain blue discs on the board. The art
