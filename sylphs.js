@@ -39,13 +39,13 @@
       { text: "Flying. Gust (1).", flavour: "A breath of wind with opinions." }),
     U("gale", "sylph_windcaller_adept", "Windcaller Adept", 2, 1, 4, { Ranged: 2, Gust: 1 },
       { text: "Ranged (2). Gust (1).", flavour: "She points, and the wind obeys." }),
-    U("gale", "sylph_gale_dancer", "Gale Dancer", 2, 2, 4, { Gust: 1, Tailwind: 1 },
+    U("gale", "sylph_gale_dancer", "Gale Dancer", 2, 2, 5, { Gust: 1, Tailwind: 1 },
       { text: "Gust (1). Tailwind.", flavour: "Her steps stir the air. Her partners stir the battlefield." }),
     U("gale", "sylph_gale_lancer", "Gale Lancer", 3, 3, 4, { Flying: 1, Gust: 1 },
       { move: 3, text: "Flying. Gust (1). Move 3.", flavour: "The lance hits. The wind finishes the job." }),
     U("gale", "sylph_cyclone_elemental", "Cyclone Elemental", 5, 3, 7, { Reactive: 1, Gust: 2 },
       { text: "Reactive. Gust (2).", flavour: "Walk into it and you'll walk out somewhere else." }),
-    U("gale", "sylph_hurricane_djinn", "Hurricane Djinn", 7, 6, 8, { Flying: 1, Gust: 2 },
+    U("gale", "sylph_hurricane_djinn", "Hurricane Djinn", 6, 6, 8, { Flying: 1, Gust: 2 },
       { move: 3, text: "Flying. Gust (2). Move 3.", flavour: "It was bottled once. The bottle is still falling." }),
     S("gale", "sylph_gust_of_wind", "Gust of Wind", 1, "enemy", { kind: "gust", amount: 2 },
       { targetRange: 3, text: "Range 3. Push target enemy 2 tiles away from the caster. A blow if it has nowhere to go.", flavour: "Not a strike. A suggestion, very firmly put." }),
@@ -57,11 +57,11 @@
       { text: "Equipped Unit gains +1 Attack and Gust (1).", flavour: "Twin blades that sing the wind's song." }),
 
     // ---- Storm: Static and Chain lightning ----------------------------------------------------
-    U("storm", "sylph_static_wisp", "Static Wisp", 1, 1, 2, { Flying: 1, Static: 1 },
+    U("storm", "sylph_static_wisp", "Static Wisp", 1, 1, 3, { Flying: 1, Static: 1 },
       { text: "Flying. Static (1).", flavour: "Touch it. Go on. Everyone does once." }),
     U("storm", "sylph_stormcrow", "Stormcrow", 2, 2, 3, { Flying: 1, Static: 1 },
       { move: 3, text: "Flying. Static (1). Move 3.", flavour: "Crows gather before a storm. These ones bring it." }),
-    U("storm", "sylph_storm_acolyte", "Storm Acolyte", 2, 1, 4, { Static: 1 },
+    U("storm", "sylph_storm_acolyte", "Storm Acolyte", 2, 2, 4, { Static: 1 },
       { text: "Static (1).", flavour: "Her hair stands on end. So will yours." }),
     U("storm", "sylph_spark_sentry", "Spark Sentry", 3, 2, 6, { Taunt: 1, Static: 1 },
       { text: "Taunt. Static (1).", flavour: "It hums. It crackles. It holds the pass." }),
@@ -75,7 +75,7 @@
       { text: "Deal 2 damage, then 2 damage to the nearest other enemy within 2 of it (Chain 1).", flavour: "It never strikes just once." }),
     S("storm", "sylph_thunderclap", "Thunderclap", 2, "enemy", { kind: "damage_status", amount: 1, status: "Stun", duration: 1 },
       { text: "Deal 1 damage. Stun (1).", flavour: "The sound alone knocks men flat." }),
-    S("storm", "sylph_chain_lightning", "Chain Lightning", 4, "enemy", { kind: "chain", amount: 2, jumps: 2, reach: 2 },
+    S("storm", "sylph_chain_lightning", "Chain Lightning", 3, "enemy", { kind: "chain", amount: 2, jumps: 2, reach: 2 },
       { text: "Deal 2 damage, then jump twice: 2 damage to the nearest other enemy within 2 of the last one hit (Chain 2).", flavour: "Three strikes. One spell." }),
     S("storm", "sylph_eye_of_the_storm", "Eye of the Storm", 5, "enemy", { kind: "area", amount: 2, radius: 1 },
       { text: "Deal 2 damage to target enemy and each enemy next to it.", flavour: "Calm in the middle. Nowhere else." }),
@@ -111,15 +111,15 @@
       { text: "Flying. Perch.", flavour: "From up there, she sees everything coming." }),
     U("peaks", "sylph_cloud_sentinel", "Cloud Sentinel", 2, 2, 4, { Flying: 1, Taunt: 1, Perch: 1 },
       { move: 1, text: "Flying. Taunt. Perch. Move 1.", flavour: "It guards the high passes. It has never been passed." }),
-    U("peaks", "sylph_crag_archer", "Crag Archer", 3, 2, 4, { Ranged: 2, Flying: 1, Perch: 1 },
+    U("peaks", "sylph_crag_archer", "Crag Archer", 3, 2, 5, { Ranged: 2, Flying: 1, Perch: 1 },
       { text: "Ranged (2). Flying. Perch.", flavour: "Arrows fall further from a mountaintop." }),
-    U("peaks", "sylph_crag_hermit", "Crag Hermit", 3, 2, 5, { Flying: 1, Taunt: 1, Cragcall: 1 },
+    U("peaks", "sylph_crag_hermit", "Crag Hermit", 3, 3, 5, { Flying: 1, Taunt: 1, Cragcall: 1 },
       { text: "Flying. Taunt. Cragcall.", flavour: "He sings to the stone, and the stone stands up." }),
     U("peaks", "sylph_peak_warden", "Peak Warden", 4, 4, 7, { Flying: 1, Taunt: 1, Armour: 1, Perch: 1 },
       { move: 1, text: "Flying. Taunt. Armour (1). Perch. Move 1.", flavour: "The mountain has a guardian. The guardian has a mountain." }),
     U("peaks", "sylph_eyrie_sniper", "Eyrie Sniper", 5, 3, 5, { Ranged: 3, Flying: 1, Perch: 1 },
       { text: "Ranged (3). Flying. Perch.", flavour: "Three valleys away, and still too close." }),
-    U("peaks", "sylph_thunderpeak_colossus", "Thunderpeak Colossus", 6, 5, 8, { Flying: 1, Armour: 1, Perch: 1, Cragcall: 1 },
+    U("peaks", "sylph_thunderpeak_colossus", "Thunderpeak Colossus", 5, 5, 8, { Flying: 1, Armour: 1, Perch: 1, Cragcall: 1 },
       { move: 1, text: "Flying. Armour (1). Perch. Cragcall. Move 1.", flavour: "A mountain that decided to come down and fight." }),
     S("peaks", "sylph_raise_the_crag", "Raise the Crag", 1, "tile", [{ kind: "crag" }, { kind: "draw", amount: 1 }],
       { targetRange: 3, text: "Range 3. An empty tile becomes a Mountain (not Water, a Mana Well, a Building or a player zone). Draw a card.", flavour: "The ground rises up to meet the sky." }),
@@ -142,17 +142,17 @@
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction: F, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const LEADERS = [
-    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 12, 2, 2, { Ranged: 2, Flying: 1, Galeforce: 1 },
+    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 13, 2, 2, { Ranged: 2, Flying: 1, Galeforce: 1 },
       "Ranged (2). Flying. Galeforce: an enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1.",
       "She doesn't fight the wind. She is the wind."),
-    L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 12, 2, 2, { Ranged: 2, Conductor: 1 },
+    L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 13, 2, 2, { Ranged: 2, Conductor: 1 },
       "Ranged (2). Conductor: your Chain spells jump one extra time, and your Static Units deal 1 more damage.",
       "Thunder is just the sky clearing its throat before he speaks."),
     L("sylph_aeris", "wings", "Aeris, Wing-Marshal", 3, 11, 3, 1, { Flying: 1, Skyhost: 1 },
       "Flying. Skyhost: your Flying Units enter play with +1 Attack.",
       "A thousand wings, and every one of them answers to her."),
     L("sylph_nimbus", "peaks", "Nimbus, Keeper of the Eyrie", 2, 13, 2, 1, { Flying: 1, Perch: 1, Eyrie: 1 },
-      "Flying. Perch. Eyrie: at the start of your turn, if no Mountain is next to Nimbus, raise one on an empty tile next to it.",
+      "Flying. Perch. Eyrie: at the start of your turn, if no Mountain is next to Nimbus, raise one on an empty tile next to it. Then your Units on a Mountain heal 1.",
       "He has lived on the mountaintop so long, the mountain follows him down.")
   ];
   for (const leader of LEADERS) {
@@ -169,7 +169,7 @@
     Galeforce: "An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1.",
     Conductor: "Your Chain spells jump one extra time, and your Static Units deal 1 more damage.",
     Skyhost: "Your Flying Units enter play with +1 Attack.",
-    Eyrie: "At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it."
+    Eyrie: "At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1."
   };
   for (const [name, text] of Object.entries(LEADER_KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text };

@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.131.2 (2026-12-16): Sylph balance pass
+
+Sylphs won 32.5% of drafted bot games (0 of 10 against Nereids), with Gale
+(Zephyra) and Storm (Voltaris) the weakest. Changes:
+
+- **Zephyra**: Health 12 to 13.
+- **Eyrie** (Nimbus): your Units on a Mountain also heal 1 at the start of your turn.
+- **Voltaris**: Health 12 to 13.
+- Gale: Gale Dancer 2/5 (was 2/4); Hurricane Djinn costs 6 (was 7).
+- Storm: Static Wisp 1/3 (was 1/2); Storm Acolyte 2/4 (was 1/4); Chain Lightning costs 3 (was 4).
+- Peaks: Crag Archer 2/5 (was 2/4); Crag Hermit 3/5 (was 2/5);
+  Thunderpeak Colossus costs 5 (was 6).
+
+Result: Sylphs win 52.5% with drafted decks (was 32.5%) and 52.5% with the
+starter deck (was 42.5%), over 40 games each against the other four factions.
+A tried change (Galeforce pushes deal 1 even when the enemy moves) pushed the
+Gust-heavy starter deck to 75%, so it was dropped. Zephyra is still the weakest
+Leader in drafted games (2 of 7, a small sample).
+Rules tests: 46 of 46 (new: Galeforce, Eyrie).
+
 ## v0.131.1 (2026-12-16): placeholder art on the board
 
 - Units and Leaders whose paintings aren't saved yet (the new cards and the

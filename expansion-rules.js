@@ -44,7 +44,7 @@
   "use strict";
 
   if (typeof makeUnitFromCard !== "function" || !window.CARD_DB) return;
-  const VERSION = "0.131.0";
+  const VERSION = "0.131.2";
 
   const live = () => typeof state !== "undefined" && state && Array.isArray(state.units);
   const alliesOf = (owner) => state.units.filter((u) => u.alive && u.owner === owner);
@@ -87,9 +87,11 @@
   // ---- forced movement with blows --------------------------------------------------------
   // Push the target `amount` tiles away from `from`. Each step it can't take is a
   // blow: 1 damage (2 with Zephyra's Galeforce) and the push stops.
+  function galeforce(owner) {
+    return state.units.some((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Galeforce"));
+  }
   function blowDamage(owner) {
-    const lead = state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Galeforce"));
-    return lead ? 2 : 1;
+    return galeforce(owner) ? 2 : 1;
   }
   function gustPush(target, from, amount, owner, why) {
     if (!target?.alive || !from) return;
@@ -237,6 +239,8 @@
       const spot = cragSpotNear(nimbus.pos, playerId);
       if (spot) raiseCrag(spot, `${nimbus.name}'s Eyrie`);
     }
+    // ...and the Eyrie shelters its own: your Units on a Mountain heal 1.
+    if (nimbus) for (const u of mine) if (isMountain(u.pos) && u.health < u.maxHealth) healUnit(u, 1);
     return result;
   };
 

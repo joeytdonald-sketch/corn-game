@@ -438,6 +438,40 @@
     g.eq(f.blow, 1, "forecast shows the blow");
   });
 
+  test("Expansion", "Galeforce: a blow deals 2; a push that moves deals nothing extra", (g) => {
+    const lead = () => G("state").units.find((u) => u.owner === "P1" && u.type === "Leader");
+    scene();
+    lead().keywords = { ...(lead().keywords || {}), Galeforce: 1 };
+    const a = unit("P1", C, { attack: 1, health: 6, keywords: { Gust: 1 } });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 6 });
+    W.attackUnit(a, d);
+    g.eq(d.health, 5, "pushed: the hit only");
+    scene();
+    lead().keywords = { ...(lead().keywords || {}), Galeforce: 1 };
+    const a2 = unit("P1", C, { attack: 1, health: 6, keywords: { Gust: 1 } });
+    const d2 = unit("P2", step(C, 0), { attack: 0, health: 6 });
+    for (const h of W.neighbors(d2.pos)) if (W.distance(h, a2.pos) > 1) setTerrain(h, "Mountain");
+    const f = W.v065CombatForecast(a2, d2);
+    W.attackUnit(a2, d2);
+    g.eq(d2.health, 3, "hit + Galeforce blow (2)");
+    g.eq(f.blow, 2, "forecast shows the 2-damage blow");
+    delete lead().keywords.Galeforce;
+  });
+
+  test("Expansion", "Eyrie: Units on a Mountain heal 1 at the start of the turn", (g) => {
+    scene();
+    const lead = G("state").units.find((u) => u.owner === "P1" && u.type === "Leader");
+    lead.keywords = { ...(lead.keywords || {}), Eyrie: 1 };
+    const high = unit("P1", C, { health: 6, keywords: { Flying: 1 } });
+    const low = unit("P1", step(step(C, 3), 3), { health: 6 });
+    high.health = 3; low.health = 3;
+    setTerrain(C, "Mountain");
+    W.startTurn("P1");
+    g.eq(high.health, 4, "on a Mountain: healed 1");
+    g.eq(low.health, 3, "on Plains: not healed");
+    delete lead.keywords.Eyrie;
+  });
+
   test("Expansion", "Drag pulls a ranged target 1 tile closer", (g) => {
     scene();
     const a = unit("P1", C, { attack: 1, health: 6, range: 2, keywords: { Ranged: 2, Drag: 1 } });
@@ -603,7 +637,7 @@
       try { W.attackUnit(a, d); } catch { continue; }
       runs++;
       const got = { dealt: dh - Math.max(0, d.health), dies: !d.alive, taken: ah - Math.max(0, a.health) };
-      const total = f.damage + (f.lastWishToTarget || 0);
+      const total = f.damage + (f.lastWishToTarget || 0) + (f.blow || 0);
       const want = { dealt: f.targetDies ? Math.min(dh, total) : total, dies: f.targetDies, taken: f.attackerDies ? Math.min(ah, f.attackerDamageTaken) : f.attackerDamageTaken };
       if (got.dies) got.dealt = Math.min(got.dealt, dh);
       if (got.dealt !== want.dealt || got.dies !== want.dies || got.taken !== want.taken) {

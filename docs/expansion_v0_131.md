@@ -34,7 +34,7 @@ and no healing beyond two spells.
 | Gale | Zephyra, the Gale Queen | Galeforce: blows deal 2, not 1 | Gust Units and wind spells throw enemies into walls |
 | Storm | Voltaris, Storm Herald | Conductor: Chains jump once more; Static deals 1 more | Cheap spells, each one setting off Static |
 | Wings | Aeris, Wing-Marshal | Skyhost: Flying Units enter play with +1 Attack | Fast fliers and Tailwind that hit anywhere |
-| Peaks | Nimbus, Keeper of the Eyrie | Eyrie: keeps a Mountain next to Nimbus | Raise Mountains, fight from them with Perch |
+| Peaks | Nimbus, Keeper of the Eyrie | Eyrie: keeps a Mountain next to Nimbus; Units on Mountains heal 1 | Raise Mountains, fight from them with Perch |
 
 Starter deck: Zephyra with Gale and Wings Units, a little Storm (30 cards).
 Draft core: 10 cheap cards, as for the other factions.
