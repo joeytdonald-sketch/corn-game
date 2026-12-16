@@ -12,6 +12,23 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.137.0 (2026-12-16): trial boards for objective tiles
+
+- Three trial boards, off unless you add one to the address:
+  `?trial=portal`, `?trial=ruins` or `?trial=sanctuary`.
+  - Portal: a linked pair at (-3,3) and (3,-3); moving onto one steps you out
+    of the other, if it is empty.
+  - Ruins at (-4,0) and (4,0): your Unit there draws a card at the start of
+    your turn; 2 cards per Ruins.
+  - Sanctuary at the same two tiles: your Unit or Leader there heals 2 at the
+    start of your turn.
+- The bot heads for these tiles the way it heads for Mana Wells.
+- A/B trial of 800 bot games: Portals nearly double games ending in a Leader
+  kill (16% to 29%) and start fights sooner, but widen the faction gap.
+  Ruins help a little; Sanctuaries make games slower. Full results in
+  `docs/ab_trial_tiles_v0_137.md`.
+- New file: `trial-tiles.js`. Rules tests: 46 of 46.
+
 ## v0.136.0 (2026-12-16): hits that feel like hits
 
 - An attacking Unit lunges at its target and springs back.
