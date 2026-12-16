@@ -37,7 +37,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/leader-banners.js",
   "/art-pass.js",
   "/art-manifest.js",
-  "/art-lookup.js",
+  "/art-lookup.js", "/expansion-rules.js", "/expansion-cards.js", "/sylphs.js",
   "/setup-screen.js",
   "/zone-markers.js",
   "/target-clicks.js",

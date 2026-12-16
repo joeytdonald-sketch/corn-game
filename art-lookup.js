@@ -7,6 +7,8 @@
 // art-manifest.js (tools/build_art_manifest.py) lists the thumbnails and
 // card renders that exist; any path not on that list falls back to the
 // card's painting.
+// v0.131: a painting that isn't saved yet (new cards) counts as missing too,
+// and falls back to the card's drawn placeholder.
 (function () {
   const files = window.CORN_ART_FILES;
   if (!files) return;
@@ -17,17 +19,24 @@
   function lookup(id) {
     return (window.CARD_DB && CARD_DB[id]) || (window.LEADER_DB && LEADER_DB[id]) || null;
   }
+  let paintSet = null;
+  const paintings = () => (paintSet ||= new Set([...(files.art || []), ...Object.values(window.CORN_ART || {})].map(clean)));
   function painting(id, card) {
     card = card || lookup(id);
     let src = "";
     try { if (typeof v073FallbackArtForCard === "function") src = v073FallbackArtForCard(id, card); } catch {}
-    return src || card?.artOnlySrc || "";
+    if (src && !missing(src)) return src;
+    if (window.CORN_ART?.[id]) return window.CORN_ART[id];
+    if (card?.artOnlySrc && !missing(card.artOnlySrc)) return card.artOnlySrc;
+    try { if (card && window.CornNewCards?.placeholderArt) return window.CornNewCards.placeholderArt(card); } catch {}
+    return "";
   }
   // A path into assets/thumbnails or assets/cards that isn't on the list.
   function missing(src) {
     const path = clean(src);
     if (path.startsWith("assets/thumbnails/")) return !thumbs.has(path);
     if (path.startsWith("assets/cards/")) return !renders.has(path);
+    if (files.art && path.startsWith("assets/art/") && !path.startsWith("assets/art/leaders/portraits/")) return !paintings().has(path);
     return false;
   }
   function guard(name, idOf) {
@@ -60,6 +69,8 @@
     set(card, "cardRenderSrc");
     set(card, "thumbnailSrc");
     set(card, "image");
+    set(card, "artOnlySrc");
+    set(card.vanity?.art, "src");
     set(card.vanity?.cardRender, "src");
     set(card.vanity?.thumbnail, "src");
   }

@@ -29,6 +29,7 @@
     Nereids: { sky: ["#2a8fa6", "#0d4a63", "#04151f"], ink: "#a8f0ff", glow: "#7fe3f5" },
     Elphin: { sky: ["#3c5f7a", "#183424", "#07130a"], ink: "#c9f5c0", glow: "#e9f7ff" },
     Daemons: { sky: ["#1a0605", "#5a1409", "#ff6a1a"], ink: "#ffc48a", glow: "#ff8a2a" },
+    Sylphs: { sky: ["#c9d6f2", "#5d64a8", "#1b1a3d"], ink: "#f2eeff", glow: "#d9ccff" },
     Neutral: { sky: ["#555", "#2a2a2a", "#111"], ink: "#eee", glow: "#fff" }
   };
   function seeded(text) {
@@ -55,6 +56,13 @@
       const far = n(9, (i) => tree(i * 50 + rand() * 30, 330, 110 + rand() * 60, "#12301c"));
       const near = n(6, (i) => tree(i * 75 + rand() * 40, 410, 150 + rand() * 80, "#081a0e"));
       return `${stars}<circle cx="${280 + rand() * 60}" cy="${70 + rand() * 30}" r="34" fill="${look.glow}" opacity=".85"/>${far}${near}`;
+    }
+    if (faction === "Sylphs") {
+      const clouds = n(7, () => { const x = rand() * 400; const y = 60 + rand() * 200; const w = 60 + rand() * 90; return `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w * 0.22}" fill="#eef2ff" opacity="${0.12 + rand() * 0.18}"/>`; });
+      const peaks = `<path d="M0 400 L0 320 L${60 + rand() * 30} ${230 + rand() * 30} L${140 + rand() * 20} 310 L${220 + rand() * 30} ${190 + rand() * 30} L${300 + rand() * 20} 300 L${360 + rand() * 20} ${250 + rand() * 20} L400 290 L400 400Z" fill="#14132e" opacity=".95"/>`;
+      let x = 80 + rand() * 240, y = 0, bolt = `M${x} 0`;
+      for (let i = 0; i < 6; i++) { x += rand() * 50 - 25; y += 26 + rand() * 18; bolt += ` L${x} ${y}`; }
+      return `${clouds}<path d="${bolt}" stroke="#fff6c2" stroke-width="3" fill="none" opacity=".75"/>${peaks}`;
     }
     if (faction === "Daemons") {
       const cracks = n(6, () => { let x = rand() * 400, y = 400; let d = `M${x} ${y}`; for (let i = 0; i < 5; i++) { x += rand() * 50 - 25; y -= 18 + rand() * 18; d += ` L${x} ${y}`; } return `<path d="${d}" stroke="#ffb347" stroke-width="${1.5 + rand() * 2}" fill="none" opacity=".75"/>`; });

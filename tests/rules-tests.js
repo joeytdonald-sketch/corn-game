@@ -417,6 +417,166 @@
     g.eq(f.lastWishToTarget, 2, "forecast blast on the target");
   });
 
+  // ---- v0.131 expansion keywords -------------------------------------------------------------------
+  const setTerrain = (h, type) => { G("state").terrain[W.key(h.q, h.r)] = type; };
+
+  test("Expansion", "Gust pushes the damaged enemy away; with nowhere to go it takes a blow instead", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 1, health: 6, keywords: { Gust: 1 } });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 6 });
+    W.attackUnit(a, d);
+    g.eq(W.distance(a.pos, d.pos), 2, "distance after Gust");
+    g.eq(d.health, 5, "Health after the hit (no blow)");
+    scene();
+    const a2 = unit("P1", C, { attack: 1, health: 6, keywords: { Gust: 1 } });
+    const d2 = unit("P2", step(C, 0), { attack: 0, health: 6 });
+    for (const h of W.neighbors(d2.pos)) if (W.distance(h, a2.pos) > 1) setTerrain(h, "Mountain");
+    const f = W.v065CombatForecast(a2, d2);
+    W.attackUnit(a2, d2);
+    g.eq(W.sameHex(d2.pos, step(C, 0)), true, "walled-in target stays put");
+    g.eq(d2.health, 4, "Health after hit + blow");
+    g.eq(f.blow, 1, "forecast shows the blow");
+  });
+
+  test("Expansion", "Drag pulls a ranged target 1 tile closer", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 1, health: 6, range: 2, keywords: { Ranged: 2, Drag: 1 } });
+    const d = unit("P2", step(step(C, 0), 0), { attack: 0, health: 6 });
+    W.attackUnit(a, d);
+    g.eq(W.distance(a.pos, d.pos), 1, "distance after Drag");
+  });
+
+  test("Expansion", "Perch: +1 Attack and Armour (1) on a Mountain only", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 6, keywords: { Perch: 1, Flying: 1 } });
+    g.eq(W.attackValue(a), 2, "Attack on Plains");
+    setTerrain(C, "Mountain");
+    g.eq(W.attackValue(a), 3, "Attack on a Mountain");
+    g.eq(W.armourReduction(a), 1, "Armour on a Mountain");
+  });
+
+  test("Expansion", "Phalanx: +1 Armour next to an ally with Shield or Taunt", (g) => {
+    scene();
+    const a = unit("P1", C, { keywords: { Phalanx: 1 } });
+    g.eq(W.armourReduction(a), 0, "alone");
+    unit("P1", step(C, 1), { keywords: { Taunt: 1 } });
+    g.eq(W.armourReduction(a), 1, "next to a Taunt ally");
+  });
+
+  test("Expansion", "Steady: +1 Attack only if the Unit hasn't moved this turn", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 9, keywords: { Steady: 1 } });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 9 });
+    W.attackUnit(a, d);
+    g.eq(d.health, 6, "Steady hit deals 3");
+    scene();
+    const b = unit("P1", step(C, 3), { attack: 2, health: 9, keywords: { Steady: 1 } });
+    const d2 = unit("P2", step(C, 0), { attack: 0, health: 9 });
+    W.moveUnit(b, C);
+    W.attackUnit(b, d2);
+    g.eq(d2.health, 7, "after moving it deals 2");
+  });
+
+  test("Expansion", "Tidebound and Packfury change Attack", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, keywords: { Tidebound: 1 } });
+    setTerrain(C, "Flood");
+    g.eq(W.attackValue(a), 3, "Tidebound on Flood");
+    scene();
+    const p = unit("P1", C, { attack: 1, keywords: { Packfury: 1 } });
+    unit("P1", step(C, 1));
+    unit("P1", step(C, 2));
+    g.eq(W.attackValue(p), 3, "Packfury with 2 allies next to it");
+  });
+
+  test("Expansion", "Start of turn: Tailwind +1 AP, Mend heals neighbours, Verdant heals in Forest", (g) => {
+    scene();
+    const wind = unit("P1", C, { keywords: { Tailwind: 1 } });
+    const friend = unit("P1", step(C, 1), { move: 2, health: 6 });
+    friend.health = 3;
+    const mender = unit("P1", step(C, 2), { keywords: { Mend: 1 } });
+    const tree = unit("P1", step(step(C, 4), 4), { health: 6, keywords: { Verdant: 2 } });
+    tree.health = 2;
+    setTerrain(tree.pos, "Forest");
+    W.startTurn("P1");
+    g.eq(friend.remainingAP, 3, "AP with Tailwind");
+    g.eq(wind.remainingAP, wind.move, "Tailwind doesn't boost itself");
+    g.eq(friend.health, 4, "Mend healed 1");
+    g.eq(tree.health, 4, "Verdant healed 2");
+    void mender;
+  });
+
+  test("Expansion", "Static zaps the nearest enemy within 2 when a Spell is cast", (g) => {
+    scene();
+    unit("P1", C, { keywords: { Static: 1 } });
+    const near = unit("P2", step(step(C, 0), 0), { health: 5 });
+    const far = unit("P2", step(step(step(C, 3), 3), 3), { health: 5 });
+    W.spendManaForCard({ type: "Spell", name: "Test Spell", cost: 0 });
+    g.eq(near.health, 4, "nearest enemy within 2");
+    g.eq(far.health, 5, "enemy out of reach");
+    W.spendManaForCard({ type: "Unit", name: "Test Unit", cost: 0 });
+    g.eq(near.health, 4, "playing a Unit doesn't zap");
+  });
+
+  test("Expansion", "Chain lightning jumps to the nearest other enemies", (g) => {
+    scene();
+    const t1 = unit("P2", C, { health: 9 });
+    const t2 = unit("P2", step(step(C, 0), 0), { health: 9 });
+    const t3 = unit("P2", step(step(step(step(C, 0), 0), 0), 0), { health: 9 });
+    const t4 = unit("P2", step(step(step(C, 3), 3), 3), { health: 9 });
+    W.resolveSingleSpellEffect({ name: "Test Chain" }, { kind: "chain", amount: 2, jumps: 2, reach: 2 }, t1, null);
+    g.eq([t1.health, t2.health, t3.health, t4.health].join(","), "7,7,7,9", "Health after Chain 2");
+  });
+
+  test("Expansion", "Deaths: Soulfeed grows, Broodborn leaves an Imp, Sporeburst poisons, Seedfall grows Forest", (g) => {
+    scene();
+    const feeder = unit("P1", step(C, 3), { attack: 2, health: 4, keywords: { Soulfeed: 1 } });
+    const brood = unit("P1", C, { health: 1, keywords: { Broodborn: 1, Sporeburst: 2, Seedfall: 1 } });
+    const foe = unit("P2", step(C, 0), { health: 9 });
+    brood.health = 0;
+    W.cleanupDead();
+    g.eq(`${feeder.attack}/${feeder.health}`, "3/5", "Soulfeed");
+    const imp = G("state").units.find((u) => u.alive && u.cardId === "daemon_cinder_imp" && W.sameHex(u.pos, C));
+    g.eq(!!imp, true, "Cinder Imp on the tile");
+    g.eq(foe.statuses.Poison?.value, 2, "Sporeburst Poison");
+    g.eq(W.terrainAt(step(C, 1)), "Forest", "Seedfall grew Forest next to it");
+  });
+
+  test("Expansion", "Flying crosses Mountains and pays 1 AP for Water", (g) => {
+    scene();
+    const bird = unit("P1", C, { move: 2, keywords: { Flying: 1 } });
+    const m = step(C, 0), w = step(C, 2);
+    setTerrain(m, "Mountain");
+    setTerrain(w, "Water");
+    g.eq(W.movementCost(bird, m), 1, "Mountain");
+    g.eq(W.movementCost(bird, w), 1, "Water");
+  });
+
+  test("Expansion", "Raise the Crag makes a Mountain on an empty tile only", (g) => {
+    scene();
+    const card = W.CARD_DB.sylph_raise_the_crag;
+    const free = W.neighbors(C).filter((h) => !W.v061ManaWellAt(h));
+    const empty = free[0], busy = free[1];
+    unit("P2", busy);
+    W.resolveTileSpell(card, empty, null);
+    W.resolveTileSpell(card, busy, null);
+    g.eq(W.terrainAt(empty), "Mountain", "empty tile");
+    g.eq(W.terrainAt(busy), "Plains", "occupied tile");
+  });
+
+  test("Expansion", "Summon, buff and gain AP spells", (g) => {
+    scene();
+    const ally = unit("P1", C, { attack: 2, health: 4 });
+    const before = G("state").units.length;
+    W.resolveSingleSpellEffect({ name: "Muster" }, { kind: "summon", card: "humanum_militia", count: 2 }, ally, null);
+    g.eq(G("state").units.length - before, 2, "two Militia");
+    W.resolveSingleSpellEffect({ name: "Buff" }, { kind: "buff", attack: 1, health: 2, keywords: { Shield: 1 } }, ally, null);
+    g.eq(`${ally.attack}/${ally.health}/${ally.keywords.Shield}`, "3/6/1", "buffed");
+    const ap = ally.remainingAP;
+    W.resolveSingleSpellEffect({ name: "Haste" }, { kind: "gain_ap", amount: 2 }, ally, null);
+    g.eq(ally.remainingAP, ap + 2, "AP");
+  });
+
   // ---- forecast vs real combat, across the real cards -------------------------------------------
 
   test("Forecast", "The forecast matches real combat for 300 random pairs of real cards", (g) => {

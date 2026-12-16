@@ -12,6 +12,51 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.131.0 (2026-12-16): the Sylphs, and 15 new cards for every faction
+
+- **A fifth faction: the Sylphs**, winged storm-folk of the mountain peaks.
+  45 cards, four Leaders (Zephyra: Gale; Voltaris: Storm; Aeris: Wings;
+  Nimbus: Peaks), a starter deck and a draft core. They play differently from
+  everyone else:
+  - **Flying** Units cross and stand on Mountains; Water costs them 1 AP.
+  - **Gust** pushes the enemy you hit; an enemy with nowhere to go (a Unit, a
+    Mountain or the board edge) takes a blow instead. Gust spells too.
+  - **Static** Units zap the nearest enemy every time you cast a Spell, and
+    **Chain** lightning jumps from enemy to enemy.
+  - **Perch** Units fight better from a Mountain, and **Cragcall** and Raise
+    the Crag make new Mountains (never on Water, Mana Wells, Buildings or
+    player zones).
+  - **Tailwind** gives the Units next to it +1 AP each turn.
+- **15 new cards for each existing faction**, 3–5 per archetype, with new
+  keywords: Humanum Phalanx, Warcry, Mend, Steady and Militia tokens; Nereids
+  Tidebound, Wellspring and Drag; Elphin Overgrowth, Seedfall, Verdant and
+  Sporeburst (Elphin can now grow Forest); Daemons Kindle, Broodborn, Packfury
+  and Soulfeed. New spell effects: summon, buff, extra AP, area heal,
+  conditional damage, Forest growth and area Flood. They are in draft and
+  custom decks; the starter decks are unchanged.
+- **Art.** Every new card and Leader shows a drawn placeholder in its
+  faction's style until its painting is saved. `docs/art_prompts_v0_131.md`
+  has 111 ready-to-paste prompts with their save paths. The art lookup now
+  falls back to the placeholder for a painting that isn't saved yet, so
+  nothing points at a missing image.
+- **Fix: Thorns** no longer hits back from a Unit the attack has just killed
+  (the combat forecast already assumed this; found by the rules tests).
+- **Rules tests:** 44 (13 new, covering every new keyword and spell effect).
+- **Balance (bot simulations).** First Sylph build: 15% wins with the starter
+  deck, 8% drafted; they lost almost two Units for every one they killed. Most
+  Sylph Units got +1 Health, the Leaders +1 Health, and the weakest Peaks and
+  Storm cards were improved (Avalanche, Crag Hermit, Peak Warden, Raise the
+  Crag, Thunderclap, Stormcrow, Spark Sentry, Thunderbird Matriarch). Now: 42.5%
+  starter (40 games), 37.5% drafted (64 games), inside the range the other
+  factions already span; next pass should lift Gale (Zephyra) and Peaks.
+- **Starting Mana 2 experiment (not adopted).** 300 bot games each, four
+  factions, starter decks. Starting Mana 1: first player wins 54.1%, Leader
+  killed in 10% of games, faction spread 33 points. Starting Mana 2: first
+  player 46.9%, Leader kills 13%, spread 41 points (Elphin drops to 27%).
+  Mana 2 overcorrects the first-player edge and widens the faction gap, so the
+  default stays at 1.
+- Design notes: `docs/expansion_v0_131.md`.
+
 ## v0.130.3 (2026-12-16): rules tests, Last Wish forecast
 
 - New rules test page: `tests/rules.html` (open it from a local server). It

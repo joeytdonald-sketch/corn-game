@@ -516,7 +516,8 @@ function resolveAttack(attacker, defender, opts = {}) {
   if (attackDidDamage && hasKeyword(attacker, "Poison") && defender.alive) applyStatus(defender, "Poison", keywordValue(attacker, "Poison", 1));
   applyCleaveAndPierce(attacker, defender, attackerDamage);
 
-  if (hasKeyword(defender, "Thorns") && defender.alive) {
+  // Thorns only answers from a Unit that survived the hit (v0.131: matches the forecast).
+  if (hasKeyword(defender, "Thorns") && defender.alive && defender.health > 0) {
     dealDamage(defender, attacker, keywordValue(defender, "Thorns", 1), "Thorns damage");
   }
 
@@ -3765,6 +3766,7 @@ function v031FactionPlaceholder(faction) {
   if (faction === "Nereids") return "≋";
   if (faction === "Elphin") return "♣";
   if (faction === "Daemons") return "♦";
+  if (faction === "Sylphs") return "ᛋ";
   return "🌽";
 }
 function v031ShowcaseArt(card) {
@@ -10193,6 +10195,7 @@ function v067FactionSlugForUnit(unit) {
   if (/nereid/i.test(faction)) return "nereids";
   if (/elphin|elf/i.test(faction)) return "elphin";
   if (/daemon/i.test(faction)) return "daemons";
+  if (/sylph/i.test(faction)) return "sylphs";
   return "neutral";
 }
 
@@ -11166,6 +11169,7 @@ function v070FolderForCard(cardId, card = null) {
   if (faction.includes("nereid") || String(cardId).startsWith("nereid_")) return "nereids";
   if (faction.includes("elphin") || faction.includes("elf") || String(cardId).startsWith("elphin_")) return "elphin";
   if (faction.includes("daemon") || String(cardId).startsWith("daemon_")) return "daemons";
+  if (faction.includes("sylph") || String(cardId).startsWith("sylph_")) return "sylphs";
   // Any other faction: use the folder named in the card's own art path, if it has one.
   const own = /assets\/art\/([a-z0-9_-]+)\//i.exec(String(c.artOnlySrc || c.image || ""));
   if (own && own[1] !== "leaders") return own[1];

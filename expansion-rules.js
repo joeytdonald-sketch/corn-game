@@ -1,0 +1,527 @@
+// v0.131 — Rules for the expansion cards (expansion-cards.js) and the Sylphs (sylphs.js).
+//
+// Every rule here is a keyword on a Unit or an effect kind on a Spell, and each
+// hooks one existing engine function, so people, the Playtest Bot, the combat
+// forecast and the rules tests all see the same thing.
+//
+// Unit keywords
+//   Humanum   Phalanx      +1 Armour while next to an allied Unit with Shield or Taunt.
+//             Warcry (X)   When played, your Units next to it gain +X Attack.
+//             Mend (X)     At the start of your turn, heal X to your Units next to it.
+//             Steady       +1 Attack when it attacks on your turn without having moved.
+//   Nereids   Tidebound    +1 Attack while on Water or Flood.
+//             Wellspring   When played, Flood its tile.
+//             Drag         When it attacks and damages an enemy, Pull that enemy 1 tile toward it.
+//   Elphin    Overgrowth   When played, its tile becomes Forest.
+//             Seedfall     Last Wish: its tile and each tile next to it become Forest.
+//             Verdant (X)  At the start of your turn, if it is in Forest, heal X.
+//             Sporeburst (X) Last Wish: Poison (X) each enemy next to it.
+//   Daemons   Kindle       When played, set its tile aflame.
+//             Broodborn    Last Wish: a Cinder Imp appears on its tile.
+//             Packfury     +1 Attack for each other allied Unit next to it.
+//             Soulfeed     Whenever another allied Unit dies, +1 Attack and +1 Health.
+//   Sylphs    Flying       (existing) can cross and stand on Mountains; Water costs it 1 AP.
+//             Gust (X)     When it attacks and damages an enemy, Push that enemy X tiles away.
+//             Perch        While on a Mountain, +1 Attack and Armour (1).
+//             Tailwind     At the start of your turn, your other Units next to it gain +1 AP.
+//             Static (X)   When you cast a Spell, deal X damage to the nearest enemy within 2.
+//             Cragcall     When played, raise a Mountain on an empty tile next to it.
+//   Push from Gust or a gust Spell is a "blow": an enemy that can't be pushed any
+//   further (another Unit, a Mountain or the board edge is in the way) takes 1
+//   damage instead of moving.
+//
+// Spell effect kinds
+//   summon {card, count}         that many copies appear on empty tiles next to the target.
+//   buff {attack, health, keywords}  permanent.
+//   gain_ap {amount}             this turn only.
+//   heal_area {amount, radius}   the target and your Units within radius.
+//   damage_if {amount, bonus, when}  amount, or bonus instead when the target is on
+//                                water / mountain-adjacent / aflame / forest-adjacent / poisoned.
+//   gust {amount, radius}        Push with blows (radius: also each enemy next to the target).
+//   chain {amount, jumps, reach} damage, then jumps to the nearest other enemy within reach.
+//   Tile spells: forest {radius}, flood_tiles {radius}, crag.
+(function () {
+  "use strict";
+
+  if (typeof makeUnitFromCard !== "function" || !window.CARD_DB) return;
+  const VERSION = "0.131.0";
+
+  const live = () => typeof state !== "undefined" && state && Array.isArray(state.units);
+  const alliesOf = (owner) => state.units.filter((u) => u.alive && u.owner === owner);
+  const foesOf = (owner) => state.units.filter((u) => u.alive && u.owner !== owner);
+  const occupied = (h) => state.units.some((u) => u.alive && sameHex(u.pos, h));
+  const isWaterish = (h) => [Terrain.WATER, Terrain.FLOOD].includes(terrainAt(h));
+  const isForest = (h) => terrainAt(h) === Terrain.FOREST;
+  const isMountain = (h) => terrainAt(h) === Terrain.MOUNTAIN;
+  const nextTo = (a, b) => distance(a, b) === 1;
+  const kw = (u, name) => (hasKeyword(u, name) ? keywordValue(u, name, 1) : 0);
+  const aflame = (h) => !!window.CornDaemons?.isAflame?.(h);
+  const wellAt = (h) => { try { return !!v061ManaWellAt?.(h); } catch { return false; } };
+  const buildingOn = (h) => { try { return !!buildingAt?.(h); } catch { return false; } };
+
+  // Terrain changers. A tile keeps its Mana Well, Building or player zone.
+  function canReshape(h) {
+    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || wellAt(h) || buildingOn(h)) return false;
+    try { if (isPlayerZone(h, "P1") || isPlayerZone(h, "P2")) return false; } catch {}
+    return true;
+  }
+  function makeForest(h) {
+    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || isForest(h)) return false;
+    state.terrain[key(h.q, h.r)] = Terrain.FOREST;
+    return true;
+  }
+  function raiseCrag(h, why) {
+    if (!canReshape(h) || occupied(h)) return false;
+    state.terrain[key(h.q, h.r)] = Terrain.MOUNTAIN;
+    if (state.flames) delete state.flames[key(h.q, h.r)];
+    log(`${why || "A crag"} raises a Mountain at (${h.q},${h.r}).`);
+    return true;
+  }
+  function cragSpotNear(pos, owner) {
+    const foes = foesOf(owner);
+    const near = (h) => foes.reduce((m, f) => Math.min(m, distance(h, f.pos)), 99);
+    return neighbors(pos).filter((h) => canReshape(h) && !occupied(h))
+      .sort((a, b) => near(a) - near(b) || a.q - b.q || a.r - b.r)[0] || null;
+  }
+
+  // ---- forced movement with blows --------------------------------------------------------
+  // Push the target `amount` tiles away from `from`. Each step it can't take is a
+  // blow: 1 damage (2 with Zephyra's Galeforce) and the push stops.
+  function blowDamage(owner) {
+    const lead = state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Galeforce"));
+    return lead ? 2 : 1;
+  }
+  function gustPush(target, from, amount, owner, why) {
+    if (!target?.alive || !from) return;
+    const origin = { pos: { ...from } };
+    for (let i = 0; i < amount; i++) {
+      const next = chooseForcedMoveHex(target, origin, "push");
+      if (!next) {
+        const hit = blowDamage(owner);
+        dealDamage(null, target, hit, `${why} blow damage (nowhere to go)`);
+        return;
+      }
+      target.pos = { ...next };
+      log(`${target.name} is blown to (${next.q},${next.r}) by ${why}.`);
+    }
+  }
+  // Will a 1-tile push of target away from `from` be blocked? (forecast and bot)
+  function pushBlocked(target, from) {
+    return !chooseForcedMoveHex(target, { pos: { ...from } }, "push");
+  }
+
+  // ---- combat: Attack and Armour ----------------------------------------------------------
+  const previousAttackValue = attackValue;
+  attackValue = function (unit) {
+    let value = previousAttackValue.apply(this, arguments);
+    if (!unit || !live()) return value;
+    if (hasKeyword(unit, "Tidebound") && isWaterish(unit.pos)) value += 1;
+    if (hasKeyword(unit, "Perch") && isMountain(unit.pos)) value += 1;
+    if (hasKeyword(unit, "Packfury")) value += alliesOf(unit.owner).filter((a) => a !== unit && nextTo(a.pos, unit.pos)).length;
+    if (hasKeyword(unit, "Steady")) {
+      const steady = unit.__steady !== undefined ? unit.__steady : (state.activePlayer === unit.owner && unit.remainingAP >= unit.move);
+      if (steady) value += 1;
+    }
+    return value;
+  };
+  const previousArmour = armourReduction;
+  armourReduction = function (defender) {
+    let value = previousArmour.apply(this, arguments);
+    if (!defender || !live()) return value;
+    if (hasKeyword(defender, "Perch") && isMountain(defender.pos)) value += 1;
+    if (hasKeyword(defender, "Phalanx") &&
+        alliesOf(defender.owner).some((a) => a !== defender && nextTo(a.pos, defender.pos) && (hasKeyword(a, "Shield") || hasKeyword(a, "Taunt")))) value += 1;
+    return value;
+  };
+
+  // Steady is decided before the attack spends AP; Gust and Drag act after the blow lands.
+  const previousAttackUnit = attackUnit;
+  attackUnit = function (attacker, target) {
+    if (!attacker || !target) return previousAttackUnit.apply(this, arguments);
+    const steady = hasKeyword(attacker, "Steady") && attacker.remainingAP >= attacker.move;
+    const healthBefore = target.health;
+    const from = { ...attacker.pos };
+    attacker.__steady = steady;
+    let result;
+    try {
+      result = previousAttackUnit.apply(this, arguments);
+    } finally {
+      delete attacker.__steady;
+    }
+    const hurt = target.alive && target.health < healthBefore;
+    if (hurt && attacker.alive) {
+      const gust = kw(attacker, "Gust");
+      if (gust) gustPush(target, from, gust, attacker.owner, `${attacker.name}'s Gust`);
+      else if (hasKeyword(attacker, "Drag") && distance(attacker.pos, target.pos) > 1) {
+        moveTargetByForce(target, attacker, 1, "pull");
+      }
+      cleanupDead();
+    }
+    return result;
+  };
+
+  // Forecast: a Gust blow that can't push adds 1 (or 2) damage.
+  if (typeof v065CombatForecast === "function") {
+    const previousForecast = v065CombatForecast;
+    v065CombatForecast = function (attacker, target) {
+      const f = previousForecast.apply(this, arguments);
+      if (!f || !attacker || !target || f.targetDies || f.attackerDies) return f;
+      const gust = kw(attacker, "Gust");
+      if (!gust || f.damage <= 0) return f;
+      // Only the first step can be predicted from here: a blocked first step means a blow.
+      if (!pushBlocked(target, attacker.pos)) return f;
+      const blow = blowDamage(attacker.owner);
+      const out = { ...f, blow };
+      if (target.health <= f.damage + (f.lastWishToTarget || 0) + blow) out.targetDies = true;
+      return out;
+    };
+    v065CombatForecast.__lastWish = previousForecast.__lastWish;
+  }
+
+  // ---- movement ----------------------------------------------------------------------------
+  const previousCost = movementCost;
+  movementCost = function (unit, dest) {
+    const cost = previousCost.apply(this, arguments);
+    if (unit && hasKeyword(unit, "Flying") && terrainAt(dest) === Terrain.WATER && Number.isFinite(cost)) return Math.min(cost, 1);
+    return cost;
+  };
+
+  // ---- playing a Unit -----------------------------------------------------------------------
+  const previousPlayUnit = playUnitCardAt;
+  playUnitCardAt = function () {
+    const before = state.units.length;
+    const result = previousPlayUnit.apply(this, arguments);
+    const unit = state.units.length > before ? state.units[state.units.length - 1] : null;
+    if (unit && unit.alive) onPlayed(unit);
+    return result;
+  };
+  function onPlayed(unit) {
+    const warcry = kw(unit, "Warcry");
+    if (warcry) {
+      const lifted = alliesOf(unit.owner).filter((a) => a !== unit && a.type === "Unit" && nextTo(a.pos, unit.pos));
+      lifted.forEach((a) => { a.attack += warcry; });
+      if (lifted.length) log(`${unit.name}'s Warcry: ${lifted.map((a) => a.name).join(", ")} gain +${warcry} Attack.`);
+    }
+    if (hasKeyword(unit, "Wellspring") && !isWaterish(unit.pos)) {
+      floodTile(unit.pos);
+      log(`${unit.name}'s Wellspring floods (${unit.pos.q},${unit.pos.r}).`);
+    }
+    if (hasKeyword(unit, "Overgrowth") && makeForest(unit.pos)) log(`${unit.name}'s Overgrowth: (${unit.pos.q},${unit.pos.r}) becomes Forest.`);
+    if (hasKeyword(unit, "Kindle") && window.CornDaemons) window.CornDaemons.ignite(unit.pos, `${unit.name}'s Kindle`, unit.owner);
+    if (hasKeyword(unit, "Cragcall")) {
+      const spot = cragSpotNear(unit.pos, unit.owner);
+      if (spot) raiseCrag(spot, `${unit.name}'s Cragcall`);
+    }
+  }
+
+  // ---- start of turn ------------------------------------------------------------------------
+  const previousStartTurn = startTurn;
+  startTurn = function (playerId) {
+    const result = previousStartTurn.apply(this, arguments);
+    if (!live() || state.winner) return result;
+    const mine = alliesOf(playerId);
+    // Tailwind: +1 AP at most once per Unit, however many Tailwinds are next to it.
+    const winds = mine.filter((u) => hasKeyword(u, "Tailwind"));
+    for (const u of mine) {
+      if (winds.some((w) => w !== u && nextTo(w.pos, u.pos)) && !u.statuses?.Stun) u.remainingAP += 1;
+    }
+    for (const u of mine) {
+      const mend = kw(u, "Mend");
+      if (mend) for (const a of mine) if (a !== u && nextTo(a.pos, u.pos) && a.health < a.maxHealth) healUnit(a, mend);
+      const verdant = kw(u, "Verdant");
+      if (verdant && isForest(u.pos) && u.health < u.maxHealth) healUnit(u, verdant);
+    }
+    // Nimbus's Eyrie: keep a Mountain beside the Leader.
+    const nimbus = mine.find((u) => u.type === "Leader" && hasKeyword(u, "Eyrie"));
+    if (nimbus && !neighbors(nimbus.pos).some(isMountain)) {
+      const spot = cragSpotNear(nimbus.pos, playerId);
+      if (spot) raiseCrag(spot, `${nimbus.name}'s Eyrie`);
+    }
+    return result;
+  };
+
+  // ---- deaths: Last Wish and Soulfeed --------------------------------------------------------
+  const previousCleanup = cleanupDead;
+  cleanupDead = function () {
+    const aliveBefore = live() ? state.units.filter((u) => u.alive) : [];
+    const result = previousCleanup.apply(this, arguments);
+    if (!live()) return result;
+    const died = aliveBefore.filter((u) => !u.alive && !u.__expansionWish);
+    if (!died.length) return result;
+    for (const u of died) {
+      u.__expansionWish = true;
+      const spores = kw(u, "Sporeburst");
+      if (spores) for (const f of foesOf(u.owner)) if (nextTo(f.pos, u.pos)) applyStatus(f, "Poison", spores);
+      if (hasKeyword(u, "Seedfall")) {
+        const grown = [u.pos, ...neighbors(u.pos)].filter((h) => makeForest(h)).length;
+        if (grown) log(`${u.name}'s Seedfall: ${grown} tile${grown === 1 ? "" : "s"} become Forest.`);
+      }
+      if (hasKeyword(u, "Broodborn") && CARD_DB.daemon_cinder_imp && !occupied(u.pos)) {
+        const imp = makeUnitFromCard(CARD_DB.daemon_cinder_imp, u.owner, u.pos);
+        state.units.push(imp);
+        log(`${u.name}'s Broodborn: a Cinder Imp crawls from the remains.`);
+      }
+    }
+    for (const feeder of state.units) {
+      if (!feeder.alive || !hasKeyword(feeder, "Soulfeed")) continue;
+      const fed = died.filter((u) => u.owner === feeder.owner && u !== feeder).length;
+      if (!fed) continue;
+      feeder.attack += fed;
+      feeder.health += fed;
+      feeder.maxHealth += fed;
+      log(`${feeder.name}'s Soulfeed: +${fed} Attack and +${fed} Health.`);
+    }
+    return result;
+  };
+
+  // ---- Static: casting a Spell -----------------------------------------------------------------
+  const previousSpend = spendManaForCard;
+  spendManaForCard = function (card) {
+    const result = previousSpend.apply(this, arguments);
+    if (card?.type === "Spell" && live() && !state.winner) {
+      const owner = state.activePlayer;
+      const bonus = state.units.some((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Conductor")) ? 1 : 0;
+      for (const u of alliesOf(owner)) {
+        const zap = kw(u, "Static");
+        if (!zap) continue;
+        const target = foesOf(owner).filter((f) => distance(f.pos, u.pos) <= 2)
+          .sort((a, b) => distance(a.pos, u.pos) - distance(b.pos, u.pos) || a.health - b.health || a.id.localeCompare(b.id))[0];
+        if (target) dealDamage(u, target, zap + bonus, `${u.name}'s Static damage`);
+      }
+      cleanupDead();
+    }
+    return result;
+  };
+
+  // ---- Spell effects ------------------------------------------------------------------------------
+  function damageIfHolds(when, target) {
+    if (when === "water") return isWaterish(target.pos);
+    if (when === "mountain") return isMountain(target.pos) || neighbors(target.pos).some(isMountain);
+    if (when === "aflame") return aflame(target.pos);
+    if (when === "forest") return isForest(target.pos) || neighbors(target.pos).some(isForest);
+    if (when === "poisoned") return !!target.statuses?.Poison;
+    return false;
+  }
+  function emptyAround(pos) {
+    return neighbors(pos).filter((h) => isPlayableCell(h) && !occupied(h) && !isMountain(h));
+  }
+  function chainTargets(first, owner, jumps, reach) {
+    const hit = [first];
+    let last = first;
+    for (let i = 0; i < jumps; i++) {
+      const next = foesOf(owner).filter((f) => !hit.includes(f) && distance(f.pos, last.pos) <= reach)
+        .sort((a, b) => distance(a.pos, last.pos) - distance(b.pos, last.pos) || a.health - b.health || a.id.localeCompare(b.id))[0];
+      if (!next) break;
+      hit.push(next);
+      last = next;
+    }
+    return hit;
+  }
+  function conductorBonus(owner) {
+    return state.units.some((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Conductor")) ? 1 : 0;
+  }
+
+  const previousResolveSingle = resolveSingleSpellEffect;
+  resolveSingleSpellEffect = function (card, effect, target, source = null) {
+    const kind = effect?.kind || "";
+    const owner = state.activePlayer;
+    if (kind === "summon") {
+      const tokenCard = CARD_DB[effect.card];
+      if (!tokenCard) return;
+      const spots = emptyAround(target.pos).slice(0, Number(effect.count || 1));
+      for (const spot of spots) state.units.push(makeUnitFromCard(tokenCard, owner, spot));
+      log(`${card.name}: ${spots.length} ${tokenCard.name}${spots.length === 1 ? "" : "s"} join ${target.name}.`);
+      return;
+    }
+    if (kind === "buff") {
+      if (effect.attack) target.attack += effect.attack;
+      if (effect.health) { target.health += effect.health; target.maxHealth += effect.health; }
+      for (const [k, v] of Object.entries(effect.keywords || {})) target.keywords[k] = Math.max(target.keywords[k] || 0, v);
+      log(`${target.name} is empowered by ${card.name}.`);
+      return;
+    }
+    if (kind === "gain_ap") {
+      target.remainingAP += Number(effect.amount || 1);
+      log(`${target.name} gains ${effect.amount || 1} AP from ${card.name}.`);
+      return;
+    }
+    if (kind === "heal_area") {
+      const radius = Number(effect.radius || 1);
+      const group = [target, ...alliesOf(target.owner).filter((a) => a !== target && distance(a.pos, target.pos) <= radius)];
+      group.forEach((u) => healUnit(u, Number(effect.amount || 1)));
+      return;
+    }
+    if (kind === "damage_if") {
+      const amount = damageIfHolds(effect.when, target) ? Number(effect.bonus || 0) : Number(effect.amount || 0);
+      dealDamage(null, target, amount, `${card.name} damage`);
+      return;
+    }
+    if (kind === "gust") {
+      const from = source?.pos || target.pos;
+      const group = [target];
+      if (effect.radius) group.push(...foesOf(owner).filter((f) => f !== target && distance(f.pos, target.pos) <= effect.radius));
+      for (const u of group) gustPush(u, from, Number(effect.amount || 1), owner, card.name);
+      cleanupDead();
+      return;
+    }
+    if (kind === "chain") {
+      const jumps = Number(effect.jumps || 1) + conductorBonus(owner);
+      const hit = chainTargets(target, owner, jumps, Number(effect.reach || 2));
+      hit.forEach((u, i) => dealDamage(null, u, Number(effect.amount || 1), i ? `${card.name} chain damage` : `${card.name} damage`));
+      if (hit.length > 1) log(`${card.name} arcs through ${hit.length} enemies.`);
+      cleanupDead();
+      return;
+    }
+    return previousResolveSingle.apply(this, arguments);
+  };
+
+  const TILE_KINDS = ["forest", "flood_tiles", "crag"];
+  const isTileCard = (card) => card?.type === "Spell" && card.target === "tile" && normalizedSpellEffects(card).some((e) => TILE_KINDS.includes(e.kind));
+  const previousResolveTile = resolveTileSpell;
+  resolveTileSpell = function (card, tile) {
+    if (!isTileCard(card)) return previousResolveTile.apply(this, arguments);
+    for (const effect of normalizedSpellEffects(card)) {
+      const area = [tile, ...(effect.radius ? allCells().filter((h) => distance(h, tile) > 0 && distance(h, tile) <= effect.radius) : [])];
+      if (effect.kind === "forest") {
+        const n = area.filter((h) => makeForest(h)).length;
+        log(`${card.name}: ${n} tile${n === 1 ? "" : "s"} become Forest.`);
+      } else if (effect.kind === "flood_tiles") {
+        const wet = area.filter((h) => isPlayableCell(h) && !isMountain(h));
+        wet.forEach((h) => floodTile(h));
+        // Flood puts fires out, as it does everywhere else.
+        if (state.flames) wet.forEach((h) => delete state.flames[key(h.q, h.r)]);
+        log(`${card.name} floods ${wet.length} tile${wet.length === 1 ? "" : "s"}.`);
+      } else if (effect.kind === "crag") {
+        if (!raiseCrag(tile, card.name)) log(`${card.name}: no Mountain can rise at (${tile.q},${tile.r}).`);
+      } else if (effect.kind === "draw") {
+        for (let i = 0; i < Number(effect.amount || 1); i++) drawCard(state.activePlayer);
+      }
+    }
+  };
+  const previousTargetsTiles = spellTargetsTiles;
+  spellTargetsTiles = function (card) {
+    if (isTileCard(card)) return true;
+    return previousTargetsTiles.apply(this, arguments);
+  };
+  const previousLegalTiles = legalSpellTargetTiles;
+  legalSpellTargetTiles = function (cardId, owner, source) {
+    const card = CARD_DB[cardId];
+    if (!isTileCard(card) || !source) return previousLegalTiles.apply(this, arguments);
+    const range = card.targetRange || source.range || 1;
+    const kinds = normalizedSpellEffects(card).map((e) => e.kind);
+    return allCells().filter((h) => distance(source.pos, h) <= range && !isMountain(h) &&
+      (!kinds.includes("crag") || (canReshape(h) && !occupied(h))));
+  };
+
+  // ---- Playtest Bot ----------------------------------------------------------------------------------
+  // Ally-targeted expansion spells pick a sensible ally; tile spells pick a useful tile.
+  const kindsOf = (card) => (card?.type === "Spell" ? normalizedSpellEffects(card).map((e) => e.kind) : []);
+  if (typeof v058ChooseSpellTarget === "function") {
+    const previousChoose = v058ChooseSpellTarget;
+    v058ChooseSpellTarget = function (card, targets, owner) {
+      const kinds = kindsOf(card);
+      const foes = live() ? foesOf(owner) : [];
+      const closeness = (u) => foes.reduce((m, f) => Math.min(m, distance(u.pos, f.pos)), 99);
+      if (kinds.includes("gain_ap") || kinds.includes("buff")) {
+        const pick = [...targets].filter((u) => u.type !== "Leader" || targets.length === 1)
+          .sort((a, b) => closeness(a) - closeness(b) || attackValue(b) - attackValue(a))[0];
+        if (pick) return pick;
+      }
+      if (kinds.includes("summon")) {
+        const pick = [...targets].sort((a, b) => emptyAround(b.pos).length - emptyAround(a.pos).length || closeness(a) - closeness(b))[0];
+        if (pick) return pick;
+      }
+      if (kinds.includes("heal_area")) {
+        const missing = (u) => [u, ...alliesOf(u.owner).filter((a) => a !== u && distance(a.pos, u.pos) <= 1)]
+          .reduce((s, a) => s + (a.maxHealth - a.health), 0);
+        const pick = [...targets].sort((a, b) => missing(b) - missing(a))[0];
+        if (pick) return pick;
+      }
+      if (kinds.includes("chain")) {
+        const score = (u) => chainTargets(u, owner, 3, 2).length * 10 - u.health;
+        const pick = [...targets].sort((a, b) => score(b) - score(a))[0];
+        if (pick) return pick;
+      }
+      if (kinds.includes("damage_if")) {
+        const effect = normalizedSpellEffects(card).find((e) => e.kind === "damage_if");
+        const pick = [...targets].sort((a, b) => Number(damageIfHolds(effect.when, b)) - Number(damageIfHolds(effect.when, a)) ||
+          v058ScoreTarget(b, { attack: 99 }) - v058ScoreTarget(a, { attack: 99 }))[0];
+        if (pick) return pick;
+      }
+      return previousChoose.apply(this, arguments);
+    };
+  }
+  if (typeof v058ChooseBestTile === "function") {
+    const previousTile = v058ChooseBestTile;
+    v058ChooseBestTile = function (tiles, owner) {
+      const card = (() => { try { return CARD_DB[activePlayer().hand[selectedCardIndex]]; } catch { return null; } })();
+      const kinds = kindsOf(card);
+      if (!tiles?.length || !kinds.some((k) => TILE_KINDS.includes(k)) || !live()) return previousTile.apply(this, arguments);
+      const mine = alliesOf(owner);
+      const foes = foesOf(owner);
+      const score = (h) => {
+        if (kinds.includes("crag")) {
+          // A wall between the enemy and our Leader, or a perch for our Flying Units.
+          const lead = mine.find((u) => u.type === "Leader");
+          const guard = lead ? 4 - Math.min(4, distance(h, lead.pos)) : 0;
+          const front = foes.some((f) => distance(f.pos, h) <= 2) ? 2 : 0;
+          const perch = mine.some((u) => hasKeyword(u, "Perch") && distance(u.pos, h) <= u.move) ? 3 : 0;
+          return guard + front + perch;
+        }
+        const area = [h, ...neighbors(h)];
+        const wanted = kinds.includes("forest") ? (u) => hasKeyword(u, "Forestwalk") || hasKeyword(u, "Verdant") || u.type === "Leader"
+          : (u) => hasKeyword(u, "Waterwalk") || hasKeyword(u, "Tidebound") || hasKeyword(u, "Tidemend") || hasKeyword(u, "Floodwalk");
+        return area.reduce((s, t) => {
+          const u = state.units.find((v) => v.alive && sameHex(v.pos, t));
+          if (!u) return s;
+          if (u.owner === owner) return s + (wanted(u) ? 3 : 1);
+          return s + (kinds.includes("flood_tiles") && aflame(t) ? 0 : 0);
+        }, 0);
+      };
+      return [...tiles].sort((a, b) => score(b) - score(a))[0];
+    };
+  }
+  // Units that want to trade (Gust into a wall, Broodborn, Sporeburst) attack more freely.
+  if (typeof v065BotAttackAllowed === "function") {
+    const previousAllowed = v065BotAttackAllowed;
+    v065BotAttackAllowed = function (attacker, target) {
+      if (previousAllowed.apply(this, arguments)) return true;
+      if (!["Broodborn", "Sporeburst", "Seedfall"].some((k) => hasKeyword(attacker, k))) return false;
+      const forecast = v065CombatForecast(attacker, target);
+      return !!forecast && forecast.damage > 0;
+    };
+  }
+
+  // ---- keyword text ------------------------------------------------------------------------------------
+  const KEYWORDS = {
+    Phalanx: ["Combat", "+1 Armour while next to an allied Unit with Shield or Taunt."],
+    Warcry: ["Combat", "When played, your Units next to it gain +X Attack."],
+    Mend: ["Support", "At the start of your turn, heal X to each of your Units next to it."],
+    Steady: ["Combat", "+1 Attack when it attacks on your turn without having moved."],
+    Tidebound: ["Terrain", "+1 Attack while on Water or Flood."],
+    Wellspring: ["Terrain", "When played, Flood its tile."],
+    Drag: ["Movement", "When it attacks and damages an enemy that isn't next to it, Pull that enemy 1 tile toward it."],
+    Overgrowth: ["Terrain", "When played, its tile becomes Forest."],
+    Seedfall: ["Death", "Last Wish: its tile and each tile next to it become Forest."],
+    Verdant: ["Terrain", "At the start of your turn, if it is in Forest, heal X."],
+    Sporeburst: ["Death", "Last Wish: Poison (X) each enemy next to it."],
+    Kindle: ["Flame", "When played, set its tile aflame."],
+    Broodborn: ["Death", "Last Wish: a Cinder Imp appears on its tile."],
+    Packfury: ["Combat", "+1 Attack for each other allied Unit next to it."],
+    Soulfeed: ["Death", "Whenever another allied Unit dies, it gains +1 Attack and +1 Health."],
+    Flying: ["Movement", "Can cross and stand on Mountains. Water costs it 1 AP."],
+    Gust: ["Movement", "When it attacks and damages an enemy, Push that enemy X tiles away. An enemy with nowhere to go takes 1 damage instead (a blow)."],
+    Perch: ["Terrain", "While on a Mountain, +1 Attack and Armour (1)."],
+    Tailwind: ["Movement", "At the start of your turn, your other Units next to it gain +1 AP."],
+    Static: ["Storm", "When you cast a Spell, deal X damage to the nearest enemy within 2."],
+    Cragcall: ["Terrain", "When played, raise a Mountain on an empty tile next to it."],
+    Blow: ["Movement", "An enemy pushed by Gust or a gust Spell with nowhere to go (a Unit, a Mountain or the board edge) takes 1 damage instead of moving."],
+    Chain: ["Storm", "Lightning that jumps: after the target, it hits the nearest other enemy within 2 of the last one hit."]
+  };
+  for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text };
+    if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
+  }
+
+  window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape };
+})();
