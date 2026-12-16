@@ -45,6 +45,7 @@
     "setupTerrainPreset",
     "setupTerrainSeed",
     "setupIncludeFlood",
+    "setupNewTiles",
     "setupHandSize",
     "setupStartingMana",
     "setupRerollSeedBtn"

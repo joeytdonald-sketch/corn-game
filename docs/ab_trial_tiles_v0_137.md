@@ -46,6 +46,18 @@ Reading it
 Caveats: bots play worse than people and don't plan around these tiles
 beyond walking to them. Treat this as a guide for which boards to playtest.
 
-Try a board in the live game: add ?trial=portal, ?trial=ruins or
+Try a fixed trial layout: add ?trial=portal, ?trial=ruins or
 ?trial=sanctuary to the address. Local play only, and both players must use
 the same address in an online match.
+
+## Follow-up: the "New tiles" setup option (v0.138.0)
+
+With "New tiles" ticked, each seed adds two of the three kinds as mirrored
+pairs at seeded spots. 200 bot games, same setup as above:
+
+| Measure | Today (from above) | New tiles |
+| --- | --- | --- |
+| Games ending in a Leader kill | 16% | 24% |
+| P1 win rate | 50.5% | 47.1% |
+| Faction spread | 30 pts | 33.7 pts (Sylphs 62.5, Humanum 60, Daemons 53.8, Nereids 31.3, Elphin 28.8) |
+| Bot errors | 0 | 0 |

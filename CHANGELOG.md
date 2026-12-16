@@ -12,6 +12,30 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.138.0 (2026-12-16): New tiles, clearer refusals, calmer board
+
+- New tiles: tick "New tiles (Portal, Ruins, Sanctuary)" under Board in the
+  match setup. The terrain seed adds two of the three kinds, each as a mirrored
+  pair, so neither side gets a better tile; the same seed always gives the same
+  board. The tiles live in the match state, so online matches carry them
+  (guests can't change the box, like the other board settings). In 200 bot
+  games, 24% ended in a Leader kill, against 16% without.
+  - Portal: move onto one to step out of the linked Portal, if it is empty.
+  - Ruins: start your turn with a Unit there to draw a card; 2 cards each.
+  - Sanctuary: start your turn with a Unit or Leader there to heal 2.
+- Refused clicks now say why. The game's message box had been hidden in the
+  current layout, so an illegal click (out of range, Spellveil, not enough
+  Mana) looked like nothing happened. The reason now shows as a short notice
+  above the hand. This was behind "Hellfire Bolt won't cast": spells reach as
+  far as the caster's range, and most Daemons are melee.
+- Choosing a spell's caster with no legal target in reach says so at once.
+- Calmer board: the pulsing yellow "can still act" rings and "N AP" labels are
+  gone (tokens already show AP pips). Your Units with nothing left to do this
+  turn are dimmed instead.
+- `trial-tiles.js` is now `new-tiles.js`; `?trial=` still loads the fixed
+  layouts from the A/B trial. New file: `action-cues.js`.
+- Rules tests: 46 of 46.
+
 ## v0.137.0 (2026-12-16): trial boards for objective tiles
 
 - Three trial boards, off unless you add one to the address:
@@ -27,7 +51,7 @@ changes; the last number goes up for fixes only.
   kill (16% to 29%) and start fights sooner, but widen the faction gap.
   Ruins help a little; Sanctuaries make games slower. Full results in
   `docs/ab_trial_tiles_v0_137.md`.
-- New file: `trial-tiles.js`. Rules tests: 46 of 46.
+- New file: `trial-tiles.js` (renamed `new-tiles.js` in v0.138.0). Rules tests: 46 of 46.
 
 ## v0.136.0 (2026-12-16): hits that feel like hits
 
