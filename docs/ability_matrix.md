@@ -1,4 +1,4 @@
-# Ability Matrix (v0.141.0)
+# Ability Matrix (v0.142.0)
 
 Built from the game's own data on 2026-12-16. Each rules text was checked against the code;
 where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
@@ -65,7 +65,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Last Wish: Inferno | Last Wish | When it dies, its tile and every tile next to it are set aflame. | Daemons | 3 |  | Pyre Zealot; Infernal Martyr; Martyr of Ash | 1 | OK |  |
 | Seedfall | Last Wish | When it dies, its tile and each tile next to it become Forest. | Elphin | 1 |  | Ironroot Sentinel | 1 | OK |  |
 | Sporeburst | Last Wish | Last Wish (X): when it dies, Poison (X) each enemy next to it. | Elphin | 1 |  | Sporemother | 2 | OK |  |
-| Conduit | Spell | Conduit (X): Spells cast from this Unit reach X hexes further, on top of their normal or printed range. | Nereids/Elphin | 2 |  | Undertow Adept; Starbloom Mystic | 1 | OK | v0.141: new (the old sheet's Magical Conduit). |
+| Conduit | Spell | Conduit (X): Spells cast from this Unit reach X hexes further, on top of their normal or printed range. | Nereids/Elphin/Sylphs | 3 |  | Undertow Adept; Starbloom Mystic; Tempest Mage | 1 | OK | v0.141: new (the old sheet's Magical Conduit); v0.142: on Tempest Mage. |
 | Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
 
 ## Leader abilitys

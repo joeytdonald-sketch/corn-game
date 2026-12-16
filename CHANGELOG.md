@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.142.0 (2026-12-16): Sylphs get Conduit; ready for live testing
+
+- Sylphs (storm casters): Tempest Mage gains Conduit (1), so its Spells reach
+  4 hexes. A second change, Windcaller Adept 1/4 -> 2/4, was tried and left
+  out: it pushed Sylphs from 40% to 59% in bot games. It is the next lever if
+  live testing shows Sylphs are weak.
+
+200 bot games: Daemons 55%, Elphin 50%, Humanum 49%, Nereids 41%, Sylphs 39%.
+A run of 40 games per faction swings about 8 points either way, so this
+release goes to live player testing before further balance changes.
+Rules tests 51/51.
+
 ## v0.141.0 (2026-12-16): Faction balance, Conduit, and a bot that respects fire
 
 Daemons won 72.5% of bot games; the other factions ranged from 26% to 48%.

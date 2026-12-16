@@ -285,5 +285,15 @@
     };
   }
 
+  // v0.142 — Sylphs (storm): the storm casters reach further. (Windcaller
+  // Adept 1/4 -> 2/4 as well overshot to 59% in bot games, so it was left out.)
+  {
+    const tempest = window.CARD_DB?.sylph_tempest_mage;
+    if (tempest && !tempest.keywords?.Conduit) {
+      tempest.keywords = { ...(tempest.keywords || {}), Conduit: 1 };
+      tempest.text = `${(tempest.text || "").trim()} Conduit (1).`;
+    }
+  }
+
   window.CornSylphs = { version: "0.131.0", ids: CARDS.map((c) => c.id), leaders: LEADERS.map((l) => l.id) };
 })();
