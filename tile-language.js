@@ -1,8 +1,11 @@
 // v0.129 — Tiles that say what they do, a tile panel, and keyword tooltips.
 //
 // Board
-//   - Mountains stand up off the board as rock blocks with cliff sides and a
-//     shaded peak, so they read as walls (impassable unless Flying).
+//   - v0.133: the base terrains (Plains, Forest, Water, Flood, Mountain) are one
+//     continuous surface each, painted in board space, so neighbouring tiles of
+//     the same terrain run into each other; grid lines are thin. Water is still,
+//     with sandy shores where it meets land. Forests are stands of small trees;
+//     Mountains are snow-capped peaks (impassable unless Flying).
 //   - v0.132: every tile has a height. Forest and Building tiles stand a little
 //     above the Plains, Water and Flood sit a little below, and the board's own
 //     edge drops away, so the board reads as a slab of ground. Each tile's flat
@@ -22,7 +25,7 @@
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.132.0";
+  const VERSION = "0.133.0";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
 
@@ -60,9 +63,20 @@
       #tlLayer .tl-badge.fire .tl-pip.spent { fill: rgba(255, 138, 61, .25); }
       /* Flame tiles are drawn by the tile layer (animated fire); hide the older marker. */
       #boardSvg .dm-flame { display: none; }
-      #tlLayer .tl-wall { stroke: rgba(0, 0, 0, .45); stroke-width: .5; }
-      #tlLayer .tl-wall-shadow { fill: rgba(0, 0, 0, .28); }
-      #tlLayer .tl-lip { stroke: rgba(255, 240, 200, .22); stroke-width: 1; fill: none; }
+      #v055SyncedTileArt image[data-terrain="Plains"], #v055SyncedTileArt image[data-terrain="Forest"],
+      #v055SyncedTileArt image[data-terrain="Water"], #v055SyncedTileArt image[data-terrain="Flood"],
+      #v055SyncedTileArt image[data-terrain="Mountain"] { display: none; }
+      #boardSvg .vp-rim.plains, #boardSvg .vp-rim.forest, #boardSvg .vp-rim.water, #boardSvg .vp-rim.flood, #boardSvg .vp-rim.mountain,
+      #boardSvg .vp-bevel.plains, #boardSvg .vp-bevel.forest, #boardSvg .vp-bevel.water, #boardSvg .vp-bevel.flood, #boardSvg .vp-bevel.mountain,
+      #boardSvg .bp-emblem.forest, #boardSvg .bp-emblem.water { display: none; }
+      #boardSvg polygon.hex:not([class*="legal-"]):not([class*="preview-"]):not(.selected):not(.spell-source):not(.zone-p1):not(.zone-p2) {
+        stroke: rgba(20, 16, 8, .38); stroke-width: 1; stroke-dasharray: none;
+      }
+      #tlGround { pointer-events: none; }
+      #tlGround .tl-shore { fill: none; stroke-linecap: round; }
+      #tlLayer .tl-wall, #tlGround .tl-wall { stroke: rgba(0, 0, 0, .45); stroke-width: .5; }
+      #tlLayer .tl-wall-shadow, #tlGround .tl-wall-shadow { fill: rgba(0, 0, 0, .28); }
+      #tlLayer .tl-lip, #tlGround .tl-lip { stroke: rgba(255, 240, 200, .22); stroke-width: 1; fill: none; }
       #tlLayer .tl-heat { animation: tl-heat 1.3s ease-in-out infinite alternate; }
       @keyframes tl-heat { 0% { opacity: .65; } 100% { opacity: 1; } }
       #tlLayer .tl-burn-edge { fill: none; stroke: #ffb347; stroke-width: 2; animation: tl-edge 1.6s ease-in-out infinite; }
@@ -127,7 +141,7 @@
   // One entry per terrain. Add a tile by calling CornTileLanguage.defineTile(id, spec):
   //   name, icon, swatch (panel colour), rule (what it does), cost (AP to enter, text),
   //   emblem(g) (picture drawn upright at the tile centre, about ±16 units),
-  //   raised (draw as a raised block, like Mountain), height (surface height in board
+  //   peak (draw a snow-capped peak; blocks movement), height (surface height in board
   //   units, Plains 0; a Building adds a plinth), wall (rgb of its earth walls), badge {cls, label, title} shown
   //   on empty tiles, preview (true for tiles not used in normal matches yet).
   // Effects sit on top of terrain (fire, Mana Wells, buildings). Add one with
@@ -156,7 +170,7 @@
       P(g, "M-14 -8 q3.5 -3 7 0 t7 0 t7 0 t7 0", { fill: "none", stroke: "rgba(215, 245, 255, .7)", "stroke-width": 1.6, "stroke-linecap": "round" });
     }
   });
-  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", cost: "Can't enter (Flying can)", raised: true, rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
+  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 2, wall: [116, 104, 86], peak: true, cost: "Can't enter (Flying can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
 
   // Planned tiles: pictures now so they are ready; no rules in normal matches yet.
   const preview = (id, spec) => defineTile(id, Object.assign({ preview: true, rule: "" }, spec));
@@ -322,18 +336,96 @@
     el("stop", { offset: "1", "stop-color": "#ff7a1a", "stop-opacity": ".55" }, glow);
   }
 
-  // ---- tile heights --------------------------------------------------------------------------
+  // ---- ground: continuous terrain, heights, trees and peaks ----------------------------------
   //
-  // Each tile's flat hex is its top face (and its click area). Where a tile stands
-  // higher than the tile in front of it (lower on screen), earth walls hang from its
-  // front edges over that tile; the board's own edge drops to BOARD_BASE.
+  // The base terrains are painted as patterns in board space (not one picture per hex), so
+  // neighbouring tiles of the same terrain run into each other. Each tile's flat hex is its
+  // top face and its click area. Where a tile stands higher than the tile in front of it
+  // (lower on screen), earth walls hang from its front edges over that tile; the board's own
+  // edge drops to BOARD_BASE. Trees and peaks stand upright on top, painted back to front.
+  // All of this sits under the hex polygons, so move and attack highlights tint it.
 
   const BOARD_BASE = -8;
-  const MOUNTAIN_HEIGHT = 11;
+  const PW = 240, PH = 208;
+  const GROUND_TERRAINS = { Plains: "tlGroundPlains", Forest: "tlGroundForest", Water: "tlGroundWater", Flood: "tlGroundFlood", Mountain: "tlGroundMountain" };
+
+  function seeded(seed) {
+    let h = 2166136261 ^ seed;
+    return () => {
+      h = Math.imul(h ^ (h >>> 15), 2246822507);
+      h = Math.imul(h ^ (h >>> 13), 3266489909);
+      return ((h ^= h >>> 16) >>> 0) / 4294967296;
+    };
+  }
+  const n2 = (v) => v.toFixed(1);
+  // Draw a motif at (x, y) and again across each pattern edge it overlaps, so the pattern tiles without seams.
+  function wrap(x, y, reach, draw) {
+    let out = "";
+    for (const dx of [-PW, 0, PW]) for (const dy of [-PH, 0, PH]) {
+      const X = x + dx, Y = y + dy;
+      if (X > -reach && X < PW + reach && Y > -reach && Y < PH + reach) out += draw(X, Y);
+    }
+    return out;
+  }
+  function times(n, f) { let s = ""; for (let i = 0; i < n; i++) s += f(i); return s; }
+
+  const GROUND_PAINT = {
+    Plains(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#ad873a"/>` +
+        times(30, () => { const x = r() * PW, y = r() * PH, rx = 16 + r() * 30, ry = 10 + r() * 20, c = ["#c49a46", "#93732e", "#9e9140", "#b8923f"][Math.floor(r() * 4)], o = .35 + r() * .25;
+          return wrap(x, y, rx, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(rx)}" ry="${n2(ry)}" fill="${c}" opacity="${o.toFixed(2)}"/>`); }) +
+        times(220, () => { const x = r() * PW, y = r() * PH, a = r() * Math.PI * 2, l = 3 + r() * 4, c = r() > .5 ? "#dcbc68" : "#6e5a24";
+          return wrap(x, y, 8, (X, Y) => `<path d="M${n2(X)} ${n2(Y)}l${n2(Math.cos(a) * l)} ${n2(Math.sin(a) * l)}" stroke="${c}" stroke-width="1.1" opacity=".55" stroke-linecap="round"/>`); }) +
+        times(26, () => { const x = r() * PW, y = r() * PH;
+          return wrap(x, y, 4, (X, Y) => `<circle cx="${n2(X)}" cy="${n2(Y)}" r="${n2(1 + r() * 1.2)}" fill="#f3d983" opacity=".7"/>`); });
+    },
+    Forest(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#24401f"/>` +
+        times(30, () => { const x = r() * PW, y = r() * PH, s = 12 + r() * 26, c = ["#2e5226", "#1b3318", "#33592a"][Math.floor(r() * 3)];
+          return wrap(x, y, s, (X, Y) => `<circle cx="${n2(X)}" cy="${n2(Y)}" r="${n2(s)}" fill="${c}" opacity=".5"/>`); }) +
+        times(90, () => { const x = r() * PW, y = r() * PH, a = r() * Math.PI * 2;
+          return wrap(x, y, 6, (X, Y) => `<path d="M${n2(X)} ${n2(Y)}l${n2(Math.cos(a) * 4)} ${n2(Math.sin(a) * 4)}" stroke="#6b5530" stroke-width="1" opacity=".35"/>`); });
+    },
+    Water(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#215a8f"/>` +
+        times(22, () => { const x = r() * PW, y = r() * PH, rx = 26 + r() * 40, ry = 18 + r() * 26, c = r() > .5 ? "#2b6ba5" : "#1a4a7a";
+          return wrap(x, y, rx, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(rx)}" ry="${n2(ry)}" fill="${c}" opacity=".45"/>`); }) +
+        times(16, () => { const x = r() * PW, y = r() * PH;
+          return wrap(x, y, 3, (X, Y) => `<circle cx="${n2(X)}" cy="${n2(Y)}" r="${n2(.7 + r() * 1.1)}" fill="#e2f4ff" opacity=".45"/>`); });
+    },
+    Flood(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#3a8784"/>` +
+        times(120, () => { const x = r() * PW, y = r() * PH, a = r() * Math.PI * 2;
+          return wrap(x, y, 6, (X, Y) => `<path d="M${n2(X)} ${n2(Y)}l${n2(Math.cos(a) * 4)} ${n2(Math.sin(a) * 4)}" stroke="#6fae5c" stroke-width="1.3" opacity=".45"/>`); }) +
+        times(18, () => { const x = r() * PW, y = r() * PH, rx = 22 + r() * 30;
+          return wrap(x, y, rx, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(rx)}" ry="${n2(rx * .6)}" fill="#62bfd0" opacity=".3"/>`); });
+    },
+    Mountain(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#857559"/>` +
+        times(24, () => { const x = r() * PW, y = r() * PH, s = 14 + r() * 24, c = r() > .5 ? "#94846a" : "#6c5f4a";
+          return wrap(x, y, s, (X, Y) => `<circle cx="${n2(X)}" cy="${n2(Y)}" r="${n2(s)}" fill="${c}" opacity=".45"/>`); }) +
+        times(70, () => { const x = r() * PW, y = r() * PH, s = 1.5 + r() * 3, c = r() > .5 ? "#a99c88" : "#4d4439";
+          return wrap(x, y, 6, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(s)}" ry="${n2(s * .7)}" fill="${c}" opacity=".75"/>`); });
+    },
+  };
+
+  let groundDefsMarkup = null;
+  function groundDefs() {
+    if (!groundDefsMarkup) {
+      groundDefsMarkup = Object.entries(GROUND_TERRAINS).map(([t, id], i) =>
+        `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PW}" height="${PH}">${GROUND_PAINT[t](seeded(7919 * (i + 3)))}</pattern>`).join("");
+    }
+    return groundDefsMarkup;
+  }
+  function ensureGroundDefs(board) {
+    if (board.querySelector("#tlGroundPlains")) return;
+    const defs = board.querySelector("defs") || board.insertBefore(document.createElementNS(NS, "defs"), board.firstChild);
+    const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}"><defs>${groundDefs()}</defs></svg>`, "image/svg+xml");
+    for (const node of [...doc.documentElement.firstChild.childNodes]) defs.appendChild(document.importNode(node, true));
+  }
 
   function tileHeight(h) {
     const spec = tileSpec(terrainName(h));
-    if (spec.raised) return MOUNTAIN_HEIGHT;
     let height = spec.height || 0;
     try { if (typeof buildingAt === "function" && buildingAt(h)) height = Math.max(height, 5); } catch {}
     return height;
@@ -351,90 +443,127 @@
     });
   }
 
-  function drawHeights(layer, angle, cells) {
+  function hashKey(h) { let x = 0; for (const ch of key(h)) x = (x * 31 + ch.charCodeAt(0)) | 0; return x; }
+
+  // A small tree drawn upright with its base at (0, 0); hgt is its height.
+  function drawTree(g, kind, hgt, r) {
+    el("ellipse", { cx: 0, cy: 0, rx: n2(hgt * .3), ry: 2.2, fill: "rgba(0, 0, 0, .35)" }, g);
+    el("rect", { x: -1.1, y: -3.5, width: 2.2, height: 4, fill: "#4a3320" }, g);
+    if (kind === "pine") {
+      const w = hgt * .56;
+      for (let i = 0; i < 3; i++) {
+        const yb = -2.5 - i * hgt * .22, wi = w * (1 - i * .24), apex = yb - hgt * .42;
+        P(g, `M${n2(-wi / 2)} ${n2(yb)}L${n2(wi / 2)} ${n2(yb)}L0 ${n2(apex)}Z`, { fill: "#1e4524", stroke: "rgba(5, 20, 8, .6)", "stroke-width": .5 });
+        P(g, `M${n2(-wi / 2)} ${n2(yb)}L0 ${n2(yb)}L0 ${n2(apex)}Z`, { fill: "#2f6a35" });
+      }
+    } else {
+      const rr = hgt * .33, cy = -hgt * .62;
+      C(g, 0, n2(cy), n2(rr), { fill: r() > .5 ? "#2d5f2b" : "#3a6a2c", stroke: "rgba(5, 20, 8, .6)", "stroke-width": .5 });
+      C(g, n2(-rr * .28), n2(cy - rr * .3), n2(rr * .55), { fill: "#5d9a4c", opacity: .75 });
+    }
+  }
+
+  // A snow-capped peak standing on the tile, drawn upright with its base line at y = 17.
+  function drawPeak(g) {
+    el("ellipse", { cx: 0, cy: 18, rx: 34, ry: 8, fill: "rgba(0, 0, 0, .3)" }, g);
+    const peak = (x0, x1, ax, ay, lit, dark) => {
+      P(g, `M${x0} 17L${ax} ${ay}L${x1} 17Z`, { fill: dark, stroke: "rgba(0, 0, 0, .5)", "stroke-width": .7, "stroke-linejoin": "round" });
+      P(g, `M${x0} 17L${ax} ${ay}L${ax + (x1 - ax) * .15} 17Z`, { fill: lit });
+      const f = .32, sx0 = ax + (x0 - ax) * f, sx1 = ax + (x1 - ax) * f, sy = ay + (17 - ay) * f;
+      const m0 = ax + (sx0 - ax) * .5, m1 = ax + (sx1 - ax) * .55;
+      P(g, `M${n2(sx0)} ${n2(sy)}L${ax} ${ay}L${n2(sx1)} ${n2(sy)}L${n2(m1)} ${n2(sy - 3)}L${ax + 1} ${n2(sy + 1)}L${n2(m0)} ${n2(sy - 4)}Z`, { fill: "#edf1f5" });
+      P(g, `M${ax} ${ay}L${n2(sx1)} ${n2(sy)}L${n2(m1)} ${n2(sy - 3)}L${ax + 1} ${n2(sy + 1)}Z`, { fill: "#c3ccd6" });
+    };
+    peak(-34, 4, -18, -14, "#8f897f", "#59534c");
+    peak(1, 35, 18, -19, "#8a847a", "#524c46");
+    peak(-25, 26, -2, -48, "#a39d93", "#605a53");
+  }
+
+  function drawGround(board, angle, cells) {
+    ensureGroundDefs(board);
+    board.querySelector("#tlGround")?.remove();
+    const ground = el("g", { id: "tlGround" });
+    const art = board.querySelector("#v055SyncedTileArt");
+    const firstHex = board.querySelector("polygon.hex");
+    if (art) art.after(ground); else if (firstHex) firstHex.before(ground); else return;
+
     const known = new Map(cells.map((h) => [key(h), tileHeight(h)]));
+    const terr = new Map(cells.map((h) => [key(h), terrainName(h)]));
     const ar = (angle * Math.PI) / 180;
     const screenY = (x, y) => x * Math.sin(ar) + y * Math.cos(ar);
     const screenX = (x, y) => x * Math.cos(ar) - y * Math.sin(ar);
     const down = screenVec(0, 1, angle);
     const light = { x: -0.6, y: -0.8 };
-    const walls = el("g", { class: "tl-walls" }, layer);
-    const canopy = el("g", { class: "tl-canopy" }, layer);
-    // Back rows first, so walls nearer the viewer overlap those behind them.
-    const order = cells.map((h) => ({ h, c: axialToPixel(h) })).sort((a, b) => screenY(a.c.x, a.c.y) - screenY(b.c.x, b.c.y));
-    for (const { h, c } of order) {
-      const t = terrainName(h);
+    const isWet = (t) => t === "Water" || t === "Flood";
+
+    // 1. The terrain surfaces (a hair larger than the hex, so no seams show between them).
+    const fills = el("g", { class: "tl-fills" }, ground);
+    for (const h of cells) {
+      const id = GROUND_TERRAINS[terr.get(key(h))];
+      if (id) el("polygon", { points: pts(corners(axialToPixel(h), 1.02)), fill: `url(#${id})` }, fills);
+    }
+    // 2. Shores: sand and a line of foam where Water or Flood meets land.
+    const shores = el("g", { class: "tl-shores" }, ground);
+    for (const h of cells) {
+      if (!isWet(terr.get(key(h)))) continue;
+      const c = axialToPixel(h);
+      const outer = corners(c, 0.985), inner = corners(c, 0.93);
+      for (const { n, i } of edgeNeighbours(h)) {
+        const nt = terr.get(key(n));
+        if (!nt || isWet(nt)) continue;
+        const a = outer[i], b = outer[(i + 1) % 6], a2 = inner[i], b2 = inner[(i + 1) % 6];
+        el("path", { class: "tl-shore", d: `M${n2(a.x)} ${n2(a.y)}L${n2(b.x)} ${n2(b.y)}`, stroke: "rgba(214, 190, 128, .75)", "stroke-width": 3.2 }, shores);
+        el("path", { class: "tl-shore", d: `M${n2(a2.x)} ${n2(a2.y)}L${n2(b2.x)} ${n2(b2.y)}`, stroke: "rgba(225, 245, 255, .35)", "stroke-width": 1.2 }, shores);
+      }
+    }
+    // 3. Walls, trees and peaks, painted back to front.
+    const items = [];
+    for (const h of cells) {
+      const c = axialToPixel(h);
+      const t = terr.get(key(h));
       const spec = tileSpec(t);
-      if (spec.raised) continue; // Mountains draw their own cliffs.
       const own = known.get(key(h));
       const base = corners(c);
-      const [r0, g0, b0] = known.get(key(h)) > 0 && t !== "Forest" ? [124, 116, 102] : (spec.wall || [110, 90, 58]);
+      const [r0, g0, b0] = own > 0 && t === "Plains" ? [124, 116, 102] : (spec.wall || [110, 90, 58]);
       for (const { n, i, dx, dy } of edgeNeighbours(h)) {
         const len = Math.hypot(dx, dy) || 1;
-        const facing = screenY(dx, dy) / len;
+        if (screenY(dx, dy) / len <= 0.2) continue;
         const other = known.has(key(n)) ? known.get(key(n)) : BOARD_BASE;
-        const drop = own - other;
-        const a = base[i];
-        const b = base[(i + 1) % 6];
-        if (facing > 0.2 && drop > 0) {
-          const d = Math.min(drop, 12);
-          const a2 = { x: a.x + down.x * d, y: a.y + down.y * d };
-          const b2 = { x: b.x + down.x * d, y: b.y + down.y * d };
-          el("polygon", { class: "tl-wall-shadow", points: pts([a2, b2, { x: b2.x + down.x * 3, y: b2.y + down.y * 3 }, { x: a2.x + down.x * 3, y: a2.y + down.y * 3 }]) }, walls);
-          const shade = 0.55 + 0.45 * ((screenX(dx, dy) * light.x + screenY(dx, dy) * light.y) / len);
-          const k = 0.55 + 0.4 * shade;
-          el("polygon", { class: "tl-wall", points: pts([a, b, b2, a2]), fill: `rgb(${Math.round(r0 * k)}, ${Math.round(g0 * k)}, ${Math.round(b0 * k)})` }, walls);
-          if (own > 0) el("line", { class: "tl-lip", x1: a.x, y1: a.y, x2: b.x, y2: b.y }, walls);
-        } else if (t === "Forest" && facing < -0.2 && drop > 0) {
-          // Tree tops that stand up over the forest's back edge.
-          const up = screenVec(0, -1, angle);
-          [0.22, 0.5, 0.78].forEach((f, j) => {
-            const x = a.x + (b.x - a.x) * f + up.x * 1.2;
-            const y = a.y + (b.y - a.y) * f + up.y * 1.2;
-            C(canopy, x.toFixed(2), y.toFixed(2), j === 1 ? 3.2 : 2.6, { fill: j === 1 ? "#33702f" : "#2a5e27", stroke: "rgba(10, 30, 8, .6)", "stroke-width": .5 });
-          });
+        const drop = Math.min(own - other, 12);
+        if (drop <= 0) continue;
+        const a = base[i], b = base[(i + 1) % 6];
+        const shade = 0.55 + 0.45 * ((screenX(dx, dy) * light.x + screenY(dx, dy) * light.y) / len);
+        const k = 0.55 + 0.4 * shade;
+        items.push({ y: screenY((a.x + b.x) / 2, (a.y + b.y) / 2), draw: (g) => {
+          const a2 = { x: a.x + down.x * drop, y: a.y + down.y * drop };
+          const b2 = { x: b.x + down.x * drop, y: b.y + down.y * drop };
+          el("polygon", { class: "tl-wall-shadow", points: pts([a2, b2, { x: b2.x + down.x * 3, y: b2.y + down.y * 3 }, { x: a2.x + down.x * 3, y: a2.y + down.y * 3 }]) }, g);
+          el("polygon", { class: "tl-wall", points: pts([a, b, b2, a2]), fill: `rgb(${Math.round(r0 * k)}, ${Math.round(g0 * k)}, ${Math.round(b0 * k)})` }, g);
+          if (own > 0) el("line", { class: "tl-lip", x1: a.x, y1: a.y, x2: b.x, y2: b.y }, g);
+        } });
+      }
+      if (t === "Forest") {
+        const r = seeded(hashKey(h));
+        const spots = [];
+        const turn = r() * Math.PI * 2;
+        for (let k = 0; k < 6; k++) { const a = turn + k * Math.PI / 3 + (r() - .5) * .5, d = 19 + r() * 6; spots.push([Math.cos(a) * d, Math.sin(a) * d]); }
+        for (let k = 0; k < 3; k++) { const a = turn + Math.PI / 6 + k * 2 * Math.PI / 3 + (r() - .5) * .4, d = 10 + r() * 3; spots.push([Math.cos(a) * d, Math.sin(a) * d]); }
+        for (const [ox, oy] of spots) {
+          const at = { x: c.x + ox, y: c.y + oy };
+          const kind = r() < .6 ? "pine" : "broad", hgt = 15 + r() * 7, seed = r();
+          items.push({ y: screenY(at.x, at.y), draw: (g) => { const tg = el("g", { class: "tl-tree", transform: upright(at, angle) }, g); drawTree(tg, kind, hgt, seeded(Math.floor(seed * 1e6))); } });
         }
+      } else if (spec.peak) {
+        items.push({ y: screenY(c.x, c.y) + 17, draw: (g) => {
+          const pg = el("g", { class: "tl-peak", transform: upright(c, angle) }, g);
+          el("title", {}, pg).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
+          drawPeak(pg);
+        } });
       }
     }
-  }
-
-  // ---- raised blocks (Mountain) -------------------------------------------------------------
-
-  function drawRaised(layer, h, angle) {
-    const c = axialToPixel(h);
-    const up = screenVec(0, -1, angle);
-    const lift = 11;
-    const base = corners(c, 0.9);
-    const top = base.map((p) => ({ x: p.x + up.x * lift, y: p.y + up.y * lift }));
-    const g = el("g", { class: "tl-mountain" }, layer);
-    el("title", {}, g).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
-    const down = screenVec(0.5, 1, angle);
-    el("polygon", { class: "tl-shadow", points: pts(corners(c).map((p) => ({ x: p.x + down.x * 5, y: p.y + down.y * 5 }))) }, g);
-    const ar = (angle * Math.PI) / 180;
-    const light = { x: -0.6, y: -0.8 };
-    for (let i = 0; i < 6; i++) {
-      const a = base[i];
-      const b = base[(i + 1) % 6];
-      const mid = { x: (a.x + b.x) / 2 - c.x, y: (a.y + b.y) / 2 - c.y };
-      const n = { x: mid.x * Math.cos(ar) - mid.y * Math.sin(ar), y: mid.x * Math.sin(ar) + mid.y * Math.cos(ar) };
-      const len = Math.hypot(n.x, n.y) || 1;
-      if (n.y / len < -0.2) continue; // faces up the screen: hidden behind the top
-      const shade = 0.5 + 0.5 * ((n.x * light.x + n.y * light.y) / len);
-      const tone = Math.round(28 + shade * 55);
-      el("polygon", { class: "tl-cliff", points: pts([a, b, top[(i + 1) % 6], top[i]]), fill: `rgb(${tone + 6}, ${tone}, ${tone - 8})` }, g);
-      for (const f of [0.35, 0.7]) {
-        el("line", { x1: a.x + up.x * lift * f, y1: a.y + up.y * lift * f, x2: b.x + up.x * lift * f, y2: b.y + up.y * lift * f, stroke: "rgba(0,0,0,.35)", "stroke-width": 0.7 }, g);
-      }
-    }
-    el("polygon", { class: "tl-top", points: pts(top), fill: "url(#tlRockTop)" }, g);
-    const peak = el("g", { transform: upright({ x: c.x + up.x * (lift + 4), y: c.y + up.y * (lift + 4) }, angle, " scale(1.35)") }, g);
-    P(peak, "M-20 10 L-6 -16 L0 -6 L7 -13 L20 10 Z", { fill: "#3e3a35", stroke: "rgba(0,0,0,.6)", "stroke-width": 0.8 });
-    P(peak, "M-20 10 L-6 -16 L-2 10 Z", { fill: "#a39c90" });
-    P(peak, "M-2 10 L-6 -16 L0 -6 L3 10 Z", { fill: "#5d5850" });
-    P(peak, "M3 10 L7 -13 L10 10 Z", { fill: "#7b756b" });
-    P(peak, "M10 10 L7 -13 L20 10 Z", { fill: "#2c2925" });
-    P(peak, "M-6 -16 L-10.6 -7.2 L-7 -8.8 L-4.6 -6.6 L-2.2 -9.6 Z", { fill: "#f4f6f9" });
-    P(peak, "M7 -13 L4.4 -8 L6.8 -9 L9 -7.4 L10 -8.6 Z", { fill: "#e8ebf0" });
+    items.sort((a, b) => a.y - b.y);
+    const stand = el("g", { class: "tl-stand" }, ground);
+    for (const item of items) item.draw(stand);
   }
 
   // ---- effects -------------------------------------------------------------------------------
@@ -553,12 +682,11 @@
     const occupied = new Set((state.units || []).filter((u) => u.alive).map((u) => key(u.pos)));
     const badges = [];
     const cells = allCells();
-    drawHeights(layer, angle, cells);
+    drawGround(board, angle, cells);
     for (const h of cells) {
       const t = terrainName(h);
       const spec = tileSpec(t);
-      if (spec.raised) drawRaised(layer, h, angle);
-      else if (spec.emblem) {
+      if (spec.emblem) {
         const g = el("g", { class: `tl-emblem ${String(t).toLowerCase()}`, transform: upright(axialToPixel(h), angle) }, layer);
         spec.emblem(g);
       }
@@ -670,7 +798,7 @@
     const rows = [];
     const unit = typeof unitAt === "function" ? unitAt(h) : null;
     if (spec.preview) rows.push(`<div class="tl-row preview"><b>Planned tile</b>: not used in normal matches yet.${spec.plan ? ` Intended for: ${esc(spec.plan)}` : ""}</div>`);
-    if (spec.raised) rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
+    if (spec.raised || spec.peak) rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
     for (const fx of EFFECTS) {
       try {
         const info = fx.at?.(h);

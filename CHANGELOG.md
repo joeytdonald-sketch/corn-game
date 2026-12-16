@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.133.0 (2026-12-16): terrain that runs together
+
+- **Continuous terrain.** Plains, Forest, Water, Flood and Mountain ground is
+  painted across the whole board instead of one cropped picture per tile, so
+  neighbouring tiles of the same terrain run into each other. The thick dark
+  borders and coloured rims are gone; a thin grid line keeps the hexes
+  readable, and move and attack highlights draw as before.
+- **Forests** are stands of small pine and broadleaf trees on a mossy floor,
+  with the middle of each tile left clear for a Unit.
+- **Mountains** are snow-capped peaks on rocky ground, not raised blocks.
+- **Water is still**: no moving rims or ripple lines. Water and Flood get a
+  sandy shore and a line of foam where they meet land.
+- Rules tests: 46 of 46.
+
 ## v0.132.0 (2026-12-16): tile heights, fire as an overlay
 
 - **Tiles have height.** Forest and Building tiles stand a little above the
