@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: rules tests</title>
+  <style>
+    body { font: 14px/1.45 system-ui, sans-serif; margin: 24px; background: #15110a; color: #eadfbf; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #f6dc97; }
+    #summary { margin: 6px 0 16px; font-weight: 700; }
+    #summary.pass { color: #8fe39b; } #summary.fail { color: #ff9a8a; }
+    table { border-collapse: collapse; width: 100%; max-width: 1100px; }
+    th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid rgba(240, 209, 130, .15); vertical-align: top; }
+    th { color: #f0d182; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    td.group { color: #bfae86; white-space: nowrap; }
+    tr.fail td { background: rgba(200, 70, 50, .14); }
+    .ok { color: #8fe39b; font-weight: 800; } .bad { color: #ff9a8a; font-weight: 800; }
+    .detail { color: #d8caa6; font-size: 12.5px; white-space: pre-wrap; }
+    button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid #f0d182; background: #3a2a12; color: #f6e7b8; cursor: pointer; }
+    #game { width: 900px; height: 560px; border: 1px solid #444; margin-top: 18px; display: block; }
+  </style>
+</head>
+<body>
+  <h1>The Corn Game: rules tests</h1>
+  <p>Loads the real game below, sets up exact board situations and checks the results against the rules.
+    Run it locally (for example <code>python3 -m http.server</code> in the project folder, then open
+    <code>/tests/rules.html</code>). Add tests in <code>tests/rules-tests.js</code>.</p>
+  <div id="summary">Loading the game…</div>
+  <button id="rerun" type="button">Run again</button>
+  <table>
+    <thead><tr><th>Area</th><th>Test</th><th>Result</th><th>Details</th></tr></thead>
+    <tbody id="results"></tbody>
+  </table>
+  <iframe id="game" title="Game under test"></iframe>
+  <script src="rules-tests.js"></script>
+</body>
+</html>

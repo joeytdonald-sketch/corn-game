@@ -296,6 +296,28 @@
     return result;
   };
 
+  // The combat forecast (shown on the board and used by the bot) includes Last
+  // Wish blasts: killing a Unit with Last Wish hurts an attacker next to it,
+  // and an attacker with Last Wish that dies to retaliation hurts its target.
+  if (typeof v065CombatForecast === "function" && !v065CombatForecast.__lastWish) {
+    const previousForecast = v065CombatForecast;
+    v065CombatForecast = function (attacker, target) {
+      const f = previousForecast.apply(this, arguments);
+      if (!f || !attacker || !target) return f;
+      const adjacent = distance(attacker.pos, target.pos) === 1;
+      const out = { ...f, lastWishToAttacker: 0, lastWishToTarget: 0 };
+      if (adjacent && f.targetDies) out.lastWishToAttacker = keywordValue(target, "LastWishBlast", 0);
+      out.attackerDamageTaken = f.attackerDamageTaken + out.lastWishToAttacker;
+      out.attackerDies = attacker.health <= out.attackerDamageTaken;
+      if (adjacent && out.attackerDies && !f.targetDies) {
+        out.lastWishToTarget = keywordValue(attacker, "LastWishBlast", 0);
+        if (out.lastWishToTarget && target.health <= f.damage + out.lastWishToTarget) out.targetDies = true;
+      }
+      return out;
+    };
+    v065CombatForecast.__lastWish = true;
+  }
+
   // ---- spell effects ------------------------------------------------------------------
   const previousResolveSingle = resolveSingleSpellEffect;
   resolveSingleSpellEffect = function (card, effect, target, source = null) {

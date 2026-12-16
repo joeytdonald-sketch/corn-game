@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.130.3 (2026-12-16): rules tests, Last Wish forecast
+
+- New rules test page: `tests/rules.html` (open it from a local server). It
+  loads the real game, sets up exact board situations and checks the results:
+  combat (damage, retaliation, combat floor, Armour, Shield front and back,
+  Thorns, one attack per turn, Taunt, winning), movement (Plains, Water,
+  Waterwalk, Flood, Mountains, Flying, AP), Forest cover, turn start (AP,
+  Mana, draw), Mana Wells, Poison, flame (damage, the lighter's own Units,
+  Flameborn, burn-out, Flood), Last Wish, and 300 random attacks between real
+  cards comparing the forecast with what actually happens. 31 of 31 pass.
+- Fixed, found by the tests: the combat forecast ignored Last Wish blasts.
+  Killing a Daemon with a blast next to you now shows "Last Wish N" in the
+  damage you take; a Daemon attacker that dies to retaliation shows its blast
+  on the target ("Kills (1 + Last Wish 2)"). The bot uses the same forecast,
+  so it now judges these trades correctly too.
+
 ## v0.130.2 (2026-12-16): missing art
 
 - An art check of all 185 cards and Leaders found that 117 had their painting

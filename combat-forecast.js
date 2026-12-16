@@ -70,7 +70,9 @@
   }
 
   function lines(attacker, target, f) {
-    const top = f.targetDies ? `Kills (${f.damage})` : `Deals ${f.damage}${f.floored ? " (min)" : ""}`;
+    const top = f.targetDies
+      ? (f.lastWishToTarget ? `Kills (${f.damage} + Last Wish ${f.lastWishToTarget})` : `Kills (${f.damage})`)
+      : `Deals ${f.damage}${f.floored ? " (min)" : ""}`;
     const cuts = [];
     if (f.shield) cuts.push(`Shield −${f.shield}`);
     if (f.armour) cuts.push(`Armour −${f.armour}`);
@@ -81,6 +83,7 @@
       const parts = [];
       if (f.retaliation) parts.push(`Takes ${f.retaliation} back`);
       if (f.thorns) parts.push(`Thorns ${f.thorns}`);
+      if (f.lastWishToAttacker) parts.push(`Last Wish ${f.lastWishToAttacker}`);
       back = parts.join(" · ");
     } else {
       back = f.targetDies ? "No retaliation" : "Takes 0 back";

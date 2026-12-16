@@ -1,0 +1,495 @@
+// Rules tests for The Corn Game.
+//
+// The game runs in the iframe on tests/rules.html. Each test clears the board
+// (Leaders are parked in far corners), places test Units built from plain
+// stats, runs the game's real actions (attackUnit, moveUnit, endTurn, …) and
+// checks what happened. Add a test with
+//   test("Area", "What should happen", (g) => { ... g.eq(actual, expected, "label") ... });
+// Results also land in window.__rulesResults for scripted runs.
+(function () {
+  "use strict";
+
+  const TESTS = [];
+  const test = (area, name, fn) => TESTS.push({ area, name, fn });
+
+  let W = null; // the game's window
+  const G = (expr) => W.eval(expr); // read the game's top-level let/const values
+
+  // ---- harness ---------------------------------------------------------------------------
+
+  function loadGame() {
+    const frame = document.getElementById("game");
+    return new Promise((resolve) => {
+      frame.onload = async () => {
+        W = frame.contentWindow;
+        // Hotseat, no bot, no animations, so results are immediate.
+        try { W.localStorage.setItem("cornSoundMotionV1", JSON.stringify({ muted: true, volume: 0, motion: false })); } catch {}
+        W.document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        const bot = [...W.document.querySelectorAll("#setupScreen input[type=checkbox]")].find((i) => /bot/i.test((i.closest("label") || i.parentElement).textContent));
+        if (bot && bot.checked) bot.click();
+        W.document.getElementById("setupStartBtn").click();
+        await wait(1500);
+        W.document.getElementById("firstPlayStartBtn")?.click();
+        resolve();
+      };
+      frame.src = `../index.html?rules-test=${Date.now()}`;
+    });
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let corners = null;
+  function scene() {
+    const state = G("state");
+    const cells = W.allCells();
+    if (!corners) {
+      // Two cells far from the centre and from each other, for the Leaders.
+      const far = cells.slice().sort((a, b) => W.distance(b, { q: 0, r: 0 }) - W.distance(a, { q: 0, r: 0 }));
+      const a = far[0];
+      const b = far.find((c) => W.distance(a, c) >= 8) || far[1];
+      corners = { P1: a, P2: b };
+    }
+    state.units = state.units.filter((u) => u.type === "Leader" && (u.owner === "P1" || u.owner === "P2"));
+    for (const leader of state.units) {
+      leader.alive = true;
+      leader.health = leader.maxHealth;
+      leader.statuses = {};
+      leader.pos = { ...corners[leader.owner] };
+      leader.remainingAP = leader.move;
+      leader.attacksMade = 0;
+    }
+    for (const k of Object.keys(state.terrain)) state.terrain[k] = "Plains";
+    state.floodBaseTerrain = {};
+    state.flames = {};
+    state.buildings = [];
+    state.winner = null;
+    state.activePlayer = "P1";
+    state.turnNumber = 5;
+    state.reactiveMemory = {};
+    for (const seat of ["P1", "P2"]) {
+      const p = state.players[seat];
+      p.manaMax = 4;
+      p.manaCurrent = 4;
+    }
+    G("selectedUnitId = null; selectedCardIndex = null; mode = 'unit';");
+    return state;
+  }
+
+  let serial = 0;
+  function unit(owner, pos, stats = {}) {
+    const state = G("state");
+    const card = {
+      id: `test_${stats.name || "unit"}_${++serial}`,
+      name: stats.name || `Test ${serial}`,
+      attack: stats.attack ?? 2,
+      health: stats.health ?? 5,
+      move: stats.move ?? 2,
+      range: stats.range ?? 1,
+      keywords: stats.keywords || {}
+    };
+    const u = W.makeUnitFromCard(card, owner, pos);
+    if (stats.facing != null) u.facing = stats.facing;
+    state.units.push(u);
+    return u;
+  }
+  // Facing that points from `from` towards the adjacent `to` (or away from it).
+  const facingTo = (from, to) => W.directionToAdjacent(from, to);
+  const facingAway = (from, to) => (W.directionToAdjacent(from, to) + 3) % 6;
+  const step = (h, dir) => W.add(h, G("DIRECTIONS")[dir]);
+  const C = { q: 0, r: 0 };
+
+  function throws(fn) {
+    try { fn(); return null; } catch (error) { return error.message || String(error); }
+  }
+
+  function makeChecker() {
+    const fails = [];
+    const notes = [];
+    return {
+      fails, notes,
+      eq(actual, expected, label) {
+        if (!Object.is(actual, expected)) fails.push(`${label}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+      },
+      ok(value, label) { if (!value) fails.push(label); },
+      note(text) { notes.push(text); }
+    };
+  }
+
+  // ---- combat -----------------------------------------------------------------------------
+
+  test("Combat", "An attack deals Attack as damage and the target strikes back", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 3, health: 6 });
+    const d = unit("P2", step(C, 0), { attack: 2, health: 5 });
+    W.attackUnit(a, d);
+    g.eq(d.health, 2, "target Health");
+    g.eq(a.health, 4, "attacker Health after retaliation");
+    g.eq(a.attacksMade, 1, "attacks made");
+  });
+
+  test("Combat", "The forecast matches the attack it predicts", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 4, health: 5 });
+    const d = unit("P2", step(C, 1), { attack: 3, health: 6, keywords: { Armour: 1 } });
+    const f = W.v065CombatForecast(a, d);
+    const [ah, dh] = [a.health, d.health];
+    W.attackUnit(a, d);
+    g.eq(dh - d.health, f.damage, "damage dealt vs forecast");
+    g.eq(ah - a.health, f.attackerDamageTaken, "damage taken vs forecast");
+  });
+
+  test("Combat", "A Unit with Attack always deals at least 1 damage (combat floor)", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 1, health: 5 });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 5, keywords: { Armour: 3 } });
+    W.attackUnit(a, d);
+    g.eq(d.health, 4, "target Health");
+  });
+
+  test("Combat", "Armour reduces damage taken", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 4, health: 9 });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 6, keywords: { Armour: 2 } });
+    W.attackUnit(a, d);
+    g.eq(d.health, 4, "target Health");
+  });
+
+  test("Combat", "Shield reduces damage from the front", (g) => {
+    scene();
+    const at = step(C, 0);
+    const a = unit("P1", C, { attack: 3, health: 9 });
+    const d = unit("P2", at, { attack: 0, health: 6, keywords: { Shield: 1 } });
+    d.facing = facingTo(at, C);
+    W.attackUnit(a, d);
+    g.eq(d.health, 4, "target Health (3 − Shield 1)");
+  });
+
+  test("Combat", "Shield does not help against an attack from behind", (g) => {
+    scene();
+    const at = step(C, 0);
+    const a = unit("P1", C, { attack: 3, health: 9 });
+    const d = unit("P2", at, { attack: 0, health: 6, keywords: { Shield: 1 } });
+    d.facing = facingAway(at, C);
+    W.attackUnit(a, d);
+    g.eq(d.health, 3, "target Health (full 3 damage)");
+  });
+
+  test("Combat", "Thorns hurts the attacker after the attack", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 9 });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 6, keywords: { Thorns: 2 } });
+    W.attackUnit(a, d);
+    g.eq(d.health, 4, "target Health");
+    g.eq(a.health, 7, "attacker Health (Thorns 2, no retaliation from 0 Attack)");
+  });
+
+  test("Combat", "A target that dies does not strike back", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 5, health: 4 });
+    const d = unit("P2", step(C, 0), { attack: 3, health: 5 });
+    W.attackUnit(a, d);
+    g.eq(d.alive, false, "target alive");
+    g.eq(a.health, 4, "attacker Health");
+  });
+
+  test("Combat", "A ranged attack from out of reach gets no retaliation", (g) => {
+    scene();
+    const far = step(step(C, 0), 0);
+    const a = unit("P1", C, { attack: 2, health: 4, range: 2 });
+    const d = unit("P2", far, { attack: 3, health: 5 });
+    W.attackUnit(a, d);
+    g.eq(d.health, 3, "target Health");
+    g.eq(a.health, 4, "attacker Health");
+  });
+
+  test("Combat", "Only one attack per turn", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 1, health: 9, move: 3 });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 9 });
+    W.attackUnit(a, d);
+    g.ok(throws(() => W.attackUnit(a, d)), "second attack should be refused");
+    g.eq(d.health, 8, "target Health after one attack");
+  });
+
+  test("Combat", "Can't attack your own Unit, or out of range", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 9 });
+    const friend = unit("P1", step(C, 0), { attack: 2, health: 9 });
+    const far = unit("P2", step(step(C, 3), 3), { attack: 2, health: 9 });
+    g.ok(throws(() => W.attackUnit(a, friend)), "attacking a friend should be refused");
+    g.ok(throws(() => W.attackUnit(a, far)), "attacking out of range should be refused");
+  });
+
+  test("Combat", "Taunt forces attacks onto the Taunting Unit", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 9 });
+    const taunt = unit("P2", step(C, 0), { attack: 0, health: 9, keywords: { Taunt: 1 } });
+    const other = unit("P2", step(C, 2), { attack: 0, health: 9 });
+    g.ok(throws(() => W.attackUnit(a, other)), "attacking the other Unit should be refused");
+    const targets = W.legalAttacks(a).map((u) => u.id);
+    g.eq(targets.join(","), taunt.id, "legal targets");
+  });
+
+  test("Combat", "Killing the enemy Leader wins the game", (g) => {
+    const state = scene();
+    const leader = state.units.find((u) => u.owner === "P2" && u.type === "Leader");
+    const next = W.neighbors(leader.pos)[0];
+    const a = unit("P1", next, { attack: 99, health: 9 });
+    W.attackUnit(a, leader);
+    g.eq(leader.alive, false, "Leader alive");
+    g.eq(state.winner, "P1", "winner");
+  });
+
+  // ---- movement ------------------------------------------------------------------------------
+
+  const canReach = (u, h) => W.legalMoves(u).some((m) => m.q === h.q && m.r === h.r);
+
+  test("Movement", "Moving onto Plains costs 1 AP", (g) => {
+    scene();
+    const u = unit("P1", C, { move: 2 });
+    W.moveUnit(u, step(C, 0));
+    g.eq(u.remainingAP, 1, "AP left");
+  });
+
+  test("Movement", "Water costs 2 AP; Waterwalk pays 1", (g) => {
+    const state = scene();
+    const w = step(C, 0);
+    state.terrain[W.key(w.q, w.r)] = "Water";
+    const u = unit("P1", C, { move: 2 });
+    W.moveUnit(u, w);
+    g.eq(u.remainingAP, 0, "AP left after entering Water");
+    const v = unit("P1", step(C, 3), { move: 3, keywords: { Waterwalk: 1 } });
+    const w2 = step(step(C, 3), 3);
+    state.terrain[W.key(w2.q, w2.r)] = "Water";
+    W.moveUnit(v, w2);
+    g.eq(v.remainingAP, 2, "Waterwalk AP left");
+  });
+
+  test("Movement", "Flood costs only 1 AP", (g) => {
+    const state = scene();
+    const f = step(C, 0);
+    state.terrain[W.key(f.q, f.r)] = "Flood";
+    const u = unit("P1", C, { move: 2 });
+    W.moveUnit(u, f);
+    g.eq(u.remainingAP, 1, "AP left");
+  });
+
+  test("Movement", "Mountains can't be entered, except with Flying", (g) => {
+    const state = scene();
+    const m = step(C, 0);
+    state.terrain[W.key(m.q, m.r)] = "Mountain";
+    const u = unit("P1", C, { move: 3 });
+    g.eq(canReach(u, m), false, "walker can reach the Mountain");
+    g.ok(throws(() => W.moveUnit(u, m)), "moving onto the Mountain should be refused");
+    const f = unit("P1", step(C, 3), { move: 3, keywords: { Flying: 1 } });
+    g.eq(canReach(f, m) || W.movementCost(f, m) !== Infinity, true, "Flying can enter the Mountain");
+  });
+
+  test("Movement", "A Unit with no AP left can't move", (g) => {
+    scene();
+    const u = unit("P1", C, { move: 1 });
+    W.moveUnit(u, step(C, 0));
+    g.ok(throws(() => W.moveUnit(u, step(step(C, 0), 0))), "a second move should be refused");
+  });
+
+  test("Movement", "You can't move the other player's Units", (g) => {
+    scene();
+    const u = unit("P2", C, { move: 2 });
+    g.ok(throws(() => W.moveUnit(u, step(C, 0))), "moving an enemy Unit should be refused");
+  });
+
+  // ---- terrain: Forest cover --------------------------------------------------------------------
+
+  test("Terrain", "A Forestwalk Unit in Forest can only be attacked from next to it", (g) => {
+    const state = scene();
+    const forest = step(C, 0);
+    state.terrain[W.key(forest.q, forest.r)] = "Forest";
+    const hidden = unit("P2", forest, { attack: 0, health: 9, keywords: { Forestwalk: 1 } });
+    const archer = unit("P1", step(C, 3), { attack: 2, health: 9, range: 3 });
+    const near = unit("P1", C, { attack: 2, health: 9 });
+    g.ok(W.CornForestCover.inForestCover(hidden), "Unit should be in Forest cover");
+    g.eq(W.CornForestCover.coverAllowsAttack(archer, hidden), false, "archer 2 tiles away can attack");
+    g.eq(W.CornForestCover.coverAllowsAttack(near, hidden), true, "adjacent Unit can attack");
+    g.eq(W.legalAttacks(archer).some((u) => u.id === hidden.id), false, "hidden Unit in the archer's legal targets");
+  });
+
+  // ---- turns, mana, upkeep -------------------------------------------------------------------
+
+  test("Turns", "Ending a turn refreshes the next player's AP and Mana and draws a card", (g) => {
+    const state = scene();
+    const u = unit("P2", C, { move: 2 });
+    u.remainingAP = 0;
+    const hand = state.players.P2.hand.length;
+    W.endTurn();
+    g.eq(state.activePlayer, "P2", "active player");
+    g.eq(u.remainingAP, 2, "AP refreshed");
+    g.eq(state.players.P2.manaMax, 5, "Mana max +1");
+    g.eq(state.players.P2.manaCurrent, 5, "Mana refilled");
+    g.eq(state.players.P2.hand.length, hand + 1, "cards in hand");
+  });
+
+  test("Turns", "A Unit on a Mana Well gives +1 Mana that turn", (g) => {
+    const state = scene();
+    const well = W.v061ManaWells()[0].pos;
+    unit("P2", well, { move: 2 });
+    W.endTurn();
+    g.eq(state.players.P2.manaCurrent, state.players.P2.manaMax + 1, "Mana after the Well");
+  });
+
+  test("Turns", "Poison deals its damage at the start of its owner's turn", (g) => {
+    scene();
+    const u = unit("P2", C, { health: 6 });
+    W.applyStatus(u, "Poison", 1, 3);
+    W.endTurn();
+    g.eq(u.health, 5, "Health after upkeep");
+  });
+
+  // ---- flame (Daemons) ------------------------------------------------------------------------
+
+  test("Flame", "A Unit standing in another player's flame takes 2 at the start of its turn", (g) => {
+    scene();
+    const u = unit("P2", C, { health: 6 });
+    W.CornDaemons.ignite(C, null, "P1");
+    W.endTurn();
+    g.eq(u.health, 4, "Health");
+  });
+
+  test("Flame", "A flame never hurts the Units of the player who lit it", (g) => {
+    scene();
+    const u = unit("P2", C, { health: 6 });
+    W.CornDaemons.ignite(C, null, "P2");
+    W.endTurn();
+    g.eq(u.health, 6, "Health");
+  });
+
+  test("Flame", "Flameborn Units heal 1 in flame instead", (g) => {
+    scene();
+    const u = unit("P2", C, { health: 6, keywords: { Flameborn: 1 } });
+    u.health = 3;
+    W.CornDaemons.ignite(C, null, "P1");
+    W.endTurn();
+    g.eq(u.health, 4, "Health");
+  });
+
+  test("Flame", "Flames burn out after 2 rounds", (g) => {
+    const state = scene();
+    W.CornDaemons.ignite(C, null, "P1");
+    const lit = state.turnNumber;
+    // Each round is two endTurn calls (P1 → P2 → P1).
+    for (let i = 0; i < 4; i++) W.endTurn();
+    g.eq(state.turnNumber, lit + 2, "round after two rounds");
+    g.eq(W.CornDaemons.isAflame(C), true, "still burning in its last round");
+    W.endTurn(); W.endTurn();
+    g.eq(W.CornDaemons.isAflame(C), false, "burning a round later");
+  });
+
+  test("Flame", "Water and Mountains can't burn; Flood puts a flame out", (g) => {
+    const state = scene();
+    const w = step(C, 0);
+    const m = step(C, 1);
+    state.terrain[W.key(w.q, w.r)] = "Water";
+    state.terrain[W.key(m.q, m.r)] = "Mountain";
+    g.eq(W.CornDaemons.ignite(w, null, "P1"), false, "Water ignites");
+    g.eq(W.CornDaemons.ignite(m, null, "P1"), false, "Mountain ignites");
+    W.CornDaemons.ignite(C, null, "P1");
+    W.floodTile(C);
+    g.eq(W.CornDaemons.isAflame(C), false, "burning after Flood");
+  });
+
+  test("Flame", "Last Wish: killing a blast Unit hurts the attacker next to it, and the forecast says so", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 5, health: 6 });
+    const d = unit("P2", step(C, 0), { attack: 0, health: 3, keywords: { LastWishBlast: 2 } });
+    const f = W.v065CombatForecast(a, d);
+    W.attackUnit(a, d);
+    g.eq(d.alive, false, "target alive");
+    g.eq(a.health, 4, "attacker Health after the blast");
+    g.eq(f.attackerDamageTaken, 2, "forecast damage taken");
+  });
+
+  test("Flame", "Last Wish: an attacker that dies to retaliation blasts its target", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 1, health: 2, keywords: { LastWishBlast: 2 } });
+    const d = unit("P2", step(C, 0), { attack: 3, health: 4 });
+    const f = W.v065CombatForecast(a, d);
+    W.attackUnit(a, d);
+    g.eq(a.alive, false, "attacker alive");
+    g.eq(d.health, 1, "target Health (1 attack + 2 blast)");
+    g.eq(f.lastWishToTarget, 2, "forecast blast on the target");
+  });
+
+  // ---- forecast vs real combat, across the real cards -------------------------------------------
+
+  test("Forecast", "The forecast matches real combat for 300 random pairs of real cards", (g) => {
+    const units = Object.values(W.CARD_DB).filter((c) => c.type === "Unit" && c.attack != null);
+    let seed = 12345;
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const pick = (list) => list[Math.floor(rnd() * list.length)];
+    const mismatches = new Map();
+    let runs = 0;
+    for (let i = 0; i < 300; i++) {
+      scene();
+      const A = pick(units);
+      const D = pick(units);
+      const dir = Math.floor(rnd() * 6);
+      const at = step(C, dir);
+      const a = W.makeUnitFromCard(A, "P1", C);
+      const d = W.makeUnitFromCard(D, "P2", at);
+      d.facing = Math.floor(rnd() * 6);
+      G("state").units.push(a, d);
+      if (a.attack <= 0 || W.distance(a.pos, d.pos) > a.range) continue;
+      if (W.legalAttacks(a).every((t) => t.id !== d.id)) continue;
+      const f = W.v065CombatForecast(a, d);
+      const [ah, dh] = [a.health, d.health];
+      try { W.attackUnit(a, d); } catch { continue; }
+      runs++;
+      const got = { dealt: dh - Math.max(0, d.health), dies: !d.alive, taken: ah - Math.max(0, a.health) };
+      const total = f.damage + (f.lastWishToTarget || 0);
+      const want = { dealt: f.targetDies ? Math.min(dh, total) : total, dies: f.targetDies, taken: f.attackerDies ? Math.min(ah, f.attackerDamageTaken) : f.attackerDamageTaken };
+      if (got.dies) got.dealt = Math.min(got.dealt, dh);
+      if (got.dealt !== want.dealt || got.dies !== want.dies || got.taken !== want.taken) {
+        const k = `${A.name} → ${D.name}`;
+        if (!mismatches.has(k)) mismatches.set(k, `${k}: forecast ${JSON.stringify(want)}, real ${JSON.stringify(got)}`);
+      }
+    }
+    g.note(`${runs} attacks checked`);
+    g.ok(runs > 100, `only ${runs} attacks could be checked`);
+    if (mismatches.size) g.fails.push(`${mismatches.size} pairings differ:\n` + [...mismatches.values()].slice(0, 12).join("\n"));
+  });
+
+  // ---- runner -------------------------------------------------------------------------------------
+
+  async function run() {
+    const summary = document.getElementById("summary");
+    const body = document.getElementById("results");
+    body.innerHTML = "";
+    summary.className = "";
+    summary.textContent = "Loading the game…";
+    corners = null;
+    await loadGame();
+    const results = [];
+    for (const t of TESTS) {
+      const g = makeChecker();
+      let error = null;
+      try { await t.fn(g); } catch (e) { error = e; }
+      const pass = !error && !g.fails.length;
+      const detail = [error ? `Error: ${error.message}` : "", ...g.fails, ...g.notes].filter(Boolean).join("\n");
+      results.push({ area: t.area, name: t.name, pass, detail });
+      const tr = document.createElement("tr");
+      if (!pass) tr.className = "fail";
+      tr.innerHTML = `<td class="group"></td><td></td><td class="${pass ? "ok" : "bad"}">${pass ? "pass" : "FAIL"}</td><td class="detail"></td>`;
+      tr.children[0].textContent = t.area;
+      tr.children[1].textContent = t.name;
+      tr.children[3].textContent = detail;
+      body.appendChild(tr);
+    }
+    const passed = results.filter((r) => r.pass).length;
+    summary.textContent = `${passed} of ${results.length} tests passed`;
+    summary.className = passed === results.length ? "pass" : "fail";
+    document.title = `Rules tests: ${passed}/${results.length}`;
+    window.__rulesResults = results;
+    return results;
+  }
+
+  document.getElementById("rerun").addEventListener("click", run);
+  run();
+})();
