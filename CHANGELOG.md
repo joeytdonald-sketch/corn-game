@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.140.0 (2026-12-16): Cloak breaks on attack; tooltips match the rules
+
+From the Ability Matrix audit (docs/ability_matrix.md):
+
+- Cloak: attacking now breaks Cloak until the start of the Unit's next turn
+  (Reactive attacks too). Before, printed Cloak never wore off, so a Cloaked
+  Unit could attack every turn and never be attacked back.
+- First Strike keeps its rule (a First Strike attacker never takes
+  retaliation); its tooltip now says so. The old text described what every
+  attack already does.
+- Tooltips corrected: Taunt (enemies in range may only attack a Taunt Unit;
+  they aren't forced to attack), Poison (lasts until Cleansed or Purged),
+  Shield (minimum 1 damage), Ranged and Volley Command (spell range rule).
+  Thorns gets a tooltip.
+- Ability Matrix added: docs/ability_matrix.md and .csv, and a new tab in the
+  Corn Game v2.5 sheet, built from the game code.
+- 200 bot games: no meaningful balance change (Nereids 26.3% to 28.8%,
+  Leader kills 19.5%, 0 bot errors).
+- Two new rules tests. Rules tests: 49 of 49.
+
 ## v0.139.0 (2026-12-16): spells reach one hex past their caster
 
 - New spell range rule: a Spell reaches one hex beyond its caster's attack

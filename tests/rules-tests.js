@@ -126,6 +126,35 @@
     g.eq(a.attacksMade, 1, "attacks made");
   });
 
+  test("Combat", "First Strike: the attacker takes no retaliation even if the defender survives", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 6, keywords: { FirstStrike: 1 } });
+    const d = unit("P2", step(C, 0), { attack: 3, health: 9 });
+    W.attackUnit(a, d);
+    g.eq(d.health, 7, "defender took the hit");
+    g.eq(a.health, 6, "no retaliation");
+  });
+
+  test("Combat", "Cloak breaks when its Unit attacks, until its next turn", (g) => {
+    const state = scene();
+    const sneak = unit("P1", C, { attack: 2, health: 6, keywords: { Cloak: 1 } });
+    const foe = unit("P2", step(C, 0), { attack: 1, health: 9 });
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "Cloaked before attacking");
+    g.eq(throws(() => { state.activePlayer = "P2"; W.attackUnit(foe, sneak); }) !== null, true, "can't be attacked while Cloaked");
+    state.activePlayer = "P1"; foe.attacksMade = 0;
+    W.attackUnit(sneak, foe);
+    g.eq(W.hasKeyword(sneak, "Cloak"), false, "revealed after attacking");
+    W.endTurn();
+    g.eq(state.activePlayer, "P2", "enemy turn");
+    foe.remainingAP = 2; foe.attacksMade = 0;
+    const before = sneak.health;
+    g.eq(throws(() => W.attackUnit(foe, sneak)), null, "enemy can attack it");
+    g.eq(sneak.health < before, true, "enemy hit it");
+    W.endTurn();
+    g.eq(state.activePlayer, "P1", "its next turn");
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "Cloaked again");
+  });
+
   test("Combat", "The forecast matches the attack it predicts", (g) => {
     scene();
     const a = unit("P1", C, { attack: 4, health: 5 });

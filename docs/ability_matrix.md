@@ -1,20 +1,19 @@
-# Ability Matrix (v0.139.0)
+# Ability Matrix (v0.140.0)
 
 Built from the game's own data on 2026-12-16. Each rules text was checked against the code;
 where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
 Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately).
 
-**47 Unit keywords, 23 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 2 Design check, 2 Missing, 106 OK, 5 Text fix.
+**47 Unit keywords, 23 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 115 OK.
 
 ## Design notes from the audit
 
-- Cloak (11 cards): printed Cloak never wears off, so a Cloaked Unit can attack every turn and is never attacked back except by retaliation, Cleanse, Purge, Silence or Nullify. Options: break Cloak when it attacks (until your next turn), or use the old sheet's rule (lost when an enemy is next to it).
+- DECIDED v0.140 - Cloak breaks when it attacks, until its next turn. Was: printed Cloak never wore off, so a Cloaked Unit can attack every turn and is never attacked back except by retaliation, Cleanse, Purge, Silence or Nullify. Options: break Cloak when it attacks (until your next turn), or use the old sheet's rule (lost when an enemy is next to it).
 - Poison (14 cards, 2 Leaders): permanent until Cleansed or Purged, and only 4 Cleanse cards and 1 Purge card exist in the whole pool. Options: a duration (3 turns), or it weakens by 1 each tick.
-- First Strike (10 cards): the code means a First Strike attacker never takes retaliation. Every attacker already deals damage first, so the tooltip describes nothing extra. Decide which you want: keep the stronger rule and fix the text, or make it only matter when both would die.
+- DECIDED v0.140 - First Strike keeps the stronger rule; tooltip fixed. Was: the code means a First Strike attacker never takes retaliation. Every attacker already deals damage first, so the tooltip describes nothing extra. Decide which you want: keep the stronger rule and fix the text, or make it only matter when both would die.
 - Spell range (v0.139): Daemons gained most. Fixed ranges on their strongest damage spells, or Conduit only for other factions, are the levers.
 - Floodwalk vs Waterwalk: nearly the same thing. Merge, or give Floodwalk something of its own (for example +1 Move on Flood).
 - Unused names: Double Strike and Onslaught are still scored by the bot but no card has them. Remove from the bot or add cards.
-- Thorns needs an in-game tooltip.
 
 ## Unit keywords
 
@@ -22,23 +21,23 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Cleave | Attack | A melee attack also hits the enemies on the attacker's front-left and front-right for full damage. | Humanum | 2 |  | Lionheart Champion; Grand Paladin | 1 | OK |  |
 | Drag | Attack | When it damages an enemy that isn't next to it, Pull that enemy 1 tile toward it. | Nereids | 2 |  | Undertow Siren; Maelstrom Caller | 1 | OK |  |
-| First Strike | Attack | When it attacks, it never takes retaliation, even if the defender survives. | Humanum/Elphin/Nereids/Sylphs | 10 |  | Vanguard Squire; Squire of the Rose; Grand Paladin | 1 | Design check | Tooltip says it deals damage first and avoids retaliation only if the defender dies, but every attacker already hits first. The code gives First Strike attackers no retaliation at all, which is much stronger. See Design notes. |
+| First Strike | Attack | When it attacks, it never takes retaliation, even if the defender survives. | Humanum/Elphin/Nereids/Sylphs | 10 |  | Vanguard Squire; Squire of the Rose; Grand Paladin | 1 | OK | v0.140: tooltip corrected; rule kept as coded (your decision). |
 | Gust | Attack | Gust (X): when it damages an enemy, Push that enemy X tiles away. An enemy with nowhere to go takes a Blow (1 damage) instead. | Sylphs | 8 |  | Zephyr Sprite; Windcaller Adept; Gale Dancer | 1,2 | OK |  |
 | Ignite | Attack | When it deals combat damage, the damaged enemy's tile is set aflame. | Daemons | 10 | Karzul, the Molten King | Ember Whelp; Hellhound; Flame Warlock | 1 | OK |  |
 | Packfury | Attack | +1 Attack for each other allied Unit next to it. | Daemons | 2 |  | Gibbering Imp; Hellion Packlord | 1 | OK |  |
 | Perch | Attack | While on a Mountain: +1 Attack and Armour (1). | Sylphs | 6 | Nimbus, Keeper of the Eyrie | Cliffside Watcher; Cloud Sentinel; Crag Archer | 1 | OK |  |
 | Pierce | Attack | Pierce (X): damage carries on in a straight line to X more hexes behind the target. | Humanum | 2 |  | Siege Ballista; Arbalest Squad | 1 | OK |  |
-| Poison | Attack | Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack. | Nereids/Elphin | 14 | Morwen, the Drowned Blade; Nyx'a, Venomweaver | Daggerfin Stalker; Venomblade; Brineblade Rogue | 1,2 | Text fix | Tooltip says only 'ticks at upkeep'. Poison never wears off by itself, which makes it strong; see Design notes. |
-| Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | Text fix | Tooltip doesn't mention the v0.139 spell range rule. |
+| Poison | Attack | Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack. | Nereids/Elphin | 14 | Morwen, the Drowned Blade; Nyx'a, Venomweaver | Daggerfin Stalker; Venomblade; Brineblade Rogue | 1,2 | OK | v0.140: tooltip corrected. |
+| Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | OK | v0.140: tooltip corrected. |
 | Steady | Attack | +1 Attack when it attacks on your turn without having moved. | Humanum | 2 |  | Watchtower Archer; Arbalest Squad | 1 | OK |  |
 | Tidebound | Attack | +1 Attack while on Water or Flood. | Nereids | 3 |  | Reef Runner; Tidal Lancer; Brine Serpent | 1 | OK |  |
 | Armour | Defence | Armour (X): every combat hit deals X less damage, from any side (minimum 1 damage from a Unit with Attack). | Humanum/Elphin/Daemons/Sylphs | 17 | Queen Aldreth, Forgemother | Royal Commander; Armoured Cataphract; Ancient Treant | 1,2 | OK |  |
-| Cloak | Defence | Can't be attacked or targeted by enemy Spells. Printed Cloak never wears off: only Cleanse, Purge, Silence or Nullify suppress it for a time. It still takes retaliation when it attacks. Cloak from a Spell lasts the turns stated. | Nereids/Elphin/Daemons | 11 |  | Water Sprite; Eel Assassin; Abyssal Assassin | 1 | Design check | Tooltip says 'duration-based', but printed Cloak is permanent: a Cloaked Unit can attack every turn and can't be attacked back. The original design was 'untargetable until within 1 hex of an enemy'. See Design notes. |
+| Cloak | Defence | Can't be attacked or targeted by enemy Spells. Attacking breaks Cloak until the start of its owner's next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated. | Nereids/Elphin/Daemons | 11 |  | Water Sprite; Eel Assassin; Abyssal Assassin | 1 | OK | v0.140: Cloak now breaks when it attacks (it used to last forever). |
 | Phalanx | Defence | +1 Armour while next to an allied Unit with Shield or Taunt. | Humanum | 2 |  | Phalanx Veteran; Line Hoplite | 1 | OK |  |
-| Shield | Defence | Shield (X): attacks coming from its 3 front hexes deal X less damage (minimum 1 damage from a Unit with Attack). Facing matters. | Humanum/Nereids | 15 | Emperor Darius | Legionnaire; Shield Bearer; Armoured Cataphract | 1 | Text fix | Tooltip omits the 1-damage floor. |
-| Thorns | Defence | Thorns (X): when it survives an attack, it deals X damage to the attacker. | Elphin/Daemons | 2 |  | Bramble Hulk; Cinderhide Brute | 1 | Missing | On Bramble Hulk and Cinderhide Brute but has no tooltip in the game (shows 'Keyword / ability.'). |
+| Shield | Defence | Shield (X): attacks coming from its 3 front hexes deal X less damage (minimum 1 damage from a Unit with Attack). Facing matters. | Humanum/Nereids | 15 | Emperor Darius | Legionnaire; Shield Bearer; Armoured Cataphract | 1 | OK | v0.140: tooltip corrected. |
+| Thorns | Defence | Thorns (X): when it survives an attack, it deals X damage to the attacker. | Elphin/Daemons | 2 |  | Bramble Hulk; Cinderhide Brute | 1 | OK | v0.140: tooltip added. |
 | Reactive | Control | Once per enemy Unit per enemy turn, it attacks an enemy that moves into its attack range. | Nereids/Sylphs | 5 |  | Reactive Sentinel; Whirlpool Adept; Current Warden | 1 | OK |  |
-| Taunt | Control | Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. | Humanum/Nereids/Elphin/Daemons/Sylphs | 28 | Oakheart the Elder | Shield Bearer; Tideguard Taunter; Briar Warden | 1 | Text fix | Tooltip 'must attack this Unit if able or forfeit' isn't how it works: enemies aren't forced to attack, they just can't attack anything else. |
+| Taunt | Control | Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. | Humanum/Nereids/Elphin/Daemons/Sylphs | 28 | Oakheart the Elder | Shield Bearer; Tideguard Taunter; Briar Warden | 1 | OK | v0.140: tooltip corrected. |
 | Floodwalk | Movement | On or entering Flood, Water and Flood moves cost 1 AP. | Nereids | 5 |  | Floodblade Duelist; Brine Skimmer; Floodtide Runner | 1 | OK | Overlaps heavily with Waterwalk; worth merging or differentiating. |
 | Flying | Movement | Can cross and stand on Mountains. Water costs it 1 AP. | Sylphs | 21 | Zephyra, the Gale Queen; Aeris, Wing-Marshal; Nimbus, Keeper of the Eyrie | Zephyr Sprite; Gale Lancer; Hurricane Djinn | 1 | OK |  |
 | Forestwalk | Movement | While on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this. Silence or Nullify removes it. | Elphin | 17 | Faelan Thornpiercer; Sylvae, Moonshadow | Thorn Scout; Sylvan Archer; Briar Warden | 1 | OK |  |
@@ -77,7 +76,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Call the Tide | Leader | Expend: Flood a non-Mountain tile within range 2. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 2 | OK |  |
 | Brimstone Throne | Leader | At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
 | Benediction | Leader | At the start of your turn, heal X to your two most damaged Units. | Humanum | 0 | Seraphine, High Priestess |  | 2 | OK |  |
-| Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3). With v0.139 their Spells reach 4. | Humanum | 0 | Marshal Corwin |  | 1 | Text fix | Indirectly boosted by the v0.139 spell range rule. |
+| Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3), so their Spells reach 4. | Humanum | 0 | Marshal Corwin |  | 1 | OK | v0.140: tooltip mentions the spell range rule. |
 | Forgemother | Leader | Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP. | Humanum | 0 | Queen Aldreth, Forgemother |  | 2 | OK |  |
 | Undertow | Leader | An enemy your spell Pushes or Pulls takes 1 damage. | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | OK |  |
 | Executioner | Leader | Your Units deal +1 combat damage to Stunned or Rooted enemies. | Nereids | 0 | Morwen, the Drowned Blade |  | 1 | OK |  |
@@ -153,7 +152,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 
 | Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Spell range | Rule | A Spell reaches the caster's attack range + 1, unless the card states its own range (v0.139). |  |  |  |  |  | Missing | Not in the in-game matrix yet. |
+| Spell range | Rule | A Spell reaches the caster's attack range + 1, unless the card states its own range (v0.139). |  |  |  |  |  | OK | Shown on the Ranged tooltip and on every Spell card (v0.140). |
 | Spell source | Rule | Spells are cast from one of your Units or your Leader; range counts from that source. |  |  |  |  |  | OK | Old sheet's 'Source'. |
 | Combat damage floor | Rule | An attack from a Unit with at least 1 Attack always deals at least 1 damage after Shield and Armour. |  |  |  |  |  | OK |  |
 | Retaliation | Rule | The attacker always deals its damage first. A defender that survives hits back if the attacker is within the defender's own range and it isn't Stunned. A First Strike attacker never takes retaliation. |  |  |  |  |  | OK |  |

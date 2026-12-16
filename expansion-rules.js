@@ -527,5 +527,52 @@
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
   }
 
+  // v0.140 — Cloak breaks when its Unit attacks (Ability Matrix audit).
+  // Printed Cloak used to last forever, so a Cloaked Unit could attack every
+  // turn and never be attacked back. Now attacking (Reactive attacks too)
+  // reveals it until the start of its owner's next turn. The reveal uses the
+  // existing CloakSuppressed status, so targeting, the bot and the forecast
+  // already treat it as uncloaked.
+  const previousResolveAttack = resolveAttack;
+  resolveAttack = function (attacker, defender, opts = {}) {
+    const wasCloaked = !!attacker && typeof v029HasUnsuppressedCloak === "function" && v029HasUnsuppressedCloak(attacker);
+    const result = previousResolveAttack.apply(this, arguments);
+    if (wasCloaked && attacker.alive && !attacker.statuses?.CloakSuppressed) {
+      attacker.statuses.CloakSuppressed = { name: "CloakSuppressed", value: 1, duration: null, revealedByAttack: true };
+      log(`${attacker.name} attacks and loses Cloak until its next turn.`);
+    }
+    return result;
+  };
+  const previousStartTurnCloak = startTurn;
+  startTurn = function (playerId) {
+    for (const u of state.units) {
+      if (u.owner === playerId && u.statuses?.CloakSuppressed?.revealedByAttack) {
+        delete u.statuses.CloakSuppressed;
+        if (u.alive) log(`${u.name} is Cloaked again.`);
+      }
+    }
+    return previousStartTurnCloak.apply(this, arguments);
+  };
+
+  // v0.140 — tooltips corrected to match what the code does (docs/ability_matrix.md).
+  const FIXED_TEXT = {
+    Cloak: ["Status", "Can't be attacked or targeted by enemy Spells. Attacking breaks Cloak until the start of your next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated."],
+    FirstStrike: ["Combat", "When it attacks, it never takes retaliation, even if the defender survives."],
+    Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit."],
+    Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one."],
+    Shield: ["Combat", "Shield (X): attacks from its 3 front hexes deal X less damage (a hit from a Unit with Attack still deals at least 1). Facing matters."],
+    Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1 (unless a Spell states its own range)."],
+    Thorns: ["Combat", "Thorns (X): when it survives an attack, it deals X damage to the attacker."],
+    VolleyCommand: ["Leader", "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3), so their Spells reach 4."],
+  };
+  for (const [name, [group, text]] of Object.entries(FIXED_TEXT)) {
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text };
+    if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
+  }
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) {
+    STATUS_RULES.CloakSuppressed = "Cloak is suppressed: this Unit can be attacked and targeted until it wears off (after attacking, until the start of its next turn).";
+  }
+  if (typeof renderKeywordMatrix === "function") setTimeout(() => { try { renderKeywordMatrix(); } catch {} }, 0);
+
   window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape };
 })();
