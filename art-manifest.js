@@ -117,7 +117,8 @@ window.CORN_ART = {
   "nereid_tidebreaker": "assets/art/nereids/nereid_tidebreaker.png",
   "nereid_undertow": "assets/art/nereids/nereid_undertow.png",
   "nereid_venom_siren": "assets/art/nereids/nereid_venom_siren.png",
-  "nereid_whirlpool_adept": "assets/art/nereids/nereid_whirlpool_adept.png"
+  "nereid_whirlpool_adept": "assets/art/nereids/nereid_whirlpool_adept.png",
+  "sylph_zephyra": "assets/art/leaders/sylph_zephyra.png"
 };
 // Paintings, thumbnails and full card renders that exist. A card without one
 // uses its painting, or its drawn placeholder (see art-lookup.js).
@@ -264,6 +265,7 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/leaders/nereid_leader.png",
     "assets/thumbnails/leaders/nereid_morwen.png",
     "assets/thumbnails/leaders/nereid_ondine.png",
+    "assets/thumbnails/leaders/sylph_zephyra.png",
     "assets/thumbnails/nereids/nereid_abyssal_assassin.png",
     "assets/thumbnails/nereids/nereid_abyssal_renewal.png",
     "assets/thumbnails/nereids/nereid_ancient_kraken.png",
@@ -523,6 +525,7 @@ window.CORN_ART_FILES = {
     "assets/art/leaders/nereid_leader.png",
     "assets/art/leaders/nereid_morwen.png",
     "assets/art/leaders/nereid_ondine.png",
+    "assets/art/leaders/sylph_zephyra.png",
     "assets/art/nereids/nereid_abyssal_assassin.png",
     "assets/art/nereids/nereid_abyssal_renewal.png",
     "assets/art/nereids/nereid_ancient_kraken.png",
