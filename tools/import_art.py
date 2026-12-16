@@ -6,7 +6,7 @@
 Default folder: ~/Desktop/Corn Game/Current Art. For every row of
 docs/midjourney/jobs.csv it looks for the download whose name ends in
 <job>_<index>.png, copies it to the card's "Save as" path from
-docs/art_prompts_v0_125.md at 1024x1536, then rebuilds art-manifest.js.
+docs/art_prompts_v0_125.md or _v0_131.md at 1024x1536, then rebuilds art-manifest.js.
 Leader portraits still need tools/crop_leader_portrait.py.
 """
 import csv
@@ -17,12 +17,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 JOBS = ROOT / "docs" / "midjourney" / "jobs.csv"
-PROMPTS = ROOT / "docs" / "art_prompts_v0_125.md"
+PROMPTS = [ROOT / "docs" / "art_prompts_v0_125.md", ROOT / "docs" / "art_prompts_v0_131.md"]
 DEFAULT_DIR = Path.home() / "Desktop" / "Corn Game" / "Current Art"
 
 def main():
     folder = Path(sys.argv[1]).expanduser() if len(sys.argv) > 1 else DEFAULT_DIR
-    save_as = {Path(p).stem: p for p in re.findall(r"Save as `([^`]+\.png)`", PROMPTS.read_text())}
+    save_as = {Path(p).stem: p for doc in PROMPTS for p in re.findall(r"Save as `([^`]+\.png)`", doc.read_text())}
     downloads = list(folder.glob("*.png"))
     imported, missing = [], []
     for row in csv.DictReader(JOBS.open()):

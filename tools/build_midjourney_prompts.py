@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Rebuild docs/midjourney/*.txt from docs/art_prompts_v0_125.md.
+"""Rebuild docs/midjourney/*.txt from the art prompt docs.
+
+  python3 tools/build_midjourney_prompts.py            # docs/art_prompts_v0_125.md
+  python3 tools/build_midjourney_prompts.py v0_131     # docs/art_prompts_v0_131.md
+                                                       #  -> docs/midjourney/*_v0_131.txt
 
 Midjourney ignores "2:3" and "no text" written in a sentence, so each prompt
 gets --ar 2:3 and a --no list instead. Run: python3 tools/build_midjourney_prompts.py
 """
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -48,6 +53,12 @@ RETAKES = {
     "Ketos, Leviathan-Keeper": ([("Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow.",
                                   "Close-up bust portrait: head and shoulders fill the frame, face large and sharply lit, eyes one third of the way down from the top, looking at the viewer, no helmet, the whole head inside the frame with a little headroom.")],
                                 ", full body, legs, helmet"),
+    "Aeris, Wing-Marshal": ([("Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow.",
+                              "Close-up bust portrait: head and shoulders fill the frame, face large and sharply lit, eyes one third of the way down from the top, looking at the viewer, no helmet, the whole head inside the frame with a little headroom."),
+                             (", a winged host flying in formation behind her", ", wingtips framing her face, small winged figures far behind")],
+                            ", full body, legs, helmet"),
+    "Static Wisp": ([("Wild creature, whole body in frame.", "Tiny glowing orb no bigger than a fist, alone in a large stormy sky, whole thing in frame.")],
+                    ", humanoid, person, monster, beast, dragon, legs, arms, face"),
     "Tidal Renewal": ([("underwater or storm-sea light.", "bright clear morning sunlight, high-key and luminous.")], ", night, storm"),
     "Canopy Strike": ([(ELPHIN_SPELL_LINE, "Elphin forest: bright sunlit canopy, golden shafts of light through vivid green leaves."),
                        (SPELL_FIGURES, "the archers clearly visible and well lit.")], ", night"),
@@ -59,7 +70,10 @@ ENTRY = re.compile(
     r"### (\d+)\. (.+?)\n(.*?)```text\n(.+?)\n```", re.S)
 
 def main():
-    entries = ENTRY.findall(SRC.read_text())
+    tag = sys.argv[1] if len(sys.argv) > 1 else ""
+    src = ROOT / "docs" / f"art_prompts_{tag}.md" if tag else SRC
+    suffix = f"_{tag}" if tag else ""
+    entries = ENTRY.findall(src.read_text())
     plain, named = [], []
     for number, name, meta, prompt in entries:
         extra = ", full body, legs" if "Close-up bust portrait" in prompt else ""
@@ -81,6 +95,8 @@ def main():
         for old, new in swaps:
             prompt = prompt.replace(old, new)
         extra_no += retake_no
+        # The v0.131 doc repeats the card name after "Subject:".
+        prompt = re.sub(r"Subject: ([^:]+): \1: ", r"Subject: \1: ", prompt)
         # Quoted mood lines make Midjourney paint words onto the picture.
         prompt = re.sub(r' Mood: "[^"]*"', '', prompt)
         prompt = f"{prompt.replace(NEGATIVE, '').strip()} --ar 2:3 {NO}{extra}{extra_no}"
@@ -92,8 +108,8 @@ def main():
         plain.append(prompt)
         named.append(f"{head}\n{prompt}\n")
     OUT.mkdir(exist_ok=True)
-    (OUT / "midjourney_prompts.txt").write_text("\n".join(plain) + "\n")
-    (OUT / "midjourney_prompts_with_names.txt").write_text(
+    (OUT / f"midjourney_prompts{suffix}.txt").write_text("\n".join(plain) + "\n")
+    (OUT / f"midjourney_prompts_with_names{suffix}.txt").write_text(
         ("\n" + "-" * 40 + "\n\n").join(named))
     print(f"{len(entries)} prompts written to {OUT.relative_to(ROOT)}")
 

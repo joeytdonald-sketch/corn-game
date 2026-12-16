@@ -1,0 +1,778 @@
+#1 Zephyra, the Gale Queen (Sylphs Leader)
+Save as: assets/art/leaders/sylph_zephyra.png
+Portrait crop: assets/art/leaders/portraits/sylph_zephyra.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Zephyra, the Gale Queen: a regal Sylph queen with great white wings, silver circlet, robes and hair streaming in a gale, one hand raised and the wind obeying. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#2 Voltaris, Storm Herald (Sylphs Leader)
+Save as: assets/art/leaders/sylph_voltaris.png
+Portrait crop: assets/art/leaders/portraits/sylph_voltaris.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Voltaris, Storm Herald: a tall Sylph herald with dark storm-grey wings and a staff crackling with lightning, eyes glowing gold. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#3 Aeris, Wing-Marshal (Sylphs Leader)
+Save as: assets/art/leaders/sylph_aeris.png
+Portrait crop: assets/art/leaders/portraits/sylph_aeris.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Close-up bust portrait: head and shoulders fill the frame, face large and sharply lit, eyes one third of the way down from the top, looking at the viewer, no helmet, the whole head inside the frame with a little headroom. Subject: Aeris, Wing-Marshal: a Sylph marshal in silver wing-crested armour, wings spread wide, wingtips framing her face, small winged figures far behind. --ar 2:3 --no text, lettering, frame, border, watermark, logo, full body, legs, helmet
+
+----------------------------------------
+
+#4 Nimbus, Keeper of the Eyrie (Sylphs Leader)
+Save as: assets/art/leaders/sylph_nimbus.png
+Portrait crop: assets/art/leaders/portraits/sylph_nimbus.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Nimbus, Keeper of the Eyrie: an old bearded Sylph sage with grey wings and a stone staff, standing on a mountain peak above the clouds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#5 Zephyr Sprite (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_zephyr_sprite.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Zephyr Sprite: a tiny mischievous wind sprite made of swirling air and leaves, with small feathered wings. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#6 Windcaller Adept (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_windcaller_adept.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Windcaller Adept: a young Sylph mage pointing forward, a visible blast of wind bending the grass and clouds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#7 Gale Dancer (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_gale_dancer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Gale Dancer: a Sylph dancer spinning on a cliff edge, ribbons of wind spiralling around her. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#8 Gale Lancer (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_gale_lancer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Gale Lancer: a winged Sylph lancer diving from the clouds with a long silver lance, wind trailing behind. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#9 Cyclone Elemental (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_cyclone_elemental.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Cyclone Elemental: a towering cyclone with a glowing face in its eye, debris whirling around it. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#10 Hurricane Djinn (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_hurricane_djinn.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Hurricane Djinn: a huge muscular storm djinn whose lower body is a hurricane, arms raised, lightning in the clouds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#11 Gust of Wind (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_gust_of_wind.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Gust of Wind: a soldier being blown off his feet by a sudden visible gust of wind on a mountain pass. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#12 Downburst (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_downburst.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Downburst: a column of wind slamming down from a storm cloud, flattening the ground in a ring. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#13 Galeforce (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_galeforce.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Galeforce: a wall of howling wind sweeping a whole squad of soldiers backwards across a field. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#14 Whirlwind Blades (Sylphs Artifact)
+Save as: assets/art/sylphs/sylph_whirlwind_blades.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Whirlwind Blades: two curved silver blades suspended in a small whirlwind on a stone pedestal, feathers spinning around them. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#15 Static Wisp (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_static_wisp.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Tiny glowing orb no bigger than a fist, alone in a large stormy sky, whole thing in frame. Subject: Static Wisp: a small floating ball of crackling blue-white static with tiny wings of light. --ar 2:3 --no text, lettering, frame, border, watermark, logo, humanoid, person, monster, beast, dragon, legs, arms, face
+
+----------------------------------------
+
+#16 Stormcrow (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_stormcrow.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Stormcrow: a black crow with feathers crackling with lightning, perched on a rock in a storm. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#17 Storm Acolyte (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_storm_acolyte.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Storm Acolyte: a young Sylph acolyte with hair standing on end, sparks dancing between her fingers. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#18 Spark Sentry (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_spark_sentry.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Spark Sentry: a Sylph guard in silver armour with a crackling halberd, standing firm in a narrow mountain pass. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#19 Tempest Mage (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_tempest_mage.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Tempest Mage: a Sylph storm mage with tattered violet robes, lightning arcing from her raised staff to the clouds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#20 Thunderbird Matriarch (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_thunderbird_matriarch.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Thunderbird Matriarch: a giant thunderbird with gold and storm-blue plumage, lightning crackling along its wings. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#21 Storm Titan (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_storm_titan.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Storm Titan: a colossal giant made of storm clouds and lightning, rising over mountain peaks. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#22 Arc Bolt (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_arc_bolt.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Arc Bolt: a bolt of lightning striking one soldier and arcing on to a second beside him. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#23 Thunderclap (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_thunderclap.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Thunderclap: a shockwave of sound rippling out from a thunderclap overhead, soldiers covering their ears and falling. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#24 Chain Lightning (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_chain_lightning.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Chain Lightning: a jagged chain of lightning leaping between three armoured figures in a dark field. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#25 Eye of the Storm (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_eye_of_the_storm.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Eye of the Storm: the calm eye of a massive storm seen from inside, walls of cloud and lightning all around. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#26 Storm Front (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_storm_front.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Storm Front: a vast black storm front rolling over a valley, dozens of lightning strikes hitting the ground at once. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#27 Thunder Aegis (Sylphs Artifact)
+Save as: assets/art/sylphs/sylph_thunder_aegis.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Thunder Aegis: a round silver shield with a gold lightning-bolt emblem, crackling with electricity, on a stone stand. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#28 Skyborn Scout (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_skyborn_scout.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Skyborn Scout: a young winged Sylph scout gliding fast above the clouds, one hand shading her eyes. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#29 Kite Rider (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_kite_rider.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Kite Rider: a Sylph rider hanging from a great silk kite, soaring between mountain peaks. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#30 Wind Runner (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_wind_runner.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Wind Runner: a Sylph runner sprinting along a ridge line, wind streaming behind her, wings folded. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#31 Thunderhawk (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_thunderhawk.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Thunderhawk: a sleek hawk with storm-blue feathers diving at speed, trailing a thin line of lightning. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#32 Windborne Herald (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_windborne_herald.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Windborne Herald: a winged Sylph herald blowing a long silver horn, banners streaming in the wind. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#33 Skyguard Captain (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_skyguard_captain.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Skyguard Captain: a Sylph captain in silver armour with spread wings and a spear, leading a winged formation. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#34 Swooping Harrier (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_swooping_harrier.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Swooping Harrier: a huge harrier bird with silver talons swooping down on its prey, wings spread wide. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#35 Great Roc (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_great_roc.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Great Roc: an enormous roc with storm-grey feathers, wings so wide they shadow a whole valley. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#36 Updraft (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_updraft.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Updraft: a winged figure lifted high on a spiralling column of rising air above the clouds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#37 Stormfeather Cloak (Sylphs Artifact)
+Save as: assets/art/sylphs/sylph_stormfeather_cloak.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Stormfeather Cloak: a cloak woven from storm-grey and violet feathers, crackling faintly, draped over a stand. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#38 Cliffside Watcher (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_cliffside_watcher.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Cliffside Watcher: a Sylph lookout perched on a narrow rock spire, wings folded, watching the valley far below. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#39 Cloud Sentinel (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_cloud_sentinel.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Cloud Sentinel: a heavily armoured Sylph sentinel on a mountain ledge, large shield and spear, clouds below. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#40 Crag Archer (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_crag_archer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Crag Archer: a Sylph archer kneeling on a crag, bow drawn, aiming down across a misty valley. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#41 Crag Hermit (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_crag_hermit.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Crag Hermit: an old Sylph hermit singing to the stone, a crag rising out of the earth at his feet. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#42 Peak Warden (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_peak_warden.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Peak Warden: a massive armoured Sylph warden on a mountaintop, wings like stone, holding a great hammer. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#43 Eyrie Sniper (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_eyrie_sniper.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Eyrie Sniper: a Sylph sniper lying flat on a mountain summit, longbow drawn, three valleys spread out below. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#44 Thunderpeak Colossus (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_thunderpeak_colossus.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm creature: storm-blue and violet palette, crackling lightning, mountain peaks above the clouds. Wild creature, whole body in frame. Subject: Thunderpeak Colossus: a colossal stone giant shaped like a mountain peak, lightning crackling across its craggy shoulders. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#45 Raise the Crag (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_raise_the_crag.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Raise the Crag: a jagged mountain peak bursting up out of a flat field, rocks and dust flying. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#46 Avalanche (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_avalanche.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Avalanche: a huge avalanche of snow and rock thundering down a mountainside onto a narrow road. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#47 Cloud Shrine (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_cloud_shrine.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Cloud Shrine: a small white shrine on a cloud-wrapped summit, a figure kneeling as feathered wings form on their back. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#48 Windwall Guardian (Sylphs Unit)
+Save as: assets/art/sylphs/sylph_windwall_guardian.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylphs: winged storm-folk of the high mountain peaks. Pale skin with a faint silver sheen, feathered wings, light armour of silver and storm-blue cloth, violet and gold accents, wind-blown hair, storm light with lightning in the clouds. Character/creature portrait, three-quarter view, full upper body. Subject: Windwall Guardian: a Sylph guardian holding up both arms, a shimmering wall of wind in front of him deflecting arrows. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#49 Windshear (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_windshear.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Windshear: a razor-thin blade of visible wind slicing through the air, cutting a banner pole in two. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#50 Zephyr Mending (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_zephyr_mending.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Zephyr Mending: a soft glowing breeze wrapping around a wounded winged Sylph, the wound closing. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#51 Militia (Humanum Unit)
+Save as: assets/art/humanum/humanum_militia.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Militia: a young farmer in a padded red tunic holding a spear and a small round shield, nervous but standing firm. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#52 Phalanx Veteran (Humanum Unit)
+Save as: assets/art/humanum/humanum_phalanx_veteran.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Phalanx Veteran: a grizzled veteran spearman in battered bronze, shield locked against his neighbours' shields in a long line. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#53 Line Hoplite (Humanum Unit)
+Save as: assets/art/humanum/humanum_line_hoplite.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Line Hoplite: a hoplite behind a tall rectangular shield, spear levelled over its rim, more shields overlapping on both sides. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#54 Testudo (Humanum Spell)
+Save as: assets/art/humanum/humanum_testudo.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum holy and martial power: dawn gold light, red banners, polished steel. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Testudo: a tortoise formation of rectangular red shields locked overhead and on all sides, arrows glancing off it, seen from slightly above. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#55 Iron Centurion (Humanum Unit)
+Save as: assets/art/humanum/humanum_iron_centurion.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Iron Centurion: a centurion in heavy iron armour with a transverse red crest, shouting a command with his sword raised, soldiers behind him. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#56 Muster the Levy (Humanum Spell)
+Save as: assets/art/humanum/humanum_muster_the_levy.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum holy and martial power: dawn gold light, red banners, polished steel. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Muster the Levy: villagers taking spears from a cart in a dawn-lit square while a herald reads the call to arms from a scroll. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#57 Dawn Cleric (Humanum Unit)
+Save as: assets/art/humanum/humanum_dawn_cleric.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Dawn Cleric: a young cleric in white and gold laying a glowing hand on a wounded soldier's shoulder at first light. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#58 Hymn of Renewal (Humanum Spell)
+Save as: assets/art/humanum/humanum_hymn_of_renewal.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum holy and martial power: dawn gold light, red banners, polished steel. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Hymn of Renewal: a company of soldiers singing together in a ring, golden light rising from them and closing their wounds. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#59 Saint of the Last Vigil (Humanum Unit)
+Save as: assets/art/humanum/humanum_saint_of_the_vigil.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Saint of the Last Vigil: an aged saint in white robes and silver mail holding a lantern and a sword, kneeling beside the wounded at night. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#60 Watchtower Archer (Humanum Unit)
+Save as: assets/art/humanum/humanum_watchtower_archer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Watchtower Archer: an archer at the top of a stone watchtower, feet planted, bow drawn to the cheek, aiming down at a valley. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#61 Arbalest Squad (Humanum Unit)
+Save as: assets/art/humanum/humanum_arbalest_squad.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Arbalest Squad: three crossbowmen kneeling in a row behind a wooden pavise, heavy arbalests levelled. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#62 Rain of Steel (Humanum Spell)
+Save as: assets/art/humanum/humanum_rain_of_steel.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum holy and martial power: dawn gold light, red banners, polished steel. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Rain of Steel: a sky dark with thousands of arrows arcing down onto a distant battlefield, red banners in the foreground. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#63 Knight-Commander (Humanum Unit)
+Save as: assets/art/humanum/humanum_knight_commander.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Knight-Commander: a knight-commander on foot in gilded plate with a red cloak, sword raised, rallying knights around him. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#64 Lance Charge (Humanum Spell)
+Save as: assets/art/humanum/humanum_lance_charge.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum holy and martial power: dawn gold light, red banners, polished steel. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Lance Charge: a line of armoured knights at full gallop, lances lowered, dust and dawn light behind them. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#65 Destrier Lancer (Humanum Unit)
+Save as: assets/art/humanum/humanum_destrier_lancer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Character/creature portrait, three-quarter view, full upper body. Subject: Destrier Lancer: a lancer on a huge armoured warhorse charging straight at the viewer, lance tip gleaming, rider and the whole horse in frame. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#66 Masterwork Blade (Humanum Artifact)
+Save as: assets/art/humanum/humanum_masterwork_blade.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Masterwork Blade: a gleaming broad longsword with a folded-steel pattern on the blade and a gold and red hilt. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#67 Reef Runner (Nereids Unit)
+Save as: assets/art/nereids/nereid_reef_runner.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Reef Runner: a lithe young Nereid sprinting through foaming shallows over a coral reef, spear in hand. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#68 Flood Priestess (Nereids Unit)
+Save as: assets/art/nereids/nereid_flood_priestess.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Flood Priestess: a Nereid priestess with a coral staff, seawater rising from the ground around her feet in a spiral. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#69 Spring Tide (Nereids Spell)
+Save as: assets/art/nereids/nereid_spring_tide.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Spring Tide: a huge glowing spring tide rolling over a coastal field under a full moon, the sea climbing the land. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#70 Tidal Lancer (Nereids Unit)
+Save as: assets/art/nereids/nereid_tidal_lancer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Tidal Lancer: a Nereid lancer riding the crest of a breaking wave, trident lance levelled. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#71 Whirlpool (Nereids Spell)
+Save as: assets/art/nereids/nereid_whirlpool.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Whirlpool: a vast whirlpool seen from above, a small boat being dragged into the spiralling centre. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#72 Undertow Siren (Nereids Unit)
+Save as: assets/art/nereids/nereid_undertow_siren.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Undertow Siren: a Nereid siren singing on a wet rock, glowing threads of song like fishing lines reaching out over the water. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#73 Maelstrom Caller (Nereids Unit)
+Save as: assets/art/nereids/nereid_maelstrom_caller.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Maelstrom Caller: a tall Nereid sorcerer raising both hands as a maelstrom spins around him, debris and foam flying. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#74 Crushing Depths (Nereids Spell)
+Save as: assets/art/nereids/nereid_crushing_depths.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Crushing Depths: a soldier in armour sinking into the black depths, crushed by a colossal column of dark water pressing down. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#75 Ink Shade (Nereids Unit)
+Save as: assets/art/nereids/nereid_ink_shade.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Ink Shade: a slender Nereid assassin emerging from a cloud of black ink, curved blade flashing. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#76 Paralytic Sting (Nereids Spell)
+Save as: assets/art/nereids/nereid_paralytic_sting.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Paralytic Sting: a translucent glowing jellyfish wrapping long stinging tendrils around a frozen, rigid hand. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#77 Wreck Siren (Nereids Unit)
+Save as: assets/art/nereids/nereid_wreck_siren.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Wreck Siren: a Nereid siren on the rocks beside a broken shipwreck, holding a bone bow with a venom-green arrow. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#78 Moray Ambusher (Nereids Unit)
+Save as: assets/art/nereids/nereid_moray_ambusher.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light. Wild creature, whole body in frame. Subject: Moray Ambusher: a huge spotted moray eel lunging out of a dark crack in the reef, jaws wide, green venom dripping. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#79 Brine Serpent (Nereids Unit)
+Save as: assets/art/nereids/nereid_brine_serpent.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light. Wild creature, whole body in frame. Subject: Brine Serpent: a long sea serpent with jade scales coiling through the waves, head raised above the water. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#80 Reef Colossus (Nereids Unit)
+Save as: assets/art/nereids/nereid_reef_colossus.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light. Wild creature, whole body in frame. Subject: Reef Colossus: a colossal sea turtle with an entire coral reef grown over its shell, wading through the surf. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#81 Call of the Deep (Nereids Spell)
+Save as: assets/art/nereids/nereid_call_of_the_deep.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Call of the Deep: a glowing column of bioluminescent light rising from the abyss and wrapping around a small Nereid warrior, who grows stronger. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#82 Seedcaller Druid (Elphin Unit)
+Save as: assets/art/elphin/elphin_seedcaller_druid.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Seedcaller Druid: an elven druid kneeling to press a glowing seed into the soil, saplings sprouting around her in a ring. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#83 Wildwood Surge (Elphin Spell)
+Save as: assets/art/elphin/elphin_wildwood_surge.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: deep forest greens, moss, leaves and silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Wildwood Surge: trees bursting up through a stone road in a wave, roots cracking the paving, leaves exploding outward. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#84 Ironroot Sentinel (Elphin Unit)
+Save as: assets/art/elphin/elphin_ironroot_sentinel.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Ironroot Sentinel: a tall treant with bark like dark iron and glowing amber seed pods hanging from its branches. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#85 Bramble Hulk (Elphin Unit)
+Save as: assets/art/elphin/elphin_bramble_hulk.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Bramble Hulk: a hulking mass of living thorny brambles shaped like a giant, red berries and long thorns. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#86 Heart of the World Tree (Elphin Unit)
+Save as: assets/art/elphin/elphin_heart_of_the_world_tree.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Heart of the World Tree: an immense ancient tree-being with a glowing green heart in its trunk, a whole forest on its shoulders. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#87 Canopy Sniper (Elphin Unit)
+Save as: assets/art/elphin/elphin_canopy_sniper.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Canopy Sniper: an elven sniper hidden high in the forest canopy, only her eyes and an arrowhead visible between the leaves. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#88 Moonshot (Elphin Spell)
+Save as: assets/art/elphin/elphin_moonshot.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: deep forest greens, moss, leaves and silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Moonshot: a single silver arrow streaking across the face of a huge full moon above a dark forest. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#89 Twinned Arrows (Elphin Spell)
+Save as: assets/art/elphin/elphin_twinned_arrows.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: deep forest greens, moss, leaves and silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Twinned Arrows: two arrows loosed from one bowstring, splitting apart in flight through a moonlit forest. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#90 Sporemother (Elphin Unit)
+Save as: assets/art/elphin/elphin_sporemother.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Sporemother: a giant mushroom creature with a wide glowing cap releasing clouds of green spores. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#91 Widow Queen (Elphin Unit)
+Save as: assets/art/elphin/elphin_widow_queen.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Widow Queen: an enormous black spider queen with a silver crown-like crest on a vast web between ancient trees. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#92 Toxic Bloom (Elphin Spell)
+Save as: assets/art/elphin/elphin_toxic_bloom.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: deep forest greens, moss, leaves and silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Toxic Bloom: a huge poisonous flower opening in the moonlight, purple and green petals, a cloud of toxic pollen. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#93 Mistwalker (Elphin Unit)
+Save as: assets/art/elphin/elphin_mistwalker.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Mistwalker: a cloaked elf scout half dissolved into forest mist, footprints ending in the moss. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#94 Shadow Lynx (Elphin Unit)
+Save as: assets/art/elphin/elphin_shadow_lynx.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight. Wild creature, whole body in frame. Subject: Shadow Lynx: a dark lynx with glowing green eyes leaping from shadowy undergrowth, claws out. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#95 Strike from the Leaves (Elphin Spell)
+Save as: assets/art/elphin/elphin_strike_from_the_leaves.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: deep forest greens, moss, leaves and silver moonlight. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Strike from the Leaves: elven warriors springing from a wall of leaves at the forest edge onto startled soldiers on a road. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#96 Huntmaster of the Wilds (Elphin Unit)
+Save as: assets/art/elphin/elphin_huntmaster.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight. Character/creature portrait, three-quarter view, full upper body. Subject: Huntmaster of the Wilds: an old elven huntmaster in a cloak of leaves and antlers, longbow in hand, two wolves at his side. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#97 Fire Dancer (Daemons Unit)
+Save as: assets/art/daemons/daemon_fire_dancer.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Fire Dancer: a lithe daemon dancer spinning in a ring of fire, burning footprints glowing behind her. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#98 Pyroclast Shaman (Daemons Unit)
+Save as: assets/art/daemons/daemon_pyroclast_shaman.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Pyroclast Shaman: a hunched daemon shaman hurling a flaming boulder, a volcano erupting behind him. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#99 Eruption (Daemons Spell)
+Save as: assets/art/daemons/daemon_eruption.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Eruption: the ground splitting open beneath a burning field, a pillar of lava blasting upward. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#100 Conflagration (Daemons Spell)
+Save as: assets/art/daemons/daemon_conflagration.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Conflagration: a whole battlefield engulfed in a towering firestorm, tiny silhouettes fleeing. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#101 Pyre Cultist (Daemons Unit)
+Save as: assets/art/daemons/daemon_pyre_cultist.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Pyre Cultist: a robed cultist standing calmly on a pyre with a torch, flames licking at his robes, smiling. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#102 Blood for Fire (Daemons Spell)
+Save as: assets/art/daemons/daemon_blood_for_fire.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Blood for Fire: a stone altar where a stream of glowing blood turns into fire as it falls into a brazier. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#103 Doom Harbinger (Daemons Unit)
+Save as: assets/art/daemons/daemon_doom_harbinger.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Doom Harbinger: a skeletal horned daemon herald in black iron, its chest a cage of fire about to burst. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#104 Soulfeeder (Daemons Unit)
+Save as: assets/art/daemons/daemon_soulfeeder.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Soulfeeder: a bloated daemon with a gaping maw in its belly, wisps of souls being drawn into it. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#105 Imp Swarm (Daemons Spell)
+Save as: assets/art/daemons/daemon_imp_swarm.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Imp Swarm: a swarm of small cackling fire imps pouring out of a cracked burning pit. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#106 Brood Warden (Daemons Unit)
+Save as: assets/art/daemons/daemon_brood_warden.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon pit creature: charred obsidian hide, cracks of molten orange light, embers and ash, black-red-orange palette. Wild creature, whole body in frame. Subject: Brood Warden: a hulking daemon with a translucent belly full of glowing curled imps. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#107 Gibbering Imp (Daemons Unit)
+Save as: assets/art/daemons/daemon_gibbering_imp.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon pit creature: charred obsidian hide, cracks of molten orange light, embers and ash, black-red-orange palette. Wild creature, whole body in frame. Subject: Gibbering Imp: a small wiry imp with too many teeth, chattering wildly, fire on its fingertips. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#108 Hellion Packlord (Daemons Unit)
+Save as: assets/art/daemons/daemon_hellion_packlord.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon pit creature: charred obsidian hide, cracks of molten orange light, embers and ash, black-red-orange palette. Wild creature, whole body in frame. Subject: Hellion Packlord: a scarred hellhound-like daemon packlord with a pack of smaller hellions at its heels. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#109 Cinderhide Brute (Daemons Unit)
+Save as: assets/art/daemons/daemon_cinderhide_brute.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Cinderhide Brute: a squat daemon brute with spiked, glowing, cinder-crusted skin, fists like anvils. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#110 Molten Carapace (Daemons Artifact)
+Save as: assets/art/daemons/daemon_molten_carapace.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Single item hero shot, the object alone on a forge bench or stand, no person holding it. Subject: Molten Carapace: a breastplate of cooling black lava with molten orange cracks, resting on an obsidian stand. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#111 Magma Titan (Daemons Unit)
+Save as: assets/art/daemons/daemon_magma_titan.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemons: fire daemons from a burning pit. Charred obsidian skin, cracks of molten orange light, horns, embers and ash in the air, black-red-orange palette. Character/creature portrait, three-quarter view, full upper body. Subject: Magma Titan: a colossal daemon titan of flowing magma striding through a melting landscape. --ar 2:3 --no text, lettering, frame, border, watermark, logo
