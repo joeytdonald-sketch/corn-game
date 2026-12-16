@@ -10,23 +10,15 @@
 //   - Under the Card Preview (bottom left). Click a tile to see its terrain
 //     rules and current state: flame (who lit it, damage, rounds left), Mana
 //     Well holder, starting zone, who stands there, and what moving there costs
-//     the selected unit. Shown only after a tile is clicked; closes with ×, Esc,
+//     the selected unit. Shown only after an empty tile is clicked; closes with ×, Esc,
 //     clicking the same tile again, or a new turn.
 // Keywords
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.129.1";
+  const VERSION = "0.130.0";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
-
-  const TERRAIN_TEXT = {
-    Plains: { icon: "▱", rule: "Open ground. Moving here costs 1 AP. No special rules." },
-    Forest: { icon: "♣", rule: "Moving here costs 1 AP. A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." },
-    Water: { icon: "≈", rule: "Moving here costs 2 AP (+1 for Water); Waterwalk Units pay 1. Nereid abilities such as Absorb draw on Water." },
-    Flood: { icon: "≋", rule: "Counts as Water but costs only 1 AP to enter. Puts out Flame. Absorb uses it up." },
-    Mountain: { icon: "▲", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." }
-  };
 
   function el(tag, attrs = {}, parent) {
     const node = document.createElementNS(NS, tag);
@@ -58,12 +50,33 @@
       #tlLayer .tl-badge.fire rect { fill: rgba(70, 10, 0, .9); stroke: #ff8a3d; stroke-width: 1.4; }
       #tlLayer .tl-badge.fire text { fill: #ffd2a0; font-size: 9.5px; }
       #tlLayer .tl-badge.fire .tl-pip { fill: #ff8a3d; }
+      #tlLayer .tl-badge.fire .tl-glyph { fill: #ff9a3d; }
       #tlLayer .tl-badge.fire .tl-pip.spent { fill: rgba(255, 138, 61, .25); }
-      @keyframes tl-flicker { 0%, 100% { opacity: .95; } 30% { opacity: .78; } 55% { opacity: 1; } 75% { opacity: .84; } }
-      @keyframes tl-glow { 0%, 100% { filter: drop-shadow(0 0 2px #ff7a1a); } 50% { filter: drop-shadow(0 0 6px #ffb347); } }
-      #boardSvg .dm-flame path { animation: tl-flicker 1.3s ease-in-out infinite, tl-glow 1.9s ease-in-out infinite; }
-      #boardSvg .dm-flame path.inner { animation-duration: .9s, 1.4s; }
-      @media (prefers-reduced-motion: reduce) { #boardSvg .dm-flame path { animation: none; } }
+      /* Flame tiles are drawn by the tile layer (animated fire); hide the older marker. */
+      #boardSvg .dm-flame { display: none; }
+      #tlLayer .tl-burn-edge { fill: none; stroke: #ffb347; stroke-width: 2; animation: tl-edge 1.6s ease-in-out infinite; }
+      #tlLayer .tl-fire.dying { opacity: .6; }
+      #tlLayer .tl-fire.dying .tl-burn-edge { stroke-dasharray: 5 4; }
+      #tlLayer .tl-tongue { transform-box: fill-box; transform-origin: 50% 100%; animation: tl-lick 1.1s ease-in-out infinite alternate; }
+      #tlLayer .tl-tongue.d1 { animation-duration: .9s; animation-delay: -.35s; }
+      #tlLayer .tl-tongue.d2 { animation-duration: 1.3s; animation-delay: -.7s; }
+      #tlLayer .tl-spark { animation: tl-rise 1.8s linear infinite; opacity: 0; }
+      #tlLayer .tl-spark.d1 { animation-delay: -.45s; } #tlLayer .tl-spark.d2 { animation-delay: -.9s; } #tlLayer .tl-spark.d3 { animation-delay: -1.35s; }
+      #tlLayer .tl-spin { transform-box: fill-box; transform-origin: center; animation: tl-spin 6s linear infinite; }
+      #tlLayer .tl-twinkle { animation: tl-twinkle 2.4s ease-in-out infinite; }
+      #tlLayer .tl-twinkle.d1 { animation-delay: -.8s; } #tlLayer .tl-twinkle.d2 { animation-delay: -1.6s; }
+      #tlLayer .tl-bubble { animation: tl-twinkle 2s ease-in-out infinite; }
+      #tlLayer .tl-bubble.d1 { animation-delay: -.7s; } #tlLayer .tl-bubble.d2 { animation-delay: -1.3s; }
+      #tlLayer .tl-glow { filter: drop-shadow(0 0 2.5px #c08cff); }
+      #tlLayer .tl-building { filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+      @keyframes tl-lick { 0% { transform: scale(1, 1) skewX(-3deg); } 50% { transform: scale(.94, 1.1) skewX(3deg); } 100% { transform: scale(1.04, .92) skewX(-1deg); } }
+      @keyframes tl-rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+      @keyframes tl-edge { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
+      @keyframes tl-spin { to { transform: rotate(360deg); } }
+      @keyframes tl-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+      #tlLayer.tl-still *, #tlLayer.tl-still { animation: none !important; }
+      #tlLayer.tl-still .tl-spark { display: none; }
+      @media (prefers-reduced-motion: reduce) { #tlLayer * { animation: none !important; } #tlLayer .tl-spark { display: none; } }
 
       #tlPanel { box-sizing: border-box; border-radius: 10px; padding: 8px 10px; color: #e6d9b6; font: 12px/1.4 system-ui, sans-serif;
         background: linear-gradient(180deg, rgba(34, 27, 16, .96), rgba(16, 12, 7, .96)); border: 1px solid rgba(240, 209, 130, .3); }
@@ -82,6 +95,9 @@
       #tlPanel .tl-row.fire { background: rgba(200, 70, 20, .22); border: 1px solid rgba(255, 138, 61, .45); }
       #tlPanel .tl-row.well { background: rgba(200, 160, 40, .16); border: 1px solid rgba(242, 201, 76, .4); }
       #tlPanel .tl-row.block { background: rgba(120, 120, 130, .18); border: 1px solid rgba(200, 200, 210, .3); }
+      #tlPanel .tl-cost { font-size: 11px; color: #bfae86; }
+      #tlPanel .tl-row.preview { background: rgba(120, 100, 200, .16); border: 1px solid rgba(170, 150, 240, .35); }
+      #tlPanel .tl-row.build { background: rgba(240, 209, 130, .1); border: 1px solid rgba(240, 209, 130, .35); }
       #tlPanel .tl-row.move { background: rgba(70, 160, 90, .18); border: 1px solid rgba(110, 210, 130, .4); }
       #tlPanel .tl-hint { color: #a8987a; font-style: italic; }
 
@@ -93,6 +109,149 @@
       #ktTip b { display: block; color: #f6dc97; font-size: 12.5px; margin-bottom: 2px; }
     `;
     document.head.appendChild(style);
+  }
+
+  // ---- tile registry -------------------------------------------------------------------
+  //
+  // One entry per terrain. Add a tile by calling CornTileLanguage.defineTile(id, spec):
+  //   name, icon, swatch (panel colour), rule (what it does), cost (AP to enter, text),
+  //   emblem(g) (picture drawn upright at the tile centre, about ±16 units),
+  //   raised (draw as a raised block, like Mountain), badge {cls, label, title} shown
+  //   on empty tiles, preview (true for tiles not used in normal matches yet).
+  // Effects sit on top of terrain (fire, Mana Wells, buildings). Add one with
+  // defineEffect({ id, at(h) -> info|null, draw(layer, h, angle, info),
+  //   badge(h, info) -> {cls, label, title, glyph, pips}|null, row(h, info) -> html }).
+
+  const TILES = {};
+  const EFFECTS = [];
+  function defineTile(id, spec) { TILES[id] = Object.assign({ name: id, icon: "⬡", swatch: "#666", rule: "Board tile." }, TILES[id] || {}, spec); return TILES[id]; }
+  function defineEffect(spec) { const i = EFFECTS.findIndex((e) => e.id === spec.id); if (i >= 0) EFFECTS.splice(i, 1, spec); else EFFECTS.push(spec); return spec; }
+
+  const P = (g, d, attrs = {}) => el("path", Object.assign({ d }, attrs), g);
+  const C = (g, cx, cy, r, attrs = {}) => el("circle", Object.assign({ cx, cy, r }, attrs), g);
+
+  defineTile("Plains", { icon: "▱", swatch: "#8a7a45", cost: "1 AP", rule: "Open ground. No special rules." });
+  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
+  defineTile("Water", {
+    icon: "≈", swatch: "#2a5f9e", cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
+    badge: { cls: "water", label: "+1 AP", title: "Water: costs 2 AP to enter (Waterwalk: 1)." }
+  });
+  defineTile("Flood", {
+    icon: "≋", swatch: "#2c87a8", cost: "1 AP", rule: "Flood water over the ground. Counts as Water for abilities but costs no extra AP. Puts out Flame. Absorb uses it up.",
+    emblem: (g) => {
+      el("ellipse", { cx: 0, cy: 2, rx: 15, ry: 7, fill: "rgba(120, 210, 255, .22)" }, g);
+      [[13, 6, .75], [9, 4, .6], [5, 2.2, .5]].forEach(([rx, ry, o]) => el("ellipse", { cx: 0, cy: 2, rx, ry, fill: "none", stroke: `rgba(215, 245, 255, ${o})`, "stroke-width": 1.4 }, g));
+      P(g, "M-14 -8 q3.5 -3 7 0 t7 0 t7 0 t7 0", { fill: "none", stroke: "rgba(215, 245, 255, .7)", "stroke-width": 1.6, "stroke-linecap": "round" });
+    }
+  });
+  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", cost: "Can't enter (Flying can)", raised: true, rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
+
+  // Planned tiles: pictures now so they are ready; no rules in normal matches yet.
+  const preview = (id, spec) => defineTile(id, Object.assign({ preview: true, rule: "" }, spec));
+  preview("Sanctuary", {
+    icon: "✚", swatch: "#b89a4a", plan: "Healing and protection; a holy control point.",
+    emblem: (g) => {
+      C(g, 0, 0, 14, { fill: "rgba(255, 238, 170, .28)" });
+      P(g, "M-3 -12 h6 v8 h8 v6 h-8 v10 h-6 v-10 h-8 v-6 h8 Z", { fill: "#fff4cf", stroke: "#b8902f", "stroke-width": 1.2, "stroke-linejoin": "round" });
+    }
+  });
+  preview("Ruins", {
+    icon: "▥", swatch: "#8a7b62", plan: "Cover and artifact search.",
+    emblem: (g) => {
+      P(g, "M-13 11 V-5 l2 -2 l1.5 2 l1.5 -3 V11 Z", { fill: "#d4c4a0", stroke: "#5d4e36", "stroke-width": 1 });
+      P(g, "M4 11 V-11 h6 V-4 l-2 2 l2 3 V11 Z", { fill: "#cbb995", stroke: "#5d4e36", "stroke-width": 1 });
+      P(g, "M-4 11 l2 -5 h5 l1 5 Z", { fill: "#a8977a", stroke: "#5d4e36", "stroke-width": .8 });
+      P(g, "M-15 11 H15", { stroke: "#5d4e36", "stroke-width": 1.4 });
+    }
+  });
+  preview("Bridge", {
+    icon: "═", swatch: "#7a5a34", plan: "A crossing over Water; a chokepoint.",
+    emblem: (g) => {
+      for (let x = -14; x <= 10; x += 4.8) el("rect", { x, y: -6, width: 3.8, height: 13, rx: .6, fill: "#b07a3e", stroke: "#4f3216", "stroke-width": .7 }, g);
+      P(g, "M-16 -7 H16 M-16 8 H16", { stroke: "#4f3216", "stroke-width": 2.2, "stroke-linecap": "round" });
+    }
+  });
+  preview("Road", {
+    icon: "⇢", swatch: "#9b8659", plan: "Faster movement routes.",
+    emblem: (g) => {
+      P(g, "M-16 12 C-6 5 5 -4 16 -12", { fill: "none", stroke: "#dcc794", "stroke-width": 9, "stroke-linecap": "round" });
+      P(g, "M-16 12 C-6 5 5 -4 16 -12", { fill: "none", stroke: "#7a6236", "stroke-width": 1.3, "stroke-dasharray": "3 3" });
+    }
+  });
+  preview("Grove", {
+    icon: "❦", swatch: "#2e7a3c", plan: "An enhanced Forest for Elphin effects.",
+    emblem: (g) => {
+      el("rect", { x: -2, y: 2, width: 4, height: 10, fill: "#5a3a1c" }, g);
+      C(g, -6, -2, 7, { fill: "#3f8f45" }); C(g, 6, -2, 7, { fill: "#3f8f45" }); C(g, 0, -8, 8, { fill: "#57b35b" });
+      [[-10, -10], [10, -9], [0, -16]].forEach(([x, y]) => C(g, x, y, 1.2, { fill: "#fff6b0" }));
+    }
+  });
+  preview("Reef", {
+    icon: "◌", swatch: "#2b6f8a", plan: "A Nereid obstacle in the water.",
+    emblem: (g) => {
+      P(g, "M-8 12 V2 L-12 -5 M-8 2 L-4 -6 M-8 2 V-9", { fill: "none", stroke: "#ff8f7a", "stroke-width": 2.4, "stroke-linecap": "round" });
+      P(g, "M7 12 V0 L3 -6 M7 0 L11 -8 M7 4 L12 1", { fill: "none", stroke: "#ffb46b", "stroke-width": 2.4, "stroke-linecap": "round" });
+      [[-12, -5], [-4, -6], [-8, -9], [3, -6], [11, -8]].forEach(([x, y]) => C(g, x, y, 1.6, { fill: "#ffd2c4" }));
+    }
+  });
+  preview("Fortified", {
+    icon: "▣", swatch: "#6e7078", plan: "Armour or Shield bonus; Humanum buildings.",
+    emblem: (g) => {
+      P(g, "M-14 11 V-3 h4 v-5 h4 v5 h4 v-5 h4 v5 h4 v-5 h4 v5 h4 V11 Z", { fill: "#9a9ca4", stroke: "#3c3e44", "stroke-width": 1.2, "stroke-linejoin": "round" });
+      P(g, "M-14 4 H14 M-7 -3 V4 M3 -3 V4 M-2 4 V11 M8 4 V11", { stroke: "#3c3e44", "stroke-width": .8 });
+    }
+  });
+  preview("Corrupted", {
+    icon: "☣", swatch: "#5b2a6b", plan: "Poison and decay.",
+    emblem: (g) => {
+      el("ellipse", { cx: 0, cy: 4, rx: 14, ry: 7, fill: "#3f1a4d", stroke: "#8fd14f", "stroke-width": 1 }, g);
+      [[-6, 3, 2.6], [3, 5, 2], [8, 1, 1.5], [-1, -3, 1.8], [4, -9, 1.3]].forEach(([x, y, r], i) => C(g, x, y, r, { fill: "#9be15d", class: `tl-bubble d${i % 3}` }));
+    }
+  });
+  preview("Portal", {
+    icon: "◉", swatch: "#3c4f8f", plan: "Teleports and summoning points.",
+    emblem: (g) => {
+      C(g, 0, 0, 13, { fill: "rgba(60, 40, 120, .55)" });
+      const spin = el("g", { class: "tl-spin" }, g);
+      C(spin, 0, 0, 12, { fill: "none", stroke: "#7fd6ff", "stroke-width": 2.2, "stroke-dasharray": "14 5" });
+      C(spin, 0, 0, 8, { fill: "none", stroke: "#b48cff", "stroke-width": 2, "stroke-dasharray": "8 4" });
+      C(g, 0, 0, 3.6, { fill: "#e8f6ff" });
+    }
+  });
+  preview("Rift", {
+    icon: "◇", swatch: "#3a1f52", plan: "Unstable movement; spell amplification.",
+    emblem: (g) => {
+      const d = "M-15 -9 L-7 -3 L-10 3 L-1 2 L2 10 L7 3 L15 6";
+      P(g, d, { fill: "none", stroke: "#1a0726", "stroke-width": 6, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      P(g, d, { fill: "none", stroke: "#e6c8ff", "stroke-width": 2.2, "stroke-linejoin": "round", "stroke-linecap": "round", class: "tl-glow" });
+    }
+  });
+  preview("Desolate", {
+    icon: "□", swatch: "#5b5753", plan: "Scorched ground that can't be changed again.",
+    rule: "Flood can't change this tile.",
+    emblem: (g) => {
+      P(g, "M-14 -6 L-5 -1 L-8 6 M-5 -1 L4 -3 L8 -10 M4 -3 L6 5 L14 8 M6 5 L-1 11", { fill: "none", stroke: "rgba(20, 18, 16, .75)", "stroke-width": 1.5, "stroke-linecap": "round" });
+      [[-10, 9], [10, -4], [-2, -9]].forEach(([x, y]) => C(g, x, y, 1.6, { fill: "#8c8680" }));
+    }
+  });
+  preview("Starlit", {
+    icon: "✧", swatch: "#2c3566", plan: "Night and fae effects; mystic routes.",
+    emblem: (g) => {
+      const star = (x, y, s, cls) => P(g, `M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s} Z`, { fill: "#fff8d6", class: cls });
+      star(-6, -4, 6, "tl-twinkle d0"); star(8, 3, 4.5, "tl-twinkle d1"); star(-1, 9, 3, "tl-twinkle d2"); star(10, -9, 2.6, "tl-twinkle d1");
+    }
+  });
+
+  // Pick up planned-tile wording from the game's own registry where it has it.
+  try {
+    for (const [id, def] of Object.entries(typeof V068_TILE_REGISTRY === "object" ? V068_TILE_REGISTRY : {})) {
+      if (!TILES[id] && def?.layer !== "objective" && id !== "Flame") preview(id, { icon: def.icon || "⬡", plan: def.futureHook || "" });
+    }
+  } catch {}
+
+  function tileSpec(t) {
+    if (TILES[t]) return TILES[t];
+    return { name: t || "Unknown", icon: "?", swatch: "#555", rule: "Unregistered tile: no description yet.", preview: true };
   }
 
   // ---- board geometry --------------------------------------------------------------------
@@ -112,44 +271,47 @@
     return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
   }
 
-  function corners(center) {
-    const pts = [];
+  function corners(center, scale = 1) {
+    const list = [];
     for (let i = 0; i < 6; i++) {
       const angle = (Math.PI / 180) * (60 * i - 30);
-      pts.push({ x: center.x + HEX_SIZE * Math.cos(angle), y: center.y + HEX_SIZE * Math.sin(angle) });
+      list.push({ x: center.x + HEX_SIZE * scale * Math.cos(angle), y: center.y + HEX_SIZE * scale * Math.sin(angle) });
     }
-    return pts;
+    return list;
   }
   const pts = (list) => list.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ");
+  const upright = (c, angle, extra = "") => `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${(-angle).toFixed(2)})${extra}`;
 
   function terrainName(h) {
     try { return terrainAt(h); } catch { return "Plains"; }
   }
 
-  // ---- mountains ---------------------------------------------------------------------------
-
   function ensureDefs(board) {
     if (board.querySelector("#tlRockTop")) return;
     const defs = board.querySelector("defs") || board.insertBefore(document.createElementNS(NS, "defs"), board.firstChild);
-    const grad = el("linearGradient", { id: "tlRockTop", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
-    el("stop", { offset: "0", "stop-color": "#9b948a" }, grad);
-    el("stop", { offset: ".55", "stop-color": "#6d675f" }, grad);
-    el("stop", { offset: "1", "stop-color": "#4b4640" }, grad);
+    const rock = el("linearGradient", { id: "tlRockTop", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
+    el("stop", { offset: "0", "stop-color": "#9b948a" }, rock);
+    el("stop", { offset: ".55", "stop-color": "#6d675f" }, rock);
+    el("stop", { offset: "1", "stop-color": "#4b4640" }, rock);
+    const ember = el("radialGradient", { id: "tlEmber", cx: ".5", cy: ".62", r: ".62" }, defs);
+    el("stop", { offset: "0", "stop-color": "#ffc15a" }, ember);
+    el("stop", { offset: ".45", "stop-color": "#f0611a" }, ember);
+    el("stop", { offset: ".85", "stop-color": "#8a1d06" }, ember);
+    el("stop", { offset: "1", "stop-color": "#3a0b02" }, ember);
   }
 
-  function drawMountain(layer, h, angle) {
+  // ---- raised blocks (Mountain) -------------------------------------------------------------
+
+  function drawRaised(layer, h, angle) {
     const c = axialToPixel(h);
     const up = screenVec(0, -1, angle);
     const lift = 11;
-    const inset = 0.9;
-    const base = corners(c).map((p) => ({ x: c.x + (p.x - c.x) * inset, y: c.y + (p.y - c.y) * inset }));
+    const base = corners(c, 0.9);
     const top = base.map((p) => ({ x: p.x + up.x * lift, y: p.y + up.y * lift }));
     const g = el("g", { class: "tl-mountain" }, layer);
     el("title", {}, g).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
-    // Shadow cast onto the board below and to the right of the block.
     const down = screenVec(0.5, 1, angle);
     el("polygon", { class: "tl-shadow", points: pts(corners(c).map((p) => ({ x: p.x + down.x * 5, y: p.y + down.y * 5 }))) }, g);
-    // Cliff faces: one quad per edge, shaded by which way it faces on screen.
     const ar = (angle * Math.PI) / 180;
     const light = { x: -0.6, y: -0.8 };
     for (let i = 0; i < 6; i++) {
@@ -162,45 +324,22 @@
       const shade = 0.5 + 0.5 * ((n.x * light.x + n.y * light.y) / len);
       const tone = Math.round(28 + shade * 55);
       el("polygon", { class: "tl-cliff", points: pts([a, b, top[(i + 1) % 6], top[i]]), fill: `rgb(${tone + 6}, ${tone}, ${tone - 8})` }, g);
-      // Strata lines across the cliff.
       for (const f of [0.35, 0.7]) {
-        const p1 = { x: a.x + up.x * lift * f, y: a.y + up.y * lift * f };
-        const p2 = { x: b.x + up.x * lift * f, y: b.y + up.y * lift * f };
-        el("line", { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: "rgba(0,0,0,.35)", "stroke-width": 0.7 }, g);
+        el("line", { x1: a.x + up.x * lift * f, y1: a.y + up.y * lift * f, x2: b.x + up.x * lift * f, y2: b.y + up.y * lift * f, stroke: "rgba(0,0,0,.35)", "stroke-width": 0.7 }, g);
       }
     }
     el("polygon", { class: "tl-top", points: pts(top), fill: "url(#tlRockTop)" }, g);
-    // A big shaded massif on top, upright on screen and rising past the tile.
-    const pc = { x: c.x + up.x * (lift + 4), y: c.y + up.y * (lift + 4) };
-    const peak = el("g", { transform: `translate(${pc.x.toFixed(2)} ${pc.y.toFixed(2)}) rotate(${(-angle).toFixed(2)}) scale(1.35)` }, g);
-    el("path", { d: "M-20 10 L-6 -16 L0 -6 L7 -13 L20 10 Z", fill: "#3e3a35", stroke: "rgba(0,0,0,.6)", "stroke-width": 0.8 }, peak);
-    el("path", { d: "M-20 10 L-6 -16 L-2 10 Z", fill: "#a39c90" }, peak);
-    el("path", { d: "M-2 10 L-6 -16 L0 -6 L3 10 Z", fill: "#5d5850" }, peak);
-    el("path", { d: "M3 10 L7 -13 L10 10 Z", fill: "#7b756b" }, peak);
-    el("path", { d: "M10 10 L7 -13 L20 10 Z", fill: "#2c2925" }, peak);
-    el("path", { d: "M-6 -16 L-10.6 -7.2 L-7 -8.8 L-4.6 -6.6 L-2.2 -9.6 Z", fill: "#f4f6f9" }, peak);
-    el("path", { d: "M7 -13 L4.4 -8 L6.8 -9 L9 -7.4 L10 -8.6 Z", fill: "#e8ebf0" }, peak);
+    const peak = el("g", { transform: upright({ x: c.x + up.x * (lift + 4), y: c.y + up.y * (lift + 4) }, angle, " scale(1.35)") }, g);
+    P(peak, "M-20 10 L-6 -16 L0 -6 L7 -13 L20 10 Z", { fill: "#3e3a35", stroke: "rgba(0,0,0,.6)", "stroke-width": 0.8 });
+    P(peak, "M-20 10 L-6 -16 L-2 10 Z", { fill: "#a39c90" });
+    P(peak, "M-2 10 L-6 -16 L0 -6 L3 10 Z", { fill: "#5d5850" });
+    P(peak, "M3 10 L7 -13 L10 10 Z", { fill: "#7b756b" });
+    P(peak, "M10 10 L7 -13 L20 10 Z", { fill: "#2c2925" });
+    P(peak, "M-6 -16 L-10.6 -7.2 L-7 -8.8 L-4.6 -6.6 L-2.2 -9.6 Z", { fill: "#f4f6f9" });
+    P(peak, "M7 -13 L4.4 -8 L6.8 -9 L9 -7.4 L10 -8.6 Z", { fill: "#e8ebf0" });
   }
 
-  // ---- badges --------------------------------------------------------------------------------
-
-  function badge(layer, h, angle, cls, label, opts = {}) {
-    const c = axialToPixel(h);
-    const off = screenVec(0, opts.dy ?? HEX_SIZE * 0.62, angle);
-    const x = c.x + off.x;
-    const y = c.y + off.y;
-    const g = el("g", { class: `tl-badge ${cls}`, transform: `rotate(${(-angle).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})` }, layer);
-    const width = opts.width || Math.max(24, label.length * 5.2 + 10);
-    el("rect", { x: x - width / 2, y: y - 6.5, width, height: 13, rx: 6.5 }, g);
-    el("text", { x: opts.pips ? x - 6 : x, y: y + 0.3 }, g).textContent = label;
-    if (opts.pips) {
-      for (let i = 0; i < opts.pips.total; i++) {
-        el("circle", { class: `tl-pip${i < opts.pips.left ? "" : " spent"}`, cx: x + 6 + i * 6, cy: y + 0.3, r: 2.1 }, g);
-      }
-    }
-    if (opts.title) el("title", {}, g).textContent = opts.title;
-    return g;
-  }
+  // ---- effects -------------------------------------------------------------------------------
 
   function flameInfo(h) {
     const flame = state?.flames?.[key(h)];
@@ -209,31 +348,130 @@
     const left = Math.max(0, flame.until - state.turnNumber);
     return { by: flame.by, left, total: 2, until: flame.until };
   }
-
   function burnText(fire, bold) {
     const n = bold ? `<b>${fire.left}</b>` : fire.left;
     return fire.left ? `Burns until the end of round ${fire.until}: ${n} more round${fire.left === 1 ? "" : "s"} after this one.` : "Burns out at the end of this round.";
   }
+  const FLAME_GLYPH = "M0 5 C-4 5 -5 1 -3 -2 C-2 -4 -2 -6 -1 -8 C1 -5 4 -3 4 0 C4 3 2 5 0 5 Z";
+  const TONGUE = "M0 0 C-9 0 -11 -10 -6 -18 C-4 -22 -5 -27 -2 -32 C1 -25 7 -22 8 -14 C9 -8 8 0 0 0 Z";
 
-  function drawBadges(layer, angle) {
+  defineEffect({
+    id: "flame",
+    at: flameInfo,
+    draw(layer, h, angle, fire) {
+      const c = axialToPixel(h);
+      const id = `tlClip_${h.q}_${h.r}`.replace(/-/g, "m");
+      const defs = layer.querySelector(":scope > defs") || el("defs", {}, layer);
+      const clip = el("clipPath", { id }, defs);
+      el("polygon", { points: pts(corners(c)) }, clip);
+      const g = el("g", { class: `tl-fire${fire.left ? "" : " dying"}`, "clip-path": `url(#${id})` }, layer);
+      el("title", {}, g).textContent = `Aflame (lit by ${fire.by}): 2 damage to other players' Units here at the start of their turn.`;
+      el("polygon", { class: "tl-ember", points: pts(corners(c)), fill: "url(#tlEmber)" }, g);
+      const up = el("g", { transform: upright(c, angle) }, g);
+      [[-11, 8, 2.6], [9, 10, 2], [2, -4, 1.8], [-4, 13, 1.6]].forEach(([x, y, r]) => C(up, x, y, r, { fill: "rgba(40, 8, 0, .45)" }));
+      [[-11, 14, 0.78, "d1"], [11, 15, 0.82, "d2"], [0, 17, 1.12, "d0"]].forEach(([x, y, s, d]) => {
+        const at = el("g", { transform: `translate(${x} ${y}) scale(${s})` }, up);
+        const tongue = el("g", { class: `tl-tongue ${d}` }, at);
+        P(tongue, TONGUE, { fill: "#e8430f" });
+        P(tongue, TONGUE, { fill: "#ff8a1a", transform: "translate(0 -1) scale(.72)" });
+        P(tongue, TONGUE, { fill: "#ffd35a", transform: "translate(0 -1) scale(.42)" });
+      });
+      [[-6, 2, "d0"], [5, 0, "d1"], [-1, 4, "d2"], [9, 3, "d3"]].forEach(([x, y, d]) => C(up, x, y, 1.2, { class: `tl-spark ${d}`, fill: "#ffe08a" }));
+      el("polygon", { class: "tl-burn-edge", points: pts(corners(c, 0.97)) }, g);
+    },
+    badge: (h, fire) => ({
+      cls: "fire", glyph: FLAME_GLYPH, label: "2", pips: { left: Math.min(fire.left, fire.total), total: fire.total },
+      title: `Flame (lit by ${fire.by}): a Unit here takes 2 damage at the start of its owner's turn, unless it belongs to ${fire.by}. Flameborn Units heal 1 instead. ${burnText(fire)}`
+    }),
+    row: (h, fire) => `<div class="tl-row fire"><b>Aflame</b> (lit by ${esc(fire.by)}). A Unit here takes <b>2 damage</b> at the start of its owner's turn, unless it belongs to ${esc(fire.by)}; Flameborn Units heal 1 instead. ${burnText(fire, true)} Flood puts it out.</div>`
+  });
+
+  defineEffect({
+    id: "manaWell",
+    at(h) { try { return typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null; } catch { return null; } },
+    badge: () => ({ cls: "well", label: "+1 Mana", title: "Mana Well: a Unit standing here at the start of its owner's turn gives +1 Mana that turn.", emptyOnly: true }),
+    row(h, well) {
+      const unit = unitAt(h);
+      const holder = unit?.alive ? unit.owner : null;
+      return `<div class="tl-row well">◆ <b>Mana Well</b>${well.name ? ` (${esc(well.name)})` : ""}. A Unit standing here at the start of its owner's turn gives <b>+1 Mana</b> that turn. ${holder ? `Held by <b>${esc(holder)}</b>.` : "Nobody holds it."}</div>`;
+    }
+  });
+
+  defineEffect({
+    id: "building",
+    at(h) { try { return typeof buildingAt === "function" ? buildingAt(h) || null : null; } catch { return null; } },
+    draw(layer, h, angle, b) {
+      const c = axialToPixel(h);
+      const off = screenVec(0, -HEX_SIZE * 0.6, angle);
+      const g = el("g", { class: "tl-building", transform: upright({ x: c.x + off.x, y: c.y + off.y }, angle) }, layer);
+      el("title", {}, g).textContent = `${b.name} (${b.owner})`;
+      const seat = SEAT_COLORS[b.owner] || "#d8c38a";
+      el("rect", { x: -11, y: -8, width: 22, height: 15, rx: 4, fill: "rgba(20, 14, 6, .88)", stroke: seat, "stroke-width": 1.6 }, g);
+      P(g, "M-7 5 L0 -5 L7 5 Z", { fill: "#e9d6a4", stroke: "#5a4626", "stroke-width": .8 });
+      P(g, "M0 -5 V5 M-2 5 L0 1 L2 5", { fill: "#5a4626", stroke: "#5a4626", "stroke-width": .8 });
+      P(g, "M0 -5 V-8 L4 -7 L0 -6", { fill: seat, stroke: seat, "stroke-width": .6 });
+    },
+    row(h, b) {
+      const extra = b.name === "Encampment" ? `${esc(b.owner)} can place new Units here, as in its starting zone.` : esc(Object.keys(b.keywords || {}).map(ruleFor).filter(Boolean).join(" "));
+      return `<div class="tl-row build"><b>${esc(b.name)}</b> (${esc(b.owner)}'s building). ${extra}</div>`;
+    }
+  });
+
+  // ---- badges --------------------------------------------------------------------------------
+
+  function drawBadge(layer, h, angle, spec) {
+    const c = axialToPixel(h);
+    const off = screenVec(0, HEX_SIZE * 0.62, angle);
+    const x = c.x + off.x;
+    const y = c.y + off.y;
+    const g = el("g", { class: `tl-badge ${spec.cls}`, transform: `rotate(${(-angle).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})` }, layer);
+    const glyphW = spec.glyph ? 9 : 0;
+    const pipsW = spec.pips ? spec.pips.total * 6 + 2 : 0;
+    const width = Math.max(22, spec.label.length * 5.4 + 12 + glyphW + pipsW);
+    const left = x - width / 2;
+    el("rect", { x: left, y: y - 6.5, width, height: 13, rx: 6.5 }, g);
+    let cursor = left + 7;
+    if (spec.glyph) { P(g, spec.glyph, { class: "tl-glyph", transform: `translate(${(cursor + 2).toFixed(2)} ${(y + 0.6).toFixed(2)}) scale(.95)` }); cursor += glyphW; }
+    const textW = spec.label.length * 5.4;
+    el("text", { x: cursor + textW / 2, y: y + 0.3 }, g).textContent = spec.label;
+    cursor += textW + 3;
+    if (spec.pips) for (let i = 0; i < spec.pips.total; i++) C(g, cursor + 2 + i * 6, y + 0.3, 2.1, { class: `tl-pip${i < spec.pips.left ? "" : " spent"}` });
+    if (spec.title) el("title", {}, g).textContent = spec.title;
+  }
+
+  // ---- drawing ---------------------------------------------------------------------------------
+
+  function motionOff() {
+    try { return window.CornSoundMotion?.settings?.motion === false; } catch { return false; }
+  }
+
+  function drawAll(board, layer) {
+    const angle = readBoardAngle(layer.parentNode);
+    layer.replaceChildren();
+    layer.classList.toggle("tl-still", motionOff());
     const occupied = new Set((state.units || []).filter((u) => u.alive).map((u) => key(u.pos)));
+    const badges = [];
     for (const h of allCells()) {
       const t = terrainName(h);
-      const fire = flameInfo(h);
-      if (fire) {
-        badge(layer, h, angle, "fire", "🔥2", {
-          width: 40, pips: { left: Math.min(fire.left, fire.total), total: fire.total },
-          title: `Flame (lit by ${fire.by}): a Unit here takes 2 damage at the start of its owner's turn, unless it belongs to ${fire.by}. Flameborn Units heal 1 instead. ${burnText(fire)}`
-        });
-        continue;
+      const spec = tileSpec(t);
+      if (spec.raised) drawRaised(layer, h, angle);
+      else if (spec.emblem) {
+        const g = el("g", { class: `tl-emblem ${String(t).toLowerCase()}`, transform: upright(axialToPixel(h), angle) }, layer);
+        spec.emblem(g);
       }
-      if (occupied.has(key(h))) continue;
-      let well = null;
-      try { well = typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null; } catch {}
-      if (well) badge(layer, h, angle, "well", "+1 Mana", { title: "Mana Well: a Unit standing here at the start of its owner's turn gives +1 Mana that turn." });
-      else if (t === "Water") badge(layer, h, angle, "water", "+1 AP", { title: "Water: costs 2 AP to enter (Waterwalk: 1)." });
-      else if (t === "Flood") badge(layer, h, angle, "flood", "Flood", { title: "Flood: counts as Water, costs only 1 AP to enter." });
+      let badge = null;
+      for (const fx of EFFECTS) {
+        const info = fx.at?.(h);
+        if (!info) continue;
+        try { fx.draw?.(layer, h, angle, info); } catch (error) { console.warn(`Tile effect ${fx.id}:`, error); }
+        const b = fx.badge?.(h, info);
+        if (b && !badge && !(b.emptyOnly && occupied.has(key(h)))) badge = b;
+      }
+      if (!badge && spec.badge && !occupied.has(key(h))) badge = spec.badge;
+      if (badge) badges.push([h, badge]);
     }
+    for (const [h, b] of badges) drawBadge(layer, h, angle, b);
+    return angle;
   }
 
   function decorate() {
@@ -247,25 +485,15 @@
       const hexes = board.querySelectorAll("polygon.hex");
       let anchor = hexes[hexes.length - 1];
       while (anchor?.nextElementSibling && /^(text|g)$/.test(anchor.nextElementSibling.tagName)
-        && /\b(vp-|bo-heat|bp-emblem|dm-flame|bp-hidden)/.test(anchor.nextElementSibling.getAttribute("class") || "") ) anchor = anchor.nextElementSibling;
+        && /\b(vp-|bo-heat|bp-emblem|dm-flame|bp-hidden)/.test(anchor.nextElementSibling.getAttribute("class") || "")) anchor = anchor.nextElementSibling;
       const zones = board.querySelector("#zmLayer");
       if (zones) zones.before(layer);
       else if (anchor) anchor.after(layer);
       else board.appendChild(layer);
-      const draw = () => {
-        const angle = readBoardAngle(layer.parentNode);
-        layer.replaceChildren();
-        for (const hex of board.querySelectorAll("polygon.hex.mountain")) {
-          const h = { q: Number(hex.dataset.q), r: Number(hex.dataset.r) };
-          if (Number.isFinite(h.q) && Number.isFinite(h.r)) drawMountain(layer, h, angle);
-        }
-        drawBadges(layer, angle);
-        return angle;
-      };
-      const drawnAt = draw();
+      const drawnAt = drawAll(board, layer);
       // The board is turned by moving its contents into a rotated group after
-      // drawing: redraw once that has happened so blocks rise "up" on screen.
-      queueMicrotask(() => { if (layer.isConnected && readBoardAngle(layer.parentNode) !== drawnAt) draw(); });
+      // drawing: redraw once that has happened so pictures stay upright.
+      queueMicrotask(() => { if (layer.isConnected && readBoardAngle(layer.parentNode) !== drawnAt) drawAll(board, layer); });
     } catch (error) {
       console.warn("Tile language:", error);
     }
@@ -333,24 +561,19 @@
     return panel;
   }
 
-  const SWATCH = { Plains: "#8a7a45", Forest: "#2f6b34", Water: "#2a5f9e", Flood: "#2c87a8", Mountain: "#6b6660" };
-
   function tileHtml(h) {
     const t = terrainName(h) || "Plains";
-    const meta = TERRAIN_TEXT[t] || { icon: "?", rule: "Board tile." };
+    const spec = tileSpec(t);
     const rows = [];
-    const fire = flameInfo(h);
-    if (fire) {
-      rows.push(`<div class="tl-row fire">🔥 <b>Aflame</b> (lit by ${esc(fire.by)}). At the start of each player's turn, their Units here take <b>2 damage</b>, except ${esc(fire.by)}'s own Units; Flameborn Units heal 1 instead. ${burnText(fire, true)} Flood puts it out.</div>`);
-    }
-    let well = null;
-    try { well = typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null; } catch {}
     const unit = typeof unitAt === "function" ? unitAt(h) : null;
-    if (well) {
-      const holder = unit?.alive ? unit.owner : null;
-      rows.push(`<div class="tl-row well">◆ <b>Mana Well</b>${well.name ? ` (${esc(well.name)})` : ""}. A Unit standing here at the start of its owner's turn gives <b>+1 Mana</b> that turn. ${holder ? `Held by <b>${esc(holder)}</b>.` : "Nobody holds it."}</div>`);
+    if (spec.preview) rows.push(`<div class="tl-row preview"><b>Planned tile</b>: not used in normal matches yet.${spec.plan ? ` Intended for: ${esc(spec.plan)}` : ""}</div>`);
+    if (spec.raised) rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
+    for (const fx of EFFECTS) {
+      try {
+        const info = fx.at?.(h);
+        if (info && fx.row) rows.push(fx.row(h, info));
+      } catch {}
     }
-    if (t === "Mountain") rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
     try {
       for (const seat of ["P1", "P2", "P3", "P4"]) {
         if (state.players?.[seat] && typeof isPlayerZone === "function" && isPlayerZone(h, seat)) {
@@ -374,8 +597,8 @@
       }
     } catch {}
     return `<div class="tl-label">Tile <span>(${h.q}, ${h.r})</span><button type="button" class="tl-close" aria-label="Close tile info" title="Close (Esc)">×</button></div>
-      <div class="tl-head"><div class="tl-swatch" style="background:${SWATCH[t] || "#555"}">${meta.icon}</div><div class="tl-name">${esc(t)}</div></div>
-      <div class="tl-rule">${esc(meta.rule)}</div>${rows.join("")}`;
+      <div class="tl-head"><div class="tl-swatch" style="background:${spec.swatch}">${esc(spec.icon)}</div><div><div class="tl-name">${esc(spec.name)}</div>${spec.cost ? `<div class="tl-cost">Move cost: ${esc(spec.cost)}</div>` : ""}</div></div>
+      ${spec.preview && !spec.rule ? "" : `<div class="tl-rule">${esc(spec.rule)}</div>`}${rows.join("")}`;
   }
 
   let lastHtml = "";
@@ -418,6 +641,10 @@
       if (!board || !board.contains(event.target)) return;
       const h = pointerHex(event);
       if (!h) return;
+      // Clicking a unit shows its card in the Card Preview instead; the tile panel
+      // is for the ground itself.
+      const unit = typeof unitAt === "function" ? unitAt(h) : null;
+      if (unit?.alive) { if (pinned) { pinned = null; setTimeout(refreshPanel, 0); } return; }
       // Clicking the shown tile again closes the panel.
       pinned = pinned && key(pinned) === key(h) ? null : h;
       setTimeout(refreshPanel, 0);
@@ -575,5 +802,5 @@
     render.__tlWrapped = true;
   }
 
-  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel };
+  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS };
 })();

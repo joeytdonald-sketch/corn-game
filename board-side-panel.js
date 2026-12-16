@@ -16,6 +16,11 @@
 
   let hoverHandIndex = null;
   let lastPreview = null;
+  // The last unit clicked on the board, of either side, so any card on the board
+  // can be looked at (selecting only works for your own units).
+  let clickedUnit = null; // { id, t }
+  let selectionSeen = { id: null, t: 0 };
+  let turnSeen = "";
 
   function byId(id) {
     return document.getElementById(id);
@@ -182,6 +187,17 @@
       if (card) return { kind: "hand", card, seat: state.activePlayer, label: "Selected card" };
     }
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+    const turn = `${state.turnNumber}:${state.activePlayer}`;
+    if (turn !== turnSeen) { turnSeen = turn; clickedUnit = null; }
+    const selId = unit?.id || null;
+    if (selId !== selectionSeen.id) selectionSeen = { id: selId, t: Date.now() };
+    const clicked = clickedUnit && state.units.find((u) => u.id === clickedUnit.id && u.alive);
+    // A selection made after the click (not by the click itself) takes over.
+    const selectionNewer = unit && (!clicked || selectionSeen.t > clickedUnit.t + 300);
+    if (clicked && !selectionNewer && clicked.id !== selId) {
+      const card = cardFor(clicked.cardId);
+      if (card) return { kind: "unit", card, unit: clicked, label: `Viewing · ${clicked.owner}` };
+    }
     if (unit) {
       const card = cardFor(unit.cardId);
       if (card) return { kind: "unit", card, unit, label: `Selected · ${unit.owner}` };
@@ -282,6 +298,18 @@
       update();
     });
     window.addEventListener("resize", () => window.requestAnimationFrame(update));
+    document.addEventListener("click", (event) => {
+      const board = document.getElementById("boardSvg");
+      if (!board || !board.contains(event.target) || typeof state === "undefined" || !state?.units) return;
+      let id = event.target.closest?.("[data-v067-unit-id]")?.dataset.v067UnitId || null;
+      if (!id) {
+        const hex = event.target.closest?.("polygon.hex");
+        if (hex && typeof unitAt === "function") id = unitAt({ q: Number(hex.dataset.q), r: Number(hex.dataset.r) })?.id || null;
+      }
+      if (!id) return;
+      clickedUnit = { id, t: Date.now() };
+      setTimeout(update, 0);
+    }, true);
   }
 
   function wrapRender() {

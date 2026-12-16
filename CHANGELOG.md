@@ -12,6 +12,30 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.130.0 (2026-12-16): tile review
+
+- Burning tiles now look on fire: a glowing ember floor, three animated
+  flames and rising sparks, under any Unit standing there. The badge is a
+  drawn flame with the damage (2) and pips for the rounds left, replacing the
+  emoji. A flame in its last round dims and gets a dashed edge.
+- Flood tiles show ripples instead of a text label.
+- Buildings (such as an Encampment) get a tent marker in the owner's colour,
+  and the Tile panel says what they do.
+- Planned tiles not yet in normal matches now each have their own picture:
+  Sanctuary, Ruins, Bridge, Road, Grove, Reef, Fortified, Corrupted, Portal,
+  Rift, Desolate and Starlit. The Tile panel marks them as planned and says
+  what they are meant for.
+- Tiles are now set up in one registry in `tile-language.js`. A new tile
+  needs one `defineTile` entry (name, picture, rules text, move cost, badge),
+  and a new effect such as a hazard needs one `defineEffect` entry.
+- Clicking any unit on the board, yours or an opponent's, shows its card in
+  the Card Preview ("Viewing · P2"). Before, only your own selected unit
+  showed there. Clicking one of your own units shows it again.
+- The Tile panel opens only for tiles without a unit, so it no longer
+  competes with the Card Preview when you click units.
+- Animations respect the game's Motion setting and the system's reduced
+  motion setting.
+
 ## v0.129.1 (2026-12-15)
 
 - The top-left panel no longer repeats each Leader's mana, hand, deck and
