@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.135.0 (2026-12-16): a bigger action feed
+
+- The Action Feed in the Command Rail lists every action of the match
+  (it showed only the last 7 lines in a box a few lines high, clipped by an
+  older layout rule). It is now up to about half the window tall and scrolls.
+- It follows new actions while you are at the bottom. Scroll up to read back
+  and it stays put; a "Jump to latest" button takes you back down. Hover a
+  shortened line to read it in full.
+- New file: `action-feed.js`.
+- Rules tests: 46 of 46.
+
 ## v0.134.0 (2026-12-16): faster board, quieter zones, peaked mountains
 
 - **Lag fixed.** v0.133's terrain textures were drawn as hundreds of live
