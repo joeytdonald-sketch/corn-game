@@ -12,6 +12,23 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.139.0 (2026-12-16): spells reach one hex past their caster
+
+- New spell range rule: a Spell reaches one hex beyond its caster's attack
+  range (a melee caster reaches 2, a Range 2 caster reaches 3), unless the
+  card states its own range (Scorched Earth: Range 3; Riptide Lure: Range 2).
+  Before, spells reached only the caster's attack range, so melee casters
+  could only target enemies right next to them.
+- One rule function, `spellRangeFor`, now decides spell range everywhere:
+  targeting, tile spells, the "why can't I" messages, the threat preview and
+  the card text ("within the source's attack range + 1").
+- Balance watch (200 bot games, same seeds as the v0.137 baseline): Leader
+  kills 16% to 19.5%. Daemons 65% to 72.5% and Nereids 36.3% to 26.3%;
+  Daemons gain most, as their many spells were held back by melee casters.
+- Fix: game.js and expansion-rules.js had stale cache tags, so browsers could
+  keep running an old copy; both are re-tagged.
+- New rules test for spell range. Rules tests: 47 of 47.
+
 ## v0.138.0 (2026-12-16): New tiles, clearer refusals, calmer board
 
 - New tiles: tick "New tiles (Portal, Ruins, Sanctuary)" under Board in the

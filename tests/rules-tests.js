@@ -540,6 +540,20 @@
     void mender;
   });
 
+  test("Spells", "A Spell reaches the caster's range + 1, or its own fixed range", (g) => {
+    scene();
+    const melee = unit("P1", C, { range: 1 });
+    const archer = unit("P1", step(step(step(C, 3), 3), 3), { range: 2 });
+    const two = unit("P2", step(step(C, 0), 0));
+    const three = unit("P2", step(step(step(C, 0), 0), 0));
+    const names = (cardId, src) => W.legalSpellTargets(cardId, "P1", src).map((u) => u.id);
+    g.eq(names("daemon_hellfire_bolt", melee).includes(two.id), true, "melee caster reaches 2");
+    g.eq(names("daemon_hellfire_bolt", melee).includes(three.id), false, "melee caster doesn't reach 3");
+    g.eq(W.spellRangeFor(W.CARD_DB.daemon_hellfire_bolt, archer), 3, "range 2 caster reaches 3");
+    g.eq(W.spellRangeFor(W.CARD_DB.daemon_scorched_earth, melee), 3, "a fixed range wins");
+    g.eq(W.spellRangeFor(W.CARD_DB.nereid_riptide_lure, archer), 2, "a fixed range wins even when shorter");
+  });
+
   test("Expansion", "Static zaps the nearest enemy within 2 when a Spell is cast", (g) => {
     scene();
     unit("P1", C, { keywords: { Static: 1 } });

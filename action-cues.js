@@ -108,7 +108,7 @@
         const units = legalCache?.cardTargets || [];
         const tiles = legalCache?.spellTileTargets || [];
         if (card && !units.length && !tiles.length) {
-          const range = card.targetRange || source.range || 1;
+          const range = spellRangeFor(card, source);
           notice(`${card.name} has no legal target within range ${range} of ${source.name}. Move closer, or cast it from a Unit with more range.`);
         }
       } catch (error) { /* preview only */ }

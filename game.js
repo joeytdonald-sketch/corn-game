@@ -426,10 +426,17 @@ function targetMatchesCardTarget(card, owner, unit) {
   if (target === "self") return unit.owner === owner;
   return true;
 }
+// v0.139: a Spell reaches its own fixed range if the card states one;
+// otherwise one hex beyond its caster's attack range.
+function spellRangeFor(card, source) {
+  const fixed = Number(card?.targetRange);
+  if (fixed > 0) return fixed;
+  return (Number(source?.range) || 1) + 1;
+}
 function legalSpellTargetTiles(cardId, owner, source) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Spell" || !source || !spellTargetsTiles(card)) return [];
-  const range = card.targetRange || source.range || 1;
+  const range = spellRangeFor(card, source);
   return allCells().filter(h => distance(source.pos, h) <= range && terrainAt(h) !== Terrain.MOUNTAIN);
 }
 
@@ -807,7 +814,7 @@ function chooseSpellSource(cardIndex, source) {
   mode = "spell_target";
   legalCache = previewForSpellSource(source, card);
   const targetWord = spellTargetsTiles(card) ? "tile target" : "target";
-  setMessage(`${card.name}: source is ${source.name}. Choose ${spellProgress.remaining} ${targetWord}(s) within range ${card.targetRange || source.range || 1}.`);
+  setMessage(`${card.name}: source is ${source.name}. Choose ${spellProgress.remaining} ${targetWord}(s) within range ${spellRangeFor(card, source)}.`);
 }
 function playSpellOnTile(cardIndex, tile) {
   const player = activePlayer();
@@ -1199,7 +1206,7 @@ function previewForUnit(unit) {
 }
 function previewForSpellSource(source, card) {
   const cache = emptyLegalCache();
-  cache.spellRange = cellsWithinRange(source.pos, card.targetRange || source.range || 1);
+  cache.spellRange = cellsWithinRange(source.pos, spellRangeFor(card, source));
   cache.cardTargets = legalSpellTargets(card.id, state.activePlayer, source);
   cache.spellTileTargets = legalSpellTargetTiles(card.id, state.activePlayer, source);
   return cache;
@@ -2142,7 +2149,7 @@ function updateAbilityPreview() {
   const el = $("abEffectPreview");
   if (!el) return;
   const effect = buildAbilityEffectFromUi();
-  const rangeText = effect.range === "fixed" ? `Fixed Range ${effect.targetRange ?? 0}` : effect.range === "global" ? "Global" : effect.range === "aura" ? "Aura range" : "Source attack range";
+  const rangeText = effect.range === "fixed" ? `Fixed Range ${effect.targetRange ?? 0}` : effect.range === "global" ? "Global" : effect.range === "aura" ? "Aura range" : "Source attack range + 1";
   const targetMap = {
     enemy: "Enemy Unit or Leader",
     ally: "Allied Unit or Leader",
@@ -3608,7 +3615,7 @@ var v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
     return `That target is not legal because ${target.name} has Cloak. Cloaked enemy Units/Leaders cannot be targeted by enemy spells unless the spell is ${v030BypassNames()}.`;
   }
 
-  const range = card.targetRange || source.range || 1;
+  const range = spellRangeFor(card, source);
   const dist = distance(source.pos, target.pos);
   if (dist > range) {
     return `That target is outside the spell source's legal range: ${source.name} has spell range ${range}, but ${target.name} is ${dist} hexes away.`;
@@ -9364,7 +9371,7 @@ const v065PreviousLegalSpellTargets = legalSpellTargets;
 var legalSpellTargets = function(cardId, owner, source) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
-  const range = card.targetRange || source.range || 1;
+  const range = spellRangeFor(card, source);
   const bypass = v065SpellBypassesSpellveil(card);
   return state.units
     .filter(u => u.alive)
@@ -10871,7 +10878,7 @@ function v069ThreatDataForCell(h) {
     }
 
     if (enemySpells.length) {
-      const maxSpellRange = Math.max(...enemySpells.map(card => Number(card.targetRange || unit.range || 1) || 1));
+      const maxSpellRange = Math.max(...enemySpells.map(card => spellRangeFor(card, unit)));
       if (distance(unit.pos, h) <= maxSpellRange) {
         data.spell.push({
           id: unit.id,
@@ -18387,7 +18394,7 @@ function v111CardTargetText(card) {
   const target = targetsTile ? "a non-Mountain tile"
     : targetKind === "self" ? "an allied Unit or Leader"
     : v028TargetLabel(card).replace("Unit/Leader", "Unit or Leader");
-  const range = card.targetRange ? `within ${card.targetRange} hexes` : "within the source’s range";
+  const range = card.targetRange ? `within ${card.targetRange} hexes` : "within the source’s attack range + 1";
   const bypass = !targetsTile && v065SpellBypassesSpellveil(card)
     ? " This spell can target through Cloak and Spellveil."
     : "";

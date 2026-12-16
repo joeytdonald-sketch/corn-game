@@ -411,7 +411,7 @@
   legalSpellTargetTiles = function (cardId, owner, source) {
     const card = CARD_DB[cardId];
     if (!isTileCard(card) || !source) return previousLegalTiles.apply(this, arguments);
-    const range = card.targetRange || source.range || 1;
+    const range = spellRangeFor(card, source);
     const kinds = normalizedSpellEffects(card).map((e) => e.kind);
     return allCells().filter((h) => distance(source.pos, h) <= range && !isMountain(h) &&
       (!kinds.includes("crag") || (canReshape(h) && !occupied(h))));
