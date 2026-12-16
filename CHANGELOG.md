@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.132.0 (2026-12-16): tile heights, fire as an overlay
+
+- **Tiles have height.** Forest and Building tiles stand a little above the
+  Plains; Water and Flood sit a little below. Where a tile is higher than the
+  tile in front of it, earth walls hang from its front edge, and the board's
+  own edge drops away, so the board reads as a slab of ground. Forests show
+  tree tops along their back edge. Mountains keep their tall rock blocks.
+  Each tile's flat hex is still its top face and its click area, so clicks,
+  move and attack highlights work as before, and the walls follow the board
+  when it is turned.
+- **Fire is an overlay.** A burning tile keeps its own ground (forest, plains)
+  visible under a scorched rim and an ember glow, with flames licking up
+  around its edge. The middle stays clear, so a Unit standing in the fire is
+  easy to see. The damage badge and rounds-left pips are unchanged.
+- Rules tests: 46 of 46.
+
 ## v0.131.2 (2026-12-16): Sylph balance pass
 
 Sylphs won 32.5% of drafted bot games (0 of 10 against Nereids), with Gale

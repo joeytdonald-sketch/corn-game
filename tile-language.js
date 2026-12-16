@@ -3,8 +3,14 @@
 // Board
 //   - Mountains stand up off the board as rock blocks with cliff sides and a
 //     shaded peak, so they read as walls (impassable unless Flying).
-//   - Flame tiles flicker and carry a damage badge ("2") with pips for the
-//     rounds left before they burn out.
+//   - v0.132: every tile has a height. Forest and Building tiles stand a little
+//     above the Plains, Water and Flood sit a little below, and the board's own
+//     edge drops away, so the board reads as a slab of ground. Each tile's flat
+//     hex stays its top face and its click area; earth walls hang from its
+//     front edges onto the lower tile in front.
+//   - Flame is an overlay: the tile's own ground shows through a scorch and an
+//     ember glow, with flames licking up around its rim. It carries a damage
+//     badge ("2") with pips for the rounds left before it burns out.
 //   - Empty Water tiles say "+1 AP", Flood "0 AP extra", Mana Wells "+1 Mana".
 // Tile panel
 //   - Under the Card Preview (bottom left). Click a tile to see its terrain
@@ -16,7 +22,7 @@
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.130.0";
+  const VERSION = "0.132.0";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
 
@@ -54,6 +60,11 @@
       #tlLayer .tl-badge.fire .tl-pip.spent { fill: rgba(255, 138, 61, .25); }
       /* Flame tiles are drawn by the tile layer (animated fire); hide the older marker. */
       #boardSvg .dm-flame { display: none; }
+      #tlLayer .tl-wall { stroke: rgba(0, 0, 0, .45); stroke-width: .5; }
+      #tlLayer .tl-wall-shadow { fill: rgba(0, 0, 0, .28); }
+      #tlLayer .tl-lip { stroke: rgba(255, 240, 200, .22); stroke-width: 1; fill: none; }
+      #tlLayer .tl-heat { animation: tl-heat 1.3s ease-in-out infinite alternate; }
+      @keyframes tl-heat { 0% { opacity: .65; } 100% { opacity: 1; } }
       #tlLayer .tl-burn-edge { fill: none; stroke: #ffb347; stroke-width: 2; animation: tl-edge 1.6s ease-in-out infinite; }
       #tlLayer .tl-fire.dying { opacity: .6; }
       #tlLayer .tl-fire.dying .tl-burn-edge { stroke-dasharray: 5 4; }
@@ -116,7 +127,8 @@
   // One entry per terrain. Add a tile by calling CornTileLanguage.defineTile(id, spec):
   //   name, icon, swatch (panel colour), rule (what it does), cost (AP to enter, text),
   //   emblem(g) (picture drawn upright at the tile centre, about ±16 units),
-  //   raised (draw as a raised block, like Mountain), badge {cls, label, title} shown
+  //   raised (draw as a raised block, like Mountain), height (surface height in board
+  //   units, Plains 0; a Building adds a plinth), wall (rgb of its earth walls), badge {cls, label, title} shown
   //   on empty tiles, preview (true for tiles not used in normal matches yet).
   // Effects sit on top of terrain (fire, Mana Wells, buildings). Add one with
   // defineEffect({ id, at(h) -> info|null, draw(layer, h, angle, info),
@@ -130,14 +142,14 @@
   const P = (g, d, attrs = {}) => el("path", Object.assign({ d }, attrs), g);
   const C = (g, cx, cy, r, attrs = {}) => el("circle", Object.assign({ cx, cy, r }, attrs), g);
 
-  defineTile("Plains", { icon: "▱", swatch: "#8a7a45", cost: "1 AP", rule: "Open ground. No special rules." });
-  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
+  defineTile("Plains", { icon: "▱", swatch: "#8a7a45", wall: [118, 94, 56], cost: "1 AP", rule: "Open ground. No special rules." });
+  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", height: 5, wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
   defineTile("Water", {
-    icon: "≈", swatch: "#2a5f9e", cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
+    icon: "≈", swatch: "#2a5f9e", height: -4, wall: [70, 78, 80], cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
     badge: { cls: "water", label: "+1 AP", title: "Water: costs 2 AP to enter (Waterwalk: 1)." }
   });
   defineTile("Flood", {
-    icon: "≋", swatch: "#2c87a8", cost: "1 AP", rule: "Flood water over the ground. Counts as Water for abilities but costs no extra AP. Puts out Flame. Absorb uses it up.",
+    icon: "≋", swatch: "#2c87a8", height: -2, wall: [78, 84, 80], cost: "1 AP", rule: "Flood water over the ground. Counts as Water for abilities but costs no extra AP. Puts out Flame. Absorb uses it up.",
     emblem: (g) => {
       el("ellipse", { cx: 0, cy: 2, rx: 15, ry: 7, fill: "rgba(120, 210, 255, .22)" }, g);
       [[13, 6, .75], [9, 4, .6], [5, 2.2, .5]].forEach(([rx, ry, o]) => el("ellipse", { cx: 0, cy: 2, rx, ry, fill: "none", stroke: `rgba(215, 245, 255, ${o})`, "stroke-width": 1.4 }, g));
@@ -287,7 +299,8 @@
   }
 
   function ensureDefs(board) {
-    if (board.querySelector("#tlRockTop")) return;
+    if (board.querySelector("#tlScorch")) return;
+    board.querySelector("#tlRockTop")?.parentNode?.querySelectorAll("#tlRockTop, #tlEmber").forEach((n) => n.remove());
     const defs = board.querySelector("defs") || board.insertBefore(document.createElementNS(NS, "defs"), board.firstChild);
     const rock = el("linearGradient", { id: "tlRockTop", x1: "0", y1: "0", x2: "1", y2: "1" }, defs);
     el("stop", { offset: "0", "stop-color": "#9b948a" }, rock);
@@ -298,6 +311,91 @@
     el("stop", { offset: ".45", "stop-color": "#f0611a" }, ember);
     el("stop", { offset: ".85", "stop-color": "#8a1d06" }, ember);
     el("stop", { offset: "1", "stop-color": "#3a0b02" }, ember);
+    // Flame overlay: a scorch that darkens the tile's rim, and a glow that brightens it.
+    const scorch = el("radialGradient", { id: "tlScorch", cx: ".5", cy: ".5", r: ".55" }, defs);
+    el("stop", { offset: "0", "stop-color": "#2a0c02", "stop-opacity": "0" }, scorch);
+    el("stop", { offset: ".6", "stop-color": "#2a0c02", "stop-opacity": ".18" }, scorch);
+    el("stop", { offset: "1", "stop-color": "#1a0600", "stop-opacity": ".7" }, scorch);
+    const glow = el("radialGradient", { id: "tlEmberGlow", cx: ".5", cy: ".7", r: ".7" }, defs);
+    el("stop", { offset: "0", "stop-color": "#ff8a1a", "stop-opacity": ".12" }, glow);
+    el("stop", { offset: ".65", "stop-color": "#f06418", "stop-opacity": ".28" }, glow);
+    el("stop", { offset: "1", "stop-color": "#ff7a1a", "stop-opacity": ".55" }, glow);
+  }
+
+  // ---- tile heights --------------------------------------------------------------------------
+  //
+  // Each tile's flat hex is its top face (and its click area). Where a tile stands
+  // higher than the tile in front of it (lower on screen), earth walls hang from its
+  // front edges over that tile; the board's own edge drops to BOARD_BASE.
+
+  const BOARD_BASE = -8;
+  const MOUNTAIN_HEIGHT = 11;
+
+  function tileHeight(h) {
+    const spec = tileSpec(terrainName(h));
+    if (spec.raised) return MOUNTAIN_HEIGHT;
+    let height = spec.height || 0;
+    try { if (typeof buildingAt === "function" && buildingAt(h)) height = Math.max(height, 5); } catch {}
+    return height;
+  }
+
+  // The six neighbours, each with the edge of `h` it sits across (edge i runs from
+  // corner i to corner i + 1 and faces 60 * i degrees).
+  function edgeNeighbours(h) {
+    const c = axialToPixel(h);
+    return [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]].map(([dq, dr]) => {
+      const n = { q: h.q + dq, r: h.r + dr };
+      const p = axialToPixel(n);
+      const i = ((Math.round(Math.atan2(p.y - c.y, p.x - c.x) / (Math.PI / 3)) % 6) + 6) % 6;
+      return { n, i, dx: p.x - c.x, dy: p.y - c.y };
+    });
+  }
+
+  function drawHeights(layer, angle, cells) {
+    const known = new Map(cells.map((h) => [key(h), tileHeight(h)]));
+    const ar = (angle * Math.PI) / 180;
+    const screenY = (x, y) => x * Math.sin(ar) + y * Math.cos(ar);
+    const screenX = (x, y) => x * Math.cos(ar) - y * Math.sin(ar);
+    const down = screenVec(0, 1, angle);
+    const light = { x: -0.6, y: -0.8 };
+    const walls = el("g", { class: "tl-walls" }, layer);
+    const canopy = el("g", { class: "tl-canopy" }, layer);
+    // Back rows first, so walls nearer the viewer overlap those behind them.
+    const order = cells.map((h) => ({ h, c: axialToPixel(h) })).sort((a, b) => screenY(a.c.x, a.c.y) - screenY(b.c.x, b.c.y));
+    for (const { h, c } of order) {
+      const t = terrainName(h);
+      const spec = tileSpec(t);
+      if (spec.raised) continue; // Mountains draw their own cliffs.
+      const own = known.get(key(h));
+      const base = corners(c);
+      const [r0, g0, b0] = known.get(key(h)) > 0 && t !== "Forest" ? [124, 116, 102] : (spec.wall || [110, 90, 58]);
+      for (const { n, i, dx, dy } of edgeNeighbours(h)) {
+        const len = Math.hypot(dx, dy) || 1;
+        const facing = screenY(dx, dy) / len;
+        const other = known.has(key(n)) ? known.get(key(n)) : BOARD_BASE;
+        const drop = own - other;
+        const a = base[i];
+        const b = base[(i + 1) % 6];
+        if (facing > 0.2 && drop > 0) {
+          const d = Math.min(drop, 12);
+          const a2 = { x: a.x + down.x * d, y: a.y + down.y * d };
+          const b2 = { x: b.x + down.x * d, y: b.y + down.y * d };
+          el("polygon", { class: "tl-wall-shadow", points: pts([a2, b2, { x: b2.x + down.x * 3, y: b2.y + down.y * 3 }, { x: a2.x + down.x * 3, y: a2.y + down.y * 3 }]) }, walls);
+          const shade = 0.55 + 0.45 * ((screenX(dx, dy) * light.x + screenY(dx, dy) * light.y) / len);
+          const k = 0.55 + 0.4 * shade;
+          el("polygon", { class: "tl-wall", points: pts([a, b, b2, a2]), fill: `rgb(${Math.round(r0 * k)}, ${Math.round(g0 * k)}, ${Math.round(b0 * k)})` }, walls);
+          if (own > 0) el("line", { class: "tl-lip", x1: a.x, y1: a.y, x2: b.x, y2: b.y }, walls);
+        } else if (t === "Forest" && facing < -0.2 && drop > 0) {
+          // Tree tops that stand up over the forest's back edge.
+          const up = screenVec(0, -1, angle);
+          [0.22, 0.5, 0.78].forEach((f, j) => {
+            const x = a.x + (b.x - a.x) * f + up.x * 1.2;
+            const y = a.y + (b.y - a.y) * f + up.y * 1.2;
+            C(canopy, x.toFixed(2), y.toFixed(2), j === 1 ? 3.2 : 2.6, { fill: j === 1 ? "#33702f" : "#2a5e27", stroke: "rgba(10, 30, 8, .6)", "stroke-width": .5 });
+          });
+        }
+      }
+    }
   }
 
   // ---- raised blocks (Mountain) -------------------------------------------------------------
@@ -366,17 +464,20 @@
       el("polygon", { points: pts(corners(c)) }, clip);
       const g = el("g", { class: `tl-fire${fire.left ? "" : " dying"}`, "clip-path": `url(#${id})` }, layer);
       el("title", {}, g).textContent = `Aflame (lit by ${fire.by}): 2 damage to other players' Units here at the start of their turn.`;
-      el("polygon", { class: "tl-ember", points: pts(corners(c)), fill: "url(#tlEmber)" }, g);
+      // An overlay: the tile's own ground stays visible under a scorched rim and an ember glow.
+      el("polygon", { class: "tl-scorch", points: pts(corners(c)), fill: "url(#tlScorch)" }, g);
+      el("polygon", { class: "tl-heat", points: pts(corners(c)), fill: "url(#tlEmberGlow)" }, g);
       const up = el("g", { transform: upright(c, angle) }, g);
-      [[-11, 8, 2.6], [9, 10, 2], [2, -4, 1.8], [-4, 13, 1.6]].forEach(([x, y, r]) => C(up, x, y, r, { fill: "rgba(40, 8, 0, .45)" }));
-      [[-11, 14, 0.78, "d1"], [11, 15, 0.82, "d2"], [0, 17, 1.12, "d0"]].forEach(([x, y, s, d]) => {
+      // Flames lick up around the rim and leave the middle clear for a Unit standing there.
+      [[-20, 23, 0.42, "d1"], [-9, 27, 0.5, "d2"], [3, 28, 0.56, "d0"], [14, 26, 0.48, "d1"], [24, 21, 0.4, "d2"],
+       [-28, 10, 0.36, "d0"], [28, 9, 0.34, "d1"], [-27, -6, 0.3, "d2"], [27, -7, 0.3, "d0"]].forEach(([x, y, s, d]) => {
         const at = el("g", { transform: `translate(${x} ${y}) scale(${s})` }, up);
         const tongue = el("g", { class: `tl-tongue ${d}` }, at);
-        P(tongue, TONGUE, { fill: "#e8430f" });
+        P(tongue, TONGUE, { fill: "#e8430f", "fill-opacity": .9 });
         P(tongue, TONGUE, { fill: "#ff8a1a", transform: "translate(0 -1) scale(.72)" });
         P(tongue, TONGUE, { fill: "#ffd35a", transform: "translate(0 -1) scale(.42)" });
       });
-      [[-6, 2, "d0"], [5, 0, "d1"], [-1, 4, "d2"], [9, 3, "d3"]].forEach(([x, y, d]) => C(up, x, y, 1.2, { class: `tl-spark ${d}`, fill: "#ffe08a" }));
+      [[-14, 14, "d0"], [12, 16, "d1"], [-22, 2, "d2"], [21, 0, "d3"]].forEach(([x, y, d]) => C(up, x, y, 1.2, { class: `tl-spark ${d}`, fill: "#ffe08a" }));
       el("polygon", { class: "tl-burn-edge", points: pts(corners(c, 0.97)) }, g);
     },
     badge: (h, fire) => ({
@@ -451,7 +552,9 @@
     layer.classList.toggle("tl-still", motionOff());
     const occupied = new Set((state.units || []).filter((u) => u.alive).map((u) => key(u.pos)));
     const badges = [];
-    for (const h of allCells()) {
+    const cells = allCells();
+    drawHeights(layer, angle, cells);
+    for (const h of cells) {
       const t = terrainName(h);
       const spec = tileSpec(t);
       if (spec.raised) drawRaised(layer, h, angle);
