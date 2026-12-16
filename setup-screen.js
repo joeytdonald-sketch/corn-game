@@ -116,6 +116,9 @@
     return tag && set?.[tag] ? set[tag] : null;
   }
   function portraitSrc(id) {
+    // A Leader whose painting isn't saved yet (v0.131 Sylphs) has no portrait either: use its placeholder.
+    const lookup = window.CornArtLookup;
+    if (lookup?.missing?.(`assets/art/leaders/${id}.png`)) return lookup.painting(id) || "";
     return `assets/art/leaders/portraits/${id}.png`;
   }
 

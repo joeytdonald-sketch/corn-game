@@ -57,6 +57,8 @@
   guard("v073ThumbForCard", idFrom);
   guard("v070FullCardRenderSrc", idFrom);
   guard("v050CardImageSrc", idFrom);
+  // Board tokens: a Unit whose painting isn't saved yet shows its placeholder.
+  guard("v067ArtPathForUnit", idFrom);
 
   // Cards were given render and thumbnail paths when the game loaded.
   function fixCard(id, card) {

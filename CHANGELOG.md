@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.131.1 (2026-12-16): placeholder art on the board
+
+- Units and Leaders whose paintings aren't saved yet (the new cards and the
+  Sylphs) now show their drawn placeholder inside their board token, and the
+  Start Match screen uses it for the Sylph Leaders' portraits. Before, both
+  asked the server for image files that don't exist yet (harmless 404s).
+
 ## v0.131.0 (2026-12-16): the Sylphs, and 15 new cards for every faction
 
 - **A fifth faction: the Sylphs**, winged storm-folk of the mountain peaks.
