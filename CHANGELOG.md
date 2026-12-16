@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.134.0 (2026-12-16): faster board, quieter zones, peaked mountains
+
+- **Lag fixed.** v0.133's terrain textures were drawn as hundreds of live
+  shapes, and the browser repainted them all after every board update
+  (about 0.9 s each time). They are now baked once into images and reused,
+  and the ground is kept between redraws: a board update is back to about
+  30 ms.
+- **Player zones** are a faint tint with a thin border, and light up (bright
+  border, Unit markers, "Units only" tag) only while you are placing a Unit.
+- **Mountains** are raised rock blocks again, with a top that rises to a
+  snow-capped point, all inside their own tile.
+- **Forests** sit level with the Plains (no earth walls); the trees stay.
+- Rules tests: 46 of 46.
+
 ## v0.133.0 (2026-12-16): terrain that runs together
 
 - **Continuous terrain.** Plains, Forest, Water, Flood and Mountain ground is

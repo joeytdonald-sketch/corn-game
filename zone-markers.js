@@ -4,12 +4,13 @@
 // they can play Units, but on the board it was only a dashed hex outline.
 // This draws each zone in its seat colour with a solid border round the whole
 // zone, a Unit marker on its empty tiles, and a "Units only" label. When the
-// active player picks a Unit card their zone lights up; when they pick a
+// active player picks a Unit card their zone lights up (v0.134: otherwise it is
+// only a faint tint and a thin border); when they pick a
 // Spell or Artifact the zones fade, since those are not played there.
 (function () {
   "use strict";
 
-  const VERSION = "0.127.1";
+  const VERSION = "0.134.0";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const SEATS = ["P1", "P2", "P3", "P4"];
@@ -20,10 +21,10 @@
     style.id = "zmStyles";
     style.textContent = `
       #zmLayer, #zmLayer * { pointer-events: none; }
-      #zmLayer .zm-fill { fill: var(--zc); fill-opacity: .2; stroke: none; }
-      #zmLayer .zm-edge { fill: none; stroke: var(--zc); stroke-width: 5; stroke-linecap: round; stroke-opacity: .95; }
-      #zmLayer .zm-edge-glow { fill: none; stroke: var(--zc); stroke-width: 13; stroke-linecap: round; stroke-opacity: .22; }
-      #zmLayer .zm-pawn { fill: var(--zc); fill-opacity: .55; stroke: rgba(0,0,0,.55); stroke-width: 1; }
+      #zmLayer .zm-fill { fill: var(--zc); fill-opacity: .06; stroke: none; }
+      #zmLayer .zm-edge { fill: none; stroke: var(--zc); stroke-width: 2.5; stroke-linecap: round; stroke-opacity: .55; }
+      #zmLayer .zm-edge-glow { display: none; fill: none; stroke: var(--zc); stroke-width: 13; stroke-linecap: round; stroke-opacity: .22; }
+      #zmLayer .zm-pawn { display: none; fill: var(--zc); fill-opacity: .55; stroke: rgba(0,0,0,.55); stroke-width: 1; }
       #zmLayer .zm-tag rect { fill: rgba(14, 11, 7, .9); stroke: var(--zc); stroke-width: 2; }
       #zmLayer .zm-tag text { fill: #f6e8c6; font: 800 11px system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
       #zmLayer .zm-tag text .zm-seat { fill: var(--zc); }
@@ -33,8 +34,9 @@
       #zmLayer .zm-zone.quiet .zm-edge { stroke-width: 3; stroke-opacity: .7; }
       #zmLayer .zm-zone.quiet .zm-edge-glow { display: none; }
       #zmLayer .zm-zone.hot .zm-fill { fill-opacity: .34; animation: zm-pulse 1.3s ease-in-out infinite; }
-      #zmLayer .zm-zone.hot .zm-edge-glow { stroke-opacity: .5; }
-      #zmLayer .zm-zone.hot .zm-pawn { fill-opacity: .9; }
+      #zmLayer .zm-zone.hot .zm-edge { stroke-width: 5; stroke-opacity: .95; }
+      #zmLayer .zm-zone.hot .zm-edge-glow { display: inline; stroke-opacity: .5; }
+      #zmLayer .zm-zone.hot .zm-pawn { display: inline; fill-opacity: .9; }
       @keyframes zm-pulse { 50% { fill-opacity: .14; } }
       /* The old dashed hex outline is replaced by the zone border. */
       #boardSvg .hex.zone-p1, #boardSvg .hex.zone-p2, #boardSvg .hex.zone-p3, #boardSvg .hex.zone-p4 { stroke-dasharray: none; stroke-width: 1.2; }

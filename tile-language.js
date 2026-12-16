@@ -25,7 +25,7 @@
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.133.0";
+  const VERSION = "0.134.0";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
 
@@ -141,7 +141,7 @@
   // One entry per terrain. Add a tile by calling CornTileLanguage.defineTile(id, spec):
   //   name, icon, swatch (panel colour), rule (what it does), cost (AP to enter, text),
   //   emblem(g) (picture drawn upright at the tile centre, about ±16 units),
-  //   peak (draw a snow-capped peak; blocks movement), height (surface height in board
+  //   block (a raised rock block with a peaked top; blocks movement), height (surface height in board
   //   units, Plains 0; a Building adds a plinth), wall (rgb of its earth walls), badge {cls, label, title} shown
   //   on empty tiles, preview (true for tiles not used in normal matches yet).
   // Effects sit on top of terrain (fire, Mana Wells, buildings). Add one with
@@ -157,7 +157,7 @@
   const C = (g, cx, cy, r, attrs = {}) => el("circle", Object.assign({ cx, cy, r }, attrs), g);
 
   defineTile("Plains", { icon: "▱", swatch: "#8a7a45", wall: [118, 94, 56], cost: "1 AP", rule: "Open ground. No special rules." });
-  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", height: 5, wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
+  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
   defineTile("Water", {
     icon: "≈", swatch: "#2a5f9e", height: -4, wall: [70, 78, 80], cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
     badge: { cls: "water", label: "+1 AP", title: "Water: costs 2 AP to enter (Waterwalk: 1)." }
@@ -170,7 +170,7 @@
       P(g, "M-14 -8 q3.5 -3 7 0 t7 0 t7 0 t7 0", { fill: "none", stroke: "rgba(215, 245, 255, .7)", "stroke-width": 1.6, "stroke-linecap": "round" });
     }
   });
-  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 2, wall: [116, 104, 86], peak: true, cost: "Can't enter (Flying can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
+  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 10, block: true, cost: "Can't enter (Flying can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
 
   // Planned tiles: pictures now so they are ready; no rules in normal matches yet.
   const preview = (id, spec) => defineTile(id, Object.assign({ preview: true, rule: "" }, spec));
@@ -409,19 +409,49 @@
     },
   };
 
-  let groundDefsMarkup = null;
-  function groundDefs() {
-    if (!groundDefsMarkup) {
-      groundDefsMarkup = Object.entries(GROUND_TERRAINS).map(([t, id], i) =>
-        `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${PW}" height="${PH}">${GROUND_PAINT[t](seeded(7919 * (i + 3)))}</pattern>`).join("");
-    }
-    return groundDefsMarkup;
+  // Textures are baked once into PNG images (a vector texture would be repainted from
+  // scratch every time the board redraws, which made the game lag), and the same
+  // <pattern> nodes are moved into each new board drawing.
+  const baked = {};
+  let patternNodes = null;
+  function textureSvg(t, i) {
+    const art = `<svg xmlns="${NS}" viewBox="0 0 ${PW} ${PH}" width="${PW * 2}" height="${PH * 2}">${GROUND_PAINT[t](seeded(7919 * (i + 3)))}</svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}`;
+  }
+  function buildPatterns() {
+    return Object.entries(GROUND_TERRAINS).map(([t, id], i) => {
+      const pattern = el("pattern", { id, patternUnits: "userSpaceOnUse", width: PW, height: PH });
+      el("image", { href: baked[t] || textureSvg(t, i), width: PW, height: PH }, pattern);
+      return pattern;
+    });
+  }
+  function bakeTextures() {
+    const entries = Object.keys(GROUND_TERRAINS);
+    let left = entries.length;
+    entries.forEach((t, i) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = PW * 2; canvas.height = PH * 2;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          baked[t] = canvas.toDataURL("image/png");
+        } catch (error) { console.warn("Tile texture:", error); }
+        if (--left === 0) {
+          for (const node of patternNodes || []) node.remove();
+          patternNodes = null;
+          try { decorate(); } catch {}
+        }
+      };
+      img.onerror = () => { --left; };
+      img.src = textureSvg(t, i);
+    });
   }
   function ensureGroundDefs(board) {
     if (board.querySelector("#tlGroundPlains")) return;
     const defs = board.querySelector("defs") || board.insertBefore(document.createElementNS(NS, "defs"), board.firstChild);
-    const doc = new DOMParser().parseFromString(`<svg xmlns="${NS}"><defs>${groundDefs()}</defs></svg>`, "image/svg+xml");
-    for (const node of [...doc.documentElement.firstChild.childNodes]) defs.appendChild(document.importNode(node, true));
+    if (!patternNodes) patternNodes = buildPatterns();
+    for (const node of patternNodes) defs.appendChild(node);
   }
 
   function tileHeight(h) {
@@ -463,29 +493,73 @@
     }
   }
 
-  // A snow-capped peak standing on the tile, drawn upright with its base line at y = 17.
-  function drawPeak(g) {
-    el("ellipse", { cx: 0, cy: 18, rx: 34, ry: 8, fill: "rgba(0, 0, 0, .3)" }, g);
-    const peak = (x0, x1, ax, ay, lit, dark) => {
-      P(g, `M${x0} 17L${ax} ${ay}L${x1} 17Z`, { fill: dark, stroke: "rgba(0, 0, 0, .5)", "stroke-width": .7, "stroke-linejoin": "round" });
-      P(g, `M${x0} 17L${ax} ${ay}L${ax + (x1 - ax) * .15} 17Z`, { fill: lit });
-      const f = .32, sx0 = ax + (x0 - ax) * f, sx1 = ax + (x1 - ax) * f, sy = ay + (17 - ay) * f;
-      const m0 = ax + (sx0 - ax) * .5, m1 = ax + (sx1 - ax) * .55;
-      P(g, `M${n2(sx0)} ${n2(sy)}L${ax} ${ay}L${n2(sx1)} ${n2(sy)}L${n2(m1)} ${n2(sy - 3)}L${ax + 1} ${n2(sy + 1)}L${n2(m0)} ${n2(sy - 4)}Z`, { fill: "#edf1f5" });
-      P(g, `M${ax} ${ay}L${n2(sx1)} ${n2(sy)}L${n2(m1)} ${n2(sy - 3)}L${ax + 1} ${n2(sy + 1)}Z`, { fill: "#c3ccd6" });
+  // A raised rock block whose top rises to a snow-capped point, all inside the tile.
+  function drawMountain(g, c, angle) {
+    const up = screenVec(0, -1, angle);
+    const down = screenVec(0.5, 1, angle);
+    const lift = 10, rise = 30;
+    const base = corners(c, 0.94);
+    const top = base.map((p) => ({ x: p.x + up.x * lift, y: p.y + up.y * lift }));
+    const apex = { x: c.x + up.x * rise, y: c.y + up.y * rise };
+    const ar = (angle * Math.PI) / 180;
+    const sx = (x, y) => x * Math.cos(ar) - y * Math.sin(ar);
+    const sy = (x, y) => x * Math.sin(ar) + y * Math.cos(ar);
+    const light = { x: -0.6, y: -0.8 };
+    const m = el("g", { class: "tl-mountain" }, g);
+    el("title", {}, m).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
+    el("polygon", { points: pts(corners(c).map((p) => ({ x: p.x + down.x * 5, y: p.y + down.y * 5 }))), fill: "rgba(0, 0, 0, .4)" }, m);
+    const faceShade = (a, b) => {
+      const mx = (a.x + b.x) / 2 - c.x, my = (a.y + b.y) / 2 - c.y;
+      const X = sx(mx, my), Y = sy(mx, my), len = Math.hypot(X, Y) || 1;
+      return { Y: Y / len, shade: 0.5 + 0.5 * ((X * light.x + Y * light.y) / len) };
     };
-    peak(-34, 4, -18, -14, "#8f897f", "#59534c");
-    peak(1, 35, 18, -19, "#8a847a", "#524c46");
-    peak(-25, 26, -2, -48, "#a39d93", "#605a53");
+    // Cliffs on the faces turned towards the viewer.
+    for (let i = 0; i < 6; i++) {
+      const a = base[i], b = base[(i + 1) % 6];
+      const { Y, shade } = faceShade(a, b);
+      if (Y < -0.2) continue;
+      const tone = Math.round(40 + shade * 50);
+      el("polygon", { points: pts([a, b, top[(i + 1) % 6], top[i]]), fill: `rgb(${tone + 8}, ${tone + 2}, ${tone - 6})`, stroke: "rgba(0, 0, 0, .5)", "stroke-width": .6 }, m);
+    }
+    // The peaked top: six rock facets meeting at a snowy point, back facets first.
+    const facets = [0, 1, 2, 3, 4, 5].map((i) => ({ i, ...faceShade(top[i], top[(i + 1) % 6]) })).sort((p, q) => p.Y - q.Y);
+    const lerp = (p, f) => ({ x: apex.x + (p.x - apex.x) * f, y: apex.y + (p.y - apex.y) * f });
+    for (const { i, shade } of facets) {
+      const a = top[i], b = top[(i + 1) % 6];
+      const tone = Math.round(70 + shade * 85);
+      el("polygon", { points: pts([a, b, apex]), fill: `rgb(${tone + 6}, ${tone + 1}, ${tone - 7})`, stroke: "rgba(25, 20, 15, .45)", "stroke-width": .6, "stroke-linejoin": "round" }, m);
+      const snow = Math.round(195 + shade * 50);
+      const notch = lerp({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, .3);
+      el("polygon", { points: pts([apex, lerp(a, .46), notch, lerp(b, .46)]), fill: `rgb(${snow - 6}, ${snow - 2}, ${snow})` }, m);
+    }
+  }
+
+  // The ground only changes with the terrain, buildings or the board's turn, so it is
+  // built once and put back as it is on every other redraw.
+  let groundCache = null;
+  function groundSignature(angle, cells) {
+    let s = `${Math.round(angle)}|`;
+    for (const h of cells) s += `${key(h)}:${terrainName(h)}:${tileHeight(h)};`;
+    return s;
   }
 
   function drawGround(board, angle, cells) {
     ensureGroundDefs(board);
-    board.querySelector("#tlGround")?.remove();
-    const ground = el("g", { id: "tlGround" });
     const art = board.querySelector("#v055SyncedTileArt");
     const firstHex = board.querySelector("polygon.hex");
-    if (art) art.after(ground); else if (firstHex) firstHex.before(ground); else return;
+    const place = (node) => { if (art) art.after(node); else if (firstHex) firstHex.before(node); };
+    const sig = groundSignature(angle, cells);
+    const old = board.querySelector("#tlGround");
+    if (groundCache && groundCache.sig === sig) {
+      if (old && old !== groundCache.node) old.remove();
+      if (groundCache.node.parentNode !== (art || firstHex)?.parentNode || !groundCache.node.isConnected) place(groundCache.node);
+      return;
+    }
+    old?.remove();
+    if (!art && !firstHex) return;
+    const ground = el("g", { id: "tlGround" });
+    place(ground);
+    groundCache = { sig, node: ground };
 
     const known = new Map(cells.map((h) => [key(h), tileHeight(h)]));
     const terr = new Map(cells.map((h) => [key(h), terrainName(h)]));
@@ -525,7 +599,7 @@
       const own = known.get(key(h));
       const base = corners(c);
       const [r0, g0, b0] = own > 0 && t === "Plains" ? [124, 116, 102] : (spec.wall || [110, 90, 58]);
-      for (const { n, i, dx, dy } of edgeNeighbours(h)) {
+      for (const { n, i, dx, dy } of spec.block ? [] : edgeNeighbours(h)) {
         const len = Math.hypot(dx, dy) || 1;
         if (screenY(dx, dy) / len <= 0.2) continue;
         const other = known.has(key(n)) ? known.get(key(n)) : BOARD_BASE;
@@ -553,12 +627,8 @@
           const kind = r() < .6 ? "pine" : "broad", hgt = 15 + r() * 7, seed = r();
           items.push({ y: screenY(at.x, at.y), draw: (g) => { const tg = el("g", { class: "tl-tree", transform: upright(at, angle) }, g); drawTree(tg, kind, hgt, seeded(Math.floor(seed * 1e6))); } });
         }
-      } else if (spec.peak) {
-        items.push({ y: screenY(c.x, c.y) + 17, draw: (g) => {
-          const pg = el("g", { class: "tl-peak", transform: upright(c, angle) }, g);
-          el("title", {}, pg).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
-          drawPeak(pg);
-        } });
+      } else if (spec.block) {
+        items.push({ y: screenY(c.x, c.y), draw: (g) => drawMountain(g, c, angle) });
       }
     }
     items.sort((a, b) => a.y - b.y);
@@ -798,7 +868,7 @@
     const rows = [];
     const unit = typeof unitAt === "function" ? unitAt(h) : null;
     if (spec.preview) rows.push(`<div class="tl-row preview"><b>Planned tile</b>: not used in normal matches yet.${spec.plan ? ` Intended for: ${esc(spec.plan)}` : ""}</div>`);
-    if (spec.raised || spec.peak) rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
+    if (spec.block) rows.push(`<div class="tl-row block">⛔ <b>Blocked</b>: Units can't move onto or through this tile.</div>`);
     for (const fx of EFFECTS) {
       try {
         const info = fx.at?.(h);
@@ -1033,5 +1103,6 @@
     render.__tlWrapped = true;
   }
 
+  try { bakeTextures(); } catch (error) { console.warn("Tile textures:", error); }
   window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS };
 })();
