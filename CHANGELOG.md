@@ -12,6 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.136.0 (2026-12-16): hits that feel like hits
+
+- An attacking Unit lunges at its target and springs back.
+- Damage pops up over the Unit as a red "-N" (bigger for 4 or more), and the
+  Unit flashes; healing pops up as a green "+N".
+- A Unit that dies bursts into dust and sparks.
+- When a Leader takes damage the board shakes, with a red flash at its edges.
+- Works for local play, the bot and online moves alike. With motion turned
+  off (sound button, or the system's reduced-motion setting) only the numbers
+  show.
+- New file: `combat-fx.js`.
+- Rules tests: 46 of 46.
+
 ## v0.135.0 (2026-12-16): a bigger action feed
 
 - The Action Feed in the Command Rail lists every action of the match

@@ -44,6 +44,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/match-log.js",
   "/sound-motion.js",
   "/action-feed.js",
+  "/combat-fx.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
