@@ -574,5 +574,75 @@
   }
   if (typeof renderKeywordMatrix === "function") setTimeout(() => { try { renderKeywordMatrix(); } catch {} }, 0);
 
+  // v0.141 — balance and faction identity (Ability Matrix review).
+  // Conduit (from the old design sheet's "Magical Conduit"): Spells cast from
+  // this Unit reach X hexes further, on top of the normal or printed range.
+  if (typeof spellRangeFor === "function") {
+    const previousSpellRange = spellRangeFor;
+    spellRangeFor = function (card, source) {
+      const base = previousSpellRange.apply(this, arguments);
+      const conduit = source && typeof keywordValue === "function" ? keywordValue(source, "Conduit", 0) : 0;
+      return base + Math.max(0, Number(conduit) || 0);
+    };
+  }
+  const CONDUIT_TEXT = "Conduit (X): Spells cast from this Unit reach X hexes further.";
+  if (window.KEYWORD_DB) window.KEYWORD_DB.Conduit = { group: "Spell", text: CONDUIT_TEXT };
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Conduit = CONDUIT_TEXT;
+
+  // Card changes. Each names what it was, so the history stays readable.
+  const cards = window.CARD_DB || {};
+  const addKeyword = (id, name, value, label) => {
+    const c = cards[id];
+    if (!c) return;
+    c.keywords = { ...(c.keywords || {}), [name]: value };
+    c.text = `${(c.text || "").trim()} ${label}`.trim();
+  };
+  // Daemons: Pyre Zealot was their strongest card by far (it burns 7 tiles for 2 Mana).
+  if (cards.daemon_pyre_zealot) cards.daemon_pyre_zealot.cost = 3; // 2 -> 3
+  // Nereids: tide and control. Tidebound and Conduit reward fighting from the water.
+  addKeyword("nereid_tidecaller", "Tidebound", 1, "Tidebound.");
+  addKeyword("nereid_undertow_adept", "Conduit", 1, "Conduit (1).");
+  if (cards.nereid_riptide_lure) Object.assign(cards.nereid_riptide_lure, { // was Pull (1), Range 2, no damage
+    targetRange: 3,
+    effect: { kind: "pull", amount: 2, targetRange: 3 },
+    effects: [
+      { trigger: "on_cast", kind: "pull", amount: 2, target: "enemy", range: "fixed", targetRange: 3 },
+      { trigger: "on_cast", kind: "damage", amount: 1, target: "enemy" }
+    ],
+    text: "Range 3. Pull (2), then deal 1 damage."
+  });
+  // Elphin: the forest heals its own. Verdant on the Forestwalk bodies, a healer that heals.
+  addKeyword("elphin_canopy_runner", "Verdant", 1, "Verdant (1).");
+  addKeyword("elphin_briar_warden", "Verdant", 1, "Verdant (1).");
+  addKeyword("elphin_grove_healer", "Mend", 1, "Mend (1).");
+  addKeyword("elphin_starbloom_mystic", "Conduit", 1, "Conduit (1).");
+  // Humanum: formation. Royal Commander is the only Aura: Shield card, and died
+  // before its aura mattered; Divine Blessing was the deck's least useful card.
+  if (cards.humanum_royal_commander) cards.humanum_royal_commander.health = 5; // 3/4 -> 3/5
+  if (cards.humanum_divine_blessing) cards.humanum_divine_blessing.cost = 5;   // 6 -> 5
+  // Faelan was the only Leader with no power of his own (his range-3 shot was
+  // taken away in an earlier pass). Treetop Watch: Elphin archers are 2/2 and
+  // died to any hit, so they enter play sturdier.
+  const TREETOP_TEXT = "Your Units with Ranged enter play with +1 Health.";
+  const faelan = window.LEADER_DB?.elphin_faelan;
+  if (faelan && !faelan.keywords?.TreetopWatch) {
+    faelan.keywords = { ...(faelan.keywords || {}), TreetopWatch: 1 };
+    faelan.text = `${(faelan.text || "").trim()} Treetop Watch: ${TREETOP_TEXT.charAt(0).toLowerCase()}${TREETOP_TEXT.slice(1)}`;
+  }
+  if (window.KEYWORD_DB) window.KEYWORD_DB.TreetopWatch = { group: "Leader", text: TREETOP_TEXT };
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.TreetopWatch = TREETOP_TEXT;
+  if (typeof makeUnitFromCard === "function") {
+    const previousMakeUnitTreetop = makeUnitFromCard;
+    makeUnitFromCard = function (card, owner) {
+      const unit = previousMakeUnitTreetop.apply(this, arguments);
+      if (unit && unit.type !== "Leader" && card?.type !== "Leader" && hasKeyword(unit, "Ranged") && typeof state !== "undefined" &&
+          state?.units?.some((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "TreetopWatch"))) {
+        unit.health += 1;
+        unit.maxHealth += 1;
+      }
+      return unit;
+    };
+  }
+
   window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape };
 })();

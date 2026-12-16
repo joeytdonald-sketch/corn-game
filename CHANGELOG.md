@@ -12,6 +12,30 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.141.0 (2026-12-16): Faction balance, Conduit, and a bot that respects fire
+
+Daemons won 72.5% of bot games; the other factions ranged from 26% to 48%.
+
+- Bot fix: the Playtest Bot now treats enemy flames as dangerous ground and
+  steps its Units and Leader out of fire. Before, a burning Leader stood still
+  and took 2 damage a turn until it died, which made Daemons look stronger in
+  bot games than they are against a person.
+- Daemons: Pyre Zealot costs 3 (was 2). It was their strongest card by far.
+- New keyword, Conduit (X): Spells cast from this Unit reach X hexes further
+  (the old design sheet's "Magical Conduit"). On Undertow Adept (Nereids) and
+  Starbloom Mystic (Elphin).
+- Nereids (tide and control): Tidecaller gains Tidebound. Riptide Lure is
+  now Range 3, Pull (2), then 1 damage (was Pull (1), Range 2, no damage).
+- Elphin (the forest heals its own): Canopy Runner and Briar Warden gain
+  Verdant (1); Grove Healer gains Mend (1). Faelan, the only Leader with no
+  ability, gains Treetop Watch: your Units with Ranged enter play with +1 Health.
+- Humanum (formation): Royal Commander 3/5 (was 3/4); Divine Blessing costs 5
+  (was 6).
+
+200 bot games: Daemons 56%, Elphin 50%, Humanum 49%, Nereids 42.5%,
+Sylphs 40%. Rules tests 51/51. The Ability Matrix (docs/ability_matrix.md)
+lists Conduit and Treetop Watch.
+
 ## v0.140.0 (2026-12-16): Cloak breaks on attack; tooltips match the rules
 
 From the Ability Matrix audit (docs/ability_matrix.md):

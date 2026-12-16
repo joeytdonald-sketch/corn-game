@@ -603,5 +603,57 @@
     return previousChooseTile.apply(this, arguments);
   };
 
+  // v0.141 — the Playtest Bot steps out of enemy fire. Its movement never
+  // moved Leaders, so a Leader set aflame by Ignite stood in the fire taking
+  // 2 damage a turn until it died, which made Daemons look far stronger in bot
+  // games than against a person. Runs first in the bot's turn (before Leader
+  // retreat): any Unit or Leader on an enemy flame without Flameborn moves to
+  // the safest reachable tile that isn't burning.
+  const escapeTried = new Set();
+  function botEscapeFire() {
+    const owner = state.activePlayer;
+    const turnKey = `${state.turnNumber}:${owner}`;
+    const burning = state.units.filter((u) => u.alive && u.owner === owner && u.remainingAP > 0 &&
+      !u.statuses?.Stun && !u.statuses?.Root && isAflame(u.pos) && !hasKeyword(u, "Flameborn") &&
+      state.flames[key(u.pos.q, u.pos.r)]?.by !== owner && !escapeTried.has(`${turnKey}:${u.id}`))
+      .sort((a, b) => (a.type === "Leader" ? -1 : 0) - (b.type === "Leader" ? -1 : 0));
+    for (const unit of burning) {
+      escapeTried.add(`${turnKey}:${unit.id}`);
+      try {
+        selectUnit(unit.id);
+        const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+        const safe = [...(legalCache.moves || [])].filter((h) => !isAflame(h) || state.flames[key(h.q, h.r)]?.by === owner);
+        if (!safe.length) continue;
+        const danger = (h) => (typeof v060ProjectedThreatScore === "function" ? v060ProjectedThreatScore(h, owner) : 0);
+        const nearestFoe = (h) => Math.min(99, ...foes.map((f) => distance(h, f.pos)));
+        safe.sort((a, b) => danger(a) - danger(b) || nearestFoe(b) - nearestFoe(a));
+        onHexClick(safe[0]);
+        if (typeof v058BotLog === "function") v058BotLog(`${unit.name} steps out of the fire.`);
+        return true;
+      } catch (e) {
+        if (typeof v058ResetSelectionIfNeeded === "function") v058ResetSelectionIfNeeded();
+      }
+    }
+    return false;
+  }
+  if (typeof v060TryLeaderRetreat === "function") {
+    const previousRetreat = v060TryLeaderRetreat;
+    v060TryLeaderRetreat = function () {
+      return botEscapeFire() || previousRetreat.apply(this, arguments);
+    };
+  }
+
+  // The bot's danger score for a tile counted only enemy attackers, so its
+  // Units walked straight into flames a person would step around. An enemy
+  // flame now counts as danger, so the bot routes around fire when it can.
+  if (typeof v060ProjectedThreatScore === "function") {
+    const previousThreat = v060ProjectedThreatScore;
+    v060ProjectedThreatScore = function (tile, owner) {
+      const score = previousThreat.apply(this, arguments);
+      const flame = tile && state?.flames?.[key(tile.q, tile.r)];
+      return flame && flame.by !== owner ? score + 25 : score;
+    };
+  }
+
   window.CornDaemons = { version: "0.121.0", cards: CARDS.map((c) => c.id), leader: leader.id, ignite, isAflame, tuning };
 })();

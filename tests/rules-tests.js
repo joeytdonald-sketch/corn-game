@@ -580,7 +580,26 @@
     g.eq(names("daemon_hellfire_bolt", melee).includes(three.id), false, "melee caster doesn't reach 3");
     g.eq(W.spellRangeFor(W.CARD_DB.daemon_hellfire_bolt, archer), 3, "range 2 caster reaches 3");
     g.eq(W.spellRangeFor(W.CARD_DB.daemon_scorched_earth, melee), 3, "a fixed range wins");
-    g.eq(W.spellRangeFor(W.CARD_DB.nereid_riptide_lure, archer), 2, "a fixed range wins even when shorter");
+    g.eq(W.spellRangeFor({ type: "Spell", targetRange: 2 }, archer), 2, "a fixed range wins even when shorter");
+  });
+
+  test("Spells", "Conduit (X): Spells cast from the Unit reach X further", (g) => {
+    scene();
+    const plain = unit("P1", C, { range: 2 });
+    const conduit = unit("P1", step(step(C, 3), 3), { range: 2, keywords: { Conduit: 1 } });
+    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, plain), 3, "range 2 caster reaches 3");
+    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, conduit), 4, "with Conduit (1) it reaches 4");
+    g.eq(W.spellRangeFor(W.CARD_DB.daemon_scorched_earth, conduit), 4, "Conduit adds to a fixed range too");
+  });
+
+  test("Spells", "Riptide Lure pulls 2 tiles, then deals 1 damage", (g) => {
+    scene();
+    const caster = unit("P1", C, { range: 1 });
+    const far = step(step(step(C, 0), 0), 0);
+    const foe = unit("P2", far, { health: 5 });
+    W.resolveSpell(W.CARD_DB.nereid_riptide_lure, foe, null, caster);
+    g.eq(W.distance(foe.pos, caster.pos), 1, "pulled from 3 away to next to the caster");
+    g.eq(foe.health, 4, "then takes 1 damage");
   });
 
   test("Expansion", "Static zaps the nearest enemy within 2 when a Spell is cast", (g) => {

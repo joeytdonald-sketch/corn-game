@@ -1,17 +1,17 @@
-# Ability Matrix (v0.140.0)
+# Ability Matrix (v0.141.0)
 
 Built from the game's own data on 2026-12-16. Each rules text was checked against the code;
 where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
 Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately).
 
-**47 Unit keywords, 23 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 115 OK.
+**48 Unit keywords, 24 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 117 OK.
 
 ## Design notes from the audit
 
 - DECIDED v0.140 - Cloak breaks when it attacks, until its next turn. Was: printed Cloak never wore off, so a Cloaked Unit can attack every turn and is never attacked back except by retaliation, Cleanse, Purge, Silence or Nullify. Options: break Cloak when it attacks (until your next turn), or use the old sheet's rule (lost when an enemy is next to it).
 - Poison (14 cards, 2 Leaders): permanent until Cleansed or Purged, and only 4 Cleanse cards and 1 Purge card exist in the whole pool. Options: a duration (3 turns), or it weakens by 1 each tick.
 - DECIDED v0.140 - First Strike keeps the stronger rule; tooltip fixed. Was: the code means a First Strike attacker never takes retaliation. Every attacker already deals damage first, so the tooltip describes nothing extra. Decide which you want: keep the stronger rule and fix the text, or make it only matter when both would die.
-- Spell range (v0.139): Daemons gained most. Fixed ranges on their strongest damage spells, or Conduit only for other factions, are the levers.
+- DONE v0.141 - Spell range and Daemons: Pyre Zealot 2 -> 3 Mana, and the bot now avoids and steps out of enemy fire; Conduit added for Nereids and Elphin.
 - Floodwalk vs Waterwalk: nearly the same thing. Merge, or give Floodwalk something of its own (for example +1 Move on Flood).
 - Unused names: Double Strike and Onslaught are still scored by the bot but no card has them. Remove from the bot or add cards.
 
@@ -30,7 +30,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Poison | Attack | Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack. | Nereids/Elphin | 14 | Morwen, the Drowned Blade; Nyx'a, Venomweaver | Daggerfin Stalker; Venomblade; Brineblade Rogue | 1,2 | OK | v0.140: tooltip corrected. |
 | Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | OK | v0.140: tooltip corrected. |
 | Steady | Attack | +1 Attack when it attacks on your turn without having moved. | Humanum | 2 |  | Watchtower Archer; Arbalest Squad | 1 | OK |  |
-| Tidebound | Attack | +1 Attack while on Water or Flood. | Nereids | 3 |  | Reef Runner; Tidal Lancer; Brine Serpent | 1 | OK |  |
+| Tidebound | Attack | +1 Attack while on Water or Flood. | Nereids | 4 |  | Tidecaller; Reef Runner; Tidal Lancer | 1 | OK |  |
 | Armour | Defence | Armour (X): every combat hit deals X less damage, from any side (minimum 1 damage from a Unit with Attack). | Humanum/Elphin/Daemons/Sylphs | 17 | Queen Aldreth, Forgemother | Royal Commander; Armoured Cataphract; Ancient Treant | 1,2 | OK |  |
 | Cloak | Defence | Can't be attacked or targeted by enemy Spells. Attacking breaks Cloak until the start of its owner's next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated. | Nereids/Elphin/Daemons | 11 |  | Water Sprite; Eel Assassin; Abyssal Assassin | 1 | OK | v0.140: Cloak now breaks when it attacks (it used to last forever). |
 | Phalanx | Defence | +1 Armour while next to an allied Unit with Shield or Taunt. | Humanum | 2 |  | Phalanx Veteran; Line Hoplite | 1 | OK |  |
@@ -43,12 +43,12 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Forestwalk | Movement | While on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this. Silence or Nullify removes it. | Elphin | 17 | Faelan Thornpiercer; Sylvae, Moonshadow | Thorn Scout; Sylvan Archer; Briar Warden | 1 | OK |  |
 | Waterwalk | Movement | Water and Flood cost 1 AP to enter instead of 2. | Nereids | 21 | Ketos, Leviathan-Keeper | Wavewalker; Water Wraith; Reef Scout | 1 | OK |  |
 | Aura: Shield | Support | Aura (X): allied Units within X hexes gain Shield (1). | Humanum | 1 |  | Royal Commander | 1 | OK |  |
-| Mend | Support | Mend (X): at the start of your turn, heal X to each of your Units next to it. | Humanum | 2 |  | Dawn Cleric; Saint of the Last Vigil | 1,2 | OK |  |
+| Mend | Support | Mend (X): at the start of your turn, heal X to each of your Units next to it. | Humanum/Elphin | 3 |  | Dawn Cleric; Saint of the Last Vigil; Grove Healer | 1,2 | OK |  |
 | Slayer: Heal | Support | Slayer (X): when it kills an enemy, it heals X. | Humanum | 5 |  | Paladin; Temple Acolyte; Sister of Mercy | 1,2 | OK |  |
 | Soulfeed | Support | Whenever another allied Unit dies, it gains +1 Attack and +1 Health. | Daemons | 1 |  | Soulfeeder | 1 | OK |  |
 | Tailwind | Support | At the start of your turn, your other Units next to it gain +1 AP. | Sylphs | 5 |  | Gale Dancer; Wind Runner; Windborne Herald | 1 | OK |  |
 | Tidemend | Support | Tidemend (X): at the start of your turn, if it is on Water or Flood, heal X. | Nereids | 7 |  | Coral Warden; Leviathan of the Deep; Shellback Turtle | 1,2 | OK |  |
-| Verdant | Support | Verdant (X): at the start of your turn, if it is in Forest, heal X. | Elphin | 2 |  | Bramble Hulk; Heart of the World Tree | 2 | OK |  |
+| Verdant | Support | Verdant (X): at the start of your turn, if it is in Forest, heal X. | Elphin | 4 |  | Canopy Runner; Briar Warden; Bramble Hulk | 2 | OK |  |
 | Absorb | Terrain | Absorb (X): an action, usable while on Water or Flood: deal X damage to an enemy in range. Standing on Flood uses up the Flood. | Nereids | 1 |  | Water Wraith | 3 | OK |  |
 | Flameborn | Terrain | Flame heals it 1 at the start of your turn instead of dealing 2 damage. | Daemons | 13 | Azhkar, the Ember Tyrant; Malgrith, the Pyre Priest; Vex, Mother of Imps; Karzul, the Molten King | Ashborn Thrall; Brimstone Brute; Molten Warden | 1 | OK |  |
 | Construct | On play | Expend: build a permanent Building on its tile (the card says which). | Humanum | 3 |  | War Engineer; Field Engineer; Siege Sapper | 1 | OK | Always paired with Expend. |
@@ -65,6 +65,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Last Wish: Inferno | Last Wish | When it dies, its tile and every tile next to it are set aflame. | Daemons | 3 |  | Pyre Zealot; Infernal Martyr; Martyr of Ash | 1 | OK |  |
 | Seedfall | Last Wish | When it dies, its tile and each tile next to it become Forest. | Elphin | 1 |  | Ironroot Sentinel | 1 | OK |  |
 | Sporeburst | Last Wish | Last Wish (X): when it dies, Poison (X) each enemy next to it. | Elphin | 1 |  | Sporemother | 2 | OK |  |
+| Conduit | Spell | Conduit (X): Spells cast from this Unit reach X hexes further, on top of their normal or printed range. | Nereids/Elphin | 2 |  | Undertow Adept; Starbloom Mystic | 1 | OK | v0.141: new (the old sheet's Magical Conduit). |
 | Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
 
 ## Leader abilitys
@@ -94,6 +95,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Conductor | Leader | Your Chain spells jump one extra time, and your Static Units deal 1 more damage. | Sylphs | 0 | Voltaris, Storm Herald |  | 1 | OK |  |
 | Skyhost | Leader | Your Flying Units enter play with +1 Attack. | Sylphs | 0 | Aeris, Wing-Marshal |  | 1 | OK |  |
 | Eyrie | Leader | At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1. | Sylphs | 0 | Nimbus, Keeper of the Eyrie |  | 1 | OK |  |
+| Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
 
 ## Statuss
 
@@ -191,7 +193,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Indestructible | Health can't reach 0 | Not built |
 | Invoke | Gain X | Not built |
 | Last Wish | Last Wish family (7 keywords) | In game |
-| Magical Conduit | Spells reach X further | Not built: next to add |
+| Magical Conduit | Spells reach X further | In game as Conduit (v0.141) |
 | Mana Miner | Extra Mana from a Well it stands on | Not built |
 | Mana Conduit (Bishop Armand) | Leader spell range | Not built |
 | MountainWalker | Flying (crosses Mountains) | In game |
