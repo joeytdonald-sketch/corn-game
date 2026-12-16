@@ -1,0 +1,221 @@
+# Ability Matrix (v0.139.0)
+
+Built from the game's own data on 2026-12-16. Each rules text was checked against the code;
+where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
+Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately).
+
+**47 Unit keywords, 23 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 2 Design check, 2 Missing, 106 OK, 5 Text fix.
+
+## Design notes from the audit
+
+- Cloak (11 cards): printed Cloak never wears off, so a Cloaked Unit can attack every turn and is never attacked back except by retaliation, Cleanse, Purge, Silence or Nullify. Options: break Cloak when it attacks (until your next turn), or use the old sheet's rule (lost when an enemy is next to it).
+- Poison (14 cards, 2 Leaders): permanent until Cleansed or Purged, and only 4 Cleanse cards and 1 Purge card exist in the whole pool. Options: a duration (3 turns), or it weakens by 1 each tick.
+- First Strike (10 cards): the code means a First Strike attacker never takes retaliation. Every attacker already deals damage first, so the tooltip describes nothing extra. Decide which you want: keep the stronger rule and fix the text, or make it only matter when both would die.
+- Spell range (v0.139): Daemons gained most. Fixed ranges on their strongest damage spells, or Conduit only for other factions, are the levers.
+- Floodwalk vs Waterwalk: nearly the same thing. Merge, or give Floodwalk something of its own (for example +1 Move on Flood).
+- Unused names: Double Strike and Onslaught are still scored by the bot but no card has them. Remove from the bot or add cards.
+- Thorns needs an in-game tooltip.
+
+## Unit keywords
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cleave | Attack | A melee attack also hits the enemies on the attacker's front-left and front-right for full damage. | Humanum | 2 |  | Lionheart Champion; Grand Paladin | 1 | OK |  |
+| Drag | Attack | When it damages an enemy that isn't next to it, Pull that enemy 1 tile toward it. | Nereids | 2 |  | Undertow Siren; Maelstrom Caller | 1 | OK |  |
+| First Strike | Attack | When it attacks, it never takes retaliation, even if the defender survives. | Humanum/Elphin/Nereids/Sylphs | 10 |  | Vanguard Squire; Squire of the Rose; Grand Paladin | 1 | Design check | Tooltip says it deals damage first and avoids retaliation only if the defender dies, but every attacker already hits first. The code gives First Strike attackers no retaliation at all, which is much stronger. See Design notes. |
+| Gust | Attack | Gust (X): when it damages an enemy, Push that enemy X tiles away. An enemy with nowhere to go takes a Blow (1 damage) instead. | Sylphs | 8 |  | Zephyr Sprite; Windcaller Adept; Gale Dancer | 1,2 | OK |  |
+| Ignite | Attack | When it deals combat damage, the damaged enemy's tile is set aflame. | Daemons | 10 | Karzul, the Molten King | Ember Whelp; Hellhound; Flame Warlock | 1 | OK |  |
+| Packfury | Attack | +1 Attack for each other allied Unit next to it. | Daemons | 2 |  | Gibbering Imp; Hellion Packlord | 1 | OK |  |
+| Perch | Attack | While on a Mountain: +1 Attack and Armour (1). | Sylphs | 6 | Nimbus, Keeper of the Eyrie | Cliffside Watcher; Cloud Sentinel; Crag Archer | 1 | OK |  |
+| Pierce | Attack | Pierce (X): damage carries on in a straight line to X more hexes behind the target. | Humanum | 2 |  | Siege Ballista; Arbalest Squad | 1 | OK |  |
+| Poison | Attack | Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack. | Nereids/Elphin | 14 | Morwen, the Drowned Blade; Nyx'a, Venomweaver | Daggerfin Stalker; Venomblade; Brineblade Rogue | 1,2 | Text fix | Tooltip says only 'ticks at upkeep'. Poison never wears off by itself, which makes it strong; see Design notes. |
+| Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | Text fix | Tooltip doesn't mention the v0.139 spell range rule. |
+| Steady | Attack | +1 Attack when it attacks on your turn without having moved. | Humanum | 2 |  | Watchtower Archer; Arbalest Squad | 1 | OK |  |
+| Tidebound | Attack | +1 Attack while on Water or Flood. | Nereids | 3 |  | Reef Runner; Tidal Lancer; Brine Serpent | 1 | OK |  |
+| Armour | Defence | Armour (X): every combat hit deals X less damage, from any side (minimum 1 damage from a Unit with Attack). | Humanum/Elphin/Daemons/Sylphs | 17 | Queen Aldreth, Forgemother | Royal Commander; Armoured Cataphract; Ancient Treant | 1,2 | OK |  |
+| Cloak | Defence | Can't be attacked or targeted by enemy Spells. Printed Cloak never wears off: only Cleanse, Purge, Silence or Nullify suppress it for a time. It still takes retaliation when it attacks. Cloak from a Spell lasts the turns stated. | Nereids/Elphin/Daemons | 11 |  | Water Sprite; Eel Assassin; Abyssal Assassin | 1 | Design check | Tooltip says 'duration-based', but printed Cloak is permanent: a Cloaked Unit can attack every turn and can't be attacked back. The original design was 'untargetable until within 1 hex of an enemy'. See Design notes. |
+| Phalanx | Defence | +1 Armour while next to an allied Unit with Shield or Taunt. | Humanum | 2 |  | Phalanx Veteran; Line Hoplite | 1 | OK |  |
+| Shield | Defence | Shield (X): attacks coming from its 3 front hexes deal X less damage (minimum 1 damage from a Unit with Attack). Facing matters. | Humanum/Nereids | 15 | Emperor Darius | Legionnaire; Shield Bearer; Armoured Cataphract | 1 | Text fix | Tooltip omits the 1-damage floor. |
+| Thorns | Defence | Thorns (X): when it survives an attack, it deals X damage to the attacker. | Elphin/Daemons | 2 |  | Bramble Hulk; Cinderhide Brute | 1 | Missing | On Bramble Hulk and Cinderhide Brute but has no tooltip in the game (shows 'Keyword / ability.'). |
+| Reactive | Control | Once per enemy Unit per enemy turn, it attacks an enemy that moves into its attack range. | Nereids/Sylphs | 5 |  | Reactive Sentinel; Whirlpool Adept; Current Warden | 1 | OK |  |
+| Taunt | Control | Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. | Humanum/Nereids/Elphin/Daemons/Sylphs | 28 | Oakheart the Elder | Shield Bearer; Tideguard Taunter; Briar Warden | 1 | Text fix | Tooltip 'must attack this Unit if able or forfeit' isn't how it works: enemies aren't forced to attack, they just can't attack anything else. |
+| Floodwalk | Movement | On or entering Flood, Water and Flood moves cost 1 AP. | Nereids | 5 |  | Floodblade Duelist; Brine Skimmer; Floodtide Runner | 1 | OK | Overlaps heavily with Waterwalk; worth merging or differentiating. |
+| Flying | Movement | Can cross and stand on Mountains. Water costs it 1 AP. | Sylphs | 21 | Zephyra, the Gale Queen; Aeris, Wing-Marshal; Nimbus, Keeper of the Eyrie | Zephyr Sprite; Gale Lancer; Hurricane Djinn | 1 | OK |  |
+| Forestwalk | Movement | While on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this. Silence or Nullify removes it. | Elphin | 17 | Faelan Thornpiercer; Sylvae, Moonshadow | Thorn Scout; Sylvan Archer; Briar Warden | 1 | OK |  |
+| Waterwalk | Movement | Water and Flood cost 1 AP to enter instead of 2. | Nereids | 21 | Ketos, Leviathan-Keeper | Wavewalker; Water Wraith; Reef Scout | 1 | OK |  |
+| Aura: Shield | Support | Aura (X): allied Units within X hexes gain Shield (1). | Humanum | 1 |  | Royal Commander | 1 | OK |  |
+| Mend | Support | Mend (X): at the start of your turn, heal X to each of your Units next to it. | Humanum | 2 |  | Dawn Cleric; Saint of the Last Vigil | 1,2 | OK |  |
+| Slayer: Heal | Support | Slayer (X): when it kills an enemy, it heals X. | Humanum | 5 |  | Paladin; Temple Acolyte; Sister of Mercy | 1,2 | OK |  |
+| Soulfeed | Support | Whenever another allied Unit dies, it gains +1 Attack and +1 Health. | Daemons | 1 |  | Soulfeeder | 1 | OK |  |
+| Tailwind | Support | At the start of your turn, your other Units next to it gain +1 AP. | Sylphs | 5 |  | Gale Dancer; Wind Runner; Windborne Herald | 1 | OK |  |
+| Tidemend | Support | Tidemend (X): at the start of your turn, if it is on Water or Flood, heal X. | Nereids | 7 |  | Coral Warden; Leviathan of the Deep; Shellback Turtle | 1,2 | OK |  |
+| Verdant | Support | Verdant (X): at the start of your turn, if it is in Forest, heal X. | Elphin | 2 |  | Bramble Hulk; Heart of the World Tree | 2 | OK |  |
+| Absorb | Terrain | Absorb (X): an action, usable while on Water or Flood: deal X damage to an enemy in range. Standing on Flood uses up the Flood. | Nereids | 1 |  | Water Wraith | 3 | OK |  |
+| Flameborn | Terrain | Flame heals it 1 at the start of your turn instead of dealing 2 damage. | Daemons | 13 | Azhkar, the Ember Tyrant; Malgrith, the Pyre Priest; Vex, Mother of Imps; Karzul, the Molten King | Ashborn Thrall; Brimstone Brute; Molten Warden | 1 | OK |  |
+| Construct | On play | Expend: build a permanent Building on its tile (the card says which). | Humanum | 3 |  | War Engineer; Field Engineer; Siege Sapper | 1 | OK | Always paired with Expend. |
+| Cragcall | On play | When played, raise a Mountain on an empty tile next to it. | Sylphs | 2 |  | Crag Hermit; Thunderpeak Colossus | 1 | OK |  |
+| Kindle | On play | When played, its tile is set aflame. | Daemons | 2 |  | Fire Dancer; Magma Titan | 1 | OK |  |
+| Overgrowth | On play | When played, its tile becomes Forest. | Elphin | 2 |  | Seedcaller Druid; Heart of the World Tree | 1 | OK |  |
+| Warcry | On play | When played, your Units next to it gain +X Attack. | Humanum | 2 |  | Iron Centurion; Knight-Commander | 1 | OK |  |
+| Wellspring | On play | When played, its tile becomes Flood. | Nereids | 1 |  | Flood Priestess | 1 | OK |  |
+| Expend | Action | An action that needs all its AP unspent, and uses all of it. | Humanum | 3 |  | War Engineer; Field Engineer; Siege Sapper | 1 | OK |  |
+| Broodborn | Last Wish | When it dies, a Cinder Imp appears on its tile. | Daemons | 1 |  | Brood Warden | 1 | OK |  |
+| Last Wish: Blast | Last Wish | Last Wish (X): when it dies, deal X damage to each enemy next to it. | Daemons | 8 |  | Cinder Imp; Infernal Martyr; Bloodbound Cultist | 1,2,3 | OK |  |
+| Last Wish: Flood | Last Wish | When it dies, its tile becomes Flood. | Nereids | 2 |  | Water Sprite; Drowned Sentry | 1 | OK |  |
+| Last Wish: Ignite | Last Wish | When it dies, its tile is set aflame. | Daemons | 2 |  | Cinder Imp; Pyre Cultist | 1 | OK |  |
+| Last Wish: Inferno | Last Wish | When it dies, its tile and every tile next to it are set aflame. | Daemons | 3 |  | Pyre Zealot; Infernal Martyr; Martyr of Ash | 1 | OK |  |
+| Seedfall | Last Wish | When it dies, its tile and each tile next to it become Forest. | Elphin | 1 |  | Ironroot Sentinel | 1 | OK |  |
+| Sporeburst | Last Wish | Last Wish (X): when it dies, Poison (X) each enemy next to it. | Elphin | 1 |  | Sporemother | 2 | OK |  |
+| Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
+
+## Leader abilitys
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spellveil | Leader | Can't be targeted by enemy Spells; can still be attacked. Silence and Nullify get through. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
+| Tide-Sovereign | Leader | At the start of your turn, if this Leader is on Water or Flood, heal 1. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
+| Call the Tide | Leader | Expend: Flood a non-Mountain tile within range 2. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 2 | OK |  |
+| Brimstone Throne | Leader | At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
+| Benediction | Leader | At the start of your turn, heal X to your two most damaged Units. | Humanum | 0 | Seraphine, High Priestess |  | 2 | OK |  |
+| Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3). With v0.139 their Spells reach 4. | Humanum | 0 | Marshal Corwin |  | 1 | Text fix | Indirectly boosted by the v0.139 spell range rule. |
+| Forgemother | Leader | Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP. | Humanum | 0 | Queen Aldreth, Forgemother |  | 2 | OK |  |
+| Undertow | Leader | An enemy your spell Pushes or Pulls takes 1 damage. | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | OK |  |
+| Executioner | Leader | Your Units deal +1 combat damage to Stunned or Rooted enemies. | Nereids | 0 | Morwen, the Drowned Blade |  | 1 | OK |  |
+| Deepcall | Leader | At the start of your turn, Flood a tile within 2 of this Leader; your Tidemend Units heal 1 more. | Nereids | 0 | Ketos, Leviathan-Keeper |  | 1 | OK |  |
+| Venomweaver | Leader | Poison your side applies deals 1 more damage each turn. | Elphin | 0 | Nyx'a, Venomweaver |  | 1 | OK |  |
+| Grovewarden | Leader | Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack. | Elphin | 0 | Oakheart the Elder |  | 1 | OK |  |
+| Ambush | Leader | Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack. | Elphin | 0 | Sylvae, Moonshadow |  | 1 | OK |  |
+| Pyre Rite | Leader | Whenever one of your Units dies, deal 2 damage to an enemy next to it. | Daemons | 0 | Malgrith, the Pyre Priest |  | 1 | OK |  |
+| Broodmother | Leader | At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none. | Daemons | 0 | Vex, Mother of Imps |  | 1 | OK |  |
+| Imperial Guard | Leader | Your Units with Shield or Taunt enter play with +1 Health. | Humanum | 0 | Emperor Darius |  | 1 | OK |  |
+| Tide Surge | Leader | Your Units with Waterwalk or Floodwalk enter play with +1 Attack. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
+| Pyre Legion | Leader | Your Units with Ignite enter play with +1 Health. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
+| Molten Crown | Leader | Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK |  |
+| Galeforce | Leader | An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1. | Sylphs | 0 | Zephyra, the Gale Queen |  | 1 | OK |  |
+| Conductor | Leader | Your Chain spells jump one extra time, and your Static Units deal 1 more damage. | Sylphs | 0 | Voltaris, Storm Herald |  | 1 | OK |  |
+| Skyhost | Leader | Your Flying Units enter play with +1 Attack. | Sylphs | 0 | Aeris, Wing-Marshal |  | 1 | OK |  |
+| Eyrie | Leader | At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1. | Sylphs | 0 | Nimbus, Keeper of the Eyrie |  | 1 | OK |  |
+
+## Statuss
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Stun | Status | Can't move, attack or use actions. Lasts the turns stated. |  | 6 |  | Siren Song; Drowning Grip; Maelstrom |  | OK | Applied by 6 Spells |
+| Root | Status | Can't move; can still attack. Lasts the turns stated. |  | 6 |  | Pinning Shot; Binding Roots; Thicket Grasp |  | OK | Applied by 6 Spells |
+| Silence | Status | Loses its keywords and abilities (including Cloak, Forestwalk and Spellveil) for the turns stated. |  | 1 |  | Null Edict |  | OK | Applied by 1 Spell |
+| Nullify | Status | Silenced, and loses and can't receive buffs or other outside effects. |  | 1 |  | Void Current |  | OK | Applied by 1 Spell |
+| Poison | Status | Takes X damage at the start of each of its owner's turns until Cleansed or Purged. |  | 5 |  | Thorn Volley; Deep Sting; Envenom |  | OK | Applied by 5 Spells |
+| Cloak | Status | From a Spell: can't be attacked or targeted by enemy Spells for the turns stated. |  | 2 |  | Moonlit Veil; Mist Veil |  | OK | Applied by 2 Spells |
+
+## Board effects
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Flood | Board | A tile turned to Flood counts as Water but has no movement penalty. Puts out Flame. |  |  |  |  |  | OK |  |
+| Flame | Board | A tile aflame: at the start of your turn your Units on it take 2 damage (Flameborn heal 1 instead). Never hurts the side that lit it. Burns out after 2 rounds; Flood puts it out. |  |  |  |  |  | OK |  |
+| Push | Board | Move the target X tiles away from the source; if blocked, a fixed clockwise fallback is used. |  |  |  |  |  | OK |  |
+| Pull | Board | Move the target X tiles toward the source; if blocked, a fixed clockwise fallback is used. |  |  |  |  |  | OK |  |
+| Blow | Board | An enemy Pushed with nowhere to go (Unit, Mountain or board edge) takes 1 damage instead. |  |  |  |  |  | OK |  |
+| Chain | Board | Lightning that, after its target, jumps to the nearest other enemy within 2 of the last one hit. |  |  |  |  |  | OK |  |
+| Purge | Board | Removes buffs, negative statuses and Cloak. |  |  |  |  |  | OK |  |
+
+## Spell effects
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| artifact | Spell | Artifact: attaches to a Unit and gives it stats or keywords. | Humanum/Daemons/Sylphs | 15 |  | Aegis; Excalibur; Rallying Standard |  | OK |  |
+| damage | Spell | Deal X damage to the target. | Nereids/Elphin/Humanum/Daemons/Sylphs | 14 |  | Tidal Bolt; Forest Ambush; Sunlance Volley |  | OK |  |
+| heal | Spell | Heal the target X. | Humanum/Elphin/Nereids/Daemons/Sylphs | 13 |  | Divine Blessing; Verdant Mending; Holy Light |  | OK |  |
+| area | Spell | Affect every enemy (or ally) in an area. | Nereids/Humanum/Elphin/Daemons/Sylphs | 12 |  | Maelstrom; Judgement of Dawn; Wrath of the Wildwood |  | OK |  |
+| status | Spell | Apply a status (Stun, Root, Silence, Nullify, Cloak, Poison). | Humanum/Nereids/Elphin | 9 |  | Null Edict; Siren Song; Void Current |  | OK |  |
+| damage_status | Spell | Deal X damage and apply a status. | Humanum/Elphin/Nereids/Daemons/Sylphs | 8 |  | Pinning Shot; Thorn Volley; Drowning Grip |  | OK |  |
+| ignite | Spell | Set tiles aflame. | Daemons | 6 |  | Scorched Earth; Hellfire Bolt; Wildfire |  | OK |  |
+| damage_if | Spell | Deal X damage, more if a condition holds (on Water, Poisoned, and so on). | Nereids/Elphin/Daemons/Sylphs | 5 |  | Crushing Depths; Toxic Bloom; Strike from the Leaves |  | OK |  |
+| cleanse | Spell | Remove negative statuses; suppresses Cloak on an enemy. | Elphin/Nereids/Humanum | 4 |  | Grove Cleanse; Tidal Renewal; Steady the Line |  | OK |  |
+| draw | Spell | Draw cards. | Humanum/Daemons/Sylphs | 4 |  | Call to Arms; Immolate; Dark Pact |  | OK |  |
+| push | Spell | Push the target. | Nereids | 3 |  | Echoing Wave; Crashing Surge; Breaker Wave |  | OK |  |
+| pull | Spell | Pull the target. | Nereids | 3 |  | Riptide Lure; Undertow; Whirlpool |  | OK |  |
+| sacrifice | Spell | Destroy one of your Units as a cost. | Daemons | 3 |  | Immolate; Dark Pact; Blood for Fire |  | OK |  |
+| buff | Spell | Give +Attack/+Health or keywords. | Humanum/Nereids/Sylphs | 3 |  | Testudo; Call of the Deep; Cloud Shrine |  | OK |  |
+| gain_ap | Spell | Give AP. | Humanum/Sylphs | 3 |  | Lance Charge; Updraft; Zephyr Mending |  | OK |  |
+| gust | Spell | Push with Blow damage when blocked. | Sylphs | 3 |  | Gust of Wind; Downburst; Galeforce |  | OK |  |
+| chain | Spell | Chain lightning. | Sylphs | 3 |  | Arc Bolt; Chain Lightning; Storm Front |  | OK |  |
+| summon | Spell | Put Units into play. | Humanum/Daemons | 2 |  | Muster the Levy; Imp Swarm |  | OK |  |
+| purge | Spell | Remove all statuses and buffs. | Nereids | 1 |  | Cleansing Tide |  | OK |  |
+| flood | Spell | Turn a tile into Flood. | Nereids | 1 |  | Call the Flood |  | OK |  |
+| heal_area | Spell | Heal allies in an area. | Humanum | 1 |  | Hymn of Renewal |  | OK |  |
+| flood_tiles | Spell | Turn several tiles into Flood. | Nereids | 1 |  | Spring Tide |  | OK |  |
+| forest | Spell | Turn tiles into Forest. | Elphin | 1 |  | Wildwood Surge |  | OK |  |
+| gain_mana | Spell | Gain Mana. | Daemons | 1 |  | Blood for Fire |  | OK |  |
+| crag | Spell | Raise a Mountain. | Sylphs | 1 |  | Raise the Crag |  | OK |  |
+
+## Core rules
+
+| Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Spell range | Rule | A Spell reaches the caster's attack range + 1, unless the card states its own range (v0.139). |  |  |  |  |  | Missing | Not in the in-game matrix yet. |
+| Spell source | Rule | Spells are cast from one of your Units or your Leader; range counts from that source. |  |  |  |  |  | OK | Old sheet's 'Source'. |
+| Combat damage floor | Rule | An attack from a Unit with at least 1 Attack always deals at least 1 damage after Shield and Armour. |  |  |  |  |  | OK |  |
+| Retaliation | Rule | The attacker always deals its damage first. A defender that survives hits back if the attacker is within the defender's own range and it isn't Stunned. A First Strike attacker never takes retaliation. |  |  |  |  |  | OK |  |
+| Mana Wells | Rule | A Unit or Leader standing on a Mana Well gives +1 Mana at the start of your turn. |  |  |  |  |  | OK | Mana Miner would build on this. |
+| Duration | Rule | 'For N turns' counts down once on each of the affected Unit's owner's turns. |  |  |  |  |  | OK |  |
+| Leader immunity | Rule | Leaders don't get Forestwalk cover. |  |  |  |  |  | OK |  |
+
+## The old Google Sheet matrix, mapped to the game
+
+| Old sheet ability | In the game as | Status |
+| --- | --- | --- |
+| Airborne | Flying | In game |
+| Aquaborne | Waterwalk / Floodwalk | In game |
+| Arcane | Spells +1 damage | Not built |
+| Aura | Aura: Shield, plus several Leader auras | Partly |
+| Bloodsoaked | (no notes) | Not built |
+| Cleanse | Cleanse spell effect | In game |
+| Cleave/Arc | Cleave | In game |
+| Cloak | Cloak | Differs: sheet said untargetable until within 1 hex; game's printed Cloak is permanent |
+| Colossal | +X with no adjacent allies | Not built |
+| Conjure | Summon effect, Broodborn | Partly |
+| Convoke | Use all move points (for 1 Mana) | Not built |
+| Countdown | Gain X after X turns | Not built |
+| Deathtouch | Damage kills | Not built |
+| Double Strike | Attack twice | Not built (bot code still mentions it) |
+| Drain | Deal X, gain X | Not built (Slayer: Heal is close) |
+| Duelist | Bonus when alone against one enemy | Not built |
+| Enlightenment | Bonus at 6 Mana | Not built |
+| Enraged | Bonus once damaged | Not built |
+| Equipment | Artifacts | In game, different rule |
+| Explosion | Last Wish: Blast | In game |
+| Fear X | Units under X Attack can't attack it | Not built |
+| First Strike | First Strike | In game |
+| Flood | Flood | In game |
+| Hybrid Fighter | Melee and ranged attack values | Not built |
+| Indestructible | Health can't reach 0 | Not built |
+| Invoke | Gain X | Not built |
+| Last Wish | Last Wish family (7 keywords) | In game |
+| Magical Conduit | Spells reach X further | Not built: next to add |
+| Mana Miner | Extra Mana from a Well it stands on | Not built |
+| Mana Conduit (Bishop Armand) | Leader spell range | Not built |
+| MountainWalker | Flying (crosses Mountains) | In game |
+| Onslaught | Several attacks if it has the AP | Not built (bot code still mentions it) |
+| Pierce | Pierce | In game |
+| Player Zone | Player zones | In game (rule) |
+| Poison | Poison | Differs: sheet said can't heal; game deals damage each turn |
+| Provoke/Sing | Taunt | In game |
+| Range | Ranged | In game |
+| Reach | (no notes) | Not built |
+| Reactive | Reactive | In game |
+| Regenerate | Tidemend, Verdant, Mend | Partly (heal X, not full) |
+| Sacrifice | Sacrifice spell effect (Daemons) | In game |
+| Scholar | Spells cost 1 less | Not built |
+| Shield | Shield | Differs: sheet said immune to range; game reduces front-arc damage |
+| Slay | Slayer: Heal | Partly (heal only) |
+| Soul Harvester | Soulfeed, Pyre Rite | In game |
+| Source | Spell source rule | In game (rule) |
+| Spellshield | Spellveil | In game |
+| Stasis | (no notes) | Not built |
+| Stun | Stun | Differs: sheet said can't move; game also stops attacks |
+| Submerge | Pass through a Unit on Water | Not built |
+| Supported | Phalanx, Packfury | Partly |
+| Transform | Unit becomes X | Not built |
+| WaterWalker | Waterwalk | In game |
+| Your Half | Half of the board nearest you | Not built |
