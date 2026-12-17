@@ -542,6 +542,7 @@
         if (message.players && online.assignedPlayer) {
           updateSeatStatus(message.players, message.seatCount);
         }
+        if (window.CornOnlineLobby) window.CornOnlineLobby.onStatus(message);
         refreshOnlineUi();
         break;
       case "PEER_JOINED":
@@ -951,9 +952,20 @@
 
   function refreshSetupControls() {
     const guest = online.active && (online.assignedPlayer !== "P1" || online.roomStarted);
+    // v0.145: every player picks their own Faction, Leader and deck; the host
+    // can't change another human player's picks (see online-lobby.js).
+    const seatPick = /^setup(P[1-4])(Faction|Leader|Deck)$/;
     SETUP_CONFIG_IDS.forEach(function (id) {
       const element = byId(id);
-      if (element) element.disabled = guest;
+      if (!element) return;
+      const match = id.match(seatPick);
+      if (online.active && !online.roomStarted && match) {
+        const seat = match[1];
+        const humanOther = seat !== online.assignedPlayer && !online.botSeats.includes(seat);
+        element.disabled = seat === online.assignedPlayer ? false : (guest || humanOther);
+        return;
+      }
+      element.disabled = guest;
     });
     const devTerrain = byId("setupDevTerrain");
     if (devTerrain) {
@@ -1337,6 +1349,10 @@
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
     reconnect: reconnectNow,
+    // v0.145: send a state change made outside a click (the host's match start
+    // after an online draft, which finishes asynchronously).
+    commitNow: function (reason) { commitState(reason || "setupStartBtn", state && state.activePlayer); },
+    send: function (message) { return send(message); },
     // Whose screen this is: online, the assigned seat; against the bot, the
     // human seat; in pass-and-play, whoever is active (personal: false).
     turnView: function () {

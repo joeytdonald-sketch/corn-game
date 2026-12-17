@@ -12,6 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.145.0 (2026-12-17): online lobby and off-turn card preview
+
+- Online lobby: a banner says which seat you are (in your seat's colour) and
+  what happens next; your column is outlined and every column is labelled.
+- Every online player picks their own Faction, Leader and deck. Picks are
+  sent to the server (new SEAT_CHOICE message) and filled in on the host's
+  screen; the host can no longer change another player's picks.
+- Drafting works online: each player drafts on their own screen, and the host
+  can't start until everyone has finished. Fixed the host's own draft never
+  starting the online match.
+- Card preview: hovering your own cards on the other player's turn (online or
+  against the bot) shows them in the Card Preview again.
+
 ## v0.144.0 (2026-12-17): Leader's Presence
 
 - New rule: at the start of your turn, gain +1 Mana if your Leader stands in

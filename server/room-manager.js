@@ -288,7 +288,7 @@ export class RoomManager {
       const humanSeat = room.seats[seatId];
       players[seatId] = room.botSeats.has(seatId)
         ? { occupied: true, connected: false, bot: true }
-        : { occupied: Boolean(humanSeat), connected: Boolean(humanSeat?.connected) };
+        : { occupied: Boolean(humanSeat), connected: Boolean(humanSeat?.connected), choice: humanSeat?.choice ?? null };
     }
     return {
       type: "ROOM_STATUS",
@@ -298,6 +298,29 @@ export class RoomManager {
       seatCount: room.seatCount,
       players
     };
+  }
+
+  // v0.145: a player's own Faction, Leader and deck, sent before the host starts.
+  // The host's game applies it to that seat. Only short strings and a capped
+  // list of card ids are kept.
+  setSeatChoice({ roomCode, clientId, choice }) {
+    const room = this.requireRoom(roomCode);
+    const player = this.playerForClient(room, clientId);
+    if (!player) throw new ProtocolError("NOT_IN_ROOM", "This client is not a player in that room.");
+    const text = (value) => (typeof value === "string" ? value.slice(0, 80) : "");
+    const raw = choice && typeof choice === "object" ? choice : {};
+    const cardIds = Array.isArray(raw.cardIds)
+      ? raw.cardIds.slice(0, 60).filter((id) => typeof id === "string" && id.length <= 80)
+      : null;
+    room.seats[player].choice = {
+      faction: text(raw.faction),
+      leader: text(raw.leader),
+      deck: text(raw.deck),
+      drafting: raw.drafting === true,
+      cardIds: cardIds && cardIds.length ? cardIds : null
+    };
+    room.lastActivityAt = this.now();
+    return { roomCode: room.code, player };
   }
 
   connections(roomCode) {

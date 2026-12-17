@@ -15,6 +15,10 @@
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
 
   let hoverHandIndex = null;
+  // Your turn: data-hand-index. Off-turn (online or vs the bot) the hand bar
+  // shows inert copies of your own cards marked data-v126-index instead.
+  const HAND_CARD = "#hand [data-hand-index], #hand [data-v126-index]";
+  const handIndexOf = (button) => Number(button.dataset.handIndex ?? button.dataset.v126Index);
   let lastPreview = null;
   // The last unit clicked on the board, of either side, so any card on the board
   // can be looked at (selecting only works for your own units).
@@ -163,6 +167,14 @@
   function activeHand() {
     return state?.players?.[state.activePlayer]?.hand || [];
   }
+  // The hand bar shows the viewer's own cards: online, your seat even on the
+  // other player's turn; against the bot, the human's. Hovering indexes that hand.
+  // (v0.145: before, it read the active player's hand, so off-turn your own
+  // cards never reached the preview.)
+  function viewerHand() {
+    const seat = window.CornOnline?.turnView?.().viewer || state?.activePlayer;
+    return state?.players?.[seat]?.hand || activeHand();
+  }
 
   function selectedHandIndex() {
     try {
@@ -182,7 +194,7 @@
   // What the preview should show right now, or null to keep the last one.
   function previewSource() {
     if (hoverHandIndex != null) {
-      const card = cardFor(activeHand()[hoverHandIndex]);
+      const card = cardFor(viewerHand()[hoverHandIndex]);
       if (card) return { kind: "hand", card, seat: state.activePlayer, label: "In hand" };
     }
     const sel = selectedHandIndex();
@@ -310,26 +322,26 @@
 
   function bind() {
     document.addEventListener("mouseover", (event) => {
-      const button = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      const button = event.target?.closest?.(HAND_CARD);
       if (!button) return;
-      const index = Number(button.dataset.handIndex);
+      const index = handIndexOf(button);
       if (index !== hoverHandIndex) {
         hoverHandIndex = index;
         update();
       }
     });
     document.addEventListener("mouseout", (event) => {
-      const from = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      const from = event.target?.closest?.(HAND_CARD);
       if (!from) return;
-      const to = event.relatedTarget?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      const to = event.relatedTarget?.closest?.(HAND_CARD);
       if (to) return;
       hoverHandIndex = null;
       update();
     });
     document.addEventListener("focusin", (event) => {
-      const button = event.target?.closest?.("#hand .v062-hand-card[data-hand-index]");
+      const button = event.target?.closest?.(HAND_CARD);
       if (!button) return;
-      hoverHandIndex = Number(button.dataset.handIndex);
+      hoverHandIndex = handIndexOf(button);
       update();
     });
     window.addEventListener("resize", () => window.requestAnimationFrame(update));
@@ -353,7 +365,7 @@
     render = function () {
       const result = previous.apply(this, arguments);
       // The hand is redrawn on render, so a hovered card may no longer be under the pointer.
-      if (hoverHandIndex != null && !document.querySelector(`#hand .v062-hand-card[data-hand-index="${hoverHandIndex}"]:hover`)) hoverHandIndex = null;
+      if (hoverHandIndex != null && !document.querySelector(`#hand [data-hand-index="${hoverHandIndex}"]:hover, #hand [data-v126-index="${hoverHandIndex}"]:hover`)) hoverHandIndex = null;
       update();
       return result;
     };

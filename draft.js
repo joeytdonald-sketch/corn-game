@@ -402,9 +402,16 @@
     if (!seats.length) return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (window.CornOnline?.session?.active) {
-      setMessage("Drafting isn't available in online rooms yet. Choose a starter deck.");
-      return;
+    const session = window.CornOnline?.session;
+    if (session?.active) {
+      // v0.145: online, each player drafts on their own screen (online-lobby.js),
+      // so the host only drafts their own seat; a remote seat still on "Draft a
+      // deck" hasn't finished drafting yet.
+      const waiting = seats.filter((seat) => seat !== session.assignedPlayer && !(session.botSeats || []).includes(seat));
+      if (waiting.length) {
+        window.CornOnlineLobby?.notice(`Waiting for ${waiting.join(", ")} to finish drafting.`);
+        return;
+      }
     }
     drafting = true;
     try {
@@ -416,6 +423,7 @@
         registerDraftedDeck(seat, result.faction, result.leader, result.cardIds);
       }
       startConfiguredMatch(readSetupConfig());
+      if (window.CornOnline?.session?.active) window.CornOnline.commitNow("setupStartBtn");
       const summary = seats.map((seat) => `${seat}: ${LEADER_DB[document.getElementById(`setup${seat}Leader`)?.value]?.name || "?"}`).join(" · ");
       setMessage(`Drafted decks ready. ${summary}`);
     } catch (error) {
@@ -431,5 +439,5 @@
     }
   }, true);
 
-  window.CornDraft = { version: "0.122.0", PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
+  window.CornDraft = { version: "0.145.0", runDraftUI, registerDraftedDeck, DRAFT_VALUE, PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
 })();

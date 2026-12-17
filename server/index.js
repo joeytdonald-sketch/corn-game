@@ -51,6 +51,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/xcost.js",
   "/cancel-action.js",
   "/leader-presence.js",
+  "/online-lobby.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
@@ -382,6 +383,12 @@ export function createServer(options = {}) {
         case "LEAVE_ROOM":
           handleLeaveRoom(socket, message);
           break;
+        case "SEAT_CHOICE": {
+          const membership = requireSocketMembership(socket, message.roomCode);
+          const result = roomManager.setSeatChoice({ roomCode: membership.roomCode, clientId: membership.clientId, choice: message.choice });
+          broadcastStatus(result.roomCode);
+          break;
+        }
         case "PING":
           sendJson(socket, { type: "PONG", nonce: message.nonce ?? null, serverTime: new Date().toISOString() });
           break;
