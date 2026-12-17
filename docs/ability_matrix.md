@@ -4,7 +4,7 @@ Built from the game's own data on 2026-12-16. Each rules text was checked agains
 where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
 Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately).
 
-**48 Unit keywords, 24 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 7 core rules.** 117 OK.
+**48 Unit keywords, 24 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 9 core rules.** 119 OK.
 
 ## Design notes from the audit
 
@@ -28,7 +28,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Perch | Attack | While on a Mountain: +1 Attack and Armour (1). | Sylphs | 6 | Nimbus, Keeper of the Eyrie | Cliffside Watcher; Cloud Sentinel; Crag Archer | 1 | OK |  |
 | Pierce | Attack | Pierce (X): damage carries on in a straight line to X more hexes behind the target. | Humanum | 2 |  | Siege Ballista; Arbalest Squad | 1 | OK |  |
 | Poison | Attack | Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack. | Nereids/Elphin | 14 | Morwen, the Drowned Blade; Nyx'a, Venomweaver | Daggerfin Stalker; Venomblade; Brineblade Rogue | 1,2 | OK | v0.140: tooltip corrected. |
-| Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | OK | v0.140: tooltip corrected. |
+| Ranged | Attack | Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected. | Humanum/Nereids/Elphin/Daemons/Sylphs | 34 | Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald | Longbowman; Tidecaller; Siren of Silence | 2,3 | OK | v0.143: no longer extends spell range. |
 | Steady | Attack | +1 Attack when it attacks on your turn without having moved. | Humanum | 2 |  | Watchtower Archer; Arbalest Squad | 1 | OK |  |
 | Tidebound | Attack | +1 Attack while on Water or Flood. | Nereids | 4 |  | Tidecaller; Reef Runner; Tidal Lancer | 1 | OK |  |
 | Armour | Defence | Armour (X): every combat hit deals X less damage, from any side (minimum 1 damage from a Unit with Attack). | Humanum/Elphin/Daemons/Sylphs | 17 | Queen Aldreth, Forgemother | Royal Commander; Armoured Cataphract; Ancient Treant | 1,2 | OK |  |
@@ -40,7 +40,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Taunt | Control | Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. | Humanum/Nereids/Elphin/Daemons/Sylphs | 28 | Oakheart the Elder | Shield Bearer; Tideguard Taunter; Briar Warden | 1 | OK | v0.140: tooltip corrected. |
 | Floodwalk | Movement | On or entering Flood, Water and Flood moves cost 1 AP. | Nereids | 5 |  | Floodblade Duelist; Brine Skimmer; Floodtide Runner | 1 | OK | Overlaps heavily with Waterwalk; worth merging or differentiating. |
 | Flying | Movement | Can cross and stand on Mountains. Water costs it 1 AP. | Sylphs | 21 | Zephyra, the Gale Queen; Aeris, Wing-Marshal; Nimbus, Keeper of the Eyrie | Zephyr Sprite; Gale Lancer; Hurricane Djinn | 1 | OK |  |
-| Forestwalk | Movement | While on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this. Silence or Nullify removes it. | Elphin | 17 | Faelan Thornpiercer; Sylvae, Moonshadow | Thorn Scout; Sylvan Archer; Briar Warden | 1 | OK |  |
+| Forestwalk | Movement | While on Forest it is hidden: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it from anywhere). Leaders don't get this. Silence or Nullify removes it. | Elphin | 17 | Faelan Thornpiercer; Sylvae, Moonshadow | Thorn Scout; Sylvan Archer; Briar Warden | 1 | OK | v0.143: adjacent enemies can also target it with Spells. |
 | Waterwalk | Movement | Water and Flood cost 1 AP to enter instead of 2. | Nereids | 21 | Ketos, Leviathan-Keeper | Wavewalker; Water Wraith; Reef Scout | 1 | OK |  |
 | Aura: Shield | Support | Aura (X): allied Units within X hexes gain Shield (1). | Humanum | 1 |  | Royal Commander | 1 | OK |  |
 | Mend | Support | Mend (X): at the start of your turn, heal X to each of your Units next to it. | Humanum/Elphin | 3 |  | Dawn Cleric; Saint of the Last Vigil; Grove Healer | 1,2 | OK |  |
@@ -77,7 +77,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Call the Tide | Leader | Expend: Flood a non-Mountain tile within range 2. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 2 | OK |  |
 | Brimstone Throne | Leader | At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
 | Benediction | Leader | At the start of your turn, heal X to your two most damaged Units. | Humanum | 0 | Seraphine, High Priestess |  | 2 | OK |  |
-| Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3), so their Spells reach 4. | Humanum | 0 | Marshal Corwin |  | 1 | OK | v0.140: tooltip mentions the spell range rule. |
+| Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3). | Humanum | 0 | Marshal Corwin |  | 1 | OK |  |
 | Forgemother | Leader | Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP. | Humanum | 0 | Queen Aldreth, Forgemother |  | 2 | OK |  |
 | Undertow | Leader | An enemy your spell Pushes or Pulls takes 1 damage. | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | OK |  |
 | Executioner | Leader | Your Units deal +1 combat damage to Stunned or Rooted enemies. | Nereids | 0 | Morwen, the Drowned Blade |  | 1 | OK |  |
@@ -154,11 +154,13 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 
 | Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Spell range | Rule | A Spell reaches the caster's attack range + 1, unless the card states its own range (v0.139). |  |  |  |  |  | OK | Shown on the Ranged tooltip and on every Spell card (v0.140). |
+| Spell range | Rule | A Spell reaches 2 hexes from its source, or the range the card states; Conduit adds to either (v0.143). |  |  |  |  |  | OK | Was the caster's attack range + 1 (v0.139-0.142); changed after playtesting. |
 | Spell source | Rule | Spells are cast from one of your Units or your Leader; range counts from that source. |  |  |  |  |  | OK | Old sheet's 'Source'. |
 | Combat damage floor | Rule | An attack from a Unit with at least 1 Attack always deals at least 1 damage after Shield and Armour. |  |  |  |  |  | OK |  |
 | Retaliation | Rule | The attacker always deals its damage first. A defender that survives hits back if the attacker is within the defender's own range and it isn't Stunned. A First Strike attacker never takes retaliation. |  |  |  |  |  | OK |  |
-| Mana Wells | Rule | A Unit or Leader standing on a Mana Well gives +1 Mana at the start of your turn. |  |  |  |  |  | OK | Mana Miner would build on this. |
+| Mana Wells | Rule | A Unit or Leader standing on a Mana Well gives +1 Mana at the start of your turn. Wells at (-4,0) and (4,0) from v0.143. |  |  |  |  |  | OK | Mana Miner would build on this. |
+| X Spells | Rule | Spend all your Mana (at least the printed cost); X is the Mana spent (v0.143). |  |  |  |  |  | OK | War Council, Crushing Tide, Lifebloom. |
+| Mulligan | Rule | Once, before spending Mana or ending your first turn: shuffle your hand into your deck and draw the same number (v0.143). |  |  |  |  |  | OK |  |
 | Duration | Rule | 'For N turns' counts down once on each of the affected Unit's owner's turns. |  |  |  |  |  | OK |  |
 | Leader immunity | Rule | Leaders don't get Forestwalk cover. |  |  |  |  |  | OK |  |
 

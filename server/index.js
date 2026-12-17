@@ -47,6 +47,9 @@ const PUBLIC_ROOT_FILES = new Set([
   "/combat-fx.js",
   "/new-tiles.js",
   "/action-cues.js",
+  "/mulligan.js",
+  "/xcost.js",
+  "/cancel-action.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);

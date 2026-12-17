@@ -431,7 +431,9 @@ function targetMatchesCardTarget(card, owner, unit) {
 function spellRangeFor(card, source) {
   const fixed = Number(card?.targetRange);
   if (fixed > 0) return fixed;
-  return (Number(source?.range) || 1) + 1;
+  // v0.143: a flat 2 for every caster (the caster's attack range no longer
+  // counts; playtest: it made Ranged Units too strong). Conduit adds on top.
+  return 2;
 }
 function legalSpellTargetTiles(cardId, owner, source) {
   const card = CARD_DB[cardId];
@@ -2149,7 +2151,7 @@ function updateAbilityPreview() {
   const el = $("abEffectPreview");
   if (!el) return;
   const effect = buildAbilityEffectFromUi();
-  const rangeText = effect.range === "fixed" ? `Fixed Range ${effect.targetRange ?? 0}` : effect.range === "global" ? "Global" : effect.range === "aura" ? "Aura range" : "Source attack range + 1";
+  const rangeText = effect.range === "fixed" ? `Fixed Range ${effect.targetRange ?? 0}` : effect.range === "global" ? "Global" : effect.range === "aura" ? "Aura range" : "Range 2 from the source (plus Conduit)";
   const targetMap = {
     enemy: "Enemy Unit or Leader",
     ally: "Allied Unit or Leader",
@@ -8276,8 +8278,10 @@ const V061_MANA_WELLS = {
   timing: "At the start of your turn, after normal Mana refill, gain +1 current Mana for each Mana Well you control.",
   controlRule: "A Unit or Leader occupying a Mana Well controls it. Buildings do not control Mana Wells.",
   coordinates: [
-    { id: "left_mana_well", name: "Left Mana Well", q: -2, r: 0 },
-    { id: "right_mana_well", name: "Right Mana Well", q: 2, r: 0 }
+    // v0.143: moved out from (-2,0)/(2,0) to the flanks (playtest: too close to the middle).
+    // Still 6 hexes from each player's deploy zone, so neither side is favoured.
+    { id: "left_mana_well", name: "Left Mana Well", q: -4, r: 0 },
+    { id: "right_mana_well", name: "Right Mana Well", q: 4, r: 0 }
   ]
 };
 
@@ -18394,7 +18398,7 @@ function v111CardTargetText(card) {
   const target = targetsTile ? "a non-Mountain tile"
     : targetKind === "self" ? "an allied Unit or Leader"
     : v028TargetLabel(card).replace("Unit/Leader", "Unit or Leader");
-  const range = card.targetRange ? `within ${card.targetRange} hexes` : "within the source’s attack range + 1";
+  const range = card.targetRange ? `within ${card.targetRange} hexes` : "within 2 hexes of the source (plus its Conduit)";
   const bypass = !targetsTile && v065SpellBypassesSpellveil(card)
     ? " This spell can target through Cloak and Spellveil."
     : "";

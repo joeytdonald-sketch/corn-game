@@ -87,6 +87,10 @@
       #bfSide .bs-kw.status { background: rgba(200, 90, 70, .2); border-color: rgba(230, 120, 100, .45); }
       #bfSide .bs-text { color: #e6d9b6; font-size: 12px; line-height: 1.4; }
       #bfSide .bs-flavour { color: #a8987a; font-size: 11px; font-style: italic; }
+      #bfSide .bs-linked { border-top: 1px solid rgba(214,190,140,.25); margin-top: 6px; padding-top: 6px; }
+      #bfSide .bs-linked-head { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #c9b27c; margin-bottom: 4px; }
+      #bfSide .bs-linked-card { background: rgba(255,255,255,.04); border-radius: 6px; padding: 5px 7px; margin-bottom: 4px; }
+      #bfSide .bs-linked-card .bs-type { margin-left: 4px; font-weight: normal; }
       #bfSide .bs-play { font-size: 11px; font-weight: 700; padding: 4px 7px; border-radius: 6px; background: rgba(255, 255, 255, .06); color: #d8caa6; }
       #bfSide .bs-play.ok { background: rgba(70, 160, 90, .22); color: #bdf0c6; }
       #bfSide .bs-play.no { background: rgba(200, 90, 70, .2); color: #ffc2b5; }
@@ -213,6 +217,36 @@
     return card ? { kind: "unit", card, unit, label: `${seat} Leader` } : null;
   }
 
+  // v0.143: cards this card creates (Cinder Imps, summoned Units), so the
+  // preview can show them too. Found from summon effects, Broodborn-style
+  // keywords, and other cards' names in the rules text.
+  const TOKEN_KEYWORDS = { Broodborn: "daemon_cinder_imp", Broodmother: "daemon_cinder_imp" };
+  function linkedCards(card) {
+    const db = window.CARD_DB || {};
+    const ids = new Set();
+    const effects = [card.effect, ...(Array.isArray(card.effects) ? card.effects : [])].filter(Boolean);
+    for (const e of effects) for (const id of [e.card, e.cardId, ...(Array.isArray(e.cards) ? e.cards : [])]) if (id && db[id]) ids.add(id);
+    for (const [kw, id] of Object.entries(TOKEN_KEYWORDS)) if (card.keywords?.[kw] && db[id]) ids.add(id);
+    const text = String(card.text || "");
+    if (text) {
+      for (const other of Object.values(db)) {
+        if (!other?.name || other.id === card.id || other.type !== "Unit" || other.name.length < 5) continue;
+        if (text.includes(other.name)) ids.add(other.id);
+      }
+    }
+    ids.delete(card.id);
+    return [...ids].map((id) => db[id]).filter(Boolean);
+  }
+  function linkedHtml(card) {
+    const linked = linkedCards(card);
+    if (!linked.length) return "";
+    return `<div class="bs-linked"><div class="bs-linked-head">Creates</div>${linked.map((c) => {
+      const stats = c.type === "Unit" ? ` · ${esc(c.attack ?? 0)}/${esc(c.health ?? 0)}${c.move ? `, Move ${esc(c.move)}` : ""}` : "";
+      const chips = keywordChips(c.keywords);
+      return `<div class="bs-linked-card"><div class="bs-name">${esc(c.name)}<span class="bs-type">${stats}</span></div>${chips ? `<div class="bs-chips">${chips}</div>` : ""}${c.text ? `<div class="bs-text">${esc(c.text)}</div>` : ""}</div>`;
+    }).join("")}</div>`;
+  }
+
   function previewHtml(src) {
     if (!src) return `<div class="bs-preview-label"><span>Card preview</span></div><div class="bs-empty">Hover a card in your hand, or select a card or unit, to see it here.</div>`;
     const { card, unit } = src;
@@ -249,6 +283,7 @@
         ${chips ? `<div class="bs-chips">${chips}</div>` : ""}
         ${play}
         ${card.text ? `<div class="bs-text">${esc(card.text)}</div>` : (unit ? "" : `<div class="bs-text">No rules text.</div>`)}
+        ${linkedHtml(card)}
         ${flavour ? `<div class="bs-flavour">“${esc(flavour)}”</div>` : ""}
       </div>`;
   }

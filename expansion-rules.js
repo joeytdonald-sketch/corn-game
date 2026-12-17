@@ -561,9 +561,9 @@
     Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit."],
     Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one."],
     Shield: ["Combat", "Shield (X): attacks from its 3 front hexes deal X less damage (a hit from a Unit with Attack still deals at least 1). Facing matters."],
-    Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1 (unless a Spell states its own range)."],
+    Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected: Spells reach 2, or the range they state, plus Conduit."],
     Thorns: ["Combat", "Thorns (X): when it survives an attack, it deals X damage to the attacker."],
-    VolleyCommand: ["Leader", "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3), so their Spells reach 4."],
+    VolleyCommand: ["Leader", "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3)."],
   };
   for (const [name, [group, text]] of Object.entries(FIXED_TEXT)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text };
@@ -643,6 +643,18 @@
       return unit;
     };
   }
+
+  // v0.143 — more draw (playtest): cheap utility Spells also draw a card.
+  // Draw runs first, so it still happens if the target dies to the effect.
+  window.CornAddDraw = function (id) {
+    const c = (window.CARD_DB || {})[id];
+    if (!c || c.drawAdded) return;
+    const base = Array.isArray(c.effects) && c.effects.length ? c.effects : (c.effect ? [c.effect] : []);
+    c.effects = [{ kind: "draw", amount: 1 }, ...base];
+    c.text = `${(c.text || "").trim()} Draw 1.`;
+    c.drawAdded = true;
+  };
+  ["humanum_holy_light", "nereid_mist_veil", "nereid_siren_song", "elphin_grove_cleanse", "elphin_moonlit_veil"].forEach(window.CornAddDraw);
 
   window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape };
 })();

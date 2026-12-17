@@ -244,6 +244,8 @@
     #draftOverlay .dr-chip { padding: 1px 7px; border-radius: 9px; background: #3a2f1a; border: 1px solid #6b5630; font-size: 11px; }
     #draftOverlay .dr-chip.match { background: #4a3a10; border-color: #f2d488; color: #ffe7a3; }
     #draftOverlay .dr-text { font-size: 13px; }
+    #draftOverlay .dr-abilities { margin: 0; padding: 6px 8px; list-style: none; font-size: 11px; line-height: 1.35; color: #d8caa6; background: #ffffff0a; border-radius: 6px; display: flex; flex-direction: column; gap: 3px; }
+    #draftOverlay .dr-abilities b { color: #f2d488; }
     #draftOverlay .dr-stats { font-weight: 700; }
     #draftOverlay .dr-flavour { font-size: 12px; font-style: italic; color: #a8987a; }
     #draftOverlay aside { background: #17120a; border: 1px solid #4a3b20; border-radius: 12px; padding: 14px; overflow: auto; }
@@ -275,6 +277,25 @@
     return tag === "core" || !tag ? "Core" : (CornLeaders.ARCHETYPES[faction]?.[tag]?.name || tag);
   }
 
+  // v0.143: explain each ability on the card (playtest: "abilities aren't shown in draft").
+  const NAMES = { FirstStrike: "First Strike", AuraShield: "Aura: Shield", SlayerHeal: "Slayer: Heal", LastWishBlast: "Last Wish: Blast",
+    LastWishIgnite: "Last Wish: Ignite", LastWishInferno: "Last Wish: Inferno", LastWishFlood: "Last Wish: Flood" };
+  const kwName = (k) => NAMES[k] || k.replace(/([a-z])([A-Z])/g, "$1 $2");
+  function kwText(k) {
+    if (typeof v062KeywordText === "function") {
+      const t = v062KeywordText(k);
+      if (t && t !== "Keyword / ability.") return t;
+    }
+    return window.KEYWORD_DB?.[k]?.text || (typeof STATUS_RULES === "object" ? STATUS_RULES?.[k] : "") || "";
+  }
+  function abilitiesHtml(card) {
+    const rows = Object.keys(card.keywords || {}).filter((k) => card.keywords[k]).map((k) => {
+      const t = kwText(k);
+      return t ? `<li><b>${esc(kwName(k))}:</b> ${esc(t)}</li>` : "";
+    }).join("");
+    return rows ? `<ul class="dr-abilities">${rows}</ul>` : "";
+  }
+
   function cardHtml(card, faction, leaderArchetype, isLeader = false) {
     const tag = card.archetype || "core";
     const match = !isLeader && tag === leaderArchetype;
@@ -288,6 +309,7 @@
         <div class="dr-meta"><span>${esc(isLeader ? "Leader" : card.type)}</span>${stats ? `<span>${stats}</span>` : ""}
           <span class="dr-chip${match ? " match" : ""}">${esc(archetypeName(faction, tag))}${match ? " ★" : ""}</span></div>
         <div class="dr-text">${esc(card.text || "")}</div>
+        ${abilitiesHtml(card)}
         ${isLeader ? `<div class="dr-text"><em>${esc(CornLeaders.ARCHETYPES[faction]?.[tag]?.text || "")}</em></div>` : ""}
         ${card.flavour ? `<div class="dr-flavour">“${esc(card.flavour)}”</div>` : ""}
       </div>

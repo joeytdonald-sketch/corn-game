@@ -569,26 +569,26 @@
     void mender;
   });
 
-  test("Spells", "A Spell reaches the caster's range + 1, or its own fixed range", (g) => {
+  test("Spells", "A Spell reaches 2 from any caster, or its own fixed range", (g) => {
     scene();
     const melee = unit("P1", C, { range: 1 });
-    const archer = unit("P1", step(step(step(C, 3), 3), 3), { range: 2 });
+    const archer = unit("P1", step(step(step(C, 3), 3), 3), { range: 3 });
     const two = unit("P2", step(step(C, 0), 0));
     const three = unit("P2", step(step(step(C, 0), 0), 0));
     const names = (cardId, src) => W.legalSpellTargets(cardId, "P1", src).map((u) => u.id);
     g.eq(names("daemon_hellfire_bolt", melee).includes(two.id), true, "melee caster reaches 2");
     g.eq(names("daemon_hellfire_bolt", melee).includes(three.id), false, "melee caster doesn't reach 3");
-    g.eq(W.spellRangeFor(W.CARD_DB.daemon_hellfire_bolt, archer), 3, "range 2 caster reaches 3");
+    g.eq(W.spellRangeFor(W.CARD_DB.daemon_hellfire_bolt, archer), 2, "a Ranged (3) caster still reaches 2");
     g.eq(W.spellRangeFor(W.CARD_DB.daemon_scorched_earth, melee), 3, "a fixed range wins");
-    g.eq(W.spellRangeFor({ type: "Spell", targetRange: 2 }, archer), 2, "a fixed range wins even when shorter");
+    g.eq(W.spellRangeFor({ type: "Spell", targetRange: 1 }, archer), 1, "a fixed range wins even when shorter");
   });
 
   test("Spells", "Conduit (X): Spells cast from the Unit reach X further", (g) => {
     scene();
     const plain = unit("P1", C, { range: 2 });
     const conduit = unit("P1", step(step(C, 3), 3), { range: 2, keywords: { Conduit: 1 } });
-    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, plain), 3, "range 2 caster reaches 3");
-    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, conduit), 4, "with Conduit (1) it reaches 4");
+    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, plain), 2, "no Conduit: 2");
+    g.eq(W.spellRangeFor(W.CARD_DB.nereid_tidal_bolt, conduit), 3, "with Conduit (1) it reaches 3");
     g.eq(W.spellRangeFor(W.CARD_DB.daemon_scorched_earth, conduit), 4, "Conduit adds to a fixed range too");
   });
 

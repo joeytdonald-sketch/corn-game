@@ -12,6 +12,38 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.143.0 (2026-12-17): playtest fixes, X Spells, Cancel and Mulligan
+
+From the first round of live player feedback.
+
+Rules
+- Spell range is now a flat 2 hexes from the caster, or the range the card
+  states. The caster's attack range no longer counts (it made Ranged Units
+  too strong). Conduit (X) still adds X on top, printed ranges included.
+- Forestwalk: an enemy next to a Unit hidden in a Forest can now target it
+  with Spells, not only attack it.
+- Mana Wells moved out from (-2,0)/(2,0) to the flanks at (-4,0)/(4,0). They
+  are still 6 hexes from each deploy zone.
+- Mulligan: before you spend Mana or end your first turn, you can shuffle your
+  hand into your deck once and draw the same number.
+
+Cards
+- More draw: Holy Light, Mist Veil, Siren Song, Grove Cleanse, Moonlit Veil and
+  Updraft now also say "Draw 1."
+- New X Spells (spend all your Mana; X is what you spent): War Council
+  (Humanum, draw X - 1), Crushing Tide (Nereids, deal X damage), Lifebloom
+  (Elphin, draw 1 then heal X). Each replaces one copy of a similar card in
+  its starter deck and joins the draft pool.
+
+Interface
+- Cancel button (and Esc) backs out of a selected card or Spell without
+  spending anything.
+- Debuffs on the board: larger icons with a red rim, a dashed red ring round
+  the Unit, a turns-left or damage number, and plain-language tooltips.
+- Card previews list the Units a card creates (Cinder Imp on Vex, Brood Warden,
+  Imp Swarm and other Broodborn cards).
+- The draft shows what each keyword on a card does.
+
 ## v0.142.0 (2026-12-16): Sylphs get Conduit; ready for live testing
 
 - Sylphs (storm casters): Tempest Mage gains Conduit (1), so its Spells reach

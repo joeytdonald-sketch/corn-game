@@ -8,7 +8,7 @@ Unit keyword,Packfury,Attack,+1 Attack for each other allied Unit next to it.,Da
 Unit keyword,Perch,Attack,While on a Mountain: +1 Attack and Armour (1).,Sylphs,6,"Nimbus, Keeper of the Eyrie",Cliffside Watcher; Cloud Sentinel; Crag Archer,1,OK,
 Unit keyword,Pierce,Attack,Pierce (X): damage carries on in a straight line to X more hexes behind the target.,Humanum,2,,Siege Ballista; Arbalest Squad,1,OK,
 Unit keyword,Poison,Attack,Poison (X): an enemy it damages in combat (attacking or retaliating) is Poisoned: it takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one; it doesn't stack.,Nereids/Elphin,14,"Morwen, the Drowned Blade; Nyx'a, Venomweaver",Daggerfin Stalker; Venomblade; Brineblade Rogue,"1,2",OK,v0.140: tooltip corrected.
-Unit keyword,Ranged,Attack,Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Its Spells reach X + 1.,Humanum/Nereids/Elphin/Daemons/Sylphs,34,"Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald",Longbowman; Tidecaller; Siren of Silence,"2,3",OK,v0.140: tooltip corrected.
+Unit keyword,Ranged,Attack,Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected.,Humanum/Nereids/Elphin/Daemons/Sylphs,34,"Seraphine, High Priestess; Marshal Corwin; Ondine, Voice of the Deep; Nyx'a, Venomweaver; Zephyra, the Gale Queen; Voltaris, Storm Herald",Longbowman; Tidecaller; Siren of Silence,"2,3",OK,v0.143: no longer extends spell range.
 Unit keyword,Steady,Attack,+1 Attack when it attacks on your turn without having moved.,Humanum,2,,Watchtower Archer; Arbalest Squad,1,OK,
 Unit keyword,Tidebound,Attack,+1 Attack while on Water or Flood.,Nereids,4,,Tidecaller; Reef Runner; Tidal Lancer,1,OK,
 Unit keyword,Armour,Defence,"Armour (X): every combat hit deals X less damage, from any side (minimum 1 damage from a Unit with Attack).",Humanum/Elphin/Daemons/Sylphs,17,"Queen Aldreth, Forgemother",Royal Commander; Armoured Cataphract; Ancient Treant,"1,2",OK,
@@ -20,7 +20,7 @@ Unit keyword,Reactive,Control,"Once per enemy Unit per enemy turn, it attacks an
 Unit keyword,Taunt,Control,Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit.,Humanum/Nereids/Elphin/Daemons/Sylphs,28,Oakheart the Elder,Shield Bearer; Tideguard Taunter; Briar Warden,1,OK,v0.140: tooltip corrected.
 Unit keyword,Floodwalk,Movement,"On or entering Flood, Water and Flood moves cost 1 AP.",Nereids,5,,Floodblade Duelist; Brine Skimmer; Floodtide Runner,1,OK,Overlaps heavily with Waterwalk; worth merging or differentiating.
 Unit keyword,Flying,Movement,Can cross and stand on Mountains. Water costs it 1 AP.,Sylphs,21,"Zephyra, the Gale Queen; Aeris, Wing-Marshal; Nimbus, Keeper of the Eyrie",Zephyr Sprite; Gale Lancer; Hurricane Djinn,1,OK,
-Unit keyword,Forestwalk,Movement,While on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this. Silence or Nullify removes it.,Elphin,17,"Faelan Thornpiercer; Sylvae, Moonshadow",Thorn Scout; Sylvan Archer; Briar Warden,1,OK,
+Unit keyword,Forestwalk,Movement,While on Forest it is hidden: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it from anywhere). Leaders don't get this. Silence or Nullify removes it.,Elphin,17,"Faelan Thornpiercer; Sylvae, Moonshadow",Thorn Scout; Sylvan Archer; Briar Warden,1,OK,v0.143: adjacent enemies can also target it with Spells.
 Unit keyword,Waterwalk,Movement,Water and Flood cost 1 AP to enter instead of 2.,Nereids,21,"Ketos, Leviathan-Keeper",Wavewalker; Water Wraith; Reef Scout,1,OK,
 Unit keyword,Aura: Shield,Support,Aura (X): allied Units within X hexes gain Shield (1).,Humanum,1,,Royal Commander,1,OK,
 Unit keyword,Mend,Support,"Mend (X): at the start of your turn, heal X to each of your Units next to it.",Humanum/Elphin,3,,Dawn Cleric; Saint of the Last Vigil; Grove Healer,"1,2",OK,
@@ -52,7 +52,7 @@ Leader ability,Tide-Sovereign,Leader,"At the start of your turn, if this Leader 
 Leader ability,Call the Tide,Leader,Expend: Flood a non-Mountain tile within range 2.,Nereids,0,"Thalassa, Tide-Sovereign",,2,OK,
 Leader ability,Brimstone Throne,Leader,"At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it.",Daemons,0,"Azhkar, the Ember Tyrant",,1,OK,
 Leader ability,Benediction,Leader,"At the start of your turn, heal X to your two most damaged Units.",Humanum,0,"Seraphine, High Priestess",,2,OK,
-Leader ability,Volley Command,Leader,"Your Ranged (2) Units that cost 3 or less enter play with Ranged (3), so their Spells reach 4.",Humanum,0,Marshal Corwin,,1,OK,v0.140: tooltip mentions the spell range rule.
+Leader ability,Volley Command,Leader,Your Ranged (2) Units that cost 3 or less enter play with Ranged (3).,Humanum,0,Marshal Corwin,,1,OK,
 Leader ability,Forgemother,Leader,"Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP.",Humanum,0,"Queen Aldreth, Forgemother",,2,OK,
 Leader ability,Undertow,Leader,An enemy your spell Pushes or Pulls takes 1 damage.,Nereids,0,"Ondine, Voice of the Deep",,1,OK,
 Leader ability,Executioner,Leader,Your Units deal +1 combat damage to Stunned or Rooted enemies.,Nereids,0,"Morwen, the Drowned Blade",,1,OK,
@@ -109,10 +109,12 @@ Spell effect,flood_tiles,Spell,Turn several tiles into Flood.,Nereids,1,,Spring 
 Spell effect,forest,Spell,Turn tiles into Forest.,Elphin,1,,Wildwood Surge,,OK,
 Spell effect,gain_mana,Spell,Gain Mana.,Daemons,1,,Blood for Fire,,OK,
 Spell effect,crag,Spell,Raise a Mountain.,Sylphs,1,,Raise the Crag,,OK,
-Core rule,Spell range,Rule,"A Spell reaches the caster's attack range + 1, unless the card states its own range (v0.139).",,,,,,OK,Shown on the Ranged tooltip and on every Spell card (v0.140).
+Core rule,Spell range,Rule,"A Spell reaches 2 hexes from its source, or the range the card states; Conduit adds to either (v0.143).",,,,,,OK,Was the caster's attack range + 1 (v0.139-0.142); changed after playtesting.
 Core rule,Spell source,Rule,Spells are cast from one of your Units or your Leader; range counts from that source.,,,,,,OK,Old sheet's 'Source'.
 Core rule,Combat damage floor,Rule,An attack from a Unit with at least 1 Attack always deals at least 1 damage after Shield and Armour.,,,,,,OK,
 Core rule,Retaliation,Rule,The attacker always deals its damage first. A defender that survives hits back if the attacker is within the defender's own range and it isn't Stunned. A First Strike attacker never takes retaliation.,,,,,,OK,
-Core rule,Mana Wells,Rule,A Unit or Leader standing on a Mana Well gives +1 Mana at the start of your turn.,,,,,,OK,Mana Miner would build on this.
+Core rule,Mana Wells,Rule,"A Unit or Leader standing on a Mana Well gives +1 Mana at the start of your turn. Wells at (-4,0) and (4,0) from v0.143.",,,,,,OK,Mana Miner would build on this.
+Core rule,X Spells,Rule,Spend all your Mana (at least the printed cost); X is the Mana spent (v0.143).,,,,,,OK,"War Council, Crushing Tide, Lifebloom."
+Core rule,Mulligan,Rule,"Once, before spending Mana or ending your first turn: shuffle your hand into your deck and draw the same number (v0.143).",,,,,,OK,
 Core rule,Duration,Rule,'For N turns' counts down once on each of the affected Unit's owner's turns.,,,,,,OK,
 Core rule,Leader immunity,Rule,Leaders don't get Forestwalk cover.,,,,,,OK,

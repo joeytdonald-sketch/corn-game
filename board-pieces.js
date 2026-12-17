@@ -32,6 +32,24 @@
     Nullify: { glyph: "∅", color: "#b9c2d0" },
     CloakSuppressed: { glyph: "◐", color: "#e0b0ff" }
   };
+  // v0.143: debuffs are drawn larger with a red rim, a turns-left number, and a
+  // plain tooltip (playtest: "debuffs need to be way clearer").
+  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Silence", "Nullify"]);
+  const STATUS_HELP = {
+    Poison: (v) => `Poisoned: takes ${v.value || 1} damage at the start of its owner's turn until Cleansed or Purged.`,
+    Stun: () => "Stunned: can't move, attack or use actions.",
+    Root: () => "Rooted: can't move, but can still attack.",
+    Silence: () => "Silenced: loses its keywords and abilities.",
+    Nullify: () => "Nullified: Silenced, and can't receive buffs.",
+    CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted."
+  };
+  function statusInfo(name, value) {
+    const v = value && typeof value === "object" ? value : { value: typeof value === "number" ? value : 1 };
+    const turns = Number.isFinite(Number(v.duration)) && v.duration != null ? Number(v.duration) : null;
+    const help = STATUS_HELP[name] ? STATUS_HELP[name](v) : `${name}.`;
+    const count = name === "Poison" ? (v.value || 1) : turns;
+    return { turns, count, tip: `${help}${turns != null ? ` ${turns} turn${turns === 1 ? "" : "s"} left.` : name === "Poison" ? " Lasts until removed." : ""}` };
+  }
 
   function byId(id) {
     return document.getElementById(id);
@@ -87,6 +105,10 @@
       #boardSvg .bp-shield-badge text { font: 900 9px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff !important; }
       #boardSvg .bp-status circle { fill: rgba(12, 10, 8, .92); stroke-width: 1.3; }
       #boardSvg .bp-status text { font: 800 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+      #boardSvg .bp-status.debuff circle { stroke-width: 2.2; fill: rgba(60, 8, 8, .95); }
+      #boardSvg .bp-status.debuff text { font-size: 10px; }
+      #boardSvg .bp-status text.bp-status-count { font: 900 7px system-ui, sans-serif; fill: #fff !important; paint-order: stroke; stroke: #b00; stroke-width: 2px; }
+      #boardSvg .bp-debuff-ring { fill: none; stroke: #ff4d4d; stroke-width: 2; stroke-dasharray: 3 2.5; opacity: .9; pointer-events: none; }
     `;
     document.head.appendChild(style);
   }
@@ -275,16 +297,27 @@
     hp.appendChild(Object.assign(el("title"), { textContent: `Health ${Math.max(0, unit.health)}/${unit.maxHealth}` }));
 
     // Status icons down the left edge.
-    const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v);
+    const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v)
+      .sort(([a], [b]) => (DEBUFFS.has(b) ? 1 : 0) - (DEBUFFS.has(a) ? 1 : 0));
+    const debuffed = statuses.some(([name]) => DEBUFFS.has(name));
+    token.classList.toggle("bp-debuffed", debuffed);
+    if (debuffed) el("circle", { class: "bp-piece bp-debuff-ring", cx: c.x, cy: c.y, r: c.r + 3 }, token);
     statuses.slice(0, 3).forEach(([name, value], i) => {
       const meta = STATUS_ICONS[name] || { glyph: name[0], color: "#e8d8b0" };
-      const p = at(-c.r - 6, -14 + i * 12);
-      const g = el("g", { class: "bp-piece bp-status", transform: upright(p.x, p.y, angle) }, token);
-      el("circle", { cx: p.x, cy: p.y, r: 6, stroke: meta.color }, g);
+      const bad = DEBUFFS.has(name);
+      const info = statusInfo(name, value);
+      const r = bad ? 8 : 6;
+      const p = at(-c.r - (bad ? 8 : 6), -16 + i * (bad ? 17 : 12));
+      const g = el("g", { class: `bp-piece bp-status${bad ? " debuff" : ""}`, transform: upright(p.x, p.y, angle) }, token);
+      el("circle", { cx: p.x, cy: p.y, r, stroke: bad ? "#ff4d4d" : meta.color }, g);
       const t = el("text", { x: p.x, y: p.y + 0.4 }, g);
       t.style.setProperty("fill", meta.color, "important");
       t.textContent = meta.glyph;
-      el("title", {}, g).textContent = `${name}${typeof value === "number" && value !== true ? ` (${value})` : ""}`;
+      if (bad && info.count != null) {
+        const n = el("text", { class: "bp-status-count", x: p.x + r - 1, y: p.y + r - 1 }, g);
+        n.textContent = String(info.count);
+      }
+      el("title", {}, g).textContent = info.tip;
     });
   }
 

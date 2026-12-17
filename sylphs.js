@@ -289,6 +289,7 @@
   // Adept 1/4 -> 2/4 as well overshot to 59% in bot games, so it was left out.)
   {
     const tempest = window.CARD_DB?.sylph_tempest_mage;
+    if (typeof window.CornAddDraw === "function") window.CornAddDraw("sylph_updraft"); // v0.143: more draw
     if (tempest && !tempest.keywords?.Conduit) {
       tempest.keywords = { ...(tempest.keywords || {}), Conduit: 1 };
       tempest.text = `${(tempest.text || "").trim()} Conduit (1).`;

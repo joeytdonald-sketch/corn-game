@@ -157,7 +157,7 @@
   const C = (g, cx, cy, r, attrs = {}) => el("circle", Object.assign({ cx, cy, r }, attrs), g);
 
   defineTile("Plains", { icon: "▱", swatch: "#8a7a45", wall: [118, 94, 56], cost: "1 AP", rule: "Open ground. No special rules." });
-  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: enemy Spells can't target it, and only adjacent enemies can attack it." });
+  defineTile("Forest", { icon: "♣", swatch: "#2f6b34", wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: only adjacent enemies can attack it or target it with Spells." });
   defineTile("Water", {
     icon: "≈", swatch: "#2a5f9e", height: -4, wall: [70, 78, 80], cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
     badge: { cls: "water", label: "+1 AP", title: "Water: costs 2 AP to enter (Waterwalk: 1)." }

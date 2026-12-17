@@ -28,13 +28,15 @@
     return distance(attacker.pos, target.pos) <= 1;
   }
 
-  function coverBlocksSpell(owner, target, card) {
+  // v0.143: a caster next to the hidden Unit can target it (playtest rule).
+  function coverBlocksSpell(owner, target, card, source) {
     if (!inForestCover(target) || target.owner === owner) return false;
+    if (source?.pos && distance(source.pos, target.pos) <= 1) return false;
     return !(typeof v029CardHasCleanseOrPurge === "function" && v029CardHasCleanseOrPurge(card));
   }
 
   function coverMessage(target) {
-    return `${target.name} is hidden in the forest: enemy spells can't target it, and only adjacent enemies can attack it.`;
+    return `${target.name} is hidden in the forest: only enemies next to it can attack it or target it with spells.`;
   }
 
   function install() {
@@ -72,14 +74,14 @@
     };
 
     const previousSpellTargets = legalSpellTargets;
-    legalSpellTargets = function (cardId, owner) {
+    legalSpellTargets = function (cardId, owner, source) {
       const card = CARD_DB[cardId];
-      return previousSpellTargets.apply(this, arguments).filter((target) => !coverBlocksSpell(owner, target, card));
+      return previousSpellTargets.apply(this, arguments).filter((target) => !coverBlocksSpell(owner, target, card, source));
     };
 
     const previousExplain = v028ExplainSpellTargetIssue;
     v028ExplainSpellTargetIssue = function (cardId, owner, source, target) {
-      if (target && target.alive && coverBlocksSpell(owner, target, CARD_DB[cardId])) return coverMessage(target);
+      if (target && target.alive && coverBlocksSpell(owner, target, CARD_DB[cardId], source)) return coverMessage(target);
       return previousExplain.apply(this, arguments);
     };
 
@@ -102,7 +104,7 @@
       if (isHidden && !title) {
         const node = document.createElementNS("http://www.w3.org/2000/svg", "title");
         node.setAttribute("class", "fc-title");
-        node.textContent = "Hidden in the forest: enemy spells can't target it; only adjacent enemies can attack it.";
+        node.textContent = "Hidden in the forest: only adjacent enemies can attack it or target it with spells.";
         token.prepend(node);
       } else if (!isHidden && title) {
         title.remove();
@@ -111,7 +113,7 @@
   }
 
   function updateRulesText() {
-    const forestwalk = "Forestwalk: while this Unit stands on Forest it is hidden: enemy Spells can't target it (except Cleanse/Purge) and only adjacent enemies can attack it. Leaders don't get this cover. Silence or Nullify removes it.";
+    const forestwalk = "Forestwalk: while this Unit stands on Forest it is hidden: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it from anywhere). Leaders don't get this cover. Silence or Nullify removes it.";
     const armour = "Reduces incoming combat damage by X. A hit from a Unit with at least 1 Attack always deals at least 1.";
     if (typeof STATUS_RULES !== "undefined") {
       STATUS_RULES.Forestwalk = forestwalk;
@@ -122,7 +124,7 @@
       if (KEYWORD_DB.Armour) KEYWORD_DB.Armour.text = armour;
     }
     if (typeof V068_TILE_REGISTRY !== "undefined" && V068_TILE_REGISTRY.Forest) {
-      V068_TILE_REGISTRY.Forest.rulesText = "Forest terrain. No movement penalty. Units with Forestwalk (not Leaders) standing here are hidden: no enemy Spell targeting, and only adjacent enemies can attack them.";
+      V068_TILE_REGISTRY.Forest.rulesText = "Forest terrain. No movement penalty. Units with Forestwalk (not Leaders) standing here are hidden: only adjacent enemies can attack them or target them with Spells.";
     }
   }
 
