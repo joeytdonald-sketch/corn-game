@@ -8342,7 +8342,7 @@ if (typeof applyTerrainMapToMainBoard === "function") {
   applyTerrainMapToMainBoard = function(map, sourceLabel = "randomised") {
     const result = v061PreviousApplyTerrainMapToMainBoard(map, sourceLabel);
     v061EnsureManaWellTerrain();
-    log("Mana Wells fixed at (-2,0) and (2,0); setup terrain kept them passable.");
+    log(`Mana Wells fixed at ${v061ManaWells().map(w => `(${w.q},${w.r})`).join(" and ")}; setup terrain kept them passable.`);
     render();
     return result;
   };
@@ -8355,7 +8355,7 @@ if (typeof startConfiguredMatch === "function") {
     v061EnsureManaWellTerrain();
     if (state) {
       state.manaWells = v061ManaWellSummary();
-      log("Mana Wells active: Left (-2,0), Right (2,0). Occupy at start of turn for +1 Mana each.");
+      log(`Mana Wells active: ${v061ManaWells().map(w => `${w.name.replace(" Mana Well", "")} (${w.q},${w.r})`).join(", ")}. Occupy at start of turn for +1 Mana each.`);
     }
     render();
     return result;
@@ -8516,7 +8516,7 @@ function v061ExportMatchLog() {
       matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
       summary: {
         phaseModel: "Start → Action → End",
-        manaWells: "Two fixed side objectives at (-2,0) and (2,0). Occupying Unit/Leader grants +1 current Mana at start of controller's turn.",
+        manaWells: "Two fixed side objectives at (-4,0) and (4,0) (v0.143). Occupying Unit/Leader grants +1 current Mana at start of controller's turn.",
         p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
         p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
       },
@@ -8550,7 +8550,7 @@ render = function() {
     clone.addEventListener("click", v061ExportMatchLog);
   }
   render();
-  setMessage("v0.61 ready: Mana Wells active at (-2,0) and (2,0). Occupy one at start of turn for +1 Mana.");
+  setMessage("Mana Wells active on the left and right flanks. Occupy one at start of turn for +1 Mana.");
 })();
 
 

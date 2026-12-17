@@ -50,6 +50,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/mulligan.js",
   "/xcost.js",
   "/cancel-action.js",
+  "/leader-presence.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);

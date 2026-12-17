@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.144.0 (2026-12-17): Leader's Presence
+
+- New rule: at the start of your turn, gain +1 Mana if your Leader stands in
+  the Heartland, the gold-edged tiles within 3 hexes of the board's middle.
+  This gives Leaders a reason to come forward and speeds games up.
+- The Playtest Bot now walks a healthy, safe Leader towards the Heartland.
+- Fixed log and help text that still named the old Mana Well tiles.
+
 ## v0.143.0 (2026-12-17): playtest fixes, X Spells, Cancel and Mulligan
 
 From the first round of live player feedback.
