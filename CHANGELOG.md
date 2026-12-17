@@ -12,7 +12,7 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.145.1 (2026-12-17): online lobby and off-turn card preview
+## v0.145.2 (2026-12-17): online lobby and off-turn card preview
 
 - Online lobby: a banner says which seat you are (in your seat's colour) and
   what happens next; your column is outlined and every column is labelled.

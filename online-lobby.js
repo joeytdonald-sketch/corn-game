@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.145.0";
+  const VERSION = "0.145.2";
   const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4" };
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
   const PICKS = ["Faction", "Leader", "Deck"];
@@ -92,6 +92,14 @@
     const key = JSON.stringify(choice);
     if (applied[seat] === key) return;
     applied[seat] = key;
+    // The online input guard blocks changes to another player's column; these
+    // come from that player, so let them through.
+    const s = session();
+    const wasRemote = s.applyingRemote;
+    s.applyingRemote = true;
+    try { applyChoiceNow(seat, choice); } finally { s.applyingRemote = wasRemote; }
+  }
+  function applyChoiceNow(seat, choice) {
     const set = (pick, value) => {
       const node = el(`setup${seat}${pick}`);
       if (!node || !value || ![...node.options].some((o) => o.value === value)) return false;
