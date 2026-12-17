@@ -200,6 +200,36 @@
   const setupScreen = document.getElementById("setupScreen");
   if (setupScreen) new MutationObserver(() => SEATS.forEach(addDraftOption)).observe(setupScreen, { childList: true, subtree: true });
 
+  // v0.146: a drafted deck comes with the Leader picked in the draft, so the
+  // Leader dropdown and portraits are locked while "Draft a deck" (or a
+  // finished draft) is chosen for that seat.
+  function leaderLocked(seat) {
+    const deck = document.getElementById(`setup${seat}Deck`)?.value || "";
+    return deck === DRAFT_VALUE || !!DECK_DB[deck]?.drafted;
+  }
+  function lockLeaderPickers() {
+    for (const seat of SEATS) {
+      const locked = leaderLocked(seat);
+      const leaderEl = document.getElementById(`setup${seat}Leader`);
+      if (leaderEl && locked) leaderEl.disabled = true;
+      else if (leaderEl && leaderEl.dataset.draftLocked && !window.CornOnline?.session?.active) leaderEl.disabled = false;
+      if (leaderEl) leaderEl.dataset.draftLocked = locked ? "1" : "";
+      const roster = document.getElementById(`suRoster${seat}`);
+      if (roster) {
+        roster.classList.toggle("draft-locked", locked);
+        roster.title = locked ? "Your Leader is chosen in the draft." : "";
+        roster.querySelectorAll("button").forEach((b) => { b.disabled = locked; });
+      }
+    }
+  }
+  document.addEventListener("change", (event) => {
+    if (/^setupP[1-4](Deck|Faction)$/.test(event.target?.id || "")) setTimeout(lockLeaderPickers, 0);
+  });
+  if (setupScreen) new MutationObserver(() => window.requestAnimationFrame(lockLeaderPickers)).observe(setupScreen, { childList: true, subtree: true });
+  const lockStyle = document.createElement("style");
+  lockStyle.textContent = `#setupScreen .su-roster.draft-locked { opacity: .45; pointer-events: none; filter: grayscale(.6); }`;
+  document.head.appendChild(lockStyle);
+
   function seatIsBot(seat) {
     if (seat === "P1") return false;
     const controller = document.getElementById(`setup${seat}Controller`);
@@ -439,5 +469,5 @@
     }
   }, true);
 
-  window.CornDraft = { version: "0.145.0", runDraftUI, registerDraftedDeck, DRAFT_VALUE, PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
+  window.CornDraft = { version: "0.146.0", leaderLocked, lockLeaderPickers, runDraftUI, registerDraftedDeck, DRAFT_VALUE, PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
 })();

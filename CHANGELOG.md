@@ -12,13 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.146.0 (2026-12-17): less lag, especially in 4-player matches
+## v0.146.1 (2026-12-17): less lag, especially in 4-player matches
 
 - A board redraw took ~300-430 ms in a 4-player match. The tile inspector
   and threat panel recomputed every enemy Unit's movement range for each tile,
   several times per redraw (~8,000 path searches). Those results are now kept
   until the game changes: a redraw takes ~85 ms. Bot turns run about twice
   as fast too. Seeded bot games play out identically with and without it.
+- Choosing "Draft a deck" locks that seat's Leader dropdown and portraits:
+  the draft picks the Leader.
 - Online: a burst of updates (each step of a bot's turn in a 4-player room)
   now redraws once per screen frame instead of once per update, and your own
   move is no longer redrawn a second time when the server confirms it.

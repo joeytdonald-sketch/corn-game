@@ -983,6 +983,8 @@
         const seat = match[1];
         const humanOther = seat !== online.assignedPlayer && !online.botSeats.includes(seat);
         element.disabled = seat === online.assignedPlayer ? false : (guest || humanOther);
+        // A drafted deck's Leader comes from the draft (draft.js).
+        if (match[2] === "Leader" && window.CornDraft?.leaderLocked?.(seat)) element.disabled = true;
         return;
       }
       element.disabled = guest;
