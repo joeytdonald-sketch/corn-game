@@ -1276,7 +1276,9 @@
       if (handEl) handEl.classList.toggle("v126-hand-off-turn", offTurn);
       if (!offTurn) {
         const hand = state && state.players && state.players[active] && state.players[active].hand;
-        if (online.active && Array.isArray(hand) && hand.some(isHiddenCard)) {
+        // Also after leaving a room mid-match: the other seats' cards are still
+        // placeholders, which the game can't draw.
+        if (Array.isArray(hand) && hand.some(isHiddenCard)) {
           if (handEl) handEl.innerHTML = "";
           return;
         }
