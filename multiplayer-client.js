@@ -322,6 +322,15 @@
       return online.roomStarted || online.assignedPlayer !== "P1" || !online.allSeatsReady || !!online.pendingAction || !online.connected;
     }
     if (target.closest && target.closest("#setupScreen") && !online.roomStarted) {
+      // v0.145: your own seat's column (Faction, Leader, deck, Leader portraits)
+      // is yours to pick; another human player's column is theirs.
+      const column = target.closest("fieldset");
+      const seatOf = column && ALL_SEATS.find(function (seat) { return column.querySelector("#setup" + seat + "Faction"); });
+      if (seatOf) {
+        if (seatOf === online.assignedPlayer) return false;
+        if (online.assignedPlayer === "P1" && online.botSeats.includes(seatOf)) return false;
+        return true;
+      }
       return online.assignedPlayer !== "P1";
     }
     if (!isBroadGameInput(target)) return false;
