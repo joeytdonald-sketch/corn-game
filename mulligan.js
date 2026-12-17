@@ -8,11 +8,12 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.143.0";
+  const VERSION = "0.146.3";
 
   function canMulligan(playerId = state?.activePlayer) {
     const player = state?.players?.[playerId];
     if (!player || state.winner || player.mulliganDone) return false;
+    if (Number(state.turnNumber) !== 1) return false; // v0.146.3: round 1 only
     if (window.CornOnline?.session?.assignedPlayer && window.CornOnline.session.assignedPlayer !== playerId) return false;
     if (typeof v058IsBotTurn === "function" && v058IsBotTurn()) return false;
     return (player.hand || []).length > 0;
@@ -60,6 +61,8 @@
     btn.textContent = "Mulligan";
     btn.title = "Once, on your first turn before you play a card: shuffle your hand into your deck and draw a new hand of the same size.";
     btn.addEventListener("click", () => mulligan());
+    // v0.146.3: its own row directly above End Turn.
+    btn.style.cssText = "display:block;width:100%;flex:0 0 100%;margin:0 0 6px;";
     end.parentNode.insertBefore(btn, end);
     return btn;
   }
