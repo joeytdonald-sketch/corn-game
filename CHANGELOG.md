@@ -12,7 +12,7 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.145.2 (2026-12-17): online lobby and off-turn card preview
+## v0.145.3 (2026-12-17): online lobby, Resync and off-turn card preview
 
 - Online lobby: a banner says which seat you are (in your seat's colour) and
   what happens next; your column is outlined and every column is labelled.
@@ -22,6 +22,10 @@ changes; the last number goes up for fixes only.
 - Drafting works online: each player drafts on their own screen, and the host
   can't start until everyone has finished. Fixed the host's own draft never
   starting the online match.
+- Resync: the Reconnect button now shows all match long, labelled Resync while
+  connected. It rejoins the room and reloads the server's copy of the match.
+- Skipping a disconnected player's turn (3-4 player rooms) now waits 90
+  seconds instead of 20-25, so a locked phone screen doesn't cost a turn.
 - Card preview: hovering your own cards on the other player's turn (online or
   against the bot) shows them in the Card Preview again.
 

@@ -27,7 +27,7 @@ All game changes live in `multiseat.js`, which loads after `game.js`. With two s
   - extra joiners get `ROOM_FULL`;
   - snapshots must have exactly the room's seats (`SEAT_COUNT_MISMATCH`);
   - turns are still checked against the active seat.
-- **Skipping a disconnected player:** in 3–4 player rooms, if the active player has been disconnected for 25 seconds, the other players see **Skip P#'s Turn (disconnected)**.
+- **Skipping a disconnected player:** in 3–4 player rooms, if the active player has been disconnected for 90 seconds (25 before v0.145), the other players see **Skip P#'s Turn (disconnected)**.
   - The server accepts that commit only if the seat really is disconnected, has been for at least 20 seconds (`skipGraceMs`), and the turn actually moves on.
   - Two-player rooms never allow skips.
 - **Hands:** when it isn't your turn you see your own hand read-only, and all opponents' hands stay covered. This applies to two-player rooms too.

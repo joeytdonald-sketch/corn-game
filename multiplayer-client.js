@@ -52,7 +52,7 @@
   ];
 
   const ALL_SEATS = ["P1", "P2", "P3", "P4"];
-  const SKIP_AFTER_MS = 25000;
+  const SKIP_AFTER_MS = 90000; // v0.145: was 25 s; a phone screen lock was enough to lose a turn
 
   const online = {
     socket: null,
@@ -1069,10 +1069,17 @@
       const element = byId(id);
       if (element) element.hidden = !online.active;
     });
-    const reconnect = byId("v111ReconnectBtn");
-    if (reconnect) reconnect.hidden = !online.active || online.connected;
-    const compactReconnect = byId("v111CompactReconnectBtn");
-    if (compactReconnect) compactReconnect.hidden = !online.active || online.connected;
+    // v0.145: always offered in a room. Connected, it's "Resync": rejoin the
+    // room and reload the server's copy of the match (fixes a desynced screen).
+    ["v111ReconnectBtn", "v111CompactReconnectBtn"].forEach(function (id) {
+      const button = byId(id);
+      if (!button) return;
+      button.hidden = !online.active;
+      button.textContent = online.connected ? "Resync" : "Reconnect";
+      button.title = online.connected
+        ? "Reload the match from the server. Use this if your board looks different from the other player's."
+        : "Reconnect to the room.";
+    });
 
     const locked = online.active && (
       !online.connected ||

@@ -12,7 +12,7 @@ const DEFAULT_MAX_ROOMS = 1000;
 const MAX_SNAPSHOT_BYTES = 512 * 1024;
 const ALL_SEATS = ["P1", "P2", "P3", "P4"];
 const SEAT_COUNT_WORDS = { 2: "two", 3: "three", 4: "four" };
-const DEFAULT_SKIP_GRACE_MS = 20 * 1000;
+const DEFAULT_SKIP_GRACE_MS = 90 * 1000; // v0.145: was 20 s
 
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 4;
