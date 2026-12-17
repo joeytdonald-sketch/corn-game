@@ -52,6 +52,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/cancel-action.js",
   "/leader-presence.js",
   "/online-lobby.js",
+  "/perf.js",
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);

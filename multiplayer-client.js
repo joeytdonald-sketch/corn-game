@@ -164,6 +164,17 @@
     return true;
   }
 
+  // v0.146: a burst of updates (a bot's turn in a 4-player room sends one per
+  // step) redraws once per screen frame instead of once per update.
+  let renderQueued = false;
+  function renderSoon() {
+    if (renderQueued) return;
+    renderQueued = true;
+    const run = function () { renderQueued = false; render(); };
+    if (document.hidden || typeof window.requestAnimationFrame !== "function") window.setTimeout(run, 0);
+    else window.requestAnimationFrame(run);
+  }
+
   function applySnapshot(snapshot, reason) {
     validateSnapshot(snapshot);
     online.applyingRemote = true;
@@ -187,7 +198,7 @@
 
       configureOnlineBots();
       if (state.matchSetup && typeof showSetupScreen === "function") showSetupScreen(false);
-      render();
+      renderSoon();
       setMessage(reason || "Online room synchronized.");
     } finally {
       online.applyingRemote = false;
@@ -513,8 +524,8 @@
       // it is exactly what the server stored for this seat.
       const localMatches = stateSignature() === snapshotStateSignature(message.snapshot);
       online.pendingAction = null;
+      // Already drawn when the move was made; only redraw if the server's copy differs.
       if (!localMatches) applySnapshot(message.snapshot, "Server state reconciled.");
-      else render();
       online.notice = "Action synchronized. Revision " + online.revision + ".";
     } else {
       online.pendingAction = null;
