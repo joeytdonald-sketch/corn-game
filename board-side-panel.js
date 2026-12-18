@@ -194,6 +194,7 @@
   // What the preview should show right now, or null to keep the last one.
   // v0.149.2: a card clicked in the action feed (cleared by any other click).
   let feedCard = null;
+  let feedLabel = null;
   function previewSource() {
     if (hoverHandIndex != null) {
       const card = cardFor(viewerHand()[hoverHandIndex]);
@@ -201,7 +202,7 @@
     }
     if (feedCard) {
       const card = cardFor(feedCard);
-      if (card) return { kind: "feed", card, label: "From the action feed" };
+      if (card) return { kind: feedLabel === "In hand" ? "hand" : "feed", card, seat: state.activePlayer, label: feedLabel || "From the action feed" };
     }
     const sel = selectedHandIndex();
     if (sel != null) {
@@ -356,6 +357,15 @@
       update();
     });
     window.addEventListener("resize", () => window.requestAnimationFrame(update));
+    // v0.149.3: clicking a hand card keeps it in both previews (even with no
+    // Mana to play it) until something else is clicked.
+    document.addEventListener("click", (event) => {
+      const button = event.target?.closest?.(HAND_CARD);
+      if (!button) return;
+      const id = viewerHand()[handIndexOf(button)];
+      if (!id || String(id).startsWith("hidden:")) return;
+      setTimeout(() => window.CornActionFeed?.showCard?.(id, { fromHand: true, label: "In hand" }), 0);
+    }, true); // capture: the hand is redrawn by the click itself
     document.addEventListener("click", (event) => {
       const board = document.getElementById("boardSvg");
       if (!board || !board.contains(event.target) || typeof state === "undefined" || !state?.units) return;
@@ -388,5 +398,5 @@
   bind();
   wrapRender();
   update();
-  window.CornBoardSide = { version: VERSION, update, showCard(id) { feedCard = id || null; if (!feedCard && lastPreview?.kind === "feed") lastPreview = null; update(); } };
+  window.CornBoardSide = { version: VERSION, update, showCard(id, label) { feedCard = id || null; feedLabel = feedCard ? label || null : null; if (!feedCard && ["feed", "hand"].includes(lastPreview?.kind)) lastPreview = null; update(); } };
 })();

@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.3 (2026-12-18)
+
+- Clicking a card in your hand now keeps it in both card previews until you click something else, even when you can't afford it (the preview says why it can't be played). Before, a card you couldn't afford only showed while hovered, so moving the mouse to scroll a long card (like Call of the Old God) jumped the preview back to the last Unit. Clicking or scrolling inside a preview keeps the card.
+
 ## v0.149.2 (2026-12-18)
 
 - Card and Leader names in the Action Feed are now gold links. Click one to show that card in both card previews (left and right), so you don't have to remember what it does. Clicking anywhere else goes back to the normal preview.

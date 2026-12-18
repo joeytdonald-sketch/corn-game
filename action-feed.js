@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.149.2";
+  const VERSION = "0.149.3";
   const MAX_LINES = 500;
   let observer = null;
   let drawing = false;
@@ -87,9 +87,14 @@
   }
 
   let pinned = null;
-  function showCard(cardId) {
+  let pinnedFromHand = false;
+  // v0.149.3: also used by a click on a hand card (board-side-panel.js), so an
+  // unaffordable card can be read, and a long card scrolled, without the
+  // preview jumping back when the mouse leaves the hand.
+  function showCard(cardId, opts = {}) {
     pinned = cardId && lookup(cardId) ? cardId : null;
-    try { window.CornBoardSide?.showCard?.(pinned); } catch (error) { console.warn("action-feed: side preview failed", error); }
+    pinnedFromHand = !!(pinned && opts.fromHand);
+    try { window.CornBoardSide?.showCard?.(pinned, opts.label); } catch (error) { console.warn("action-feed: side preview failed", error); }
     try { if (typeof v103RenderCardPreview === "function") v103RenderCardPreview(); } catch (error) { console.warn("action-feed: preview failed", error); }
   }
   if (typeof v103CurrentPreviewInfo === "function") {
@@ -97,13 +102,15 @@
     v103CurrentPreviewInfo = function () {
       const card = pinned && lookup(pinned);
       // A copy, so the preview doesn't treat it as a card in your hand.
-      if (card) return { cardId: pinned, card: { ...card }, label: card.name, isLeader: card.type === "Leader", source: "action-feed" };
+      // A card from your hand keeps its real entry, so the preview says why it can't be played now.
+      if (card) return { cardId: pinned, card: pinnedFromHand ? card : { ...card }, label: card.name, isLeader: card.type === "Leader", source: pinnedFromHand ? "hand-pin" : "action-feed" };
       return previousInfo.apply(this, arguments);
     };
   }
   // Clicking anywhere else (board, hand, buttons) goes back to the normal preview.
   document.addEventListener("click", (event) => {
-    if (!pinned || event.target?.closest?.("#actionFeed")) return;
+    // Clicks inside the previews (scrolling, reading) keep the card shown.
+    if (!pinned || event.target?.closest?.("#actionFeed, #bfSide .bs-preview, #selectedShowcase")) return;
     showCard(null);
   }, true);
 
