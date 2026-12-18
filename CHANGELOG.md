@@ -15,6 +15,7 @@ changes; the last number goes up for fixes only.
 ## v0.149.3 (2026-12-18)
 
 - Clicking a card in your hand now keeps it in both card previews until you click something else, even when you can't afford it (the preview says why it can't be played). Before, a card you couldn't afford only showed while hovered, so moving the mouse to scroll a long card (like Call of the Old God) jumped the preview back to the last Unit. Clicking or scrolling inside a preview keeps the card.
+- Online matches have a Resync button again, in the turn box at the top left. The old one sat in an Online Room panel this layout hides. It works on the other player's turn too, as do the card links in the Action Feed (the off-turn lock was blocking both).
 
 ## v0.149.2 (2026-12-18)
 

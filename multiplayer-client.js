@@ -6,7 +6,8 @@
   const SESSION_KEY = "corn-game-v0.111-room-session";
   const CLIENT_KEY = "corn-game-v0.111-client-id";
   const SERVER_KEY = "corn-game-v0.111-server-url";
-  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers";
+  // v0.149.3: Resync in the turn box and card links in the Action Feed work off-turn too.
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #actionFeed .af-card";
   const DEV_CONTROL_SELECTOR = [
     "#drawBtn",
     "#addManaBtn",
