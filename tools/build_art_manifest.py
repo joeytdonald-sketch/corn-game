@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write art-manifest.js. Run after adding art: python3 tools/build_art_manifest.py
 
-- CORN_ART: which cards in docs/art_prompts_v0_125.md have their painted art
+- CORN_ART: which cards in docs/art_prompts_v*.md have their painted art
   saved yet. Cards listed there use the real image instead of the drawn
   placeholder.
 - Thumbnails: every painting in assets/art/<folder>/<id>.png gets a 256x384
@@ -17,7 +17,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PROMPT_DOCS = [ROOT / "docs" / "art_prompts_v0_125.md", ROOT / "docs" / "art_prompts_v0_131.md"]
+PROMPT_DOCS = sorted((ROOT / "docs").glob("art_prompts_v*.md"))  # every batch, old and new
 OUT = ROOT / "art-manifest.js"
 THUMB_SIZE = (256, 384)  # width, height, matching the hand-made thumbnails
 

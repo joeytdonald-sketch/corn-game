@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.3 (2026-12-18)
+
+- Painted art for the 16 new cards: the five finishers, six Elder Demons, the Old God, the World Tree and the three Nereid tide cards.
+- Fix: cards added since v0.143 showed their drawn placeholder even once painted (art-manifest only read two prompt files). It now reads every art prompt file, so War Council, Crushing Tide, Lifebloom, Dark Tidings, Tide Augury and Read the Winds show their paintings too.
+
 ## v0.148.2 (2026-12-18)
 
 - Fire and Flood push each other back: setting a Flood tile aflame boils the Flood away and the fire takes the tile. Real Water still never burns, and flooding a burning tile still puts the fire out. The Burning Pact can now burn through a Nereid flood.
