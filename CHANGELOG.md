@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.147.0 (2026-12-18)
+
+- A deck for every Leader: 20 new 30-card decks, built from the Leader's own archetype (2 copies each), then core cards and the faction's best other cards, with a full Mana curve, at least 8 Spells and some card draw.
+- The deck dropdown lists the Leader decks first; choosing a Leader switches to that Leader's deck (unless you picked a draft, an upload or an older deck). The older starter and test decks stay at the bottom.
+- New core draw Spells, 2 Mana, Draw 2: Dark Tidings (Daemons), Tide Augury (Nereids), Read the Winds (Sylphs). These factions had no card draw outside one archetype.
+
 ## v0.146.4 (2026-12-18): less lag, especially in 4-player matches
 
 - A board redraw took ~300-430 ms in a 4-player match. The tile inspector
