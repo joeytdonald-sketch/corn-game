@@ -22,6 +22,7 @@ changes; the last number goes up for fixes only.
 - Push and pull preview: while choosing a Spell's target, hovering a target shows a dashed arrow to where each Unit will end up, before you commit. A Unit with nowhere to go shows "blocked" and the blow damage it takes, and one that would die is marked. Works for every forced-move Spell (Push, Pull, Gust, Breaker Wave, Whirlpool, and the rest).
 - Poison doesn't stack, and a new Poison no longer weakens an old one. A second Poison keeps the higher damage and the longer duration of the two. Before, Envenom on a Unit with permanent Poison (2) swapped it for a 2-turn Poison (1).
 - Online, the End Turn buttons disappear while it's another player's turn, instead of showing a greyed-out "End P2 Turn".
+- End Turn buttons read simply "End Turn", without the player number.
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1

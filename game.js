@@ -11972,7 +11972,7 @@ function v072EnsureBoardEndTurn() {
     btn.addEventListener("click", () => endTurn());
     document.body.appendChild(btn);
   }
-  btn.textContent = `End ${state?.activePlayer || ""} Turn`;
+  btn.textContent = "End Turn";
   btn.classList.toggle("v072-suggest", v072MaybeEndTurnSuggest());
 }
 
@@ -14704,7 +14704,7 @@ function v084EnsureBoardActionDock() {
     endBtn.addEventListener("click", () => endTurn());
   }
   if (endBtn.parentNode !== dock) dock.appendChild(endBtn);
-  endBtn.textContent = `End ${state?.activePlayer || ""} Turn`;
+  endBtn.textContent = "End Turn";
 
   let abilityBtn = document.getElementById("cardAbilityBtnV084");
   if (!abilityBtn) {
