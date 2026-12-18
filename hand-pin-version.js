@@ -51,6 +51,8 @@
     #handPinBtn:hover, #handPinBtn:focus-visible { border-color: #f0d182; background: rgba(40,31,14,.95); }
     #handPinBtn[aria-pressed="true"] { background: #3a2c10; border-color: #f0d182; }
     body:not(.bf-wide) #handPinBtn { display: none; }
+    body.online-off-turn #boardEndTurnV072, body.online-off-turn #endTurnBtn, body.online-off-turn #v062BigEndTurn,
+    body.online-off-turn #mulliganBtn, body.online-off-turn #mulliganRailBtn { display: none !important; }
     #versionBanner { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; gap: 12px; align-items: center;
       padding: 10px 16px; border-radius: 10px; border: 2px solid #ffd27a; background: #2a1d08; color: #fff3d6; font: 600 14px system-ui, sans-serif;
       box-shadow: 0 8px 30px rgba(0,0,0,.6); }

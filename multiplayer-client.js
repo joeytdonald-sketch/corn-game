@@ -1167,6 +1167,8 @@
     );
     document.body.classList.toggle("v111-online-active", online.active);
     document.body.classList.toggle("v111-input-locked", locked);
+    // v0.150.2: on another player's turn, End Turn isn't yours to press: hide it.
+    document.body.classList.toggle("online-off-turn", !!(online.active && online.roomStarted && state && state.activePlayer !== online.assignedPlayer));
     if (online.active) {
       dismissFirstPlayOverlay();
       document.querySelectorAll(DEV_CONTROL_SELECTOR).forEach(function (element) {
