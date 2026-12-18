@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.2
+
+- Mulligan as often as you like in round 1, before you play a card. The first is free. Each one after it draws one card fewer.
+- New "▲ Keep hand up" button on the hand's title bar keeps the hand raised. Off by default, so the hand still drops down as before. Your choice is remembered.
+- Water tiles now say "−1 AP" instead of "+1 AP", which read like a bonus. Entering Water still costs 1 extra AP (Waterwalk ignores it).
+- Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
+
 ## v0.150.1
 
 - Mana Wells in 3- and 4-player games now sit outside the Heartland, so holding them spreads players out instead of piling everyone into the middle. 3 players: each well is 6 hexes from the two players who share it (was 7, and inside the Heartland). 4 players: the two wells that were inside the Heartland move out one hex, so every player has one well 5 hexes away and one 6 away.

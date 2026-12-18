@@ -14,7 +14,7 @@
 //   - Flame is an overlay: the tile's own ground shows through a scorch and an
 //     ember glow, with flames licking up around its rim. It carries a damage
 //     badge ("2") with pips for the rounds left before it burns out.
-//   - Empty Water tiles say "+1 AP", Flood "0 AP extra", Mana Wells "+1 Mana".
+//   - Empty Water tiles say "−1 AP" (v0.150.2: "+1" read like a bonus), Flood "0 AP extra", Mana Wells "+1 Mana".
 // Tile panel
 //   - Under the Card Preview (bottom left). Click a tile to see its terrain
 //     rules and current state: flame (who lit it, damage, rounds left), Mana
@@ -167,7 +167,7 @@
   defineTile("Forest", { icon: "♣", swatch: "#2f6b34", wall: [86, 66, 38], cost: "1 AP", rule: "A Forestwalk Unit (not a Leader) standing here is hidden: only adjacent enemies can attack it or target it with Spells." });
   defineTile("Water", {
     icon: "≈", swatch: "#2a5f9e", height: -4, wall: [70, 78, 80], cost: "2 AP (Waterwalk: 1)", rule: "Slow to cross: entering costs 1 extra AP unless the Unit has Waterwalk. Nereid abilities such as Absorb draw on Water.",
-    badge: { cls: "water", label: "+1 AP", title: "Water: costs 2 AP to enter (Waterwalk: 1)." }
+    badge: { cls: "water", label: "−1 AP", title: "Water: slow. Entering costs 1 extra AP, so 2 AP in all (Waterwalk: 1)." }
   });
   defineTile("Flood", {
     icon: "≋", swatch: "#2c87a8", height: -2, wall: [78, 84, 80], cost: "1 AP", rule: "Flood water over the ground. Counts as Water for abilities but costs no extra AP. Puts out Flame. Absorb uses it up.",
