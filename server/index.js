@@ -286,8 +286,22 @@ export function createServer(options = {}) {
     return membership;
   };
 
+  // v0.150.5: the server knows its own build (the <title> of the page it serves) and
+  // turns away screens on any other version when they create or newly join a room.
+  // Seats already in a room can always reconnect, so a game survives a deploy.
+  let serverVersion = null;
+  readFile(path.join(rootDir, "index.html"), "utf8")
+    .then((html) => { serverVersion = html.match(/<title>The Corn Game v([0-9.]+)/)?.[1] || null; })
+    .catch(() => {});
+  const requireCurrentVersion = (message) => {
+    if (!serverVersion || message.version === serverVersion) return;
+    throw new ProtocolError("VERSION_MISMATCH",
+      `This screen is on ${message.version ? "v" + message.version : "an old version"}; the server is on v${serverVersion}. Reloading…`);
+  };
+
   const handleCreateRoom = (socket, message) => {
     if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
+    requireCurrentVersion(message);
     const result = roomManager.createRoom({
       clientId: message.clientId,
       connection: socket,
@@ -359,6 +373,7 @@ export function createServer(options = {}) {
 
   const handleJoinRoom = (socket, message) => {
     if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
+    if (!roomManager.isMember(message.roomCode, message.clientId)) requireCurrentVersion(message);
     const result = roomManager.joinRoom({
       roomCode: message.roomCode,
       clientId: message.clientId,
@@ -476,6 +491,16 @@ export function createServer(options = {}) {
         case "LEAVE_ROOM":
           handleLeaveRoom(socket, message);
           break;
+        case "CLOSE_ROOM": {
+          const membership = requireSocketMembership(socket, message.roomCode);
+          const result = roomManager.closeRoom({ roomCode: membership.roomCode, clientId: membership.clientId });
+          for (const [other, member] of socketMembership) {
+            if (member.roomCode === result.roomCode) socketMembership.delete(other);
+          }
+          const notice = { type: "ROOM_CLOSED", roomCode: result.roomCode, by: result.player };
+          for (const connection of new Set([socket, ...result.connections])) sendJson(connection, notice);
+          break;
+        }
         case "SEAT_CHOICE": {
           const membership = requireSocketMembership(socket, message.roomCode);
           const result = roomManager.setSeatChoice({ roomCode: membership.roomCode, clientId: membership.clientId, choice: message.choice });

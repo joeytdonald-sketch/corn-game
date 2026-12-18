@@ -155,6 +155,7 @@ export class RoomManager {
     skipGraceMs = DEFAULT_SKIP_GRACE_MS
   } = {}) {
     this.rooms = new Map();
+    this.closedRooms = new Map(); // v0.150.5: code -> closedAt; a closed room can't be restored
     this.actionHistoryLimit = actionHistoryLimit;
     this.roomTtlMs = roomTtlMs;
     this.maxRooms = maxRooms;
@@ -272,6 +273,7 @@ export class RoomManager {
     validateClientId(clientId);
     const code = normalizeRoomCode(roomCode);
     if (!/^[A-Z0-9]{4}$/.test(code)) throw new ProtocolError("INVALID_ROOM_CODE", "Invalid room code.");
+    if (this.closedRooms.has(code)) throw new ProtocolError("ROOM_CLOSED", "That room was closed. Start a new room.");
     // v0.149.9: a lobby (not started yet) lost to a restart comes back empty, and
     // each player who was in it gets their own seat back.
     if (!snapshot && revision === 0) return this.restoreLobby({ code, clientId, connection, seat, seatCount, botSeats });
@@ -467,6 +469,23 @@ export class RoomManager {
       return { roomCode: room.code, player, deleted: true, status: null };
     }
     return { roomCode: room.code, player, deleted: false, status: this.roomStatus(room) };
+  }
+
+  // v0.150.5: any player in the room can end the game and close the room for everyone.
+  closeRoom({ roomCode, clientId }) {
+    const room = this.requireRoom(roomCode);
+    const player = this.playerForClient(room, clientId);
+    if (!player) throw new ProtocolError("NOT_IN_ROOM", "Client is not a player in this room.");
+    const connections = this.connections(room.code);
+    this.rooms.delete(room.code);
+    this.closedRooms.set(room.code, this.now());
+    for (const [code, at] of this.closedRooms) if (this.now() - at > this.roomTtlMs) this.closedRooms.delete(code);
+    return { roomCode: room.code, player, connections };
+  }
+
+  isMember(roomCode, clientId) {
+    const room = this.rooms.get(normalizeRoomCode(roomCode));
+    return !!(room && this.playerForClient(room, clientId));
   }
 
   commitAction({ roomCode, clientId, baseRevision, action }) {

@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.5
+
+- Staying up to date: a screen opened from an old copy of the site reloads itself. The server now refuses to create or newly join a room from any other version, and the screen reloads to the latest one. Players already seated can always reconnect, so a game in progress survives a deploy.
+- End game & close room: a button at the bottom of the Command Rail's Turn Actions (online only). After a confirm, it ends the game and closes the room for every player; the room can't be rejoined or restored.
+
 ## v0.150.4
 
 - The new-version banner now also shows during a game (checked every minute): "Finish this game, then everyone reload before the next one." Before, a game that reconnected after a deploy kept running the old rules with no warning.

@@ -124,7 +124,7 @@
     event.preventDefault();
     event.stopImmediatePropagation();
     check().then((old) => {
-      if (old) return;
+      if (old) { reloadNow(); return; }
       allowOnce = true;
       btn.click();
     });
@@ -132,7 +132,22 @@
 
   // Re-check every minute, in a lobby or a match, so an open screen learns of a new build.
   setInterval(check, 60000);
-  setTimeout(check, 1500);
+  // v0.150.5: a screen opened from an old copy reloads itself straight away
+  // (once per new build), unless it is in the middle of a game.
+  function reloadNow() {
+    const url = new URL(location.href);
+    url.searchParams.set("v", latest || String(Date.now()));
+    location.replace(url.toString());
+  }
+  setTimeout(() => {
+    check().then((old) => {
+      if (!old || inMatch()) return;
+      const key = "cornReloadedFor";
+      if (sessionStorage.getItem(key) === latest) return; // already tried: leave the banner up
+      sessionStorage.setItem(key, latest);
+      reloadNow();
+    });
+  }, 1500);
 
   // ---------------------------------------------------------------- wiring
   if (typeof render === "function" && !render.__handPinWrapped) {

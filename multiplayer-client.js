@@ -229,7 +229,58 @@
 
   function send(message) {
     if (!socketIsOpen()) throw new Error("The multiplayer server is not connected.");
+    // v0.150.5: the server turns away other versions when creating or joining a room.
+    if (message && (message.type === "CREATE_ROOM" || message.type === "JOIN_ROOM")) {
+      message = { ...message, version: window.CORN_GAME_VERSION || null };
+    }
     online.socket.send(JSON.stringify(message));
+  }
+
+  function reloadToLatest() {
+    const url = new URL(window.location.href);
+    url.searchParams.set("v", String(Date.now()));
+    window.location.replace(url.toString());
+  }
+
+  // v0.150.5: end the game and close the room for every player.
+  function closeRoom() {
+    if (!online.active || !online.roomCode) return;
+    const ok = window.confirm("End this game and close room " + online.roomCode + " for everyone?\n\nEvery player is sent back to local play, and the room can't be rejoined.");
+    if (!ok) return;
+    if (socketIsOpen()) {
+      try { send({ type: "CLOSE_ROOM", roomCode: online.roomCode, clientId: online.clientId }); return; } catch {}
+    }
+    // Not connected: just leave on this screen.
+    leaveRoom();
+  }
+
+  // Tucked at the bottom of the Command Rail's Turn Actions, online only.
+  function ensureCloseRoomButton() {
+    const section = document.getElementById("turnActionsRailV074");
+    let button = document.getElementById("closeRoomBtn");
+    if (!section) return;
+    if (!button) {
+      button = document.createElement("button");
+      button.id = "closeRoomBtn";
+      button.type = "button";
+      button.className = "close-room-btn";
+      button.title = "End this game and close the online room for every player.";
+      button.addEventListener("click", closeRoom);
+      const style = document.createElement("style");
+      style.textContent = ".close-room-btn{display:block;width:calc(100% - 16px);margin:10px 8px 6px;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,107,107,.55);background:rgba(120,20,20,.35);color:#ffc9c9;font:600 12px system-ui,sans-serif;cursor:pointer}.close-room-btn:hover{background:rgba(160,30,30,.55)}body:not(.v111-online-active) .close-room-btn{display:none}";
+      document.head.appendChild(style);
+    }
+    if (button.parentNode !== section) section.appendChild(button);
+    button.textContent = online.roomStarted ? "End game & close room " + online.roomCode : "Close room " + online.roomCode;
+  }
+
+  function onRoomClosed(message) {
+    const code = online.roomCode || message.roomCode;
+    const mine = message.by && message.by === online.assignedPlayer;
+    online.roomCode = ""; // nothing left on the server to leave
+    leaveRoom();
+    setNotice((mine ? "You closed room " : message.by + " closed room ") + code + ". The game has ended; local play is ready.", "offline");
+    if (!mine) window.alert?.(message.by + " ended the game and closed room " + code + ".");
   }
 
   function nextActionId() {
@@ -558,6 +609,9 @@
     online.lastServerMessageAt = Date.now();
 
     switch (message.type) {
+      case "ROOM_CLOSED":
+        onRoomClosed(message);
+        return;
       case "ROOM_CREATED":
       case "ROOM_JOINED":
         handleRoomAssignment(message);
@@ -599,6 +653,18 @@
         break;
       case "ERROR":
         online.connecting = false;
+        if (message.code === "VERSION_MISMATCH") {
+          setNotice(message.message || "This screen is out of date. Reloading…", "connecting");
+          clearRoomSession();
+          window.setTimeout(reloadToLatest, 900);
+          break;
+        }
+        if (message.code === "ROOM_CLOSED") {
+          online.roomCode = "";
+          leaveRoom();
+          setNotice("That room was closed. Start or join a new room.", "offline");
+          break;
+        }
         // v0.149.4: a server restart (a deploy) loses rooms. Mid-match, rebuild
         // the room from this seat's last confirmed copy instead of dropping to
         // local play, which let each screen carry on alone.
@@ -1166,6 +1232,7 @@
       state.activePlayer !== online.assignedPlayer
     );
     document.body.classList.toggle("v111-online-active", online.active);
+    ensureCloseRoomButton();
     document.body.classList.toggle("v111-input-locked", locked);
     // v0.150.2: on another player's turn, End Turn isn't yours to press: hide it.
     document.body.classList.toggle("online-off-turn", !!(online.active && online.roomStarted && state && state.activePlayer !== online.assignedPlayer));
@@ -1445,6 +1512,7 @@
     createRoom: createRoom,
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
+    closeRoom: closeRoom,
     reconnect: reconnectNow,
     // v0.145: send a state change made outside a click (the host's match start
     // after an online draft, which finishes asynchronously).
