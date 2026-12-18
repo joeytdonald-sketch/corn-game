@@ -90,6 +90,9 @@
       #bfSide .bs-resync { margin-left: auto; float: right; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 9px; cursor: pointer;
         color: #1d1405; background: #e9c46a; border: 1px solid #f6dc95; }
       #bfSide .bs-resync:hover { background: #ffd98a; }
+      #bfSide .bs-export { float: right; margin-left: 4px; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 9px; cursor: pointer;
+        color: #f3e6c4; background: rgba(255,255,255,0.08); border: 1px solid rgba(233,196,106,0.55); }
+      #bfSide .bs-export:hover { background: rgba(233,196,106,0.25); }
       #bfSide .bs-kw { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: rgba(240, 209, 130, .14); border: 1px solid rgba(240, 209, 130, .25); }
       #bfSide .bs-kw.status { background: rgba(200, 90, 70, .2); border-color: rgba(230, 120, 100, .45); }
       #bfSide .bs-text { color: #e6d9b6; font-size: 12px; line-height: 1.4; }
@@ -147,7 +150,10 @@
     const resync = online?.active
       ? `<button type="button" class="bs-resync" title="${online.connected ? "Reload the match from the server. Use this if your board looks different from the other player's." : "Reconnect to the room."}">⟳ ${online.connected ? "Resync" : "Reconnect"}</button>`
       : "";
-    return `<div class="bs-turn-line">Turn ${esc(state.turnNumber)} · ${chip(seat)} ${esc(who)}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
+    // v0.149.5: Export Match Log lives in Developer Tools, which this layout
+    // hides; keep a copy here so a log can be saved any time, not only at the end.
+    const exportBtn = `<button type="button" class="bs-export" title="Download this match's log (JSON). Works any time, including after the match ends.">⤓ Log</button>`;
+    return `<div class="bs-turn-line">Turn ${esc(state.turnNumber)} · ${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
   }
 
   function leadersHtml() {
@@ -367,6 +373,10 @@
     });
     window.addEventListener("resize", () => window.requestAnimationFrame(update));
     document.addEventListener("click", (event) => {
+      if (event.target?.closest?.("#bfSide .bs-export")) {
+        (window.CornMatchLog?.export || window.exportMatchLog)?.();
+        return;
+      }
       if (!event.target?.closest?.("#bfSide .bs-resync")) return;
       window.CornOnline?.reconnect?.();
       setTimeout(update, 300);

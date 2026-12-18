@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.5
+
+- A "⤓ Log" button in the turn box (top left) exports the match log at any time, including after the match ends. The old Export Match Log button sat in Developer Tools, which this layout hides, so missing the end-of-match pop-up meant no log.
+
 ## v0.149.4
 
 - Online matches survive a server restart. Rooms only lived in the server's memory, so a deploy mid-match wiped them; both screens then quietly dropped to local play and each player carried on alone (the desync in the Karzul vs Ketos game). Now the first player back rebuilds the room from their last confirmed copy, the other fills in their own hand and deck, and play waits until both are back.
