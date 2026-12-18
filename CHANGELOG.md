@@ -33,6 +33,7 @@ changes; the last number goes up for fixes only.
   - Elphin: Sylvae's Moonpath lets one Unit a turn step from a Forest to any other empty Forest. Card: Mistwalker gains Rootgate (any Forest tile within 2 of your Units).
   - Sylphs: Aeris's Skydrop plays Flying Units next to her. New card: Second Wind (4 Mana) returns your best Unit costing 4 or less from the graveyard next to an ally; it replaces Windshear in Aeris's deck.
   - Daemons: unchanged (Karzul's Molten Crown, Hellgate Units).
+- Flying added to Voltaris, Windcaller Adept, Gale Dancer and Wind Runner, so Sylphs aren't walled in by their own Mountains. Cyclone Elemental, Spark Sentry, Windwall Guardian and Storm Acolyte stay grounded.
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1
