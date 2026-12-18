@@ -6,6 +6,8 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 
 **48 Unit keywords, 24 Leader abilities, 6 statuses, 7 board effects, 25 spell effect types, 9 core rules.** 119 OK.
 
+Faction identities (theme, how each plays, strengths, weaknesses, which keywords belong where) and a card audit against them: [faction_identities.md](faction_identities.md).
+
 ## Design notes from the audit
 
 - DECIDED v0.140 - Cloak breaks when it attacks, until its next turn. Was: printed Cloak never wore off, so a Cloaked Unit can attack every turn and is never attacked back except by retaliation, Cleanse, Purge, Silence or Nullify. Options: break Cloak when it attacks (until your next turn), or use the old sheet's rule (lost when an enemy is next to it).
@@ -68,7 +70,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Conduit | Spell | Conduit (X): Spells cast from this Unit reach X hexes further, on top of their normal or printed range. | Nereids/Elphin/Sylphs | 3 |  | Undertow Adept; Starbloom Mystic; Tempest Mage | 1 | OK | v0.141: new (the old sheet's Magical Conduit); v0.142: on Tempest Mage. |
 | Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
 
-## Leader abilitys
+## Leader abilities
 
 | Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -97,7 +99,7 @@ Cards = Unit, Spell and Artifact cards that carry it (Leaders listed separately)
 | Eyrie | Leader | At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1. | Sylphs | 0 | Nimbus, Keeper of the Eyrie |  | 1 | OK |  |
 | Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
 
-## Statuss
+## Statuses
 
 | Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
