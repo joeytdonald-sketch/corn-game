@@ -1,6 +1,6 @@
 # Art prompts, ready to paste (v0.148)
 
-Thirteen new cards with placeholder art: the five faction finishers, the six Elder Demons and the two summoned Titans. Same style and rules as `docs/art_prompts_v0_131.md`.
+Sixteen new cards with placeholder art: the five faction finishers, the six Elder Demons, the two summoned Titans and three Nereid tide cards (v0.148.1). Same style and rules as `docs/art_prompts_v0_131.md`.
 
 ### 1. Elder of Cinders (Daemons Unit)
 
@@ -104,4 +104,28 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Heaven's Wrath: a colossal bolt of gold-white lightning falling from a violet storm eye and forking across a battlefield from target to target. Mood: "Every storm you ever called, all at once."
+```
+
+### 14. Rising Tide (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_rising_tide.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Rising Tide: a wall of teal seawater rolling inland over a grassy plain and a stone road, foam swallowing fences and fields. Mood: "The tide comes in. This time it forgets to leave."
+```
+
+### 15. The Sea Remembers (Nereids Spell)
+
+- [ ] Save as `assets/art/nereids/nereid_the_sea_remembers.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: The Sea Remembers: a dry valley turning back into seabed, ghostly glowing outlines of ancient coral and shipwrecks rising as water pours in from every side. Mood: "Every valley was a seabed once. The sea has not forgotten."
+```
+
+### 16. Deluge Priestess (Nereids Unit)
+
+- [ ] Save as `assets/art/nereids/nereid_deluge_priestess.png`
+
+```text
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Nereids: sea-folk of the deep. Blue-green skin tones, scale and coral armour, pearls, kelp, fins, teal and deep-blue palette, underwater or storm-sea light. Character/creature portrait, three-quarter view, full upper body. Subject: Deluge Priestess: a serene Nereid priestess with open hands, water spilling endlessly from her palms and robes, the ground around her feet flooding. Mood: "She does not call the sea. She simply stops holding it back."
 ```

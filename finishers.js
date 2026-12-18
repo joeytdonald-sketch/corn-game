@@ -17,11 +17,13 @@
 //   Sylphs    Heaven's Wrath: needs 8+ Spells in your graveyard. Lightning for
 //             that much damage, halving as it Chains from enemy to enemy.
 // New keywords: Slumber (can't act until it wakes), Titanic (can't be Stunned
-// or Rooted), Elder, Abyssal Reach, Rootspread.
+// or Rooted), Elder, Abyssal Reach, Rootspread, Tideflow.
+// v0.148.1: three Nereid tide cards (Rising Tide, The Sea Remembers, Deluge
+// Priestess) so the sea can reach the Old God's 50% without lowering it.
 (function () {
   "use strict";
 
-  const VERSION = "0.148.0";
+  const VERSION = "0.148.1";
   const db = window.CARD_DB;
   const helpers = window.CornNewCards;
   if (!db || !window.DECK_DB || !window.LEADER_DB) return;
@@ -81,6 +83,26 @@
       flavour: "Every storm you ever called, all at once."
     },
 
+    // ---- Nereid tide package: raise the sea toward the Old God's 50%
+    {
+      id: "nereid_rising_tide", name: "Rising Tide", faction: "Nereids", type: "Spell", cost: 4, archetype: "core",
+      target: "tile", effect: { kind: "flood_tiles", radius: 2 }, targetRange: 3,
+      text: "Range 3. Flood target tile and every tile within 2 of it (not Mountains).",
+      flavour: "The tide comes in. This time it forgets to leave."
+    },
+    {
+      id: "nereid_the_sea_remembers", name: "The Sea Remembers", faction: "Nereids", type: "Spell", cost: 5, archetype: "core",
+      target: "ally", effects: [{ kind: "flood_coast", amount: 8 }],
+      text: "Flood the 8 tiles next to Water or Flood that are nearest target ally (not Mountains).",
+      flavour: "Every valley was a seabed once. The sea has not forgotten."
+    },
+    {
+      id: "nereid_deluge_priestess", name: "Deluge Priestess", faction: "Nereids", type: "Unit", cost: 3, attack: 1, health: 3, move: 2, range: 1, archetype: "core",
+      keywords: { Waterwalk: 1, Wellspring: 1, Tideflow: 1 },
+      text: "Waterwalk. Wellspring. Tideflow: at the start of your turn, Flood a tile next to her.",
+      flavour: "She does not call the sea. She simply stops holding it back."
+    },
+
     // ---- summoned Titans (not in decks or drafts)
     {
       id: "nereid_the_old_god", name: "The Old God", faction: "Nereids", type: "Unit", cost: 10, attack: 20, health: 20, move: 3, range: 2,
@@ -103,6 +125,7 @@
     Slumber: ["Status", "Can't move, attack or use actions until it wakes. Slumber (1): it sleeps through your next turn."],
     Titanic: ["Combat", "A god-sized Unit. Can't be Stunned or Rooted."],
     AbyssalReach: ["Nereids", "Can attack any enemy standing on Water or Flood, at any range."],
+    Tideflow: ["Nereids", "At the start of your turn, Flood a tile next to this Unit that is not already Water, Flood or Mountain."],
     Rootspread: ["Elphin", "At the start of your turn, Forest spreads 1 hex further from this Unit, and every enemy Unit not in Forest gains Poison (2)."]
   };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
@@ -252,6 +275,15 @@
         log(`${card.name}: ${elders(owner).length} Elders set ${lit.length} tiles aflame for ${tuning.pactRounds} rounds.`);
         return;
       }
+      if (kind === "flood_coast") {
+        const coast = allCells()
+          .filter((h) => isPlayableCell(h) && !isWater(h) && terrainAt(h) !== Terrain.MOUNTAIN && neighbors(h).some((n) => isWater(n)))
+          .sort((a, b) => distance(a, target.pos) - distance(b, target.pos))
+          .slice(0, Number(effect.amount || 8));
+        coast.forEach((h) => { floodTile(h); if (state.flames) delete state.flames[key(h.q, h.r)]; });
+        log(`${card.name} floods ${coast.length} tile${coast.length === 1 ? "" : "s"}. The sea is ${pct(boardShare(isWater))} of the board.`);
+        return;
+      }
       if (kind === "summon_titan") { placeTitan(effect.card, target, effect.prefer, owner); return; }
       if (kind === "legion_march") { legionMarch(card, target, owner); return; }
       if (kind === "heavens_wrath") {
@@ -363,6 +395,10 @@
           if (sl.value > 0) sl.value -= 1;
           else { delete u.statuses.Slumber; log(`${u.name} wakes from its Slumber.`); }
         }
+        if (hasKeyword(u, "Tideflow")) {
+          const spot = neighbors(u.pos).find((h) => isPlayableCell(h) && !isWater(h) && terrainAt(h) !== Terrain.MOUNTAIN);
+          if (spot) { floodTile(spot); if (state.flames) delete state.flames[key(spot.q, spot.r)]; log(`${u.name}'s Tideflow floods (${spot.q},${spot.r}).`); }
+        }
         if (hasKeyword(u, "Rootspread")) {
           u.rootRadius = (u.rootRadius || 0) + 1;
           let grown = 0;
@@ -386,7 +422,7 @@
   // ---- put each faction's finisher in its four Leader decks ----------------------------------
   const PACKAGES = {
     Daemons: ["daemon_the_burning_pact", "daemon_elder_of_cinders", "daemon_elder_of_ash", "daemon_elder_of_embers", "daemon_elder_of_the_pyre", "daemon_elder_of_brimstone", "daemon_elder_of_the_abyss"],
-    Nereids: ["nereid_call_of_the_old_god"],
+    Nereids: ["nereid_call_of_the_old_god", "nereid_rising_tide", "nereid_the_sea_remembers", "nereid_deluge_priestess"],
     Elphin: ["elphin_the_world_tree_awakens"],
     Humanum: ["humanum_legions_march"],
     Sylphs: ["sylph_heavens_wrath"]

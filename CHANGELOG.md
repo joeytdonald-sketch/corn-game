@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.1 (2026-12-18)
+
+Three Nereid tide cards, one copy in each Nereid Leader deck, so the sea can reach the Old God's 50% (bots now reach it in about 4 Nereid games in 10).
+
+- Rising Tide (4 Mana Spell, Range 3): Flood target tile and every tile within 2 of it.
+- The Sea Remembers (5 Mana Spell): Flood the 8 tiles next to Water or Flood nearest target ally.
+- Deluge Priestess (3 Mana, 1/3 Unit): Waterwalk. Wellspring. Tideflow: at the start of your turn, Flood a tile next to her.
+
 ## v0.148.0 (2026-12-18)
 
 Finishers: one alternative win card per faction, in all four of its Leader decks (1 copy each).
