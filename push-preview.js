@@ -3,8 +3,9 @@
 // While choosing a Spell's target, hovering a legal target plays the Spell out
 // on a throwaway copy of the match and compares where every Unit ends up. Any
 // Unit that would move gets a dashed arrow to a ghost ring on its new tile.
-// A Unit that can't move takes "blow" damage instead (shown as "blocked"),
-// and one that would die is marked with a cross. This covers every forced
+// A Unit slammed into something shows the damage ("slam −1", and "hit −1" on
+// the enemy it hits), Tailwind tiles it would leave are outlined, and a Unit
+// that would die is marked with a cross. This covers every forced
 // move: Push, Pull, Gust, Breaker Wave, Whirlpool and the rest. Nothing on
 // the real board changes.
 (function () {
@@ -55,6 +56,8 @@
       if (realMessage) setMessage = realMessage;
     }
     if (!ok) return [];
+    const effects = JSON.stringify([card.effect, card.effects]);
+    const forced = /"kind":"(push|pull|gust)/i.test(effects);
     const out = [];
     for (const u of copy.units) {
       const b = before.get(u.id);
@@ -62,15 +65,10 @@
       const moved = b.pos.q !== u.pos.q || b.pos.r !== u.pos.r;
       const died = !u.alive || u.health <= 0;
       const lost = Math.max(0, b.hp - u.health);
-      if (moved || (died && lost)) out.push({ id: u.id, from: b.pos, to: { ...u.pos }, moved, died, lost });
+      if (moved || lost) out.push({ id: u.id, from: b.pos, to: { ...u.pos }, moved, died, lost, slam: forced && !moved && lost > 0 && u.id !== target.id ? "hit" : forced && !moved && u.id === target.id ? "slam" : "" });
     }
-    // A forced-move Spell that moved nobody but hurt its target: the push was blocked.
-    const forced = JSON.stringify(normalizedSpellEffects?.(card) || card.effect || "").match(/"kind":"(push|pull|gust|whirl|surge|breaker|knock)/i);
-    if (forced && !out.some((m) => m.moved)) {
-      const t = copy.units.find((u) => u.id === target.id);
-      const b = before.get(target.id);
-      if (t && b) out.push({ id: target.id, from: b.pos, to: b.pos, moved: false, blocked: true, died: !t.alive || t.health <= 0, lost: Math.max(0, b.hp - t.health) });
-    }
+    const had = new Set((real.tailwindTiles || []).map((t) => `${t.q},${t.r},${t.owner},${t.turns}`));
+    for (const t of copy.tailwindTiles || []) if (!had.has(`${t.q},${t.r},${t.owner},${t.turns}`)) out.push({ wind: true, from: t, to: t });
     return out;
   }
 
@@ -95,6 +93,11 @@
     const a1 = axialToPixel({ q: 1, r: 0 });
     const R = Math.hypot(a1.x - a0.x, a1.y - a0.y) * 0.42;
     for (const m of moves) {
+      if (m.wind) {
+        const p = axialToPixel(m.to);
+        el("circle", { cx: p.x, cy: p.y, r: R * 0.8, fill: "rgba(170, 235, 255, .14)", stroke: "#bdf0ff", "stroke-width": 2, "stroke-dasharray": "3 4" }, layer);
+        continue;
+      }
       const from = axialToPixel(m.from);
       const to = axialToPixel(m.to);
       if (m.moved) {
@@ -106,7 +109,8 @@
       }
       const at = m.moved ? to : from;
       let label = "";
-      if (m.blocked) label = m.lost ? `blocked −${m.lost}` : "blocked";
+      if (m.slam === "slam") label = m.lost ? `slam −${m.lost}` : "blocked";
+      else if (m.slam === "hit") label = `hit −${m.lost}`;
       else if (m.lost && !m.died) label = `−${m.lost}`;
       if (m.died) label = "✕ dies";
       if (label) {

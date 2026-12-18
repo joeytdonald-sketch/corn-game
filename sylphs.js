@@ -3,8 +3,8 @@
 // Where the other factions own a terrain (Nereids water, Elphin forest, Daemons
 // flame), the Sylphs own the sky and the peaks:
 //   - Flying: they cross and stand on Mountains, which block everyone else.
-//   - Gust and gust spells push enemies around; an enemy with nowhere to go
-//     (a Unit, a Mountain or the board edge) takes a blow instead.
+//   - Gust and gust spells blow enemies in a straight line; an enemy that hits a
+//     Unit, a Mountain or the board edge is slammed (a blow), and so is an enemy it hits.
 //   - Static Units zap the nearest enemy whenever you cast a Spell, and Chain
 //     lightning jumps from enemy to enemy.
 //   - Perch Units fight better from a Mountain, and Cragcall raises new ones.
@@ -47,12 +47,12 @@
       { text: "Reactive. Gust (2).", flavour: "Walk into it and you'll walk out somewhere else." }),
     U("gale", "sylph_hurricane_djinn", "Hurricane Djinn", 6, 6, 8, { Flying: 1, Gust: 2 },
       { move: 3, text: "Flying. Gust (2). Move 3.", flavour: "It was bottled once. The bottle is still falling." }),
-    S("gale", "sylph_gust_of_wind", "Gust of Wind", 1, "enemy", { kind: "gust", amount: 2 },
-      { targetRange: 3, text: "Range 3. Push target enemy 2 tiles away from the caster. A blow if it has nowhere to go.", flavour: "Not a strike. A suggestion, very firmly put." }),
+    S("gale", "sylph_gust_of_wind", "Gust of Wind", 1, "enemy", { kind: "gust", amount: 2, tailwind: true },
+      { targetRange: 3, text: "Range 3. Blow target enemy 2 tiles straight away from the caster, leaving a Tailwind on each tile it leaves. A blow if it hits something.", flavour: "Not a strike. A suggestion, very firmly put." }),
     S("gale", "sylph_downburst", "Downburst", 3, "enemy", [{ kind: "damage", amount: 2 }, { kind: "gust", amount: 1 }],
-      { text: "Deal 2 damage, then Push it 1 tile. A blow if it has nowhere to go.", flavour: "The sky falls, briefly, on one person." }),
+      { text: "Deal 2 damage, then blow it 1 tile straight away. A blow if it hits something.", flavour: "The sky falls, briefly, on one person." }),
     S("gale", "sylph_galeforce", "Galeforce", 4, "enemy", { kind: "gust", amount: 1, radius: 1 },
-      { text: "Push target enemy and each enemy next to it 1 tile away from the caster. A blow for each with nowhere to go.", flavour: "Hold on to something. Better yet, don't be there." }),
+      { text: "Blow target enemy and each enemy next to it 1 tile straight away from the caster. A blow for each that hits something.", flavour: "Hold on to something. Better yet, don't be there." }),
     A("gale", "sylph_whirlwind_blades", "Whirlwind Blades", 3, { attack: 1, keywords: { Gust: 1 } },
       { text: "Equipped Unit gains +1 Attack and Gust (1).", flavour: "Twin blades that sing the wind's song." }),
 
@@ -153,8 +153,8 @@
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction: F, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const LEADERS = [
-    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 13, 2, 2, { Ranged: 2, Flying: 1, Galeforce: 1 },
-      "Ranged (2). Flying. Galeforce: an enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1.",
+    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 13, 2, 2, { Ranged: 2, Flying: 1, Gust: 1, Galeforce: 1 },
+      "Ranged (2). Flying. Gust (1). Galeforce: your blows deal 2 damage instead of 1, and every Gust leaves a Tailwind on each tile it blows an enemy off.",
       "She doesn't fight the wind. She is the wind."),
     L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 13, 2, 2, { Ranged: 2, Conductor: 1 },
       "Ranged (2). Conductor: your Chain spells jump one extra time, and your Static Units deal 1 more damage.",
@@ -177,7 +177,7 @@
     window.LEADER_DB[leader.id] = entry;
   }
   const LEADER_KEYWORDS = {
-    Galeforce: "An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1.",
+    Galeforce: "Your blows deal 2 damage instead of 1, and every Gust leaves a Tailwind on each tile it blows an enemy off.",
     Conductor: "Your Chain spells jump one extra time, and your Static Units deal 1 more damage.",
     Skyhost: "Your Flying Units enter play with +1 Attack.",
     Eyrie: "At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1."

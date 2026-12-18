@@ -23,6 +23,10 @@ changes; the last number goes up for fixes only.
 - Poison doesn't stack, and a new Poison no longer weakens an old one. A second Poison keeps the higher damage and the longer duration of the two. Before, Envenom on a Unit with permanent Poison (2) swapped it for a 2-turn Poison (1).
 - Online, the End Turn buttons disappear while it's another player's turn, instead of showing a greyed-out "End P2 Turn".
 - End Turn buttons read simply "End Turn", without the player number.
+- Sylph wind reworked, so it no longer overlaps the Nereid tide. Gust and gust Spells now blow in a straight line and never slide around things. An enemy that hits a Unit, a Mountain or the board edge is slammed and takes 1 damage, and an enemy Unit it hits takes 1 too. Your own Units are never hurt. (Nereids keep flowing pushes and pulls.)
+- Tailwind tiles: Gust of Wind leaves a Tailwind on each tile it blows the enemy off. Each of your Units can move onto a Tailwind once a turn for 0 AP. It lasts until the end of your next turn.
+- Zephyra now has Gust (1) herself, and Galeforce also makes every one of her side's Gusts leave Tailwinds (blows still deal 2).
+- The push preview shows slams on both Units, and the Tailwind tiles a Spell would leave.
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1

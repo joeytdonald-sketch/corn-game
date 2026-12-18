@@ -93,23 +93,74 @@
   function blowDamage(owner) {
     return galeforce(owner) ? 2 : 1;
   }
-  function gustPush(target, from, amount, owner, why) {
+  // v0.150.2 — wind blows in a straight line. It never slides around things: an enemy
+  // that would hit a Unit, a Mountain or the board edge stops and is slammed (a blow),
+  // and an enemy Unit it slams into takes the blow too. Your own Units are never hurt.
+  function windStep(target, from) {
+    // The direction that best continues the line from the source through the target.
+    const t = axialToPixel(target.pos), f = axialToPixel(from);
+    const vx = t.x - f.x, vy = t.y - f.y;
+    if (!vx && !vy) return null;
+    let best = null, bestDot = -Infinity;
+    for (const d of DIRECTIONS) {
+      const n = axialToPixel(add(target.pos, d));
+      const dot = (n.x - t.x) * vx + (n.y - t.y) * vy;
+      if (dot > bestDot + 1e-6) { bestDot = dot; best = d; }
+    }
+    return best;
+  }
+  function windBlocker(pos) {
+    if (!isPlayableCell(pos)) return { what: "the board edge" };
+    if (terrainAt(pos) === Terrain.MOUNTAIN) return { what: "a Mountain" };
+    const unit = unitAt(pos);
+    return unit ? { what: unit.name, unit } : null;
+  }
+  function gustPush(target, from, amount, owner, why, opts = {}) {
     if (!target?.alive || !from) return;
-    const origin = { pos: { ...from } };
+    const dir = windStep(target, from);
+    if (!dir) return;
+    const left = [];
     for (let i = 0; i < amount; i++) {
-      const next = chooseForcedMoveHex(target, origin, "push");
-      if (!next) {
+      const next = add(target.pos, dir);
+      const block = windBlocker(next);
+      if (block) {
         const hit = blowDamage(owner);
-        dealDamage(null, target, hit, `${why} blow damage (nowhere to go)`);
-        return;
+        if (target.owner !== owner) dealDamage(null, target, hit, `${why}: slammed into ${block.what}`);
+        if (block.unit && block.unit.alive && block.unit.owner !== owner) dealDamage(null, block.unit, hit, `${why}: ${target.name} is slammed into it`);
+        break;
       }
+      left.push({ ...target.pos });
       target.pos = { ...next };
       log(`${target.name} is blown to (${next.q},${next.r}) by ${why}.`);
     }
+    // Tailwind: Gust of Wind always leaves one; Zephyra's Galeforce makes every Gust leave one.
+    if (left.length && (opts.tailwind || galeforce(owner))) left.forEach((h) => addTailwind(h, owner));
   }
-  // Will a 1-tile push of target away from `from` be blocked? (forecast and bot)
+  // Will a 1-tile Gust of target away from `from` slam into something? (forecast and bot)
   function pushBlocked(target, from) {
-    return !chooseForcedMoveHex(target, { pos: { ...from } }, "push");
+    const dir = windStep(target, from);
+    return !!dir && !!windBlocker(add(target.pos, dir));
+  }
+
+  // ---- Tailwind tiles ----------------------------------------------------------------------
+  // Each of the owner's Units can move onto a Tailwind tile once a turn for 0 AP. It lasts
+  // until the end of the owner's next turn.
+  function tailwinds() {
+    if (!Array.isArray(state.tailwindTiles)) state.tailwindTiles = [];
+    return state.tailwindTiles;
+  }
+  function addTailwind(h, owner) {
+    if (!isPlayableCell(h) || terrainAt(h) === Terrain.MOUNTAIN) return;
+    const list = tailwinds();
+    const old = list.find((t) => t.q === h.q && t.r === h.r);
+    if (old) { old.owner = owner; old.turns = 2; }
+    else list.push({ q: h.q, r: h.r, owner, turns: 2 });
+    log(`A Tailwind blows across (${h.q},${h.r}) for ${owner}.`);
+  }
+  function freeWind(unit, dest) {
+    if (!unit || !dest || !Array.isArray(state?.tailwindTiles)) return false;
+    if (state.tailwindUsed?.[unit.id]) return false;
+    return state.tailwindTiles.some((t) => t.q === dest.q && t.r === dest.r && t.owner === unit.owner);
   }
 
   // ---- combat: Attack and Armour ----------------------------------------------------------
@@ -185,7 +236,19 @@
   movementCost = function (unit, dest) {
     const cost = previousCost.apply(this, arguments);
     if (unit && hasKeyword(unit, "Flying") && terrainAt(dest) === Terrain.WATER && Number.isFinite(cost)) return Math.min(cost, 1);
+    if (Number.isFinite(cost) && freeWind(unit, dest)) return 0;
     return cost;
+  };
+  const previousMoveUnit = moveUnit;
+  moveUnit = function (unit, dest) {
+    const free = freeWind(unit, dest);
+    const result = previousMoveUnit.apply(this, arguments);
+    if (free) {
+      state.tailwindUsed = state.tailwindUsed || {};
+      state.tailwindUsed[unit.id] = true;
+      log(`${unit.name} rides the Tailwind (0 AP).`);
+    }
+    return result;
   };
 
   // ---- playing a Unit -----------------------------------------------------------------------
@@ -221,6 +284,12 @@
   startTurn = function (playerId) {
     const result = previousStartTurn.apply(this, arguments);
     if (!live() || state.winner) return result;
+    // Tailwind tiles fade at the start of their owner's turn after next.
+    state.tailwindUsed = {};
+    if (Array.isArray(state.tailwindTiles)) {
+      state.tailwindTiles.forEach((t) => { if (t.owner === playerId) t.turns -= 1; });
+      state.tailwindTiles = state.tailwindTiles.filter((t) => t.turns > 0);
+    }
     const mine = alliesOf(playerId);
     // Tailwind: +1 AP at most once per Unit, however many Tailwinds are next to it.
     const winds = mine.filter((u) => hasKeyword(u, "Tailwind"));
@@ -364,7 +433,7 @@
       const from = source?.pos || target.pos;
       const group = [target];
       if (effect.radius) group.push(...foesOf(owner).filter((f) => f !== target && distance(f.pos, target.pos) <= effect.radius));
-      for (const u of group) gustPush(u, from, Number(effect.amount || 1), owner, card.name);
+      for (const u of group) gustPush(u, from, Number(effect.amount || 1), owner, card.name, { tailwind: !!effect.tailwind });
       cleanupDead();
       return;
     }
@@ -514,12 +583,13 @@
     Packfury: ["Combat", "+1 Attack for each other allied Unit next to it."],
     Soulfeed: ["Death", "Whenever another allied Unit dies, it gains +1 Attack and +1 Health."],
     Flying: ["Movement", "Can cross and stand on Mountains. Water costs it 1 AP."],
-    Gust: ["Movement", "When it attacks and damages an enemy, Push that enemy X tiles away. An enemy with nowhere to go takes 1 damage instead (a blow)."],
+    Gust: ["Movement", "When it attacks and damages an enemy, blow that enemy X tiles straight away from it. Wind doesn't bend: an enemy that hits a Unit, a Mountain or the board edge stops and takes 1 damage (a blow)."],
     Perch: ["Terrain", "While on a Mountain, +1 Attack and Armour (1)."],
     Tailwind: ["Movement", "At the start of your turn, your other Units next to it gain +1 AP."],
     Static: ["Storm", "When you cast a Spell, deal X damage to the nearest enemy within 2."],
     Cragcall: ["Terrain", "When played, raise a Mountain on an empty tile next to it."],
-    Blow: ["Movement", "An enemy pushed by Gust or a gust Spell with nowhere to go (a Unit, a Mountain or the board edge) takes 1 damage instead of moving."],
+    Blow: ["Movement", "Gust and gust Spells blow in a straight line. An enemy that hits a Unit, a Mountain or the board edge stops and takes 1 damage; an enemy Unit it is slammed into takes 1 too. Your own Units are never hurt."],
+    "Tailwind tile": ["Movement", "Left by Gust of Wind, and by every Gust under Zephyra. Each of your Units can move onto it once a turn for 0 AP. Lasts until the end of your next turn."],
     Chain: ["Storm", "Lightning that jumps: after the target, it hits the nearest other enemy within 2 of the last one hit."]
   };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
@@ -656,5 +726,45 @@
   };
   ["humanum_holy_light", "nereid_mist_veil", "nereid_siren_song", "elphin_grove_cleanse", "elphin_moonlit_veil"].forEach(window.CornAddDraw);
 
-  window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape };
+  // Draw Tailwind tiles on the board (they turn with it; labels stay upright).
+  const previousRenderWind = render;
+  render = function () {
+    const result = previousRenderWind.apply(this, arguments);
+    try { drawTailwinds(); } catch (error) { /* board not ready */ }
+    return result;
+  };
+  function drawTailwinds() {
+    const group = document.querySelector("#boardSvg #boardOrientationGroupV053") || document.getElementById("boardSvg");
+    if (!group || !live()) return;
+    group.querySelector("#twLayer")?.remove();
+    const list = state.tailwindTiles || [];
+    if (!list.length) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const layer = document.createElementNS(NS, "g");
+    layer.id = "twLayer";
+    layer.setAttribute("pointer-events", "none");
+    const a = axialToPixel({ q: 0, r: 0 }), b = axialToPixel({ q: 1, r: 0 });
+    const R = Math.hypot(b.x - a.x, b.y - a.y) * 0.45;
+    const turned = group.getAttribute?.("transform")?.match(/rotate\(\s*(-?[\d.]+)/);
+    for (const t of list) {
+      const p = axialToPixel(t);
+      const ring = document.createElementNS(NS, "circle");
+      Object.entries({ cx: p.x, cy: p.y, r: R, fill: "rgba(170, 235, 255, .16)", stroke: "#bdf0ff", "stroke-width": 2, "stroke-dasharray": "10 6", class: "tw-ring" }).forEach(([k, v]) => ring.setAttribute(k, v));
+      layer.appendChild(ring);
+      const label = document.createElementNS(NS, "text");
+      Object.entries({ x: p.x, y: p.y + R * 0.75, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#dff7ff", stroke: "#06202a", "stroke-width": 3, "paint-order": "stroke", "font-family": "system-ui, sans-serif" }).forEach(([k, v]) => label.setAttribute(k, v));
+      label.textContent = `≋ Tailwind ${t.owner}`;
+      if (turned) label.setAttribute("transform", `rotate(${-parseFloat(turned[1])} ${p.x} ${p.y})`);
+      layer.appendChild(label);
+    }
+    group.appendChild(layer);
+    if (!document.getElementById("twStyle")) {
+      const style = document.createElement("style");
+      style.id = "twStyle";
+      style.textContent = "@keyframes twSpin { to { stroke-dashoffset: -64; } } #twLayer .tw-ring { animation: twSpin 2.4s linear infinite; }";
+      document.head.appendChild(style);
+    }
+  }
+
+  window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape, addTailwind, pushBlocked };
 })();
