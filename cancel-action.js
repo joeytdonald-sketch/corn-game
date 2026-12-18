@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.143.0";
+  const VERSION = "0.146.4";
 
   function busy() {
     if (typeof state === "undefined" || !state || state.winner) return false;
@@ -24,19 +24,27 @@
     return true;
   }
 
-  function ensureButton() {
-    let btn = document.getElementById("cancelActionBtn");
-    if (btn) return btn;
-    const end = document.getElementById("endTurnBtn");
+  // v0.146.4: a Cancel beside each End Turn (board dock and Command Rail).
+  function ensureOne(id, endId, onDock) {
+    const end = document.getElementById(endId);
     if (!end || !end.parentNode) return null;
-    btn = document.createElement("button");
-    btn.id = "cancelActionBtn";
-    btn.type = "button";
-    btn.textContent = "Cancel";
-    btn.title = "Back out of the selected card or Spell (Esc).";
-    btn.addEventListener("click", cancel);
-    end.parentNode.insertBefore(btn, end);
+    let btn = document.getElementById(id);
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = id;
+      btn.type = "button";
+      btn.textContent = "Cancel";
+      btn.title = "Back out of the selected card or Spell (Esc).";
+      btn.addEventListener("click", cancel);
+    }
+    if (btn.parentNode !== end.parentNode) end.parentNode.insertBefore(btn, onDock ? end.nextSibling : end);
+    if (onDock) btn.style.cssText = "position:absolute;right:calc(100% + 6px);bottom:8px;height:46px;min-width:90px;margin:0;";
     return btn;
+  }
+  function ensureButton() {
+    const rail = ensureOne("cancelActionBtn", "endTurnBtn", false);
+    const dock = ensureOne("cancelDockBtn", "boardEndTurnV072", true);
+    return { set hidden(v) { if (rail) rail.hidden = v; if (dock) dock.hidden = v; } };
   }
 
   const previousRender = render;

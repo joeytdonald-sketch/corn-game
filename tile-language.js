@@ -20,12 +20,12 @@
 //     rules and current state: flame (who lit it, damage, rounds left), Mana
 //     Well holder, starting zone, who stands there, and what moving there costs
 //     the selected unit. Shown only after an empty tile is clicked; closes with ×, Esc,
-//     clicking the same tile again, or a new turn.
+//     clicking the same tile again. Works on any turn.
 // Keywords
 //   - Hovering any keyword (chips such as "Shield" or "Poison (1)", and keyword
 //     names inside card text) shows its rules in a tooltip.
 (function () {
-  const VERSION = "0.134.0";
+  const VERSION = "0.146.4";
   const NS = "http://www.w3.org/2000/svg";
   const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
 
@@ -918,7 +918,7 @@
       installStyles();
       // A new turn closes the panel.
       const turnKey = `${state.turnNumber}:${state.activePlayer}`;
-      if (turnKey !== lastTurnKey) { lastTurnKey = turnKey; pinned = null; }
+      lastTurnKey = turnKey; // v0.146.4: stays open across turns, so it can be read off-turn
       const h = pinned;
       if (!h) { panel.style.display = "none"; return; }
       const html = tileHtml(h);
@@ -937,7 +937,7 @@
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
-    document.addEventListener("click", (event) => {
+    window.addEventListener("click", (event) => {
       const board = document.getElementById("boardSvg");
       if (!board || !board.contains(event.target)) return;
       const h = pointerHex(event);
@@ -949,7 +949,7 @@
       // Clicking the shown tile again closes the panel.
       pinned = pinned && key(pinned) === key(h) ? null : h;
       setTimeout(refreshPanel, 0);
-    }, true);
+    }, true); // v0.146.4: on window, so it runs before the off-turn guards
     document.addEventListener("click", (event) => {
       if (event.target.closest?.("#tlPanel .tl-close")) { pinned = null; refreshPanel(); }
     });

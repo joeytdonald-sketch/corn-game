@@ -2,14 +2,14 @@
 // down"; "aim for a 20 minute game").
 //
 // At the start of your turn, after Mana refill and Mana Wells, gain +1 Mana if
-// your Leader stands in the Heartland: any tile within 3 hexes of the board's
+// your Leader stands in the Heartland: any tile within 2 hexes of the board's
 // middle tile. The Heartland is outlined on the board. The Playtest Bot walks
 // its Leader towards it when the Leader is healthy and not under threat.
 (function () {
   "use strict";
 
-  const VERSION = "0.144.0";
-  const tuning = { radius: 3, mana: 1 };
+  const VERSION = "0.146.4";
+  const tuning = { radius: 2, mana: 1 }; // v0.146.4: radius 3 -> 2
   const CENTRE = { q: 0, r: 0 };
 
   function inHeartland(pos) {
@@ -68,21 +68,61 @@
   };
 
   // ---- the board -----------------------------------------------------------------
+  // v0.146.4: a glowing gold border round the whole Heartland plus a soft tint,
+  // drawn in the hexes' own group so it lines up with the board.
+  const SVGNS = "http://www.w3.org/2000/svg";
+  function parsePoints(hex) {
+    return (hex.getAttribute("points") || "").trim().split(/\s+/).map((pair) => pair.split(",").map(Number));
+  }
   function outlineHeartland() {
     const svg = document.getElementById("boardSvg");
     if (!svg || typeof allCells !== "function") return;
     const cells = allCells();
-    const hexes = svg.querySelectorAll("polygon.hex");
-    if (hexes.length !== cells.length) return;
-    hexes.forEach((hex, i) => {
+    const hexes = [...svg.querySelectorAll("polygon.hex")];
+    if (!hexes.length || hexes.length !== cells.length) return;
+    const group = hexes[0].parentNode;
+    const info = hexes.map((hex, i) => {
+      const pts = parsePoints(hex);
+      const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+      const cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
       const on = inHeartland(cells[i]);
       hex.classList.toggle("heartland", on);
-      if (on && !hex.querySelector("title")) {
-        const t = document.createElementNS("http://www.w3.org/2000/svg", "title");
-        t.textContent = "Heartland: if your Leader starts your turn here, gain +1 Mana (Leader's Presence).";
-        hex.appendChild(t);
-      }
+      return { hex, pts, cx, cy, on };
     });
+    const sig = info.map((x) => (x.on ? 1 : 0)).join("") + "|" + hexes[0].getAttribute("points");
+    let tint = group.querySelector(":scope > g.heartland-tint");
+    let edge = group.querySelector(":scope > g.heartland-edge");
+    if (tint && edge && tint.dataset.sig === sig) {
+      // Re-append so the border stays on top after a redraw.
+      if (group.lastElementChild !== edge) group.appendChild(edge);
+      return;
+    }
+    tint?.remove(); edge?.remove();
+    tint = document.createElementNS(SVGNS, "g"); tint.setAttribute("class", "heartland-tint"); tint.dataset.sig = sig;
+    edge = document.createElementNS(SVGNS, "g"); edge.setAttribute("class", "heartland-edge");
+    const size = info[0] ? Math.hypot(info[0].pts[0][0] - info[0].cx, info[0].pts[0][1] - info[0].cy) : 36;
+    for (const x of info) {
+      if (!x.on) continue;
+      const poly = document.createElementNS(SVGNS, "polygon");
+      poly.setAttribute("points", x.hex.getAttribute("points"));
+      tint.appendChild(poly);
+      for (let i = 0; i < x.pts.length; i++) {
+        const a = x.pts[i], b = x.pts[(i + 1) % x.pts.length];
+        const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        const nx = x.cx + 2 * (mx - x.cx), ny = x.cy + 2 * (my - x.cy);
+        const nb = info.find((o) => Math.hypot(o.cx - nx, o.cy - ny) < size * 0.5);
+        if (nb && nb.on) continue;
+        const line = document.createElementNS(SVGNS, "line");
+        line.setAttribute("x1", a[0]); line.setAttribute("y1", a[1]);
+        line.setAttribute("x2", b[0]); line.setAttribute("y2", b[1]);
+        edge.appendChild(line);
+      }
+    }
+    const lastHex = hexes[hexes.length - 1];
+    let after = lastHex.nextSibling;
+    while (after && after.nodeType === 1 && after.classList?.contains("vp-bevel")) after = after.nextSibling;
+    group.insertBefore(tint, after);
+    group.appendChild(edge);
   }
   const previousRender = render;
   render = function () {
@@ -91,11 +131,26 @@
     return result;
   };
   const style = document.createElement("style");
-  style.textContent = `#boardSvg polygon.hex.heartland { stroke: rgba(255, 214, 102, .75) !important; stroke-width: 2px !important; }`;
+  style.textContent = `
+    #boardSvg g.heartland-tint polygon { fill: rgba(255, 196, 60, .13); stroke: none; pointer-events: none; }
+    #boardSvg g.heartland-edge { pointer-events: none; }
+    #boardSvg g.heartland-edge line { stroke: #ffd66b; stroke-width: 4px; stroke-linecap: round;
+      filter: drop-shadow(0 0 4px rgba(255, 200, 70, .95)); animation: heartlandGlow 2.4s ease-in-out infinite; }
+    @keyframes heartlandGlow { 0%, 100% { stroke-opacity: .7; } 50% { stroke-opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { #boardSvg g.heartland-edge line { animation: none; } }
+  `;
   document.head.appendChild(style);
 
+  try {
+    window.CornTileLanguage?.defineEffect?.({
+      id: "heartland",
+      at: (h) => inHeartland(h),
+      row: () => `<div class="tl-row" style="border-left:3px solid #ffd66b;padding-left:6px"><b style="color:#ffd66b">👑 Heartland</b>: if your Leader starts your turn on a Heartland tile (within ${tuning.radius} of the middle), gain +${tuning.mana} Mana.</div>`,
+    });
+  } catch (error) { console.warn("leader-presence: tile row failed", error); }
+
   if (window.STATUS_RULES && typeof window.STATUS_RULES === "object") {
-    window.STATUS_RULES.LeadersPresence = "Leader's Presence: at the start of your turn, gain +1 Mana if your Leader is in the Heartland (the gold-edged tiles within 3 hexes of the middle).";
+    window.STATUS_RULES.LeadersPresence = "Leader's Presence: at the start of your turn, gain +1 Mana if your Leader is in the Heartland (the gold-bordered tiles within 2 hexes of the middle).";
   }
 
   window.CornLeaderPresence = { version: VERSION, tuning, inHeartland };

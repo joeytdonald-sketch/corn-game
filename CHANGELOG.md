@@ -12,7 +12,7 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.146.3 (2026-12-17): less lag, especially in 4-player matches
+## v0.146.4 (2026-12-18): less lag, especially in 4-player matches
 
 - A board redraw took ~300-430 ms in a 4-player match. The tile inspector
   and threat panel recomputed every enemy Unit's movement range for each tile,
@@ -21,6 +21,9 @@ changes; the last number goes up for fixes only.
   as fast too. Seeded bot games play out identically with and without it.
 - Choosing "Draft a deck" locks that seat's Leader dropdown and portraits:
   the draft picks the Leader.
+- Click any empty tile on any turn (yours, a bot's or another player's) to inspect it in the tile panel, bottom left.
+- Heartland: radius cut from 3 to 2; a glowing gold border and soft tint mark the area, and the tile panel says when a tile is in it.
+- Mulligan and Cancel now sit by the End Turn button on the board (they were in a hidden side panel).
 - Mulligan: a full-width button directly above End Turn, only in round 1, once per player.
 - Fixed a crash when leaving an online room mid-match.
 - Online: a burst of updates (each step of a bot's turn in a 4-player room)

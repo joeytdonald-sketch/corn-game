@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.146.3";
+  const VERSION = "0.146.4";
 
   function canMulligan(playerId = state?.activePlayer) {
     const player = state?.players?.[playerId];
@@ -50,28 +50,40 @@
     return previousEndTurn.apply(this, arguments);
   };
 
-  function ensureButton() {
-    let btn = document.getElementById("mulliganBtn");
-    if (btn) return btn;
-    const end = document.getElementById("endTurnBtn");
+  // v0.146.4: one Mulligan button above each End Turn: the board dock's
+  // (#boardEndTurnV072) and the Command Rail's (#endTurnBtn, in Turn Actions).
+  function ensureButton(id, endId, dockStyle) {
+    const end = document.getElementById(endId);
     if (!end || !end.parentNode) return null;
-    btn = document.createElement("button");
-    btn.id = "mulliganBtn";
-    btn.type = "button";
-    btn.textContent = "Mulligan";
-    btn.title = "Once, on your first turn before you play a card: shuffle your hand into your deck and draw a new hand of the same size.";
-    btn.addEventListener("click", () => mulligan());
-    // v0.146.3: its own row directly above End Turn.
-    btn.style.cssText = "display:block;width:100%;flex:0 0 100%;margin:0 0 6px;";
-    end.parentNode.insertBefore(btn, end);
+    let btn = document.getElementById(id);
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = id;
+      btn.type = "button";
+      btn.className = "mulligan-btn";
+      btn.textContent = "Mulligan";
+      btn.title = "Once, in round 1 before you play a card: shuffle your hand into your deck and draw a new hand of the same size.";
+      btn.addEventListener("click", () => mulligan());
+    }
+    if (btn.parentNode !== end.parentNode || btn.nextSibling !== end) end.parentNode.insertBefore(btn, end);
+    btn.style.cssText = dockStyle
+      ? "position:absolute;right:8px;bottom:calc(100% + 4px);min-width:150px;height:38px;margin:0;font-weight:700;"
+      : "display:block;width:100%;grid-column:1 / -1;flex:0 0 100%;margin:0 0 6px;font-weight:700;";
     return btn;
+  }
+
+  function ensureButtons() {
+    return [
+      ensureButton("mulliganBtn", "boardEndTurnV072", true),
+      ensureButton("mulliganRailBtn", "endTurnBtn", false),
+    ].filter(Boolean);
   }
 
   const previousRender = render;
   render = function () {
     const result = previousRender.apply(this, arguments);
-    const btn = ensureButton();
-    if (btn) btn.hidden = !canMulligan();
+    const show = canMulligan();
+    ensureButtons().forEach((btn) => { btn.hidden = !show; });
     return result;
   };
 
