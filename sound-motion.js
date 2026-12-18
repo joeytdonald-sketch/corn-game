@@ -87,6 +87,115 @@
     src.stop(t + dur + 0.02);
   }
 
+  // A sung "ah": a sawtooth through two vowel filters, with a slow swell and vibrato.
+  function voice(t, { freq = 220, dur = 1.1, gain = 0.1, attack = 0.2 }) {
+    const osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq, t);
+    const lfo = ctx.createOscillator();
+    const depth = ctx.createGain();
+    lfo.frequency.value = 5.2;
+    depth.gain.value = freq * 0.012;
+    lfo.connect(depth).connect(osc.frequency);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0.0001, t);
+    amp.gain.exponentialRampToValueAtTime(gain, t + attack);
+    amp.gain.setValueAtTime(gain, t + dur * 0.6);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    for (const [f, q] of [[730, 7], [1090, 9]]) {
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass";
+      band.frequency.value = f;
+      band.Q.value = q;
+      osc.connect(band).connect(amp);
+    }
+    amp.connect(master);
+    osc.start(t); lfo.start(t);
+    osc.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
+  }
+  const rand = (a, b) => a + Math.random() * (b - a);
+  function arrow(t, v) {
+    tone(t, { freq: 210, to: 140, dur: 0.18, type: "triangle", gain: 0.26 * v, attack: 0.002 });
+    tone(t, { freq: 420, dur: 0.05, type: "square", gain: 0.05 * v, attack: 0.002 });
+    noise(t + 0.03, { dur: 0.3, freq: 3800, to: 1700, q: 6, gain: 0.16 * v, attack: 0.06 });
+    tone(t + 0.34, { freq: 170, to: 60, dur: 0.1, type: "sine", gain: 0.36 * v });
+    noise(t + 0.34, { dur: 0.05, filter: "lowpass", freq: 900, gain: 0.28 * v });
+  }
+  function crackles(t, v, count, span, gain) {
+    for (let i = 0; i < count; i++) noise(t + rand(0, span), { dur: rand(0.012, 0.035), filter: "highpass", freq: rand(1500, 5500), gain: gain * v * rand(0.5, 1) });
+  }
+
+  const SPELL_SOUNDS = {
+    spellArrow: (t, v) => arrow(t, v),
+    spellVolley: (t, v) => { [0, 0.07, 0.15, 0.24, 0.3].forEach((d) => arrow(t + d, v * 0.6)); },
+    spellChant: (t, v) => {
+      [220, 277.2, 329.6, 440].forEach((f, i) => voice(t + i * 0.04, { freq: f, dur: 1.3, gain: (i === 3 ? 0.05 : 0.09) * v }));
+      [1760, 2217, 2637].forEach((f, i) => tone(t + 0.25 + i * 0.12, { freq: f, dur: 0.7, type: "sine", gain: 0.035 * v, attack: 0.1 }));
+    },
+    spellWater: (t, v) => {
+      noise(t, { dur: 0.32, freq: 400, to: 1800, q: 0.9, gain: 0.24 * v, attack: 0.06 });
+      noise(t + 0.3, { dur: 0.4, filter: "highpass", freq: 1200, gain: 0.32 * v, attack: 0.004 });
+      noise(t + 0.3, { dur: 0.25, filter: "lowpass", freq: 500, gain: 0.25 * v, attack: 0.004 });
+      for (let i = 0; i < 6; i++) { const f = rand(800, 1700); tone(t + 0.36 + rand(0, 0.35), { freq: f, to: f * 1.7, dur: 0.06, type: "sine", gain: 0.08 * v }); }
+    },
+    spellWaterHeal: (t, v) => {
+      for (let i = 0; i < 8; i++) { const f = rand(300, 700); tone(t + i * 0.07 + rand(0, 0.03), { freq: f, to: f * 2.2, dur: 0.07, type: "sine", gain: 0.1 * v }); }
+      tone(t + 0.1, { freq: 520, to: 790, dur: 0.5, type: "sine", gain: 0.1 * v, attack: 0.08 });
+    },
+    spellDeep: (t, v) => {
+      tone(t, { freq: 48, to: 32, dur: 1.4, type: "sine", gain: 0.5 * v, attack: 0.2 });
+      tone(t, { freq: 96, to: 60, dur: 1.2, type: "sawtooth", gain: 0.05 * v, attack: 0.3 });
+      noise(t + 0.4, { dur: 0.9, filter: "lowpass", freq: 300, to: 1400, gain: 0.3 * v, attack: 0.2 });
+    },
+    spellFire: (t, v) => {
+      noise(t, { dur: 0.35, freq: 300, to: 1400, q: 1, gain: 0.18 * v, attack: 0.08 });
+      noise(t + 0.25, { dur: 0.8, filter: "lowpass", freq: 250, to: 900, gain: 0.38 * v, attack: 0.1 });
+      noise(t + 0.3, { dur: 0.6, freq: 1100, q: 0.7, gain: 0.12 * v, attack: 0.08 });
+      crackles(t + 0.25, v, 14, 0.8, 0.2);
+    },
+    spellDark: (t, v) => {
+      tone(t, { freq: 70, dur: 0.9, type: "sawtooth", gain: 0.07 * v, attack: 0.25 });
+      tone(t, { freq: 73.5, dur: 0.9, type: "sawtooth", gain: 0.07 * v, attack: 0.25 });
+      tone(t, { freq: 140, to: 60, dur: 0.8, type: "sine", gain: 0.25 * v, attack: 0.2 });
+      crackles(t + 0.3, v, 6, 0.5, 0.12);
+    },
+    spellLightning: (t, v) => {
+      crackles(t, v, 16, 0.35, 0.22);
+      tone(t + 0.08, { freq: 1500, to: 90, dur: 0.26, type: "sawtooth", gain: 0.1 * v });
+      noise(t + 0.1, { dur: 0.06, filter: "highpass", freq: 2500, gain: 0.45 * v, attack: 0.002 });
+      noise(t + 0.16, { dur: 0.9, filter: "lowpass", freq: 220, gain: 0.4 * v, attack: 0.04 });
+      tone(t + 0.16, { freq: 60, to: 34, dur: 0.7, type: "sine", gain: 0.3 * v });
+      crackles(t + 0.2, v, 8, 0.5, 0.1);
+    },
+    spellGust: (t, v) => {
+      noise(t, { dur: 0.6, freq: 300, to: 1700, q: 1.6, gain: 0.3 * v, attack: 0.25 });
+      noise(t + 0.3, { dur: 0.5, freq: 1700, to: 450, q: 1.4, gain: 0.22 * v, attack: 0.1 });
+    },
+    spellBreeze: (t, v) => {
+      noise(t, { dur: 0.7, freq: 600, to: 1400, q: 1.2, gain: 0.16 * v, attack: 0.3 });
+      [1568, 2093, 2637].forEach((f, i) => tone(t + 0.15 + i * 0.1, { freq: f, dur: 0.5, type: "triangle", gain: 0.06 * v }));
+    },
+    spellQuake: (t, v) => {
+      tone(t, { freq: 55, to: 30, dur: 1.0, type: "sine", gain: 0.5 * v, attack: 0.05 });
+      noise(t, { dur: 0.9, filter: "lowpass", freq: 260, gain: 0.38 * v, attack: 0.08 });
+      for (let i = 0; i < 6; i++) noise(t + rand(0.1, 0.7), { dur: 0.05, filter: "lowpass", freq: rand(600, 1200), gain: 0.2 * v });
+    },
+    spellRoots: (t, v) => {
+      tone(t, { freq: 68, to: 96, dur: 0.5, type: "sawtooth", gain: 0.06 * v, attack: 0.1 });
+      noise(t, { dur: 0.45, filter: "highpass", freq: 3000, gain: 0.15 * v, attack: 0.05 });
+      noise(t + 0.38, { dur: 0.03, filter: "highpass", freq: 2000, gain: 0.32 * v });
+      noise(t + 0.46, { dur: 0.03, filter: "highpass", freq: 2400, gain: 0.25 * v });
+    },
+    spellPoison: (t, v) => {
+      for (let i = 0; i < 9; i++) { const f = rand(180, 480); tone(t + 0.1 + i * 0.06 + rand(0, 0.03), { freq: f, to: f * 2.4, dur: 0.06, type: "sine", gain: 0.13 * v }); }
+      noise(t, { dur: 0.5, filter: "highpass", freq: 4200, gain: 0.07 * v, attack: 0.1 });
+    },
+    spellNature: (t, v) => {
+      noise(t, { dur: 0.35, filter: "highpass", freq: 3500, gain: 0.1 * v, attack: 0.05 });
+      [1047, 1319, 1568, 2093].forEach((f, i) => tone(t + 0.05 + i * 0.07, { freq: f, dur: 0.55, type: "triangle", gain: 0.09 * v }));
+    }
+  };
+
   const SOUNDS = {
     click: (t, v) => { noise(t, { dur: 0.035, filter: "highpass", freq: 2400, gain: 0.32 * v }); tone(t, { freq: 1900, dur: 0.03, type: "square", gain: 0.05 * v }); },
     settle: (t, v) => { tone(t, { freq: 190, to: 120, dur: 0.09, type: "triangle", gain: 0.22 * v }); },
@@ -113,6 +222,8 @@
     win: (t) => { [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.13, { freq: f, dur: i === 3 ? 0.8 : 0.3, type: "triangle", gain: 0.22 })); },
     lose: (t) => { [392, 311, 262].forEach((f, i) => tone(t + i * 0.22, { freq: f, dur: i === 2 ? 0.9 : 0.35, type: "triangle", gain: 0.18 })); }
   };
+
+  Object.assign(SOUNDS, SPELL_SOUNDS);
 
   // Play now, or `delay` seconds from now. Sounds from one batch are spread
   // out so a bot turn doesn't play as one blare; a long backlog is dropped.
@@ -236,8 +347,10 @@
         step("mana", 0.12, loud(m[1]));
       } else if ((m = /^(P[1-4]) plays .+ for \d+ Mana\./.exec(line))) {
         step("mana", 0.06, loud(m[1]) * 0.7); step("thud", 0.18, loud(m[1]));
-      } else if ((m = /^(P[1-4]) casts .+ for \d+ Mana\./.exec(line))) {
-        step("mana", 0.06, loud(m[1]) * 0.7); step("whoosh", 0.25, loud(m[1]));
+      } else if ((m = /^(P[1-4]) casts (.+?)(?: from .+?)? for \d+ Mana\./.exec(line))) {
+        let spellSound = "whoosh";
+        try { spellSound = window.CornSpellFx?.soundFor?.(m[2]) || "whoosh"; } catch { /* default */ }
+        step("mana", 0.06, loud(m[1]) * 0.7); step(spellSound, spellSound === "whoosh" ? 0.25 : 0.45, loud(m[1]));
       } else if ((m = /^(P[1-4]) equips .+ for \d+ Mana\./.exec(line))) {
         step("mana", 0.06, loud(m[1]) * 0.7); step("clink", 0.18, loud(m[1]));
       } else if ((m = /^(.+?) moves from \((-?\d+),(-?\d+)\) to \((-?\d+),(-?\d+)\), spending (\d+) AP\./.exec(line))) {

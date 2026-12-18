@@ -43,6 +43,8 @@ const PUBLIC_ROOT_FILES = new Set([
   "/zone-markers.js",
   "/target-clicks.js",
   "/match-log.js",
+  "/match-upload.js",
+  "/spell-fx.js",
   "/sound-motion.js",
   "/action-feed.js",
   "/combat-fx.js",

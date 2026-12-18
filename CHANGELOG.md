@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.8
+
+- Spells look and sound like their faction. Humanum attacks fly as arrows (a volley for area spells), and their healing and blessings glow gold with a holy chant. Nereid spells splash, Daemon spells burn, Sylph spells crack with lightning or blow a gust, and Elphin spells shoot arrows, grow roots, bubble with poison or scatter leaves. With motion off, only the sounds play.
+- Finished matches can be recorded automatically for balance stats, sent to a Google Drive collector (tools/match-log-collector.gs). It stays off until the collector's address is set. Match Setup says that matches are recorded.
+
 ## v0.149.7
 
 - New keyword, Saga: a Saga Spell can only be cast by your Leader. Nine Spells are Saga: the five Finishers (The Burning Pact, The World Tree Awakens, Legion's March, Call of the Old God, Heaven's Wrath) and the 6-Mana area Spells (Conflagration, Wrath of the Wildwood, Judgement of Dawn, Storm Front). A cheap Unit no longer calls down a faction's biggest magic, and the caster has to be where the Leader is.
