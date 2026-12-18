@@ -5,39 +5,69 @@
 //   archetype first (2 copies each), then core cards, then the faction's best
 //   other cards to fill the Mana curve, with at least 8 Spells and some draw.
 // - Three new core draw Spells for the factions that had no draw outside one
-//   archetype: Dark Tidings (Daemons), Tide Augury (Nereids) and Read the
-//   Winds (Sylphs).
+//   archetype, each in its faction's style: Dark Tidings (Daemons: hurt your
+//   own Unit, draw 2), Tide Augury (Nereids: draw 2, Absorb for 1 more) and
+//   Read the Winds (Sylphs: draw 2, 1 more if the target has Flying).
+//   A condition only ever adds; the self-damage card costs 1 instead of 2.
 // - The deck dropdown lists the Leader decks first. Picking a Leader switches
 //   to that Leader's deck, unless a draft, an upload or an older deck is chosen.
 (function () {
   "use strict";
 
-  const VERSION = "0.147.0";
+  const VERSION = "0.147.1";
   const db = window.CARD_DB;
   const helpers = window.CornNewCards;
   if (!db || !window.DECK_DB || !window.LEADER_DB) return;
 
   // ---- new core draw Spells -------------------------------------------------------
+  // Each has a rider in its faction's style (playtest note: "consider faction
+  // identities when making cards").
   const CARDS = [
     {
-      id: "daemon_dark_tidings", name: "Dark Tidings", faction: "Daemons", type: "Spell", cost: 2, archetype: "core",
-      target: "ally", effects: [{ kind: "draw", amount: 2 }],
-      text: "Choose an allied Unit or Leader. Draw 2.",
-      flavour: "The pit always has news. None of it is good."
+      // Daemons pay in blood (Sacrifice): hurt your own Unit for the cards.
+      id: "daemon_dark_tidings", name: "Dark Tidings", faction: "Daemons", type: "Spell", cost: 1, archetype: "core",
+      target: "ally", effects: [{ kind: "damage", amount: 1 }, { kind: "draw", amount: 2 }],
+      text: "Deal 1 damage to target allied Unit or Leader. Draw 2.",
+      flavour: "The pit always has news. It always takes something for it."
     },
     {
+      // Nereids draw on the water beneath them (Absorb).
       id: "nereid_tide_augury", name: "Tide Augury", faction: "Nereids", type: "Spell", cost: 2, archetype: "core",
-      target: "ally", effects: [{ kind: "draw", amount: 2 }],
-      text: "Choose an allied Unit or Leader. Draw 2.",
+      target: "ally", effects: [{ kind: "draw", amount: 2 }, { kind: "bonus_draw", amount: 1, when: "absorb" }],
+      text: "Draw 2. Absorb: if the target ally stands on Water or Flood, draw 1 more (a Flood tile is used up).",
       flavour: "Read the foam before it is gone."
     },
     {
+      // Sylphs: the winged read the wind best.
       id: "sylph_read_the_winds", name: "Read the Winds", faction: "Sylphs", type: "Spell", cost: 2, archetype: "core",
-      target: "ally", effects: [{ kind: "draw", amount: 2 }],
-      text: "Choose an allied Unit or Leader. Draw 2.",
+      target: "ally", effects: [{ kind: "draw", amount: 2 }, { kind: "bonus_draw", amount: 1, when: "flying" }],
+      text: "Draw 2. If the target ally has Flying, draw 1 more.",
       flavour: "Every gust carries a rumour from the valley."
     }
   ];
+
+  // bonus_draw: draw more when the target meets the card's condition.
+  if (typeof resolveSingleSpellEffect === "function") {
+    const previousResolve = resolveSingleSpellEffect;
+    resolveSingleSpellEffect = function (card, effect, target) {
+      if (effect?.kind !== "bonus_draw") return previousResolve.apply(this, arguments);
+      let met = false;
+      try {
+        if (effect.when === "flying") met = !!(target && hasKeyword(target, "Flying"));
+        if (effect.when === "absorb" && target?.pos) {
+          const t = terrainAt(target.pos);
+          met = t === Terrain.WATER || t === Terrain.FLOOD;
+          if (met) {
+            if (t === Terrain.FLOOD && typeof consumeFloodTile === "function") consumeFloodTile(target.pos);
+            log(`${target.name} Absorbs ${t === Terrain.FLOOD ? "the Flood" : "Water"} at (${target.pos.q},${target.pos.r}) for ${card.name}.`);
+          }
+        }
+      } catch (error) { console.warn("leader-decks bonus_draw:", error); }
+      if (!met) return undefined;
+      return previousResolve.call(this, card, { kind: "draw", amount: effect.amount || 1 }, target);
+    };
+  }
+
   for (const card of CARDS) {
     if (db[card.id]) continue;
     if (helpers?.placeholderArt) {
