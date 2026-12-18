@@ -8,12 +8,16 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.146.4";
+  const VERSION = "0.149.1";
   const tuning = { radius: 2, mana: 1 }; // v0.146.4: radius 3 -> 2
   const CENTRE = { q: 0, r: 0 };
 
+  // v0.149.1: Match Setup has a Heartland tickbox; unticked turns the whole
+  // rule off for that match (no bonus, no outline, the bot stays put) so it can
+  // be tested in isolation. Kept in the match state so online seats agree.
+  const enabled = () => !(typeof state !== "undefined" && state?.heartlandOff);
   function inHeartland(pos) {
-    return !!pos && distance(pos, CENTRE) <= tuning.radius;
+    return enabled() && !!pos && distance(pos, CENTRE) <= tuning.radius;
   }
   function leaderOf(owner) {
     return state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader") || null;
@@ -42,6 +46,7 @@
   const previousRetreat = v060TryLeaderRetreat;
   v060TryLeaderRetreat = function () {
     if (previousRetreat.apply(this, arguments)) return true;
+    if (!enabled()) return false;
     const owner = state.activePlayer;
     const leader = leaderOf(owner);
     if (!leader || leader.remainingAP <= 0 || leader.statuses?.Stun || leader.statuses?.Root) return false;
@@ -153,5 +158,41 @@
     window.STATUS_RULES.LeadersPresence = "Leader's Presence: at the start of your turn, gain +1 Mana if your Leader is in the Heartland (the gold-bordered tiles within 2 hexes of the middle).";
   }
 
-  window.CornLeaderPresence = { version: VERSION, tuning, inHeartland };
+  // ---- setup: the Heartland tickbox -------------------------------------------------
+  function installSetupBox() {
+    if (document.getElementById("setupHeartland")) return;
+    const anchor = document.getElementById("setupNewTiles")?.closest("label") || document.getElementById("setupIncludeFlood")?.closest("label");
+    if (!anchor) return;
+    const label = document.createElement("label");
+    label.className = "checkbox-line";
+    label.title = "Untick to play without the Heartland: no +1 Mana for a Leader near the middle, no gold outline, and the bot won't walk its Leader there.";
+    label.innerHTML = '<input type="checkbox" id="setupHeartland" checked /> Heartland (Leader near the middle: +1 Mana)';
+    anchor.after(label);
+  }
+  if (typeof readSetupConfig === "function") {
+    const previousRead = readSetupConfig;
+    readSetupConfig = function () {
+      const config = previousRead.apply(this, arguments);
+      const box = document.getElementById("setupHeartland");
+      config.heartland = box ? !!box.checked : true;
+      return config;
+    };
+  }
+  if (typeof startConfiguredMatch === "function") {
+    const previousStart = startConfiguredMatch;
+    startConfiguredMatch = function (config) {
+      const result = previousStart.apply(this, arguments);
+      if (state) {
+        state.heartlandOff = config?.heartland === false;
+        if (state.heartlandOff) log("Heartland is off for this match (no Leader's Presence Mana).");
+        try { render(); } catch (error) { /* drawing is off during simulations */ }
+      }
+      return result;
+    };
+  }
+  installSetupBox();
+  setTimeout(installSetupBox, 0);
+  document.addEventListener("DOMContentLoaded", installSetupBox);
+
+  window.CornLeaderPresence = { version: VERSION, tuning, inHeartland, enabled };
 })();

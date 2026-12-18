@@ -18507,6 +18507,7 @@ function v103RenderCardPreview(previewInfo = null) {
       </div>
     </div>
     ${stats ? `<div class="v111-card-stats">${stats}</div>` : ""}
+    ${unit && window.CornBoardPieces?.debuffBlock ? window.CornBoardPieces.debuffBlock(unit) : ""}
     ${block ? `<p class="v111-card-block"><strong>Unavailable</strong><br>${escapeHtml(block)}</p>` : ""}
     ${isResolving ? `<p>${spellProgress.remaining} target${spellProgress.remaining === 1 ? "" : "s"} remaining.</p>` : ""}
     ${effects ? `<p>${escapeHtml(effects)}</p>` : ""}

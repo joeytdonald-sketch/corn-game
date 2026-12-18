@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.1 (2026-12-18)
+
+- Debuffs are much clearer on the card previews. The right-hand Card Preview showed none at all; it now has a red Debuffs box listing each one with its icon, damage or turns left, and what it does. The left card preview shows the same box instead of plain keyword-style chips. Covers Poison, Stun, Root, Silence, Nullify, Revealed (Cloak suppressed), Asleep (Slumber), and standing in an enemy's fire (Burning).
+- Match Setup has a Heartland tickbox (on by default). Untick it to play a match without Leader's Presence: no +1 Mana, no gold outline, and the bot doesn't walk its Leader to the middle. Stored in the match state so online seats agree.
+
 ## v0.149.0 (2026-12-18)
 
 Hellfire: new ways for Daemons to bring Units into play (hellfire.js). The bot is not taught them.

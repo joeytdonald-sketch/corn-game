@@ -273,7 +273,11 @@
       stats = [[card.attack ?? "—", "Attack"], [card.health ?? "—", "Health"], [card.move ?? "—", "Move"], [card.range || 1, "Range"]];
     }
     const statsHtml = stats ? `<div class="bs-stats">${stats.map(([v, l]) => `<div class="bs-stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>` : "";
-    const chips = keywordChips(unit ? unit.keywords : card.keywords) + (unit ? keywordChips(unit.statuses, "status") : "");
+    // v0.149.1: debuffs get their own red block; other statuses stay as chips.
+    const debuffs = unit && window.CornBoardPieces?.debuffBlock ? window.CornBoardPieces.debuffBlock(unit) : "";
+    const DEBUFF_NAMES = ["Poison", "Stun", "Root", "Silence", "Nullify", "CloakSuppressed", "Slumber"];
+    const otherStatuses = unit ? Object.fromEntries(Object.entries(unit.statuses || {}).filter(([k]) => !DEBUFF_NAMES.includes(k))) : null;
+    const chips = keywordChips(unit ? unit.keywords : card.keywords) + (unit ? keywordChips(otherStatuses, "status") : "");
     let play = "";
     if (src.kind === "hand" && src.seat !== state.activePlayer) {
       // A card remembered from your own turn: mana is only checked while it is that player's turn.
@@ -292,6 +296,7 @@
       <div class="bs-body">
         <div><div class="bs-name">${esc(card.name)}</div><div class="bs-type">${esc([card.faction, card.type].filter(Boolean).join(" "))}${card.rarity ? ` · ${esc(card.rarity)}` : ""}</div></div>
         ${statsHtml}
+        ${debuffs}
         ${chips ? `<div class="bs-chips">${chips}</div>` : ""}
         ${play}
         ${card.text ? `<div class="bs-text">${esc(card.text)}</div>` : (unit ? "" : `<div class="bs-text">No rules text.</div>`)}

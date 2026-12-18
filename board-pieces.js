@@ -30,19 +30,65 @@
     Root: { glyph: "⌀", color: "#c79a5b" },
     Silence: { glyph: "⊘", color: "#b9c2d0" },
     Nullify: { glyph: "∅", color: "#b9c2d0" },
-    CloakSuppressed: { glyph: "◐", color: "#e0b0ff" }
+    CloakSuppressed: { glyph: "◐", color: "#e0b0ff" },
+    Slumber: { glyph: "z", color: "#9fb8ff" }
   };
   // v0.143: debuffs are drawn larger with a red rim, a turns-left number, and a
   // plain tooltip (playtest: "debuffs need to be way clearer").
   const DEBUFFS = new Set(["Poison", "Stun", "Root", "Silence", "Nullify"]);
+  // v0.149.1: the card previews list these too (debuffBlock below).
+  const PANEL_DEBUFFS = new Set([...DEBUFFS, "CloakSuppressed", "Slumber"]);
   const STATUS_HELP = {
     Poison: (v) => `Poisoned: takes ${v.value || 1} damage at the start of its owner's turn until Cleansed or Purged.`,
     Stun: () => "Stunned: can't move, attack or use actions.",
     Root: () => "Rooted: can't move, but can still attack.",
     Silence: () => "Silenced: loses its keywords and abilities.",
     Nullify: () => "Nullified: Silenced, and can't receive buffs.",
-    CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted."
+    CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted.",
+    Slumber: () => "Asleep: can't move or attack until it wakes."
   };
+  const NAMES = { CloakSuppressed: "Revealed", Slumber: "Asleep" };
+
+  // v0.149.1: a red "Debuffs" block for the card previews (playtest: debuffs not
+  // clear enough on the card). Also flags standing in an enemy's fire.
+  function debuffBlock(unit) {
+    if (!unit) return "";
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const rows = [];
+    for (const [name, value] of Object.entries(unit.statuses || {})) {
+      if (!PANEL_DEBUFFS.has(name) || value === false || value == null) continue;
+      const info = statusInfo(name, value);
+      const icon = STATUS_ICONS[name] || { glyph: "!", color: "#ff8a7a" };
+      const badge = name === "Poison" ? `${info.count} dmg` : info.turns != null ? `${info.turns} turn${info.turns === 1 ? "" : "s"}` : "";
+      rows.push({ name: NAMES[name] || name, icon, badge, tip: info.tip });
+    }
+    const flame = state?.flames?.[`${unit.pos?.q},${unit.pos?.r}`];
+    const flameborn = typeof hasKeyword === "function" ? hasKeyword(unit, "Flameborn") : !!unit.keywords?.Flameborn;
+    if (flame && flame.by !== unit.owner && !flameborn) {
+      rows.push({ name: "Burning", icon: { glyph: "🔥", color: "#ff9a4a" }, badge: "2 dmg", tip: "Standing in enemy fire: takes 2 damage at the start of its owner's turn unless it moves out." });
+    }
+    if (!rows.length) return "";
+    return `<div class="cg-debuffs"><div class="cg-debuffs-head">Debuffs</div>${rows.map((r) =>
+      `<div class="cg-debuff" title="${esc(r.tip)}"><span class="cg-debuff-icon" style="color:${r.icon.color}">${esc(r.icon.glyph)}</span>` +
+      `<span class="cg-debuff-body"><b>${esc(r.name)}</b>${r.badge ? `<em>${esc(r.badge)}</em>` : ""}<small>${esc(r.tip)}</small></span></div>`).join("")}</div>`;
+  }
+  function installPanelStyles() {
+    if (document.getElementById("cgDebuffStyles")) return;
+    const style = document.createElement("style");
+    style.id = "cgDebuffStyles";
+    style.textContent = `
+      .cg-debuffs { margin: 6px 0; border: 1px solid rgba(255, 110, 90, .65); border-radius: 8px; background: rgba(120, 20, 15, .45); padding: 5px 7px; box-shadow: 0 0 8px rgba(255, 80, 60, .25) inset; }
+      .cg-debuffs-head { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #ff9b8a; margin-bottom: 3px; }
+      .cg-debuff { display: flex; gap: 7px; align-items: flex-start; padding: 3px 0; }
+      .cg-debuff + .cg-debuff { border-top: 1px solid rgba(255, 120, 100, .2); }
+      .cg-debuff-icon { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgba(0, 0, 0, .45); border: 1.5px solid #ff6b5a; font-size: 13px; font-weight: 900; }
+      .cg-debuff-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+      .cg-debuff-body b { color: #fff0ea; font-size: 13px; }
+      .cg-debuff-body em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #1d0805; background: #ff8a74; border-radius: 8px; padding: 0 6px; }
+      .cg-debuff-body small { flex-basis: 100%; color: #f3cfc6; font-size: 11px; line-height: 1.3; }
+    `;
+    document.head.appendChild(style);
+  }
   function statusInfo(name, value) {
     const v = value && typeof value === "object" ? value : { value: typeof value === "number" ? value : 1 };
     const turns = Number.isFinite(Number(v.duration)) && v.duration != null ? Number(v.duration) : null;
@@ -362,5 +408,6 @@
   if (typeof render === "function") render = wrapped(render);
   bindKeys();
   decorate();
-  window.CornBoardPieces = { version: VERSION, decorate };
+  installPanelStyles();
+  window.CornBoardPieces = { version: VERSION, decorate, debuffBlock };
 })();
