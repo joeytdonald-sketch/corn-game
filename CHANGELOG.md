@@ -12,6 +12,21 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.0 (2026-12-18)
+
+Hellfire: new ways for Daemons to bring Units into play (hellfire.js). The bot is not taught them.
+
+- New keyword **Sacrifice**: as you play this, you may destroy one of your Units (not your Leader). It costs that Unit's Mana cost less and enters on its tile. Units that did not come from a hand (Broodmother and Imp Swarm Imps, tokens) give no discount. The sacrificed Unit's Last Wish still happens.
+- New keyword **Hellgate**: may be played on any empty tile whose neighbours are all aflame. Water and Mountain neighbours are ignored, but at least 3 must be burning.
+- **Karzul's Molten Crown** reworked: your Units can be played on any empty Flame tile. That puts out 1 Flame tile for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+ (the tile it enters first, then the nearest). Flameborn Units relight the tile they land on and keep +1 Attack on Flame.
+- The six Elder Demons each have their own trick now:
+  - Elder of Cinders (5, 5/6): Kindle, Flameborn (was Flameborn, Ignite).
+  - Elder of Ash (5, 4/7): unchanged, Flameborn, Last Wish: Inferno.
+  - Elder of Embers (5, 4/6): unchanged, Ignite, Move 3.
+  - Elder of the Pyre (8, 8/8): Sacrifice (was 6 Mana 6/6, Ignite, Last Wish: Blast 2).
+  - Elder of Brimstone (6, 5/7): Hellgate, Flameborn (was Flameborn, Ignite, Last Wish: Ignite).
+  - Elder of the Abyss (7, 7/8): Soulfeed, Ignite (was Flameborn, Ignite, Last Wish: Inferno).
+
 ## v0.148.5 (2026-12-18)
 
 Faster start, no flash of the old layout.

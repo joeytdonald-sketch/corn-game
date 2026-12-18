@@ -131,7 +131,7 @@
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
       "Flameborn. Broodmother: at the start of every third turn, a Cinder Imp appears next to Vex, if you have none.", "She has never once been alone."),
     L("daemon_karzul", "Daemons", "molten", "Karzul, the Molten King", 3, 13, 2, 1, { Flameborn: 1, Ignite: 1, MoltenCrown: 1 },
-      "Flameborn. Ignite. Molten Crown: your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame.", "His throne is still liquid.")
+      "Flameborn. Ignite. Molten Crown: your Units can be played on any empty Flame tile, putting out 1 Flame tile (1-3 Mana), 2 (4-6) or 3 (7+). Your Flameborn Units relight their tile when played and have +1 Attack on Flame.", "His throne is still liquid.")
   ];
   for (const leader of NEW_LEADERS) {
     const art = helpers.placeholderArt(leader);
@@ -159,7 +159,7 @@
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
     TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack.",
     PyreLegion: "Your Units with Ignite enter play with +1 Health.",
-    MoltenCrown: "Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame."
+    MoltenCrown: "Your Units can be played on any empty Flame tile. That puts out Flame tiles: 1 for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+ (the tile it enters first, then the nearest). Your Flameborn Units relight the tile they are played on and have +1 Attack while on Flame."
   };
   for (const [name, text] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text };

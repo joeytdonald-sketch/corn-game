@@ -38,17 +38,18 @@
 
   const CARDS = [
     // ---- Daemons: six Elder Demons, strong for their cost, high Attack, no healing.
-    elder("daemon_elder_of_cinders", "Elder of Cinders", 5, 5, 6, { Flameborn: 1, Ignite: 1 }, "Flameborn. Ignite.",
+    // v0.149.0: each has its own trick (Kindle, Inferno, speed, Sacrifice, Hellgate, Soulfeed).
+    elder("daemon_elder_of_cinders", "Elder of Cinders", 5, 5, 6, { Kindle: 1, Flameborn: 1 }, "Kindle: sets its tile aflame when played. Flameborn: heals in Flame.",
       "Older than the pit, and still hungry."),
     elder("daemon_elder_of_ash", "Elder of Ash", 5, 4, 7, { Flameborn: 1, LastWishInferno: 1 }, "Flameborn. Last Wish: set its tile and every tile next to it aflame.",
       "Where it falls, nothing grows for an age."),
     elder("daemon_elder_of_embers", "Elder of Embers", 5, 4, 6, { Ignite: 1 }, "Ignite. Move 3.",
       "The first spark of every fire was its idea.", { move: 3 }),
-    elder("daemon_elder_of_the_pyre", "Elder of the Pyre", 6, 6, 6, { Ignite: 1, LastWishBlast: 2 }, "Ignite. Last Wish: deal 2 damage to each enemy next to it.",
+    elder("daemon_elder_of_the_pyre", "Elder of the Pyre", 8, 8, 8, { Sacrifice: 1 }, "Sacrifice: destroy one of your Units as you play this; it costs that Unit's Mana cost less and enters on its tile.",
       "It keeps the bones of every war it lit."),
-    elder("daemon_elder_of_brimstone", "Elder of Brimstone", 6, 5, 7, { Flameborn: 1, Ignite: 1, LastWishIgnite: 1 }, "Flameborn. Ignite. Last Wish: set its tile aflame.",
+    elder("daemon_elder_of_brimstone", "Elder of Brimstone", 6, 5, 7, { Hellgate: 1, Flameborn: 1 }, "Hellgate: may be played on any empty tile ringed by Flame. Flameborn.",
       "Sulphur on its breath, and a crown of smoke."),
-    elder("daemon_elder_of_the_abyss", "Elder of the Abyss", 7, 7, 8, { Flameborn: 1, Ignite: 1, LastWishInferno: 1 }, "Flameborn. Ignite. Last Wish: set its tile and every tile next to it aflame.",
+    elder("daemon_elder_of_the_abyss", "Elder of the Abyss", 7, 7, 8, { Soulfeed: 1, Ignite: 1 }, "Soulfeed: +1 Attack and +1 Health whenever another of your Units dies. Ignite.",
       "The pit has a bottom. This is what lives there."),
 
     // ---- the five finishers
