@@ -14895,6 +14895,10 @@ function v085ChipList(values) {
 function v085RenderSelectedShowcaseCompact() {
   const el = document.getElementById("selectedShowcase");
   if (!el) return;
+  // v0.149.6: off-turn online this old renderer drew the opponent's selection,
+  // which the privacy check then blanked; v103RenderCardPreview owns it there.
+  const v149Online = window.CornOnline?.session;
+  if (v149Online?.active && v149Online.roomStarted && v149Online.assignedPlayer !== state?.activePlayer) return;
   const { card, current, subtitle } = v085PreviewCardAndCurrent();
   if (!card || !current) {
     el.innerHTML = `<div class="showcase-empty">Select a unit or a hand card to preview key details.</div>`;
@@ -18455,9 +18459,16 @@ function v111CardTerms(card, unit) {
       terms.set(effect.status, `${effect.status} · ${duration} ${duration === 1 ? "turn" : "turns"}`);
     }
   }
-  return [...terms].map(([keyword, label]) =>
-    `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(v062KeywordText(keyword))}</dd></div>`
-  ).join("");
+  // v0.149.6: "X" in a rule is this card's number for it.
+  return [...terms].map(([keyword, label]) => {
+    const value = Number(keywords[keyword]);
+    let text = v062KeywordText(keyword);
+    if (/\bX\b/.test(text) && Number.isFinite(value)) {
+      text = text.replace(/\bX\b/g, String(value));
+      if (!/\(/.test(label)) label = `${label} (${value})`;
+    }
+    return `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(text)}</dd></div>`;
+  }).join("");
 }
 
 function v103RenderCardPreview(previewInfo = null) {
@@ -18465,7 +18476,10 @@ function v103RenderCardPreview(previewInfo = null) {
   if (!el || !state?.players?.[state.activePlayer]) return;
 
   const online = window.CornOnline?.session;
-  if (online?.active && online.roomStarted && online.assignedPlayer !== state.activePlayer && !online.inspectingOwn) return;
+  // v0.149.6: a card you pinned (from your hand or the action feed) stays shown off-turn.
+  const v149Pin = !previewInfo && typeof v103CurrentPreviewInfo === "function" ? v103CurrentPreviewInfo() : previewInfo;
+  const v149Pinned = v149Pin && (v149Pin.source === "hand-pin" || v149Pin.source === "action-feed");
+  if (online?.active && online.roomStarted && online.assignedPlayer !== state.activePlayer && !online.inspectingOwn && !v149Pinned) return;
 
   v103FixKnownArtPaths();
   const info = previewInfo || v103CurrentPreviewInfo();

@@ -53,6 +53,12 @@
       }
       #bfSide .bs-turn { padding: 7px 9px; border-radius: 8px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(240, 209, 130, .22); }
       #bfSide .bs-turn-line { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #f6e7b8; }
+      #bfSide .bs-round { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 40px; padding: 1px 6px;
+        border-radius: 8px; background: linear-gradient(#f2c94c, #b8862a); color: #1d1405; line-height: 1; box-shadow: 0 0 8px rgba(242, 201, 76, .45); }
+      #bfSide .bs-round small { font-size: 8.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+      #bfSide .bs-round b { font-size: 20px; font-weight: 900; }
+      #bfSide .bs-turn-line .bs-export, #bfSide .bs-turn-line .bs-resync { margin-left: auto; }
+      #bfSide .bs-turn-line .bs-export + .bs-resync { margin-left: 4px; }
       #bfSide .bs-phase { margin-top: 3px; color: #d8caa6; font-size: 11.5px; }
       #bfSide .bs-chip { font-weight: 800; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; color: #fff; }
 
@@ -153,7 +159,8 @@
     // v0.149.5: Export Match Log lives in Developer Tools, which this layout
     // hides; keep a copy here so a log can be saved any time, not only at the end.
     const exportBtn = `<button type="button" class="bs-export" title="Download this match's log (JSON). Works any time, including after the match ends.">⤓ Log</button>`;
-    return `<div class="bs-turn-line">Turn ${esc(state.turnNumber)} · ${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
+    // v0.149.6: a big round counter, so the turn number can't be missed.
+    return `<div class="bs-turn-line"><span class="bs-round" title="Round ${esc(state.turnNumber)}: every player takes one turn per round. Mana grows by 1 each round, up to 10."><small>Round</small><b>${esc(state.turnNumber)}</b></span>${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
   }
 
   function leadersHtml() {
@@ -203,7 +210,11 @@
 
   function keywordChips(keywords, cls = "") {
     return Object.entries(keywords || {}).filter(([, v]) => !!v)
-      .map(([k, v]) => `<span class="bs-kw ${cls}">${esc(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}</span>`).join("");
+      .map(([k, v]) => {
+        // v0.149.6: a keyword whose rule uses X always shows its number.
+        const usesX = /\bX\b/.test(window.KEYWORD_DB?.[k]?.text || "");
+        return `<span class="bs-kw ${cls}">${esc(k)}${typeof v === "number" && (v !== 1 || usesX) ? ` (${v})` : ""}</span>`;
+      }).join("");
   }
 
   // What the preview should show right now, or null to keep the last one.
@@ -217,7 +228,15 @@
     }
     if (feedCard) {
       const card = cardFor(feedCard);
-      if (card) return { kind: feedLabel === "In hand" ? "hand" : "feed", card, seat: state.activePlayer, label: feedLabel || "From the action feed" };
+      const mySeat = window.CornOnline?.session?.active ? window.CornOnline.session.assignedPlayer : state.activePlayer;
+      if (card) return { kind: feedLabel === "In hand" ? "hand" : "feed", card, seat: mySeat || state.activePlayer, label: feedLabel || "From the action feed" };
+    }
+    // v0.149.6: online, the other player's selections don't pull your preview around.
+    const onlineSession = window.CornOnline?.session;
+    if (onlineSession?.active && onlineSession.roomStarted && onlineSession.assignedPlayer !== state.activePlayer) {
+      const clickedOff = clickedUnit && state.units.find((u) => u.id === clickedUnit.id && u.alive);
+      const cardOff = clickedOff && cardFor(clickedOff.cardId);
+      return cardOff ? { kind: "unit", card: cardOff, unit: clickedOff, label: `Viewing · ${clickedOff.owner}` } : null;
     }
     const sel = selectedHandIndex();
     if (sel != null) {
@@ -299,7 +318,15 @@
     const debuffs = unit && window.CornBoardPieces?.debuffBlock ? window.CornBoardPieces.debuffBlock(unit) : "";
     const DEBUFF_NAMES = ["Poison", "Stun", "Root", "Silence", "Nullify", "CloakSuppressed", "Slumber"];
     const otherStatuses = unit ? Object.fromEntries(Object.entries(unit.statuses || {}).filter(([k]) => !DEBUFF_NAMES.includes(k))) : null;
-    const chips = keywordChips(unit ? unit.keywords : card.keywords) + (unit ? keywordChips(otherStatuses, "status") : "");
+    // v0.149.6: spells show what they inflict (Nullify, Stun, ...) as chips too, so it can be hovered.
+    let spellStatuses = {};
+    if (!unit && card.type === "Spell") {
+      try {
+        const effects = typeof normalizedSpellEffects === "function" ? normalizedSpellEffects(card) : [card.effect].filter(Boolean);
+        for (const effect of effects) if (effect?.status) spellStatuses[effect.status] = 1;
+      } catch { /* chips are optional */ }
+    }
+    const chips = keywordChips(unit ? unit.keywords : card.keywords) + keywordChips(spellStatuses, "status") + (unit ? keywordChips(otherStatuses, "status") : "");
     let play = "";
     if (src.kind === "hand" && src.seat !== state.activePlayer) {
       // A card remembered from your own turn: mana is only checked while it is that player's turn.

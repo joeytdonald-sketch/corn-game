@@ -55,6 +55,13 @@
       #tlLayer .tl-badge.flood rect { fill: rgba(10, 60, 90, .78); stroke: rgba(120, 230, 255, .7); }
       #tlLayer .tl-badge.flood text { fill: #c8f4ff; }
       #tlLayer .tl-badge.well rect { fill: rgba(60, 40, 5, .85); stroke: #f2c94c; }
+      #tlLayer .tl-well-tile .tl-well-rim { filter: drop-shadow(0 0 6px rgba(242, 201, 76, .8)); }
+      #tlLayer .tl-well-tile:not(.held) .tl-well-rim { animation: tlWellPulse 2.4s ease-in-out infinite; }
+      #tlLayer .tl-well-gem { filter: drop-shadow(0 0 5px rgba(127, 224, 255, .9)); }
+      @keyframes tlWellPulse { 0%, 100% { stroke-opacity: .6; } 50% { stroke-opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) { #tlLayer .tl-well-tile .tl-well-rim { animation: none; } }
+      /* The old ring marker is replaced by the tile above. */
+      #boardSvg .mana-well-marker-v061 .mana-well-ring-v061, #boardSvg .mana-well-marker-v061 .mana-well-glyph-v061 { display: none; }
       #tlLayer .tl-badge.well text { fill: #ffe39a; }
       #tlLayer .tl-badge.fire rect { fill: rgba(70, 10, 0, .9); stroke: #ff8a3d; stroke-width: 1.4; }
       #tlLayer .tl-badge.fire text { fill: #ffd2a0; font-size: 9.5px; }
@@ -689,6 +696,32 @@
   defineEffect({
     id: "manaWell",
     at(h) { try { return typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null; } catch { return null; } },
+    // v0.149.6: a Mana Well is drawn as its own tile, not a small ring on the ground.
+    draw(layer, h, angle, well) {
+      const c = axialToPixel(h);
+      let holder = null;
+      try { holder = typeof v061ManaWellController === "function" ? v061ManaWellController(well) : null; } catch { holder = null; }
+      const rim = holder ? SEAT_COLORS[holder] || "#f2c94c" : "#f2c94c";
+      const defs = layer.querySelector(":scope > defs") || el("defs", {}, layer);
+      if (!defs.querySelector("#tlWellGround")) {
+        const g1 = el("radialGradient", { id: "tlWellGround", cx: "50%", cy: "50%", r: "60%" }, defs);
+        el("stop", { offset: "0%", "stop-color": "#fff3b0" }, g1);
+        el("stop", { offset: "22%", "stop-color": "#9d7bff" }, g1);
+        el("stop", { offset: "62%", "stop-color": "#3a1f73" }, g1);
+        el("stop", { offset: "100%", "stop-color": "#1b0f38" }, g1);
+      }
+      const g = el("g", { class: `tl-well-tile${holder ? " held" : ""}` }, layer);
+      el("title", {}, g).textContent = `Mana Well${holder ? ` (held by ${holder})` : ""}: a Unit standing here at the start of its owner's turn gives +1 Mana that turn.`;
+      el("polygon", { points: pts(corners(c, 0.98)), fill: "url(#tlWellGround)", stroke: rim, "stroke-width": 3.2, class: "tl-well-rim" }, g);
+      el("polygon", { points: pts(corners(c, 0.78)), fill: "none", stroke: "#f2c94c", "stroke-width": 1.2, "stroke-opacity": .7, "stroke-dasharray": "3 3" }, g);
+      // Rays from the centre to each corner.
+      for (const p of corners(c, 0.74)) el("line", { x1: c.x, y1: c.y, x2: p.x, y2: p.y, stroke: "#ffe39a", "stroke-opacity": .35, "stroke-width": 1 }, g);
+      // The gem, kept upright.
+      const gem = el("g", { transform: upright(c, angle), class: "tl-well-gem" }, g);
+      P(gem, "M0 -13 L9 -3 L0 13 L-9 -3 Z", { fill: "#7fe0ff", stroke: "#fff6c8", "stroke-width": 1.4 });
+      P(gem, "M0 -13 L4 -3 L0 13 L-4 -3 Z", { fill: "#c9f4ff", "fill-opacity": .8 });
+      P(gem, "M-9 -3 H9", { stroke: "#fff6c8", "stroke-width": .9, fill: "none" });
+    },
     badge: () => ({ cls: "well", label: "+1 Mana", title: "Mana Well: a Unit standing here at the start of its owner's turn gives +1 Mana that turn.", emptyOnly: true }),
     row(h, well) {
       const unit = unitAt(h);
@@ -999,9 +1032,18 @@
     return tip;
   }
 
+  // v0.149.6: "X" in a rule is the number next to the keyword ("Static (1)").
+  function valueNear(target) {
+    const own = /\((\d+)\)|\b(\d+)\s*$/.exec(target.textContent || "");
+    if (own) return own[1] || own[2];
+    const after = target.nextSibling?.nodeType === 3 ? /^\s*\((\d+)\)/.exec(target.nextSibling.nodeValue || "") : null;
+    return after ? after[1] : null;
+  }
   function showTip(target, name) {
-    const text = ruleFor(name);
+    let text = ruleFor(name);
     if (!text) return;
+    const value = valueNear(target);
+    text = value ? text.replace(/\bX\b/g, value) : text.replace(/\bX\b/g, "X (the number after the keyword)");
     const tip = tipNode();
     tip.innerHTML = `<b>${esc(pretty(name))}</b>${esc(text)}`;
     tip.style.display = "block";

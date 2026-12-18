@@ -979,8 +979,12 @@
     }
     const preview = byId("selectedShowcase");
     const ownCard = preview && preview.dataset.v126Own;
-    const showingOwn = ownCard && window.CARD_DB && window.CARD_DB[ownCard] &&
-      ownHand.indexOf(ownCard) !== -1 && (preview.textContent || "").indexOf(window.CARD_DB[ownCard].name) !== -1;
+    // v0.149.6: a card pinned from your hand or the action feed is yours to look at.
+    const pinnedId = typeof window.CornActionFeedPinned === "function" ? window.CornActionFeedPinned() : null;
+    const pinnedName = pinnedId && window.CARD_DB?.[pinnedId]?.name;
+    const showingOwn = (ownCard && window.CARD_DB && window.CARD_DB[ownCard] &&
+      ownHand.indexOf(ownCard) !== -1 && (preview.textContent || "").indexOf(window.CARD_DB[ownCard].name) !== -1) ||
+      (pinnedName && (preview.textContent || "").indexOf(pinnedName) !== -1);
     if (preview && !showingOwn && !preview.querySelector(".v111-hand-private")) {
       delete preview.dataset.v126Own;
       preview.innerHTML = "<div class=\"v111-hand-private\"><div><strong>Opponent card preview hidden</strong><br><span>Public units and played cards remain visible on the board.</span></div></div>";

@@ -97,6 +97,7 @@
     try { window.CornBoardSide?.showCard?.(pinned, opts.label); } catch (error) { console.warn("action-feed: side preview failed", error); }
     try { if (typeof v103RenderCardPreview === "function") v103RenderCardPreview(); } catch (error) { console.warn("action-feed: preview failed", error); }
   }
+  window.CornActionFeedPinned = () => pinned;
   if (typeof v103CurrentPreviewInfo === "function") {
     const previousInfo = v103CurrentPreviewInfo;
     v103CurrentPreviewInfo = function () {

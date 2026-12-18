@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.6
+
+- Online, off-turn: a card you click in your hand stays in both previews. The other player's selections and moves no longer pull your preview away, and the right preview no longer blanks to "Opponent card preview hidden" while you are reading your own card.
+- Spells now show what they inflict (Nullify, Stun, Root...) as chips in the left preview, so they can be hovered for the rule.
+- Keyword help fills in X: Static (1) reads "deal 1 damage", in both previews and the hover tips. Keywords whose rule uses X always show their number.
+- A large Round counter in the turn box.
+- Mana Wells are drawn as their own tile: a glowing violet well with a gem, its rim in the colour of the player holding it (pulsing gold when nobody does).
+
 ## v0.149.5
 
 - A "⤓ Log" button in the turn box (top left) exports the match log at any time, including after the match ends. The old Export Match Log button sat in Developer Tools, which this layout hides, so missing the end-of-match pop-up meant no log.
