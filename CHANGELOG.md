@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.2 (2026-12-18)
+
+- Fire and Flood push each other back: setting a Flood tile aflame boils the Flood away and the fire takes the tile. Real Water still never burns, and flooding a burning tile still puts the fire out. The Burning Pact can now burn through a Nereid flood.
+
 ## v0.148.1 (2026-12-18)
 
 Three Nereid tide cards, one copy in each Nereid Leader deck, so the sea can reach the Old God's 50% (bots now reach it in about 4 Nereid games in 10).

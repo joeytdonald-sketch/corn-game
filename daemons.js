@@ -1,7 +1,7 @@
 // v0.121 — Daemons: the fourth faction (draft), built around flame.
 //
 // New rules:
-// - Flame tiles. A tile can be set aflame (not Water, Flood or Mountain). At the
+// - Flame tiles. A tile can be set aflame (not Water or Mountain; fire boils a Flood tile away). At the
 //   start of a player's turn, each of their Units standing on Flame takes 2
 //   damage, or heals 1 if it is Flameborn. A flame never hurts the Units of
 //   the player who lit it. Flames burn out after 2 rounds. Flooding a tile
@@ -152,7 +152,7 @@
     LastWishIgnite: "Last Wish: set this Unit's tile aflame when it dies.",
     LastWishInferno: "Last Wish: set this Unit's tile and every tile next to it aflame when it dies.",
     BrimstoneThrone: "At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it.",
-    Flame: "A tile aflame: at the start of your turn, your Units on it take 2 damage (Flameborn heal 1 instead). A flame never hurts the Units of the player who lit it. Burns out after 2 rounds. Flood puts it out."
+    Flame: "A tile aflame: at the start of your turn, your Units on it take 2 damage (Flameborn heal 1 instead). A flame never hurts the Units of the player who lit it. Burns out after 2 rounds. Fire boils away a Flood tile and takes its place; real Water never burns. Flood puts it out."
   };
   for (const [name, text] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: name === "Flame" ? "Terrain" : "Daemons", text };
@@ -167,7 +167,8 @@
   function canBurn(pos) {
     if (typeof isPlayableCell === "function" && !isPlayableCell(pos)) return false;
     const t = terrainAt(pos);
-    return t !== Terrain.WATER && t !== Terrain.FLOOD && t !== Terrain.MOUNTAIN;
+    // v0.148.2: Flood can burn (the fire boils it off); real Water can't.
+    return t !== Terrain.WATER && t !== Terrain.MOUNTAIN;
   }
   function isAflame(pos) {
     return !!state?.flames?.[key(pos.q, pos.r)];
@@ -175,6 +176,10 @@
   // `by` is the player who lit the flame; their own Units are not hurt by it.
   function ignite(pos, why, by = state.activePlayer) {
     if (!pos || !canBurn(pos)) return false;
+    if (terrainAt(pos) === Terrain.FLOOD && typeof consumeFloodTile === "function") {
+      consumeFloodTile(pos);
+      log(`The fire boils away the Flood at (${pos.q},${pos.r}).`);
+    }
     flames()[key(pos.q, pos.r)] = { until: state.turnNumber + tuning.flameRounds, by };
     if (why) log(`${why} sets (${pos.q},${pos.r}) aflame.`);
     return true;
