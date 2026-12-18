@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.1
+
+- Mana Wells in 3- and 4-player games now sit outside the Heartland, so holding them spreads players out instead of piling everyone into the middle. 3 players: each well is 6 hexes from the two players who share it (was 7, and inside the Heartland). 4 players: the two wells that were inside the Heartland move out one hex, so every player has one well 5 hexes away and one 6 away.
+
 ## v0.150.0
 
 - A real victory screen. The winning Leader rises in the middle in a burst of light in their faction's colour, with confetti and a choir. They trash-talk every player they beat, by name, in their faction's voice. A few of the match's numbers sit underneath, with ⤓ Log and "Back to the board".

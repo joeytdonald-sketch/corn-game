@@ -21,19 +21,20 @@ const MS_ROTATIONS = {
   3: { P1: 0, P2: 2, P3: 4 },
   4: { P1: 0, P2: 1, P3: 3, P4: 4 }
 };
-// Mana Wells by table size. 3 players: each well is 7 hexes from two leaders'
-// start tiles and 10 from the third. 4 players: every seat has two wells at 6
-// and two at 10, and each well is shared by exactly two seats.
+// Mana Wells by table size, all outside the Heartland (v0.150.1) so holding
+// them pulls players apart. 3 players: each well is 6 hexes from two leaders'
+// start tiles and 12 from the third. 4 players: every seat has two wells at 5
+// or 6 and two at 10 or 11, and each well is shared by exactly two seats.
 const MS_WELLS = {
   3: [
-    { id: "seam_well_p1_p2", name: "P1–P2 Seam Well", q: -2, r: 1 },
-    { id: "seam_well_p2_p3", name: "P2–P3 Seam Well", q: 1, r: -2 },
-    { id: "seam_well_p3_p1", name: "P3–P1 Seam Well", q: 1, r: 1 }
+    { id: "seam_well_p1_p2", name: "P1–P2 Seam Well", q: -4, r: 2 },
+    { id: "seam_well_p2_p3", name: "P2–P3 Seam Well", q: 2, r: -4 },
+    { id: "seam_well_p3_p1", name: "P3–P1 Seam Well", q: 2, r: 2 }
   ],
   4: [
-    { id: "well_p1_p2", name: "P1–P2 Well", q: -2, r: 2 },
+    { id: "well_p1_p2", name: "P1–P2 Well", q: -3, r: 3 },
     { id: "well_p2_p3", name: "P2–P3 Well", q: -2, r: -2 },
-    { id: "well_p3_p4", name: "P3–P4 Well", q: 2, r: -2 },
+    { id: "well_p3_p4", name: "P3–P4 Well", q: 3, r: -3 },
     { id: "well_p4_p1", name: "P4–P1 Well", q: 2, r: 2 }
   ]
 };
