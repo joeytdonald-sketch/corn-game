@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.147.4 (2026-12-18)
+
+- Clicking a Unit's portrait now works for attacks and ability targets, not just the sliver of tile around it. With one of your Units selected, clicking a highlighted enemy's portrait attacks it (before, it only inspected the enemy). The same goes for Absorb and Leader or Unit ability targets.
+
 ## v0.147.3 (2026-12-18)
 
 - Sylphs: 18 of the 29 Sylph Units lose 1 Health (Gale Dancer 2), from 1.70 to 1.36 Health per Mana, in line with the other factions. Flying and Move are their strength; being fragile is their weakness.

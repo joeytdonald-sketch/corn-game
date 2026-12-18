@@ -9,7 +9,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.126.0";
+  const VERSION = "0.147.4";
   const CARD_MODES = ["card", "spell_source", "spell_target"];
 
   function playingCard() {
@@ -30,7 +30,19 @@
     return onList(cache.cardTargets, unit) || onList(cache.spellTileTargets, unit);
   }
 
-  function hint() {
+  // Is this unit a highlighted choice for the selected Unit or ability?
+  function isHighlighted(unit) {
+    const cache = legalCache || {};
+    if (mode === "unit") {
+      if (!selectedUnitId || unit.owner === state.activePlayer) return false;
+      return onList(cache.attacks, unit);
+    }
+    // Ability target modes keep their choices in legalCache lists (absorbTargets,
+    // spellTileTargets, ...). Selecting a Unit is not one of them.
+    return Object.entries(cache).some(([key, list]) => key !== "moves" && key !== "spawns" && Array.isArray(list) && onList(list, unit));
+  }
+
+    function hint() {
     if (mode === "spell_source") return "Click a highlighted allied Unit or Leader to cast from.";
     if (mode === "absorb_target") return "Click a highlighted enemy to Absorb.";
     return "Click a highlighted target.";
@@ -40,6 +52,11 @@
     const previous = selectUnit;
     selectUnit = function (unitId) {
       const unit = state?.units?.find((u) => u.id === unitId && u.alive);
+      // v0.147.4: with one of your Units selected, clicking an enemy's portrait
+      // only inspected it, so an attack needed the sliver of tile around the
+      // token. Now a portrait that is a highlighted choice in any mode (attack,
+      // Absorb, Leader and Unit abilities) acts like a click on its tile.
+      if (unit && !playingCard() && isHighlighted(unit)) return onHexClick(unit.pos);
       if (unit && playingCard()) {
         if (isLegalChoice(unit)) return onHexClick(unit.pos);
         const card = CARD_DB[state.players[state.activePlayer]?.hand?.[selectedCardIndex]];
