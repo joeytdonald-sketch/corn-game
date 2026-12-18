@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.4
+
+- Online matches survive a server restart. Rooms only lived in the server's memory, so a deploy mid-match wiped them; both screens then quietly dropped to local play and each player carried on alone (the desync in the Karzul vs Ketos game). Now the first player back rebuilds the room from their last confirmed copy, the other fills in their own hand and deck, and play waits until both are back.
+- If a room really can't be recovered, the screen says so with a pop-up instead of a small notice.
+
 ## v0.149.3 (2026-12-18)
 
 - Clicking a card in your hand now keeps it in both card previews until you click something else, even when you can't afford it (the preview says why it can't be played). Before, a card you couldn't afford only showed while hovered, so moving the mouse to scroll a long card (like Call of the Old God) jumped the preview back to the last Unit. Clicking or scrolling inside a preview keeps the card.

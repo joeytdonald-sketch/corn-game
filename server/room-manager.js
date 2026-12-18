@@ -239,6 +239,89 @@ export class RoomManager {
     return this.membershipResult(room, assignedPlayer, false);
   }
 
+  // v0.149.4: rooms live in memory, so a server restart (every deploy) loses
+  // them. A client that was mid-match rebuilds its room from its own copy.
+  // Each client only sees its own hand and deck, so the first one back brings
+  // the board and every later one fills in its own hidden cards; actions wait
+  // until every human seat is back.
+  restoreRoom({ roomCode, clientId, connection = null, seat, seatCount, botSeats = null, revision, snapshot }) {
+    validateClientId(clientId);
+    const code = normalizeRoomCode(roomCode);
+    if (!/^[A-Z0-9]{4}$/.test(code)) throw new ProtocolError("INVALID_ROOM_CODE", "Invalid room code.");
+    if (!snapshot || typeof snapshot !== "object" || !snapshot.state?.players || !Number.isInteger(revision) || revision < 1) {
+      throw new ProtocolError("INVALID_SNAPSHOT", "A restore needs the match snapshot and its revision.");
+    }
+    const existing = this.rooms.get(code);
+    if (existing && !existing.restoring) {
+      if (this.playerForClient(existing, clientId)) return this.joinRoom({ roomCode: code, clientId, connection });
+      throw new ProtocolError("ROOM_FULL", "This room is already running.");
+    }
+    if (!existing && this.rooms.size >= this.maxRooms) {
+      throw new ProtocolError("SERVER_CAPACITY", "The server has reached its active room limit.");
+    }
+    const normalizedSeatCount = normalizeSeatCount(seatCount);
+    if (!seatIdsFor(normalizedSeatCount).includes(seat) || !snapshot.state.players[seat]) {
+      throw new ProtocolError("INVALID_SEAT", "Invalid seat for this room.");
+    }
+    const timestamp = this.now();
+    let room = existing;
+    if (!room) {
+      const normalizedBotSeats = normalizeBotSeats(botSeats, normalizedSeatCount);
+      const seats = {};
+      for (const seatId of seatIdsFor(normalizedSeatCount)) seats[seatId] = null;
+      room = {
+        code,
+        seatCount: normalizedSeatCount,
+        botSeats: normalizedBotSeats,
+        seats,
+        revision,
+        snapshot: structuredClone(snapshot),
+        processedActions: new Map(),
+        createdAt: timestamp,
+        lastActivityAt: timestamp,
+        restoring: new Set(seatIdsFor(normalizedSeatCount).filter((id) => !normalizedBotSeats.has(id)))
+      };
+      this.rooms.set(code, room);
+    } else {
+      if (room.seats[seat] && room.seats[seat].clientId !== clientId) {
+        throw new ProtocolError("SEAT_TAKEN", "That seat was already restored by another player.");
+      }
+      if (revision > room.revision) {
+        // A newer board: keep the hidden cards already restored by other seats.
+        const next = structuredClone(snapshot);
+        for (const seatId of seatIdsFor(room.seatCount)) {
+          if (seatId === seat || room.restoring.has(seatId)) continue;
+          for (const zone of ["hand", "deck"]) {
+            const kept = room.snapshot.state.players[seatId]?.[zone];
+            if (Array.isArray(kept) && next.state.players[seatId]) next.state.players[seatId][zone] = kept;
+          }
+        }
+        room.snapshot = next;
+        room.revision = revision;
+      } else {
+        // Same board: take only this seat's own hand and deck.
+        const own = snapshot.state.players[seat];
+        for (const zone of ["hand", "deck"]) {
+          if (Array.isArray(own?.[zone])) room.snapshot.state.players[seat][zone] = structuredClone(own[zone]);
+        }
+        // Host's copy also holds the bots' hidden cards.
+        if (seat === "P1") {
+          for (const botSeat of room.botSeats) {
+            for (const zone of ["hand", "deck"]) {
+              const pile = snapshot.state.players[botSeat]?.[zone];
+              if (Array.isArray(pile)) room.snapshot.state.players[botSeat][zone] = structuredClone(pile);
+            }
+          }
+        }
+      }
+    }
+    room.seats[seat] = { clientId, connection, connected: true, disconnectedAt: null };
+    room.restoring.delete(seat);
+    if (!room.restoring.size) delete room.restoring;
+    room.lastActivityAt = timestamp;
+    return { ...this.membershipResult(room, seat, true), restoring: room.restoring ? [...room.restoring] : [] };
+  }
+
   membershipResult(room, assignedPlayer, reconnected) {
     return {
       roomCode: room.code,
@@ -295,6 +378,7 @@ export class RoomManager {
       roomCode: room.code,
       revision: room.revision,
       hasSnapshot: room.snapshot !== null,
+      restoring: room.restoring ? [...room.restoring] : [],
       seatCount: room.seatCount,
       players
     };
@@ -365,6 +449,9 @@ export class RoomManager {
       throw new ProtocolError("NOT_IN_ROOM", "Client is not a player in this room.");
     }
 
+    if (room.restoring?.size) {
+      throw new ProtocolError("ROOM_RESTORING", `The server restarted. Waiting for ${[...room.restoring].join(", ")} to reconnect before play continues.`);
+    }
     validateActionEnvelope(action);
     if (action.player !== assignedPlayer) {
       throw new ProtocolError("PLAYER_MISMATCH", "action.player does not match the sender's assigned seat.");

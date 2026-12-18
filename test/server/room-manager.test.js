@@ -316,3 +316,22 @@ test("expires only rooms whose occupied seats are all disconnected", () => {
   now = 2600;
   assert.deepEqual(manager.sweepStaleRooms(), ["TIME"]);
 });
+
+// v0.149.4: a server restart loses rooms; the players' copies rebuild them.
+test("restoreRoom merges each seat's hidden cards and holds play until all seats are back", () => {
+  const manager = new RoomManager();
+  const tokens = (seat, zone, n) => Array.from({ length: n }, (_, i) => `hidden:${seat}:${zone}:${i}`);
+  const snap = (p1, p2) => ({ protocol: "x", state: { turnNumber: 9, activePlayer: "P2", players: { P1: p1, P2: p2 }, units: [], buildings: [], terrain: {} } });
+  const first = manager.restoreRoom({ roomCode: "ABCD", clientId: "client-p1-aaaaaaaa", seat: "P1", seatCount: 2, revision: 40,
+    snapshot: snap({ hand: ["a"], deck: ["b", "c"] }, { hand: tokens("P2", "hand", 2), deck: tokens("P2", "deck", 1) }) });
+  assert.deepEqual(first.restoring, ["P2"]);
+  assert.throws(() => manager.commitAction({ roomCode: "ABCD", clientId: "client-p1-aaaaaaaa", baseRevision: 40, action: {} }), /reconnect/);
+  const second = manager.restoreRoom({ roomCode: "ABCD", clientId: "client-p2-bbbbbbbb", seat: "P2", seatCount: 2, revision: 40,
+    snapshot: snap({ hand: tokens("P1", "hand", 1), deck: tokens("P1", "deck", 2) }, { hand: ["x", "y"], deck: ["z"] }) });
+  assert.deepEqual(second.restoring, []);
+  const players = manager.rooms.get("ABCD").snapshot.state.players;
+  assert.deepEqual(players.P1, { hand: ["a"], deck: ["b", "c"] });
+  assert.deepEqual(players.P2, { hand: ["x", "y"], deck: ["z"] });
+  assert.throws(() => manager.restoreRoom({ roomCode: "ABCD", clientId: "client-zz-cccccccc", seat: "P2", seatCount: 2, revision: 40,
+    snapshot: snap({ hand: [], deck: [] }, { hand: [], deck: [] }) }), /already running/);
+});

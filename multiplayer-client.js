@@ -485,6 +485,7 @@
       : [];
     lockSeatCount(online.seatCount);
     online.reconnectAttempt = 0;
+    online.restoreTried = false;
     online.pendingAction = null;
     online.noticeState = "connected";
     online.notice = online.botSeats.length === online.seatCount - 1
@@ -503,6 +504,11 @@
       applySnapshot(message.snapshot, "Rejoined room " + online.roomCode + ".");
       online.notice = (message.reconnected ? "Rejoined" : "Joined") + " room " + online.roomCode +
         " as " + online.assignedPlayer + ". Match synchronized at revision " + online.revision + ".";
+      if (message.restored) {
+        online.notice = Array.isArray(message.restoring) && message.restoring.length
+          ? "The server restarted; room " + online.roomCode + " restored. Waiting for " + message.restoring.join(", ") + " to reconnect before play continues."
+          : "The server restarted; room " + online.roomCode + " restored. Play on.";
+      }
       online.noticeState = "connected";
     } else if (online.assignedPlayer === "P1" && typeof showNewMatchSetup === "function") {
       showNewMatchSetup();
@@ -590,9 +596,40 @@
         break;
       case "ERROR":
         online.connecting = false;
+        // v0.149.4: a server restart (a deploy) loses rooms. Mid-match, rebuild
+        // the room from this seat's last confirmed copy instead of dropping to
+        // local play, which let each screen carry on alone.
+        if (message.code === "ROOM_NOT_FOUND" && online.active && online.roomStarted && !online.restoreTried
+          && online.canonicalSnapshot && online.revision >= 1 && online.assignedPlayer && socketIsOpen()) {
+          online.restoreTried = true;
+          online.pendingAction = null;
+          try {
+            send({
+              type: "RESTORE_ROOM",
+              roomCode: online.roomCode,
+              clientId: online.clientId,
+              seat: online.assignedPlayer,
+              seatCount: online.seatCount,
+              botSeats: online.botSeats.length ? online.botSeats : null,
+              revision: online.revision,
+              snapshot: online.canonicalSnapshot
+            });
+            setNotice("The server restarted. Restoring room " + online.roomCode + " from this screen's copy…", "connecting");
+            break;
+          } catch (error) { /* fall through to the normal error path */ }
+        }
+        if (message.code === "ROOM_RESTORING") {
+          if (online.pendingAction) restoreCanonical(message.message);
+          else setNotice(message.message, "connecting");
+          break;
+        }
         if (online.pendingAction) restoreCanonical(message.message || "The server rejected that action.");
         else setNotice(message.message || "The multiplayer server returned an error.", "error");
-        if (["ROOM_NOT_FOUND", "ROOM_FULL", "INVALID_CLIENT", "INVALID_CLIENT_ID"].includes(message.code)) {
+        if (["ROOM_NOT_FOUND", "ROOM_FULL", "INVALID_CLIENT", "INVALID_CLIENT_ID", "SEAT_TAKEN", "INVALID_SNAPSHOT", "INVALID_SEAT"].includes(message.code)) {
+          if (online.roomStarted) {
+            setNotice("Lost the online room (" + (message.message || message.code) + "). This screen is now offline: moves here no longer reach the other player. Export the match log, or start a new room.", "error");
+            window.alert?.("The online room was lost (" + (message.message || message.code) + ").\n\nThis screen is now offline: moves made here will not reach the other player.");
+          }
           online.active = false;
           online.connected = false;
           clearRoomSession();

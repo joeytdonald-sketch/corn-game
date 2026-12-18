@@ -305,6 +305,52 @@ export function createServer(options = {}) {
     broadcastStatus(result.roomCode);
   };
 
+  const handleRestoreRoom = (socket, message) => {
+    if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
+    const result = roomManager.restoreRoom({
+      roomCode: message.roomCode,
+      clientId: message.clientId,
+      connection: socket,
+      seat: message.seat,
+      seatCount: message.seatCount,
+      botSeats: message.botSeats,
+      revision: message.revision,
+      snapshot: message.snapshot
+    });
+    if (result.replacedConnection) {
+      socketMembership.delete(result.replacedConnection);
+      try { result.replacedConnection.close(4001, "Seat reconnected in another session"); } catch { result.replacedConnection.terminate?.(); }
+    }
+    socketMembership.set(socket, { roomCode: result.roomCode, clientId: message.clientId, assignedPlayer: result.assignedPlayer });
+    sendJson(socket, {
+      type: "ROOM_JOINED",
+      roomCode: result.roomCode,
+      assignedPlayer: result.assignedPlayer,
+      reconnected: true,
+      restored: true,
+      restoring: result.restoring || [],
+      seatCount: result.seatCount,
+      botSeats: result.botSeats,
+      revision: result.revision,
+      snapshot: result.snapshot
+    });
+    broadcastStatus(result.roomCode);
+    if (!result.restoring?.length) {
+      // Everyone is back: send each seat the merged board.
+      for (const connection of roomManager.connections(result.roomCode)) {
+        const viewer = socketMembership.get(connection)?.assignedPlayer;
+        if (!viewer || connection === socket) continue;
+        sendJson(connection, {
+          type: "STATE_UPDATE",
+          roomCode: result.roomCode,
+          revision: result.revision,
+          actionId: null,
+          snapshot: roomManager.snapshotFor(result.roomCode, viewer)
+        });
+      }
+    }
+  };
+
   const handleJoinRoom = (socket, message) => {
     if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Leave the current room first.");
     const result = roomManager.joinRoom({
@@ -414,6 +460,9 @@ export function createServer(options = {}) {
           break;
         case "JOIN_ROOM":
           handleJoinRoom(socket, message);
+          break;
+        case "RESTORE_ROOM":
+          handleRestoreRoom(socket, message);
           break;
         case "ACTION_REQUEST":
           handleActionRequest(socket, message);
