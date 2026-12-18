@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.7
+
+- New keyword, Saga: a Saga Spell can only be cast by your Leader. Nine Spells are Saga: the five Finishers (The Burning Pact, The World Tree Awakens, Legion's March, Call of the Old God, Heaven's Wrath) and the 6-Mana area Spells (Conflagration, Wrath of the Wildwood, Judgement of Dawn, Storm Front). A cheap Unit no longer calls down a faction's biggest magic, and the caster has to be where the Leader is.
+
 ## v0.149.6
 
 - Online, off-turn: a card you click in your hand stays in both previews. The other player's selections and moves no longer pull your preview away, and the right preview no longer blanks to "Opponent card preview hidden" while you are reading your own card.

@@ -447,3 +447,43 @@
 
   window.CornFinishers = { version: VERSION, tuning, cards: CARDS.map((c) => c.id), blocker, boardShare, legionOf };
 })();
+
+// v0.149.7 — Saga Spells: a faction's biggest Spells can only be cast by its
+// Leader. A 1-Mana Unit calling down the Old God made no sense.
+(function () {
+  const SAGA = [
+    // The Finishers.
+    "daemon_the_burning_pact", "elphin_the_world_tree_awakens", "humanum_legions_march",
+    "nereid_call_of_the_old_god", "sylph_heavens_wrath",
+    // The 6-Mana area blasts.
+    "daemon_conflagration", "elphin_wrath_of_the_wildwood", "humanum_judgement_of_dawn", "sylph_storm_front"
+  ];
+  const TEXT = "Saga Spell: only your Leader can cast it (it can't be cast from any other Unit).";
+  if (window.KEYWORD_DB) window.KEYWORD_DB.Saga = { group: "Spell", text: TEXT };
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Saga = TEXT;
+  const cards = window.CARD_DB || {};
+  for (const id of SAGA) {
+    const card = cards[id];
+    if (!card || card.keywords?.Saga) continue;
+    card.keywords = { ...(card.keywords || {}), Saga: 1 };
+    card.text = `Saga. ${(card.text || "").trim()}`;
+  }
+  const isSaga = (cardId) => !!(window.CARD_DB || {})[cardId]?.keywords?.Saga;
+  if (typeof legalSpellSources === "function" && !legalSpellSources.__saga) {
+    const previous = legalSpellSources;
+    legalSpellSources = function (cardId) {
+      const sources = previous.apply(this, arguments);
+      return isSaga(cardId) ? sources.filter((u) => u.type === "Leader") : sources;
+    };
+    legalSpellSources.__saga = true;
+  }
+  if (typeof v027CardCannotPlayReason === "function") {
+    const previousReason = v027CardCannotPlayReason;
+    v027CardCannotPlayReason = function (card, playerId) {
+      const reason = previousReason.apply(this, arguments);
+      if (reason && card && isSaga(card.id) && /source|cast/i.test(reason)) return "Saga Spell: only your Leader can cast it, and your Leader can't right now (Stunned?).";
+      return reason;
+    };
+  }
+  window.CornSaga = { cards: SAGA.slice(), isSaga };
+})();
