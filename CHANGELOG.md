@@ -27,6 +27,12 @@ changes; the last number goes up for fixes only.
 - Tailwind tiles: Gust of Wind leaves a Tailwind on each tile it blows the enemy off. Each of your Units can move onto a Tailwind once a turn for 0 AP. It lasts until the end of your next turn.
 - Zephyra now has Gust (1) herself, and Galeforce also makes every one of her side's Gusts leave Tailwinds (blows still deal 2).
 - The push preview shows slams on both Units, and the Tailwind tiles a Spell would leave.
+- Forward summoning: one Leader and one card in each faction can bring Units in away from the Player Zone.
+  - Humanum: Darius's Muster plays a Unit next to him while he has all his AP, using it all up. Card: War Engineer's Encampment.
+  - Nereids: Ketos's Tidegate plays Units onto any empty Flood tile, draining it. Card: Pearl Diver gains Surfacing (any Water or Flood tile within 2 of your Units).
+  - Elphin: Sylvae's Moonpath lets one Unit a turn step from a Forest to any other empty Forest. Card: Mistwalker gains Rootgate (any Forest tile within 2 of your Units).
+  - Sylphs: Aeris's Skydrop plays Flying Units next to her. New card: Second Wind (4 Mana) returns your best Unit costing 4 or less from the graveyard next to an ally; it replaces Windshear in Aeris's deck.
+  - Daemons: unchanged (Karzul's Molten Crown, Hellgate Units).
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1

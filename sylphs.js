@@ -101,6 +101,8 @@
       { move: 3, text: "Flying. First Strike. Gust (1). Move 3.", flavour: "Talons first. Then the wind." }),
     U("wings", "sylph_great_roc", "Great Roc", 6, 5, 7, { Flying: 1, Gust: 2 },
       { move: 3, text: "Flying. Gust (2). Move 3.", flavour: "Its shadow covers the valley. Its wings clear it." }),
+    S("wings", "sylph_second_wind", "Second Wind", 4, "ally", { kind: "revive", maxCost: 4 },
+      { text: "Return the most expensive Unit that costs 4 or less from your graveyard to play on an empty tile next to target allied Unit.", flavour: "The wind remembers every wing it ever carried." }),
     S("wings", "sylph_updraft", "Updraft", 1, "ally", { kind: "gain_ap", amount: 2 },
       { text: "Target allied Unit gains 2 AP this turn.", flavour: "Ride the rising air." }),
     A("wings", "sylph_stormfeather_cloak", "Stormfeather Cloak", 2, { health: 1, move: 1, keywords: { Flying: 1 } },
