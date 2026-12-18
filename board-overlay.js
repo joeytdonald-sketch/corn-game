@@ -2,11 +2,11 @@
 // One control for everything drawn over the tiles. It replaces the separate
 // "Threat Preview" toggle and the Map Filters panel:
 //
-//   Auto    - Danger when no unit is selected, Unit when one is (default)
+//   Auto    - Danger when no unit is selected, Unit when one is
 //   Danger  - where enemies can hit, shaded by how many threats reach a tile
 //   Unit    - the selected unit's ranges (the old Map Filters layers)
 //   Both    - unit ranges, with danger faded underneath
-//   Off     - a clean board
+//   Off     - a clean board (default since v0.150.2)
 //
 // The seven per-layer toggles live in a small "Layers" menu. In 3-4 player
 // games a "Danger from" picker narrows danger to one opponent. Press T to
@@ -36,9 +36,9 @@ const BO_STORAGE_KEY = "cornBoardOverlayMode";
 let boMode = (() => {
   try {
     const saved = localStorage.getItem(BO_STORAGE_KEY);
-    return BO_MODES.includes(saved) ? saved : "auto";
+    return BO_MODES.includes(saved) ? saved : "off";
   } catch {
-    return "auto";
+    return "off";
   }
 })();
 let boDangerFrom = "all";

@@ -17,6 +17,7 @@ changes; the last number goes up for fixes only.
 - Mulligan as often as you like in round 1, before you play a card. The first is free. Each one after it draws one card fewer.
 - New "▲ Keep hand up" button on the hand's title bar keeps the hand raised. Off by default, so the hand still drops down as before. Your choice is remembered.
 - Water tiles now say "−1 AP" instead of "+1 AP", which read like a bonus. Entering Water still costs 1 extra AP (Waterwalk ignores it).
+- The board overlay (danger shading and unit ranges) is now off by default. Turn it on from Overlay on the hand bar, or press T. A mode you already picked is kept.
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1
