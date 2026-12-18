@@ -79,11 +79,17 @@
 
   function showBanner() {
     if (!outdated()) { document.getElementById("versionBanner")?.remove(); return; }
-    if (document.getElementById("versionBanner")) return;
+    const old = document.getElementById("versionBanner");
+    if (old && old.dataset.inMatch === String(inMatch())) return;
+    old?.remove();
     const banner = document.createElement("div");
     banner.id = "versionBanner";
     banner.setAttribute("role", "alert");
-    banner.innerHTML = `<span>A new version (v${latest}) is out. This screen has v${mine()}. Reload so everyone in the room plays the same version.</span>`;
+    banner.dataset.inMatch = String(inMatch());
+    // Mid-game, everyone should finish on the version they started with.
+    banner.innerHTML = inMatch()
+      ? `<span>A new version (v${latest}) is out; this game is on v${mine()}. Finish this game, then everyone reload before the next one.</span>`
+      : `<span>A new version (v${latest}) is out. This screen has v${mine()}. Reload so everyone in the room plays the same version.</span>`;
     const reload = document.createElement("button");
     reload.type = "button";
     reload.textContent = "Reload";
@@ -92,7 +98,7 @@
       url.searchParams.set("v", latest);
       location.replace(url.toString());
     });
-    banner.appendChild(reload);
+    if (!inMatch()) banner.appendChild(reload);
     document.body.appendChild(banner);
   }
 
@@ -124,8 +130,8 @@
     });
   }, true);
 
-  // Re-check every minute outside a match, so a lobby left open learns of a new build.
-  setInterval(() => { if (!inMatch()) check(); }, 60000);
+  // Re-check every minute, in a lobby or a match, so an open screen learns of a new build.
+  setInterval(check, 60000);
   setTimeout(check, 1500);
 
   // ---------------------------------------------------------------- wiring

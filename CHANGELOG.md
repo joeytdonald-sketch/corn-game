@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.4
+
+- The new-version banner now also shows during a game (checked every minute): "Finish this game, then everyone reload before the next one." Before, a game that reconnected after a deploy kept running the old rules with no warning.
+
 ## v0.150.3
 
 - Mana starts at 3 on your first turn. Your maximum still grows by 1 each turn, up to 8, but you no longer refill to full: you refill 1 on your 2nd turn, 2 on your 3rd, and so on (full again from about turn 9). Unspent Mana carries over, up to your maximum. Mana Wells and the Heartland add on top, up to 11 a turn, so they matter most in the early and middle game.
