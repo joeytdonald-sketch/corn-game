@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.147.3 (2026-12-18)
+
+- Sylphs: 18 of the 29 Sylph Units lose 1 Health (Gale Dancer 2), from 1.70 to 1.36 Health per Mana, in line with the other factions. Flying and Move are their strength; being fragile is their weakness.
+- Zephyr Mending now targets only an allied Unit on a Mountain (Heal 3, +1 AP).
+- New design doc: docs/faction_identities.md (each faction's play, theme, strengths, weaknesses, keywords; card design rules).
+
 ## v0.147.2 (2026-12-18)
 
 - Painted art for War Council, Crushing Tide, Lifebloom, Dark Tidings, Tide Augury and Read the Winds (they had placeholders).

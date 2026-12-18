@@ -1,4 +1,4 @@
-# Faction identities (v0.147.2)
+# Faction identities (v0.147.3)
 
 The yardstick for every new card and every balance change. A card belongs in a faction when it uses that faction's mechanics and plays to its strengths; it should not paper over the faction's weaknesses. Keywords are listed in full in `docs/ability_matrix.md`.
 
@@ -7,6 +7,8 @@ Card design rules:
 - A condition only adds to a fair baseline: a card with a condition is never worse than a plain card at the same cost.
 - A card that makes you pay a price (self-damage, Sacrifice) costs less.
 - A faction's weakness is covered only expensively, or by its Leader, never by cheap core cards.
+- Keywords can overlap between factions when it makes sense for the card: an occasional, card-specific exception is fine. A keyword spread widely through another faction is not.
+- Example of thinking in identity (from the designer): Daemon Sacrifice Units are strong for their cost, but to play one you destroy one of your Units and it enters on that Unit's tile.
 
 ## The five factions
 
@@ -26,19 +28,19 @@ Card design rules:
 | Nereids | 39 / 23 / 0 | 3.1 | 2.6 | 3.8 | 2.1 | 11 | 1.28 | 0.90 |
 | Elphin | 35 / 21 / 0 | 3.5 | 2.7 | 4.1 | 2.1 | 11 | 1.28 | 0.84 |
 | Daemons | 34 / 17 / 1 | 3.3 | 2.7 | 4.3 | 2.0 | 2 | 1.38 | 0.92 |
-| Sylphs | 29 / 15 / 3 | 3.3 | 2.8 | 5.0 | 2.2 | 4 | **1.70** | 0.89 |
+| Sylphs | 29 / 15 / 3 | 3.3 | 2.8 | 4.4 (was 5.0) | 2.2 | 4 | 1.36 (was 1.70) | 0.89 |
 
 Averages over each faction's playable cards (Units for the stats).
 
 ## Audit: cards against their faction's identity
 
-### 1. Sylphs are tough as well as mobile (biggest problem)
+### 1. Sylphs were tough as well as mobile (fixed in v0.147.3)
 
-Sylph Units carry 1.70 Health per Mana; every other faction sits between 1.28 and 1.38. With Flying and the best Move on top, Sylphs have no weakness, which fits their 88% win rate in the v0.147 bot run. Examples: Zephyr Sprite, Static Wisp and Cliffside Watcher are 1-Mana 1/3s with Flying; elsewhere 1-Mana Units are 1/2 or 2/1, and the only 1/3s are dedicated defenders (Shield Bearer, Rootling Guard); Spark Sentry is a 3-Mana 2/6; Peak Warden is a 4-Mana 4/7 with Flying, Taunt and Armour.
-
-Proposed: cut most Sylph Units by 1 Health (by 2 on the toughest), to about 1.35 Health per Mana. Leave Attack alone. Re-check in bots, then with players.
+Sylph Units carried 1.70 Health per Mana against 1.28 to 1.38 for every other faction, on top of Flying and the best Move: no weakness, and an 88% win rate in the v0.147 bot run. v0.147.3 cut 18 of the 29 Sylph Units by 1 Health (Gale Dancer by 2), to 1.36 Health per Mana. Attack is unchanged.
 
 ### 2. Keywords outside their home faction
+
+Decision: overlaps stay where they make sense for the card. The table is kept as a record.
 
 | Card | Faction | Keyword | Fits? | Proposal |
 | --- | --- | --- | --- | --- |
@@ -59,7 +61,7 @@ Proposed: cut most Sylph Units by 1 Health (by 2 on the toughest), to about 1.35
 | Card | Faction | Fits? | Proposal |
 | --- | --- | --- | --- |
 | Lava Bath (2 Mana: heal 3, set the tile aflame) | Daemons | Yes: it heals Flameborn Units by burning | Keep |
-| Zephyr Mending (2 Mana: heal 3, +1 AP) | Sylphs | No: covers a weakness cheaply | Cut to heal 2, or make it heal only a Unit on a Mountain |
+| Zephyr Mending (2 Mana: heal 3, +1 AP) | Sylphs | Was a cheap answer to the weakness | Done v0.147.3: targets only an allied Unit on a Mountain |
 | Cloud Shrine (3 Mana: heal 3, gains Flying) | Sylphs | Partly | Keep while Sylph Health comes down; review after |
 
 ### 4. Card draw
@@ -68,5 +70,4 @@ Every faction draws in its own way. Humanum: plain draw (War Council, Holy Light
 
 ## Open questions
 
-- Should Sylphs drop Health as proposed, or keep their Health and lose Flying on some Units?
-- Should the three keyword swaps (Imp Trickster, Tideguard Taunter, Peak Warden) go in now, or wait for player feedback?
+- Sacrifice for Daemons (see the example above): build it, with 3 or 4 new Units?

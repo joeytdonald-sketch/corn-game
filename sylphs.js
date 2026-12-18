@@ -35,11 +35,11 @@
 
   const CARDS = [
     // ---- Gale: Gust, Push and blows -----------------------------------------------------------
-    U("gale", "sylph_zephyr_sprite", "Zephyr Sprite", 1, 1, 3, { Flying: 1, Gust: 1 },
+    U("gale", "sylph_zephyr_sprite", "Zephyr Sprite", 1, 1, 2, { Flying: 1, Gust: 1 },
       { text: "Flying. Gust (1).", flavour: "A breath of wind with opinions." }),
-    U("gale", "sylph_windcaller_adept", "Windcaller Adept", 2, 1, 4, { Ranged: 2, Gust: 1 },
+    U("gale", "sylph_windcaller_adept", "Windcaller Adept", 2, 1, 3, { Ranged: 2, Gust: 1 },
       { text: "Ranged (2). Gust (1).", flavour: "She points, and the wind obeys." }),
-    U("gale", "sylph_gale_dancer", "Gale Dancer", 2, 2, 5, { Gust: 1, Tailwind: 1 },
+    U("gale", "sylph_gale_dancer", "Gale Dancer", 2, 2, 3, { Gust: 1, Tailwind: 1 },
       { text: "Gust (1). Tailwind.", flavour: "Her steps stir the air. Her partners stir the battlefield." }),
     U("gale", "sylph_gale_lancer", "Gale Lancer", 3, 3, 4, { Flying: 1, Gust: 1 },
       { move: 3, text: "Flying. Gust (1). Move 3.", flavour: "The lance hits. The wind finishes the job." }),
@@ -57,13 +57,13 @@
       { text: "Equipped Unit gains +1 Attack and Gust (1).", flavour: "Twin blades that sing the wind's song." }),
 
     // ---- Storm: Static and Chain lightning ----------------------------------------------------
-    U("storm", "sylph_static_wisp", "Static Wisp", 1, 1, 3, { Flying: 1, Static: 1 },
+    U("storm", "sylph_static_wisp", "Static Wisp", 1, 1, 2, { Flying: 1, Static: 1 },
       { text: "Flying. Static (1).", flavour: "Touch it. Go on. Everyone does once." }),
-    U("storm", "sylph_stormcrow", "Stormcrow", 2, 2, 3, { Flying: 1, Static: 1 },
+    U("storm", "sylph_stormcrow", "Stormcrow", 2, 2, 2, { Flying: 1, Static: 1 },
       { move: 3, text: "Flying. Static (1). Move 3.", flavour: "Crows gather before a storm. These ones bring it." }),
-    U("storm", "sylph_storm_acolyte", "Storm Acolyte", 2, 2, 4, { Static: 1 },
+    U("storm", "sylph_storm_acolyte", "Storm Acolyte", 2, 2, 3, { Static: 1 },
       { text: "Static (1).", flavour: "Her hair stands on end. So will yours." }),
-    U("storm", "sylph_spark_sentry", "Spark Sentry", 3, 2, 6, { Taunt: 1, Static: 1 },
+    U("storm", "sylph_spark_sentry", "Spark Sentry", 3, 2, 5, { Taunt: 1, Static: 1 },
       { text: "Taunt. Static (1).", flavour: "It hums. It crackles. It holds the pass." }),
     U("storm", "sylph_tempest_mage", "Tempest Mage", 4, 2, 5, { Ranged: 2, Static: 1 },
       { text: "Ranged (2). Static (1).", flavour: "Every spell she casts, the storm answers twice." }),
@@ -85,17 +85,17 @@
       { text: "Equipped Unit gains +1 Attack and Static (1).", flavour: "A shield that strikes back before you do." }),
 
     // ---- Wings: Flying, speed and Tailwind ------------------------------------------------------
-    U("wings", "sylph_skyborn_scout", "Skyborn Scout", 1, 2, 2, { Flying: 1 },
+    U("wings", "sylph_skyborn_scout", "Skyborn Scout", 1, 2, 1, { Flying: 1 },
       { move: 3, text: "Flying. Move 3.", flavour: "First to the fight. First to the feast." }),
-    U("wings", "sylph_kite_rider", "Kite Rider", 2, 2, 3, { Flying: 1 },
+    U("wings", "sylph_kite_rider", "Kite Rider", 2, 2, 2, { Flying: 1 },
       { move: 3, text: "Flying. Move 3.", flavour: "Silk, string and nerve." }),
     U("wings", "sylph_wind_runner", "Wind Runner", 3, 2, 4, { Tailwind: 1 },
       { move: 3, text: "Tailwind. Move 3.", flavour: "Run with her and you'll never tire." }),
     U("wings", "sylph_thunderhawk", "Thunderhawk", 3, 3, 3, { Flying: 1, FirstStrike: 1 },
       { move: 3, text: "Flying. First Strike. Move 3.", flavour: "It dives faster than the thunder that follows." }),
-    U("wings", "sylph_windborne_herald", "Windborne Herald", 3, 2, 5, { Flying: 1, Tailwind: 1 },
+    U("wings", "sylph_windborne_herald", "Windborne Herald", 3, 2, 4, { Flying: 1, Tailwind: 1 },
       { text: "Flying. Tailwind.", flavour: "Where she flies, the whole host follows faster." }),
-    U("wings", "sylph_skyguard_captain", "Skyguard Captain", 4, 3, 6, { Flying: 1, Tailwind: 1 },
+    U("wings", "sylph_skyguard_captain", "Skyguard Captain", 4, 3, 5, { Flying: 1, Tailwind: 1 },
       { text: "Flying. Tailwind.", flavour: "Wing to wing, and never a feather out of place." }),
     U("wings", "sylph_swooping_harrier", "Swooping Harrier", 4, 4, 4, { Flying: 1, FirstStrike: 1, Gust: 1 },
       { move: 3, text: "Flying. First Strike. Gust (1). Move 3.", flavour: "Talons first. Then the wind." }),
@@ -107,19 +107,19 @@
       { text: "Equipped Unit gains +1 Health, +1 Move and Flying.", flavour: "Woven from the feathers of a hundred storms." }),
 
     // ---- Peaks: Mountains, Perch and Cragcall ----------------------------------------------------
-    U("peaks", "sylph_cliffside_watcher", "Cliffside Watcher", 1, 1, 3, { Flying: 1, Perch: 1 },
+    U("peaks", "sylph_cliffside_watcher", "Cliffside Watcher", 1, 1, 2, { Flying: 1, Perch: 1 },
       { text: "Flying. Perch.", flavour: "From up there, she sees everything coming." }),
-    U("peaks", "sylph_cloud_sentinel", "Cloud Sentinel", 2, 2, 4, { Flying: 1, Taunt: 1, Perch: 1 },
+    U("peaks", "sylph_cloud_sentinel", "Cloud Sentinel", 2, 2, 3, { Flying: 1, Taunt: 1, Perch: 1 },
       { move: 1, text: "Flying. Taunt. Perch. Move 1.", flavour: "It guards the high passes. It has never been passed." }),
-    U("peaks", "sylph_crag_archer", "Crag Archer", 3, 2, 5, { Ranged: 2, Flying: 1, Perch: 1 },
+    U("peaks", "sylph_crag_archer", "Crag Archer", 3, 2, 4, { Ranged: 2, Flying: 1, Perch: 1 },
       { text: "Ranged (2). Flying. Perch.", flavour: "Arrows fall further from a mountaintop." }),
-    U("peaks", "sylph_crag_hermit", "Crag Hermit", 3, 3, 5, { Flying: 1, Taunt: 1, Cragcall: 1 },
+    U("peaks", "sylph_crag_hermit", "Crag Hermit", 3, 3, 4, { Flying: 1, Taunt: 1, Cragcall: 1 },
       { text: "Flying. Taunt. Cragcall.", flavour: "He sings to the stone, and the stone stands up." }),
-    U("peaks", "sylph_peak_warden", "Peak Warden", 4, 4, 7, { Flying: 1, Taunt: 1, Armour: 1, Perch: 1 },
+    U("peaks", "sylph_peak_warden", "Peak Warden", 4, 4, 6, { Flying: 1, Taunt: 1, Armour: 1, Perch: 1 },
       { move: 1, text: "Flying. Taunt. Armour (1). Perch. Move 1.", flavour: "The mountain has a guardian. The guardian has a mountain." }),
     U("peaks", "sylph_eyrie_sniper", "Eyrie Sniper", 5, 3, 5, { Ranged: 3, Flying: 1, Perch: 1 },
       { text: "Ranged (3). Flying. Perch.", flavour: "Three valleys away, and still too close." }),
-    U("peaks", "sylph_thunderpeak_colossus", "Thunderpeak Colossus", 5, 5, 8, { Flying: 1, Armour: 1, Perch: 1, Cragcall: 1 },
+    U("peaks", "sylph_thunderpeak_colossus", "Thunderpeak Colossus", 5, 5, 7, { Flying: 1, Armour: 1, Perch: 1, Cragcall: 1 },
       { move: 1, text: "Flying. Armour (1). Perch. Cragcall. Move 1.", flavour: "A mountain that decided to come down and fight." }),
     S("peaks", "sylph_raise_the_crag", "Raise the Crag", 1, "tile", [{ kind: "crag" }, { kind: "draw", amount: 1 }],
       { targetRange: 3, text: "Range 3. An empty tile becomes a Mountain (not Water, a Mana Well, a Building or a player zone). Draw a card.", flavour: "The ground rises up to meet the sky." }),
@@ -129,14 +129,25 @@
       { text: "Heal (3). Target allied Unit gains Flying.", flavour: "Pray at the summit, and leave with wings." }),
 
     // ---- Core -----------------------------------------------------------------------------------
-    U("core", "sylph_windwall_guardian", "Windwall Guardian", 4, 3, 7, { Taunt: 1, Tailwind: 1 },
+    U("core", "sylph_windwall_guardian", "Windwall Guardian", 4, 3, 6, { Taunt: 1, Tailwind: 1 },
       { text: "Taunt. Tailwind.", flavour: "A wall of wind. Nothing passes it except allies, faster." }),
     S("core", "sylph_windshear", "Windshear", 2, "enemy", { kind: "damage", amount: 2 },
       { text: "Deal 2 damage.", flavour: "Air, sharpened." }),
     S("core", "sylph_zephyr_mending", "Zephyr Mending", 2, "ally", [{ kind: "heal", amount: 3 }, { kind: "gain_ap", amount: 1 }],
-      { text: "Heal (3). Target allied Unit gains 1 AP this turn.", flavour: "A cool breeze, and the wound is gone." })
+      { text: "Target an allied Unit on a Mountain. Heal (3). It gains 1 AP this turn.", flavour: "A cool breeze off the peak, and the wound is gone.", targetOnMountain: true })
   ];
   for (const card of CARDS) addCard(card, "sylphs-v0.131");
+
+  // v0.147.3: cards marked targetOnMountain only target Units standing on a Mountain
+  // (Sylphs heal on the peaks; it was a cheap answer to their weakness elsewhere).
+  if (typeof legalSpellTargets === "function") {
+    const previousTargets = legalSpellTargets;
+    legalSpellTargets = function (cardId, owner, source) {
+      const list = previousTargets.apply(this, arguments);
+      if (!window.CARD_DB?.[cardId]?.targetOnMountain) return list;
+      return (list || []).filter((u) => u?.pos && terrainAt(u.pos) === Terrain.MOUNTAIN);
+    };
+  }
 
   // ---- Leaders ----------------------------------------------------------------------------------
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
