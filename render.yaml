@@ -3,7 +3,7 @@ services:
     name: corn-game-playtest
     runtime: node
     region: frankfurt
-    plan: free
+    plan: starter # $7/month, no spin-down (switched 2026-12-18)
     buildCommand: npm ci && npm run check
     startCommand: npm start
     healthCheckPath: /health
