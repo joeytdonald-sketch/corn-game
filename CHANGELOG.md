@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.5 (2026-12-18)
+
+Faster start, no flash of the old layout.
+
+- About 40 old add-on patches each redrew the whole screen while the page loaded (~1.5 s of the 1.8 s spent in game.js). They now wait, and one redraw happens when every script has loaded (boot-done.js). game.js start-up: 1.8 s -> 0.24 s; page ready at ~1 s instead of ~3.5 s.
+- A short "Loading The Corn Game..." screen shows until then, instead of the bare starting layout. If a script ever fails, the loading screen still clears after at most 8 seconds.
+
 ## v0.148.4 (2026-12-18)
 
 Much less bandwidth per player.

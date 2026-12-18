@@ -282,7 +282,7 @@ function resetGame() {
   mode = "unit";
   startTurn("P1", true);
   setMessage("Select a unit or card. v0.36 starter playtest pack is ready.");
-  render();
+  bootRender();
 }
 
 function drawCard(playerId) {
@@ -321,7 +321,7 @@ function endTurn() {
   spellProgress = null;
   mode = "unit";
   startTurn(next);
-  render();
+  bootRender();
 }
 
 function applyUpkeep(playerId) {
@@ -1044,7 +1044,7 @@ function selectUnit(unitId) {
   mode = "unit";
   legalCache = { ...emptyLegalCache(), moves: legalMoves(unit), attacks: legalAttacks(unit) };
   setMessage(`${unit.name} selected.`);
-  render();
+  bootRender();
 }
 function selectCard(index) {
   const player = activePlayer();
@@ -1070,7 +1070,7 @@ function selectCard(index) {
   if (card.type === "Unit") setMessage(`${card.name} selected. Click a cyan-highlighted player-zone tile or Encampment.`);
   else if (card.type === "Spell") setMessage(`${card.name} selected. First click an allied Unit/Leader as the spell source.`);
   else setMessage(`${card.name} selected. Click a purple-highlighted target.`);
-  render();
+  bootRender();
 }
 
 function onHexClick(h) {
@@ -1441,6 +1441,15 @@ function renderHeader() {
     winnerBannerEl.classList.toggle("hidden", !state.winner);
   }
 }
+// v0.148.5: while the page is still loading, the ~40 add-on patches each asked
+// for a full redraw (~1.5 s in all). They now mark one as wanted, and
+// boot-done.js draws once when every script has loaded. After that this is a
+// plain render().
+function bootRender() {
+  if (window.__cornBooting) { window.__cornBootRenderPending = true; return; }
+  render();
+}
+
 function render() {
   if (mode === "unit" && selectedUnitId) {
     const unit = selectedUnit();
@@ -1476,14 +1485,14 @@ function render() {
 function drawForActivePlayer() {
   if (state.winner) return setMessage(`Game over — ${state.winner} has won.`);
   drawCard(state.activePlayer);
-  render();
+  bootRender();
 }
 function addManaForActivePlayer() {
   const p = activePlayer();
   p.manaCurrent = Math.min(10, p.manaCurrent + 1);
   p.manaMax = Math.max(p.manaMax, p.manaCurrent);
   log(`${state.activePlayer} gains +1 test Mana (${p.manaCurrent}/${p.manaMax}).`);
-  render();
+  bootRender();
 }
 
 
@@ -1548,7 +1557,7 @@ function importCardObject(card) {
   activePlayer().hand.push(card.id);
   log(`${state.activePlayer} imports ${card.name} to hand.`);
   setMessage(`${card.name} imported and added to ${state.activePlayer}'s hand.`);
-  render();
+  bootRender();
 }
 function handleCardJsonImport(file) {
   if (!file) return;
@@ -1956,7 +1965,7 @@ function saveCreatorCardToLibrary() {
   if (errors.length) return setMessage(`Card cannot be saved: ${errors.join(" ")}`);
   window.CARD_DB[card.id] = card;
   setMessage(`${card.name} saved to Card Library for this browser session.`);
-  render();
+  bootRender();
 }
 function addCreatorCardToHand() {
   const card = renderCardCreatorPreview();
@@ -1967,7 +1976,7 @@ function addCreatorCardToHand() {
   log(`${state.activePlayer} adds custom card ${card.name} to hand.`);
   if (typeof setCreatorMode === "function") setCreatorMode("edit", card.id, false);
   setMessage(`${card.name} added to ${state.activePlayer}'s hand and saved to the session Card Library.`);
-  render();
+  bootRender();
 }
 function downloadText(filename, text, type = "application/json") {
   const blob = new Blob([text], { type });
@@ -2190,7 +2199,7 @@ function saveCreatorCardAsNew() {
   window.CARD_DB[newId] = card;
   setCreatorMode("edit", newId, false);
   setMessage(`${card.name} saved as new card (${newId}). Use Save Local DB or Export Card DB to preserve it.`);
-  render();
+  bootRender();
 }
 
 function updateExistingCreatorCard() {
@@ -2203,7 +2212,7 @@ function updateExistingCreatorCard() {
   window.CARD_DB[card.id] = card;
   setCreatorMode("edit", card.id, false);
   setMessage(`${card.name} updated in Card Library. Use Save Local DB or Export Card DB to preserve it.`);
-  render();
+  bootRender();
 }
 
 saveCreatorCardToLibrary = function() {
@@ -2220,7 +2229,7 @@ function duplicateCurrentCreatorCard() {
   window.CARD_DB[card.id] = card;
   loadCardIntoCreator(card, { mode: "duplicate" });
   setMessage(`${card.name} duplicated as ${card.id}.`);
-  render();
+  bootRender();
 }
 
 function newBlankCreatorCard(force = false) {
@@ -2259,7 +2268,7 @@ addCreatorCardToHand = function() {
   log(`${state.activePlayer} adds custom card ${card.name} to hand.`);
   setCreatorMode("edit", card.id, false);
   setMessage(`${card.name} added to ${state.activePlayer}'s hand and saved to the session Card Library.`);
-  render();
+  bootRender();
 };
 
 const v016BaseFilteredLibraryCards = filteredLibraryCards;
@@ -2535,7 +2544,7 @@ function applyTerrainMapToMainBoard(map, sourceLabel = "randomised") {
   mode = "unit";
   legalCache = emptyLegalCache();
   updateTerrainStats(sourceLabel);
-  render();
+  bootRender();
 }
 function terrainCounts() {
   const counts = { [Terrain.PLAINS]: 0, [Terrain.FOREST]: 0, [Terrain.WATER]: 0, [Terrain.FLOOD]: 0, [Terrain.MOUNTAIN]: 0 };
@@ -2590,7 +2599,7 @@ function restoreStarterTerrain() {
   log("Starter terrain restored. Player zones unchanged.");
   setMessage("Starter terrain restored.");
   updateTerrainStats("Starter terrain");
-  render();
+  bootRender();
 }
 function attachTerrainRandomiserControls() {
   const randomBtn = document.getElementById("randomTerrainBtn");
@@ -2890,7 +2899,7 @@ var startConfiguredMatch = function(config, options = {}) {
   showSetupScreen(false);
   setMessage(`Match started with selected decks: ${p1DeckName} vs ${p2DeckName}.`);
   updateTerrainStats(`Setup ${cfg.terrainPreset}`);
-  render();
+  bootRender();
   v026RenderDeckBuilder();
 };
 
@@ -3226,7 +3235,7 @@ function v027Concede() {
   log(`${loser} concedes. ${winner} wins!`);
   setMessage(`${loser} concedes — ${winner} wins!`);
   v027ShowTurnBanner(`${winner} wins by concession`);
-  render();
+  bootRender();
 }
 function v027MatchSummaryHtml() {
   if (!state?.winner) return "";
@@ -7772,7 +7781,7 @@ function v058TakeOverBot() {
   document.body.classList.remove("bot-turn-v058");
   v058BotLog("takeover enabled. All seats are now human-controlled.");
   v058UpdateBotPanel();
-  render();
+  bootRender();
 }
 function v058UpdateBotPanel() {
   const status = v058$("botStatusV058");
@@ -8549,7 +8558,7 @@ render = function() {
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v061ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("Mana Wells active on the left and right flanks. Occupy one at start of turn for +1 Mana.");
 })();
 
@@ -8964,7 +8973,7 @@ render = function() {
     clone.addEventListener('click', v062ExportMatchLog);
   }
   v062EnsureBoardEndTurn();
-  render();
+  bootRender();
   setMessage('v0.62 ready: compact hand, AP-ready markers, combat forecast, full analytics, win export prompt, and reliability fixes are active.');
 })();
 
@@ -9451,7 +9460,7 @@ function v065BeginCallTheTideSelected() {
   mode = "call_tide_target_v065";
   legalCache = { ...emptyLegalCache(), spellRange: cellsWithinRange(unit.pos, v065CallTheTideRange(unit)), spellTileTargets: tiles };
   setMessage(`${unit.name}: choose a non-Mountain tile within Range ${v065CallTheTideRange(unit)} to Flood. This expends all AP/action.`);
-  render();
+  bootRender();
 }
 
 function v065ResolveCallTheTide(unit, tile) {
@@ -9774,7 +9783,7 @@ render = function() {
     clone.addEventListener("click", v065ExportMatchLog);
   }
 
-  render();
+  bootRender();
   setMessage("v0.65 ready: Thalassa has Spellveil, Tide-Sovereign healing, and Expend — Call the Tide. Bot combat sense improved.");
 })();
 
@@ -10459,7 +10468,7 @@ exportMatchLog = v067ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v067ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.67 ready: previous front-end skin restored and faction-distinct portrait unit tokens enabled.");
 })();
 
@@ -10749,7 +10758,7 @@ exportMatchLog = v068ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v068ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.68 ready: tile registry, inactive future tiles, tile inspector, and Tile Gallery added. v0.69 threat preview remains in view.");
 })();
 
@@ -11147,7 +11156,7 @@ exportMatchLog = v069ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v069ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.69 ready: Tile Threat Preview shows attack, move+attack, Reactive, and spell-source danger.");
 })();
 
@@ -11318,7 +11327,7 @@ exportMatchLog = v070ExportMatchLog;
     note.innerHTML = "<strong>v0.70 art sanity:</strong> embedded card art now uses sanitized art crops; full-card renders are reserved for full-card views.";
     panel.appendChild(note);
   }
-  render();
+  bootRender();
   setMessage("v0.70 ready: card art sanitation layer active. Embedded card frames use sanitized art, not full-card renders.");
 })();
 
@@ -11788,7 +11797,7 @@ exportMatchLog = v071ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v071ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.71 ready: bot leader guard, emergency blocking, flanking, and anti-oscillation retreat logic active.");
 })();
 
@@ -12207,7 +12216,7 @@ exportMatchLog = v072ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v072ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.72 ready: spell/artifact art lookup fixed, AP-ready piece highlights, board End Turn, inspection panels, combat forecast, and win helper enabled.");
 })();
 
@@ -12423,7 +12432,7 @@ function v073EnableP2BotNow() {
   setMessage("P2 bot enabled. It will act on P2 turns.");
   v058MaybeScheduleBot?.("v0.73 enable bot now");
   v073UpdateBotRecoveryPanel();
-  render();
+  bootRender();
 }
 
 function v073KickBotIfStuck(reason = "watchdog") {
@@ -12560,7 +12569,7 @@ exportMatchLog = v073ExportMatchLog;
     clone.addEventListener("click", v073ExportMatchLog);
   }
   v073StartBotWatchdog();
-  render();
+  bootRender();
   setMessage("v0.73 ready: UI panels are minimisable, bot recovery controls added, and spell/artifact art fallback hardened.");
 })();
 
@@ -12840,7 +12849,7 @@ exportMatchLog = v074ExportMatchLog;
   v074ApplyOverlayOpacity();
   v074ThemeRailDetails();
   v074UpdateCombatRail();
-  render();
+  bootRender();
   setMessage("v0.74 ready: themed right command rail, labelled dropdowns, cleaner board, and translucent board overlays enabled.");
 })();
 
@@ -13079,7 +13088,7 @@ exportMatchLog = v075ExportMatchLog;
   v075EnsureRailStructure();
   v075TrimActionFeedToLatest();
   v075ApplyCanvaOverlayOpacity();
-  render();
+  bootRender();
   setMessage("v0.75 ready: Canva-style command rail fixed in the blank right space; board and hand remain intact.");
 })();
 
@@ -13285,7 +13294,7 @@ exportMatchLog = v076ExportMatchLog;
   }
   v076EnsureLayoutLock();
   v076TrimRailContent();
-  render();
+  bootRender();
   setMessage("v0.76 ready: Canva layout locked — top leaders, centre board, bottom hand, fixed right command rail.");
 })();
 
@@ -13493,7 +13502,7 @@ exportMatchLog = v077ExportMatchLog;
   }
   v077EnsureShell();
   v077TrimCompactRailContent();
-  render();
+  bootRender();
   setMessage("v0.77 ready: Canva layout reset shell active — top leaders, centre board, bottom hand, right command rail.");
 })();
 
@@ -13596,7 +13605,7 @@ exportMatchLog = v078ExportMatchLog;
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", v078ExportMatchLog);
   }
-  render();
+  bootRender();
   setMessage("v0.78 ready: Canva layout tuned — readable top bars, fuller hand, stronger command rail, centred board.");
 })();
 
@@ -13782,7 +13791,7 @@ exportMatchLog = v079ExportMatchLog;
     clone.addEventListener("click", v079ExportMatchLog);
   }
   v079UpdateBoardInspectionCards();
-  render();
+  bootRender();
   setMessage("v0.79 ready: inspected friendly/enemy source cards are now shown left and right of the board.");
 })();
 
@@ -14126,7 +14135,7 @@ exportMatchLog = v080ExportMatchLog;
   v080ConfigureRail();
   v080UpdateSidePanels();
   v080MoveThreatAndCombat();
-  render();
+  bootRender();
   setMessage("v0.80 ready: precise Canva layout active — stat-only side panels, no board overlays, threat/combat beside board, action feed on rail.");
 })();
 
@@ -14292,7 +14301,7 @@ exportMatchLog = v081ExportMatchLog;
   }
   v081RestoreBoardBaseLayer();
   v081PlaceInfoPanelsAsOverlays();
-  render();
+  bootRender();
   setMessage("v0.81 ready: board restored as base layer; info panels now float at board edges/background.");
 })();
 
@@ -14442,7 +14451,7 @@ exportMatchLog = v082ExportMatchLog;
   v082RemoveVictoryStripLabel();
   v082EnsureThreatBottomLeft();
   v082EnsureRailDefaults();
-  render();
+  bootRender();
   setMessage('v0.82 ready: overlay follow-up applied — victory label removed, threat preview bottom-left, fuller hand sizing, persistent card preview, and Turn Actions open.');
 })();
 
@@ -14565,7 +14574,7 @@ exportMatchLog = v083ExportMatchLog;
   }
   v083KeepLeaderBarsFixed();
   v083KeepRailOpenStates();
-  render();
+  bootRender();
   setMessage("v0.83 ready: leader bars fixed, hand sizing adjusted, Card Preview kept open/fit, and Turn Actions visible.");
 })();
 
@@ -14789,7 +14798,7 @@ exportMatchLog = v084ExportMatchLog;
     clone.addEventListener("click", v084ExportMatchLog);
   }
   v084EnsureBoardActionDock();
-  render();
+  bootRender();
   setMessage("v0.84 ready: End Turn moved near board-left and a single Card Ability button handles Call Tide, Absorb, or Expend.");
 })();
 
@@ -14997,7 +15006,7 @@ exportMatchLog = v085ExportMatchLog;
   v085LockLeaderBars();
   v085KeepRailAndDockStates();
   v085RenderSelectedShowcaseCompact();
-  render();
+  bootRender();
   setMessage("v0.85 ready: action dock moved left, leader bars locked, card preview compacted, and hand sizing tuned.");
 })();
 
@@ -15321,7 +15330,7 @@ exportMatchLog = v086ExportMatchLog;
   }
   v086BindBoardTokenInspection();
   v086UpdateInspectorsAndForecast();
-  render();
+  bootRender();
   setMessage("v0.86 ready: enemy inspector, tile threat preview, and combat forecast are repaired and inspectors moved to top board corners.");
 })();
 
@@ -15658,7 +15667,7 @@ exportMatchLog = v087ExportMatchLog;
   v087MoveToolPanelsIntoRail();
   v087EnsureThreatPreviewWorking();
   v087EnsureCombatForecastSpace();
-  render();
+  bootRender();
   setMessage("v0.87 ready: floating tool buttons moved into rail dropdowns, Card Preview moved under Action Feed, map filters added, and threat/combat panels polished.");
 })();
 
@@ -15847,7 +15856,7 @@ exportMatchLog = v088ExportMatchLog;
   v088FixMapFiltersLayout();
   v088RenderFocusedPreview();
   v088ControlTurnActionsState();
-  render();
+  bootRender();
   setMessage("v0.88 ready: Card Preview is more focused, Turn Actions no longer reopens itself, and Map Filters fit cleanly.");
 })();
 
@@ -16076,7 +16085,7 @@ exportMatchLog = v089ExportMatchLog;
   v089HideBrokenMapFilters();
   v089RebuildRailOrder();
   v089EnsurePreviewFullRailWidth();
-  render();
+  bootRender();
   setMessage("v0.89 ready: right rail width locked, Map Filters rebuilt, and Card Preview uses the full rail width.");
 })();
 
@@ -16239,7 +16248,7 @@ exportMatchLog = v090ExportMatchLog;
   }
   v090KeepRailNarrowAndPreviewOpen();
   v090RenderFullCardPreview();
-  render();
+  bootRender();
   setMessage("v0.90 ready: command rail narrowed and Card Preview now shows only the finished card render.");
 })();
 
@@ -16444,7 +16453,7 @@ exportMatchLog = v091ExportMatchLog;
   }
   v091KeepRailAndPreview();
   v091RenderFullCardPreview();
-  render();
+  bootRender();
   setMessage("v0.91 ready: command rail narrowed another 10% and Card Preview full-card render repaired.");
 })();
 
@@ -16682,7 +16691,7 @@ exportMatchLog = v092ExportMatchLog;
   v092OverrideLegacyPreviewRenderers();
   v092KeepRailPreviewOpen();
   v092RenderCardOnlyPreview();
-  render();
+  bootRender();
   setMessage("v0.92 ready: Card Preview legacy renderers overridden; full-card preview should no longer blank.");
 })();
 
@@ -16776,7 +16785,7 @@ exportMatchLog = v093ExportMatchLog;
     clone.addEventListener("click", v093ExportMatchLog);
   }
   v093KeepPreviewLength();
-  render();
+  bootRender();
   setMessage("v0.93 ready: Card Preview box length increased so the full card render is visible.");
 })();
 
@@ -16871,7 +16880,7 @@ exportMatchLog = v094ExportMatchLog;
     clone.addEventListener("click", v094ExportMatchLog);
   }
   v094KeepPreviewLength();
-  render();
+  bootRender();
   setMessage("v0.94 ready: Card Preview length increased by another 25%.");
 })();
 
@@ -16972,7 +16981,7 @@ exportMatchLog = v095ExportMatchLog;
     clone.addEventListener("click", v095ExportMatchLog);
   }
   v095KeepPreviewAndFilters();
-  render();
+  bootRender();
   setMessage("v0.95 ready: Card Preview +10% length and Map Filters +20% length.");
 })();
 
@@ -17198,7 +17207,7 @@ exportMatchLog = v096ExportMatchLog;
   v096SyncThreatGlobals();
   v096EnsureThreatPanelStillUpdates();
   v096LastThreatDecoration = v096DecorateThreatPreview();
-  render();
+  bootRender();
   setMessage("v0.96 ready: Tile Threat Preview board decorations now use boardSvg directly and redraw after render.");
 })();
 
@@ -17539,7 +17548,7 @@ exportMatchLog = v097ExportMatchLog;
   v097UpdateThreatPanelNoSpell();
   v097LastThreatDecoration = v097DecorateThreatPreviewNoSpell();
   v097RenderCardOnlyPreview();
-  render();
+  bootRender();
   setMessage("v0.97 ready: spell-source threat preview removed and leader card preview lookup improved.");
 })();
 
