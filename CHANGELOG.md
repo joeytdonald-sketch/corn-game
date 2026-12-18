@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.147.2 (2026-12-18)
+
+- Painted art for War Council, Crushing Tide, Lifebloom, Dark Tidings, Tide Augury and Read the Winds (they had placeholders).
+
 ## v0.147.1 (2026-12-18)
 
 - A deck for every Leader: 20 new 30-card decks, built from the Leader's own archetype (2 copies each), then core cards and the faction's best other cards, with a full Mana curve, at least 8 Spells and some card draw.
