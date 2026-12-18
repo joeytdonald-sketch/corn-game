@@ -337,7 +337,7 @@ export function createServer(options = {}) {
       snapshot: result.snapshot
     });
     broadcastStatus(result.roomCode);
-    if (!result.restoring?.length) {
+    if (!result.restoring?.length && result.revision >= 1) {
       // Everyone is back: send each seat the merged board.
       for (const connection of roomManager.connections(result.roomCode)) {
         const viewer = socketMembership.get(connection)?.assignedPlayer;

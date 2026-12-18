@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.9
+
+- A lobby no longer gets stuck when the server restarts (every deploy) before the match starts. Each player's screen reopens the lobby under the same room code and takes back its own seat, keeping the picks already made.
+
 ## v0.149.8
 
 - Spells look and sound like their faction. Humanum attacks fly as arrows (a volley for area spells), and their healing and blessings glow gold with a holy chant. Nereid spells splash, Daemon spells burn, Sylph spells crack with lightning or blow a gust, and Elphin spells shoot arrows, grow roots, bubble with poison or scatter leaves. With motion off, only the sounds play.

@@ -244,10 +244,37 @@ export class RoomManager {
   // Each client only sees its own hand and deck, so the first one back brings
   // the board and every later one fills in its own hidden cards; actions wait
   // until every human seat is back.
+  restoreLobby({ code, clientId, connection, seat, seatCount, botSeats }) {
+    let room = this.rooms.get(code);
+    if (room) {
+      if (this.playerForClient(room, clientId)) return this.joinRoom({ roomCode: code, clientId, connection });
+      if (room.snapshot || room.revision > 0) throw new ProtocolError("ROOM_FULL", "This room is already running.");
+    } else {
+      if (this.rooms.size >= this.maxRooms) throw new ProtocolError("SERVER_CAPACITY", "The server has reached its active room limit.");
+      const normalizedSeatCount = normalizeSeatCount(seatCount);
+      const seats = {};
+      for (const seatId of seatIdsFor(normalizedSeatCount)) seats[seatId] = null;
+      const timestamp = this.now();
+      room = {
+        code, seatCount: normalizedSeatCount, botSeats: normalizeBotSeats(botSeats, normalizedSeatCount), seats,
+        revision: 0, snapshot: null, processedActions: new Map(), createdAt: timestamp, lastActivityAt: timestamp
+      };
+      this.rooms.set(code, room);
+    }
+    if (!seatIdsFor(room.seatCount).includes(seat) || room.botSeats.has(seat)) throw new ProtocolError("INVALID_SEAT", "Invalid seat for this room.");
+    if (room.seats[seat]) throw new ProtocolError("SEAT_TAKEN", "That seat was already taken.");
+    room.seats[seat] = { clientId, connection, connected: true, disconnectedAt: null };
+    room.lastActivityAt = this.now();
+    return this.membershipResult(room, seat, true);
+  }
+
   restoreRoom({ roomCode, clientId, connection = null, seat, seatCount, botSeats = null, revision, snapshot }) {
     validateClientId(clientId);
     const code = normalizeRoomCode(roomCode);
     if (!/^[A-Z0-9]{4}$/.test(code)) throw new ProtocolError("INVALID_ROOM_CODE", "Invalid room code.");
+    // v0.149.9: a lobby (not started yet) lost to a restart comes back empty, and
+    // each player who was in it gets their own seat back.
+    if (!snapshot && revision === 0) return this.restoreLobby({ code, clientId, connection, seat, seatCount, botSeats });
     if (!snapshot || typeof snapshot !== "object" || !snapshot.state?.players || !Number.isInteger(revision) || revision < 1) {
       throw new ProtocolError("INVALID_SNAPSHOT", "A restore needs the match snapshot and its revision.");
     }

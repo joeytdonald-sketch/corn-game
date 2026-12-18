@@ -510,6 +510,9 @@
           : "The server restarted; room " + online.roomCode + " restored. Play on.";
       }
       online.noticeState = "connected";
+    } else if (message.restored) {
+      // v0.149.9: a lobby reopened after a restart: keep this screen's picks as they are.
+      online.notice = "The server restarted; lobby " + online.roomCode + " reopened. Players rejoin automatically.";
     } else if (online.assignedPlayer === "P1" && typeof showNewMatchSetup === "function") {
       showNewMatchSetup();
     } else if (typeof showSetupScreen === "function") {
@@ -617,6 +620,25 @@
             setNotice("The server restarted. Restoring room " + online.roomCode + " from this screen's copy…", "connecting");
             break;
           } catch (error) { /* fall through to the normal error path */ }
+        }
+        // v0.149.9: same for a lobby that hadn't started: get this seat back in the same room code.
+        if (message.code === "ROOM_NOT_FOUND" && online.active && !online.roomStarted && !online.restoreTried
+          && online.assignedPlayer && online.roomCode && socketIsOpen()) {
+          online.restoreTried = true;
+          try {
+            send({
+              type: "RESTORE_ROOM",
+              roomCode: online.roomCode,
+              clientId: online.clientId,
+              seat: online.assignedPlayer,
+              seatCount: online.seatCount,
+              botSeats: online.botSeats?.length ? online.botSeats : null,
+              revision: 0,
+              snapshot: null
+            });
+            setNotice("The server restarted. Reopening lobby " + online.roomCode + "…", "connecting");
+            break;
+          } catch (error) { /* fall through */ }
         }
         if (message.code === "ROOM_RESTORING") {
           if (online.pendingAction) restoreCanonical(message.message);
