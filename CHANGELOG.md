@@ -12,6 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.0 (2026-12-18)
+
+Finishers: one alternative win card per faction, in all four of its Leader decks (1 copy each).
+
+- Daemons, The Burning Pact (6 Mana): needs 3+ of your Elder Demons on the board; target one. Every tile inside the shape your Elders mark out is set aflame for 3 rounds. Six new Elder Demons (5 to 7 Mana, high Attack, Flameborn, Ignite, Last Wish), one of each in every Daemon Leader deck.
+- Nereids, Call of the Old God (10 Mana): needs 50% of the board under Water or Flood. Summons the Old God: 20 Attack, 20 Health, Move 3, Range 2, Titanic, Slumber (1), Abyssal Reach (attacks any enemy on Water or Flood, at any range).
+- Elphin, The World Tree Awakens (10 Mana): needs 30% of the board to be Forest. Summons the World Tree: 0/30, Titanic, Taunt (2), Rootspread (each turn Forest spreads 1 hex further from it and enemies outside Forest gain Poison 2).
+- Humanum, Legion's March (7 Mana): needs 5+ Shield or Taunt Units in one connected line. The line marches up to 3 hexes toward the nearest enemy Leader as one, then each Unit attacks.
+- Sylphs, Heaven's Wrath (8 Mana): needs 8+ Spells in your graveyard. Deals that much damage to an enemy, then Chains to the nearest enemy within 2 for half, and so on.
+- New keywords: Slumber (can't act until it wakes), Titanic (can't be Stunned or Rooted), Elder, Abyssal Reach, Rootspread. A finisher that can't be cast yet says why.
+- Combat forecast: Slayer: Heal now counts against a Last Wish blast.
+- Art prompts for the 13 new cards: docs/art_prompts_v0_148.md.
+
 ## v0.147.4 (2026-12-18)
 
 - Clicking a Unit's portrait now works for attacks and ability targets, not just the sliver of tile around it. With one of your Units selected, clicking a highlighted enemy's portrait attacks it (before, it only inspected the enemy). The same goes for Absorb and Leader or Unit ability targets.

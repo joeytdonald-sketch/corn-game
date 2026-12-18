@@ -71,3 +71,16 @@ Every faction draws in its own way. Humanum: plain draw (War Council, Holy Light
 ## Open questions
 
 - Sacrifice for Daemons (see the example above): build it, with 3 or 4 new Units?
+
+## Finishers (v0.148)
+
+One alternative win card per faction, each built from its identity and each with a setup the opponent can see and fight.
+
+| Faction | Finisher | Setup | Payoff | Counterplay |
+| --- | --- | --- | --- | --- |
+| Daemons | The Burning Pact | 3 to 6 Elder Demons on the board | Everything inside their shape burns for 3 rounds | Kill Elders before the shape is big |
+| Nereids | Call of the Old God | 50% of the board Water or Flood | The Old God, 20/20, hits anything on water | Drain the water; strike while it Slumbers |
+| Elphin | The World Tree Awakens | 30% of the board Forest | The World Tree spreads Forest and Poisons all outside it | Burn or clear Forest; fight inside the woods |
+| Humanum | Legion's March | 5 Shield or Taunt Units in a connected line | The line marches 3 hexes and attacks | Break the line; block its path |
+| Sylphs | Heaven's Wrath | 8 Spells in the graveyard | Chain lightning for that much damage | Rush the fragile Sylphs early |
+

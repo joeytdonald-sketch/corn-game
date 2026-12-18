@@ -309,6 +309,11 @@
       if (adjacent && f.targetDies) out.lastWishToAttacker = keywordValue(target, "LastWishBlast", 0);
       out.attackerDamageTaken = f.attackerDamageTaken + out.lastWishToAttacker;
       out.attackerDies = attacker.health <= out.attackerDamageTaken;
+      // v0.148: an attacker that survives the blast heals after it with Slayer: Heal.
+      if (out.lastWishToAttacker && !out.attackerDies && hasKeyword(attacker, "SlayerHeal")) {
+        const room = (attacker.maxHealth || attacker.health) - (attacker.health - out.attackerDamageTaken);
+        out.attackerDamageTaken -= Math.min(keywordValue(attacker, "SlayerHeal", 1), out.lastWishToAttacker, room);
+      }
       if (adjacent && out.attackerDies && !f.targetDies) {
         out.lastWishToTarget = keywordValue(attacker, "LastWishBlast", 0);
         if (out.lastWishToTarget && target.health <= f.damage + out.lastWishToTarget) out.targetDies = true;

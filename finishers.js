@@ -1,0 +1,412 @@
+// v0.148 Finishers: one alternative win card per faction (designer request:
+// "I want each deck to have an alternative win condition card").
+//
+// Each is a slow, telegraphed finisher built from the faction's identity. The
+// opponent can see it coming and fight the setup.
+//   Daemons   The Burning Pact: needs 3+ of your Elder Demons on the board.
+//             Every tile inside the shape they mark out is set aflame.
+//             Six new Elder Demons (5 to 7 Mana) come with it.
+//   Nereids   Call of the Old God: needs half the board under Water or Flood.
+//             Summons the Old God (20/20), who can strike anything on water.
+//   Elphin    The World Tree Awakens: needs 30% of the board to be Forest.
+//             Summons the World Tree, which spreads Forest and Poisons enemies
+//             outside it every turn.
+//   Humanum   Legion's March: needs 5+ Shield or Taunt Units in one connected
+//             line. The whole line marches 3 hexes forward together, then each
+//             Unit attacks.
+//   Sylphs    Heaven's Wrath: needs 8+ Spells in your graveyard. Lightning for
+//             that much damage, halving as it Chains from enemy to enemy.
+// New keywords: Slumber (can't act until it wakes), Titanic (can't be Stunned
+// or Rooted), Elder, Abyssal Reach, Rootspread.
+(function () {
+  "use strict";
+
+  const VERSION = "0.148.0";
+  const db = window.CARD_DB;
+  const helpers = window.CornNewCards;
+  if (!db || !window.DECK_DB || !window.LEADER_DB) return;
+
+  // Tuning knobs (also on window.CornFinishers.tuning for the simulator).
+  const tuning = { elderMin: 3, pactRounds: 3, waterShare: 0.5, forestShare: 0.3, legionMin: 5, marchSteps: 3, spellsNeeded: 8, wrathReach: 2 };
+
+  const elder = (id, name, cost, attack, health, keywords, text, flavour, extra = {}) => ({
+    id, name, faction: "Daemons", type: "Unit", cost, attack, health, move: 2, range: 1, archetype: "core",
+    keywords: { Elder: 1, ...keywords }, text: `Elder Demon. ${text}`, flavour, ...extra
+  });
+
+  const CARDS = [
+    // ---- Daemons: six Elder Demons, strong for their cost, high Attack, no healing.
+    elder("daemon_elder_of_cinders", "Elder of Cinders", 5, 5, 6, { Flameborn: 1, Ignite: 1 }, "Flameborn. Ignite.",
+      "Older than the pit, and still hungry."),
+    elder("daemon_elder_of_ash", "Elder of Ash", 5, 4, 7, { Flameborn: 1, LastWishInferno: 1 }, "Flameborn. Last Wish: set its tile and every tile next to it aflame.",
+      "Where it falls, nothing grows for an age."),
+    elder("daemon_elder_of_embers", "Elder of Embers", 5, 4, 6, { Ignite: 1 }, "Ignite. Move 3.",
+      "The first spark of every fire was its idea.", { move: 3 }),
+    elder("daemon_elder_of_the_pyre", "Elder of the Pyre", 6, 6, 6, { Ignite: 1, LastWishBlast: 2 }, "Ignite. Last Wish: deal 2 damage to each enemy next to it.",
+      "It keeps the bones of every war it lit."),
+    elder("daemon_elder_of_brimstone", "Elder of Brimstone", 6, 5, 7, { Flameborn: 1, Ignite: 1, LastWishIgnite: 1 }, "Flameborn. Ignite. Last Wish: set its tile aflame.",
+      "Sulphur on its breath, and a crown of smoke."),
+    elder("daemon_elder_of_the_abyss", "Elder of the Abyss", 7, 7, 8, { Flameborn: 1, Ignite: 1, LastWishInferno: 1 }, "Flameborn. Ignite. Last Wish: set its tile and every tile next to it aflame.",
+      "The pit has a bottom. This is what lives there."),
+
+    // ---- the five finishers
+    {
+      id: "daemon_the_burning_pact", name: "The Burning Pact", faction: "Daemons", type: "Spell", cost: 6, archetype: "core", finisher: "pact",
+      target: "ally", effects: [{ kind: "burning_pact" }],
+      text: "Finisher. Needs 3 or more of your Elder Demons on the board; target one. Every tile inside the shape your Elders mark out is set aflame for 3 rounds.",
+      flavour: "Six thrones, one fire, and nowhere left to stand."
+    },
+    {
+      id: "nereid_call_of_the_old_god", name: "Call of the Old God", faction: "Nereids", type: "Spell", cost: 10, archetype: "core", finisher: "oldgod",
+      target: "ally", effects: [{ kind: "summon_titan", card: "nereid_the_old_god", prefer: "water" }],
+      text: "Finisher. Needs half the board to be Water or Flood. Summon the Old God on an empty tile within 2 of target ally, on water if possible.",
+      flavour: "The sea was only ever its bed."
+    },
+    {
+      id: "elphin_the_world_tree_awakens", name: "The World Tree Awakens", faction: "Elphin", type: "Spell", cost: 10, archetype: "core", finisher: "worldtree",
+      target: "ally", effects: [{ kind: "summon_titan", card: "elphin_the_world_tree", prefer: "forest" }],
+      text: "Finisher. Needs 30% of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible.",
+      flavour: "Every root in the wood was always one tree."
+    },
+    {
+      id: "humanum_legions_march", name: "Legion's March", faction: "Humanum", type: "Spell", cost: 7, archetype: "core", finisher: "legion",
+      target: "ally", effects: [{ kind: "legion_march" }],
+      text: "Finisher. Target an allied Shield or Taunt Unit in a connected line of 5 or more of them. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
+      flavour: "Not one step back. Three forward."
+    },
+    {
+      id: "sylph_heavens_wrath", name: "Heaven's Wrath", faction: "Sylphs", type: "Spell", cost: 8, archetype: "core", finisher: "wrath",
+      target: "enemy", effects: [{ kind: "heavens_wrath" }],
+      text: "Finisher. Needs 8 or more Spells in your graveyard. Deal damage to target enemy equal to the Spells in your graveyard, then Chain: the bolt jumps to the nearest other enemy within 2, dealing half as much each jump.",
+      flavour: "Every storm you ever called, all at once."
+    },
+
+    // ---- summoned Titans (not in decks or drafts)
+    {
+      id: "nereid_the_old_god", name: "The Old God", faction: "Nereids", type: "Unit", cost: 10, attack: 20, health: 20, move: 3, range: 2,
+      archetype: "core", draftHidden: true, token: true,
+      keywords: { Titanic: 1, Slumber: 1, AbyssalReach: 1 },
+      text: "Titanic. Slumber (1). Abyssal Reach: can attack any enemy standing on Water or Flood, at any range.",
+      flavour: "It does not rise. The sea falls away from it."
+    },
+    {
+      id: "elphin_the_world_tree", name: "The World Tree", faction: "Elphin", type: "Unit", cost: 10, attack: 0, health: 30, move: 0, range: 1,
+      archetype: "core", draftHidden: true, token: true,
+      keywords: { Titanic: 1, Taunt: 2, Rootspread: 1 },
+      text: "Titanic. Taunt (2). Rootspread: at the start of your turn, Forest spreads 1 hex further from it, and every enemy Unit not in Forest gains Poison (2).",
+      flavour: "Its shade is the whole world now."
+    }
+  ];
+
+  const KEYWORDS = {
+    Elder: ["Daemons", "An Elder Demon. The Burning Pact needs 3 or more of them on the board."],
+    Slumber: ["Status", "Can't move, attack or use actions until it wakes. Slumber (1): it sleeps through your next turn."],
+    Titanic: ["Combat", "A god-sized Unit. Can't be Stunned or Rooted."],
+    AbyssalReach: ["Nereids", "Can attack any enemy standing on Water or Flood, at any range."],
+    Rootspread: ["Elphin", "At the start of your turn, Forest spreads 1 hex further from this Unit, and every enemy Unit not in Forest gains Poison (2)."]
+  };
+  for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text };
+  }
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Slumber = KEYWORDS.Slumber[1];
+
+  // ---- register the cards -----------------------------------------------------------
+  for (const card of CARDS) {
+    if (db[card.id]) continue;
+    if (helpers?.placeholderArt) {
+      const art = helpers.placeholderArt(card);
+      const picture = { mode: "linked", src: art, fit: "cover", placeholder: true };
+      const vanity = { frame: card.type, texture: card.faction.toLowerCase(), watermark: card.faction };
+      helpers.lockPicture(vanity, ["art", "thumbnail", "cardRender"], picture);
+      const entry = { ...card, cardId: card.id, artist: "Placeholder", placeholderArt: true };
+      helpers.lockPicture(entry, ["artOnlySrc", "thumbnailSrc", "cardRenderSrc", "image"], art);
+      helpers.lockPicture(entry, ["vanity"], vanity);
+      db[card.id] = entry;
+    } else {
+      db[card.id] = { ...card, cardId: card.id };
+    }
+  }
+
+  // ---- board measures ---------------------------------------------------------------
+  const isWater = (h) => { const t = terrainAt(h); return t === Terrain.WATER || t === Terrain.FLOOD; };
+  const isForest = (h) => terrainAt(h) === Terrain.FOREST;
+  function boardShare(test) {
+    const cells = typeof mainBoardCells === "function" ? mainBoardCells() : [];
+    if (!cells.length) return 0;
+    return cells.filter(test).length / cells.length;
+  }
+  const elders = (owner) => allies(owner).filter((u) => hasKeyword(u, "Elder"));
+  const graveSpells = (owner) => (state.players[owner]?.graveyard || []).filter((id) => db[id]?.type === "Spell" && !db[id]?.finisher).length;
+  const shieldWall = (u) => hasKeyword(u, "Shield") || hasKeyword(u, "Taunt");
+  function legionOf(start) {
+    if (!start || !shieldWall(start)) return [];
+    const group = [start];
+    const pool = allies(start.owner).filter(shieldWall);
+    for (let i = 0; i < group.length; i++) {
+      for (const u of pool) if (!group.includes(u) && distance(u.pos, group[i].pos) === 1) group.push(u);
+    }
+    return group;
+  }
+  const pct = (x) => `${Math.round(x * 100)}%`;
+
+  // Why a finisher can't be cast now (null when it can).
+  function blocker(card, owner) {
+    switch (card?.finisher) {
+      case "pact": { const n = elders(owner).length; return n >= tuning.elderMin ? null : `needs ${tuning.elderMin} Elder Demons on the board (you have ${n})`; }
+      case "oldgod": { const s = boardShare(isWater); return s >= tuning.waterShare ? null : `needs ${pct(tuning.waterShare)} of the board under Water or Flood (it is ${pct(s)})`; }
+      case "worldtree": { const s = boardShare(isForest); return s >= tuning.forestShare ? null : `needs ${pct(tuning.forestShare)} of the board to be Forest (it is ${pct(s)})`; }
+      case "wrath": { const n = graveSpells(owner); return n >= tuning.spellsNeeded ? null : `needs ${tuning.spellsNeeded} Spells in your graveyard (you have ${n})`; }
+      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} Shield or Taunt Units in one connected line`;
+      default: return null;
+    }
+  }
+
+  if (typeof legalSpellTargets === "function") {
+    const previousTargets = legalSpellTargets;
+    legalSpellTargets = function (cardId, owner, source) {
+      const list = previousTargets.apply(this, arguments);
+      const card = db[cardId];
+      if (!card?.finisher) return list;
+      if (blocker(card, owner)) return [];
+      if (card.finisher === "pact") return (list || []).filter((u) => hasKeyword(u, "Elder"));
+      if (card.finisher === "legion") return (list || []).filter((u) => legionOf(u).length >= tuning.legionMin);
+      return list;
+    };
+  }
+  if (typeof v028ExplainSpellTargetIssue === "function") {
+    const previousExplain = v028ExplainSpellTargetIssue;
+    v028ExplainSpellTargetIssue = function (cardId, owner) {
+      const card = db[cardId];
+      const why = card?.finisher ? blocker(card, owner) : null;
+      if (why) return `${card.name} ${why}.`;
+      return previousExplain.apply(this, arguments);
+    };
+  }
+
+  // ---- geometry for the Burning Pact -------------------------------------------------
+  const toXY = (h) => ({ x: h.q + h.r / 2, y: h.r * Math.sqrt(3) / 2 });
+  function hull(points) {
+    const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+    if (p.length < 3) return p;
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const lower = [], upper = [];
+    for (const pt of p) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], pt) <= 0) lower.pop(); lower.push(pt); }
+    for (const pt of p.slice().reverse()) { while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], pt) <= 0) upper.pop(); upper.push(pt); }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+  function segDist(pt, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / len)) : 0;
+    return Math.hypot(pt.x - (a.x + t * dx), pt.y - (a.y + t * dy));
+  }
+  function insideShape(pt, poly) {
+    if (poly.length === 1) return Math.hypot(pt.x - poly[0].x, pt.y - poly[0].y) < 0.01;
+    for (let i = 0; i < poly.length; i++) if (segDist(pt, poly[i], poly[(i + 1) % poly.length]) < 0.01) return true;
+    if (poly.length < 3) return false;
+    let sign = 0;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const c = (b.x - a.x) * (pt.y - a.y) - (b.y - a.y) * (pt.x - a.x);
+      if (Math.abs(c) < 1e-9) continue;
+      if (!sign) sign = Math.sign(c); else if (Math.sign(c) !== sign) return false;
+    }
+    return true;
+  }
+
+  function placeTitan(tokenId, target, prefer, owner) {
+    const token = db[tokenId];
+    const good = prefer === "water" ? isWater : prefer === "forest" ? isForest : () => false;
+    const spots = allCells()
+      .filter((h) => isPlayableCell(h) && !unitAt(h) && terrainAt(h) !== Terrain.MOUNTAIN && distance(h, target.pos) <= 2)
+      .sort((a, b) => (good(b) - good(a)) || (distance(a, target.pos) - distance(b, target.pos)));
+    if (!spots.length) { log(`No room for ${token.name}.`); return null; }
+    const unit = makeUnitFromCard(token, owner, spots[0]);
+    unit.remainingAP = 0;
+    unit.attacksMade = 1;
+    if (token.keywords?.Slumber) unit.statuses.Slumber = { name: "Slumber", value: token.keywords.Slumber, duration: null };
+    state.units.push(unit);
+    log(`${token.name} rises at (${spots[0].q},${spots[0].r}).`);
+    return unit;
+  }
+
+  function nearestEnemyLeader(owner, from) {
+    return enemies(owner).filter((u) => u.type === "Leader").sort((a, b) => distance(a.pos, from) - distance(b.pos, from))[0] || null;
+  }
+
+  // ---- effects ------------------------------------------------------------------------
+  const previousResolve = resolveSingleSpellEffect;
+  resolveSingleSpellEffect = function (card, effect, target, source) {
+    const kind = effect?.kind;
+    const owner = state.activePlayer;
+    try {
+      if (kind === "burning_pact") {
+        const shape = hull(elders(owner).map((u) => toXY(u.pos)));
+        const lit = [];
+        for (const h of allCells()) {
+          if (!isPlayableCell(h) || !insideShape(toXY(h), shape)) continue;
+          if (window.CornDaemons?.ignite?.(h, null, owner)) {
+            state.flames[key(h.q, h.r)].until = state.turnNumber + tuning.pactRounds;
+            lit.push(h);
+          }
+        }
+        log(`${card.name}: ${elders(owner).length} Elders set ${lit.length} tiles aflame for ${tuning.pactRounds} rounds.`);
+        return;
+      }
+      if (kind === "summon_titan") { placeTitan(effect.card, target, effect.prefer, owner); return; }
+      if (kind === "legion_march") { legionMarch(card, target, owner); return; }
+      if (kind === "heavens_wrath") {
+        let amount = graveSpells(owner);
+        const struck = [];
+        let current = target;
+        while (current && amount >= 1) {
+          dealDamage(null, current, amount, card.name);
+          struck.push(current);
+          const from = current.pos;
+          amount = Math.floor(amount / 2);
+          current = enemies(owner)
+            .filter((u) => !struck.includes(u) && !hasKeyword(u, "Cloak") && distance(u.pos, from) <= tuning.wrathReach)
+            .sort((a, b) => distance(a.pos, from) - distance(b.pos, from))[0];
+        }
+        log(`${card.name} strikes ${struck.length} enem${struck.length === 1 ? "y" : "ies"}.`);
+        return;
+      }
+    } catch (error) { console.warn("finishers:", kind, error); return; }
+    return previousResolve.apply(this, arguments);
+  };
+
+  function legionMarch(card, target, owner) {
+    const group = legionOf(target);
+    const foe = nearestEnemyLeader(owner, target.pos);
+    if (!foe || group.length < tuning.legionMin) return;
+    let best = 0;
+    DIRECTIONS.forEach((d, i) => {
+      const n = { q: target.pos.q + d.q, r: target.pos.r + d.r };
+      const b = DIRECTIONS[best];
+      if (distance(n, foe.pos) < distance({ q: target.pos.q + b.q, r: target.pos.r + b.r }, foe.pos)) best = i;
+    });
+    const dir = DIRECTIONS[best];
+    let steps = 0;
+    // The line steps as one: every Unit moves together, or the march halts.
+    for (let s = 0; s < tuning.marchSteps; s++) {
+      const dests = group.map((u) => ({ q: u.pos.q + dir.q, r: u.pos.r + dir.r }));
+      const clear = group.every((u, i) => {
+        const n = dests[i], there = unitAt(n);
+        if (!isPlayableCell(n) || (there && !group.includes(there))) return false;
+        return terrainAt(n) !== Terrain.MOUNTAIN || hasKeyword(u, "Flying");
+      });
+      if (!clear) break;
+      group.forEach((u, i) => { u.pos = dests[i]; });
+      steps++;
+    }
+    for (const u of group) u.facing = best;
+    let hits = 0;
+    for (const u of group) {
+      if (!u.alive || u.statuses?.Stun) continue;
+      let foes = enemies(owner).filter((e) => distance(u.pos, e.pos) <= u.range && !hasKeyword(e, "Cloak"));
+      const pressure = typeof tauntPressure === "function" ? tauntPressure(u) : [];
+      if (pressure.length) foes = foes.filter((e) => pressure.some((p) => p.id === e.id));
+      const victim = foes.sort((a, b) => a.health - b.health)[0];
+      if (!victim) continue;
+      resolveAttack(u, victim, { reactive: false });
+      cleanupDead();
+      hits++;
+      if (state.winner) break;
+    }
+    log(`${card.name}: ${group.length} Units march ${steps} hex${steps === 1 ? "" : "es"} and make ${hits} attack${hits === 1 ? "" : "s"}.`);
+  }
+
+  // ---- Slumber, Titanic, Abyssal Reach ---------------------------------------------------
+  const previousCanAct = canActWith;
+  canActWith = function (unit) {
+    const err = previousCanAct.apply(this, arguments);
+    if (err) return err;
+    if (unit?.statuses?.Slumber) return `${unit.name} is in Slumber.`;
+    return null;
+  };
+
+  const previousApplyStatus = applyStatus;
+  applyStatus = function (unit, name) {
+    if (unit && hasKeyword(unit, "Titanic") && (name === "Stun" || name === "Root")) {
+      log(`${unit.name} is Titanic: it can't be ${name === "Stun" ? "Stunned" : "Rooted"}.`);
+      return;
+    }
+    return previousApplyStatus.apply(this, arguments);
+  };
+
+  const previousLegalAttacks = legalAttacks;
+  legalAttacks = function (unit) {
+    const list = previousLegalAttacks.apply(this, arguments) || [];
+    if (!unit || !hasKeyword(unit, "AbyssalReach")) return list;
+    if (canActWith(unit) || unit.remainingAP < 1 || unit.attacksMade >= 1) return list;
+    if (typeof tauntPressure === "function" && tauntPressure(unit).length) return list;
+    const extra = enemies(unit.owner).filter((e) => isWater(e.pos) && !hasKeyword(e, "Cloak") && !list.some((x) => x.id === e.id));
+    return list.concat(extra);
+  };
+  const previousAttackUnit = attackUnit;
+  attackUnit = function (attacker, target) {
+    if (attacker && target && hasKeyword(attacker, "AbyssalReach") && isWater(target.pos) && distance(attacker.pos, target.pos) > attacker.range) {
+      const range = attacker.range;
+      attacker.range = 99;
+      try { return previousAttackUnit.apply(this, arguments); } finally { attacker.range = range; }
+    }
+    return previousAttackUnit.apply(this, arguments);
+  };
+
+  // ---- start of turn: Slumber wears off, the World Tree grows -------------------------------
+  const previousStartTurn = startTurn;
+  startTurn = function (playerId) {
+    const result = previousStartTurn.apply(this, arguments);
+    try {
+      for (const u of allies(playerId)) {
+        const sl = u.statuses?.Slumber;
+        if (sl) {
+          if (sl.value > 0) sl.value -= 1;
+          else { delete u.statuses.Slumber; log(`${u.name} wakes from its Slumber.`); }
+        }
+        if (hasKeyword(u, "Rootspread")) {
+          u.rootRadius = (u.rootRadius || 0) + 1;
+          let grown = 0;
+          for (const h of allCells()) {
+            if (!isPlayableCell(h) || distance(h, u.pos) > u.rootRadius || terrainAt(h) !== Terrain.PLAINS) continue;
+            state.terrain[key(h.q, h.r)] = Terrain.FOREST;
+            grown++;
+          }
+          const poisoned = enemies(playerId).filter((e) => !isForest(e.pos));
+          for (const e of poisoned) {
+            const cur = e.statuses.Poison;
+            e.statuses.Poison = { name: "Poison", value: Math.max(cur?.value || 0, 2), duration: cur?.duration ?? null };
+          }
+          log(`${u.name}: Forest spreads ${grown} tile${grown === 1 ? "" : "s"}; ${poisoned.length} enem${poisoned.length === 1 ? "y is" : "ies are"} Poisoned (2).`);
+        }
+      }
+    } catch (error) { console.warn("finishers startTurn:", error); }
+    return result;
+  };
+
+  // ---- put each faction's finisher in its four Leader decks ----------------------------------
+  const PACKAGES = {
+    Daemons: ["daemon_the_burning_pact", "daemon_elder_of_cinders", "daemon_elder_of_ash", "daemon_elder_of_embers", "daemon_elder_of_the_pyre", "daemon_elder_of_brimstone", "daemon_elder_of_the_abyss"],
+    Nereids: ["nereid_call_of_the_old_god"],
+    Elphin: ["elphin_the_world_tree_awakens"],
+    Humanum: ["humanum_legions_march"],
+    Sylphs: ["sylph_heavens_wrath"]
+  };
+  for (const deck of Object.values(window.DECK_DB)) {
+    if (!deck?.leaderDeck || !PACKAGES[deck.faction]) continue;
+    const add = PACKAGES[deck.faction].filter((id) => db[id] && !deck.cardIds.includes(id));
+    if (!add.length) continue;
+    const anchor = window.LEADER_DB[deck.leader]?.archetype;
+    const count = (id) => deck.cardIds.filter((x) => x === id).length;
+    // Cut second copies first, outside the Leader's archetype, most expensive first.
+    for (let i = 0; i < add.length; i++) {
+      const pick = [...new Set(deck.cardIds)]
+        .filter((id) => !PACKAGES[deck.faction].includes(id))
+        .sort((a, b) => (count(b) > 1) - (count(a) > 1) || (db[a].archetype === anchor) - (db[b].archetype === anchor) || (db[b].cost || 0) - (db[a].cost || 0))[0];
+      deck.cardIds.splice(deck.cardIds.lastIndexOf(pick), 1);
+    }
+    deck.cardIds.push(...add);
+    if (window.CornLeaderDecks?.decks?.[deck.leader]) window.CornLeaderDecks.decks[deck.leader] = deck.cardIds;
+  }
+
+  window.CornFinishers = { version: VERSION, tuning, cards: CARDS.map((c) => c.id), blocker, boardShare, legionOf };
+})();
