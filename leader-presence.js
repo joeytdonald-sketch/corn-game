@@ -36,6 +36,8 @@
         player.presenceBonusThisTurn = tuning.mana;
         log(`${playerId} gains +${tuning.mana} Mana from Leader's Presence (${leader.name} is in the Heartland).`);
       }
+      // v0.150.2: base Mana stops at 8; Wells and the Heartland add on top, up to 10 a turn.
+      if (player && player.manaCurrent > 10) player.manaCurrent = 10;
     } catch (error) { console.warn("leader-presence: bonus failed", error); }
     return result;
   };

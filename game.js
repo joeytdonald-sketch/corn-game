@@ -296,7 +296,8 @@ function drawCard(playerId) {
 function startTurn(playerId, first = false) {
   state.activePlayer = playerId;
   const player = state.players[playerId];
-  player.manaMax = Math.min(10, player.manaMax + 1);
+  // v0.150.2: base Mana stops at 8; Mana Wells and the Heartland take you to 10.
+  player.manaMax = Math.min(8, player.manaMax + 1);
   player.manaCurrent = player.manaMax;
   for (const unit of allies(playerId)) {
     unit.remainingAP = unit.move;
