@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.0
+
+- A real victory screen. The winning Leader rises in the middle in a burst of light in their faction's colour, with confetti and a choir. They trash-talk every player they beat, by name, in their faction's voice. A few of the match's numbers sit underneath, with ⤓ Log and "Back to the board".
+
 ## v0.149.9
 
 - A lobby no longer gets stuck when the server restarts (every deploy) before the match starts. Each player's screen reopens the lobby under the same room code and takes back its own seat, keeping the picks already made.
