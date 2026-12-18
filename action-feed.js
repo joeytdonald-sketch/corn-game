@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.135.0";
+  const VERSION = "0.149.2";
   const MAX_LINES = 500;
   let observer = null;
   let drawing = false;
@@ -41,6 +41,10 @@
         font-size: 11px; cursor: pointer;
       }
       #actionFeed.af-back #afJump { display: block; }
+      /* v0.149.2: card names in the feed open that card in the previews. */
+      #actionFeed .af-card { all: unset; cursor: pointer; color: #ffd98a; font-weight: 700;
+        border-bottom: 1px dotted rgba(255, 217, 138, .7); }
+      #actionFeed .af-card:hover, #actionFeed .af-card:focus-visible { color: #fff3cf; border-bottom-style: solid; }
     `;
     document.head.appendChild(style);
   }
@@ -51,6 +55,57 @@
     try { if (typeof v031ShortenAction === "function") return v031ShortenAction(line); } catch {}
     return { text: String(line), kind: "muted" };
   }
+
+  // ---- v0.149.2: clickable card names ----------------------------------------------------
+  // Every card or Unit named in a line becomes a link; clicking it shows the card
+  // in both card previews until you click something else.
+  let nameIndex = null;
+  // Leaders live in LEADER_DB; both previews can show those too.
+  const lookup = (id) => (window.CARD_DB && CARD_DB[id]) || (window.LEADER_DB && LEADER_DB[id]) || null;
+  function names() {
+    const db = { ...(window.LEADER_DB || {}), ...(window.CARD_DB || {}) };
+    const count = Object.keys(db).length;
+    if (nameIndex && nameIndex.count === count) return nameIndex;
+    const byName = new Map();
+    for (const [id, card] of Object.entries(db)) {
+      if (!card?.name || card.name.length < 3) continue;
+      const key = esc(card.name);
+      // Prefer a playable card over a hidden token or draft copy of the same name.
+      if (!byName.has(key) || (byName.get(key).hidden && !card.draftHidden)) byName.set(key, { id, hidden: !!card.draftHidden });
+    }
+    const list = [...byName.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    nameIndex = { count, byName, re: list.length ? new RegExp(`(?<![\\w;])(${list.join("|")})(?![\\w])`, "g") : null };
+    return nameIndex;
+  }
+  function linkNames(escaped) {
+    const { byName, re } = names();
+    if (!re) return escaped;
+    return escaped.replace(re, (m) => {
+      const hit = byName.get(m);
+      return hit ? `<button type="button" class="af-card" data-card-id="${esc(hit.id)}" title="Show ${m} in the card preview">${m}</button>` : m;
+    });
+  }
+
+  let pinned = null;
+  function showCard(cardId) {
+    pinned = cardId && lookup(cardId) ? cardId : null;
+    try { window.CornBoardSide?.showCard?.(pinned); } catch (error) { console.warn("action-feed: side preview failed", error); }
+    try { if (typeof v103RenderCardPreview === "function") v103RenderCardPreview(); } catch (error) { console.warn("action-feed: preview failed", error); }
+  }
+  if (typeof v103CurrentPreviewInfo === "function") {
+    const previousInfo = v103CurrentPreviewInfo;
+    v103CurrentPreviewInfo = function () {
+      const card = pinned && lookup(pinned);
+      // A copy, so the preview doesn't treat it as a card in your hand.
+      if (card) return { cardId: pinned, card: { ...card }, label: card.name, isLeader: card.type === "Leader", source: "action-feed" };
+      return previousInfo.apply(this, arguments);
+    };
+  }
+  // Clicking anywhere else (board, hand, buttons) goes back to the normal preview.
+  document.addEventListener("click", (event) => {
+    if (!pinned || event.target?.closest?.("#actionFeed")) return;
+    showCard(null);
+  }, true);
 
   function atBottom(feed) {
     return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 24;
@@ -65,7 +120,7 @@
           const item = shorten(line);
           const full = String(line);
           const title = full !== item.text ? ` title="${esc(full)}"` : "";
-          return `<div class="feed-line ${esc(item.kind)}"${title}>${esc(item.text)}</div>`;
+          return `<div class="feed-line ${esc(item.kind)}"${title}>${linkNames(esc(item.text))}</div>`;
         }).join("") + `<button type="button" id="afJump">Jump to latest ↓</button>`
       : '<div class="feed-line muted">Match actions will appear here.</div>';
     drawing = true;
@@ -95,6 +150,8 @@
       feed.classList.toggle("af-back", readingBack);
     }, { passive: true });
     feed.addEventListener("click", (event) => {
+      const link = event.target?.closest?.(".af-card");
+      if (link) { showCard(link.dataset.cardId); return; }
       if (event.target?.id !== "afJump") return;
       readingBack = false;
       feed.scrollTop = feed.scrollHeight;
@@ -113,5 +170,5 @@
   // The feed element can be created or moved by later layout code.
   setInterval(() => { if (!document.getElementById("actionFeed")?.dataset.afWatched) init(); }, 1500);
 
-  window.CornActionFeed = { version: VERSION, redraw: draw };
+  window.CornActionFeed = { version: VERSION, redraw: draw, showCard };
 })();

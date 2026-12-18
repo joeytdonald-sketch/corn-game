@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.149.2 (2026-12-18)
+
+- Card and Leader names in the Action Feed are now gold links. Click one to show that card in both card previews (left and right), so you don't have to remember what it does. Clicking anywhere else goes back to the normal preview.
+
 ## v0.149.1 (2026-12-18)
 
 - Debuffs are much clearer on the card previews. The right-hand Card Preview showed none at all; it now has a red Debuffs box listing each one with its icon, damage or turns left, and what it does. The left card preview shows the same box instead of plain keyword-style chips. Covers Poison, Stun, Root, Silence, Nullify, Revealed (Cloak suppressed), Asleep (Slumber), and standing in an enemy's fire (Burning).

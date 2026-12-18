@@ -192,10 +192,16 @@
   }
 
   // What the preview should show right now, or null to keep the last one.
+  // v0.149.2: a card clicked in the action feed (cleared by any other click).
+  let feedCard = null;
   function previewSource() {
     if (hoverHandIndex != null) {
       const card = cardFor(viewerHand()[hoverHandIndex]);
       if (card) return { kind: "hand", card, seat: state.activePlayer, label: "In hand" };
+    }
+    if (feedCard) {
+      const card = cardFor(feedCard);
+      if (card) return { kind: "feed", card, label: "From the action feed" };
     }
     const sel = selectedHandIndex();
     if (sel != null) {
@@ -382,5 +388,5 @@
   bind();
   wrapRender();
   update();
-  window.CornBoardSide = { version: VERSION, update };
+  window.CornBoardSide = { version: VERSION, update, showCard(id) { feedCard = id || null; if (!feedCard && lastPreview?.kind === "feed") lastPreview = null; update(); } };
 })();
