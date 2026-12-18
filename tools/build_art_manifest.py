@@ -45,8 +45,18 @@ def existing(folder):
     return sorted(p.relative_to(ROOT).as_posix() for p in base.glob("*/*.png"))
 
 
+def make_webp():
+    """WebP copies the server sends instead of the PNGs (tools/make_webp.py)."""
+    venv = ROOT / "tools" / ".venv" / "bin" / "python"
+    if venv.exists():
+        subprocess.run([str(venv), str(ROOT / "tools" / "make_webp.py")], check=False)
+    else:
+        print("No tools/.venv: run `python3 -m venv tools/.venv && tools/.venv/bin/pip install Pillow`, then tools/make_webp.py")
+
+
 def main():
     made, missing = make_thumbnails()
+    make_webp()
     paths = [p for doc in PROMPT_DOCS if doc.exists() for p in re.findall(r"Save as `([^`]+\.png)`", doc.read_text())]
     ready = {Path(p).stem: p for p in paths if (ROOT / p).exists()}
     files = {"thumbnails": existing("thumbnails"), "cards": existing("cards"), "art": existing("art")}

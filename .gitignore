@@ -16,3 +16,6 @@ coverage/
 
 # Packaged downloads; source files and authored assets remain tracked
 *.zip
+
+# Local Python tools (Pillow for WebP)
+tools/.venv/

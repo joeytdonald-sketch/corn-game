@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.148.4 (2026-12-18)
+
+Much less bandwidth per player.
+
+- Every picture under assets/ now has a WebP copy (897 MB of PNG -> 39 MB). Card paintings are 640 px wide. The server sends the WebP whenever a browser asks for the PNG and accepts WebP, so no game code changed; the PNGs stay as the originals.
+- Caching: every file gets a content-hash ETag, so a browser checking "has this changed?" gets a tiny 304 instead of the file. Pictures are kept for a day before checking (was 5 minutes with no ETag, which meant full re-downloads).
+- tools/make_webp.py (Pillow, in tools/.venv) makes the WebP copies; tools/build_art_manifest.py runs it after new art.
+
 ## v0.148.3 (2026-12-18)
 
 - Painted art for the 16 new cards: the five finishers, six Elder Demons, the Old God, the World Tree and the three Nereid tide cards.

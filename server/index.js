@@ -1,5 +1,6 @@
 import { createReadStream } from "node:fs";
-import { realpath, stat } from "node:fs/promises";
+import { readFile, realpath, stat } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { createServer as createHttpServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -66,6 +67,16 @@ const LEGACY_ART_RELOCATIONS = new Map([
   ["assets/art/nereids/nereid_leader.png", "assets/art/leaders/nereid_leader.png"],
   ["assets/art/support/building_encampment.png", "assets/art/buildings/building_encampment.png"]
 ]);
+
+// Content hash per file, remembered until the file changes (size or time).
+const contentTags = new Map();
+async function contentTag(filePath, fileStat) {
+  const known = contentTags.get(filePath);
+  if (known && known.size === fileStat.size && known.mtimeMs === fileStat.mtimeMs) return known.tag;
+  const tag = `"${createHash("sha1").update(await readFile(filePath)).digest("base64url").slice(0, 22)}"`;
+  contentTags.set(filePath, { size: fileStat.size, mtimeMs: fileStat.mtimeMs, tag });
+  return tag;
+}
 
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
@@ -185,15 +196,37 @@ function createStaticHandler(rootDir) {
       }
       filePath = realFilePath;
 
+      // v0.148.4: a .png with a .webp beside it goes out as WebP to browsers
+      // that accept it (about 20 times smaller; no game code changes).
+      const isPng = path.extname(filePath).toLowerCase() === ".png";
+      if (isPng && /image\/webp/.test(request.headers.accept || "")) {
+        const webpPath = `${filePath.slice(0, -4)}.webp`;
+        try {
+          const webpStat = await stat(webpPath);
+          if (webpStat.isFile()) { filePath = webpPath; fileStat = webpStat; }
+        } catch { /* no WebP version: send the PNG */ }
+      }
+
       const contentType = CONTENT_TYPES.get(path.extname(filePath).toLowerCase()) || "application/octet-stream";
       const shouldRevalidate = contentType.startsWith("text/html")
         || contentType.startsWith("text/javascript")
         || contentType.startsWith("text/css");
-      response.writeHead(200, {
+      // A content-hash ETag lets a browser check "has this changed?" and get a
+      // tiny 304 back instead of the whole file. Pictures are kept for a day
+      // before that check; page code is checked every time.
+      const etag = await contentTag(filePath, fileStat);
+      const headers = {
         "Content-Type": contentType,
-        "Content-Length": fileStat.size,
-        "Cache-Control": shouldRevalidate ? "no-cache" : "public, max-age=300"
-      });
+        ETag: etag,
+        "Cache-Control": shouldRevalidate ? "no-cache" : "public, max-age=86400"
+      };
+      if (isPng) headers.Vary = "Accept";
+      if (request.headers["if-none-match"] === etag) {
+        response.writeHead(304, headers);
+        response.end();
+        return;
+      }
+      response.writeHead(200, { ...headers, "Content-Length": fileStat.size });
       if (request.method === "HEAD") {
         response.end();
         return;
