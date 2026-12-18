@@ -411,7 +411,7 @@ function msSetUpExtraSeats(cfg, n) {
       faction,
       leaderId,
       deckId,
-      manaMax: Math.max(0, (cfg.startingMana ?? 1) - 1),
+      manaMax: Math.max(0, (cfg.startingMana ?? 3) - 1),
       manaCurrent: 0,
       deck: opening.deck,
       hand: opening.hand,

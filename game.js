@@ -298,7 +298,11 @@ function startTurn(playerId, first = false) {
   const player = state.players[playerId];
   // v0.150.2: base Mana stops at 8; Mana Wells and the Heartland take you up to 11.
   player.manaMax = Math.min(8, player.manaMax + 1);
-  player.manaCurrent = player.manaMax;
+  // v0.150.3: your first turn fills up (3 Mana). After that you refill 1 on your 2nd
+  // turn, 2 on your 3rd, and so on, and unspent Mana carries over, up to your maximum.
+  player.turnsTaken = (Number(player.turnsTaken) || 0) + 1;
+  const refill = player.turnsTaken === 1 ? player.manaMax : player.turnsTaken - 1;
+  player.manaCurrent = Math.min(player.manaMax, Math.max(0, Number(player.manaCurrent) || 0) + refill);
   for (const unit of allies(playerId)) {
     unit.remainingAP = unit.move;
     unit.attacksMade = 0;
@@ -2729,7 +2733,7 @@ function v025TipCell(owner) {
 function readSetupConfig() {
   const seed = (v025El("setupTerrainSeed")?.value || "corn-v025").trim() || "corn-v025";
   const handSize = Math.max(1, Math.min(10, parseInt(v025El("setupHandSize")?.value || "5", 10) || 5));
-  const startingMana = Math.max(0, Math.min(10, parseInt(v025El("setupStartingMana")?.value || "1", 10) || 1));
+  const startingMana = Math.max(0, Math.min(10, parseInt(v025El("setupStartingMana")?.value || "3", 10) || 3));
   return {
     version: V025_VERSION,
     createdAt: new Date().toISOString(),
