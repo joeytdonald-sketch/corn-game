@@ -423,6 +423,15 @@ function msSetUpExtraSeats(cfg, n) {
     state.units.push(leader);
     log(`${seat}: ${faction} (${LEADER_DB[leaderId]?.name || leaderId}) joins the match.`);
   }
+  // v0.150.6: more players means more damage coming at each Leader, so Leaders get
+  // a third more Health in 3-player and half again in 4-player.
+  const toughness = { 3: 4 / 3, 4: 1.5 }[n] || 1;
+  for (const leader of state.units.filter(u => u.type === "Leader" && !u.msToughened)) {
+    leader.maxHealth = Math.round(leader.maxHealth * toughness);
+    leader.health = leader.maxHealth;
+    leader.msToughened = toughness;
+  }
+  if (toughness > 1) log(`Leaders have ${n === 3 ? "a third" : "half"} more Health in a ${n}-player match.`);
   msEnsureConnectivity();
   v061EnsureManaWellTerrain();
   state.manaWells = v061ManaWellSummary();
@@ -683,11 +692,60 @@ function msFitBoardView() {
     msBoardFitted = false;
     return;
   }
-  const box = board.getBBox();
-  if (!box.width || !box.height) return;
-  const pad = 16;
-  board.setAttribute("viewBox", [box.x - pad, box.y - pad, box.width + pad * 2, box.height + pad * 2].map(Math.round).join(" "));
+  // v0.150.6: fit the view to the tiles themselves (not everything drawn), so the board
+  // is as big as the space allows; the Leader banners sit in the empty corners.
+  const ctm = board.getScreenCTM?.();
+  const hexes = board.querySelectorAll("polygon.hex");
+  if (!ctm || !hexes.length) return;
+  const inv = ctm.inverse();
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const hex of hexes) {
+    const r = hex.getBoundingClientRect();
+    for (const [x, y] of [[r.left, r.top], [r.right, r.bottom]]) {
+      const p = new DOMPoint(x, y).matrixTransform(inv);
+      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+    }
+  }
+  if (!Number.isFinite(x0) || x1 - x0 < 10) return;
+  // Only the part of the board not under the Command Rail (a fixed overlay on the right) counts.
+  const svgRect = board.getBoundingClientRect();
+  let right = svgRect.right;
+  for (const id of ["cg77Rail", "bfRailToggle"]) {
+    const el = document.getElementById(id);
+    if (!el) continue;
+    const st = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 120 && r.left > svgRect.left + 200 && r.left < right) right = r.left;
+  }
+  const freeW = Math.max(200, right - svgRect.left - 8), freeH = Math.max(200, svgRect.height - 8);
+  const W = x1 - x0, H = y1 - y0;
+  const scale = Math.min(freeW / W, freeH / H);
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+  const freeCx = (right - 4 - svgRect.left) / 2 + 2, freeCy = svgRect.height / 2;
+  const next = [cx - freeCx / scale, cy - freeCy / scale, svgRect.width / scale, svgRect.height / scale].map(Math.round).join(" ");
+  if (board.getAttribute("viewBox") !== next) board.setAttribute("viewBox", next);
   msBoardFitted = true;
+}
+
+// v0.150.6: in 3- and 4-player the sideways view turns 60° instead of 90°, so P2's zone sits
+// top-centre with P1 and P3 along the bottom, and nothing is lost behind the HUD.
+const MS_SIDEWAYS_ANGLE = { 3: 60, 4: 60 };
+if (typeof v053ApplyBoardOrientation === "function") {
+  const msPreviousApplyOrientation = v053ApplyBoardOrientation;
+  v053ApplyBoardOrientation = function() {
+    const result = msPreviousApplyOrientation.apply(this, arguments);
+    try {
+      const angle = MS_SIDEWAYS_ANGLE[msSeatCount()];
+      const group = svg?.querySelector("#boardOrientationGroupV053");
+      if (angle && group && v053BoardOrientation === "sideways") {
+        group.setAttribute("transform", `rotate(${angle} 520 570)`);
+        group.querySelectorAll("text[transform]").forEach(el => {
+          el.setAttribute("transform", (el.getAttribute("transform") || "").replace(/rotate\(\s*-90 /, `rotate(${-angle} `));
+        });
+      }
+    } catch (error) { console.warn("Multi-seat orientation failed", error); }
+    return result;
+  };
 }
 
 const msPreviousRenderBoard = renderBoard;

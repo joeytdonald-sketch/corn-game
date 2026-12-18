@@ -11,7 +11,7 @@
 //   Elphin    The World Tree Awakens: needs 30% of the board to be Forest.
 //             Summons the World Tree, which spreads Forest and Poisons enemies
 //             outside it every turn.
-//   Humanum   Legion's March: needs 5+ Shield or Taunt Units in one connected
+//   Humanum   Legion's March: needs 4+ Shield, Taunt or Armour Units in one connected
 //             line. The whole line marches 3 hexes forward together, then each
 //             Unit attacks.
 //   Sylphs    Heaven's Wrath: needs 8+ Spells in your graveyard. Lightning for
@@ -29,7 +29,7 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB) return;
 
   // Tuning knobs (also on window.CornFinishers.tuning for the simulator).
-  const tuning = { elderMin: 3, pactRounds: 3, waterShare: 0.5, forestShare: 0.3, legionMin: 5, marchSteps: 3, spellsNeeded: 8, wrathReach: 2 };
+  const tuning = { elderMin: 3, pactRounds: 3, waterShare: 0.5, forestShare: 0.3, legionMin: 4, marchSteps: 3, spellsNeeded: 8, wrathReach: 2 };
 
   const elder = (id, name, cost, attack, health, keywords, text, flavour, extra = {}) => ({
     id, name, faction: "Daemons", type: "Unit", cost, attack, health, move: 2, range: 1, archetype: "core",
@@ -74,7 +74,7 @@
     {
       id: "humanum_legions_march", name: "Legion's March", faction: "Humanum", type: "Spell", cost: 7, archetype: "core", finisher: "legion",
       target: "ally", effects: [{ kind: "legion_march" }],
-      text: "Finisher. Target an allied Shield or Taunt Unit in a connected line of 5 or more of them. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
+      text: "Finisher. Target an allied Shield, Taunt or Armour Unit in a connected line of 4 or more of them. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
       flavour: "Not one step back. Three forward."
     },
     {
@@ -161,7 +161,7 @@
   }
   const elders = (owner) => allies(owner).filter((u) => hasKeyword(u, "Elder"));
   const graveSpells = (owner) => (state.players[owner]?.graveyard || []).filter((id) => db[id]?.type === "Spell" && !db[id]?.finisher).length;
-  const shieldWall = (u) => hasKeyword(u, "Shield") || hasKeyword(u, "Taunt");
+  const shieldWall = (u) => hasKeyword(u, "Shield") || hasKeyword(u, "Taunt") || hasKeyword(u, "Armour");
   function legionOf(start) {
     if (!start || !shieldWall(start)) return [];
     const group = [start];
@@ -180,7 +180,7 @@
       case "oldgod": { const s = boardShare(isWater); return s >= tuning.waterShare ? null : `needs ${pct(tuning.waterShare)} of the board under Water or Flood (it is ${pct(s)})`; }
       case "worldtree": { const s = boardShare(isForest); return s >= tuning.forestShare ? null : `needs ${pct(tuning.forestShare)} of the board to be Forest (it is ${pct(s)})`; }
       case "wrath": { const n = graveSpells(owner); return n >= tuning.spellsNeeded ? null : `needs ${tuning.spellsNeeded} Spells in your graveyard (you have ${n})`; }
-      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} Shield or Taunt Units in one connected line`;
+      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} Shield, Taunt or Armour Units in one connected line`;
       default: return null;
     }
   }

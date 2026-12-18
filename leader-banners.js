@@ -21,6 +21,9 @@
     style.id = "lbStyles";
     style.textContent = `
       #leaderBanners { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
+      #leaderBanners.lb-multi .lb-portrait { width: 52px; height: 52px; }
+      #leaderBanners.lb-multi .lb-stand { gap: 3px; margin-top: 4px; }
+      #leaderBanners.lb-multi .lb-banner { padding-top: 7px; padding-bottom: 7px; }
       #leaderBanners .lb-col { position: absolute; display: flex; flex-direction: column; gap: 10px; width: var(--lb-w, 290px); }
       .lb-banner {
         --seat: #888; --gold: #e9c873; pointer-events: auto; position: relative; box-sizing: border-box;
@@ -108,7 +111,7 @@
     if (!node) {
       node = document.createElement("div");
       node.id = "leaderBanners";
-      node.innerHTML = `<div class="lb-col lb-left"></div><div class="lb-col lb-right"></div>`;
+      node.innerHTML = `<div class="lb-col lb-left"></div><div class="lb-col lb-right"></div><div class="lb-col lb-left-bottom"></div><div class="lb-col lb-right-bottom"></div>`;
       document.body.appendChild(node);
     }
     return node;
@@ -258,7 +261,9 @@
     const visible = rect && rect.width > 200 && rect.height > 200 && globalThis.state?.units?.length && !shown("setupScreen") && !shown("draftOverlay");
     node.style.display = visible ? "" : "none";
     if (!visible) return false;
-    const width = Math.max(220, Math.min(310, rect.width * 0.26));
+    const multi = seats().length > 2;
+    node.classList.toggle("lb-multi", multi);
+    const width = multi ? Math.max(200, Math.min(250, rect.width * 0.2)) : Math.max(220, Math.min(310, rect.width * 0.26));
     node.style.setProperty("--lb-w", `${Math.round(width)}px`);
     const left = node.querySelector(".lb-left");
     const right = node.querySelector(".lb-right");
@@ -274,6 +279,12 @@
       if (style.visibility !== "hidden" && style.display !== "none" && r.width > 0 && r.left < rightEdge && r.left > rect.left + width * 2) rightEdge = r.left;
     }
     right.style.left = `${Math.round(rightEdge - width - 12)}px`;
+    const leftBottom = node.querySelector(".lb-left-bottom");
+    const rightBottom = node.querySelector(".lb-right-bottom");
+    const bottom = Math.max(8, innerHeight - Math.min(rect.bottom, innerHeight) + 10);
+    leftBottom.style.bottom = rightBottom.style.bottom = `${bottom}px`;
+    leftBottom.style.left = left.style.left;
+    rightBottom.style.left = right.style.left;
     return true;
   }
 
@@ -287,8 +298,14 @@
       const html = { left: "", right: "" };
       let table = null;
       try { table = standings(); } catch { table = null; }
-      for (const seat of seats()) html[SIDE[seat]] += bannerHtml(seat, table);
-      for (const side of ["left", "right"]) {
+      // v0.150.6: with 3-4 players each Leader takes its own corner of the board, where a
+      // hex board leaves room, instead of stacking two down one side over the tiles.
+      const multi = seats().length > 2;
+      const CORNER = { P1: "left", P2: "right", P3: "left-bottom", P4: "right-bottom" };
+      const html2 = { left: "", right: "", "left-bottom": "", "right-bottom": "" };
+      for (const seat of seats()) html2[multi ? CORNER[seat] : SIDE[seat]] += bannerHtml(seat, table);
+      Object.assign(html, html2);
+      for (const side of ["left", "right", "left-bottom", "right-bottom"]) {
         const col = node.querySelector(`.lb-${side}`);
         if (col.dataset.html !== html[side]) {
           col.innerHTML = html[side];

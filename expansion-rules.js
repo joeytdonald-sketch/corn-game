@@ -727,44 +727,55 @@
   ["humanum_holy_light", "nereid_mist_veil", "nereid_siren_song", "elphin_grove_cleanse", "elphin_moonlit_veil"].forEach(window.CornAddDraw);
 
   // Draw Tailwind tiles on the board (they turn with it; labels stay upright).
-  const previousRenderWind = render;
-  render = function () {
-    const result = previousRenderWind.apply(this, arguments);
-    try { drawTailwinds(); } catch (error) { /* board not ready */ }
-    return result;
-  };
-  function drawTailwinds() {
-    const group = document.querySelector("#boardSvg #boardOrientationGroupV053") || document.getElementById("boardSvg");
-    if (!group || !live()) return;
-    group.querySelector("#twLayer")?.remove();
-    const list = state.tailwindTiles || [];
-    if (!list.length) return;
+  // v0.150.6: Tailwind is a tile effect like Flame: an overlay of wind streaks on the
+  // tile, a "0 AP" badge with the turns left, and a line in the tile panel.
+  const SEAT_WIND = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const tailwindAt = (h) => (state?.tailwindTiles || []).find((t) => t.q === h.q && t.r === h.r) || null;
+  const tailwindText = (t) => `Tailwind (${t.owner}): the first time each of ${t.owner}'s Units enters this tile in a turn, it costs 0 AP. Lasts ${t.turns} more of ${t.owner}'s turn${t.turns === 1 ? "" : "s"}.`;
+  function registerTailwindTile() {
+    const tl = window.CornTileLanguage;
+    if (!tl?.defineEffect) return false;
     const NS = "http://www.w3.org/2000/svg";
-    const layer = document.createElementNS(NS, "g");
-    layer.id = "twLayer";
-    layer.setAttribute("pointer-events", "none");
-    const a = axialToPixel({ q: 0, r: 0 }), b = axialToPixel({ q: 1, r: 0 });
-    const R = Math.hypot(b.x - a.x, b.y - a.y) * 0.45;
-    const turned = group.getAttribute?.("transform")?.match(/rotate\(\s*(-?[\d.]+)/);
-    for (const t of list) {
-      const p = axialToPixel(t);
-      const ring = document.createElementNS(NS, "circle");
-      Object.entries({ cx: p.x, cy: p.y, r: R, fill: "rgba(170, 235, 255, .16)", stroke: "#bdf0ff", "stroke-width": 2, "stroke-dasharray": "10 6", class: "tw-ring" }).forEach(([k, v]) => ring.setAttribute(k, v));
-      layer.appendChild(ring);
-      const label = document.createElementNS(NS, "text");
-      Object.entries({ x: p.x, y: p.y + R * 0.75, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#dff7ff", stroke: "#06202a", "stroke-width": 3, "paint-order": "stroke", "font-family": "system-ui, sans-serif" }).forEach(([k, v]) => label.setAttribute(k, v));
-      label.textContent = `≋ Tailwind ${t.owner}`;
-      if (turned) label.setAttribute("transform", `rotate(${-parseFloat(turned[1])} ${p.x} ${p.y})`);
-      layer.appendChild(label);
-    }
-    group.appendChild(layer);
+    const mk = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, v)); parent.appendChild(n); return n; };
+    tl.defineEffect({
+      id: "tailwind",
+      at: tailwindAt,
+      draw(layer, h, angle, t) {
+        const c = axialToPixel(h);
+        const size = Math.hypot(axialToPixel({ q: 1, r: 0 }).x - axialToPixel({ q: 0, r: 0 }).x, 0) / Math.sqrt(3);
+        const pts = Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 180) * (60 * i - 30); return `${(c.x + size * 0.96 * Math.cos(a)).toFixed(1)},${(c.y + size * 0.96 * Math.sin(a)).toFixed(1)}`; }).join(" ");
+        const g = mk("g", { class: "tw-tile", "pointer-events": "none" }, layer);
+        mk("title", {}, g).textContent = tailwindText(t);
+        mk("polygon", { points: pts, fill: "rgba(190, 240, 255, .18)", stroke: SEAT_WIND[t.owner] || "#bdf0ff", "stroke-width": 2.2, "stroke-dasharray": "7 5", class: "tw-edge" }, g);
+        // Streaks blow across the tile in screen space, whatever way the board is turned.
+        const up = mk("g", { transform: `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(-angle).toFixed(1)})` }, g);
+        [[-12, "d0"], [-3, "d1"], [6, "d2"]].forEach(([y, d], i) => {
+          mk("path", { d: `M-22 ${y} q8 -5 16 0 t16 0 t12 -2`, fill: "none", stroke: "#e6fbff", "stroke-width": 2, "stroke-linecap": "round", "stroke-opacity": .85, class: `tw-streak ${d}` }, up);
+          if (i === 1) mk("path", { d: `M16 ${y - 4} l6 2 -5 4`, fill: "none", stroke: "#e6fbff", "stroke-width": 1.8, "stroke-linecap": "round", "stroke-linejoin": "round", class: `tw-streak ${d}` }, up);
+        });
+      },
+      badge: (h, t) => ({ cls: "wind", label: `≋ 0 AP`, pips: { left: Math.min(t.turns, 2), total: 2 }, title: tailwindText(t) }),
+      row: (h, t) => `<div class="tl-row wind">≋ <b>Tailwind</b> (${t.owner}). The first time each of ${t.owner}'s Units enters this tile in a turn, it costs <b>0 AP</b>. Other players' Units move normally. Lasts ${t.turns} more of ${t.owner}'s turn${t.turns === 1 ? "" : "s"}.</div>`
+    });
     if (!document.getElementById("twStyle")) {
       const style = document.createElement("style");
       style.id = "twStyle";
-      style.textContent = "@keyframes twSpin { to { stroke-dashoffset: -64; } } #twLayer .tw-ring { animation: twSpin 2.4s linear infinite; }";
+      style.textContent = `
+        @keyframes twBlow { 0% { stroke-dashoffset: 40; opacity: 0; } 30% { opacity: 1; } 100% { stroke-dashoffset: -40; opacity: 0; } }
+        @keyframes twEdge { to { stroke-dashoffset: -48; } }
+        .tw-tile .tw-streak { stroke-dasharray: 22 40; animation: twBlow 1.8s linear infinite; }
+        .tw-tile .tw-streak.d1 { animation-delay: -.6s; } .tw-tile .tw-streak.d2 { animation-delay: -1.2s; }
+        .tw-tile .tw-edge { animation: twEdge 3s linear infinite; }
+        #tlLayer .tl-badge.wind rect { fill: rgba(6, 40, 56, .9); stroke: #9fe6ff; stroke-width: 1.4; }
+        #tlLayer .tl-badge.wind text { fill: #dff7ff; }
+        #tlLayer .tl-badge.wind .tl-pip { fill: #9fe6ff; } #tlLayer .tl-badge.wind .tl-pip.spent { fill: rgba(159, 230, 255, .25); }
+        #tlPanel .tl-row.wind { background: rgba(60, 160, 200, .16); border: 1px solid rgba(159, 230, 255, .45); }
+        @media (prefers-reduced-motion: reduce) { .tw-tile .tw-streak, .tw-tile .tw-edge { animation: none; } }`;
       document.head.appendChild(style);
     }
+    return true;
   }
+  if (!registerTailwindTile()) window.addEventListener("load", registerTailwindTile, { once: true });
 
   window.CornExpansionRules = { version: VERSION, gustPush, raiseCrag, makeForest, chainTargets, canReshape, addTailwind, pushBlocked };
 })();

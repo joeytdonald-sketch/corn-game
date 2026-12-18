@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.150.6
+
+- Tailwind tiles are drawn as a tile effect: blowing wind streaks, a dashed edge in the owner's colour, and a "≋ 0 AP" badge with pips for the turns left. The tile panel explains what it does.
+- Leaders stand out on the board: a gold crown above the token, a gold outer ring and a slow glowing halo in the seat colour.
+- 3- and 4-player: the board turns 60° so P2's zone is top-centre. The view fits the tiles to the space left of the Command Rail, so the board is as big as it can be (tiles about 89 px, up from 61–73). Each Leader's portrait takes its own corner, in a more compact size.
+- 3- and 4-player: Leaders get a third more Health in 3-player (11→15, 12→16, 13→17) and half again in 4-player (11→17, 12→18, 13→20).
+- Legion's March: Armour Units now count alongside Shield and Taunt, and the line needs 4 Units, not 5.
+- Seraphine's Benediction heals her two most damaged Units within 2 of her, and each Unit she heals gains Shield, which also lets it join Legion's March.
+- Every script tag in index.html now carries the current version, so browsers stop running cached copies of files changed in earlier releases.
+
 ## v0.150.5
 
 - Staying up to date: a screen opened from an old copy of the site reloads itself. The server now refuses to create or newly join a room from any other version, and the screen reloads to the latest one. Players already seated can always reconnect, so a game in progress survives a deploy.

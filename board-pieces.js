@@ -138,6 +138,13 @@
       #boardSvg g.unit-token line.facing, #boardSvg g.unit-token .v067-ap-text, #boardSvg .ready-ap-text-v062, #boardSvg g.unit-token .status-badge, #boardSvg g.unit-token .status-text { display: none !important; }
       #boardSvg g.unit-token[data-role="leader"] { transform-box: fill-box; transform-origin: center; transform: scale(1.14); }
       #boardSvg g.unit-token .v067-token-ring { stroke-width: 3 !important; }
+      #boardSvg g.unit-token[data-role="leader"] .v067-token-ring { stroke-width: 4.5 !important; }
+      #boardSvg .bp-leader-halo { fill-opacity: .22; stroke-width: 2; stroke-opacity: .7; animation: bpLeaderHalo 2.6s ease-in-out infinite; }
+      @keyframes bpLeaderHalo { 0%, 100% { fill-opacity: .14; stroke-opacity: .45; } 50% { fill-opacity: .3; stroke-opacity: .95; } }
+      #boardSvg .bp-leader-ring { fill: none; stroke: #f2c94c; stroke-width: 1.6; filter: drop-shadow(0 0 2px rgba(242, 201, 76, .9)); }
+      #boardSvg .bp-leader-crown path { fill: #f2c94c; stroke: #5a3d05; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .8)); }
+      #boardSvg .bp-leader-crown circle { fill: #fff3c2; stroke: #5a3d05; stroke-width: .8; }
+      @media (prefers-reduced-motion: reduce) { #boardSvg .bp-leader-halo { animation: none; } }
       ${Object.entries(SEAT_COLORS).map(([seat, color]) => `
       #boardSvg g.unit-token.${seat.toLowerCase()} .v067-token-ring { stroke: ${color} !important; }`).join("")}
       #boardSvg .bp-piece { pointer-events: none; }
@@ -325,6 +332,20 @@
         points: [pt(c.r + 9, facing), pt(c.r + 1, facing - 0.32), pt(c.r + 1, facing + 0.32)].join(" "),
         fill: seatColor, stroke: "rgba(0, 0, 0, .7)", "stroke-width": 1
       }, token);
+    }
+
+    // v0.150.6: Leaders stand out: a glowing halo in the seat colour behind the token,
+    // a gold outer ring, and a gold crown above the AP pips.
+    if (unit.type === "Leader") {
+      const halo = el("circle", { class: "bp-piece bp-leader-halo", cx: c.x, cy: c.y, r: c.r + 9, fill: seatColor, stroke: seatColor }, null);
+      token.insertBefore(halo, token.firstChild);
+      el("circle", { class: "bp-piece bp-leader-ring", cx: c.x, cy: c.y, r: c.r + 2.5 }, token);
+      const p = at(0, -c.r - 13);
+      const g = el("g", { class: "bp-piece bp-leader-crown", transform: upright(p.x, p.y, angle) }, token);
+      const x = p.x, y = p.y;
+      el("path", { d: `M${x - 9},${y + 5} L${x - 10},${y - 4} L${x - 4.5},${y} L${x},${y - 7} L${x + 4.5},${y} L${x + 10},${y - 4} L${x + 9},${y + 5} Z` }, g);
+      [[-10, -4], [0, -7], [10, -4]].forEach(([dx, dy]) => el("circle", { cx: x + dx, cy: y + dy, r: 1.7 }, g));
+      el("title", {}, g).textContent = `${unit.owner}'s Leader: if it falls, ${unit.owner} is out`;
     }
 
     // AP pips: a row along the top.
