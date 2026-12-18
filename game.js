@@ -33,7 +33,7 @@ const Terrain = {
 };
 
 const STATUS_RULES = {
-  Poison: "Takes damage at upkeep.",
+  Poison: "Poison (X): takes X damage at the start of each of its owner's turns. Poison from a Spell lasts the number of turns shown; Poison from a Unit's attack lasts until Cleansed or Purged. A new Poison replaces the old one.",
   Root: "Cannot move between tiles; may still attack.",
   Stun: "Cannot move, attack, or use actions.",
   Silence: "Loses printed and keyword abilities.",
@@ -624,6 +624,8 @@ function healUnit(unit, amount) {
   else log(`${unit.name} is already at full Health (${unit.health}/${unit.maxHealth}).`);
 }
 function applyStatus(unit, name, value = 0, duration = null) {
+  // v0.150.2: Poison spells never set a value, so their Poison dealt 0 damage. Poison is always at least 1.
+  if (name === "Poison" && !(Number(value) > 0)) value = 1;
   unit.statuses[name] = { name, value, duration };
   const durationText = duration != null ? ` for ${duration} turn${duration === 1 ? "" : "s"}` : "";
   log(`${unit.name} gains ${name}${value ? ` (${value})` : ""}${durationText}. ${statusRuleText(name)}`);

@@ -39,7 +39,7 @@
   // v0.149.1: the card previews list these too (debuffBlock below).
   const PANEL_DEBUFFS = new Set([...DEBUFFS, "CloakSuppressed", "Slumber"]);
   const STATUS_HELP = {
-    Poison: (v) => `Poisoned: takes ${v.value || 1} damage at the start of its owner's turn until Cleansed or Purged.`,
+    Poison: (v) => `Poisoned: takes ${v.value || 1} damage at the start of its owner's turn, ${v.duration != null ? `${v.duration} more turn${v.duration === 1 ? "" : "s"}` : "until Cleansed or Purged"}.`,
     Stun: () => "Stunned: can't move, attack or use actions.",
     Root: () => "Rooted: can't move, but can still attack.",
     Silence: () => "Silenced: loses its keywords and abilities.",

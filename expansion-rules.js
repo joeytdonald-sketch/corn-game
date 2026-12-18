@@ -559,7 +559,7 @@
     Cloak: ["Status", "Can't be attacked or targeted by enemy Spells. Attacking breaks Cloak until the start of your next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated."],
     FirstStrike: ["Combat", "When it attacks, it never takes retaliation, even if the defender survives."],
     Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit."],
-    Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. A new Poison replaces the old one."],
+    Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. Poison from a Spell deals X damage a turn for the number of turns shown. A new Poison replaces the old one."],
     Shield: ["Combat", "Shield (X): attacks from its 3 front hexes deal X less damage (a hit from a Unit with Attack still deals at least 1). Facing matters."],
     Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected: Spells reach 2, or the range they state, plus Conduit."],
     Thorns: ["Combat", "Thorns (X): when it survives an attack, it deals X damage to the attacker."],

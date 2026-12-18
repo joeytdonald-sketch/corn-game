@@ -670,7 +670,7 @@ Object.assign(window.CARD_DB, {
     cost: 2,
     target: "enemy",
     effect: { kind: "damage_status", amount: 1, status: "Poison", duration: 2 },
-    text: "Deal 1 damage. Poison (1)."
+    text: "Deal 1 damage. Poison (1): 1 damage at the start of each of its owner's turns, for 2 turns."
   },
   elphin_forest_ambush: {
     id: "elphin_forest_ambush",

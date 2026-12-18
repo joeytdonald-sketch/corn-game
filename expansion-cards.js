@@ -84,7 +84,7 @@
       { text: "Cloak (1). First Strike.", flavour: "A cloud of ink, a flash of steel, and nothing more." }),
     S(N, "assassins", "nereid_paralytic_sting", "Paralytic Sting", 3, "enemy",
       [{ kind: "damage_status", amount: 1, status: "Poison", value: 1, duration: 2 }, { kind: "status", status: "Stun", duration: 1 }],
-      { text: "Deal 1 damage. Poison (1). Stun (1).", flavour: "First the sting. Then the stillness." }),
+      { text: "Deal 1 damage. Poison (1) for 2 turns: 1 damage at the start of each of its owner's turns. Stun (1).", flavour: "First the sting. Then the stillness." }),
     U(N, "assassins", "nereid_wreck_siren", "Wreck Siren", 4, 3, 3, { Ranged: 2, Poison: 1, Cloak: 1 },
       { text: "Ranged (2). Poison (1). Cloak (1).", flavour: "Ships hear her and turn for the rocks." }),
     U(N, "assassins", "nereid_moray_ambusher", "Moray Ambusher", 3, 3, 2, { Waterwalk: 1, Poison: 1, Cloak: 1 },
