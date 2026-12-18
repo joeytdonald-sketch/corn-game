@@ -7,12 +7,12 @@
 //   full    - mana available this turn
 //   spent   - a slot you have, already used this turn
 //   bonus   - extra mana from Mana Wells this turn (teal, spent first)
-//   locked  - slots up to the 10-mana cap you have not reached yet (bonus
-//             pips borrow these, so the row stays 10 wide)
+//   locked  - slots up to the 8-mana base cap you have not reached yet (bonus
+//             pips borrow these, then extend the row, up to 11)
 // Hovering or selecting a card in hand lights up the pips it would spend,
 // and marks any shortfall in red.
 
-const MP_MANA_CAP = 10;
+const MP_MANA_CAP = 8; // v0.150.2: base Mana stops at 8; bonus pips extend the row up to 11
 const MP_ANIM_MS = 700;
 
 let mpHoverIndex = null;

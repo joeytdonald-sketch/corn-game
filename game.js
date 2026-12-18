@@ -296,7 +296,7 @@ function drawCard(playerId) {
 function startTurn(playerId, first = false) {
   state.activePlayer = playerId;
   const player = state.players[playerId];
-  // v0.150.2: base Mana stops at 8; Mana Wells and the Heartland take you to 10.
+  // v0.150.2: base Mana stops at 8; Mana Wells and the Heartland take you up to 11.
   player.manaMax = Math.min(8, player.manaMax + 1);
   player.manaCurrent = player.manaMax;
   for (const unit of allies(playerId)) {
@@ -989,7 +989,7 @@ function resolveSingleSpellEffect(card, effect, target, source = null) {
   else if (kind === "gain_mana") {
     const amount = Math.max(1, Number(effect.amount || 1));
     const p = activePlayer();
-    p.manaCurrent = Math.min(10, p.manaCurrent + amount);
+    p.manaCurrent = Math.min(11, p.manaCurrent + amount);
     p.manaMax = Math.max(p.manaMax, p.manaCurrent);
     log(`${state.activePlayer} gains ${amount} Mana from ${card.name}.`);
   }

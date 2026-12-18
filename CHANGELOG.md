@@ -34,7 +34,7 @@ changes; the last number goes up for fixes only.
   - Sylphs: Aeris's Skydrop plays Flying Units next to her. New card: Second Wind (4 Mana) returns your best Unit costing 4 or less from the graveyard next to an ally; it replaces Windshear in Aeris's deck.
   - Daemons: unchanged (Karzul's Molten Crown, Hellgate Units).
 - Flying added to Voltaris, Windcaller Adept, Gale Dancer and Wind Runner, so Sylphs aren't walled in by their own Mountains. Cyclone Elemental, Spark Sentry, Windwall Guardian and Storm Acolyte stay grounded.
-- Base Mana now stops at 8 instead of 10. Mana Wells and the Heartland add on top, up to 10 a turn, so holding the middle is how you reach your biggest turns, but you aren't forced to.
+- Base Mana now stops at 8 instead of 10. Mana Wells and the Heartland add on top, up to 11 a turn (room for future 11-cost cards), so holding the middle is how you reach your biggest turns, but you aren't forced to.
 - Version check: a screen running an older version than the server shows a banner with a Reload button, and can't create or join a room until it reloads. Everyone in a room now plays the same build.
 
 ## v0.150.1

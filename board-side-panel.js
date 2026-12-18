@@ -160,7 +160,7 @@
     // hides; keep a copy here so a log can be saved any time, not only at the end.
     const exportBtn = `<button type="button" class="bs-export" title="Download this match's log (JSON). Works any time, including after the match ends.">⤓ Log</button>`;
     // v0.149.6: a big round counter, so the turn number can't be missed.
-    return `<div class="bs-turn-line"><span class="bs-round" title="Round ${esc(state.turnNumber)}: every player takes one turn per round. Mana grows by 1 each round, up to 8. Mana Wells and the Heartland add more, up to 10 a turn."><small>Round</small><b>${esc(state.turnNumber)}</b></span>${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
+    return `<div class="bs-turn-line"><span class="bs-round" title="Round ${esc(state.turnNumber)}: every player takes one turn per round. Mana grows by 1 each round, up to 8. Mana Wells and the Heartland add more, up to 11 a turn."><small>Round</small><b>${esc(state.turnNumber)}</b></span>${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
   }
 
   function leadersHtml() {
