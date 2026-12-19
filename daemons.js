@@ -28,7 +28,7 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers) return;
 
   // Tuning knobs (also on window.CornDaemons.tuning for simulator experiments).
-  const tuning = { flameRounds: 2, flameDamage: 2, flameHeal: 1 };
+  const tuning = { flameRounds: 2, flameDamage: 1, flameHeal: 1 };
 
   // ---- cards ------------------------------------------------------------------
   const unit = (id, name, cost, attack, health, extra) => ({
@@ -146,13 +146,13 @@
   // ---- faction metadata and keyword text --------------------------------------------
   if (window.FACTION_DB?.Daemons) window.FACTION_DB.Daemons.theme = "flame, sacrifice, Last Wish, Flameborn";
   const KEYWORDS = {
-    Flameborn: "Flame tiles heal this Unit 1 at the start of your turn instead of dealing 2 damage.",
+    Flameborn: "Flame tiles heal this Unit 1 at the start of your turn instead of dealing 1 damage.",
     Ignite: "When this Unit deals combat damage, the damaged Unit's tile is set aflame.",
     LastWishBlast: "Last Wish: deal X damage to each enemy next to this Unit when it dies.",
     LastWishIgnite: "Last Wish: set this Unit's tile aflame when it dies.",
     LastWishInferno: "Last Wish: set this Unit's tile and every tile next to it aflame when it dies.",
     BrimstoneThrone: "At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it.",
-    Flame: "A tile aflame: at the start of your turn, your Units on it take 2 damage (Flameborn heal 1 instead). A flame never hurts the Units of the player who lit it. Burns out after 2 rounds. Fire boils away a Flood tile and takes its place; real Water never burns. Flood puts it out."
+    Flame: "A tile aflame: at the start of your turn, your Units on it take 1 damage (Flameborn heal 1 instead). A flame never hurts the Units of the player who lit it. Burns out after 2 rounds. Fire boils away a Flood tile and takes its place; real Water never burns. Flood puts it out."
   };
   for (const [name, text] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: name === "Flame" ? "Terrain" : "Daemons", text };

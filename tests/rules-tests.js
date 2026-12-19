@@ -374,12 +374,12 @@
 
   // ---- flame (Daemons) ------------------------------------------------------------------------
 
-  test("Flame", "A Unit standing in another player's flame takes 2 at the start of its turn", (g) => {
+  test("Flame", "A Unit standing in another player's flame takes 1 at the start of its turn (v0.151)", (g) => {
     scene();
     const u = unit("P2", C, { health: 6 });
     W.CornDaemons.ignite(C, null, "P1");
     W.endTurn();
-    g.eq(u.health, 4, "Health");
+    g.eq(u.health, 5, "Health");
   });
 
   test("Flame", "A flame never hurts the Units of the player who lit it", (g) => {

@@ -21,9 +21,15 @@
     style.id = "lbStyles";
     style.textContent = `
       #leaderBanners { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
-      #leaderBanners.lb-multi .lb-portrait { width: 52px; height: 52px; }
-      #leaderBanners.lb-multi .lb-stand { gap: 3px; margin-top: 4px; }
-      #leaderBanners.lb-multi .lb-banner { padding-top: 7px; padding-bottom: 7px; }
+      #leaderBanners.lb-multi .lb-banner { flex-direction: column !important; align-items: center !important; text-align: center; padding: 8px 6px 7px !important; gap: 4px !important; }
+      #leaderBanners.lb-multi .lb-portrait { width: 58px; height: 58px; }
+      #leaderBanners.lb-multi .lb-body { width: 100%; min-width: 0; }
+      #leaderBanners.lb-multi .lb-name { font-size: 14px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #leaderBanners.lb-multi .lb-title { font-size: 10px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #leaderBanners.lb-multi .lb-hp-row { flex-direction: column; gap: 2px; margin-top: 3px; }
+      #leaderBanners.lb-multi .lb-bar { width: 100%; flex: none; }
+      #leaderBanners.lb-multi .lb-stand { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; font-size: 10px; }
+      #leaderBanners.lb-multi .lb-turn { top: -12px; left: 50% !important; right: auto !important; transform: translateX(-50%); font-size: 10px; padding: 1px 8px; }
       #leaderBanners .lb-col { position: absolute; display: flex; flex-direction: column; gap: 10px; width: var(--lb-w, 290px); }
       .lb-banner {
         --seat: #888; --gold: #e9c873; pointer-events: auto; position: relative; box-sizing: border-box;
@@ -186,9 +192,17 @@
     const rect = document.getElementById("boardSvg")?.getBoundingClientRect();
     call.style.left = `${Math.round(rect ? rect.left + rect.width / 2 : innerWidth / 2)}px`;
     call.style.top = `${Math.round(rect ? rect.top + rect.height * 0.42 : innerHeight / 2)}px`;
-    requestAnimationFrame(() => call.classList.add("show"));
+    // v0.151: the hide timer starts when the banner is actually shown. Before, a tab in the
+    // background could run the timer first and then show the banner for good.
+    const token = (call._token || 0) + 1;
+    call._token = token;
     clearTimeout(call._hide);
-    call._hide = setTimeout(() => call.classList.remove("show"), 2200);
+    requestAnimationFrame(() => {
+      if (call._token !== token) return;
+      call.classList.add("show");
+      call._hide = setTimeout(() => { if (call._token === token) call.classList.remove("show"); }, 2200);
+    });
+    try { if (personal ? mine : true) window.CornTurnAlert?.(seat, mine); } catch {}
   }
 
   // Public standing for each seat: mana, Mana Wells held, units on the board and
@@ -253,6 +267,33 @@
     </div>`;
   }
 
+  // v0.151: each portrait sits on the side of the board where its seat's zone is, top or
+  // bottom by where that zone is on screen. Two seats on one corner: the later one moves
+  // to the other end of the same side.
+  function seatCorners() {
+    const board = document.getElementById("boardSvg");
+    const group = board?.querySelector("#boardOrientationGroupV053") || board;
+    const ctm = group?.getScreenCTM?.();
+    const rect = board?.getBoundingClientRect();
+    const out = {};
+    if (!ctm || !rect || typeof allCells !== "function") return { P1: "left", P2: "right", P3: "left-bottom", P4: "right-bottom" };
+    const midX = (rect.left + rect.right) / 2, midY = (rect.top + rect.bottom) / 2;
+    const used = new Set();
+    for (const seat of seats()) {
+      const cells = allCells().filter((h) => { try { return isPlayerZone(h, seat) && !(globalThis.CornZoneGrowth?.grown?.(h, seat)); } catch { return false; } });
+      if (!cells.length) continue;
+      let x = 0, y = 0;
+      for (const h of cells) { const p = new DOMPoint(axialToPixel(h).x, axialToPixel(h).y).matrixTransform(ctm); x += p.x; y += p.y; }
+      x /= cells.length; y /= cells.length;
+      const side = x < midX ? "left" : "right";
+      let corner = y < midY ? side : `${side}-bottom`;
+      if (used.has(corner)) corner = corner.endsWith("-bottom") ? side : `${side}-bottom`;
+      used.add(corner);
+      out[seat] = corner;
+    }
+    return out;
+  }
+
   function place(node) {
     const board = document.getElementById("boardSvg");
     const rect = board?.getBoundingClientRect();
@@ -263,7 +304,7 @@
     if (!visible) return false;
     const multi = seats().length > 2;
     node.classList.toggle("lb-multi", multi);
-    const width = multi ? Math.max(200, Math.min(250, rect.width * 0.2)) : Math.max(220, Math.min(310, rect.width * 0.26));
+    const width = multi ? 132 : Math.max(220, Math.min(310, rect.width * 0.26));
     node.style.setProperty("--lb-w", `${Math.round(width)}px`);
     const left = node.querySelector(".lb-left");
     const right = node.querySelector(".lb-right");
@@ -285,8 +326,17 @@
     leftBottom.style.bottom = rightBottom.style.bottom = `${bottom}px`;
     leftBottom.style.left = left.style.left;
     rightBottom.style.left = right.style.left;
+    // v0.151: the hand goes above the portraits: hide any portrait the raised hand would cover.
+    const hand = document.getElementById("cg77Hand")?.getBoundingClientRect();
+    for (const col of [left, right, leftBottom, rightBottom]) {
+      const r = col.getBoundingClientRect();
+      col.style.visibility = hand && r.height > 0 && hand.top < r.bottom - 4 && hand.bottom > r.top && hand.right > r.left && hand.left < r.right ? "hidden" : "";
+    }
     return true;
   }
+
+  // v0.151: the hand slides up without a re-render, so check it on a short timer too.
+  setInterval(() => { try { const node = document.getElementById("leaderBanners"); if (node && node.style.display !== "none") place(node); } catch {} }, 250);
 
   function update() {
     try {
@@ -301,7 +351,7 @@
       // v0.150.6: with 3-4 players each Leader takes its own corner of the board, where a
       // hex board leaves room, instead of stacking two down one side over the tiles.
       const multi = seats().length > 2;
-      const CORNER = { P1: "left", P2: "right", P3: "left-bottom", P4: "right-bottom" };
+      const CORNER = multi ? seatCorners() : {};
       const html2 = { left: "", right: "", "left-bottom": "", "right-bottom": "" };
       for (const seat of seats()) html2[multi ? CORNER[seat] : SIDE[seat]] += bannerHtml(seat, table);
       Object.assign(html, html2);

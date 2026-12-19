@@ -65,7 +65,7 @@
     const flame = state?.flames?.[`${unit.pos?.q},${unit.pos?.r}`];
     const flameborn = typeof hasKeyword === "function" ? hasKeyword(unit, "Flameborn") : !!unit.keywords?.Flameborn;
     if (flame && flame.by !== unit.owner && !flameborn) {
-      rows.push({ name: "Burning", icon: { glyph: "🔥", color: "#ff9a4a" }, badge: "2 dmg", tip: "Standing in enemy fire: takes 2 damage at the start of its owner's turn unless it moves out." });
+      rows.push({ name: "Burning", icon: { glyph: "🔥", color: "#ff9a4a" }, badge: "1 dmg", tip: "Standing in enemy fire: takes 2 damage at the start of its owner's turn unless it moves out." });
     }
     if (!rows.length) return "";
     return `<div class="cg-debuffs"><div class="cg-debuffs-head">Debuffs</div>${rows.map((r) =>

@@ -527,7 +527,13 @@ function resolveAttack(attacker, defender, opts = {}) {
   }
 
   const attackDidDamage = dealDamage(attacker, defender, attackerDamage, "combat damage");
-  if (attackDidDamage && hasKeyword(attacker, "Poison") && defender.alive) applyStatus(defender, "Poison", keywordValue(attacker, "Poison", 1));
+  // v0.151: Poison from a Unit's attack lasts 3 of the victim's turns; a Leader's Poison never wears off.
+  if (attackDidDamage && hasKeyword(attacker, "Poison") && defender.alive) applyStatus(defender, "Poison", keywordValue(attacker, "Poison", 1), attacker.type === "Leader" ? null : 3);
+  // v0.151: Slayer: Heal also heals 1 on every hit that deals damage, not only on a kill.
+  if (attackDidDamage && hasKeyword(attacker, "SlayerHeal") && attacker.alive && attacker.health < attacker.maxHealth) {
+    log(`${attacker.name}'s Slayer heals it on the hit.`);
+    healUnit(attacker, 1);
+  }
   applyCleaveAndPierce(attacker, defender, attackerDamage);
 
   // Thorns only answers from a Unit that survived the hit (v0.131: matches the forecast).
@@ -543,7 +549,7 @@ function resolveAttack(attacker, defender, opts = {}) {
     if (retShieldInfo.amount > 0) log(`${attacker.name}'s ${retShieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces retaliation by ${retShieldInfo.amount}.`);
     if (retArmour > 0) log(`${attacker.name}'s Armour reduces retaliation by ${retArmour}.`);
     const retaliationDidDamage = dealDamage(defender, attacker, defenderDamage, "combat retaliation damage");
-    if (retaliationDidDamage && hasKeyword(defender, "Poison") && attacker.alive) applyStatus(attacker, "Poison", keywordValue(defender, "Poison", 1));
+    if (retaliationDidDamage && hasKeyword(defender, "Poison") && attacker.alive) applyStatus(attacker, "Poison", keywordValue(defender, "Poison", 1), defender.type === "Leader" ? null : 3);
   } else if (canRetaliate && hasKeyword(attacker, "FirstStrike") && !defender.alive) {
     log(`${attacker.name}'s First Strike prevents retaliation.`);
   }
@@ -608,7 +614,9 @@ function applySlayer(attacker, killedUnits = []) {
   if (hasKeyword(attacker, "SlayerAttack")) {
     const amount = keywordValue(attacker, "SlayerAttack", 1);
     attacker.attack += amount;
-    log(`${attacker.name}'s Slayer triggers after killing ${names} and grants +${amount} Attack.`);
+    // v0.151: and +1 Health, so a Slayer that keeps killing stays alive.
+    attacker.maxHealth += 1; attacker.health += 1;
+    log(`${attacker.name}'s Slayer triggers after killing ${names} and grants +${amount} Attack and +1 Health.`);
   }
 }
 

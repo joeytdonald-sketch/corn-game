@@ -717,11 +717,13 @@ function msFitBoardView() {
     const r = el.getBoundingClientRect();
     if (st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 120 && r.left > svgRect.left + 200 && r.left < right) right = r.left;
   }
-  const freeW = Math.max(200, right - svgRect.left - 8), freeH = Math.max(200, svgRect.height - 8);
+  // v0.151: keep a column free on each side for the Leader portraits (132 px wide).
+  const gutter = 60;
+  const freeW = Math.max(200, right - svgRect.left - gutter * 2), freeH = Math.max(200, svgRect.height - 8);
   const W = x1 - x0, H = y1 - y0;
   const scale = Math.min(freeW / W, freeH / H);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const freeCx = (right - 4 - svgRect.left) / 2 + 2, freeCy = svgRect.height / 2;
+  const freeCx = gutter + freeW / 2, freeCy = svgRect.height / 2;
   const next = [cx - freeCx / scale, cy - freeCy / scale, svgRect.width / scale, svgRect.height / scale].map(Math.round).join(" ");
   if (board.getAttribute("viewBox") !== next) board.setAttribute("viewBox", next);
   msBoardFitted = true;

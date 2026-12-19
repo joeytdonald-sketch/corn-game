@@ -108,8 +108,8 @@
   const L = (id, faction, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const NEW_LEADERS = [
-    L("humanum_seraphine", "Humanum", "healing", "Seraphine, High Priestess", 2, 11, 2, 2, { Ranged: 2, Benediction: 2 },
-      "Ranged (2). Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her. Each Unit she heals gains Shield.", "Her prayers are answered before they are finished."),
+    L("humanum_seraphine", "Humanum", "healing", "Seraphine, High Priestess", 2, 11, 2, 1, { Benediction: 2 },
+      "Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her. Grace: any healing you do gives the Unit Shield, and healing past full Health gives +1 Attack and +1 Health (once a turn per Unit). Eclipse (10 Mana, once): her healing Spells can target enemies, dealing double.", "Her prayers are answered before they are finished."),
     L("humanum_corwin", "Humanum", "archery", "Marshal Corwin", 2, 11, 2, 2, { Ranged: 2, VolleyCommand: 1 },
       "Ranged (2). Volley Command: your Ranged (2) Units that cost 3 or less enter play with Ranged (3).", "Loose on my mark. My mark is now."),
     L("humanum_aldreth", "Humanum", "knights", "Queen Aldreth, Forgemother", 2, 12, 2, 1, { Armour: 1, Forgemother: 2 },
@@ -127,7 +127,7 @@
     L("elphin_sylvae", "Elphin", "ambush", "Sylvae, Moonshadow", 3, 10, 3, 1, { Forestwalk: 1, Ambush: 1 },
       "Forestwalk. Ambush: your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
     L("daemon_malgrith", "Daemons", "sacrifice", "Malgrith, the Pyre Priest", 2, 11, 2, 1, { Flameborn: 1, PyreRite: 1 },
-      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 2 damage to an enemy next to it.", "Every death is a prayer."),
+      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.", "Every death is a prayer."),
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
       "Flameborn. Broodmother: at the start of every third turn, a Cinder Imp appears next to Vex, if you have none.", "She has never once been alone."),
     L("daemon_karzul", "Daemons", "molten", "Karzul, the Molten King", 3, 13, 2, 1, { Flameborn: 1, Ignite: 1, MoltenCrown: 1 },
@@ -154,7 +154,7 @@
     Venomweaver: "Poison your side applies is 1 stronger.",
     Grovewarden: "Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.",
     Ambush: "Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
-    PyreRite: "Whenever one of your Units dies, deal 2 damage to an enemy next to it.",
+    PyreRite: "Whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
     TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack.",
@@ -371,7 +371,9 @@
           .filter((u) => u.alive && u.owner !== d.owner && distance(u.pos, d.pos) <= 1)
           .sort((a, b) => distance(a.pos, d.pos) - distance(b.pos, d.pos) || a.health - b.health)[0];
         if (!target) continue;
-        dealDamage(null, target, 2, `${lead.name}'s Pyre Rite (for ${d.name})`);
+        dealDamage(null, target, 1, `${lead.name}'s Pyre Rite (for ${d.name})`);
+        // v0.151: and the tile it stands on catches fire.
+        try { window.CornDaemons?.ignite?.(target.pos, `${lead.name}'s Pyre Rite`, d.owner); } catch {}
       }
       cleanupDead();
     } finally {

@@ -12,6 +12,35 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.151.0
+
+From the 19 December 4-player playtest.
+
+**Board and screen**
+- Leader portraits sit on the side of the board where their own zone is, in a narrow upright layout, with a gutter so no tiles are covered (4-player tiles 91 px, 3-player 98 px).
+- The raised hand now goes above the portraits: any portrait under the hand hides until it drops.
+- Full-screen button (⤢) beside ⤓ Log, or press F.
+- A louder chime and a gold flash round the screen when your turn starts; a steady gold edge while it is your turn.
+- The "Player N to play" pop-up no longer gets stuck when the tab was in the background.
+- Sounds and spell effects kept stopping late in a match: they watched the log's length, which stops growing once the log is full. They now find the new lines by content.
+- End screen: a standings table with every player's place, damage, damage to Leaders, kills, Units lost, cards, Mana, healing, and when they were knocked out.
+
+**Rules**
+- Starting zones grow by one ring on round 6 and again on round 11 (shown with dashed outlines).
+- Taunted is shown as a debuff. Cleanse and Purge remove every debuff, Taunted included, for the rest of the turn.
+- Skirmish: a Ranged Unit (not a Leader) that starts a step next to an enemy steps away for 0 AP, once a turn.
+- Poison from a Unit's attack lasts 3 turns; a Leader's Poison (Nyx'a) never wears off.
+- Flame deals 1 damage (was 2).
+- Slayer: Heal also heals 1 on every damaging hit; Slayer: Attack also gives +1 Health per kill.
+- Legion's March: any 4 of your Units in one connected group.
+- A Daemon Leader counts as an Elder Demon for The Burning Pact.
+
+**Cards and Leaders**
+- Blood for Fire: 0 Mana (was 1), and draws a card.
+- Malgrith's Pyre Rite: 1 damage (was 2), and the tile catches fire.
+- Seraphine: no longer Ranged (range 1). Grace: any healing on your Units gives Shield; healing past full Health gives +1 Attack and +1 Health, once a turn per Unit. Eclipse (10 Mana, once a match): her healing Spells can target enemies for double damage.
+- Templar of the Dawn and Paladin gain Holyfire: when healed, they deal that much damage to the weakest enemy within 2.
+
 ## v0.150.6
 
 - Tailwind tiles are drawn as a tile effect: blowing wind streaks, a dashed edge in the owner's colour, and a "≋ 0 AP" badge with pips for the turns left. The tile panel explains what it does.

@@ -46,6 +46,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/match-upload.js",
   "/spell-fx.js",
   "/victory.js",
+  "/playtest-v0151.js",
   "/hand-pin-version.js",
   "/push-preview.js",
   "/spawn-paths.js",

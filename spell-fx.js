@@ -18,6 +18,25 @@
   const COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff6a1a", Sylphs: "#c9b8ff", Elphin: "#86e36b" };
   let byName = null;
   let lastLogLength = 0;
+
+  // v0.151: the game log is capped (it drops its oldest line once full), so its length
+  // stops growing late in a match. Find the new lines by matching the old log's tail
+  // against the new log's start, so sounds and effects keep playing all game.
+  let lastLog = null;
+  function newLogLines(log) {
+    const prev = lastLog;
+    lastLog = log.slice();
+    if (!prev) return null;
+    if (log.length >= prev.length && prev.every((l, i) => log[i] === l)) return log.slice(prev.length);
+    for (let s = 1; s < prev.length; s++) {
+      const n = prev.length - s;
+      if (n > log.length) continue;
+      let same = true;
+      for (let i = 0; i < n; i++) if (prev[s + i] !== log[i]) { same = false; break; }
+      if (same) return log.slice(n);
+    }
+    return null; // a new match or a resync: take things as they are
+  }
   let firstFrame = true;
   let layer = null;
 
@@ -348,8 +367,9 @@
   function update() {
     if (typeof state === "undefined" || !Array.isArray(state?.log)) return;
     const log = state.log;
-    const reset = firstFrame || log.length < lastLogLength;
-    const lines = reset ? [] : log.slice(lastLogLength);
+    const fresh = newLogLines(log);
+    const reset = firstFrame || fresh === null;
+    const lines = reset ? [] : fresh;
     lastLogLength = log.length;
     firstFrame = false;
     if (!lines.length || !motionOn()) return;

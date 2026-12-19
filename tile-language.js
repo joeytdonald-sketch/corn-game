@@ -669,7 +669,7 @@
       const clip = el("clipPath", { id }, defs);
       el("polygon", { points: pts(corners(c)) }, clip);
       const g = el("g", { class: `tl-fire${fire.left ? "" : " dying"}`, "clip-path": `url(#${id})` }, layer);
-      el("title", {}, g).textContent = `Aflame (lit by ${fire.by}): 2 damage to other players' Units here at the start of their turn.`;
+      el("title", {}, g).textContent = `Aflame (lit by ${fire.by}): 1 damage to other players' Units here at the start of their turn.`;
       // An overlay: the tile's own ground stays visible under a scorched rim and an ember glow.
       el("polygon", { class: "tl-scorch", points: pts(corners(c)), fill: "url(#tlScorch)" }, g);
       el("polygon", { class: "tl-heat", points: pts(corners(c)), fill: "url(#tlEmberGlow)" }, g);
@@ -687,10 +687,10 @@
       el("polygon", { class: "tl-burn-edge", points: pts(corners(c, 0.97)) }, g);
     },
     badge: (h, fire) => ({
-      cls: "fire", glyph: FLAME_GLYPH, label: "2", pips: { left: Math.min(fire.left, fire.total), total: fire.total },
-      title: `Flame (lit by ${fire.by}): a Unit here takes 2 damage at the start of its owner's turn, unless it belongs to ${fire.by}. Flameborn Units heal 1 instead. ${burnText(fire)}`
+      cls: "fire", glyph: FLAME_GLYPH, label: "1", pips: { left: Math.min(fire.left, fire.total), total: fire.total },
+      title: `Flame (lit by ${fire.by}): a Unit here takes 1 damage at the start of its owner's turn, unless it belongs to ${fire.by}. Flameborn Units heal 1 instead. ${burnText(fire)}`
     }),
-    row: (h, fire) => `<div class="tl-row fire"><b>Aflame</b> (lit by ${esc(fire.by)}). A Unit here takes <b>2 damage</b> at the start of its owner's turn, unless it belongs to ${esc(fire.by)}; Flameborn Units heal 1 instead. ${burnText(fire, true)} Flood puts it out.</div>`
+    row: (h, fire) => `<div class="tl-row fire"><b>Aflame</b> (lit by ${esc(fire.by)}). A Unit here takes <b>1 damage</b> at the start of its owner's turn, unless it belongs to ${esc(fire.by)}; Flameborn Units heal 1 instead. ${burnText(fire, true)} Flood puts it out.</div>`
   });
 
   defineEffect({

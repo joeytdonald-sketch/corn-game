@@ -108,7 +108,7 @@
         background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--vic) 38%, transparent) 0deg 7deg, transparent 7deg 18deg);
         mask: radial-gradient(circle, #000 0%, transparent 58%); -webkit-mask: radial-gradient(circle, #000 0%, transparent 58%);
         animation: vicSpin 26s linear infinite; opacity: .75; }
-      #vicScreen .vic-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(720px, 92vw); text-align: center; }
+      #vicScreen .vic-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(860px, 96vw); text-align: center; }
       #vicScreen .vic-title { font-size: clamp(44px, 8vw, 96px); font-weight: 800; letter-spacing: .08em; line-height: 1;
         background: linear-gradient(180deg, #fff8dc 0%, var(--vic) 55%, color-mix(in srgb, var(--vic) 60%, #000) 100%);
         -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -126,6 +126,11 @@
       #vicScreen .vic-bubble::before { content: ""; position: absolute; left: 50%; top: -12px; margin-left: -12px;
         border: 12px solid transparent; border-top: 0; border-bottom-color: #fbf3dc; }
       #vicScreen .vic-bubble .caret { display: inline-block; width: 2px; height: 1em; background: #2a1c08; vertical-align: -2px; animation: vicBlink .7s steps(1) infinite; }
+      #vicScreen .vic-table { border-collapse: collapse; font: 600 13px/1.3 system-ui, sans-serif; color: #f1e6c8; background: rgba(10, 7, 3, .72); border-radius: 10px; overflow: hidden; animation: vicFade .5s ease-out 1.8s both; }
+      #vicScreen .vic-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #d8c79c; padding: 6px 9px; border-bottom: 1px solid rgba(233, 200, 115, .35); }
+      #vicScreen .vic-table td { padding: 5px 9px; text-align: center; border-top: 1px solid rgba(255, 255, 255, .06); }
+      #vicScreen .vic-table td:nth-child(2) { text-align: left; white-space: nowrap; }
+      #vicScreen .vic-table tr.win td { color: #ffe39a; background: color-mix(in srgb, var(--vic) 18%, transparent); }
       #vicScreen .vic-stats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; animation: vicFade .5s ease-out 1.6s both; }
       #vicScreen .vic-stats span { padding: 4px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--vic) 60%, transparent);
         background: rgba(0,0,0,.35); font: 600 13px system-ui, sans-serif; }
@@ -186,6 +191,25 @@
     sm.play("win", 1.4, 0.8);
   }
 
+  // v0.151: every player's place and stats. Later eliminations place higher; the winner
+  // is first.
+  function standingsHtml(winner) {
+    let players = {};
+    try { players = window.CornMatchLog?.buildPayload?.()?.matchAnalytics?.players || {}; } catch { players = {}; }
+    const seats = Object.keys(state.players || {}).filter((s) => /^P[1-4]$/.test(s));
+    const outRound = (s) => s === winner ? Infinity : Number(players[s]?.eliminatedInRound) || (state.turnNumber || 0) + 0.5;
+    const order = seats.slice().sort((a, b) => outRound(b) - outRound(a));
+    const place = ["1st", "2nd", "3rd", "4th"];
+    const rows = order.map((s, i) => {
+      const a = players[s] || {};
+      const dmg = (a.combatDamageDealt || 0) + (a.spellAndAbilityDamageDealt || 0);
+      const end = s === winner ? "Winner" : a.eliminatedInRound ? `Out round ${a.eliminatedInRound}${a.eliminatedBy ? ` (${a.eliminatedBy})` : ""}` : "Lost";
+      return `<tr class="${s === winner ? "win" : ""}"><td>${place[i]}</td><td><b>${escapeText(SEAT_NAMES[s] || s)}</b> ${escapeText(leaderName(s).split(",")[0])}</td>
+        <td>${dmg}</td><td>${a.leaderDamageDealt || 0}</td><td>${a.kills || 0}</td><td>${a.unitsLost || 0}</td><td>${a.cardsPlayed || 0}</td><td>${a.manaSpent || 0}</td><td>${a.healingDone || 0}</td><td>${escapeText(end)}</td></tr>`;
+    }).join("");
+    return `<table class="vic-table"><thead><tr><th>Place</th><th>Player</th><th>Damage</th><th>To Leaders</th><th>Kills</th><th>Lost</th><th>Cards</th><th>Mana</th><th>Healing</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
   function show(winner) {
     installStyles();
     document.getElementById("vicScreen")?.remove();
@@ -215,6 +239,7 @@
         <div class="vic-name">${escapeText(leaderName(winner))}</div>
         <div class="vic-bubble" aria-live="polite"></div>
         <div class="vic-stats">${stats(winner).map((s) => `<span>${escapeText(s)}</span>`).join("")}</div>
+        ${standingsHtml(winner)}
         <div class="vic-actions"><button type="button" class="vic-close">Back to the board</button><button type="button" class="ghost vic-log">⤓ Log</button></div>
       </div>`;
     const img = root.querySelector(".vic-portrait img");

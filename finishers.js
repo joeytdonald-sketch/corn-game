@@ -74,7 +74,7 @@
     {
       id: "humanum_legions_march", name: "Legion's March", faction: "Humanum", type: "Spell", cost: 7, archetype: "core", finisher: "legion",
       target: "ally", effects: [{ kind: "legion_march" }],
-      text: "Finisher. Target an allied Shield, Taunt or Armour Unit in a connected line of 4 or more of them. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
+      text: "Finisher. Target an allied Unit in a connected group of 4 or more of your Units. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
       flavour: "Not one step back. Three forward."
     },
     {
@@ -159,9 +159,9 @@
     if (!cells.length) return 0;
     return cells.filter(test).length / cells.length;
   }
-  const elders = (owner) => allies(owner).filter((u) => hasKeyword(u, "Elder"));
+  const elders = (owner) => allies(owner).filter((u) => hasKeyword(u, "Elder") || (u.type === "Leader" && state.players?.[owner]?.faction === "Daemons")); // v0.151: a Daemon Leader counts as an Elder
   const graveSpells = (owner) => (state.players[owner]?.graveyard || []).filter((id) => db[id]?.type === "Spell" && !db[id]?.finisher).length;
-  const shieldWall = (u) => hasKeyword(u, "Shield") || hasKeyword(u, "Taunt") || hasKeyword(u, "Armour");
+  const shieldWall = (u) => !!u && u.alive; // v0.151: any of your Units form the Legion
   function legionOf(start) {
     if (!start || !shieldWall(start)) return [];
     const group = [start];
@@ -180,7 +180,7 @@
       case "oldgod": { const s = boardShare(isWater); return s >= tuning.waterShare ? null : `needs ${pct(tuning.waterShare)} of the board under Water or Flood (it is ${pct(s)})`; }
       case "worldtree": { const s = boardShare(isForest); return s >= tuning.forestShare ? null : `needs ${pct(tuning.forestShare)} of the board to be Forest (it is ${pct(s)})`; }
       case "wrath": { const n = graveSpells(owner); return n >= tuning.spellsNeeded ? null : `needs ${tuning.spellsNeeded} Spells in your graveyard (you have ${n})`; }
-      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} Shield, Taunt or Armour Units in one connected line`;
+      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} of your Units in one connected group`;
       default: return null;
     }
   }
@@ -192,7 +192,7 @@
       const card = db[cardId];
       if (!card?.finisher) return list;
       if (blocker(card, owner)) return [];
-      if (card.finisher === "pact") return (list || []).filter((u) => hasKeyword(u, "Elder"));
+      if (card.finisher === "pact") return (list || []).filter((u) => elders(owner).includes(u));
       if (card.finisher === "legion") return (list || []).filter((u) => legionOf(u).length >= tuning.legionMin);
       return list;
     };
