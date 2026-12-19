@@ -204,5 +204,35 @@
     }
   }
 
+  // ---- Ondine: Undertow floods (v0.152.13) --------------------------------------------------------
+  // The first time each turn her side Pushes or Pulls an enemy, the tile it
+  // lands on becomes Flood (already Water or Flood: nothing changes, and the
+  // once-a-turn use is kept).
+  const UNDERTOW_TEXT = "An enemy your spell Pushes or Pulls takes 1 damage. The first time each turn, the tile it lands on becomes Flood.";
+  addKeyword("Undertow", UNDERTOW_TEXT);
+  const ondine = LEADER_DB.nereid_ondine;
+  if (ondine && typeof ondine.text === "string" && !/becomes Flood/.test(ondine.text)) {
+    ondine.text = ondine.text.replace("an enemy your spell Pushes or Pulls takes 1 damage.",
+      "an enemy your spell Pushes or Pulls takes 1 damage; the first time each turn, the tile it lands on becomes Flood.");
+  }
+  if (typeof moveTargetByForce === "function" && typeof floodTile === "function") {
+    const previousForce = moveTargetByForce;
+    moveTargetByForce = function (target) {
+      const before = target && target.pos ? { ...target.pos } : null;
+      const result = previousForce.apply(this, arguments);
+      const lead = state.units.find((u) => u.alive && u.type === "Leader" && u.owner === state.activePlayer && hasKeyword(u, "Undertow"));
+      if (lead && target && target.alive && target.owner !== state.activePlayer && before && !sameHex(before, target.pos) &&
+          state.undertowFloodOn !== turnKey()) {
+        const t = terrainAt(target.pos);
+        if (t !== Terrain.WATER && t !== Terrain.FLOOD && t !== Terrain.MOUNTAIN) {
+          floodTile(target.pos);
+          state.undertowFloodOn = turnKey();
+          log(`${lead.name}'s Undertow floods (${target.pos.q},${target.pos.r}) under ${target.name}.`);
+        }
+      }
+      return result;
+    };
+  }
+
   window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, stoke: STOKE_TEXT, heartlandClearChance: CLEAR_CHANCE };
 })();

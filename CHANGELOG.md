@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.13
+
+- Ondine's Undertow: the first time each turn her spell Pushes or Pulls an enemy, the tile it lands on becomes Flood (if it is already Water or Flood, nothing changes and the use is kept for later that turn). Undertow still deals 1 damage on every Push or Pull.
+
 ## v0.152.12
 
 - Molten Crown: a Unit Karzul's Crown places on a Flame tile is Emerging (shown as a status): it can move that turn but cannot attack until its owner's next turn.
