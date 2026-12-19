@@ -88,6 +88,24 @@ async function contentTag(filePath, fileStat) {
   return tag;
 }
 
+// v0.152.7: every script and stylesheet a page loads gets ?v=<its own content hash>,
+// written into the HTML as it is served. A deploy then only changes the addresses
+// of files that really changed, and a file with a ?v= can be cached for good.
+const ASSET_REF = /(\s(?:src|href)=")([^"?#:]+\.(?:js|css))(?:\?v=[^"]*)?"/g;
+async function versionedHtml(filePath, pageUrl, rootDir) {
+  const html = await readFile(filePath, "utf8");
+  const refs = [...new Set([...html.matchAll(ASSET_REF)].map((m) => m[2]))];
+  const versions = new Map();
+  await Promise.all(refs.map(async (ref) => {
+    try {
+      const target = safeRequestPath(new URL(ref, pageUrl).pathname, rootDir);
+      const targetStat = await stat(target);
+      if (targetStat.isFile()) versions.set(ref, (await contentTag(target, targetStat)).slice(1, 11));
+    } catch { /* not a public file: leave the reference as it is */ }
+  }));
+  return html.replace(ASSET_REF, (all, lead, ref) => versions.has(ref) ? `${lead}${ref}?v=${versions.get(ref)}"` : all);
+}
+
 const CONTENT_TYPES = new Map([
   [".css", "text/css; charset=utf-8"],
   [".gif", "image/gif"],
@@ -218,17 +236,33 @@ function createStaticHandler(rootDir) {
       }
 
       const contentType = CONTENT_TYPES.get(path.extname(filePath).toLowerCase()) || "application/octet-stream";
-      const shouldRevalidate = contentType.startsWith("text/html")
-        || contentType.startsWith("text/javascript")
-        || contentType.startsWith("text/css");
-      // A content-hash ETag lets a browser check "has this changed?" and get a
-      // tiny 304 back instead of the whole file. Pictures are kept for a day
-      // before that check; page code is checked every time.
+      // Pages are written with a content hash on every script and stylesheet
+      // (versionedHtml) and checked every time.
+      if (contentType.startsWith("text/html")) {
+        const html = await versionedHtml(filePath, `http://localhost${requestUrl.pathname}`, rootDir);
+        const pageTag = `"${createHash("sha1").update(html).digest("base64url").slice(0, 22)}"`;
+        const pageHeaders = { "Content-Type": contentType, ETag: pageTag, "Cache-Control": "no-cache" };
+        if (request.headers["if-none-match"] === pageTag) {
+          response.writeHead(304, pageHeaders);
+          response.end();
+          return;
+        }
+        response.writeHead(200, { ...pageHeaders, "Content-Length": Buffer.byteLength(html) });
+        response.end(request.method === "HEAD" ? undefined : html);
+        return;
+      }
+      const isCode = contentType.startsWith("text/javascript") || contentType.startsWith("text/css");
+      // Code asked for with a ?v= (its content hash) never changes: keep it for a year.
+      // Code without one is checked every time. Pictures are kept for 7 days, other
+      // files for a day; after that a content-hash ETag turns the check into a tiny 304.
+      const cacheControl = isCode
+        ? (requestUrl.searchParams.has("v") ? "public, max-age=31536000, immutable" : "no-cache")
+        : contentType.startsWith("image/") ? "public, max-age=604800" : "public, max-age=86400";
       const etag = await contentTag(filePath, fileStat);
       const headers = {
         "Content-Type": contentType,
         ETag: etag,
-        "Cache-Control": shouldRevalidate ? "no-cache" : "public, max-age=86400"
+        "Cache-Control": cacheControl
       };
       if (isPng) headers.Vary = "Accept";
       if (request.headers["if-none-match"] === etag) {

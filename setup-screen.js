@@ -134,14 +134,15 @@
     const faction = leader?.faction || $(`setup${seat}Faction`)?.value || "";
     if (fieldset) fieldset.dataset.faction = faction;
 
-    const options = [...select.options].map((o) => o.value).filter((v) => db[v]);
+    // v0.152.7: archived Leaders are never drawn (no art download for them).
+    const options = [...select.options].map((o) => o.value).filter((v) => db[v] && !db[v].archived);
     const rosterKey = options.join("|") + "#" + id + "#" + select.disabled;
     if (roster.dataset.key !== rosterKey) {
       roster.dataset.key = rosterKey;
       roster.innerHTML = options.map((oid) => {
         const [n] = splitName(db[oid].name);
         return `<button type="button" data-leader="${esc(oid)}" aria-pressed="${oid === id}" title="${esc(db[oid].name)}" aria-label="${esc(db[oid].name)}"${select.disabled ? " disabled" : ""}>
-          <img src="${esc(portraitSrc(oid))}" alt="" onerror="this.onerror=null;this.src='${esc(db[oid].artOnlySrc || "")}'"></button>`;
+          <img loading="lazy" src="${esc(portraitSrc(oid))}" alt="" onerror="this.onerror=null;this.src='${esc(db[oid].artOnlySrc || "")}'"></button>`;
       }).join("");
     }
 
@@ -160,7 +161,7 @@
     ].join("");
     const art = leader.artOnlySrc || leader.thumbnailSrc || "";
     box.innerHTML = `
-      <div class="su-leader-art">${art ? `<img src="${esc(art)}" alt="${esc(leader.name)}">` : ""}</div>
+      <div class="su-leader-art">${art ? `<img loading="lazy" src="${esc(art)}" alt="${esc(leader.name)}">` : ""}</div>
       <div class="su-leader-info">
         <div class="su-leader-name">${esc(name)}</div>
         ${title ? `<div class="su-leader-title">${esc(title)}</div>` : ""}

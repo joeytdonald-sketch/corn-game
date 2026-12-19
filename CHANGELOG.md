@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.7
+
+- **Less to download (Render bandwidth)**:
+  - The setup screen only loads art for Leaders on screen: archived Leaders are skipped and hidden Player 3/4 panels load nothing until shown (2-player setup: 10 Leader images instead of 23).
+  - The server stamps every script and stylesheet with its own content hash as it sends the page, so a deploy only makes players re-download the files that changed.
+  - Files with that stamp are kept by the browser for a year; pictures for 7 days (was 1); both still check for changes with a tiny request after that.
+
 ## v0.152.6
 
 - **Smaller card art downloads**: card and Leader art is now sent at 480×720 instead of 640×960 (all art: 24.9 MB → 16.1 MB, about 35% less per new player). The biggest the game ever draws a painting is about 235 px wide, so it stays sharp on high-density screens. `tools/make_webp.py --force` rebuilds it.
