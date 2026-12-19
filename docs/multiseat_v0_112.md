@@ -8,14 +8,16 @@
   - 4 players: 0°, 60°, 180° and 240°, which gives two opposite pairs.
   - Two-player zones are unchanged.
 - **Mana Wells** depend on the table size:
-  - 3 players: three seam wells at (−2,1), (1,−2) and (1,1). Each is 7 hexes from two leaders' start tiles and 10 from the third.
-  - 4 players: wells at (±2,±2). Every seat has two wells at 6 and two at 10, and each well is shared by two seats.
+  - 3 players: three seam wells at (−4,2), (2,−4) and (2,2), one between each pair of seats. Each is 6 hexes from its two neighbouring Leaders' start tiles and 12 from the third.
+  - 4 players: one well between each neighbouring pair of seats, at (−3,3), (−2,−2), (3,−3) and (2,2).
   - 2 players: unchanged, at (±2,0).
 - **Turn order:** P1 → P2 → P3 (→ P4). Eliminated seats are skipped, and the round number advances whenever play wraps around, even if P1 is out.
 - **Elimination:** a fallen Leader eliminates that seat. Their units leave the board, their hand is discarded, and the last Leader standing wins. Conceding with 3+ seats eliminates only the conceding player. If the last Leaders fall together, the active player wins.
 - **Terrain:** after generation, setup clears Mountains toward the centre if any pair of seats cannot reach each other.
 - **Threat preview** shows danger from all opponents.
 - **Seat strip:** a strip on the board lists each seat's leader health, hand size, wells held and elimination status. Hovering a seat shows its leader damage broken down by attacker.
+- **Leader Health (v0.150.6):** Leaders get a third more Health in 3-player games and half again in 4-player games (12 → 16 or 18), because each faces several opponents.
+- **Board view (v0.150.6):** the sideways view turns 60° so P2's zone is top-centre. The view fits the tiles to the space left of the Command Rail, and each Leader's portrait takes its own corner (P1 top-left, P2 top-right, P3 bottom-left, P4 bottom-right).
 - **Damage ledger:** `state.damageLedger` records each hit as `[round, attacker seat, target seat, leaderHit, amount]`, capped at 600 entries, for playtest analysis.
 
 All game changes live in `multiseat.js`, which loads after `game.js`. With two seats every wrapper defers to the original code. A two-player match produces the same state as v0.111 for the same seed.

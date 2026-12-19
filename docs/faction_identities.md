@@ -18,7 +18,7 @@ Card design rules:
 | Nereids | Sea-folk of the deep: tide priests, assassins, leviathans | Turns the board to Water and Flood and controls where enemies stand. Pushes, pulls and Reactive guards; Poison, Cloak and Stun to pick off one target | Control and displacement (push, pull, Drag, Reactive); speed and healing on water (Waterwalk, Tidemend); the most Spells (23) | The lowest Health (3.8 a Unit); weak away from water; no Armour | Waterwalk, Floodwalk, Tidebound, Tidemend, Absorb, Wellspring, Drag, Reactive, Poison, Cloak | Armour, Flame, Flying |
 | Elphin | Wood elves and the living forest: archers, venom, treants | Fights from cover. Forestwalk hides Units in Forest, archers whittle the enemy down from range, Poison wins long fights, treants and Roots hold the line | Ranged attacks (11 Ranged Units), Poison, hiding in Forest, Taunt walls of treants | Fragile in open ground; little burst damage; little healing outside the forest (Verdant only in Forest) | Forestwalk, Verdant, Overgrowth, Poison, Ranged, Cloak, Thorns, Seedfall, Sporeburst | Shield, Flame, Flying |
 | Daemons | Fire daemons from a burning pit: imps, pyromancers, molten brutes | Sets the board alight and fights in the fire. Ignite and Kindle spread Flame, Flameborn Units heal in it; Sacrifice Units explode when they die; Imps swarm | Area damage and Flame denial; aggression (highest Attack per Mana, 0.92); value from dying Units (Last Wish) | Almost no Ranged Units (2); no cleanse; card draw only by paying (Sacrifice); its own Flame blocks its paths too | Flameborn, Ignite, Kindle, Last Wish, Packfury, Soulfeed, Broodborn | Cloak, Shield, much healing, Flying |
-| Sylphs | Winged storm-folk of the mountain peaks | Owns the sky and the peaks. Flying Units cross Mountains; Gust shoves enemies; Static and Chain lightning reward casting Spells; Perch Units fight best on a Mountain | Mobility (Flying, Tailwind, the best Move at 2.2); displacement (Gust); Spell chains (Static, Chain) | Should be fragile: light bodies that fold when caught. Few Units (29); weak on flat ground with no Mountains | Flying, Gust, Static, Chain, Perch, Tailwind, Cragcall | Shield, Poison, Flame, much Armour |
+| Sylphs | Winged storm-folk of the mountain peaks | Owns the sky and the peaks. Flying Units cross Mountains; Gust blows enemies in a straight line into walls, Mountains and enemy Units, leaving Tailwinds behind; Static and Chain lightning reward casting Spells; Perch Units fight best on a Mountain | Mobility (Flying, Tailwind, the best Move at 2.2); displacement (Gust); Spell chains (Static, Chain) | Should be fragile: light bodies that fold when caught. Few Units (29); weak on flat ground with no Mountains | Flying, Gust, Static, Chain, Perch, Tailwind, Cragcall | Shield, Poison, Flame, much Armour |
 
 ## Card pool numbers
 
@@ -72,6 +72,18 @@ Every faction draws in its own way. Humanum: plain draw (War Council, Holy Light
 
 - Sacrifice for Daemons (see the example above): build it, with 3 or 4 new Units?
 
+## Forward summoning (v0.150.2)
+
+One Leader per faction can bring Units in away from the starting zone, in the faction's own way. Details are in the balance patch notes for v0.150.6.
+
+| Faction | Who | Ability |
+| --- | --- | --- |
+| Humanum | Emperor Darius | Muster: with all his AP, play a Unit next to him; it uses up all his AP |
+| Nereids | Ketos; Pearl Diver | Tidegate: play Units on Flood, draining it. Surfacing: Pearl Diver on Water or Flood within 2 of your Units |
+| Elphin | Sylvae; Mistwalker | Moonpath: once a turn, a Unit steps from Forest to any empty Forest. Rootgate: Mistwalker on Forest within 2 of your Units |
+| Daemons | Karzul; Hellgate and Sacrifice Units (v0.149) | Molten Crown: Units may be played on any empty Flame tile, putting Flame out. Hellgate: play on a tile ringed by Flame. Sacrifice: play onto one of your Units, destroying it |
+| Sylphs | Aeris; Second Wind | Skydrop: Flying Units next to Aeris. Second Wind: revive a Unit costing 4 or less |
+
 ## Finishers (v0.148)
 
 One alternative win card per faction, each built from its identity and each with a setup the opponent can see and fight.
@@ -81,6 +93,6 @@ One alternative win card per faction, each built from its identity and each with
 | Daemons | The Burning Pact | 3 to 6 Elder Demons on the board | Everything inside their shape burns for 3 rounds | Kill Elders before the shape is big |
 | Nereids | Call of the Old God | 50% of the board Water or Flood | The Old God, 20/20, hits anything on water | Drain the water; strike while it Slumbers |
 | Elphin | The World Tree Awakens | 30% of the board Forest | The World Tree spreads Forest and Poisons all outside it | Burn or clear Forest; fight inside the woods |
-| Humanum | Legion's March | 5 Shield or Taunt Units in a connected line | The line marches 3 hexes and attacks | Break the line; block its path |
+| Humanum | Legion's March | 4 Shield, Taunt or Armour Units in a connected line (from v0.150.6) | The line marches 3 hexes and attacks | Break the line; block its path |
 | Sylphs | Heaven's Wrath | 8 Spells in the graveyard | Chain lightning for that much damage | Rush the fragile Sylphs early |
 
