@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.10
+
+- Fix: the server's file allow-list was missing `rail-trim.js` and `tools.html`, so v0.152.9's trimmed rail and tools page did not load on the live site.
+
 ## v0.152.9
 
 - Tools page: the card library, deck builder, card creator, ability matrix, analytics, rules inspector, terrain tools and full log moved off the game page to `tools.html` (opens `/?tools`, everything as before, Developer Tools open). On the game page that block was a third of the page and was updated on every click.
