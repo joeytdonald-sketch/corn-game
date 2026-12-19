@@ -1473,6 +1473,11 @@ function bootRender() {
 }
 
 function render() {
+  // v0.152.8: no drawing while the page loads, or behind the setup screen
+  // before the first match (it fetched hand art nobody could see). The one
+  // draw that was wanted runs when the setup screen closes.
+  if (window.__cornBooting || window.__cornHoldMatchDraw) { window.__cornBootRenderPending = true; return; }
+  window.__cornBootRenderPending = false;
   if (mode === "unit" && selectedUnitId) {
     const unit = selectedUnit();
     legalCache = unit ? previewForUnit(unit) : emptyLegalCache();

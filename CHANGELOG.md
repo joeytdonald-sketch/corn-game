@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.8
+
+- Loading: the hidden default match is no longer drawn before the setup screen. The page used to build a board and hand behind the loading screen and fetch hand card art (17 images, about 790 KB) that nobody could see; the match is now drawn once, when the setup screen closes.
+
 ## v0.152.7
 
 - **Less to download (Render bandwidth)**:
