@@ -151,5 +151,58 @@
     window.CornBaseTerrainBuilderV0152 = previousBuild; // for comparing maps before the weighting
   }
 
+  // ---- Molten Crown arrivals (v0.152.12) ------------------------------------------------------
+  // A Unit played onto a Flame tile through Karzul's Molten Crown can move that
+  // turn but cannot attack until its owner's next turn.
+  const EMERGING_TEXT = "Rose from the fire this turn: it can move, but cannot attack until your next turn.";
+  addKeyword("Emerging", EMERGING_TEXT);
+  const emerging = (u) => !!u && u.crownArrivedOn === turnKey();
+  if (typeof playUnitCardAt === "function") {
+    const previousPlayUnit = playUnitCardAt;
+    playUnitCardAt = function () {
+      const before = new Set(state.units.map((u) => u.id));
+      const logStart = state.log.length;
+      const result = previousPlayUnit.apply(this, arguments);
+      if (state.log.slice(logStart).some((l) => /^Molten Crown: .* rises from the fire/.test(l))) {
+        const unit = state.units.find((u) => !before.has(u.id) && u.type !== "Leader");
+        if (unit) {
+          unit.crownArrivedOn = turnKey();
+          unit.statuses = unit.statuses || {};
+          unit.statuses.Emerging = { name: "Emerging", value: 0, duration: 1 };
+          log(`${unit.name} is Emerging: it can move, but cannot attack this turn.`);
+        }
+      }
+      return result;
+    };
+  }
+  const previousAttackUnit = attackUnit;
+  attackUnit = function (attacker) {
+    if (emerging(attacker)) throw new Error(`${attacker.name} rose from the fire this turn and cannot attack yet.`);
+    return previousAttackUnit.apply(this, arguments);
+  };
+  const previousLegalAttacks = legalAttacks;
+  legalAttacks = function (unit) {
+    if (emerging(unit)) return [];
+    return previousLegalAttacks.apply(this, arguments);
+  };
+  // The status is only a label; drop it once the turn it was earned has passed.
+  const previousRenderForEmerging = render;
+  render = function () {
+    for (const u of state?.units || []) {
+      if (u.statuses?.Emerging && !emerging(u)) delete u.statuses.Emerging;
+    }
+    return previousRenderForEmerging.apply(this, arguments);
+  };
+
+  // ---- Nereids: every Unit has Waterwalk (v0.152.12) ------------------------------------------
+  if (typeof CARD_DB === "object" && CARD_DB) {
+    for (const card of Object.values(CARD_DB)) {
+      if (!card || card.type !== "Unit" || card.faction !== "Nereids") continue;
+      if (card.keywords?.Waterwalk) continue;
+      card.keywords = { Waterwalk: 1, ...(card.keywords || {}) };
+      if (typeof card.text === "string" && !/\bWaterwalk\b/.test(card.text)) card.text = `Waterwalk. ${card.text}`.trim();
+    }
+  }
+
   window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, stoke: STOKE_TEXT, heartlandClearChance: CLEAR_CHANCE };
 })();

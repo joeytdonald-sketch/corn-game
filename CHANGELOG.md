@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.12
+
+- Molten Crown: a Unit Karzul's Crown places on a Flame tile is Emerging (shown as a status): it can move that turn but cannot attack until its owner's next turn.
+- Nereids: every Nereid Unit has Waterwalk (41 Units; card text shows it). Thalassa's Tide Surge now reaches all of them.
+
 ## v0.152.11
 
 Balance pass from a Voltaris vs Karzul playtest:
