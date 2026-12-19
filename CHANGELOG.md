@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.6
+
+- **Smaller card art downloads**: card and Leader art is now sent at 480×720 instead of 640×960 (all art: 24.9 MB → 16.1 MB, about 35% less per new player). The biggest the game ever draws a painting is about 235 px wide, so it stays sharp on high-density screens. `tools/make_webp.py --force` rebuilds it.
+
 ## v0.152.5
 
 - **Oakheart's deck can grow the World Tree's Forest**: Twinned Arrows ×2 and Moonshot ×2 are out; Wildwood Surge ×3 (2 Mana: a tile and each tile next to it become Forest) and a second Seedcaller Druid are in. Still 50 cards. Elphin cards left out of both decks: Twinned Arrows, Moonshot.
