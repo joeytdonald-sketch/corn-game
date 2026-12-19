@@ -1,7 +1,7 @@
 // v0.152 — a smaller roster for playtesting, 50-card decks, and a draw-per-turn rule.
 //
-//   Roster    Nine Leaders are playable: Darius, Seraphine, Oakheart, Thalassa, Ondine,
-//             Malgrith, Karzul, Zephyra and Voltaris. The other eleven stay in LEADER_DB
+//   Roster    Ten Leaders are playable: Darius, Seraphine, Oakheart, Nyx'a, Thalassa, Ondine,
+//             Malgrith, Karzul, Zephyra and Voltaris. The other ten stay in LEADER_DB
 //             (archived: true) with their decks, so old logs, rooms and tests still load.
 //   Decks     each playable Leader's 30-card deck gains 20 cards (10 cards, 2 copies)
 //             drafted from the archived Leaders of its faction: the two Leaders of a
@@ -17,7 +17,7 @@
   if (!window.LEADER_DB || !window.DECK_DB || !window.CARD_DB) return;
 
   const PLAYABLE = ["humanum_darius", "humanum_seraphine", "elphin_oakheart", "nereid_leader", "nereid_ondine",
-    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris"];
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "elphin_nyxa"];
   for (const [id, leader] of Object.entries(window.LEADER_DB)) leader.archived = !PLAYABLE.includes(id);
 
   // ---- 50-card decks --------------------------------------------------------------------
@@ -25,7 +25,8 @@
   const ADDED = {
     humanum_darius: ["knight_commander", "knight_errant", "vanguard_squire", "rose_squire", "war_engineer", "field_engineer", "volley_master", "lance_charge", "smiths_hammer", "aegis"],
     humanum_seraphine: ["lionheart_champion", "crossbowman", "longbowman", "eagle_eye_arbalest", "watchtower_archer", "arbalest_squad", "ballista", "tower_shield", "pinning_shot", "warhorse_barding"],
-    elphin_oakheart: ["canopy_runner", "shadowleaf_scout", "thorn_scout", "sylvan_archer", "mistwalker", "glade_stalker", "shadow_lynx", "moonlit_veil", "wrath_of_the_wildwood", "envenom"],
+    elphin_oakheart: ["canopy_runner", "shadowleaf_scout", "thorn_scout", "mistwalker", "nightblade_huntress", "moonbow_adept", "starfall_archer", "moonlit_volley", "twinned_arrows", "moonshot"],
+    elphin_nyxa: ["huntmaster", "sylvan_archer", "hawkeye_sentinel", "canopy_sniper", "leafshot_novice", "starbloom_mystic", "moonlit_veil", "strike_from_the_leaves", "canopy_strike", "forest_ambush"],
     nereid_leader: ["brine_serpent", "shellback_turtle", "moray_ambusher", "coral_warden", "kraken_spawn", "brineblade_rogue", "eel_assassin", "mist_veil", "siren_song", "paralytic_sting"],
     nereid_ondine: ["siren_silence", "venom_siren", "wreck_siren", "tide_hexer", "leviathan", "ancient_kraken", "ink_shade", "crushing_tide", "tidal_bolt", "deep_sting"],
     daemon_malgrith: ["ember_sprite", "cinder_imp", "ember_whelp", "flame_warlock", "chittering_horror", "hellion_packlord", "imp_trickster", "searing_brand", "conflagration", "wildfire"],
@@ -178,6 +179,33 @@
       const result = previousTurn.apply(this, arguments);
       const extra = (Number(state?.drawPerTurn || state?.matchSetup?.drawPerTurn) || 1) - 1;
       if (!first && extra > 0 && !state.winner) for (let i = 0; i < extra; i++) drawCard(playerId);
+      return result;
+    };
+  }
+
+  // ---- the turn player's effects resolve first ------------------------------------------
+  // At the start of a turn, everything the turn player's own cards do (Benediction, Tide and
+  // Flameborn heals, Eyrie, auras) happens before Poison and Flame hurt their Units. Those
+  // two are held back while the turn starts, then dealt in the order they came.
+  const HELD = /^(Poison upkeep|Flame damage)$/;
+  let held = null;
+  if (typeof dealDamage === "function") {
+    const previousDamage = dealDamage;
+    dealDamage = function (source, target, amount, why) {
+      if (held && !source && HELD.test(String(why || ""))) { held.push([target, amount, why]); return true; }
+      return previousDamage.apply(this, arguments);
+    };
+  }
+  if (typeof startTurn === "function") {
+    const previousTurn = startTurn;
+    startTurn = function () {
+      if (held) return previousTurn.apply(this, arguments); // nested: the outer call deals them
+      held = [];
+      let result, queue;
+      try { result = previousTurn.apply(this, arguments); }
+      finally { queue = held; held = null; }
+      for (const [target, amount, why] of queue) if (target?.alive && !state.winner) dealDamage(null, target, amount, why);
+      if (queue.length) cleanupDead();
       return result;
     };
   }
