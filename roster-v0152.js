@@ -25,7 +25,9 @@
   const ADDED = {
     humanum_darius: ["knight_commander", "knight_errant", "vanguard_squire", "rose_squire", "war_engineer", "field_engineer", "volley_master", "lance_charge", "smiths_hammer", "aegis"],
     humanum_seraphine: ["lionheart_champion", "crossbowman", "longbowman", "eagle_eye_arbalest", "watchtower_archer", "arbalest_squad", "ballista", "tower_shield", "pinning_shot", "warhorse_barding"],
-    elphin_oakheart: ["canopy_runner", "shadowleaf_scout", "thorn_scout", "mistwalker", "nightblade_huntress", "moonbow_adept", "starfall_archer", "moonlit_volley", "twinned_arrows", "moonshot"],
+    // v0.152.5: Wildwood Surge ×3 and a second Seedcaller Druid instead of Twinned Arrows and
+    // Moonshot, so Oakheart can grow the Forest The World Tree Awakens needs (30% of the board).
+    elphin_oakheart: ["canopy_runner", "shadowleaf_scout", "thorn_scout", "mistwalker", "nightblade_huntress", "moonbow_adept", "starfall_archer", "moonlit_volley", "wildwood_surge:3", "seedcaller_druid:1"],
     elphin_nyxa: ["huntmaster", "sylvan_archer", "hawkeye_sentinel", "canopy_sniper", "leafshot_novice", "starbloom_mystic", "moonlit_veil", "strike_from_the_leaves", "canopy_strike", "forest_ambush"],
     nereid_leader: ["brine_serpent", "shellback_turtle", "moray_ambusher", "coral_warden", "kraken_spawn", "brineblade_rogue", "eel_assassin", "mist_veil", "siren_song", "paralytic_sting"],
     nereid_ondine: ["siren_silence", "venom_siren", "wreck_siren", "tide_hexer", "leviathan", "ancient_kraken", "ink_shade", "crushing_tide", "tidal_bolt", "deep_sting"],

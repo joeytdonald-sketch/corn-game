@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.5
+
+- **Oakheart's deck can grow the World Tree's Forest**: Twinned Arrows ×2 and Moonshot ×2 are out; Wildwood Surge ×3 (2 Mana: a tile and each tile next to it become Forest) and a second Seedcaller Druid are in. Still 50 cards. Elphin cards left out of both decks: Twinned Arrows, Moonshot.
+
 ## v0.152.4
 
 - **Oakheart: 2 AP (was 1)**, so he can reach Forests for Rootcall, the Heartland and Mana Wells.
