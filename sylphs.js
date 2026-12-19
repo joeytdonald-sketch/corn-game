@@ -124,7 +124,7 @@
     U("peaks", "sylph_thunderpeak_colossus", "Thunderpeak Colossus", 5, 5, 7, { Flying: 1, Armour: 1, Perch: 1, Cragcall: 1 },
       { move: 1, text: "Flying. Armour (1). Perch. Cragcall. Move 1.", flavour: "A mountain that decided to come down and fight." }),
     S("peaks", "sylph_raise_the_crag", "Raise the Crag", 1, "tile", [{ kind: "crag" }, { kind: "draw", amount: 1 }],
-      { targetRange: 3, text: "Range 3. An empty tile becomes a Mountain (not Water, a Mana Well, a Building or a player zone). Draw a card.", flavour: "The ground rises up to meet the sky." }),
+      { targetRange: 1, text: "Range 1. An empty tile becomes a Mountain (not Water, a Mana Well, a Building or a player zone). Draw a card.", flavour: "The ground rises up to meet the sky." }),
     S("peaks", "sylph_avalanche", "Avalanche", 3, "enemy", { kind: "damage_if", amount: 3, bonus: 5, when: "mountain" },
       { text: "Deal 3 damage, or 5 if the target is on or next to a Mountain.", flavour: "The mountain shrugs." }),
     S("peaks", "sylph_cloud_shrine", "Cloud Shrine", 3, "ally", [{ kind: "heal", amount: 3 }, { kind: "buff", keywords: { Flying: 1 } }],

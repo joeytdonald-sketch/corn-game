@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.11
+
+Balance pass from a Voltaris vs Karzul playtest:
+- Spell Ward (new keyword on every Leader): Leaders take half damage from Spells, rounded up (5 -> 3, 3 -> 2, 1 -> 1). Static, combat and other Unit damage are unchanged.
+- Raise the Crag: Range 3 -> 1 (still 1 Mana, still draws a card).
+- Karzul gains Stoke: once per turn, spend 1 AP to set an empty tile next to him aflame (the Card Ability / Expend button).
+- Kindle: if the Unit's tile is already aflame (Karzul's Molten Crown lights it first), it sets the empty tile next to it nearest an enemy Leader aflame instead.
+- Starfall Archer 4/4 -> 5/5. Siege Ballista 4/3 -> 4/4.
+- Map generation: near the Heartland (within 3 of the centre), a Mountain or Water tile touching another one is turned to Plains 65% of the time, so walls that force a long detour are rarer; lone tiles are untouched. Over 300 seeds, clustered tiles near the centre fell from 8.5 to 1.9 a map.
+- The Playtest Bot does not use Stoke and does not account for Spell Ward.
+
 ## v0.152.10
 
 - Fix: the server's file allow-list was missing `rail-trim.js` and `tools.html`, so v0.152.9's trimmed rail and tools page did not load on the live site.

@@ -65,6 +65,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/leader-presence.js",
   "/online-lobby.js",
   "/perf.js",
+  "/leader-rules-v0152.js",
   "/rail-trim.js",
   "/tools.html",
   "/boot-done.js",

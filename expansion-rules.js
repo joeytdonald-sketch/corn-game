@@ -272,7 +272,22 @@
       log(`${unit.name}'s Wellspring floods (${unit.pos.q},${unit.pos.r}).`);
     }
     if (hasKeyword(unit, "Overgrowth") && makeForest(unit.pos)) log(`${unit.name}'s Overgrowth: (${unit.pos.q},${unit.pos.r}) becomes Forest.`);
-    if (hasKeyword(unit, "Kindle") && window.CornDaemons) window.CornDaemons.ignite(unit.pos, `${unit.name}'s Kindle`, unit.owner);
+    if (hasKeyword(unit, "Kindle") && window.CornDaemons) {
+      // v0.152.11: if its tile is already aflame (Karzul's Molten Crown lights it
+      // first), Kindle lights the empty neighbour nearest an enemy Leader instead.
+      const D = window.CornDaemons;
+      let spot = unit.pos;
+      if (D.isAflame(unit.pos)) {
+        const enemies = state.units.filter((u) => u.alive && u.type === "Leader" && u.owner !== unit.owner);
+        const near = (h) => Math.min(99, ...enemies.map((e) => distance(h, e.pos)));
+        spot = neighbors(unit.pos)
+          .filter((h) => (typeof isPlayableCell !== "function" || isPlayableCell(h)) && !D.isAflame(h) &&
+            terrainAt(h) !== Terrain.WATER && terrainAt(h) !== Terrain.MOUNTAIN &&
+            !state.units.some((u) => u.alive && sameHex(u.pos, h)))
+          .sort((a, b) => near(a) - near(b))[0] || null;
+      }
+      if (spot) D.ignite(spot, `${unit.name}'s Kindle`, unit.owner);
+    }
     if (hasKeyword(unit, "Cragcall")) {
       const spot = cragSpotNear(unit.pos, unit.owner);
       if (spot) raiseCrag(spot, `${unit.name}'s Cragcall`);
@@ -578,7 +593,7 @@
     Seedfall: ["Death", "Last Wish: its tile and each tile next to it become Forest."],
     Verdant: ["Terrain", "At the start of your turn, if it is in Forest, heal X."],
     Sporeburst: ["Death", "Last Wish: Poison (X) each enemy next to it."],
-    Kindle: ["Flame", "When played, set its tile aflame."],
+    Kindle: ["Flame", "When played, set its tile aflame. If it is already aflame, set an empty tile next to it aflame instead."],
     Broodborn: ["Death", "Last Wish: a Cinder Imp appears on its tile."],
     Packfury: ["Combat", "+1 Attack for each other allied Unit next to it."],
     Soulfeed: ["Death", "Whenever another allied Unit dies, it gains +1 Attack and +1 Health."],
