@@ -684,6 +684,14 @@ function msRenderSeatStrip() {
 // The board's view box is tuned for the two-player layout and crops the
 // extra zones, so 3- and 4-player matches fit the view to the drawn board.
 let msBoardFitted = false;
+// v0.152.3: one width for the 3-4 player Leader portraits, shared with leader-banners.js.
+function msBannerWidth(rect) {
+  return Math.round(Math.max(110, Math.min(128, (rect?.width || 1200) * 0.1)));
+}
+window.msBannerWidth = msBannerWidth;
+// Height kept clear above and below the board in the "band" layout (card + turn tag + air).
+const MS_BAND_HEIGHT = 96;
+
 function msFitBoardView() {
   const board = document.getElementById("boardSvg");
   if (!board || typeof board.getBBox !== "function") return;
@@ -717,13 +725,23 @@ function msFitBoardView() {
     const r = el.getBoundingClientRect();
     if (st.display !== "none" && st.visibility !== "hidden" && r.width > 0 && r.height > 120 && r.left > svgRect.left + 200 && r.left < right) right = r.left;
   }
-  // v0.151: keep a column free on each side for the Leader portraits (132 px wide).
-  const gutter = 60;
-  const freeW = Math.max(200, right - svgRect.left - gutter * 2), freeH = Math.max(200, svgRect.height - 8);
+  // v0.152.3: the Leader portraits never cover the board. Two layouts are tried and the one
+  // that gives the bigger tiles wins, so it suits any screen:
+  //   side  tall portrait cards in a column on each side of the board (wide screens)
+  //   band  short cards in a strip above and below the board (narrower screens)
   const W = x1 - x0, H = y1 - y0;
-  const scale = Math.min(freeW / W, freeH / H);
+  const availW = right - svgRect.left;
+  const gutter = msBannerWidth(svgRect) + 22;
+  const sideW = Math.max(200, availW - gutter * 2), sideH = Math.max(200, svgRect.height - 8);
+  const sideScale = Math.min(sideW / W, sideH / H);
+  const bandH = MS_BAND_HEIGHT;
+  const bandW = Math.max(200, availW - 8), bandFreeH = Math.max(200, svgRect.height - bandH * 2);
+  const bandScale = Math.min(bandW / W, bandFreeH / H);
+  const band = bandScale > sideScale * 1.04;
+  window.msBannerLayout = { mode: band ? "band" : "side", bandH };
+  const scale = band ? bandScale : sideScale;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const freeCx = gutter + freeW / 2, freeCy = svgRect.height / 2;
+  const freeCx = band ? availW / 2 : gutter + sideW / 2, freeCy = svgRect.height / 2;
   const next = [cx - freeCx / scale, cy - freeCy / scale, svgRect.width / scale, svgRect.height / scale].map(Math.round).join(" ");
   if (board.getAttribute("viewBox") !== next) board.setAttribute("viewBox", next);
   msBoardFitted = true;

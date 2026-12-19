@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.3
+
+- **Oakheart gains Rootcall**: your Units may be played on an empty Forest tile next to him.
+- **Leader portraits never cover the board (3-4 players), on any screen size.** The game tries two layouts and keeps the one with bigger tiles: tall portrait columns beside the board (wide screens) or short portrait cards in strips above and below it (narrower screens). The bottom-right portrait also keeps clear of the End Turn and Mulligan buttons.
+
 ## v0.152.2
 
 - **Holyfire is player-targeted.** When a Holyfire Unit is healed on your turn, the enemies within 2 get gold rings and a bar asks you to click one (or Skip). You can't end the turn while a Holyfire is waiting. With only one enemy in reach it fires straight away. A bot's Unit, or one healed on someone else's turn, still burns the weakest enemy so the game never waits on a click that can't come.

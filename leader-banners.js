@@ -22,13 +22,24 @@
     style.textContent = `
       #leaderBanners { position: fixed; inset: 0; pointer-events: none; z-index: 110; }
       #leaderBanners.lb-multi .lb-banner { flex-direction: column !important; align-items: center !important; text-align: center; padding: 8px 6px 7px !important; gap: 4px !important; }
-      #leaderBanners.lb-multi .lb-portrait { width: 58px; height: 58px; }
+      #leaderBanners.lb-multi .lb-portrait { width: 52px; height: 52px; }
       #leaderBanners.lb-multi .lb-body { width: 100%; min-width: 0; }
       #leaderBanners.lb-multi .lb-name { font-size: 14px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #leaderBanners.lb-multi .lb-title { font-size: 10px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #leaderBanners.lb-multi .lb-hp-row { flex-direction: column; gap: 2px; margin-top: 3px; }
       #leaderBanners.lb-multi .lb-bar { width: 100%; flex: none; }
-      #leaderBanners.lb-multi .lb-stand { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; font-size: 10px; }
+      #leaderBanners.lb-multi .lb-stand { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin-top: 4px; font-size: 9.5px; }
+      #leaderBanners.lb-multi .lb-stand > * { min-width: 0; padding: 1px 3px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+      #leaderBanners.lb-multi.lb-band .lb-banner { flex-direction: row !important; align-items: center !important; text-align: left; padding: 6px 9px !important; gap: 8px !important; }
+      #leaderBanners.lb-multi.lb-band .lb-banner.right { flex-direction: row-reverse !important; text-align: right; }
+      #leaderBanners.lb-multi.lb-band .lb-portrait { width: 44px; height: 44px; flex: none; }
+      #leaderBanners.lb-multi.lb-band .lb-title { display: none; }
+      #leaderBanners.lb-multi.lb-band .lb-name { font-size: 13px !important; }
+      #leaderBanners.lb-multi.lb-band .lb-hp-row { flex-direction: row; gap: 6px; margin-top: 2px; }
+      #leaderBanners.lb-multi.lb-band .lb-banner.right .lb-hp-row { flex-direction: row-reverse; }
+      #leaderBanners.lb-multi.lb-band .lb-hp-num { font-size: 15px; }
+      #leaderBanners.lb-multi.lb-band .lb-bar { flex: 1; height: 9px; }
+      #leaderBanners.lb-multi.lb-band .lb-stand { grid-template-columns: 1fr 1fr; margin-top: 3px; font-size: 9.5px; }
       #leaderBanners.lb-multi .lb-turn { top: -12px; left: 50% !important; right: auto !important; transform: translateX(-50%); font-size: 10px; padding: 1px 8px; }
       #leaderBanners .lb-col { position: absolute; display: flex; flex-direction: column; gap: 10px; width: var(--lb-w, 290px); }
       .lb-banner {
@@ -304,11 +315,14 @@
     if (!visible) return false;
     const multi = seats().length > 2;
     node.classList.toggle("lb-multi", multi);
-    const width = multi ? 132 : Math.max(220, Math.min(310, rect.width * 0.26));
+    const bandMode = multi && window.msBannerLayout?.mode === "band";
+    node.classList.toggle("lb-band", bandMode);
+    const width = bandMode ? Math.round(Math.max(190, Math.min(230, rect.width * 0.28)))
+      : multi ? (window.msBannerWidth?.(rect) || 128) : Math.max(220, Math.min(310, rect.width * 0.26));
     node.style.setProperty("--lb-w", `${Math.round(width)}px`);
     const left = node.querySelector(".lb-left");
     const right = node.querySelector(".lb-right");
-    const top = Math.max(8, rect.top + 10);
+    const top = Math.max(bandMode ? 14 : 8, rect.top + (bandMode ? 14 : 10));
     left.style.top = right.style.top = `${top}px`;
     left.style.left = `${Math.round(rect.left + 12)}px`;
     // The Command Rail slides in over the board's right edge: keep P2/P4 clear of it.
@@ -322,10 +336,22 @@
     right.style.left = `${Math.round(rightEdge - width - 12)}px`;
     const leftBottom = node.querySelector(".lb-left-bottom");
     const rightBottom = node.querySelector(".lb-right-bottom");
-    const bottom = Math.max(8, innerHeight - Math.min(rect.bottom, innerHeight) + 10);
+    const bottom = Math.max(8, innerHeight - Math.min(rect.bottom, innerHeight) + (bandMode ? 6 : 10));
     leftBottom.style.bottom = rightBottom.style.bottom = `${bottom}px`;
     leftBottom.style.left = left.style.left;
     rightBottom.style.left = right.style.left;
+    // v0.152.3: keep the bottom-right portrait off the End Turn and Mulligan buttons: to their
+    // left in the band layout, above them in the side layout.
+    rightBottom.style.transform = "";
+    if (multi) {
+      const buttons = ["boardEndTurnV072", "mulliganBtn"].map((id) => document.getElementById(id)?.getBoundingClientRect()).filter((r) => r && r.width > 0);
+      const col = rightBottom.getBoundingClientRect();
+      const hits = buttons.filter((r) => col.height > 0 && r.left < col.right && r.right > col.left && r.top < col.bottom && r.bottom > col.top);
+      if (hits.length) {
+        if (bandMode) rightBottom.style.transform = `translateX(${Math.round(Math.min(...hits.map((r) => r.left)) - 10 - col.right)}px)`;
+        else rightBottom.style.transform = `translateY(${Math.round(Math.min(...buttons.map((r) => r.top)) - 10 - col.bottom)}px)`;
+      }
+    }
     // v0.151: the hand goes above the portraits: hide any portrait the raised hand would cover.
     const hand = document.getElementById("cg77Hand")?.getBoundingClientRect();
     for (const col of [left, right, leftBottom, rightBottom]) {

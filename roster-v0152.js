@@ -111,10 +111,25 @@
     const lead = stormLeader(owner);
     return !!lead && distance(lead.pos, h) === 1 && !!windAt(h, owner);
   }
+  // ---- Oakheart: Rootcall (v0.152.3) ------------------------------------------------------
+  const ROOTCALL = "Your Units may be played on an empty Forest tile next to this Leader.";
+  if (window.KEYWORD_DB) window.KEYWORD_DB.Rootcall = { group: "Summoning", text: ROOTCALL };
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Rootcall = ROOTCALL;
+  const oakheart = window.LEADER_DB.elphin_oakheart;
+  if (oakheart && !oakheart.keywords?.Rootcall) {
+    oakheart.keywords = { ...(oakheart.keywords || {}), Rootcall: 1 };
+    oakheart.text = `${(oakheart.text || "").trim()} Rootcall: your Units may be played on an empty Forest tile next to him.`.trim();
+  }
+  function rootcall(h, owner) {
+    if (!spawning || spawning.owner !== owner || spawning.card?.type !== "Unit") return false;
+    const lead = state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Rootcall"));
+    return !!lead && distance(lead.pos, h) === 1 && terrainAt(h) === Terrain.FOREST;
+  }
+
   if (typeof spawnSourceFor === "function" && typeof legalSpawns === "function" && typeof playUnitCardAt === "function") {
     const previousSource = spawnSourceFor;
     spawnSourceFor = function (h, owner) {
-      return previousSource.apply(this, arguments) || (stormgate(h, owner) ? "Stormgate" : null);
+      return previousSource.apply(this, arguments) || (stormgate(h, owner) ? "Stormgate" : rootcall(h, owner) ? "Rootcall" : null);
     };
     const previousLegal = legalSpawns;
     legalSpawns = function (cardId, owner) {
@@ -131,12 +146,14 @@
       try {
         // Only Stormgate's own tiles: a tile some other rule allows keeps its Tailwind.
         const viaStorm = !!pos && stormgate(pos, owner);
+        const viaRoot = !viaStorm && !!pos && rootcall(pos, owner) && !previousSource(pos, owner);
         const before = state.units.length;
         const result = previousPlay.apply(this, arguments);
         if (viaStorm && state.units.length > before) {
           state.tailwindTiles = state.tailwindTiles.filter((t) => !(t.q === pos.q && t.r === pos.r));
           log(`Stormgate: ${card.name} rides the Tailwind down beside ${stormLeader(owner)?.name || "the Leader"}; the wind is spent.`);
         }
+        if (viaRoot && state.units.length > before) log(`Rootcall: ${card.name} steps out of the forest beside Oakheart.`);
         return result;
       } finally { spawning = outer; }
     };
