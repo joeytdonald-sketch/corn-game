@@ -9,7 +9,7 @@
 //               Eclipse: 10 Mana, once a match: your healing Spells can target enemies and
 //               deal double their healing as damage.
 //   Holyfire    (Templar of the Dawn, Paladin) when this Unit is healed, it deals that much
-//               damage to the weakest enemy within 2.
+//               damage to an enemy within 2 that its player chooses.
 //   Skirmish    a Ranged Unit (not a Leader) that starts next to an enemy steps away for
 //               0 AP, once a turn.
 //   Zones       every seat's starting zone grows by a ring on round 6 and again on round 11.
@@ -33,7 +33,7 @@
   kwText("SlayerHeal", "Slayer: Heal (X): heals 1 every time it deals combat damage, and X more when it kills.");
   kwText("SlayerAttack", "Slayer: Attack (X): +X Attack and +1 Health each time it kills.");
   kwText("Taunted", "Taunted: an enemy Taunt Unit is in range, so this Unit may only attack a Taunt Unit. Cleanse or Purge frees it for the rest of the turn.");
-  kwText("Holyfire", "Holyfire: when this Unit is healed, it deals that much damage to the weakest enemy within 2.");
+  kwText("Holyfire", "Holyfire: when this Unit is healed, it deals that much damage to an enemy within 2 that you choose.");
   kwText("Grace", "Grace (Seraphine): any healing on your Units gives them Shield; healing past full Health gives +1 Attack and +1 Health, once a turn per Unit.");
   kwText("Eclipse", "Eclipse (Seraphine, 10 Mana, once a match): your healing Spells can also target enemies, dealing double their healing as damage.");
   kwText("Skirmish", "Skirmish (every Ranged Unit except Leaders): once a turn, if it starts a step next to an enemy, that step costs 0 AP.");
@@ -47,7 +47,7 @@
     const c = window.CARD_DB?.[id];
     if (!c || c.keywords?.Holyfire) continue;
     c.keywords = Object.assign({}, c.keywords, { Holyfire: 1 });
-    c.text = `${(c.text || "").trim()} Holyfire: when healed, deals that much damage to the weakest enemy within 2.`.trim();
+    c.text = `${(c.text || "").trim()} Holyfire: when healed, deals that much damage to an enemy within 2 that you choose.`.trim();
   }
 
   // ---- Taunted as a debuff; Cleanse removes it -----------------------------------------
@@ -115,19 +115,123 @@
             log(`${unit.name} is overhealed: Grace gives +1 Attack and +1 Health (${unit.health}/${unit.maxHealth}).`);
           }
         }
-        if (healed > 0 && unit.keywords?.Holyfire) {
-          const foe = living().filter((e) => e.owner !== unit.owner && distance(e.pos, unit.pos) <= 2)
-            .sort((a, b) => a.health - b.health || distance(a.pos, unit.pos) - distance(b.pos, unit.pos))[0];
-          if (foe) {
-            log(`${unit.name}'s Holyfire burns ${foe.name} for ${healed}.`);
-            dealDamage(unit, foe, healed, `${unit.name}'s Holyfire`);
-            cleanupDead();
-          }
-        }
+        if (healed > 0 && unit.keywords?.Holyfire) triggerHolyfire(unit, healed);
       } finally { depth -= 1; }
       return result;
     };
   }
+  // Holyfire: the player picks the enemy. With one enemy in reach there is nothing to pick.
+  // A bot's Unit, or one healed outside its owner's turn, burns the weakest enemy.
+  const holyTargets = (unit) => living().filter((e) => e.owner !== unit.owner && distance(e.pos, unit.pos) <= 2 && !e.keywords?.Cloak);
+  const holyQueue = () => (Array.isArray(state.holyfireQueue) ? state.holyfireQueue : (state.holyfireQueue = []));
+  const isBotSeat = (seat) => { try { return typeof v058BotEnabled === "function" && v058BotEnabled() && v058BotSeats().includes(seat); } catch { return false; } };
+  function burn(unit, foe, amount, auto) {
+    log(`${unit.name}'s Holyfire burns ${foe.name} for ${amount}${auto ? "" : " (chosen)"}.`);
+    dealDamage(unit, foe, amount, `${unit.name}'s Holyfire`);
+    cleanupDead();
+  }
+  function triggerHolyfire(unit, amount) {
+    const targets = holyTargets(unit);
+    if (!targets.length) return;
+    if (targets.length === 1 || unit.owner !== state.activePlayer || isBotSeat(unit.owner)) {
+      const foe = targets.sort((a, b) => a.health - b.health || distance(a.pos, unit.pos) - distance(b.pos, unit.pos))[0];
+      return burn(unit, foe, amount, true);
+    }
+    holyQueue().push({ unitId: unit.id, amount });
+    log(`${unit.name}'s Holyfire is ready: ${unit.owner}, choose an enemy within 2 to burn for ${amount}.`);
+  }
+  // The first pending Holyfire whose Unit and targets still exist (stale ones are dropped).
+  function pendingHoly() {
+    const q = holyQueue();
+    while (q.length) {
+      const unit = (state.units || []).find((u) => u.id === q[0].unitId && u.alive);
+      if (unit && unit.owner === state.activePlayer && holyTargets(unit).length && !state.winner) return { entry: q[0], unit, targets: holyTargets(unit) };
+      q.shift();
+    }
+    return null;
+  }
+  function resolveHoly(foeId) {
+    const p = pendingHoly();
+    if (!p) return false;
+    const foe = p.targets.find((t) => t.id === foeId);
+    if (!foe) return false;
+    holyQueue().shift();
+    burn(p.unit, foe, p.entry.amount, false);
+    return true;
+  }
+  function skipHoly() {
+    const p = pendingHoly();
+    if (!p) return;
+    holyQueue().shift();
+    log(`${p.unit.name}'s Holyfire is not used.`);
+    render();
+  }
+  const holyHint = (p) => `Holyfire: click a highlighted enemy within 2 of ${p.unit.name} to burn it for ${p.entry.amount}, or press Skip.`;
+  if (typeof selectUnit === "function") {
+    const previousSelect = selectUnit;
+    selectUnit = function (id) {
+      const p = pendingHoly();
+      if (!p) return previousSelect.apply(this, arguments);
+      if (resolveHoly(id)) { render(); return; }
+      if (typeof setMessage === "function") setMessage(holyHint(p));
+    };
+  }
+  if (typeof onHexClick === "function") {
+    const previousHex = onHexClick;
+    onHexClick = function (h) {
+      const p = pendingHoly();
+      if (!p) return previousHex.apply(this, arguments);
+      const foe = p.targets.find((t) => t.pos.q === h?.q && t.pos.r === h?.r);
+      if (foe && resolveHoly(foe.id)) { render(); return; }
+      if (typeof setMessage === "function") setMessage(holyHint(p));
+    };
+  }
+  if (typeof endTurn === "function") {
+    const previousEnd = endTurn;
+    endTurn = function () {
+      const p = pendingHoly();
+      if (p) { if (typeof setMessage === "function") setMessage(holyHint(p)); render(); return; }
+      return previousEnd.apply(this, arguments);
+    };
+  }
+  function drawHolyPrompt() {
+    const p = pendingHoly();
+    let bar = document.getElementById("holyfireBar");
+    const board = document.getElementById("boardSvg");
+    const group = board?.querySelector("#boardOrientationGroupV053") || board;
+    group?.querySelector("#holyfireRings")?.remove();
+    if (!p) { if (bar) bar.hidden = true; return; }
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "holyfireBar";
+      bar.innerHTML = '<span class="hf-text"></span><button type="button" class="hf-skip">Skip</button>';
+      bar.querySelector(".hf-skip").addEventListener("click", skipHoly);
+      document.body.appendChild(bar);
+    }
+    bar.hidden = false;
+    bar.querySelector(".hf-text").textContent = `✦ ${holyHint(p)}`;
+    if (!group) return;
+    const layer = document.createElementNS(NS, "g");
+    layer.id = "holyfireRings";
+    layer.setAttribute("pointer-events", "none");
+    const size = Math.abs(axialToPixel({ q: 1, r: 0 }).x - axialToPixel({ q: 0, r: 0 }).x) / Math.sqrt(3);
+    for (const t of p.targets) {
+      const c = axialToPixel(t.pos);
+      const ring = document.createElementNS(NS, "circle");
+      ring.setAttribute("cx", c.x); ring.setAttribute("cy", c.y); ring.setAttribute("r", (size * 0.92).toFixed(1));
+      ring.setAttribute("class", "hf-ring");
+      layer.appendChild(ring);
+    }
+    const src = axialToPixel(p.unit.pos);
+    const halo = document.createElementNS(NS, "circle");
+    halo.setAttribute("cx", src.x); halo.setAttribute("cy", src.y); halo.setAttribute("r", (size * 0.7).toFixed(1));
+    halo.setAttribute("class", "hf-source");
+    layer.appendChild(halo);
+    group.appendChild(layer);
+    // Token layers are drawn after this: lift the rings above them once they are in.
+    requestAnimationFrame(() => { if (layer.isConnected) layer.parentNode.appendChild(layer); });
+  }
+
   const healSpell = (cardId) => {
     const c = window.CARD_DB?.[cardId];
     const effects = Array.isArray(c?.effects) ? c.effects : c?.effect ? [c.effect] : [];
@@ -325,6 +429,13 @@
     style.textContent = `
       #fullscreenBtn { margin-left: 4px; }
       body > #fullscreenBtn { position: fixed; right: 12px; top: 8px; z-index: 115; }
+      #holyfireBar { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 140; display: flex; gap: 10px; align-items: center; padding: 8px 14px;
+        border-radius: 10px; border: 1px solid rgba(255, 215, 120, .8); background: rgba(40, 24, 4, .94); color: #ffe7a8; font: 700 13px system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.6); }
+      #holyfireBar[hidden] { display: none; }
+      #holyfireBar .hf-skip { padding: 4px 12px; border-radius: 7px; border: 1px solid rgba(255, 215, 120, .6); background: rgba(90, 60, 10, .9); color: #fff3cf; font-weight: 700; cursor: pointer; }
+      .hf-ring { fill: none; stroke: #ffd166; stroke-width: 4; stroke-dasharray: 8 4; animation: hfPulse 1s ease-in-out infinite alternate; }
+      .hf-source { fill: none; stroke: #fff1b8; stroke-width: 2.5; }
+      @keyframes hfPulse { from { stroke-opacity: .55; } to { stroke-opacity: 1; } }
       .eclipse-btn { display: block; width: calc(100% - 16px); margin: 8px 8px 4px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(190, 150, 255, .6);
         background: linear-gradient(180deg, rgba(60, 30, 100, .7), rgba(25, 10, 45, .85)); color: #eadcff; font: 700 12px system-ui, sans-serif; cursor: pointer; }
       .eclipse-btn:disabled { opacity: .55; cursor: not-allowed; }
@@ -342,6 +453,7 @@
     try { markTaunted(); } catch (error) { console.warn("Taunted:", error); }
     const result = previousRenderBoard.apply(this, arguments);
     try { drawGrownZones(); } catch (error) { console.warn("Zone growth:", error); }
+    try { drawHolyPrompt(); } catch (error) { console.warn("Holyfire:", error); }
     return result;
   };
   const previousRender = render;

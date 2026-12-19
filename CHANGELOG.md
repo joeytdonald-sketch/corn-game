@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.2
+
+- **Holyfire is player-targeted.** When a Holyfire Unit is healed on your turn, the enemies within 2 get gold rings and a bar asks you to click one (or Skip). You can't end the turn while a Holyfire is waiting. With only one enemy in reach it fires straight away. A bot's Unit, or one healed on someone else's turn, still burns the weakest enemy so the game never waits on a click that can't come.
+
 ## v0.152.1
 
 - **Nyx'a stays** as Elphin's second Leader (ten playable Leaders). Elphin's 50-card decks were redrafted between Oakheart and Nyx'a from Faelan's and Sylvae's cards; no Elphin unique cards are left over now.
