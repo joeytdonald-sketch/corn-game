@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.4
+
+- **Oakheart: 2 AP (was 1)**, so he can reach Forests for Rootcall, the Heartland and Mana Wells.
+
 ## v0.152.3
 
 - **Oakheart gains Rootcall**: your Units may be played on an empty Forest tile next to him.

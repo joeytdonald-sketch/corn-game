@@ -122,7 +122,7 @@
       "Waterwalk. Deepcall: at the start of your turn, Flood a tile within 2, and your Tidemend Units heal 1 more.", "The deep follows him onto the land."),
     L("elphin_nyxa", "Elphin", "venom", "Nyx'a, Venomweaver", 2, 11, 2, 2, { Ranged: 2, Poison: 1, Venomweaver: 1 },
       "Ranged (2). Poison (1). Venomweaver: Poison your side applies is 1 stronger.", "Patience is the sharpest poison."),
-    L("elphin_oakheart", "Elphin", "grove", "Oakheart the Elder", 2, 14, 1, 1, { Taunt: 1, Grovewarden: 1 },
+    L("elphin_oakheart", "Elphin", "grove", "Oakheart the Elder", 2, 14, 2, 1, { Taunt: 1, Grovewarden: 1 },
       "Taunt. Grovewarden: your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.", "The oldest tree in the wood, and it remembers every axe."),
     L("elphin_sylvae", "Elphin", "ambush", "Sylvae, Moonshadow", 3, 10, 3, 1, { Forestwalk: 1, Ambush: 1 },
       "Forestwalk. Ambush: your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
