@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.0
+
+- **Roster cut to nine Leaders** for playtesting: Darius, Seraphine, Oakheart, Thalassa, Ondine, Malgrith, Karzul, Zephyra, Voltaris. The other eleven are archived: still in the game data with their decks (old logs and tests load), but hidden from setup.
+- **50-card Leader decks**: each keeps its 30 cards and adds 10 cards × 2 drafted from its faction's archived Leaders (7 Units, 3 Spells or Artifacts). Voltaris also gets Gale Dancers to make Tailwinds.
+- Unique cards of archived Leaders not in any deck: Humanum 12 of 32, Elphin 25 of 35, Nereids 5 of 25, Daemons 3 of 23, Sylphs 2 of 18.
+- **Ondine gains Tidegate**: your Units may be played on any empty Flood tile, draining it.
+- **Voltaris gains Stormgate**: your Units may be played on one of your Tailwinds next to him; the Tailwind is used up.
+- **Draw per turn** setup rule (1 or 2) for A/B testing; it is saved with the match and works online.
+
 ## v0.151.0
 
 From the 19 December 4-player playtest.

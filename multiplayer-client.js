@@ -49,6 +49,7 @@
     "setupNewTiles",
     "setupHandSize",
     "setupStartingMana",
+    "setupDrawPerTurn",
     "setupRerollSeedBtn"
   ];
 
