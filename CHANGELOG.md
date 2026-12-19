@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.152.9
+
+- Tools page: the card library, deck builder, card creator, ability matrix, analytics, rules inspector, terrain tools and full log moved off the game page to `tools.html` (opens `/?tools`, everything as before, Developer Tools open). On the game page that block was a third of the page and was updated on every click.
+- Game rail: one Tile Gallery and one Tile Inspector button (were three and two); the test buttons Draw Card, +1 Test Mana and Reset Current Match are tools-page only. The bot recovery panel stays, in a section now called Bot Recovery. Quick start no longer points at Developer Tools.
+- Fix: a retired, hidden map-filter panel was copied into the rail on every redraw, so the page grew all match long. It now keeps one copy.
+
 ## v0.152.8
 
 - Loading: the hidden default match is no longer drawn before the setup screen. The page used to build a board and hand behind the loading screen and fetch hand card art (17 images, about 790 KB) that nobody could see; the match is now drawn once, when the setup screen closes.

@@ -6817,7 +6817,6 @@ function v052ShowFirstPlayOverlay() {
       <li>Use the action banner to see what the game expects next.</li>
       <li>Click highlighted board tiles or targets.</li>
       <li>Use the right-side panel to end turn or use unit actions.</li>
-      <li>Open Developer Tools only when testing terrain, decks, exports, or diagnostics.</li>
     </ol>
     <div class="first-play-actions">
       <button type="button" id="firstPlayStartBtn">Start playing</button>
@@ -15815,7 +15814,12 @@ function v088ControlTurnActionsState() {
 
 function v088FixMapFiltersLayout() {
   const panel = document.getElementById("mapFiltersV087");
-  if (panel) panel.id = "mapFiltersV088";
+  if (!panel) return;
+  // v0.152.9: v087 re-creates its panel whenever the id is missing, so renaming
+  // it on every render added a new hidden copy each time (the rail grew all
+  // match). Keep the first renamed copy and drop the new ones.
+  if (document.getElementById("mapFiltersV088")) panel.remove();
+  else panel.id = "mapFiltersV088";
 }
 
 const v088PreviousRender = render;
