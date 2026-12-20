@@ -74,7 +74,7 @@
     {
       id: "humanum_legions_march", name: "Legion's March", faction: "Humanum", type: "Spell", cost: 7, archetype: "core", finisher: "legion",
       target: "ally", effects: [{ kind: "legion_march" }],
-      text: "Finisher. Target an allied Unit in a connected group of 4 or more of your Units. The whole line marches up to 3 hexes toward the nearest enemy Leader as one (it halts if any Unit in it is blocked), then each Unit in it attacks an enemy in range.",
+      text: "Finisher. Target an allied Unit in a connected group of 4 or more of your Units. The whole line marches up to 3 hexes toward the nearest enemy Leader as one, ignoring terrain: it marches straight over Mountains and Water, and only other Units block it. Then each Unit in it attacks an enemy in range.",
       flavour: "Not one step back. Three forward."
     },
     {
@@ -180,7 +180,10 @@
       case "oldgod": { const s = boardShare(isWater); return s >= tuning.waterShare ? null : `needs ${pct(tuning.waterShare)} of the board under Water or Flood (it is ${pct(s)})`; }
       case "worldtree": { const s = boardShare(isForest); return s >= tuning.forestShare ? null : `needs ${pct(tuning.forestShare)} of the board to be Forest (it is ${pct(s)})`; }
       case "wrath": { const n = graveSpells(owner); return n >= tuning.spellsNeeded ? null : `needs ${tuning.spellsNeeded} Spells in your graveyard (you have ${n})`; }
-      case "legion": return allies(owner).some((u) => legionOf(u).length >= tuning.legionMin) ? null : `needs ${tuning.legionMin} of your Units in one connected group`;
+      case "legion": {
+        const biggest = Math.max(0, ...allies(owner).map((u) => legionOf(u).length));
+        return biggest >= tuning.legionMin ? null : `needs ${tuning.legionMin} of your Units standing next to each other in one group (your biggest group has ${biggest})`;
+      }
       default: return null;
     }
   }
@@ -204,6 +207,19 @@
       const why = card?.finisher ? blocker(card, owner) : null;
       if (why) return `${card.name} ${why}.`;
       return previousExplain.apply(this, arguments);
+    };
+  }
+
+  // v0.158.7: a finisher whose condition isn't met shows as unplayable in the hand, with
+  // the reason on the card and in the message when it's clicked (playtest: "it wasn't
+  // clear why the 7 Mana spell wasn't working").
+  if (typeof v027CardCannotPlayReason === "function") {
+    const previousCannot = v027CardCannotPlayReason;
+    v027CardCannotPlayReason = function (card, playerId) {
+      const reason = previousCannot.apply(this, arguments);
+      if (reason || !card?.finisher) return reason;
+      const why = blocker(card, playerId || state.activePlayer);
+      return why ? `Finisher: ${why}.` : reason;
     };
   }
 
@@ -320,12 +336,14 @@
     const dir = DIRECTIONS[best];
     let steps = 0;
     // The line steps as one: every Unit moves together, or the march halts.
+    // v0.158.7: the formation is unstoppable over ground. It ignores terrain (it crosses
+    // and may halt on Mountains, Water, Flood and Forest alike, as Flying Units can); only
+    // Units outside the line and the edge of the board stop it.
     for (let s = 0; s < tuning.marchSteps; s++) {
       const dests = group.map((u) => ({ q: u.pos.q + dir.q, r: u.pos.r + dir.r }));
       const clear = group.every((u, i) => {
         const n = dests[i], there = unitAt(n);
-        if (!isPlayableCell(n) || (there && !group.includes(there))) return false;
-        return terrainAt(n) !== Terrain.MOUNTAIN || hasKeyword(u, "Flying");
+        return isPlayableCell(n) && !(there && !group.includes(there));
       });
       if (!clear) break;
       group.forEach((u, i) => { u.pos = dests[i]; });

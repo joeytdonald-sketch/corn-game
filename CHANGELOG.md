@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.7
+
+Playtest fixes from two games against the bot (Darius v Ondine, Darius v Karzul).
+
+- **Legion's March** is an unstoppable formation: the line now ignores terrain while it marches, crossing Mountains, Water, Flood and Forest, and it may halt on a Mountain. Only Units outside the line and the board edge stop it. (Before, any Mountain in the path stopped the whole march; in one playtest it moved 0 hexes.)
+- **Finishers say why they can't be cast.** A finisher whose condition isn't met (Legion's March, the Burning Pact, the Old God, the World Tree, Heaven's Wrath) is dimmed in the hand, and its card and the message say what's missing, e.g. "needs 4 of your Units standing next to each other in one group (your biggest group has 3)". Before, the card looked playable and then offered 0 targets with no reason.
+- **Draw spells have no target step.** Call to Arms and War Council resolve as soon as you click the Unit or Leader that casts them, instead of also asking for an allied target that did nothing.
+- **Muster the Levy** says that the game places the two Militia on the first empty tiles around the target (you don't choose), and the log names the tiles.
+- **Forest cover marker.** A Unit hidden by Forest cover shows a leaf on its token. Forest only hides Units with Forestwalk, so a Unit without the leaf can still be shot from range.
+- 4 new rules tests (66 in all).
+
 ## v0.158.6
 
 - Art for Second Wind (Sylphs), the one card that never had a painting: a spiral of wind lifting a fallen Sylph back into the sky. All 263 cards now have painted art.

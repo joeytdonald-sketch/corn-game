@@ -418,7 +418,7 @@
       if (!tokenCard) return;
       const spots = emptyAround(target.pos).slice(0, Number(effect.count || 1));
       for (const spot of spots) state.units.push(makeUnitFromCard(tokenCard, owner, spot));
-      log(`${card.name}: ${spots.length} ${tokenCard.name}${spots.length === 1 ? "" : "s"} join ${target.name}.`);
+      log(`${card.name}: ${spots.length} ${tokenCard.name}${spots.length === 1 ? "" : "s"} join ${target.name}${spots.length ? ` at ${spots.map((h) => `(${h.q},${h.r})`).join(" and ")}` : ""}.`);
       return;
     }
     if (kind === "buff") {

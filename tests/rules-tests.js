@@ -849,6 +849,82 @@
     g.eq(back.sideboard.join(), spare, "the sideboard survives a share code");
   });
 
+  // ---- v0.158.7 playtest fixes --------------------------------------------------------------------
+
+  // Lays out four P1 Units in a row next to the centre and returns them, the target and the
+  // direction Legion's March will take (the neighbour of the target nearest the enemy Leader).
+  function legionScene(state) {
+    const foe = state.units.find((u) => u.type === "Leader" && u.owner === "P2");
+    foe.pos = { q: 4, r: -8 }; // far up the board, with room for a 3-hex march on the way
+    const D = G("DIRECTIONS");
+    let best = 0;
+    D.forEach((d, i) => { if (W.distance(W.add(C, d), foe.pos) < W.distance(W.add(C, D[best]), foe.pos)) best = i; });
+    // Units beside the centre, not in a column along the march, so only the first Unit's
+    // path crosses the tile straight ahead of it.
+    const side = (k) => D[(best + k) % 6];
+    const row = [C, W.add(C, side(2)), W.add(C, side(4)), W.add(W.add(C, side(2)), side(2))]
+      .map((pos, i) => unit("P1", pos, { name: `Line ${i}`, health: 9 }));
+    // Legion's March is a Saga: only your Leader casts it, so the Leader joins the line.
+    const leader = state.units.find((u) => u.type === "Leader" && u.owner === "P1");
+    leader.pos = W.add(W.add(C, side(4)), side(4));
+    return { row, dir: best, leader };
+  }
+  function castOn(state, cardId, source, target) {
+    const p = state.players.P1;
+    p.manaMax = 8; p.manaCurrent = 8;
+    p.hand.push(cardId);
+    const index = p.hand.length - 1;
+    W.chooseSpellSource(index, source);
+    if (target && G("mode") === "spell_target") W.playSpellOnTarget(index, target);
+  }
+
+  test("v0.158.7", "Legion's March crosses a Mountain", (g) => {
+    const state = scene();
+    const { row, dir, leader } = legionScene(state);
+    const start = row.map((u) => ({ ...u.pos }));
+    const m = step(row[0].pos, dir);
+    state.terrain[`${m.q},${m.r}`] = "Mountain";
+    castOn(state, "humanum_legions_march", leader, row[0]);
+    row.forEach((u, i) => g.eq(W.distance(start[i], u.pos), 3, `${u.name} marched 3 hexes`));
+  });
+
+  test("v0.158.7", "Legion's March in a column crosses a Mountain", (g) => {
+    const state = scene();
+    const { row, dir, leader } = legionScene(state);
+    // A column pointing at the enemy: the rear Units end where the front Unit passed.
+    row.forEach((u) => { u.alive = false; });
+    state.units = state.units.filter((u) => u.alive);
+    const D = G("DIRECTIONS");
+    const back = D[(dir + 3) % 6];
+    const column = [0, 1, 2, 3].map((i) => unit("P1", { q: back.q * i, r: back.r * i }, { name: `Col ${i}`, health: 9 }));
+    leader.pos = W.add(C, D[(dir + 2) % 6]);
+    const m = step(C, dir);
+    state.terrain[`${m.q},${m.r}`] = "Mountain";
+    castOn(state, "humanum_legions_march", leader, column[0]);
+    g.eq(W.distance(C, column[0].pos), 3, "the column marched 3 hexes");
+    g.eq(W.terrainAt(column[2].pos), "Mountain", "a rear Unit may halt on the Mountain");
+  });
+
+  test("v0.158.7", "Legion's March says why it can't be cast", (g) => {
+    const state = scene();
+    [C, step(C, 1), step(step(C, 1), 1)].forEach((pos) => unit("P1", pos));
+    state.players.P1.manaCurrent = 8;
+    const why = W.v027CardCannotPlayReason(W.CARD_DB.humanum_legions_march, "P1");
+    g.ok(/biggest group has 3/.test(why || ""), `reason given: ${why}`);
+  });
+
+  test("v0.158.7", "Draw spells resolve when the caster is chosen", (g) => {
+    const state = scene();
+    const caster = unit("P1", C);
+    const p = state.players.P1;
+    const before = p.hand.length;
+    castOn(state, "humanum_call_to_arms", caster, null);
+    g.eq(p.hand.length, before + 2, "drew 2 with no target step");
+    g.eq(G("mode") === "spell_target", false, "not left waiting for a target");
+    g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.humanum_war_council), true, "War Council needs no target");
+    g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

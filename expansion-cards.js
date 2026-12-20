@@ -41,7 +41,7 @@
     U(H, "formation", "humanum_iron_centurion", "Iron Centurion", 5, 4, 6, { Shield: 1, Warcry: 1 },
       { text: "Shield. Warcry (1).", flavour: "His voice carries further than any trumpet." }),
     S(H, "formation", "humanum_muster_the_levy", "Muster the Levy", 2, "ally", { kind: "summon", card: "humanum_militia", count: 2 },
-      { text: "Two Militia (1/2) appear on empty tiles next to target allied Unit.", flavour: "Every village owes the crown two spears." }),
+      { text: "Two Militia (1/2) appear next to target allied Unit. The game places them on the first empty tiles around it; you don't choose the tiles.", flavour: "Every village owes the crown two spears." }),
     U(H, "healing", "humanum_dawn_cleric", "Dawn Cleric", 2, 1, 3, { Mend: 1 },
       { text: "Mend (1).", flavour: "She walks the line at first light, a hand on every shoulder." }),
     S(H, "healing", "humanum_hymn_of_renewal", "Hymn of Renewal", 4, "ally", { kind: "heal_area", amount: 3, radius: 1 },

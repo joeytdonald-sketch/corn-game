@@ -69,6 +69,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/planner-bot.js",
   "/ability-focus.js", "/draw-units-v0154.js", "/decks-v0154.js", "/decks-screen.js", "/mechanics-v0156.js", "/series-v0157.js",
   "/rail-trim.js",
+  "/playtest-v01587.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",
