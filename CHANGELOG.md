@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.4
+
+- 65 cards showed old drawn placeholder pictures or cropped old card frames in My Decks and other small views, even though their paintings existed. Their thumbnails are now made from the paintings, like every other card's.
+
 ## v0.158.3
 
 - My Decks has a Card panel on the left. Point at a card, or press its "i" button, to see it in full in the panel: uncropped art, all of its text, what every rule on it means, and the Unit it summons. The panel scrolls, and has Add to deck and Add to sideboard buttons.
