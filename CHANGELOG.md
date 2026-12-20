@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.157.1
+
+- Online best of 3: the Sideboard / Keep buttons now work for the player whose turn it isn't (the online turn lock was swallowing their clicks).
+- Online best of 3: starting the next game no longer sends a second, rejected update ("Expected baseRevision").
+
 ## v0.157.0
 
 - **Best of 3.** Setup › Rules › Match length: Single game or Best of 3 (first to 2 wins). Works in hotseat, against the bot and online. The series score shows on the victory screen, and each game gets a fresh board. P1 starts every game.

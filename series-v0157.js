@@ -13,7 +13,7 @@
 //   the shared match state.
 (function () {
   "use strict";
-  const VERSION = "0.157.0";
+  const VERSION = "0.157.1";
   const SIDE_MAX = 10;
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.CornDecks) return;
@@ -123,8 +123,12 @@
     cfg.__seriesV157 = { id: s.id, bestOf: s.bestOf, game: s.game + 1, wins: { ...s.wins } };
     document.getElementById("vicScreen")?.remove();
     closeSideboard();
-    startConfiguredMatch(cfg);
-    try { render(); } catch {}
+    // Starting a match changes setup selects, and the online client would read those change
+    // events as a move and send a second commit; this start is sent once, below.
+    const o = online();
+    if (o) o.applyingRemote = true;
+    try { startConfiguredMatch(cfg); try { render(); } catch {} }
+    finally { if (o) o.applyingRemote = false; }
     if (online()) { try { window.CornOnline.commitSeries(); } catch (error) { console.warn("series commit:", error); } }
     return true;
   }
@@ -205,6 +209,9 @@
   }
   function ready(seat) {
     const s = state.seriesV157;
+    record();
+    guestMemory();
+    if (!s || !memory?.mains?.[seat]) return;
     memory.ready[seat] = s.game + 1;
     closeSideboard();
     if (online()) {
