@@ -756,13 +756,70 @@
     g.eq(state.players.P1.hand.length - hand, 1, "one card drawn");
   });
 
-  test("Draw", "Wind Scout draws, then puts the most expensive card on the bottom", (g) => {
+  test("Draw", "Wind Scout: Foresight (2) — take one, the other goes to the bottom", (g) => {
     scene();
     const state = G("state");
-    state.players.P1.hand.push("sylph_storm_titan");
+    const top = state.players.P1.deck.slice(0, 2);
     playFromHand("sylph_wind_scout");
-    g.eq(state.players.P1.deck.at(-1), "sylph_storm_titan", "Storm Titan on the bottom");
-    g.ok(!state.players.P1.hand.includes("sylph_storm_titan"), "Storm Titan left the hand");
+    g.eq(state.foresightV156?.n, 2, "a Foresight (2) choice is waiting");
+    W.CornMechanics156.pickForesight(1);
+    g.eq(state.players.P1.hand.at(-1), top[1], "the chosen card is in hand");
+    g.eq(state.players.P1.deck.at(-1), top[0], "the other is on the bottom");
+    g.ok(!state.foresightV156, "the choice is done");
+  });
+
+  // ---- v0.156 mechanics ----------------------------------------------------------------------
+
+  function playWith(cardId, option, manaNow) {
+    const state = G("state");
+    const p = state.players.P1;
+    p.manaCurrent = manaNow;
+    p.hand.push(cardId);
+    const index = p.hand.length - 1;
+    W.selectCard(index);
+    const toggled = option ? W.CornMechanics156.toggle(option) : true;
+    const spot = W.legalSpawns(cardId, "P1")[0];
+    W.playUnitCardAt(index, spot);
+    return { toggled, unit: state.units[state.units.length - 1], left: p.manaCurrent };
+  }
+
+  test("Mechanics", "Empower (3): pay 3 more, enter with +2/+2", (g) => {
+    scene();
+    const base = W.CARD_DB.nereid_reef_scout;
+    const r = playWith("nereid_reef_scout", "empower", 6);
+    g.ok(r.toggled, "Empower can be chosen with enough Mana");
+    g.eq(r.left, 6 - base.cost - 3, "Mana spent");
+    g.eq(r.unit.attack, base.attack + 2, "Attack");
+    g.eq(r.unit.health, base.health + 2, "Health");
+  });
+
+  test("Mechanics", "Strain: a 7-cost card plays for 5, and next turn starts 2 Mana down", (g) => {
+    scene();
+    const state = G("state");
+    const r = playWith("sylph_storm_titan", null, 5);
+    g.eq(r.left, 0, "paid 5");
+    g.eq(state.strainV156?.P1, 2, "Strain is owed");
+  });
+
+  test("Mechanics", "Bloom: Seedling Rite's 2 cards arrive at the start of the next turn", (g) => {
+    scene();
+    const state = G("state");
+    W.resolveSingleSpellEffect(W.CARD_DB.elphin_seedling_rite, { kind: "bloom", amount: 2 }, state.units[0]);
+    g.eq(state.bloomsV156?.length, 1, "one Bloom waiting");
+    const hand = state.players.P1.hand.length;
+    W.endTurn(); W.endTurn();
+    g.eq(state.players.P1.hand.length - hand, 3, "1 normal draw + 2 from Bloom");
+  });
+
+  test("Mechanics", "Recycle (1): discard a 7-cost card, draw 1", (g) => {
+    scene();
+    const state = G("state");
+    const p = state.players.P1;
+    p.hand.push("humanum_grand_paladin");
+    const hand = p.hand.length;
+    g.ok(W.CornMechanics156.recycle(p.hand.length - 1), "recycled");
+    g.eq(p.hand.length, hand, "same hand size (one out, one in)");
+    g.eq(p.manaCurrent, 3, "paid 1");
   });
 
   test("Decks", "Every playable Leader deck is legal (50 cards, copy limit, one faction)", (g) => {

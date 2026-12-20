@@ -144,6 +144,9 @@
     if (step.t === "ability") return v084UseCardAbility();
     if (step.t === "click") return onHexClick({ q: step.q, r: step.r });
     if (step.t === "end") return endTurn();
+    // v0.156: card options (Empower, Strain, Rally, ...) and Recycle.
+    if (step.t === "opt") { if (!window.CornMechanics156?.toggle(step.id)) throw new Error("option refused"); return; }
+    if (step.t === "recycle") { if (!window.CornMechanics156?.recycle(step.index)) throw new Error("recycle refused"); return; }
   }
   function pending() {
     return (mode && mode !== "unit") || selectedCardIndex != null || !!spellProgress;
@@ -224,7 +227,15 @@
       const player = s.players[me];
       (player.hand || []).forEach((id, index) => {
         const card = CARD_DB[id];
-        if (card && (card.cost || 0) <= (player.manaCurrent || 0)) roots.push([{ t: "card", index }]);
+        if (!card) return;
+        const opts = window.CornMechanics156?.optionsOf(card) || [];
+        const strainable = opts.some((o) => o.id === "strain");
+        const cost = (card.cost || 0) - (strainable ? 2 : 0);
+        if (cost <= (player.manaCurrent || 0)) {
+          roots.push([{ t: "card", index }]);
+          for (const o of opts) if (o.id !== "strain" || (card.cost || 0) <= (player.manaCurrent || 0)) roots.push([{ t: "card", index }, { t: "opt", id: o.id }]);
+        }
+        if (card.recycleV156 && (player.manaCurrent || 0) >= card.recycleV156) roots.push([{ t: "recycle", index }]);
       });
     }
     for (const steps of roots) explore(steps, MAX_CLICKS);
@@ -431,10 +442,13 @@
     const last = steps[steps.length - 1];
     const at = (s) => (s && s.t === "click" ? ` (${s.q},${s.r})` : "");
     const unitAt = (s) => (s && s.t === "click" ? state.units.find((u) => u.alive && u.pos.q === s.q && u.pos.r === s.r) : null);
+    if (first.t === "recycle") return `Recycles ${CARD_DB[state.players[state.activePlayer].hand[first.index]]?.name || "a card"}.`;
     if (first.t === "card") {
       const card = CARD_DB[state.players[state.activePlayer].hand[first.index]];
       const target = unitAt(last);
-      return `${card?.type === "Spell" ? "casts" : "plays"} ${card?.name || "a card"}${target ? ` on ${target.name}` : at(last)}.`;
+      const opt = steps.find((s) => s.t === "opt");
+      const how = opt ? ` with ${(window.CornMechanics156?.optionsOf(card) || []).find((o) => o.id === opt.id)?.label.split(":")[0] || opt.id}` : "";
+      return `${card?.type === "Spell" ? "casts" : "plays"} ${card?.name || "a card"}${how}${target ? ` on ${target.name}` : at(last)}.`;
     }
     if (first.t === "unit") {
       const u = state.units.find((x) => x.id === first.id);

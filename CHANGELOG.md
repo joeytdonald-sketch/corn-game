@@ -12,6 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.156.0
+
+- Faction mechanics (approved). New cards, placeholder art:
+  - Elphin, Bloom: **Seedling Rite** (Spell 1: at the start of your next turn, draw 2), **Bloomtender** (Unit 3, 2/4: next turn, if alive, draw 1). Both in Oakheart's deck.
+  - Sylphs, Foresight: **Skyreading** (Spell 1: Foresight (3)) in Voltaris's deck. Wind Scout now uses Foresight (2) — a real pick — instead of bottoming the priciest card.
+  - Costs: **Gale Shear** (Sylphs, Spell 2: 2 damage, 4 if you use up a Tailwind next to the target; Zephyra), **Sap Harvest** (Elphin, Spell 1: draw 1, 2 if you use up a Forest next to the target; Nyx'a), **Shieldmaster** (Humanum, Unit 3, 3/4 Taunt, Rally: an adjacent ally gives up its AP for Armour (2); Darius), **Cinderbound Zealot** (Daemons, Unit 2, 2/3: set its own tile aflame — it burns as normal — for +2 Attack; Karzul).
+- Strain on Grand Paladin, Elder Ironbark, Ancient Kraken, Pit Fiend and Storm Titan: pay 2 less, start your next turn with 2 less Mana (on by itself when you can't pay full price).
+- Empower (3) on Shield Bearer, Rootling Guard, Reef Scout, Gibbering Imp and Zephyr Sprite: pay 3 more, enter with +2/+2.
+- Recycle (1) on every card costing 7 or more: pay 1, discard it, draw 1.
+- Setup › Rules › Catch-up draw (off by default): start your turn with no cards, draw 1 extra.
+- Choosing: select a card and an option bar appears over the hand (Empower, Strain, Rally, burn, use up Tailwind/Forest, Recycle). Foresight opens a pick screen. Options travel with the match state online; the Planner bot tries each option and Recycle.
+- Rules tests: 61.
+
 ## v0.154.1
 
 - My Decks, the Decks screen for players: open it from **My Decks** on Start Match (or `/#decks`). Your decks and the official Leader decks as tiles with the Leader, faction and a Legal / Not legal yet badge; New deck, Paste code, Copy and edit, Copy, Delete, Share code.
