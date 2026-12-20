@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.6
+
+- Art for Second Wind (Sylphs), the one card that never had a painting: a spiral of wind lifting a fallen Sylph back into the sky. All 263 cards now have painted art.
+
 ## v0.158.5
 
 - Thumbnail addresses now carry a version tag (`?v=`) taken from the thumbnails' contents (`art-manifest.js` `thumbTag`, written by `tools/build_art_manifest.py`). Cloudflare keeps images for 7 days, so it went on serving the old placeholder thumbnails after v0.158.4. Remade thumbnails now show straight away.

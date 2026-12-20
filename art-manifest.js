@@ -234,6 +234,7 @@ window.CORN_ART = {
   "sylph_peak_warden": "assets/art/sylphs/sylph_peak_warden.png",
   "sylph_raise_the_crag": "assets/art/sylphs/sylph_raise_the_crag.png",
   "sylph_read_the_winds": "assets/art/sylphs/sylph_read_the_winds.png",
+  "sylph_second_wind": "assets/art/sylphs/sylph_second_wind.png",
   "sylph_skyborn_scout": "assets/art/sylphs/sylph_skyborn_scout.png",
   "sylph_skyguard_captain": "assets/art/sylphs/sylph_skyguard_captain.png",
   "sylph_skyreading": "assets/art/sylphs/sylph_skyreading.png",
@@ -572,6 +573,7 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/sylphs/sylph_peak_warden.png",
     "assets/thumbnails/sylphs/sylph_raise_the_crag.png",
     "assets/thumbnails/sylphs/sylph_read_the_winds.png",
+    "assets/thumbnails/sylphs/sylph_second_wind.png",
     "assets/thumbnails/sylphs/sylph_skyborn_scout.png",
     "assets/thumbnails/sylphs/sylph_skyguard_captain.png",
     "assets/thumbnails/sylphs/sylph_skyreading.png",
@@ -976,6 +978,7 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_peak_warden.png",
     "assets/art/sylphs/sylph_raise_the_crag.png",
     "assets/art/sylphs/sylph_read_the_winds.png",
+    "assets/art/sylphs/sylph_second_wind.png",
     "assets/art/sylphs/sylph_skyborn_scout.png",
     "assets/art/sylphs/sylph_skyguard_captain.png",
     "assets/art/sylphs/sylph_skyreading.png",
@@ -1004,5 +1007,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "056e3e56dd"
+  "thumbTag": "f09d068765"
 };
