@@ -74,7 +74,7 @@
     {
       id: "humanum_legions_march", name: "Legion's March", faction: "Humanum", type: "Spell", cost: 7, archetype: "core", finisher: "legion",
       target: "ally", effects: [{ kind: "legion_march" }],
-      text: "Finisher. Target an allied Unit in a connected group of 4 or more of your Units. The whole line marches up to 3 hexes toward the nearest enemy Leader as one, ignoring terrain: it marches straight over Mountains and Water, and only other Units block it. Then each Unit in it attacks an enemy in range.",
+      text: "Finisher. Target an allied Unit in a group of 4 or more of your Units standing together, and choose a direction. The group forms a line through it and marches up to 3 hexes that way as one, ignoring terrain. Enemy Units in its path are trampled: pushed back and dealt 2 damage, or dealt 4 if they can't be pushed. Then each Unit in the line attacks an enemy in range with +2 Attack, and the line gains Armour (1) until your next turn.",
       flavour: "Not one step back. Three forward."
     },
     {
@@ -323,47 +323,131 @@
     return previousResolve.apply(this, arguments);
   };
 
-  function legionMarch(card, target, owner) {
-    const group = legionOf(target);
+  // v0.158.9 (playtest: "weak for a finisher"; "the player should choose the direction, the units
+  // line up, then advance and finish in that line"):
+  //   1. the player picks the direction (the bot, sims and tests march at the nearest enemy Leader);
+  //   2. the group forms a line abreast through the target, facing that way;
+  //   3. the line advances up to 3 hexes as one, ignoring terrain. An enemy Unit in its path is
+  //      trampled: pushed one hex on and dealt 2 damage, or dealt 4 if it can't be pushed. Only
+  //      your own Units outside the line, an enemy that survives being crushed, or the board's
+  //      edge stop it;
+  //   4. every Unit in the line that can reach an enemy attacks it with +2 Attack;
+  //   5. the line locks shields: Armour (1) until your next turn.
+  function legionDirection(target, owner) {
+    const chosen = Number(state.legionDirV01589);
+    delete state.legionDirV01589;
+    if (Number.isInteger(chosen) && chosen >= 0 && chosen < 6) return chosen;
     const foe = nearestEnemyLeader(owner, target.pos);
-    if (!foe || group.length < tuning.legionMin) return;
     let best = 0;
+    if (!foe) return best;
     DIRECTIONS.forEach((d, i) => {
       const n = { q: target.pos.q + d.q, r: target.pos.r + d.r };
       const b = DIRECTIONS[best];
       if (distance(n, foe.pos) < distance({ q: target.pos.q + b.q, r: target.pos.r + b.r }, foe.pos)) best = i;
     });
+    return best;
+  }
+  const addHex = (a, b) => ({ q: a.q + b.q, r: a.r + b.r });
+  // Slots of a line abreast through `centre`, facing DIRECTIONS[dir]: a zig-zag rank (a straight
+  // perpendicular line skips every other hex), nearest slots first, alternating sides.
+  function lineSlots(centre, dir, count) {
+    const D = (k) => DIRECTIONS[((dir + k) % 6 + 6) % 6];
+    const sides = [[D(2), D(1)], [D(4), D(5)]]; // [half step back, then level again]
+    const slots = [centre];
+    const tips = [centre, centre];
+    for (let k = 0; slots.length < count + 12 && k < 20; k++) {
+      for (let s = 0; s < 2; s++) {
+        const [back, fwd] = sides[s];
+        const step = k % 2 === 0 ? back : fwd;
+        tips[s] = addHex(tips[s], step);
+        slots.push(tips[s]);
+      }
+    }
+    return slots;
+  }
+  function formLine(group, target, dir) {
+    const slots = lineSlots(target.pos, dir, group.length)
+      .filter((h) => isPlayableCell(h) && (!unitAt(h) || group.includes(unitAt(h))));
+    const left = group.filter((u) => u !== target);
+    const placed = new Map([[target, target.pos]]);
+    for (const slot of slots.slice(1)) {
+      if (!left.length) break;
+      left.sort((a, b) => distance(a.pos, slot) - distance(b.pos, slot));
+      placed.set(left.shift(), slot);
+    }
+    // Any Unit without a slot stays where it is and marches with the line.
+    for (const [u, pos] of placed) u.pos = { ...pos };
+  }
+  function legionMarch(card, target, owner) {
+    const group = legionOf(target);
+    if (group.length < tuning.legionMin) return;
+    const best = legionDirection(target, owner);
     const dir = DIRECTIONS[best];
-    let steps = 0;
-    // The line steps as one: every Unit moves together, or the march halts.
-    // v0.158.7: the formation is unstoppable over ground. It ignores terrain (it crosses
-    // and may halt on Mountains, Water, Flood and Forest alike, as Flying Units can); only
-    // Units outside the line and the edge of the board stop it.
+    formLine(group, target, best);
+    let steps = 0, trampled = 0;
     for (let s = 0; s < tuning.marchSteps; s++) {
-      const dests = group.map((u) => ({ q: u.pos.q + dir.q, r: u.pos.r + dir.r }));
-      const clear = group.every((u, i) => {
-        const n = dests[i], there = unitAt(n);
-        return isPlayableCell(n) && !(there && !group.includes(there));
+      const dests = group.map((u) => addHex(u.pos, dir));
+      // Your own Units outside the line, or the board's edge, halt it before anything is trampled.
+      const halted = dests.some((n) => {
+        const there = unitAt(n);
+        return !isPlayableCell(n) || (there && there.owner === owner && !group.includes(there));
       });
-      if (!clear) break;
+      if (halted) break;
+      const inPath = [...new Set(dests.map((n) => unitAt(n)).filter((e) => e && e.alive && e.owner !== owner))];
+      for (const foe of inPath) {
+        const to = addHex(foe.pos, dir);
+        const free = isPlayableCell(to) && !unitAt(to) && !dests.some((n) => sameHex(n, to));
+        if (free) {
+          foe.pos = { ...to };
+          dealDamage(null, foe, 2, `${card.name} trample damage (pushed to (${to.q},${to.r}))`);
+        } else {
+          dealDamage(null, foe, 4, `${card.name} trample damage (crushed)`);
+        }
+        trampled++;
+      }
+      if (inPath.length) cleanupDead();
+      if (state.winner) break;
+      if (!group.every((u, i) => { const there = unitAt(dests[i]); return !there || group.includes(there); })) break;
       group.forEach((u, i) => { u.pos = dests[i]; });
       steps++;
     }
     for (const u of group) u.facing = best;
     let hits = 0;
     for (const u of group) {
+      if (state.winner) break;
       if (!u.alive || u.statuses?.Stun) continue;
-      let foes = enemies(owner).filter((e) => distance(u.pos, e.pos) <= u.range && !hasKeyword(e, "Cloak"));
+      let foes = enemies(owner).filter((e) => e.alive && distance(u.pos, e.pos) <= u.range && !hasKeyword(e, "Cloak"));
       const pressure = typeof tauntPressure === "function" ? tauntPressure(u) : [];
       if (pressure.length) foes = foes.filter((e) => pressure.some((p) => p.id === e.id));
       const victim = foes.sort((a, b) => a.health - b.health)[0];
       if (!victim) continue;
-      resolveAttack(u, victim, { reactive: false });
+      u.attack += 2;
+      try { resolveAttack(u, victim, { reactive: false }); } finally { u.attack -= 2; }
       cleanupDead();
       hits++;
-      if (state.winner) break;
     }
-    log(`${card.name}: ${group.length} Units march ${steps} hex${steps === 1 ? "" : "es"} and make ${hits} attack${hits === 1 ? "" : "s"}.`);
+    for (const u of group) {
+      if (!u.alive) continue;
+      u.keywords = u.keywords || {};
+      u.keywords.Armour = (Number(u.keywords.Armour) || 0) + 1;
+      u.legionArmourV01589 = (Number(u.legionArmourV01589) || 0) + 1;
+      window.CornBuffs?.note(u, card.name, { text: "Armour (1) until your next turn" });
+    }
+    log(`${card.name}: ${group.length} Units form a line and march ${steps} hex${steps === 1 ? "" : "es"}, trample ${trampled} enem${trampled === 1 ? "y" : "ies"} and make ${hits} attack${hits === 1 ? "" : "s"} at +2. The line locks shields (Armour 1 until your next turn).`);
+  }
+  // The locked shields drop at the start of their owner's next turn.
+  if (typeof startTurn === "function") {
+    const previousStartTurn = startTurn;
+    startTurn = function (playerId) {
+      for (const u of (state.units || [])) {
+        if (u.owner !== playerId || !u.legionArmourV01589) continue;
+        const left = (Number(u.keywords?.Armour) || 0) - u.legionArmourV01589;
+        if (left > 0) u.keywords.Armour = left; else if (u.keywords) delete u.keywords.Armour;
+        delete u.legionArmourV01589;
+        if (Array.isArray(u.buffs)) u.buffs = u.buffs.filter((b) => !(b.from === "Legion's March" && /until your next turn/.test(b.text || "")));
+      }
+      return previousStartTurn.apply(this, arguments);
+    };
   }
 
   // ---- Slumber, Titanic, Abyssal Reach ---------------------------------------------------

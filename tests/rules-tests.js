@@ -878,31 +878,61 @@
     if (target && G("mode") === "spell_target") W.playSpellOnTarget(index, target);
   }
 
-  test("v0.158.7", "Legion's March crosses a Mountain", (g) => {
+  test("v0.158.9", "Legion's March: the line marches over a Mountain and may halt on one", (g) => {
     const state = scene();
     const { row, dir, leader } = legionScene(state);
-    const start = row.map((u) => ({ ...u.pos }));
-    const m = step(row[0].pos, dir);
-    state.terrain[`${m.q},${m.r}`] = "Mountain";
+    const m1 = step(row[0].pos, dir), end = step(step(m1, dir), dir);
+    state.terrain[`${m1.q},${m1.r}`] = "Mountain";
+    state.terrain[`${end.q},${end.r}`] = "Mountain";
+    const start = { ...row[0].pos };
     castOn(state, "humanum_legions_march", leader, row[0]);
-    row.forEach((u, i) => g.eq(W.distance(start[i], u.pos), 3, `${u.name} marched 3 hexes`));
+    g.eq(W.distance(start, row[0].pos), 3, "the target marched 3 hexes");
+    g.eq(W.terrainAt(row[0].pos), "Mountain", "and halted on the Mountain");
   });
 
-  test("v0.158.7", "Legion's March in a column crosses a Mountain", (g) => {
+  test("v0.158.9", "Legion's March goes the chosen way, in a line", (g) => {
     const state = scene();
     const { row, dir, leader } = legionScene(state);
-    // A column pointing at the enemy: the rear Units end where the front Unit passed.
-    row.forEach((u) => { u.alive = false; });
-    state.units = state.units.filter((u) => u.alive);
     const D = G("DIRECTIONS");
-    const back = D[(dir + 3) % 6];
-    const column = [0, 1, 2, 3].map((i) => unit("P1", { q: back.q * i, r: back.r * i }, { name: `Col ${i}`, health: 9 }));
-    leader.pos = W.add(C, D[(dir + 2) % 6]);
-    const m = step(C, dir);
-    state.terrain[`${m.q},${m.r}`] = "Mountain";
-    castOn(state, "humanum_legions_march", leader, column[0]);
-    g.eq(W.distance(C, column[0].pos), 3, "the column marched 3 hexes");
-    g.eq(W.terrainAt(column[2].pos), "Mountain", "a rear Unit may halt on the Mountain");
+    const way = (dir + 3) % 6; // straight away from the enemy Leader
+    const start = { ...row[0].pos };
+    state.legionDirV01589 = way;
+    castOn(state, "humanum_legions_march", leader, row[0]);
+    const expect = { q: start.q + 3 * D[way].q, r: start.r + 3 * D[way].r };
+    g.eq(`${row[0].pos.q},${row[0].pos.r}`, `${expect.q},${expect.r}`, "the target marched 3 hexes the chosen way");
+    const group = W.CornFinishers.legionOf(row[0]);
+    g.ok(row.every((u) => group.includes(u)), "the line is still one connected group");
+    g.ok(row.every((u) => u.facing === way), "every Unit faces the march");
+    // A line abreast: no Unit stands directly behind another along the march.
+    const behind = row.some((a) => row.some((b) => b !== a && b.pos.q === a.pos.q - D[way].q && b.pos.r === a.pos.r - D[way].r));
+    g.eq(behind, false, "no Unit stands behind another (it is a line, not a column)");
+  });
+
+  test("v0.158.9", "Legion's March tramples: push and 2 damage, or 4 if it can't be pushed", (g) => {
+    const state = scene();
+    const { row, dir, leader } = legionScene(state);
+    const a = step(row[0].pos, dir);
+    const pushed = unit("P2", a, { name: "Pushed", health: 9, attack: 0 });
+    const wallAt = step(a, dir);
+    unit("P1", step(wallAt, dir), { name: "Blocker", health: 9 }); // not in the line: halts it after
+    const start = { ...pushed.pos };
+    castOn(state, "humanum_legions_march", leader, row[0]);
+    g.ok(pushed.health <= 7 || !pushed.alive, `trampled enemy took damage (${pushed.health})`);
+    g.ok(!pushed.alive || W.distance(start, pushed.pos) >= 1, "and was pushed on");
+  });
+
+  test("v0.158.9", "Legion's March attacks at +2 and locks shields until the next turn", (g) => {
+    const state = scene();
+    const { row, dir, leader } = legionScene(state);
+    const ahead = step(step(step(step(row[0].pos, dir), dir), dir), dir);
+    const foe = unit("P2", ahead, { name: "Foe", health: 20, attack: 0 });
+    row[0].attack = 3;
+    castOn(state, "humanum_legions_march", leader, row[0]);
+    g.eq(20 - foe.health >= 5, true, `the first Unit hit for 3+2 (foe at ${foe.health}/20)`);
+    g.eq(row[0].attack, 3, "the +2 was only for that attack");
+    g.ok(row.every((u) => (u.keywords?.Armour || 0) >= 1), "the line has Armour");
+    W.startTurn("P2"); W.startTurn("P1");
+    g.ok(row.every((u) => !u.keywords?.Armour), "Armour drops at the owner's next turn");
   });
 
   test("v0.158.7", "Legion's March says why it can't be cast", (g) => {

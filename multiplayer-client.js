@@ -7,7 +7,7 @@
   const CLIENT_KEY = "corn-game-v0.111-client-id";
   const SERVER_KEY = "corn-game-v0.111-server-url";
   // v0.149.3: Resync in the turn box and card links in the Action Feed work off-turn too.
-  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn";
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn, #handPinBtn, #smControls, #fullscreenBtn, #bfRailToggle, #referenceRailV074, #cgRotatePrompt, #hand .pile-slot";
   const DEV_CONTROL_SELECTOR = [
     "#drawBtn",
     "#addManaBtn",
@@ -409,6 +409,10 @@
     if (shouldBlockInput(event.target)) {
       event.preventDefault();
       event.stopImmediatePropagation();
+      // v0.158.9: off-turn, a click on the board still inspects the Unit there (the game's own
+      // click would select or move the active player's pieces, so it stays blocked).
+      if (event.type === "click" && window.CornBoardSide && typeof window.CornBoardSide.inspectFromEvent === "function" &&
+          window.CornBoardSide.inspectFromEvent(event)) return;
       const dev = event.target.closest && event.target.closest(DEV_CONTROL_SELECTOR);
       online.notice = dev
         ? "Developer state controls are disabled during online matches."

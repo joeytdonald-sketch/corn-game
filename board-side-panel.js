@@ -417,18 +417,23 @@
       if (!id || String(id).startsWith("hidden:")) return;
       setTimeout(() => window.CornActionFeed?.showCard?.(id, { fromHand: true, label: "In hand" }), 0);
     }, true); // capture: the hand is redrawn by the click itself
-    document.addEventListener("click", (event) => {
-      const board = document.getElementById("boardSvg");
-      if (!board || !board.contains(event.target) || typeof state === "undefined" || !state?.units) return;
-      let id = event.target.closest?.("[data-v067-unit-id]")?.dataset.v067UnitId || null;
-      if (!id) {
-        const hex = event.target.closest?.("polygon.hex");
-        if (hex && typeof unitAt === "function") id = unitAt({ q: Number(hex.dataset.q), r: Number(hex.dataset.r) })?.id || null;
-      }
-      if (!id) return;
-      clickedUnit = { id, t: Date.now() };
-      setTimeout(update, 0);
-    }, true);
+    document.addEventListener("click", inspectFromEvent, true);
+  }
+
+  // A click on a Unit on the board shows it in the preview. Also called by the online client
+  // for off-turn clicks it blocks (v0.158.9), so the other player's turn can still be inspected.
+  function inspectFromEvent(event) {
+    const board = document.getElementById("boardSvg");
+    if (!board || !board.contains(event.target) || typeof state === "undefined" || !state?.units) return false;
+    let id = event.target.closest?.("[data-v067-unit-id]")?.dataset.v067UnitId || null;
+    if (!id) {
+      const hex = event.target.closest?.("polygon.hex");
+      if (hex && typeof unitAt === "function") id = unitAt({ q: Number(hex.dataset.q), r: Number(hex.dataset.r) })?.id || null;
+    }
+    if (!id) return false;
+    clickedUnit = { id, t: Date.now() };
+    setTimeout(update, 0);
+    return true;
   }
 
   function wrapRender() {
@@ -449,5 +454,5 @@
   bind();
   wrapRender();
   update();
-  window.CornBoardSide = { version: VERSION, update, showCard(id, label) { feedCard = id || null; feedLabel = feedCard ? label || null : null; if (!feedCard && ["feed", "hand"].includes(lastPreview?.kind)) lastPreview = null; update(); } };
+  window.CornBoardSide = { version: VERSION, update, inspectFromEvent, showCard(id, label) { feedCard = id || null; feedLabel = feedCard ? label || null : null; if (!feedCard && ["feed", "hand"].includes(lastPreview?.kind)) lastPreview = null; update(); } };
 })();

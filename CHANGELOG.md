@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.9
+
+- Legion's March reworked (playtest: "weak for a finisher"). After picking the target you choose the direction: six arrows appear around it (Escape or a click off the board cancels). The group forms a line abreast through the target and marches up to 3 hexes that way, ignoring terrain. Enemy Units in its path are trampled: pushed on and dealt 2 damage, or 4 if they can't be pushed. Then each Unit in the line attacks an enemy in range at +2 Attack, and the line gains Armour (1) until your next turn. The bot still marches at the nearest enemy Leader.
+- Phones: the game no longer shows a black screen. Held sideways, a phone gets the full board-first layout scaled to fit. Held upright, the setup screen works as before, and a match asks to be turned sideways ("Play anyway" keeps the stacked layout, which now scrolls). The developer notes at the bottom of the page are hidden. New file phone-fit.js.
+- Off your turn online you can now: inspect Units on the board (click one), open the Command Rail, keep the hand up, toggle sound and fullscreen, read the Reference, and look at your Deck and Graveyard.
+- The Deck button lists what is left in your deck, A to Z with counts, instead of the next 8 cards in draw order (it showed your upcoming draws). Deck and Graveyard show your own piles.
+- New file playtest-v01589.js. Tests: Legion's March over and onto a Mountain, the chosen direction and the line, trample, +2 attacks and Armour until the next turn.
+
 ## v0.158.8
 
 - Buffs from allies now show on the buffed Unit: a green rounded badge under its Artifacts ("+1", or "+2/+1" for Attack and Health), and a green "Buffs from allies" block in its card preview naming each source. Recorded sources: Warcry, buff spells (Testudo, Call of the Deep...), Leader bonuses on entering play (Imperial Guard, Tide Surge, Ambush, Pyre Legion, Skyhost, Treetop Watch), Aldreth's Forgemother and Seraphine's Grace. A Unit's own growth (Slayer, Soulfeed, Empower) isn't listed. New file ally-buffs.js.

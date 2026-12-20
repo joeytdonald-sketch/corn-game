@@ -71,6 +71,8 @@ const PUBLIC_ROOT_FILES = new Set([
   "/rail-trim.js",
   "/playtest-v01587.js",
   "/ally-buffs.js",
+  "/phone-fit.js",
+  "/playtest-v01589.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",
