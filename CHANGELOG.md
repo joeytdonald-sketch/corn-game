@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.3
+
+- My Decks has a Card panel on the left. Point at a card, or press its "i" button, to see it in full in the panel: uncropped art, all of its text, what every rule on it means, and the Unit it summons. The panel scrolls, and has Add to deck and Add to sideboard buttons.
+- The Card panel and the Deck panel on the right each have a Hide button. A hidden panel folds to a thin strip, so the card list gets the room, and the screen remembers which panels you hid.
+- On phones, the "i" pop-up now scrolls and shows the whole card. Before, it cut the text off.
+
 ## v0.158.2
 
 - My Decks card preview explains every rules word on the card, not just its keywords. Words such as Finisher, Forest, Recycle, Strain, Empower, Bloom, Foresight, Rally, Last Wish, Slayer, Heal, Mana Well and Summon now have definitions, and the keyword's number is filled in (Taunt (2), Recycle (1)).

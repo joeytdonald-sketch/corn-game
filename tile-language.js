@@ -1117,7 +1117,7 @@
   }
 
   // Underline keyword names inside rules text so they can be hovered.
-  const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability"];
+  const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#dkCardView .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability"];
   let wordPattern = null;
   function pattern() {
     if (wordPattern) return wordPattern;

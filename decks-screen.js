@@ -103,6 +103,13 @@
   let filters = { cost: "all", type: "all", role: "all", text: "" };
   let tab = "cards";
   let addTo = "main"; // v0.157: where a card click goes: "main" or "side"
+  // v0.158.3: a card panel on the left shows one card in full (art, all its text, every rule
+  // it names, what it summons), scrollable. It and the deck panel on the right fold away.
+  let focusId = null;
+  const PANELS_KEY = "cornDecksPanelsV1583";
+  let panels = { view: true, deck: true };
+  try { Object.assign(panels, JSON.parse(localStorage.getItem(PANELS_KEY) || "{}")); } catch {}
+  function savePanels() { try { localStorage.setItem(PANELS_KEY, JSON.stringify(panels)); } catch {} }
 
   function open() {
     ensure();
@@ -237,10 +244,19 @@
         }).join("") || `<p class="dk-empty">No cards match.</p>`}</div>
       </section>`;
 
+    const viewPanel = `
+      <section class="dk-panel dk-view${panels.view ? "" : " dk-folded"}" data-tab="view">
+        <button type="button" class="dk-unfold" data-fold="view" title="Show the card panel">Card ›</button>
+        <div class="dk-ph"><b>Card</b><button type="button" data-fold="view" title="Hide the card panel">‹ Hide</button></div>
+        <div id="dkCardView" class="dk-view-body">${cardViewHtml()}</div>
+      </section>`;
+
     const rows = Object.keys(counts).map((id) => db[id]).filter(Boolean)
       .sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name));
     const list = `
-      <section class="dk-panel dk-list" data-tab="deck">
+      <section class="dk-panel dk-list${panels.deck ? "" : " dk-folded"}" data-tab="deck">
+        <button type="button" class="dk-unfold" data-fold="deck" title="Show the deck panel">‹ Deck ${ids.length}/${D.DECK_SIZE}</button>
+        <div class="dk-ph"><b>Deck</b><button type="button" data-fold="deck" title="Hide the deck panel">Hide ›</button></div>
         <div class="dk-count ${ids.length === D.DECK_SIZE ? "ok" : ""}">${ids.length} / ${D.DECK_SIZE}</div>
         <div class="dk-curve">${curve.map((n, i) => `<div class="dk-bar"><span style="height:${Math.round((n / peak) * 100)}%"></span><b>${n || ""}</b><i>${i === 7 ? "7+" : i}</i></div>`).join("")}</div>
         <div class="dk-mix">Units ${types.Unit} · Spells ${types.Spell} · Artifacts ${types.Artifact} · <span class="${draws < 5 ? "dk-warn" : ""}">Draw ${draws}</span></div>
@@ -261,15 +277,21 @@
           <button type="button" data-dk="back">Back</button>
         </div></header>
       <nav class="dk-tabs">${["leader", "cards", "deck"].map((t) => `<button type="button" data-tab-btn="${t}" class="${tab === t ? "on" : ""}">${t === "leader" ? "Leader" : t === "cards" ? "Cards" : `Deck ${ids.length}/${D.DECK_SIZE}`}</button>`).join("")}</nav>
-      <div class="dk-build" data-active="${tab}">${leaderPanel}${browser}${list}</div>`;
+      <div class="dk-build" data-active="${tab}" style="--dk-left:${panels.view ? "320px" : "38px"};--dk-right:${panels.deck ? "330px" : "38px"}">${leaderPanel}${viewPanel}${browser}${list}</div>`;
   }
 
   function draw() {
     if (!root) return;
     const scroll = root.querySelector(".dk-card-grid")?.scrollTop || 0;
+    const viewScroll = root.querySelector("#dkCardView")?.scrollTop || 0;
+    const listScroll = root.querySelector(".dk-list")?.scrollTop || 0;
     root.querySelector(".dk-body").innerHTML = view === "home" ? drawHome() : drawBuild();
     const grid = root.querySelector(".dk-card-grid");
     if (grid) grid.scrollTop = scroll;
+    const cv = root.querySelector("#dkCardView");
+    if (cv) cv.scrollTop = viewScroll;
+    const dl = root.querySelector(".dk-list");
+    if (dl) dl.scrollTop = listScroll;
   }
 
   function flash(text) {
@@ -398,6 +420,34 @@
     box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
     box.querySelector("[data-pv-close]").focus();
   }
+  function cardViewHtml() {
+    const c = db[focusId];
+    if (!c || !edit) return `<p class="dk-empty">Point at a card, or press its <b>i</b>, to see it here in full: its art, all of its text and what every rule on it means.</p>`;
+    const main = edit.cardIds.filter((x) => x === focusId).length;
+    const sideN = (edit.side || []).filter((x) => x === focusId).length;
+    const room = main + sideN < D.maxCopies(focusId);
+    const inPool = edit && pool(leaderOf(edit.leader).faction).some((x) => x.id === focusId);
+    return `${previewCard(c)}
+      ${inPool ? `<div class="pv-actions">
+        <span class="pv-have">In this deck: ${main} main · ${sideN} sideboard (max ${D.maxCopies(focusId)})</span>
+        <button type="button" data-pv-add="${esc(focusId)}" data-pv-to="main" ${room ? "" : "disabled"}>Add to deck</button>
+        <button type="button" data-pv-add="${esc(focusId)}" data-pv-to="side" ${room ? "" : "disabled"}>Add to sideboard</button>
+      </div>` : ""}`;
+  }
+  function cardViewShown() {
+    const cv = root?.querySelector("#dkCardView");
+    return !!(cv && cv.offsetParent);
+  }
+  function showInView(id) {
+    if (!db[id]) return false;
+    if (!cardViewShown()) return false;
+    if (focusId === id) return true;
+    focusId = id;
+    const cv = root.querySelector("#dkCardView");
+    cv.innerHTML = cardViewHtml();
+    cv.scrollTop = 0;
+    return true;
+  }
   function closePreview() { const box = root?.querySelector("#dkPreviewModal"); if (box) box.hidden = true; }
 
   let hoverTimer = null;
@@ -408,6 +458,7 @@
     if (!el || !root.contains(el)) { hideHover(); return; }
     const id = el.dataset.hover;
     clearTimeout(hoverTimer);
+    if (cardViewShown()) { hideHover(); hoverTimer = setTimeout(() => showInView(id), 120); return; }
     hoverTimer = setTimeout(() => {
       const c = db[id];
       if (!c || root.querySelector("#dkPreviewModal:not([hidden])")) return;
@@ -429,7 +480,11 @@
     if (t.dataset.tabBtn) { tab = t.dataset.tabBtn; draw(); return; }
     if (t.dataset.cost) { filters.cost = t.dataset.cost; draw(); return; }
     if (t.dataset.addto) { addTo = t.dataset.addto; draw(); return; }
-    if (t.dataset.preview) { openPreview(t.dataset.preview); return; }
+    if (t.dataset.fold) { panels[t.dataset.fold] = !panels[t.dataset.fold]; savePanels(); hideHover(); draw(); return; }
+    if (t.dataset.preview) {
+      if (showInView(t.dataset.preview)) { const cv = root.querySelector("#dkCardView"); cv.classList.remove("dk-pulse"); void cv.offsetWidth; cv.classList.add("dk-pulse"); return; }
+      openPreview(t.dataset.preview); return;
+    }
     if (t.dataset.pvAdd) { closePreview(); const fake = { dataset: { add: t.dataset.pvAdd, to: t.dataset.pvTo } }; addCard(fake); return; }
     if (t.dataset.pvClose != null) { closePreview(); return; }
     if (t.dataset.add) { addCard(t); return; }
@@ -586,7 +641,23 @@
     .dk-empty { color: #bfae86; }
     .dk-tabs { display: none; gap: 6px; }
     .dk-tabs .on { background: #8a6a1e; }
-    .dk-build { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+    .dk-build { flex: 1; min-height: 0; display: grid; grid-template-columns: var(--dk-left, 320px) minmax(0, 1fr) var(--dk-right, 330px); grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+    .dk-view { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+    .dk-view-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 2px; }
+    .dk-view-body .pv-card { box-shadow: none; flex: none; }
+    .dk-view-body .pv-art { aspect-ratio: 2 / 3; }
+    .dk-view-body .pv-art img { object-position: center; }
+    .dk-view-body .pv-actions { justify-content: flex-start; } .dk-view-body .pv-have { text-align: left; }
+    .dk-view-body.dk-pulse .pv-card { animation: dkPulse .6s; }
+    @keyframes dkPulse { from { border-color: #fff3c4; box-shadow: 0 0 0 3px rgba(242, 193, 78, .6); } }
+    .dk-ph { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 13px; color: #d8c08a; flex: none; }
+    #decksScreenV154 .dk-ph button { padding: 1px 8px; font-size: 12px; }
+    .dk-unfold { display: none !important; }
+    @media (min-width: 761px) {
+      .dk-folded { padding: 0 !important; overflow: hidden !important; }
+      .dk-folded > :not(.dk-unfold) { display: none !important; }
+      .dk-folded > .dk-unfold { display: block !important; width: 100%; height: 100%; writing-mode: vertical-rl; padding: 10px 0 !important; border: none !important; border-radius: 10px !important; background: #231c11 !important; letter-spacing: .06em; }
+    }
     .dk-panel { background: #1b150c; border: 1px solid #4d3f24; border-radius: 10px; padding: 10px; min-height: 0; }
     .dk-leader { grid-column: 1 / -1; }
     .dk-leader-row { display: flex; gap: 12px; align-items: flex-start; }
@@ -610,6 +681,8 @@
     .pv-summon-stats { font-size: 12px; opacity: .85; margin: 1px 0 3px; }
     .pv-summon .pv-text { font-size: 12px; }
     #dkPreviewModal .pv-modal { max-height: 94vh; overflow-y: auto; }
+    #dkPreviewModal .pv-card, #dkPreviewModal .pv-actions { flex: none; }
+    #dkPreviewModal .pv-art { aspect-ratio: 2 / 3; } #dkPreviewModal .pv-art img { object-position: center; }
     #dkHover { position: fixed; z-index: 30; width: 300px; pointer-events: none; }
     #dkHover[hidden], #dkPreviewModal[hidden] { display: none; }
     #dkPreviewModal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; }
@@ -654,6 +727,7 @@
       .dk-tabs { display: flex; }
       .dk-build { display: block; overflow: auto; }
       .dk-build > .dk-panel { display: none; height: 100%; }
+      .dk-ph { display: none; }
       .dk-build[data-active="leader"] > .dk-leader, .dk-build[data-active="cards"] > .dk-cards, .dk-build[data-active="deck"] > .dk-list { display: flex; flex-direction: column; }
       .dk-card-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
       #decksScreenV154 .dk-body { padding: 10px; }
