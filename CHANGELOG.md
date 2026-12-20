@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.154.1
+
+- My Decks, the Decks screen for players: open it from **My Decks** on Start Match (or `/#decks`). Your decks and the official Leader decks as tiles with the Leader, faction and a Legal / Not legal yet badge; New deck, Paste code, Copy and edit, Copy, Delete, Share code.
+- Builder: Leader and deck name at the top (the Leader sets the faction), a card browser with cost chips, type, role (Draw, Removal, Taunt, Ranged, Flying, Healing, Terrain) and text search, and the deck list with the 50-card counter, Mana curve, Units / Spells / Artifacts, the draw count (with a nudge under 5) and legality as sentences.
+- Fill for me completes a deck from the Leader's official list and the faction's cards, following that deck's Mana curve and keeping at least 5 draw cards. Test against the bot saves the deck and starts a match as P1 against the bot.
+- On phones the builder's three panels are tabs: Leader, Cards, Deck.
+- Decks are kept in this browser; share codes move them between devices.
+
 ## v0.154.0
 
 - Draw package: five draw Units, one per faction, each drawing its faction's way. Quartermaster (Humanum, 3 Mana 2/3, Muster: draw with 3+ other Units), Seed Keeper (Elphin, 2 Mana 1/3, Forestwalk, draw by Forest), Tide Scryer (Nereids, 2 Mana 2/2, Absorb: draw on Water or Flood), Ash Oracle (Daemons, 2 Mana 2/1, draw when it dies), Wind Scout (Sylphs, 1 Mana 1/1 Flying, draw then put your most expensive card on the bottom). Placeholder art.
