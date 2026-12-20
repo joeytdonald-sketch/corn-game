@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.154.0
+
+- Draw package: five draw Units, one per faction, each drawing its faction's way. Quartermaster (Humanum, 3 Mana 2/3, Muster: draw with 3+ other Units), Seed Keeper (Elphin, 2 Mana 1/3, Forestwalk, draw by Forest), Tide Scryer (Nereids, 2 Mana 2/2, Absorb: draw on Water or Flood), Ash Oracle (Daemons, 2 Mana 2/1, draw when it dies), Wind Scout (Sylphs, 1 Mana 1/1 Flying, draw then put your most expensive card on the bottom). Placeholder art.
+- Deck swaps: every playable 50-card deck now has 6–8 draw cards (was 1–6). Ondine +Tide Augury, +2 Siren Song, +2 Tide Scryer; Oakheart +Lifebloom, +Grove Cleanse, +2 Seed Keeper; Darius +Call to Arms, +2 Quartermaster; Seraphine +War Council, +2 Quartermaster; Karzul +Dark Tidings, +Dark Pact, +2 Ash Oracle; Thalassa, Nyx'a, Malgrith, Zephyra and Voltaris +2 of their faction's draw Unit.
+- Deck rules: 50 cards, max 2 copies (Wildwood Surge 3), one faction. Problems read as sentences. A player-made deck can't start a match until it is legal; the builder won't add a third copy.
+- Custom decks work online: the card list goes with your seat's picks and the host checks it.
+- Share codes in the deck builder (tools page): Copy share code / Paste share code.
+- Rules tests: 57 (six new for draw Units, deck legality and share codes).
+
 ## v0.153.0
 
 - New Planner bot. Instead of a fixed priority list, it tries every legal move, attack, card play, spell target and Unit ability on a throw-away copy of the match using the real rules, scores the result and does the best. New cards and keywords work for it with no bot code. It plays with full knowledge: it reads the opponent's hand, and on Hard it plays out the opponent's reply, drawing their real next card.

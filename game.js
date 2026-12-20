@@ -2807,7 +2807,7 @@ setMessage("v0.36 Match Setup is ready. Choose factions, leaders, terrain, and s
 
 // ---- v0.36 Deck Builder Starter ----
 const V026_VERSION = "v0.36";
-const V026_DECK_TARGET = 30;
+const V026_DECK_TARGET = 50; // v0.154: decks are 50 cards
 let v026WorkingDecks = { P1: [], P2: [] };
 let v026CustomDeckSerial = 1;
 

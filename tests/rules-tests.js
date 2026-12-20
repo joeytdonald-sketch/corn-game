@@ -712,6 +712,75 @@
     if (mismatches.size) g.fails.push(`${mismatches.size} pairings differ:\n` + [...mismatches.values()].slice(0, 12).join("\n"));
   });
 
+  // ---- v0.154 draw Units and deck rules ---------------------------------------------------------
+
+  // Play a card from P1's hand on its first legal tile (after `prep` adjusts the tile).
+  function playFromHand(cardId, prep) {
+    const state = G("state");
+    const p = state.players.P1;
+    p.manaCurrent = 20;
+    p.hand.push(cardId);
+    const spot = W.legalSpawns(cardId, "P1")[0];
+    if (prep) prep(spot);
+    const hand = p.hand.length;
+    W.playUnitCardAt(p.hand.length - 1, spot);
+    return { drew: p.hand.length - hand + 1, spot };
+  }
+
+  test("Draw", "Tide Scryer draws on Flood and uses the Flood up; not on Plains", (g) => {
+    scene();
+    const state = G("state");
+    g.eq(playFromHand("nereid_tide_scryer").drew, 0, "Plains: no draw");
+    const r = playFromHand("nereid_tide_scryer", (h) => { state.terrain[W.key(h.q, h.r)] = "Flood"; });
+    g.eq(r.drew, 1, "Flood: draws 1");
+    g.ok(W.terrainAt(r.spot) !== "Flood", "the Flood is used up");
+  });
+
+  test("Draw", "Quartermaster draws only with 3 or more other Units", (g) => {
+    scene();
+    g.eq(playFromHand("humanum_quartermaster").drew, 0, "alone: no draw");
+    playFromHand("humanum_shield_bearer");
+    playFromHand("humanum_shield_bearer");
+    g.eq(playFromHand("humanum_quartermaster").drew, 1, "with 3 others: draws 1");
+  });
+
+  test("Draw", "Ash Oracle draws once when it dies", (g) => {
+    scene();
+    const state = G("state");
+    playFromHand("daemon_ash_oracle");
+    const oracle = state.units.find((u) => u.cardId === "daemon_ash_oracle" && u.alive);
+    const hand = state.players.P1.hand.length;
+    oracle.health = 0;
+    W.cleanupDead();
+    W.cleanupDead();
+    g.eq(state.players.P1.hand.length - hand, 1, "one card drawn");
+  });
+
+  test("Draw", "Wind Scout draws, then puts the most expensive card on the bottom", (g) => {
+    scene();
+    const state = G("state");
+    state.players.P1.hand.push("sylph_storm_titan");
+    playFromHand("sylph_wind_scout");
+    g.eq(state.players.P1.deck.at(-1), "sylph_storm_titan", "Storm Titan on the bottom");
+    g.ok(!state.players.P1.hand.includes("sylph_storm_titan"), "Storm Titan left the hand");
+  });
+
+  test("Decks", "Every playable Leader deck is legal (50 cards, copy limit, one faction)", (g) => {
+    for (const id of W.CornRoster.playable) {
+      const deck = W.DECK_DB[`leader_${id}`];
+      const problems = W.CornDecks.problems(deck.cardIds, deck.faction);
+      if (problems.length) g.fails.push(`${deck.name}: ${problems.join(" ")}`);
+    }
+  });
+
+  test("Decks", "Share codes round-trip and reject unknown cards", (g) => {
+    const deck = W.DECK_DB.leader_daemon_karzul;
+    const back = W.CornDecks.decode(W.CornDecks.encode(deck.cardIds, deck.faction, "daemon_karzul"));
+    g.eq(back.cardIds.slice().sort().join(), deck.cardIds.slice().sort().join(), "same cards");
+    g.eq(back.leader, "daemon_karzul", "same Leader");
+    g.ok(throws(() => W.CornDecks.decode("CORN1:Daemons:-:no_such_card")), "unknown card is refused");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

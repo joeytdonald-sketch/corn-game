@@ -430,7 +430,9 @@ export class RoomManager {
       leader: text(raw.leader),
       deck: text(raw.deck),
       drafting: raw.drafting === true,
-      cardIds: cardIds && cardIds.length ? cardIds : null
+      cardIds: cardIds && cardIds.length ? cardIds : null,
+      // v0.154: a player's own deck (the host checks it is legal before using it).
+      custom: raw.custom && typeof raw.custom === "object" ? { name: text(raw.custom.name).slice(0, 40) } : null
     };
     room.lastActivityAt = this.now();
     return { roomCode: room.code, player };

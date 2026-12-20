@@ -38,7 +38,9 @@
       leader: el(`setup${seat}Leader`)?.value || "",
       deck: deckId,
       drafting: drafting || deckId === draftValue(),
-      cardIds: deck?.drafted ? [...deck.cardIds] : null
+      cardIds: deck?.drafted || window.CornDecks?.isPlayerMade(deckId) ? [...deck.cardIds] : null,
+      // v0.154: a custom deck travels as its card list; the host checks it is legal.
+      custom: deck && !deck.drafted && window.CornDecks?.isPlayerMade(deckId) ? { name: deck.name } : null
     };
   }
   function sendChoice(force) {
@@ -108,7 +110,9 @@
     };
     set("Faction", choice.faction);
     set("Leader", choice.leader);
-    if (choice.cardIds && window.CornDraft?.registerDraftedDeck) {
+    if (choice.custom && choice.cardIds && window.CornDecks?.registerRemote) {
+      window.CornDecks.registerRemote(seat, choice);
+    } else if (choice.cardIds && window.CornDraft?.registerDraftedDeck) {
       window.CornDraft.registerDraftedDeck(seat, choice.faction, choice.leader, choice.cardIds);
     } else if (choice.deck && choice.deck !== draftValue()) {
       set("Deck", choice.deck);
