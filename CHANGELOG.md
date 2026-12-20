@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.5
+
+- Thumbnail addresses now carry a version tag (`?v=`) taken from the thumbnails' contents (`art-manifest.js` `thumbTag`, written by `tools/build_art_manifest.py`). Cloudflare keeps images for 7 days, so it went on serving the old placeholder thumbnails after v0.158.4. Remade thumbnails now show straight away.
+
 ## v0.158.4
 
 - 65 cards showed old drawn placeholder pictures or cropped old card frames in My Decks and other small views, even though their paintings existed. Their thumbnails are now made from the paintings, like every other card's.

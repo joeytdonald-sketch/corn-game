@@ -1003,5 +1003,6 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_windwall_guardian.png",
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
-  ]
+  ],
+  "thumbTag": "056e3e56dd"
 };

@@ -80,5 +80,49 @@
     for (const [id, card] of Object.entries(db || {})) fixCard(id, card);
   }
 
-  window.CornArtLookup = { missing, painting, thumbs: thumbs.size, renders: renders.size };
+  // v0.158.4: thumbnail addresses carry ?v=<tag from art-manifest.js>, so a remade
+  // thumbnail is fetched fresh instead of Cloudflare's cached copy (cached for 7 days).
+  const tag = files.thumbTag || "";
+  function bust(src) {
+    if (!tag || typeof src !== "string" || src.includes("?")) return src;
+    return clean(src).startsWith("assets/thumbnails/") ? `${src}?v=${tag}` : src;
+  }
+  function bustCard(card) {
+    if (!card || typeof card !== "object") return;
+    try { card.thumbnailSrc = bust(card.thumbnailSrc); } catch {}
+    try { card.image = bust(card.image); } catch {}
+    try { if (card.vanity?.thumbnail) card.vanity.thumbnail.src = bust(card.vanity.thumbnail.src); } catch {}
+  }
+  function bustAll() {
+    for (const db of [window.CARD_DB, window.LEADER_DB, window.BUILDING_ART_DB]) Object.values(db || {}).forEach(bustCard);
+  }
+  if (tag) {
+    for (const name of ["v072ThumbSrc", "v073ThumbForCard", "v050CardImageSrc", "v067ArtPathForUnit"]) {
+      const previous = window[name];
+      if (typeof previous !== "function" || previous.__thumbTag) continue;
+      const wrapped = function () { return bust(previous.apply(this, arguments)); };
+      wrapped.__thumbTag = true;
+      wrapped.__artGuard = previous.__artGuard;
+      window[name] = wrapped;
+    }
+    bustAll();
+    document.addEventListener("DOMContentLoaded", bustAll);
+    window.addEventListener("load", bustAll);
+    // Anything built from an old string: fix <img> tags as they appear.
+    const fixImg = (img) => { const raw = img.getAttribute("src"); const next = bust(raw); if (next !== raw) img.setAttribute("src", next); };
+    const scan = (node) => {
+      if (node.nodeType !== 1) return;
+      if (node.tagName === "IMG") fixImg(node);
+      else node.querySelectorAll?.('img[src*="assets/thumbnails/"]').forEach(fixImg);
+    };
+    new MutationObserver((records) => {
+      for (const r of records) {
+        if (r.type === "attributes") fixImg(r.target);
+        else r.addedNodes.forEach(scan);
+      }
+    }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+    if (document.body) scan(document.body);
+  }
+
+  window.CornArtLookup = { missing, painting, thumbs: thumbs.size, renders: renders.size, thumbTag: tag, bust };
 })();
