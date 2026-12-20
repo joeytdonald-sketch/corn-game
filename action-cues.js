@@ -39,6 +39,7 @@
 
   let hideTimer = null;
   function notice(text) {
+    if (window.CORN_TRIAL_RUN) return; // v0.153: the planning bot's trial runs show nothing
     if (!text) return;
     let el = document.getElementById("acNotice");
     if (!el) {

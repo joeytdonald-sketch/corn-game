@@ -1,0 +1,120 @@
+// v0.153 — make it obvious when a Unit ability is waiting for its target.
+//
+// Pressing Stoke, Call Tide, Absorb or an Expend ability puts the game in a
+// targeting mode that used to look much like plain selection. While one is
+// active: a banner on the board names the Unit and ability and says what to
+// click, with a Cancel button (Esc also cancels); the legal tiles pulse while
+// the rest of the board dims; the acting Unit glows.
+(function () {
+  "use strict";
+
+  const PLAIN = new Set([null, undefined, "", "unit", "card", "spell_source", "spell_target"]);
+  const NAMES = {
+    absorb_target: "Absorb",
+    call_tide_target_v065: "Call Tide",
+    stoke_target_v0152: "Stoke"
+  };
+  let lastMessage = "";
+  let aimMode = null;
+
+  if (typeof setMessage === "function") {
+    const previous = setMessage;
+    setMessage = function (msg) {
+      // Keep only what the ability said when it started aiming, not later unrelated notices.
+      if (!window.CORN_TRIAL_RUN && typeof mode !== "undefined" && !PLAIN.has(mode) && mode !== aimMode) { lastMessage = String(msg || ""); aimMode = mode; }
+      if (typeof mode !== "undefined" && PLAIN.has(mode)) aimMode = null;
+      return previous.apply(this, arguments);
+    };
+  }
+
+  function aiming() {
+    if (typeof mode === "undefined" || PLAIN.has(mode)) return null;
+    const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+    if (!unit) return null;
+    const name = NAMES[mode] || (/expend/i.test(mode) ? "Expend" : "Ability");
+    const tiles = (legalCache?.spellTileTargets?.length || 0) + (legalCache?.absorbTargets?.length || 0)
+      + (legalCache?.cardTargets?.length || 0) + (legalCache?.moves?.length || 0);
+    return { unit, name, tiles };
+  }
+
+  function cancel() {
+    const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
+    if (unit && typeof selectUnit === "function") selectUnit(unit.id);
+    else { mode = "unit"; legalCache = emptyLegalCache(); }
+    render();
+  }
+
+  function banner() {
+    let el = document.getElementById("abilityAimBannerV153");
+    if (el) return el;
+    const board = document.getElementById("boardSvg");
+    const host = board && board.parentElement;
+    if (!host) return null;
+    if (getComputedStyle(host).position === "static") host.style.position = "relative";
+    el = document.createElement("div");
+    el.id = "abilityAimBannerV153";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<span class="aim-text"></span><button type="button" class="aim-cancel">Cancel <kbd>Esc</kbd></button>`;
+    el.querySelector(".aim-cancel").addEventListener("click", (e) => { e.stopPropagation(); cancel(); });
+    host.appendChild(el);
+    return el;
+  }
+
+  function update() {
+    if (window.CORN_TRIAL_RUN) return;
+    const a = aiming();
+    document.body.classList.toggle("ability-aiming-v153", !!a);
+    const el = a ? banner() : document.getElementById("abilityAimBannerV153");
+    if (!el) return;
+    el.hidden = !a;
+    if (!a) return;
+    const hint = lastMessage && !/selected\.$/.test(lastMessage) ? lastMessage.replace(/^[^:]*:\s*/, "") : "Click a highlighted target.";
+    el.querySelector(".aim-text").innerHTML = `<b>${escape(a.unit.name)} — ${escape(a.name)}</b> <span>${escape(a.tiles ? hint : "No legal target. Cancel to go back.")}</span>`;
+    const svg = document.getElementById("boardSvg");
+    svg?.querySelectorAll("polygon.hex.aim-actor-v153").forEach((p) => p.classList.remove("aim-actor-v153"));
+    svg?.querySelectorAll("polygon.hex.selected").forEach((p) => p.classList.add("aim-actor-v153"));
+  }
+  function escape(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  if (typeof render === "function") {
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      try { update(); } catch {}
+      return result;
+    };
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !aiming()) return;
+    const t = e.target;
+    if (t && /input|textarea|select/i.test(t.tagName)) return;
+    cancel();
+  });
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #abilityAimBannerV153 { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: flex; gap: 10px; align-items: center; max-width: calc(100% - 16px);
+      padding: 7px 10px 7px 14px; border-radius: 10px; background: rgba(28, 16, 4, .94);
+      border: 2px solid #ffb347; box-shadow: 0 0 18px rgba(255, 150, 40, .55); color: #fff1d6; font-size: 13px; }
+    #abilityAimBannerV153 b { color: #ffcf7a; margin-right: 4px; }
+    #abilityAimBannerV153 .aim-cancel { flex: none; background: #3b2410; color: #fff1d6; border: 1px solid #ffb347; border-radius: 7px; padding: 3px 8px; cursor: pointer; }
+    #abilityAimBannerV153 kbd { font: 10px system-ui; opacity: .75; margin-left: 2px; }
+    body.ability-aiming-v153 #boardSvg polygon.hex { opacity: .55; transition: opacity .15s; }
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-tile-target,
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-absorb-target,
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-card-target,
+    body.ability-aiming-v153 #boardSvg polygon.hex.aim-actor-v153 { opacity: 1; }
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-tile-target,
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-absorb-target,
+    body.ability-aiming-v153 #boardSvg polygon.hex.legal-card-target {
+      stroke: #ffb347 !important; stroke-width: 4px !important; animation: aimPulseV153 1.1s ease-in-out infinite; }
+    body.ability-aiming-v153 #boardSvg polygon.hex.aim-actor-v153 { stroke: #fff1a8 !important; stroke-width: 4px !important;
+      filter: drop-shadow(0 0 8px rgba(255, 220, 120, .9)); }
+    @keyframes aimPulseV153 { 0%, 100% { stroke-opacity: .55; } 50% { stroke-opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { body.ability-aiming-v153 #boardSvg polygon.hex { animation: none !important; } }`;
+  document.head.appendChild(style);
+})();

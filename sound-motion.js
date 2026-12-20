@@ -229,6 +229,7 @@
   // out so a bot turn doesn't play as one blare; a long backlog is dropped.
   const history = [];  // the last sounds asked for, for checking by hand
   function play(name, delay = 0, volume = 1) {
+    if (window.CORN_TRIAL_RUN) return; // v0.153: the planning bot's trial runs are silent
     history.push({ name, delay: +delay.toFixed(2) });
     if (history.length > 40) history.shift();
     if (settings.muted || !SOUNDS[name]) return;

@@ -1,0 +1,560 @@
+// v0.153 — Planner bot.
+//
+// The Classic Playtest Bot runs a fixed priority list (retreat, attack, play a
+// card, move). The Planner instead tries its options against the real rules:
+// for each step it lists every legal action (every move, attack, card play,
+// spell source and target, and Unit ability), plays each one on a throw-away
+// copy of the match with drawing, sound and messages switched off, scores the
+// result, puts everything back, and then does the best one for real. New
+// cards and keywords work for it with no bot code, because it uses the same
+// functions as a player's clicks.
+//
+// It plays with full knowledge: the score reads the opponent's hand, and on
+// Hard it plays out the opponent's reply, which draws the real next card of
+// their deck.
+//
+// Difficulty: Easy (one action ahead, some randomness), Normal (plans two
+// actions ahead), Hard (three ahead, then plays out the opponent's reply).
+// Personality: Tactician (trades well), Rusher (goes for the Leader), Warden
+// (holds the Heartland and Mana Wells, guards its Leader). "Classic" keeps the
+// old bot. Chosen on the setup screen; saved in this browser.
+//
+// From the console: CornPlanner.setSetting({ level: "hard", personality: "rusher" })
+// For bot-vs-bot tests: CornPlanner.seatOverride = { P1: { level: "classic" }, P2: { level: "hard" } }
+(function () {
+  "use strict";
+
+  const STORE_KEY = "cornPlannerBotV153";
+  const LEVELS = {
+    classic: { label: "Classic" },
+    easy: { label: "Easy", depth: 1, beam: 0, reply: false, noise: 8, budgetMs: 60 },
+    normal: { label: "Normal", depth: 2, beam: 5, reply: false, noise: 0, budgetMs: 160 },
+    hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 380 }
+  };
+  const PERSONALITIES = {
+    tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60 },
+    rusher: { label: "Rusher", myLeader: 11, enemyLeader: 26, material: 0.8, threat: 2.8, lethalRisk: 240, pressure: 2.6, advance: 0.9, wells: 3, heart: 1.5, hand: 1.6, mana: 0.4, kill: 90 },
+    warden: { label: "Warden", myLeader: 18, enemyLeader: 12, material: 1.1, threat: 5, lethalRisk: 420, pressure: 0.8, advance: 0.15, wells: 9, heart: 6, hand: 2.2, mana: 0.7, kill: 50 }
+  };
+  // legalCache lists a click can come from. The others (attackRange, spellRange…) only draw rings.
+  const CLICK_KEYS = ["moves", "attacks", "spawns", "cardTargets", "cardSources", "spellTileTargets", "absorbTargets"];
+  const MAX_CLICKS = 4;
+  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear/i;
+
+  const api = window.CornPlanner = {
+    LEVELS, PERSONALITIES,
+    seatOverride: null,
+    stats: { decisions: 0, trials: 0, ms: 0, lastMs: 0, lastTrials: 0, fallbacks: 0 },
+    setting: loadSetting(),
+    setSetting(next) {
+      api.setting = { ...api.setting, ...next };
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(api.setting)); } catch {}
+      syncSetupControls();
+      return api.setting;
+    },
+    seatConfig,
+    evaluate: (seat) => evaluate(seat, weightsFor(seatConfig(seat))),
+    plan: (seat) => plan(seatConfig(seat || state.activePlayer)),
+    label: brainLabel
+  };
+
+  function loadSetting() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && LEVELS[saved.level] && PERSONALITIES[saved.personality]) return saved;
+    } catch {}
+    return { level: "normal", personality: "tactician" };
+  }
+  function seatConfig(seat) {
+    const o = api.seatOverride && api.seatOverride[seat];
+    const cfg = { ...api.setting, ...(o || {}) };
+    if (!LEVELS[cfg.level]) cfg.level = "normal";
+    if (!PERSONALITIES[cfg.personality]) cfg.personality = "tactician";
+    return cfg;
+  }
+  function weightsFor(cfg) { return PERSONALITIES[cfg.personality] || PERSONALITIES.tactician; }
+  function brainLabel(cfg) {
+    cfg = cfg || api.setting;
+    if (cfg.level === "classic") return "Classic Playtest Bot";
+    return `Planner ${LEVELS[cfg.level].label} · ${PERSONALITIES[cfg.personality].label}`;
+  }
+
+  // ---- trial runs: copy the match, try something, put everything back ---------
+
+  const noop = function () {};
+  let silenced = null;
+  let trialCount = 0;
+
+  function uiNow() {
+    return { mode, selectedUnitId, selectedCardIndex, selectedSpellSourceId, spellProgress, legalCache };
+  }
+  function setUi(ui) {
+    mode = ui.mode;
+    selectedUnitId = ui.selectedUnitId;
+    selectedCardIndex = ui.selectedCardIndex;
+    selectedSpellSourceId = ui.selectedSpellSourceId;
+    spellProgress = ui.spellProgress;
+    legalCache = ui.legalCache;
+  }
+  function capture() { return structuredClone({ s: state, ui: uiNow() }); }
+  function load(node) {
+    const copy = structuredClone(node);
+    state = copy.s;
+    setUi(copy.ui);
+  }
+
+  // Runs fn with the real match put aside; whatever fn does to the copies is thrown away.
+  function sandbox(fn) {
+    const real = { s: state, ui: uiNow() };
+    const outer = !silenced;
+    if (outer) {
+      silenced = {
+        render, renderBoard, renderHand, setMessage, bootRender,
+        schedule: v058MaybeScheduleBot, confirm: window.confirm, alert: window.alert, prompt: window.prompt
+      };
+      render = noop; renderBoard = noop; renderHand = noop; setMessage = noop; bootRender = noop;
+      v058MaybeScheduleBot = noop;
+      window.confirm = () => true; window.alert = noop; window.prompt = () => null;
+      window.CORN_TRIAL_RUN = true;
+    }
+    try {
+      return fn();
+    } finally {
+      state = real.s;
+      setUi(real.ui);
+      if (outer) {
+        render = silenced.render; renderBoard = silenced.renderBoard; renderHand = silenced.renderHand;
+        setMessage = silenced.setMessage; bootRender = silenced.bootRender;
+        v058MaybeScheduleBot = silenced.schedule;
+        window.confirm = silenced.confirm; window.alert = silenced.alert; window.prompt = silenced.prompt;
+        window.CORN_TRIAL_RUN = false;
+        silenced = null;
+      }
+    }
+  }
+
+  // ---- actions -----------------------------------------------------------------
+  // An action is a list of steps, replayed from a saved position:
+  //   { t: "unit", id } select a Unit · { t: "card", index } select a hand card
+  //   { t: "ability" } press the selected Unit's ability button · { t: "click", q, r } click a tile
+
+  function runStep(step) {
+    if (step.t === "unit") return selectUnit(step.id);
+    if (step.t === "card") return selectCard(step.index);
+    if (step.t === "ability") return v084UseCardAbility();
+    if (step.t === "click") return onHexClick({ q: step.q, r: step.r });
+    if (step.t === "end") return endTurn();
+  }
+  function pending() {
+    return (mode && mode !== "unit") || selectedCardIndex != null || !!spellProgress;
+  }
+  function clickTargets() {
+    const out = [];
+    const seen = new Set();
+    for (const key of CLICK_KEYS) {
+      for (const item of legalCache?.[key] || []) {
+        const pos = item && (item.pos || (Number.isFinite(item.q) ? item : null));
+        if (!pos) continue;
+        const k = pos.q + "," + pos.r;
+        if (seen.has(k)) continue;
+        seen.add(k);
+        out.push({ t: "click", q: pos.q, r: pos.r });
+      }
+    }
+    return out;
+  }
+  function stateKey() { return JSON.stringify(state); }
+
+  // Every finished action from `node`, each with the position it leaves. opts.onlyFights
+  // skips plain moves (used for the opponent's reply, to keep it quick).
+  function expand(node, opts = {}) {
+    const results = [];
+    const deadline = opts.deadline || Infinity;
+    const seenKeys = opts.seenKeys || new Set();
+    const rootKey = sandbox(() => { load(node); return stateKey(); });
+    const me = node.s.activePlayer;
+
+    const explore = (steps, clicksLeft) => {
+      if (performance.now() > deadline) return;
+      const outcome = sandbox(() => {
+        load(node);
+        trialCount += 1;
+        try {
+          for (const step of steps) runStep(step);
+        } catch (e) {
+          return null;
+        }
+        if (state.activePlayer !== me && !state.winner) return null; // the action ended the turn
+        const key = stateKey();
+        const changed = key !== rootKey;
+        // A selection changes nothing yet: its clicks come next. A change with no choice left is an action.
+        const more = !changed || pending() ? clickTargets() : [];
+        return { changed, key, more, after: changed && (!pending() || !more.length) ? capture() : null };
+      });
+      if (!outcome) return;
+      if (outcome.after) {
+        if (seenKeys.has(outcome.key)) return;
+        seenKeys.add(outcome.key);
+        results.push({ steps, node: outcome.after });
+        return;
+      }
+      if (clicksLeft <= 0) return;
+      for (const click of outcome.more) {
+        if (opts.onlyFights && steps.length === 1 && steps[0].t === "unit" && !isFightClick(node, steps[0].id, click)) continue;
+        explore([...steps, click], clicksLeft - 1);
+      }
+    };
+
+    // A half-finished choice (a spell's second target, say) continues where it is.
+    const roots = [];
+    const pendingRoot = sandbox(() => { load(node); return pending() ? clickTargets() : null; });
+    if (pendingRoot && pendingRoot.length) {
+      for (const click of pendingRoot) roots.push([click]);
+    } else {
+      const s = node.s;
+      const units = s.units.filter((u) => u.alive && u.owner === me);
+      for (const u of units) {
+        roots.push([{ t: "unit", id: u.id }]);
+        const canAbility = sandbox(() => {
+          load(node);
+          try { selectUnit(u.id); const info = v084AbilityInfo(); return !!info?.enabled; } catch { return false; }
+        });
+        if (canAbility) roots.push([{ t: "unit", id: u.id }, { t: "ability" }]);
+      }
+      const player = s.players[me];
+      (player.hand || []).forEach((id, index) => {
+        const card = CARD_DB[id];
+        if (card && (card.cost || 0) <= (player.manaCurrent || 0)) roots.push([{ t: "card", index }]);
+      });
+    }
+    for (const steps of roots) explore(steps, MAX_CLICKS);
+    return results;
+  }
+  function isFightClick(node, unitId, click) {
+    return node.s.units.some((u) => u.alive && u.owner !== node.s.activePlayer && u.pos.q === click.q && u.pos.r === click.r);
+  }
+
+  // ---- scoring a position --------------------------------------------------------
+
+  function dist(a, b) {
+    return typeof distance === "function" ? distance(a, b)
+      : (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+  }
+  function attackOf(u) {
+    try { return typeof attackValue === "function" ? attackValue(u) : (u.attack || 0); } catch { return u.attack || 0; }
+  }
+  function unitWorth(u) {
+    let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
+    v += Object.keys(u.keywords || {}).length * 0.6;
+    for (const status of Object.keys(u.statuses || {})) v += BAD_STATUS.test(status) ? -1.8 : 0.8;
+    return v;
+  }
+  function spellBurn(player, ward) {
+    // What the hand could throw at a Leader next turn (it can see the hand).
+    const mana = Math.min((player.manaMax || 0), (player.manaCurrent || 0) + Math.max(1, player.turnsTaken || 1));
+    const hits = [];
+    for (const id of player.hand || []) {
+      const card = CARD_DB[id];
+      if (!card || card.type !== "Spell" || (card.cost || 0) > mana) continue;
+      const m = /deal[s]?\s+(\d+)/i.exec(card.text || "");
+      if (m) hits.push(ward ? Math.ceil(+m[1] / 2) : +m[1]);
+    }
+    hits.sort((a, b) => b - a);
+    return (hits[0] || 0) + (hits[1] || 0) * 0.4;
+  }
+  function reachDamage(attackers, target) {
+    let total = 0;
+    for (const e of attackers) {
+      if (e.statuses?.Stun) continue;
+      const reach = (e.move || 0) + (e.range || 1);
+      if (dist(e.pos, target.pos) <= reach) total += attackOf(e);
+    }
+    return total;
+  }
+
+  // Higher is better for `me`. Reads the real `state` (call it inside a sandbox for copies).
+  function evaluate(me, w) {
+    const s = state;
+    if (s.winner) return s.winner === me ? 1e6 : -1e6;
+    const alive = s.units.filter((u) => u.alive);
+    const mine = alive.filter((u) => u.owner === me);
+    const foes = alive.filter((u) => u.owner !== me);
+    const myLeader = mine.find((u) => u.type === "Leader");
+    if (!myLeader) return -1e6;
+    const foeLeaders = foes.filter((u) => u.type === "Leader");
+    const seats = Object.keys(s.players || {}).filter((p) => p !== me);
+    let score = 0;
+
+    score += myLeader.health * w.myLeader;
+    for (const l of foeLeaders) score -= l.health * w.enemyLeader / Math.max(1, foeLeaders.length);
+    score += (seats.length - foeLeaders.length) * w.kill * 6; // Leaders already out (3–4 seats)
+
+    for (const u of mine) if (u.type !== "Leader") score += unitWorth(u) * w.material;
+    for (const u of foes) if (u.type !== "Leader") score -= unitWorth(u) * w.material;
+
+    // Danger to my Leader next turn: what can reach it, plus burn spells in their hands.
+    let threat = reachDamage(foes.filter((u) => u.type !== "Leader" || (u.attack || 0) > 0), myLeader);
+    for (const p of seats) if (s.players[p]) threat += spellBurn(s.players[p], true);
+    score -= threat * w.threat;
+    if (threat >= myLeader.health) score -= w.lethalRisk;
+    else if (threat >= myLeader.health * 0.6) score -= w.lethalRisk * 0.35;
+    // Bodyguards next to my Leader; enemies closing in on it.
+    let guards = 0;
+    for (const u of mine) if (u.type !== "Leader" && dist(u.pos, myLeader.pos) <= 1) guards += 1;
+    score += Math.min(3, guards) * w.threat * 0.7;
+    for (const u of foes) if (dist(u.pos, myLeader.pos) <= 2) score -= w.threat;
+
+    // Pressure on the nearest enemy Leader, and closing the distance.
+    if (foeLeaders.length) {
+      const target = foeLeaders.slice().sort((a, b) => a.health - b.health || dist(myLeader.pos, a.pos) - dist(myLeader.pos, b.pos))[0];
+      const pressure = reachDamage(mine.filter((u) => u.type !== "Leader"), target);
+      score += pressure * w.pressure;
+      if (pressure >= target.health) score += w.kill * 0.5;
+      for (const u of mine) {
+        if (u.type === "Leader") continue;
+        score -= dist(u.pos, target.pos) * w.advance;
+      }
+    }
+
+    // Board control: Mana Wells and the Heartland.
+    let wells = [];
+    try { wells = typeof v061ManaWells === "function" ? v061ManaWells() : []; } catch {}
+    for (const well of wells) {
+      const u = alive.find((x) => x.pos.q === well.pos.q && x.pos.r === well.pos.r);
+      if (u) score += (u.owner === me ? 1 : -1) * w.wells;
+    }
+    for (const u of alive) {
+      if (dist(u.pos, { q: 0, r: 0 }) <= 2) score += (u.owner === me ? 1 : -1 / Math.max(1, seats.length)) * w.heart;
+    }
+
+    const player = s.players[me];
+    score += (player.hand || []).length * w.hand;
+    score += (player.manaCurrent || 0) * w.mana;
+    return score;
+  }
+
+  // ---- planning ---------------------------------------------------------------------
+
+  // The opponent's reply: end my turn on the copy, then let them take up to three
+  // greedy actions (attacks, cards and abilities). Their draw is the real next card.
+  function replyScore(node, me, w, deadline) {
+    const after = sandbox(() => {
+      load(node);
+      try { runStep({ t: "end" }); } catch { return null; }
+      if (state.winner || state.activePlayer === me) return { done: true, score: evaluate(me, w) };
+      return { node: capture() };
+    });
+    if (!after) return null;
+    if (after.done) return after.score;
+    let cur = after.node;
+    const foe = cur.s.activePlayer;
+    const foeW = PERSONALITIES.tactician;
+    for (let i = 0; i < 3 && performance.now() < deadline; i++) {
+      const options = expand(cur, { onlyFights: true, deadline });
+      if (!options.length) break;
+      let best = null;
+      let bestScore = sandbox(() => { load(cur); return evaluate(foe, foeW); });
+      for (const o of options) {
+        const sc = sandbox(() => { load(o.node); return evaluate(foe, foeW); });
+        if (sc > bestScore) { bestScore = sc; best = o; }
+      }
+      if (!best) break;
+      cur = best.node;
+      if (cur.s.winner) break;
+    }
+    return sandbox(() => { load(cur); return evaluate(me, w); });
+  }
+
+  function plan(cfg) {
+    const level = LEVELS[cfg.level];
+    const w = weightsFor(cfg);
+    const me = state.activePlayer;
+    const started = performance.now();
+    const deadline = started + level.budgetMs;
+    trialCount = 0;
+    const root = capture();
+    const score = (node) => sandbox(() => { load(node); return evaluate(me, w); }) + (level.noise ? Math.random() * level.noise : 0);
+
+    const endNow = { first: null, node: root, score: score(root) };
+    let frontier = [{ first: null, node: root }];
+    const leaves = [];
+    const seenKeys = new Set();
+    for (let depth = 1; depth <= level.depth && frontier.length; depth++) {
+      const next = [];
+      for (const f of frontier) {
+        if (performance.now() > deadline) break;
+        for (const o of expand(f.node, { deadline, seenKeys })) {
+          const leaf = { first: f.first || o.steps, node: o.node, score: score(o.node) };
+          next.push(leaf);
+          leaves.push(leaf);
+          if (leaf.score >= 1e6) break; // a winning line: no need to look further
+        }
+      }
+      if (leaves.some((l) => l.score >= 1e6)) break;
+      next.sort((a, b) => b.score - a.score);
+      frontier = next.slice(0, level.beam || 0);
+    }
+
+    // Best line for each first action.
+    const byFirst = new Map();
+    for (const leaf of leaves) {
+      const k = JSON.stringify(leaf.first);
+      if (!byFirst.has(k) || byFirst.get(k).score < leaf.score) byFirst.set(k, leaf);
+    }
+    let candidates = [...byFirst.values()].sort((a, b) => b.score - a.score);
+
+    if (level.reply && candidates.length && candidates[0].score < 1e6) {
+      const replyDeadline = Math.max(deadline, performance.now()) + level.budgetMs * 0.8;
+      const pool = [endNow, ...candidates.slice(0, level.replyCandidates)];
+      for (const c of pool) {
+        const r = replyScore(c.node, me, w, replyDeadline);
+        if (r != null) c.replied = r;
+      }
+      for (const c of pool) if (c.replied != null) c.score = c.replied * 0.7 + c.score * 0.3;
+      candidates = pool.filter((c) => c.first).sort((a, b) => b.score - a.score);
+    }
+
+    const best = candidates[0];
+    const ms = performance.now() - started;
+    api.stats.decisions += 1;
+    api.stats.trials += trialCount;
+    api.stats.ms += ms;
+    api.stats.lastMs = Math.round(ms);
+    api.stats.lastTrials = trialCount;
+    api.lastPlan = { seat: me, leaves: leaves.length, candidates: candidates.length, endScore: endNow.score, best: best ? best.score : null, trials: trialCount, ms: Math.round(ms), mana: state.players[me].manaCurrent, hand: (state.players[me].hand || []).length };
+    if (!best || best.score <= endNow.score + 0.25) return { end: true, endScore: endNow.score, ms };
+    return { steps: best.first, score: best.score, endScore: endNow.score, ms };
+  }
+
+  function describe(steps) {
+    const first = steps[0];
+    const last = steps[steps.length - 1];
+    const at = (s) => (s && s.t === "click" ? ` (${s.q},${s.r})` : "");
+    const unitAt = (s) => (s && s.t === "click" ? state.units.find((u) => u.alive && u.pos.q === s.q && u.pos.r === s.r) : null);
+    if (first.t === "card") {
+      const card = CARD_DB[state.players[state.activePlayer].hand[first.index]];
+      const target = unitAt(last);
+      return `${card?.type === "Spell" ? "casts" : "plays"} ${card?.name || "a card"}${target ? ` on ${target.name}` : at(last)}.`;
+    }
+    if (first.t === "unit") {
+      const u = state.units.find((x) => x.id === first.id);
+      if (steps[1]?.t === "ability") return `${u?.name} uses its ability${at(last)}.`;
+      const target = unitAt(last);
+      if (target && target.owner !== u?.owner) return `${u?.name} attacks ${target.name}.`;
+      return `moves ${u?.name}${at(last)}.`;
+    }
+    return "acts.";
+  }
+
+  // ---- the bot's turn step ----------------------------------------------------------
+
+  let fallbackTurn = null;
+  let failures = 0;
+  const classicStep = v058RunBotStep;
+
+  v058RunBotStep = function () {
+    if (!state || state.winner || typeof v058IsBotTurn !== "function" || !v058IsBotTurn() || v058BotState.paused) {
+      return classicStep.apply(this, arguments);
+    }
+    const cfg = seatConfig(state.activePlayer);
+    const turn = typeof v071TurnKey === "function" ? v071TurnKey() : `${state.turnNumber}:${state.activePlayer}`;
+    if (cfg.level === "classic" || fallbackTurn === turn) return classicStep.apply(this, arguments);
+
+    v058BotState.timer = null;
+    v058BotState.busy = true;
+    v058BotState.stepCount += 1;
+    document.body.classList.add("bot-turn-v058");
+    let handOff = false;
+    try {
+      if (typeof v071EnsureTurnMemory === "function") v071EnsureTurnMemory();
+      if (v058BotState.stepCount > V058_PLAYTEST_BOT.maxStepsPerTurn) {
+        v058BotLog("safety limit reached; ending turn.");
+        endTurn();
+        return;
+      }
+      const choice = plan(cfg);
+      if (choice.end) {
+        if (pending()) v058ResetSelectionIfNeeded();
+        v058BotLog("has nothing better to do and ends turn.");
+        endTurn();
+        // Something (a prompt only Classic knows) kept the turn open: Classic finishes it.
+        if (!state.winner && (typeof v071TurnKey === "function" ? v071TurnKey() : turn) === turn) { fallbackTurn = turn; handOff = true; }
+        return;
+      }
+      const label = describe(choice.steps);
+      const before = JSON.stringify(state);
+      for (const step of choice.steps) runStep(step);
+      render();
+      if (JSON.stringify(state) === before) {
+        failures += 1;
+        if (failures >= 3) { failures = 0; fallbackTurn = turn; api.stats.fallbacks += 1; handOff = true; }
+        if (pending()) v058ResetSelectionIfNeeded();
+        return;
+      }
+      failures = 0;
+      v058BotLog(label);
+    } catch (e) {
+      v058BotLog(`planner error: ${e.message}. Classic takes this turn.`);
+      fallbackTurn = turn;
+      api.stats.fallbacks += 1;
+      handOff = true;
+    } finally {
+      v058BotState.busy = false;
+      if (!handOff) v058MaybeScheduleBot("next step");
+    }
+    if (handOff) return classicStep.apply(this, arguments);
+  };
+
+  // ---- setup screen: difficulty and personality ---------------------------------------
+
+  function syncSetupControls() {
+    const lv = document.getElementById("setupBotLevelV153");
+    const pe = document.getElementById("setupBotPersonalityV153");
+    if (lv) lv.value = api.setting.level;
+    if (pe) { pe.value = api.setting.personality; pe.disabled = api.setting.level === "classic"; }
+  }
+  function installSetupControls() {
+    if (document.getElementById("setupBotBrainV153")) return;
+    const start = document.getElementById("setupStartBtn");
+    if (!start || !start.parentNode) return;
+    const row = document.createElement("div");
+    row.id = "setupBotBrainV153";
+    row.className = "setup-bot-brain-v153";
+    row.innerHTML = `
+      <label>Bot difficulty <select id="setupBotLevelV153">
+        ${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+      </select></label>
+      <label>Bot style <select id="setupBotPersonalityV153">
+        ${Object.entries(PERSONALITIES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+      </select></label>`;
+    start.parentNode.insertBefore(row, start);
+    row.querySelector("#setupBotLevelV153").addEventListener("change", (e) => api.setSetting({ level: e.target.value }));
+    row.querySelector("#setupBotPersonalityV153").addEventListener("change", (e) => api.setSetting({ personality: e.target.value }));
+    syncSetupControls();
+  }
+  const style = document.createElement("style");
+  style.textContent = `.setup-bot-brain-v153{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:13px}
+    .setup-bot-brain-v153 select{margin-left:6px}`;
+  document.head.appendChild(style);
+
+  // Record the bot's brain in the match setup so match logs say which bot played.
+  if (typeof startConfiguredMatch === "function") {
+    const previousStart = startConfiguredMatch;
+    startConfiguredMatch = function () {
+      const result = previousStart.apply(this, arguments);
+      try {
+        if (state?.matchSetup) {
+          const seats = typeof v058BotSeats === "function" ? v058BotSeats() : [];
+          state.matchSetup.botBrain = seats.length
+            ? Object.fromEntries(seats.map((seat) => [seat, brainLabel(seatConfig(seat))]))
+            : null;
+        }
+      } catch {}
+      return result;
+    };
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installSetupControls);
+  else installSetupControls();
+  setTimeout(installSetupControls, 0);
+})();

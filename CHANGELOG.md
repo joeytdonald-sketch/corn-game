@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.153.0
+
+- New Planner bot. Instead of a fixed priority list, it tries every legal move, attack, card play, spell target and Unit ability on a throw-away copy of the match using the real rules, scores the result and does the best. New cards and keywords work for it with no bot code. It plays with full knowledge: it reads the opponent's hand, and on Hard it plays out the opponent's reply, drawing their real next card.
+- Setup screen: Bot difficulty (Classic, Easy, Normal, Hard) and Bot style (Tactician, Rusher, Warden), saved in your browser. Match logs record which bot played (`matchSetup.botBrain`).
+- Unit abilities waiting for a target (Stoke, Call Tide, Absorb, Expend) are now obvious: a banner on the board names the Unit and ability with a Cancel button (Esc also cancels), legal tiles pulse while the rest of the board dims, and the acting Unit glows.
+- Equipped Artifacts now show as gold badges down the right edge of a Unit, like statuses on the left; hover for the Artifact's text.
+
 ## v0.152.13
 
 - Ondine's Undertow: the first time each turn her spell Pushes or Pulls an enemy, the tile it lands on becomes Flood (if it is already Water or Flood, nothing changes and the use is kept for later that turn). Undertow still deals 1 damage on every Push or Pull.

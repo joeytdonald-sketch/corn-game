@@ -67,7 +67,7 @@
     // Every route that takes a card out of the hand is a play (units, artifacts, spells).
     removeCardFromHand = function () {
       const cardId = saved.remove.apply(this, arguments);
-      if (cardId) current?.plays.push({ seat: state.activePlayer, cardId, turn: state.turnNumber });
+      if (cardId && !window.CORN_TRIAL_RUN) current?.plays.push({ seat: state.activePlayer, cardId, turn: state.turnNumber });
       return cardId;
     };
   }

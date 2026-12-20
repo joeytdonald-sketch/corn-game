@@ -160,6 +160,8 @@
       #boardSvg .bp-status text { font: 800 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
       #boardSvg .bp-status.debuff circle { stroke-width: 2.2; fill: rgba(60, 8, 8, .95); }
       #boardSvg .bp-status.debuff text { font-size: 10px; }
+      #boardSvg .bp-status.bp-gear circle { stroke-width: 1.8; fill: rgba(40, 28, 6, .95); }
+      #boardSvg .bp-status.bp-gear text { font-size: 9px; }
       #boardSvg .bp-status text.bp-status-count { font: 900 7px system-ui, sans-serif; fill: #fff !important; paint-order: stroke; stroke: #b00; stroke-width: 2px; }
       #boardSvg .bp-debuff-ring { fill: none; stroke: #ff4d4d; stroke-width: 2; stroke-dasharray: 3 2.5; opacity: .9; pointer-events: none; }
     `;
@@ -385,6 +387,21 @@
         n.textContent = String(info.count);
       }
       el("title", {}, g).textContent = info.tip;
+    });
+
+    // v0.153: equipped Artifacts down the right edge, like the statuses on the left.
+    const gear = (unit.artifacts || []).filter(Boolean);
+    gear.slice(0, 3).forEach((name, i) => {
+      const card = Object.values(window.CARD_DB || {}).find((cd) => cd && cd.type === "Artifact" && cd.name === name);
+      const p = at(c.r + 7, -16 + i * 15);
+      const g = el("g", { class: "bp-piece bp-status bp-gear", transform: upright(p.x, p.y, angle) }, token);
+      el("circle", { cx: p.x, cy: p.y, r: 7, stroke: "#f2c14e" }, g);
+      const t = el("text", { x: p.x, y: p.y + 0.4 }, g);
+      t.style.setProperty("fill", "#f2c14e", "important");
+      t.textContent = gear.length > 3 && i === 2 ? `+${gear.length - 2}` : (name.replace(/^(the|a|an)\s+/i, "")[0] || "?").toUpperCase();
+      el("title", {}, g).textContent = gear.length > 3 && i === 2
+        ? `Equipped: ${gear.slice(2).join(", ")}`
+        : `Equipped: ${name}${card?.text ? ` — ${card.text}` : ""}`;
     });
   }
 
