@@ -115,7 +115,7 @@
       { text: "Heal (3) twice.", flavour: "The deep keeps its own alive." }),
 
     // ---- Elphin -------------------------------------------------------------------
-    U(E, "archery", "elphin_leafshot_novice", "Leafshot Novice", 1, 1, 2, { Ranged: 2 },
+    U(E, "archery", "elphin_leafshot_novice", "Leafshot Novice", 1, 1, 1, { Ranged: 2 },
       { text: "Ranged (2).", flavour: "Her first bow was a bent twig." }),
     U(E, "archery", "elphin_hawkeye_sentinel", "Hawkeye Sentinel", 4, 3, 3, { Ranged: 3, Forestwalk: 1 },
       { text: "Ranged (3). Forestwalk.", flavour: "She saw you three valleys ago." }),

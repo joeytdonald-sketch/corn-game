@@ -1093,7 +1093,7 @@ Object.assign(window.CARD_DB, {
     type: "Unit",
     cost: 3,
     attack: 2,
-    health: 3,
+    health: 2, // v0.158.0 balance: was 3
     move: 2,
     range: 3,
     keywords: { Ranged: 3, Poison: 1 },

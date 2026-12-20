@@ -33,18 +33,13 @@
     terrain: { label: "Terrain", test: (c) => /\b(flood|forest|mountain|fire|aflame|tailwind)\b/i.test(c.text || "") }
   };
 
-  // Cards a player may put in a deck: every card in an official deck of that faction, plus
-  // core cards added since. Leaders, tokens and buildings are not deck cards.
+  // Cards a player may put in a deck: every Unit, Spell and Artifact of the faction.
+  // Leaders and summoned tokens (Militia, The Old God, The World Tree) are not deck cards.
   const poolCache = {};
   function pool(faction) {
     if (poolCache[faction]) return poolCache[faction];
-    const ids = new Set();
-    for (const deck of Object.values(window.DECK_DB)) {
-      if (deck.faction !== faction || /^custom_deck_|^__/.test(deck.id)) continue;
-      (deck.cardIds || []).forEach((id) => ids.add(id));
-    }
-    (window.CornDrawUnits?.cards || []).forEach((id) => db[id]?.faction === faction && ids.add(id));
-    const list = [...ids].map((id) => db[id]).filter((c) => c && c.faction === faction && ["Unit", "Spell", "Artifact"].includes(c.type));
+    const list = Object.values(db).filter((c) => c && c.faction === faction && !c.token && !c.summonOnly
+      && ["Unit", "Spell", "Artifact"].includes(c.type));
     list.sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name));
     return (poolCache[faction] = list);
   }
@@ -232,13 +227,13 @@
           const n = (counts[c.id] || 0) + (sideCounts[c.id] || 0);
           const full = n >= D.maxCopies(c.id);
           const stats = c.type === "Unit" ? `${c.attack}/${c.health}` : c.type;
-          return `<button type="button" class="dk-card${full ? " full" : ""}" data-add="${esc(c.id)}" title="${esc(c.name)}: ${esc(c.text || "")}">
+          return `<div class="dk-tile" data-hover="${esc(c.id)}"><button type="button" class="dk-card${full ? " full" : ""}" data-add="${esc(c.id)}" aria-label="Add ${esc(c.name)}">
             <span class="dk-cost">${esc(c.cost)}</span>${n ? `<span class="dk-have">×${n}</span>` : ""}
             <span class="dk-art">${thumb(c) ? `<img loading="lazy" src="${esc(thumb(c))}" alt="">` : ""}</span>
             <span class="dk-name">${esc(c.name)}</span>
             <span class="dk-meta">${esc(stats)}${isDraw(c) ? " · Draw" : ""}</span>
             <span class="dk-text">${esc(c.text || "")}</span>
-          </button>`;
+          </button><button type="button" class="dk-peek" data-preview="${esc(c.id)}" aria-label="Show ${esc(c.name)}">i</button></div>`;
         }).join("") || `<p class="dk-empty">No cards match.</p>`}</div>
       </section>`;
 
@@ -251,9 +246,9 @@
         <div class="dk-mix">Units ${types.Unit} · Spells ${types.Spell} · Artifacts ${types.Artifact} · <span class="${draws < 5 ? "dk-warn" : ""}">Draw ${draws}</span></div>
         ${draws < 5 ? `<p class="dk-nudge">Under 5 draw cards: this deck may run out of things to do. Try the Draw role filter.</p>` : ""}
         <ul class="dk-problems">${problems.map((p) => `<li>${esc(p)}</li>`).join("") || `<li class="ok">Legal — ready to play.</li>`}</ul>
-        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><span class="dk-rn">${esc(c.name)}</span><span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" data-to="main" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
+        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button><span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" data-to="main" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
         <h4 class="dk-side-head">Sideboard ${side.length}/${D.SIDE_MAX} <small>swap in between games of a best of 3</small></h4>
-        <div class="dk-rows">${Object.keys(sideCounts).map((id) => db[id]).filter(Boolean).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name)).map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><span class="dk-rn">${esc(c.name)}</span><span class="dk-rx">×${sideCounts[c.id]}</span><button type="button" data-side-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)} from the sideboard">−</button><button type="button" data-add="${esc(c.id)}" data-to="side" aria-label="Add one ${esc(c.name)} to the sideboard">+</button></div>`).join("") || `<p class="dk-empty">Empty. Switch "Add to" to Sideboard, then click cards.</p>`}</div>
+        <div class="dk-rows">${Object.keys(sideCounts).map((id) => db[id]).filter(Boolean).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name)).map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button><span class="dk-rx">×${sideCounts[c.id]}</span><button type="button" data-side-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)} from the sideboard">−</button><button type="button" data-add="${esc(c.id)}" data-to="side" aria-label="Add one ${esc(c.name)} to the sideboard">+</button></div>`).join("") || `<p class="dk-empty">Empty. Switch "Add to" to Sideboard, then click cards.</p>`}</div>
       </section>`;
 
     return `
@@ -319,13 +314,95 @@
     setTimeout(() => document.getElementById("setupStartBtn")?.click(), 50);
   }
 
+  // ---- card preview: hover on a computer, the "i" button anywhere -------------------------------
+  function bigArt(c) { return c?.vanity?.art?.src || c?.artOnlySrc || c?.artSrc || thumb(c); }
+  function keywordRows(c) {
+    const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]);
+    return kws.map((k) => {
+      let text = "";
+      try { text = typeof v062KeywordText === "function" ? v062KeywordText(k) : ""; } catch {}
+      if (!text || text === "Keyword / ability.") text = window.KEYWORD_DB?.[k]?.text || "";
+      const name = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+      return text ? `<li><b>${esc(name)}:</b> ${esc(text)}</li>` : "";
+    }).join("");
+  }
+  function previewCard(c) {
+    const stats = c.type === "Unit"
+      ? `<span class="pv-stat">⚔ ${esc(c.attack)}</span><span class="pv-stat">♥ ${esc(c.health)}</span><span class="pv-stat">Move ${esc(c.move ?? 2)}</span>${(c.range || 1) > 1 ? `<span class="pv-stat">Range ${esc(c.range)}</span>` : ""}`
+      : "";
+    const kw = keywordRows(c);
+    return `<div class="pv-card">
+      <div class="pv-art">${bigArt(c) ? `<img src="${esc(bigArt(c))}" alt="">` : ""}<span class="pv-cost">${esc(c.cost)}</span></div>
+      <div class="pv-body">
+        <div class="pv-name">${esc(c.name)}</div>
+        <div class="pv-type">${esc(c.faction)} ${esc(c.type)}${isDraw(c) ? " · Draw" : ""}</div>
+        ${stats ? `<div class="pv-stats">${stats}</div>` : ""}
+        <div class="pv-text">${esc(c.text || "")}</div>
+        ${kw ? `<ul class="pv-kw">${kw}</ul>` : ""}
+        ${c.flavour ? `<div class="pv-flavour">“${esc(c.flavour)}”</div>` : ""}
+      </div>
+    </div>`;
+  }
+  function openPreview(id) {
+    const c = db[id];
+    if (!c || !edit) return;
+    hideHover();
+    let box = root.querySelector("#dkPreviewModal");
+    if (!box) { box = document.createElement("div"); box.id = "dkPreviewModal"; root.appendChild(box); }
+    const have = [...edit.cardIds, ...(edit.side || [])].filter((x) => x === id).length;
+    const room = have < D.maxCopies(id);
+    box.innerHTML = `<div class="pv-shade" data-pv-close-shade></div><div class="pv-modal" role="dialog" aria-label="${esc(c.name)}">
+      ${previewCard(c)}
+      <div class="pv-actions">
+        <span class="pv-have">In this deck: ${edit.cardIds.filter((x) => x === id).length} main · ${(edit.side || []).filter((x) => x === id).length} sideboard (max ${D.maxCopies(id)})</span>
+        <button type="button" data-pv-add="${esc(id)}" data-pv-to="main" ${room ? "" : "disabled"}>Add to deck</button>
+        <button type="button" data-pv-add="${esc(id)}" data-pv-to="side" ${room ? "" : "disabled"} class="ghost">Add to sideboard</button>
+        <button type="button" data-pv-close class="ghost">Close</button>
+      </div></div>`;
+    box.hidden = false;
+    box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
+    box.querySelector("[data-pv-close]").focus();
+  }
+  function closePreview() { const box = root?.querySelector("#dkPreviewModal"); if (box) box.hidden = true; }
+
+  let hoverTimer = null;
+  function hideHover() { clearTimeout(hoverTimer); const h = root?.querySelector("#dkHover"); if (h) h.hidden = true; }
+  function onHover(event) {
+    if (!window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) return;
+    const el = event.target.closest?.("[data-hover]");
+    if (!el || !root.contains(el)) { hideHover(); return; }
+    const id = el.dataset.hover;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      const c = db[id];
+      if (!c || root.querySelector("#dkPreviewModal:not([hidden])")) return;
+      let h = root.querySelector("#dkHover");
+      if (!h) { h = document.createElement("div"); h.id = "dkHover"; root.appendChild(h); }
+      h.innerHTML = previewCard(c);
+      h.hidden = false;
+      const r = el.getBoundingClientRect();
+      const w = 300, gap = 12;
+      const left = r.right + gap + w < window.innerWidth ? r.right + gap : Math.max(8, r.left - gap - w);
+      h.style.left = `${left}px`;
+      h.style.top = `${Math.max(8, Math.min(r.top, window.innerHeight - h.offsetHeight - 8))}px`;
+    }, 250);
+  }
+
   function onClick(event) {
     const t = event.target.closest("button");
     if (!t || !root.contains(t)) return;
     if (t.dataset.tabBtn) { tab = t.dataset.tabBtn; draw(); return; }
     if (t.dataset.cost) { filters.cost = t.dataset.cost; draw(); return; }
     if (t.dataset.addto) { addTo = t.dataset.addto; draw(); return; }
-    if (t.dataset.add) {
+    if (t.dataset.preview) { openPreview(t.dataset.preview); return; }
+    if (t.dataset.pvAdd) { closePreview(); const fake = { dataset: { add: t.dataset.pvAdd, to: t.dataset.pvTo } }; addCard(fake); return; }
+    if (t.dataset.pvClose != null) { closePreview(); return; }
+    if (t.dataset.add) { addCard(t); return; }
+    onOtherClick(t);
+  }
+
+  function addCard(t) {
+    {
       const id = t.dataset.add;
       const to = t.dataset.to || addTo;
       const have = [...edit.cardIds, ...edit.side].filter((x) => x === id).length;
@@ -337,6 +414,9 @@
       if (edit.cardIds.length >= D.DECK_SIZE) { flash(`The deck is full (${D.DECK_SIZE}). Remove a card first.`); return; }
       edit.cardIds.push(id); draw(); return;
     }
+  }
+
+  function onOtherClick(t) {
     if (t.dataset.sideRemove) {
       const at = edit.side.lastIndexOf(t.dataset.sideRemove);
       if (at >= 0) edit.side.splice(at, 1);
@@ -411,9 +491,19 @@
     root.innerHTML = `<div class="dk-body"></div><div class="dk-flash" role="status"></div>`;
     document.body.appendChild(root);
     root.addEventListener("click", onClick);
+    root.addEventListener("mouseover", onHover);
+    root.addEventListener("mouseleave", hideHover);
+    // Escape closes an open card preview first, and only then the whole screen.
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && root.querySelector("#dkPreviewModal:not([hidden])")) { closePreview(); e.stopPropagation(); }
+    });
     root.addEventListener("change", onChange);
     root.addEventListener("input", onInput);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !root.hidden) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || root.hidden) return;
+      if (root.querySelector("#dkPreviewModal:not([hidden])")) { closePreview(); return; }
+      close();
+    });
   }
 
   // ---- entry point on Start Match -----------------------------------------------------------------
@@ -475,6 +565,26 @@
     .dk-card-grid { overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-content: start; }
     .dk-card { position: relative; display: flex !important; flex-direction: column; text-align: left; padding: 6px !important; gap: 2px; background: #2a2114 !important; }
     .dk-card.full { opacity: .45; }
+    .dk-tile { position: relative; display: flex; } .dk-tile > .dk-card { flex: 1; }
+    .dk-peek { position: absolute !important; bottom: 6px; right: 6px; width: 24px; height: 24px; padding: 0 !important; border-radius: 50% !important; font: italic 700 13px Georgia, serif; z-index: 2; }
+    button.dk-rn { background: none !important; border: none !important; padding: 0 !important; color: inherit; text-align: left; cursor: pointer; font: inherit; flex: 1; }
+    button.dk-rn:hover { text-decoration: underline; }
+    #dkHover { position: fixed; z-index: 30; width: 300px; pointer-events: none; }
+    #dkHover[hidden], #dkPreviewModal[hidden] { display: none; }
+    #dkPreviewModal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; }
+    #dkPreviewModal .pv-shade { position: absolute; inset: 0; background: rgba(0,0,0,.7); }
+    #dkPreviewModal .pv-modal { position: relative; width: min(92vw, 360px); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+    .pv-card { background: #1b150c; border: 2px solid #c9a24a; border-radius: 12px; overflow: hidden; color: #f1e6cc; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+    .pv-art { position: relative; aspect-ratio: 2 / 2.1; background: #120e08; }
+    .pv-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
+    .pv-cost { position: absolute; top: 8px; left: 8px; background: #1f4f8a; border: 2px solid #9cc3f0; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
+    .pv-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .pv-name { font-size: 19px; font-weight: 700; } .pv-type { font-size: 12px; color: #d8c08a; text-transform: uppercase; letter-spacing: .04em; }
+    .pv-stats { display: flex; gap: 6px; flex-wrap: wrap; } .pv-stat { background: #2a2114; border: 1px solid #4d3f24; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: 700; }
+    .pv-text { font-size: 14px; line-height: 1.35; } .pv-kw { margin: 0; padding-left: 16px; font-size: 12px; color: #d8c08a; display: flex; flex-direction: column; gap: 2px; }
+    .pv-flavour { font-style: italic; font-size: 12px; color: #bfae86; }
+    .pv-actions button[disabled] { opacity: .4; cursor: default; }
+    .pv-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; } .pv-have { flex-basis: 100%; font-size: 12px; color: #f1e6cc; text-align: right; }
     .dk-cost { position: absolute; top: 4px; left: 4px; background: #1f4f8a; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-weight: 700; z-index: 1; }
     .dk-have { position: absolute; top: 4px; right: 4px; background: #8a6a1e; border-radius: 9px; padding: 0 6px; font-size: 12px; z-index: 1; }
     .dk-art { display: block; height: 78px; border-radius: 6px; overflow: hidden; background: #120e08; }

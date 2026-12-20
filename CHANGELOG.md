@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.0
+
+- **My Decks card preview.** Rest the pointer on a card (computer) or tap its **i** button (any device) to see the whole card: large art, cost, stats, rules text, what each keyword does, and flavour. The preview has Add to deck / Add to sideboard buttons. Card names in the deck list open it too. Escape closes the preview first, then the screen.
+- **Every faction card is now in My Decks.** The builder offered only cards that appear in some official deck, which left out Warhorse Barding, Chainmail Hauberk and Line Hoplite. It now offers every Unit, Spell and Artifact of the faction (summoned tokens such as Militia stay out).
+- **Balance (Elphin):** Duskleaf Ranger 2/3 → 2/2, Leafshot Novice 1/2 → 1/1. Both bots agreed: on v0.157, Elphin won 72% of games with the Classic bot (120 games) and 88% with the Planner (30 games).
+- Simulator: `CornSim.run({ slice: [from, to] })` plays part of the schedule, so several browsers can share one run.
+- Docs: art prompts for the twelve cards that still have placeholder art (`docs/art_prompts_v0_157.md`), and a sideboard proposal for the ten official decks (`docs/sideboards_proposal_v0_158.md`, not yet applied).
+
 ## v0.157.1
 
 - Online best of 3: the Sideboard / Keep buttons now work for the player whose turn it isn't (the online turn lock was swallowing their clicks).

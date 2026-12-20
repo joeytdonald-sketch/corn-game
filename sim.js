@@ -212,7 +212,9 @@
       onProgress: null,
       ...options
     };
-    const games = schedule(opts);
+    // slice: [from, to] plays only part of the schedule (same seeds), so several
+    // browsers can share one run.
+    const games = opts.slice ? schedule(opts).slice(opts.slice[0], opts.slice[1]) : schedule(opts);
     const results = [];
     runState.running = true;
     runState.stop = false;
