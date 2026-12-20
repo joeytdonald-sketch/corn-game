@@ -547,7 +547,12 @@ export class RoomManager {
         throw new ProtocolError("BOT_TURN_NOT_ALLOWED", "Only the host can submit an action for the room's active bot seat.");
       }
     } else if (currentState && currentState.activePlayer !== assignedPlayer) {
-      this.assertCanSkipDisconnectedPlayer(room, action, nextState);
+      // v0.157: after a win in a best-of-3, the host may start the series' next game.
+      const nextSeriesGame = !!currentState.winner && assignedPlayer === "P1" && !nextState.winner
+        && isPlainObject(nextState.seriesV157) && isPlainObject(currentState.seriesV157)
+        && nextState.seriesV157.id === currentState.seriesV157.id
+        && Number(nextState.seriesV157.game) === Number(currentState.seriesV157.game) + 1;
+      if (!nextSeriesGame) this.assertCanSkipDisconnectedPlayer(room, action, nextState);
     }
 
     const canonicalSnapshot = resolveHiddenCards(action.payload.snapshot, room.snapshot, {

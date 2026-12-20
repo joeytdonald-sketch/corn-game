@@ -1519,6 +1519,8 @@
     // after an online draft, which finishes asynchronously).
     commitNow: function (reason) { commitState(reason || "setupStartBtn", state && state.activePlayer); },
     send: function (message) { return send(message); },
+    // v0.157: the host starts the next game of a best-of-3 after a win, whoever's turn it was.
+    commitSeries: function () { commitState("series-next", online.assignedPlayer); },
     // Whose screen this is: online, the assigned seat; against the bot, the
     // human seat; in pass-and-play, whoever is active (personal: false).
     turnView: function () {

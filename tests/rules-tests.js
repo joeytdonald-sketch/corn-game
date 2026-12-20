@@ -838,6 +838,17 @@
     g.ok(throws(() => W.CornDecks.decode("CORN1:Daemons:-:no_such_card")), "unknown card is refused");
   });
 
+  test("Decks", "Sideboards: 10 cards max, copies count with the main deck, kept in share codes", (g) => {
+    const deck = W.DECK_DB.leader_humanum_darius;
+    const twice = deck.cardIds.find((id) => deck.cardIds.filter((x) => x === id).length === 2);
+    const spare = Object.keys(W.CARD_DB).find((id) => W.CARD_DB[id].faction === "Humanum" && W.CARD_DB[id].type !== "Leader" && !deck.cardIds.includes(id));
+    g.eq(W.CornDecks.problems(deck.cardIds, "Humanum", [spare]).length, 0, "a fresh card in the sideboard is fine");
+    g.ok(W.CornDecks.problems(deck.cardIds, "Humanum", [twice]).length > 0, "a third copy in the sideboard is refused");
+    g.ok(W.CornDecks.problems(deck.cardIds, "Humanum", new Array(11).fill(spare)).some((t) => /max 10/.test(t)), "11 sideboard cards are refused");
+    const back = W.CornDecks.decode(W.CornDecks.encode(deck.cardIds, "Humanum", "humanum_darius", [spare]));
+    g.eq(back.sideboard.join(), spare, "the sideboard survives a share code");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

@@ -20,20 +20,26 @@
 
   const PREFIX = { Humanum: "humanum_", Elphin: "elphin_", Nereids: "nereid_", Daemons: "daemon_", Sylphs: "sylph_" };
   const maxCopies = (id) => db[id]?.maxCopies || MAX_COPIES;
-  const isPlayerMade = (id) => /^custom_deck_|^__custom_/.test(id || "") || !!window.DECK_DB[id]?.uploaded || !!window.DECK_DB[id]?.remoteCustom;
+  const isPlayerMade = (id) => /^custom_deck_|^__custom_|^__series_/.test(id || "") || !!window.DECK_DB[id]?.uploaded || !!window.DECK_DB[id]?.remoteCustom;
 
-  function problems(cardIds, faction) {
+  const SIDE_MAX = 10;
+  function problems(cardIds, faction, sideboard) {
     const out = [];
     const ids = cardIds || [];
+    const side = sideboard || [];
     const missing = ids.filter((id) => !db[id]);
     if (missing.length) out.push(`${missing.length} card${missing.length === 1 ? " isn't" : "s aren't"} in the game any more.`);
     if (ids.length < DECK_SIZE) out.push(`Needs ${DECK_SIZE - ids.length} more card${DECK_SIZE - ids.length === 1 ? "" : "s"} (${ids.length}/${DECK_SIZE}).`);
     if (ids.length > DECK_SIZE) out.push(`${ids.length - DECK_SIZE} card${ids.length - DECK_SIZE === 1 ? "" : "s"} too many (${ids.length}/${DECK_SIZE}).`);
     const counts = {};
-    ids.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+    // v0.157: the copy limit counts the main deck and the sideboard together.
+    [...ids, ...side].forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
     for (const [id, n] of Object.entries(counts)) {
-      if (db[id] && n > maxCopies(id)) out.push(`Max ${maxCopies(id)} copies of ${db[id].name} (has ${n}).`);
+      if (db[id] && n > maxCopies(id)) out.push(`Max ${maxCopies(id)} copies of ${db[id].name} (has ${n}${side.includes(id) ? ", sideboard included" : ""}).`);
     }
+    if (side.length > SIDE_MAX) out.push(`The sideboard has ${side.length} cards (max ${SIDE_MAX}).`);
+    const offSide = side.filter((id) => db[id] && db[id].faction && db[id].faction !== faction && db[id].faction !== "Neutral");
+    if (offSide.length) out.push(`${offSide.length} sideboard card${offSide.length === 1 ? " is" : "s are"} from another faction.`);
     const off = ids.filter((id) => db[id] && db[id].faction && db[id].faction !== faction && db[id].faction !== "Neutral");
     if (off.length) out.push(`${off.length} card${off.length === 1 ? " is" : "s are"} from another faction.`);
     if (db[ids.find((id) => db[id]?.type === "Leader")]) out.push("Leaders aren't deck cards.");
@@ -101,15 +107,19 @@
   }
 
   // ---- share codes ---------------------------------------------------------------------------
-  function encode(cardIds, faction, leader) {
+  function encode(cardIds, faction, leader, sideboard) {
     const prefix = PREFIX[faction] || "";
-    const counts = new Map();
-    cardIds.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
-    const body = [...counts].map(([id, n]) => {
-      const short = prefix && id.startsWith(prefix) ? id.slice(prefix.length) : `!${id}`;
-      return n > 1 ? `${short}*${n}` : short;
-    }).join(",");
-    return `CORN1:${faction}:${leader || "-"}:${body}`;
+    const part = (list) => {
+      const counts = new Map();
+      list.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
+      return [...counts].map(([id, n]) => {
+        const short = prefix && id.startsWith(prefix) ? id.slice(prefix.length) : `!${id}`;
+        return n > 1 ? `${short}*${n}` : short;
+      }).join(",");
+    };
+    // v0.157: "|" then the sideboard, when there is one.
+    const side = sideboard && sideboard.length ? `|${part(sideboard)}` : "";
+    return `CORN1:${faction}:${leader || "-"}:${part(cardIds)}${side}`;
   }
   function decode(code) {
     const m = /^CORN1:([A-Za-z]+):([a-z0-9_\-]+):(.+)$/.exec(String(code || "").trim());
@@ -117,15 +127,19 @@
     const [, faction, leader, body] = m;
     const prefix = PREFIX[faction];
     if (!prefix) throw new Error(`Unknown faction "${faction}" in the code.`);
-    const cardIds = [];
-    for (const part of body.split(",")) {
-      const [short, nText] = part.split("*");
-      const id = short.startsWith("!") ? short.slice(1) : prefix + short;
-      if (!db[id]) throw new Error(`The code has a card this version doesn't know: ${short}.`);
-      const n = Math.max(1, Math.min(9, parseInt(nText || "1", 10) || 1));
-      for (let i = 0; i < n; i++) cardIds.push(id);
-    }
-    return { faction, leader: leader === "-" ? null : leader, cardIds };
+    const read = (text) => {
+      const ids = [];
+      for (const part of String(text || "").split(",").filter(Boolean)) {
+        const [short, nText] = part.split("*");
+        const id = short.startsWith("!") ? short.slice(1) : prefix + short;
+        if (!db[id]) throw new Error(`The code has a card this version doesn't know: ${short}.`);
+        const n = Math.max(1, Math.min(9, parseInt(nText || "1", 10) || 1));
+        for (let i = 0; i < n; i++) ids.push(id);
+      }
+      return ids;
+    };
+    const [mainText, sideText] = body.split("|");
+    return { faction, leader: leader === "-" ? null : leader, cardIds: read(mainText), sideboard: read(sideText) };
   }
 
   function addBuilderButtons() {
@@ -164,5 +178,5 @@
   // The builder was drawn before these rules loaded: draw it again with them.
   setTimeout(() => { try { if (document.getElementById("deckBuilderSummary")) v026RenderDeckBuilder(); } catch {} }, 0);
 
-  window.CornDecks = { version: VERSION, DECK_SIZE, MAX_COPIES, maxCopies, problems, isPlayerMade, registerRemote, encode, decode };
+  window.CornDecks = { version: VERSION, DECK_SIZE, MAX_COPIES, SIDE_MAX, maxCopies, problems, isPlayerMade, registerRemote, encode, decode };
 })();

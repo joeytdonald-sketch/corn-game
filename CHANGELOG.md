@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.157.0
+
+- **Best of 3.** Setup › Rules › Match length: Single game or Best of 3 (first to 2 wins). Works in hotseat, against the bot and online. The series score shows on the victory screen, and each game gets a fresh board. P1 starts every game.
+- **Sideboards.** A deck in My Decks can have up to 10 sideboard cards (switch "Add to" to Sideboard). The 2-copy limit counts the main deck and sideboard together. Share codes carry the sideboard.
+- Between games each human player chooses **Sideboard** (swap cards one for one, so the deck stays at 50) or **Keep the same deck**. Online, each player sideboards on their own screen; the host checks the decks with the deck rules and starts the next game once everyone is ready.
+- Server: after a win in a best of 3, the host may start the series' next game even if it isn't their turn.
+
 ## v0.156.0
 
 - Faction mechanics (approved). New cards, placeholder art:

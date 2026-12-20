@@ -107,6 +107,7 @@
   let edit = null; // { id, name, leader, cardIds, official }
   let filters = { cost: "all", type: "all", role: "all", text: "" };
   let tab = "cards";
+  let addTo = "main"; // v0.157: where a card click goes: "main" or "side"
 
   function open() {
     ensure();
@@ -122,21 +123,23 @@
   }
   function startEdit(deck, official) {
     const leaderId = deck.leader || playable().find((id) => leaderOf(id).faction === deck.faction) || playable()[0];
-    edit = { id: official ? null : deck.id, name: official ? `${deck.name} (copy)` : deck.name, leader: leaderId, cardIds: [...deck.cardIds] };
+    edit = { id: official ? null : deck.id, name: official ? `${deck.name} (copy)` : deck.name, leader: leaderId, cardIds: [...deck.cardIds], side: [...(deck.sideboard || [])] };
+    addTo = "main";
     view = "build";
     tab = "cards";
     draw();
   }
   function newDeck() {
     const leaderId = playable()[0];
-    edit = { id: null, name: "New deck", leader: leaderId, cardIds: [] };
+    edit = { id: null, name: "New deck", leader: leaderId, cardIds: [], side: [] };
+    addTo = "main";
     view = "build";
     tab = "leader";
     draw();
   }
 
   function badge(deck) {
-    const problems = D.problems(deck.cardIds, deck.faction);
+    const problems = D.problems(deck.cardIds, deck.faction, deck.sideboard);
     return problems.length ? `<span class="dk-badge dk-bad" title="${esc(problems.join(" "))}">Not legal yet</span>` : `<span class="dk-badge dk-ok">Legal</span>`;
   }
   function tile(deck, official) {
@@ -146,7 +149,7 @@
       <div class="dk-portrait">${art ? `<img loading="lazy" src="${esc(art)}" alt="">` : ""}</div>
       <div class="dk-tile-body">
         <b>${esc(deck.name)}</b>
-        <span class="dk-sub">${esc(deck.faction)}${leaderId ? ` · ${esc(leaderOf(leaderId)?.name.split(",")[0] || "")}` : ""} · ${deck.cardIds.length} cards</span>
+        <span class="dk-sub">${esc(deck.faction)}${leaderId ? ` · ${esc(leaderOf(leaderId)?.name.split(",")[0] || "")}` : ""} · ${deck.cardIds.length} cards${deck.sideboard?.length ? ` + ${deck.sideboard.length} sideboard` : ""}</span>
         ${badge(deck)}
         <div class="dk-actions">
           ${official
@@ -184,7 +187,10 @@
     const ids = edit.cardIds;
     const counts = {};
     ids.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
-    const problems = D.problems(ids, faction);
+    const side = edit.side || [];
+    const problems = D.problems(ids, faction, side);
+    const sideCounts = {};
+    side.forEach((id) => { sideCounts[id] = (sideCounts[id] || 0) + 1; });
     const draws = ids.filter((id) => isDraw(db[id])).length;
     const types = { Unit: 0, Spell: 0, Artifact: 0 };
     ids.forEach((id) => { if (db[id] && types[db[id].type] != null) types[db[id].type]++; });
@@ -220,9 +226,10 @@
           <select id="dkType"><option value="all">All types</option>${["Unit", "Spell", "Artifact"].map((t) => `<option${filters.type === t ? " selected" : ""}>${t}</option>`).join("")}</select>
           <select id="dkRole"><option value="all">All roles</option>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${filters.role === k ? " selected" : ""}>${r.label}</option>`).join("")}</select>
           <input id="dkSearch" type="search" placeholder="Search name or text" value="${esc(filters.text)}">
+          <span class="dk-addto">Add to <button type="button" data-addto="main" class="${addTo === "main" ? "on" : ""}">Main</button><button type="button" data-addto="side" class="${addTo === "side" ? "on" : ""}">Sideboard ${side.length}/${D.SIDE_MAX}</button></span>
         </div>
         <div class="dk-card-grid">${cards.map((c) => {
-          const n = counts[c.id] || 0;
+          const n = (counts[c.id] || 0) + (sideCounts[c.id] || 0);
           const full = n >= D.maxCopies(c.id);
           const stats = c.type === "Unit" ? `${c.attack}/${c.health}` : c.type;
           return `<button type="button" class="dk-card${full ? " full" : ""}" data-add="${esc(c.id)}" title="${esc(c.name)}: ${esc(c.text || "")}">
@@ -244,7 +251,9 @@
         <div class="dk-mix">Units ${types.Unit} · Spells ${types.Spell} · Artifacts ${types.Artifact} · <span class="${draws < 5 ? "dk-warn" : ""}">Draw ${draws}</span></div>
         ${draws < 5 ? `<p class="dk-nudge">Under 5 draw cards: this deck may run out of things to do. Try the Draw role filter.</p>` : ""}
         <ul class="dk-problems">${problems.map((p) => `<li>${esc(p)}</li>`).join("") || `<li class="ok">Legal — ready to play.</li>`}</ul>
-        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><span class="dk-rn">${esc(c.name)}</span><span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
+        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><span class="dk-rn">${esc(c.name)}</span><span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" data-to="main" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
+        <h4 class="dk-side-head">Sideboard ${side.length}/${D.SIDE_MAX} <small>swap in between games of a best of 3</small></h4>
+        <div class="dk-rows">${Object.keys(sideCounts).map((id) => db[id]).filter(Boolean).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name)).map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><span class="dk-rn">${esc(c.name)}</span><span class="dk-rx">×${sideCounts[c.id]}</span><button type="button" data-side-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)} from the sideboard">−</button><button type="button" data-add="${esc(c.id)}" data-to="side" aria-label="Add one ${esc(c.name)} to the sideboard">+</button></div>`).join("") || `<p class="dk-empty">Empty. Switch "Add to" to Sideboard, then click cards.</p>`}</div>
       </section>`;
 
     return `
@@ -275,8 +284,8 @@
     clearTimeout(flash.t);
     flash.t = setTimeout(() => box.classList.remove("on"), 2600);
   }
-  async function shareCode(cardIds, faction, leader) {
-    const code = D.encode(cardIds, faction, leader);
+  async function shareCode(cardIds, faction, leader, side) {
+    const code = D.encode(cardIds, faction, leader, side);
     try { await navigator.clipboard.writeText(code); flash("Share code copied."); }
     catch { prompt("Copy this share code:", code); }
   }
@@ -286,12 +295,12 @@
     edit.name = name;
     const id = edit.id || newId(name);
     edit.id = id;
-    save({ id, name, faction: leader.faction, leader: edit.leader, targetSize: D.DECK_SIZE, cardIds: [...edit.cardIds], description: "Made in My Decks." });
+    save({ id, name, faction: leader.faction, leader: edit.leader, targetSize: D.DECK_SIZE, cardIds: [...edit.cardIds], sideboard: [...(edit.side || [])], description: "Made in My Decks." });
     return window.DECK_DB[id];
   }
   function testAgainstBot() {
     const deck = storeEdit();
-    const problems = D.problems(deck.cardIds, deck.faction);
+    const problems = D.problems(deck.cardIds, deck.faction, deck.sideboard);
     if (problems.length) { flash(`Not legal yet: ${problems[0]}`); return; }
     const set = (id, value) => {
       const el = document.getElementById(id);
@@ -315,11 +324,23 @@
     if (!t || !root.contains(t)) return;
     if (t.dataset.tabBtn) { tab = t.dataset.tabBtn; draw(); return; }
     if (t.dataset.cost) { filters.cost = t.dataset.cost; draw(); return; }
+    if (t.dataset.addto) { addTo = t.dataset.addto; draw(); return; }
     if (t.dataset.add) {
       const id = t.dataset.add;
-      if (edit.cardIds.filter((x) => x === id).length >= D.maxCopies(id)) { flash(`Max ${D.maxCopies(id)} copies of ${db[id].name}.`); return; }
+      const to = t.dataset.to || addTo;
+      const have = [...edit.cardIds, ...edit.side].filter((x) => x === id).length;
+      if (have >= D.maxCopies(id)) { flash(`Max ${D.maxCopies(id)} copies of ${db[id].name} (main deck and sideboard together).`); return; }
+      if (to === "side") {
+        if (edit.side.length >= D.SIDE_MAX) { flash(`The sideboard is full (${D.SIDE_MAX}).`); return; }
+        edit.side.push(id); draw(); return;
+      }
       if (edit.cardIds.length >= D.DECK_SIZE) { flash(`The deck is full (${D.DECK_SIZE}). Remove a card first.`); return; }
       edit.cardIds.push(id); draw(); return;
+    }
+    if (t.dataset.sideRemove) {
+      const at = edit.side.lastIndexOf(t.dataset.sideRemove);
+      if (at >= 0) edit.side.splice(at, 1);
+      draw(); return;
     }
     if (t.dataset.remove) {
       const at = edit.cardIds.lastIndexOf(t.dataset.remove);
@@ -339,14 +360,14 @@
       try { v026SaveDecksToLocal(); v026PopulateAllSetupDecks(); } catch {}
       draw();
     }
-    else if (action === "code" && deck) shareCode(deck.cardIds, deck.faction, deck.leader);
+    else if (action === "code" && deck) shareCode(deck.cardIds, deck.faction, deck.leader, deck.sideboard);
     else if (action === "paste") {
       const code = prompt("Paste a deck share code:");
       if (!code) return;
       try {
         const got = D.decode(code);
         const leader = got.leader && leaderOf(got.leader) ? got.leader : playable().find((id) => leaderOf(id).faction === got.faction);
-        edit = { id: null, name: "Pasted deck", leader, cardIds: got.cardIds };
+        edit = { id: null, name: "Pasted deck", leader, cardIds: got.cardIds, side: got.sideboard || [] };
         view = "build"; tab = "deck"; draw();
       } catch (error) { flash(error.message); }
     }
@@ -354,7 +375,7 @@
     else if (action === "save") { storeEdit(); flash(`Saved "${edit.name}". Pick it in the Deck list on Start Match.`); draw(); }
     else if (action === "fill") { const before = edit.cardIds.length; edit.cardIds = fill(edit.cardIds, edit.leader); flash(`Added ${edit.cardIds.length - before} cards.`); draw(); }
     else if (action === "test") testAgainstBot();
-    else if (action === "code-edit") shareCode(edit.cardIds, leaderOf(edit.leader).faction, edit.leader);
+    else if (action === "code-edit") shareCode(edit.cardIds, leaderOf(edit.leader).faction, edit.leader, edit.side);
   }
   function onChange(event) {
     const t = event.target;
@@ -365,7 +386,7 @@
       const next = leaderOf(t.value);
       if (next.faction !== leaderOf(edit.leader).faction && edit.cardIds.length &&
         !confirm(`${next.name} is ${next.faction}. Switching faction empties this deck. Continue?`)) { t.value = edit.leader; return; }
-      if (next.faction !== leaderOf(edit.leader).faction) edit.cardIds = [];
+      if (next.faction !== leaderOf(edit.leader).faction) { edit.cardIds = []; edit.side = []; }
       edit.leader = t.value;
     } else return;
     draw();
@@ -474,6 +495,8 @@
     .dk-row { display: grid; grid-template-columns: 24px 1fr auto 26px 26px; gap: 4px; align-items: center; font-size: 13px; }
     .dk-row button { padding: 0 !important; height: 24px; }
     .dk-rc { background: #1f4f8a; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; font-size: 11px; }
+    .dk-addto { display: inline-flex; gap: 3px; align-items: center; margin-left: auto; } .dk-addto .on { background: #8a6a1e; }
+    .dk-side-head { margin: 8px 0 2px; font-size: 13px; color: #d8c08a; } .dk-side-head small { font-weight: 400; color: #bfae86; }
     .dk-flash { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #3a2f1c; border: 1px solid #f2c14e; padding: 8px 14px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     .dk-flash.on { opacity: 1; }
     @media (max-width: 760px) {
