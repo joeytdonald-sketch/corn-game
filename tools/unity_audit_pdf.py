@@ -161,9 +161,18 @@ story += [
            "soon, and port to Unity later against a frozen version.", callout)]),
 
     P("There's no Unity code on GitHub", h2),
-    P("I couldn't find a Unity project anywhere I can see: not in the GitHub account, not on the development Mac. "
-      "I searched every branch of <b>corn-game</b>, its one pull request, the other repo "
-      "(<b>gamsat-practice-app</b>) and the Documents and Desktop folders. What does exist are three things "
+    P("I couldn't find any Unity code. I checked the owner's GitHub account (every branch of <b>corn-game</b>, its "
+      "pull request, and <b>gamsat-practice-app</b>), the development Mac, and the four repos on "
+      "<b>github.com/ryanconnnolly1</b>:"),
+    table(["Repo", "What's in it"], [
+        ["corn-unity-game", "One commit (20 Dec 2026): a .gitattributes file only"],
+        ["corn-unity", "One commit (20 Dec 2026): a README that says \"Fantasy Board Game\""],
+        ["Corn-Game-UnityEngine", "Empty: no commits"],
+        ["corn-game", "A fork of the web game, stopped at v0.152.13; no Unity files"],
+    ], [45 * mm, usable - 45 * mm]),
+    Spacer(1, 2 * mm),
+    P("So the Unity repos have been created but nothing has been pushed to them yet. If work exists on someone's "
+      "machine, it needs pushing before it can be reviewed. What does exist are three things in the web game's repo, "
       "written for a Unity port:"),
     table(["File", "What it is", "State"], [
         ["docs/unity_port_prompt.md", "A brief for an AI coder: Unity 6, C#, a pure rules engine, 6 milestones",
@@ -173,9 +182,9 @@ story += [
          "Every card, Leader, deck, keyword and status as JSON, for Unity to load", "v0.152.4"],
     ], [52 * mm, usable - 52 * mm - 38 * mm, 38 * mm]),
     Spacer(1, 2 * mm),
-    P("The parity reference answers a \"Unity gap list\", so a Unity project probably exists somewhere else, maybe in "
-      "a Codex cloud workspace or on another machine. If it's located, the actual code can be audited. Until then, "
-      "this audit covers how ready the web game is to be ported, and what the port would take."),
+    P("The parity reference answers a \"Unity gap list\", so some Unity work has probably happened somewhere, maybe in "
+      "a Codex cloud workspace or on a local machine. Until it's pushed, this audit covers how ready the web game is "
+      "to be ported, and what the port would take."),
 
     P("How hard the web game is to port", h2),
     table(["Area", "What's there", "How hard to port"], [
@@ -302,8 +311,8 @@ story += [
                  "If you want store presence soon, ship a desktop or mobile wrapper.",
                  "Start the Unity port later, against a frozen version, once you know you need what only Unity gives.",
              ]),
-             P("If a Unity project has already been started somewhere, send its location and it can be checked against "
-               "v0.158.6 rule by rule.", small)]),
+             P("Once Unity code is pushed to one of the ryanconnnolly1 repos, it can be checked against v0.158.6 rule by "
+               "rule.", small)]),
     ]),
 ]
 
