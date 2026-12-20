@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.1
+
+- Art for the twelve cards that still had placeholders: Quartermaster, Shieldmaster, Tide Scryer, Seed Keeper, Bloomtender, Seedling Rite, Sap Harvest, Ash Oracle, Cinderbound Zealot, Wind Scout, Skyreading and Gale Shear. All 262 cards now have painted art. Midjourney jobs are recorded in `docs/midjourney/jobs.csv`.
+
 ## v0.158.0
 
 - **My Decks card preview.** Rest the pointer on a card (computer) or tap its **i** button (any device) to see the whole card: large art, cost, stats, rules text, what each keyword does, and flavour. The preview has Add to deck / Add to sideboard buttons. Card names in the deck list open it too. Escape closes the preview first, then the screen.
