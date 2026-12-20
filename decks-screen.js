@@ -316,15 +316,49 @@
 
   // ---- card preview: hover on a computer, the "i" button anywhere -------------------------------
   function bigArt(c) { return c?.vanity?.art?.src || c?.artOnlySrc || c?.artSrc || thumb(c); }
+  // v0.158.2: the card's own keywords plus every term its text names (Finisher, Forest,
+  // Recycle...), with the keyword's number in place of X.
   function keywordRows(c) {
-    const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]);
-    return kws.map((k) => {
+    const TL = window.CornTileLanguage;
+    const norm = (k) => String(k).toLowerCase().replace(/[^a-z]/g, "");
+    const rows = new Map();
+    const add = (key, label, text, value) => {
+      if (!text || text === "Keyword / ability." || rows.has(norm(key))) return;
+      const n = Number(value);
+      const shown = n > 0 && /\bX\b/.test(text) ? text.replace(/\bX\b/g, String(n)) : text;
+      rows.set(norm(key), `<li><b>${esc(label)}${n > 1 || (n > 0 && /\bX\b/.test(text)) ? ` (${n})` : ""}:</b> ${esc(shown)}</li>`);
+    };
+    for (const k of Object.keys(c.keywords || {}).filter((k) => c.keywords[k])) {
       let text = "";
-      try { text = typeof v062KeywordText === "function" ? v062KeywordText(k) : ""; } catch {}
+      try { text = TL?.ruleFor ? TL.ruleFor(k) : (typeof v062KeywordText === "function" ? v062KeywordText(k) : ""); } catch {}
       if (!text || text === "Keyword / ability.") text = window.KEYWORD_DB?.[k]?.text || "";
-      const name = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
-      return text ? `<li><b>${esc(name)}:</b> ${esc(text)}</li>` : "";
-    }).join("");
+      const label = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
+      add(k, label, text, c.keywords[k]);
+    }
+    let terms = [];
+    try { terms = TL?.termsIn ? TL.termsIn(c.text) : []; } catch {}
+    for (const t of terms) {
+      const safe = t.label.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+      const m = new RegExp(safe + ":?\\s*\\((\\d+)\\)").exec(c.text || "");
+      add(t.name, t.label, t.text, m ? m[1] : (c.keywords || {})[t.name]);
+    }
+    return [...rows.values()].join("");
+  }
+  // Units a card puts onto the board (the World Tree, Militia...), found by name in its text.
+  function summonedBy(c) {
+    const text = String(c.text || "").toLowerCase();
+    if (!text) return [];
+    return Object.values(db).filter((t) => t && t.id !== c.id && (t.token || t.summonOnly) && t.type === "Unit" && t.name
+      && text.includes(t.name.toLowerCase().replace(/^the /, ""))).slice(0, 2);
+  }
+  function summonRows(c) {
+    return summonedBy(c).map((t) => `<div class="pv-summon">
+        ${thumb(t) ? `<img src="${esc(thumb(t))}" alt="">` : ""}
+        <div><div class="pv-summon-name">Summons: ${esc(t.name)}</div>
+        <div class="pv-summon-stats">⚔ ${esc(t.attack)} · ♥ ${esc(t.health)} · Move ${esc(t.move ?? 2)}</div>
+        <div class="pv-text">${esc(t.text || "")}</div>
+        ${keywordRows(t) ? `<ul class="pv-kw">${keywordRows(t)}</ul>` : ""}</div>
+      </div>`).join("");
   }
   function previewCard(c) {
     const stats = c.type === "Unit"
@@ -339,6 +373,7 @@
         ${stats ? `<div class="pv-stats">${stats}</div>` : ""}
         <div class="pv-text">${esc(c.text || "")}</div>
         ${kw ? `<ul class="pv-kw">${kw}</ul>` : ""}
+        ${summonRows(c)}
         ${c.flavour ? `<div class="pv-flavour">“${esc(c.flavour)}”</div>` : ""}
       </div>
     </div>`;
@@ -569,6 +604,12 @@
     .dk-peek { position: absolute !important; bottom: 6px; right: 6px; width: 24px; height: 24px; padding: 0 !important; border-radius: 50% !important; font: italic 700 13px Georgia, serif; z-index: 2; }
     button.dk-rn { background: none !important; border: none !important; padding: 0 !important; color: inherit; text-align: left; cursor: pointer; font: inherit; flex: 1; }
     button.dk-rn:hover { text-decoration: underline; }
+    .pv-summon { display: flex; gap: 8px; margin: 8px 0 4px; padding: 7px; border: 1px solid rgba(240, 209, 130, .3); border-radius: 8px; background: rgba(255, 255, 255, .03); }
+    .pv-summon img { width: 52px; height: 78px; object-fit: cover; border-radius: 5px; flex: none; }
+    .pv-summon-name { font-weight: 700; color: #f6dc97; font-size: 13px; }
+    .pv-summon-stats { font-size: 12px; opacity: .85; margin: 1px 0 3px; }
+    .pv-summon .pv-text { font-size: 12px; }
+    #dkPreviewModal .pv-modal { max-height: 94vh; overflow-y: auto; }
     #dkHover { position: fixed; z-index: 30; width: 300px; pointer-events: none; }
     #dkHover[hidden], #dkPreviewModal[hidden] { display: none; }
     #dkPreviewModal { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; }

@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.2
+
+- My Decks card preview explains every rules word on the card, not just its keywords. Words such as Finisher, Forest, Recycle, Strain, Empower, Bloom, Foresight, Rally, Last Wish, Slayer, Heal, Mana Well and Summon now have definitions, and the keyword's number is filled in (Taunt (2), Recycle (1)).
+- Words in the preview's rules text are underlined, and hovering one shows its rule. These hover tips used to sit behind the My Decks screen.
+- Cards that summon a Unit (The World Tree Awakens, for example) show that Unit's stats, text and keywords in the preview.
+
 ## v0.158.1
 
 - Art for the twelve cards that still had placeholders: Quartermaster, Shieldmaster, Tide Scryer, Seed Keeper, Bloomtender, Seedling Rite, Sap Harvest, Ash Oracle, Cinderbound Zealot, Wind Scout, Skyreading and Gale Shear. All 262 cards now have painted art. Midjourney jobs are recorded in `docs/midjourney/jobs.csv`.

@@ -135,7 +135,7 @@
 
       .kt-word { text-decoration: underline dotted rgba(240, 209, 130, .7); text-underline-offset: 2px; cursor: help; }
       .kt-chip { cursor: help; }
-      #ktTip { position: fixed; z-index: 400; max-width: 280px; pointer-events: none; padding: 7px 10px; border-radius: 8px;
+      #ktTip { position: fixed; z-index: 10050; max-width: 280px; pointer-events: none; padding: 7px 10px; border-radius: 8px;
         background: rgba(18, 13, 7, .97); color: #eadfbf; border: 1px solid rgba(240, 209, 130, .55); box-shadow: 0 8px 20px rgba(0, 0, 0, .6);
         font: 12px/1.4 system-ui, sans-serif; display: none; }
       #ktTip b { display: block; color: #f6dc97; font-size: 12.5px; margin-bottom: 2px; }
@@ -993,10 +993,35 @@
 
   // ---- keyword tooltips -----------------------------------------------------------------------
 
+  // v0.158.2: words that card text uses but that are not card keywords, so hovering them
+  // explains them too (the deckbuilder preview, the board panels). Tiles use their tile rule.
+  const TERMS = {
+    Finisher: "A faction's game-ending card. It can only be played once the condition written on it is met, so your opponent can see it coming and fight the setup.",
+    Recycle: "Pay X Mana: discard this card from your hand and draw 1.",
+    Strain: "You may pay 2 less Mana for this card. If you do, you start your next turn with 2 less Mana. Used automatically when you can't pay the full cost.",
+    Empower: "You may pay X more Mana when you play this Unit. If you do, it enters with +2 Attack and +2 Health.",
+    Bloom: "A Bloom effect happens at the start of your next turn, not straight away.",
+    Foresight: "Look at the top X cards of your deck. Put 1 in your hand and the rest on the bottom.",
+    Rally: "When this Unit is played, an adjacent ally may give up its AP this turn to power the effect.",
+    LastWish: "Happens when this Unit dies, however it dies (Sacrifice included).",
+    Slayer: "Triggers when this Unit kills an enemy. Slayer: Heal (X) heals X after a kill, and 1 on any hit that deals damage. Slayer: Attack (X) gains +X Attack and +1 Health after a kill.",
+    Heal: "Restore up to X lost Health. Health never goes above its maximum.",
+    Aura: "A lasting effect on nearby Units while this Unit is on the board.",
+    ManaWell: "A Unit or Leader standing on a Mana Well at the start of your turn gives you +1 Mana (up to 11).",
+    Encampment: "A Building. Its owner can place new Units next to it, as in their starting zone.",
+    Summon: "Put a new Unit onto the board. It is not a card from your deck."
+  };
+  function termText(name) {
+    if (TERMS[name]) return TERMS[name];
+    const tile = TILES[name];
+    return tile && name !== "Plains" ? `${tile.rule}${tile.cost ? ` Moving in: ${tile.cost}.` : ""}` : "";
+  }
+
   let keywordIndex = null;
   function keywords() {
     if (keywordIndex) return keywordIndex;
-    const names = new Set([...Object.keys(window.KEYWORD_DB || {}), ...Object.keys(typeof STATUS_RULES === "object" ? STATUS_RULES : {})]);
+    const names = new Set([...Object.keys(window.KEYWORD_DB || {}), ...Object.keys(typeof STATUS_RULES === "object" ? STATUS_RULES : {}),
+      ...Object.keys(TERMS), ...Object.keys(TILES).filter((t) => termText(t))]);
     const index = new Map();
     for (const name of names) index.set(norm(name), name);
     keywordIndex = index;
@@ -1004,8 +1029,26 @@
   }
   function norm(text) { return String(text).toLowerCase().replace(/[^a-z]/g, ""); }
   function ruleFor(name) {
-    try { if (typeof v062KeywordText === "function") return v062KeywordText(name); } catch {}
-    return window.KEYWORD_DB?.[name]?.text || (typeof STATUS_RULES === "object" ? STATUS_RULES[name] : "") || "";
+    let text = "";
+    try { if (typeof v062KeywordText === "function") text = v062KeywordText(name); } catch {}
+    if (text && text !== "Keyword / ability.") return text;
+    return window.KEYWORD_DB?.[name]?.text || (typeof STATUS_RULES === "object" ? STATUS_RULES[name] : "") || termText(name) || "";
+  }
+  // Every keyword or term named in a card's rules text, in order: [{ name, label, text }].
+  function termsIn(text) {
+    const { re, forms } = pattern();
+    const seen = new Set();
+    const out = [];
+    re.lastIndex = 0;
+    let m;
+    while ((m = re.exec(String(text || "")))) {
+      const name = forms.get(m[1]);
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const rule = ruleFor(name);
+      if (rule) out.push({ name, label: pretty(name), text: rule });
+    }
+    return out;
   }
   function pretty(name) { return name.replace(/([a-z])([A-Z])/g, "$1 $2"); }
 
@@ -1074,7 +1117,7 @@
   }
 
   // Underline keyword names inside rules text so they can be hovered.
-  const TEXT_SELECTORS = ["#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability"];
+  const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability"];
   let wordPattern = null;
   function pattern() {
     if (wordPattern) return wordPattern;
@@ -1146,5 +1189,5 @@
   }
 
   try { bakeTextures(); } catch (error) { console.warn("Tile textures:", error); }
-  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS };
+  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS, termsIn, ruleFor };
 })();
