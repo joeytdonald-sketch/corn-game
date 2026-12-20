@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.8
+
+- Buffs from allies now show on the buffed Unit: a green rounded badge under its Artifacts ("+1", or "+2/+1" for Attack and Health), and a green "Buffs from allies" block in its card preview naming each source. Recorded sources: Warcry, buff spells (Testudo, Call of the Deep...), Leader bonuses on entering play (Imperial Guard, Tide Surge, Ambush, Pyre Legion, Skyhost, Treetop Watch), Aldreth's Forgemother and Seraphine's Grace. A Unit's own growth (Slayer, Soulfeed, Empower) isn't listed. New file ally-buffs.js.
+- Close room works off-turn and before the match starts: the online turn guard was swallowing the button's click unless it was your turn.
+- Tests: Warcry buffs every adjacent ally and records it; buff spells are recorded and drawn on the token.
+
 ## v0.158.7
 
 Playtest fixes from two games against the bot (Darius v Ondine, Darius v Karzul).

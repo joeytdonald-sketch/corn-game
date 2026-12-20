@@ -264,7 +264,7 @@
     const warcry = kw(unit, "Warcry");
     if (warcry) {
       const lifted = alliesOf(unit.owner).filter((a) => a !== unit && a.type === "Unit" && nextTo(a.pos, unit.pos));
-      lifted.forEach((a) => { a.attack += warcry; });
+      lifted.forEach((a) => { a.attack += warcry; window.CornBuffs?.note(a, `${unit.name}'s Warcry`, { attack: warcry }); });
       if (lifted.length) log(`${unit.name}'s Warcry: ${lifted.map((a) => a.name).join(", ")} gain +${warcry} Attack.`);
     }
     if (hasKeyword(unit, "Wellspring") && !isWaterish(unit.pos)) {
@@ -425,6 +425,8 @@
       if (effect.attack) target.attack += effect.attack;
       if (effect.health) { target.health += effect.health; target.maxHealth += effect.health; }
       for (const [k, v] of Object.entries(effect.keywords || {})) target.keywords[k] = Math.max(target.keywords[k] || 0, v);
+      window.CornBuffs?.note(target, card.name, { attack: effect.attack, health: effect.health,
+        text: Object.keys(effect.keywords || {}).map((k) => (window.KEYWORD_DB?.[k]?.label || k)).join(", ") });
       log(`${target.name} is empowered by ${card.name}.`);
       return;
     }

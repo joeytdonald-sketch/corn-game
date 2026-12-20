@@ -925,6 +925,39 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  // ---- v0.158.8 buffs from allies -----------------------------------------------------------------
+
+  test("v0.158.8", "Warcry buffs every adjacent allied Unit and records it", (g) => {
+    const state = scene();
+    const spot = W.legalSpawns("humanum_knight_commander", "P1")[0];
+    const D = G("DIRECTIONS");
+    const near = D.map((d) => W.add(spot, d)).filter((h) => W.isPlayableCell(h) && !W.unitAt(h)).slice(0, 2);
+    const allies = near.map((pos, i) => unit("P1", pos, { name: `Ally ${i}`, attack: 2, health: 5 }));
+    const far = unit("P1", W.add(W.add(spot, D[0]), W.add(D[0], D[0])), { name: "Far", attack: 2, health: 5 });
+    const p = state.players.P1;
+    p.manaCurrent = 20; p.hand.push("humanum_knight_commander");
+    W.playUnitCardAt(p.hand.length - 1, spot);
+    allies.forEach((a) => {
+      g.eq(a.attack, 3, `${a.name} gained +1 Attack`);
+      g.eq((a.buffs || [])[0]?.from, "Knight-Commander's Warcry", `${a.name} remembers who buffed it`);
+    });
+    g.eq(far.attack, 2, "a Unit not next to it is not buffed");
+    g.eq((far.buffs || []).length, 0, "and has no buff record");
+  });
+
+  test("v0.158.8", "Buff spells are recorded, and the token shows a buff badge", (g) => {
+    const state = scene();
+    const caster = unit("P1", C, { name: "Target", attack: 2, health: 6 });
+    castOn(state, "nereid_call_of_the_deep", caster, caster);
+    const b = (caster.buffs || []).find((x) => x.from === "Call of the Deep");
+    g.ok(!!b && b.attack === 1, `recorded +1 Attack from Call of the Deep: ${JSON.stringify(caster.buffs)}`);
+    W.render();
+    const token = W.document.querySelector(`#boardSvg g.unit-token[data-v067-unit-id="${caster.id}"] .bp-buff`);
+    g.ok(!!token, "buff badge drawn on the token");
+    g.ok(/Call of the Deep/.test(token?.querySelector("title")?.textContent || ""), "badge tooltip names the source");
+    g.ok(/Buffs from allies/.test(W.CornBoardPieces.buffBlock(caster)), "card preview gets a Buffs block");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

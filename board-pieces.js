@@ -72,6 +72,14 @@
       `<div class="cg-debuff" title="${esc(r.tip)}"><span class="cg-debuff-icon" style="color:${r.icon.color}">${esc(r.icon.glyph)}</span>` +
       `<span class="cg-debuff-body"><b>${esc(r.name)}</b>${r.badge ? `<em>${esc(r.badge)}</em>` : ""}<small>${esc(r.tip)}</small></span></div>`).join("")}</div>`;
   }
+  // v0.158.8: a green "Buffs" block for the card previews, listing each ally that buffed it.
+  function buffBlock(unit) {
+    const buffs = unit && window.CornBuffs?.summary(unit);
+    if (!buffs || !buffs.list.length) return "";
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    return `<div class="cg-buffs"><div class="cg-buffs-head">Buffs from allies</div>${buffs.list.map((b) =>
+      `<div class="cg-buff"><span class="cg-buff-icon">▲</span><span class="cg-buff-body"><b>${esc(b.from)}</b><small>${esc(window.CornBuffs.describe(b))}</small></span></div>`).join("")}</div>`;
+  }
   function installPanelStyles() {
     if (document.getElementById("cgDebuffStyles")) return;
     const style = document.createElement("style");
@@ -86,6 +94,14 @@
       .cg-debuff-body b { color: #fff0ea; font-size: 13px; }
       .cg-debuff-body em { font-style: normal; font-size: 10.5px; font-weight: 800; color: #1d0805; background: #ff8a74; border-radius: 8px; padding: 0 6px; }
       .cg-debuff-body small { flex-basis: 100%; color: #f3cfc6; font-size: 11px; line-height: 1.3; }
+      .cg-buffs { margin: 6px 0; border: 1px solid rgba(111, 224, 138, .6); border-radius: 8px; background: rgba(10, 60, 25, .45); padding: 5px 7px; }
+      .cg-buffs-head { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8ff0a5; margin-bottom: 3px; }
+      .cg-buff { display: flex; gap: 7px; align-items: flex-start; padding: 3px 0; }
+      .cg-buff + .cg-buff { border-top: 1px solid rgba(111, 224, 138, .2); }
+      .cg-buff-icon { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; background: rgba(0, 0, 0, .45); border: 1.5px solid #6fe08a; color: #8ff0a5; font-size: 11px; }
+      .cg-buff-body { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-width: 0; }
+      .cg-buff-body b { color: #eafff0; font-size: 13px; }
+      .cg-buff-body small { flex-basis: 100%; color: #c8efd3; font-size: 11px; line-height: 1.3; }
     `;
     document.head.appendChild(style);
   }
@@ -162,6 +178,8 @@
       #boardSvg .bp-status.debuff text { font-size: 10px; }
       #boardSvg .bp-status.bp-gear circle { stroke-width: 1.8; fill: rgba(40, 28, 6, .95); }
       #boardSvg .bp-status.bp-gear text { font-size: 9px; }
+      #boardSvg .bp-status.bp-buff rect { fill: rgba(8, 40, 18, .95); stroke: #6fe08a; stroke-width: 1.8; }
+      #boardSvg .bp-status.bp-buff text { font: 900 8px system-ui, sans-serif; fill: #8ff0a5 !important; text-anchor: middle; dominant-baseline: central; }
       #boardSvg .bp-status text.bp-status-count { font: 900 7px system-ui, sans-serif; fill: #fff !important; paint-order: stroke; stroke: #b00; stroke-width: 2px; }
       #boardSvg .bp-debuff-ring { fill: none; stroke: #ff4d4d; stroke-width: 2; stroke-dasharray: 3 2.5; opacity: .9; pointer-events: none; }
     `;
@@ -403,6 +421,21 @@
         ? `Equipped: ${gear.slice(2).join(", ")}`
         : `Equipped: ${name}${card?.text ? ` — ${card.text}` : ""}`;
     });
+
+    // v0.158.8: buffs from allies (Warcry, buff spells, Leader bonuses) as one green badge
+    // below the Artifacts: a rounded square, so it reads apart from the gold Artifact circles.
+    const buffs = window.CornBuffs?.summary(unit);
+    if (buffs && buffs.list.length) {
+      const label = buffs.attack && buffs.health ? `+${buffs.attack}/+${buffs.health}`
+        : buffs.attack ? `+${buffs.attack}` : buffs.health ? `+${buffs.health}` : "▲";
+      const w = Math.max(14, label.length * 5 + 5);
+      const p = at(c.r + 7 + (w - 14) / 2, -16 + Math.min(gear.length, 3) * 15);
+      const g = el("g", { class: "bp-piece bp-status bp-buff", transform: upright(p.x, p.y, angle) }, token);
+      el("rect", { x: p.x - w / 2, y: p.y - 7, width: w, height: 14, rx: 3.5, ry: 3.5 }, g);
+      const t = el("text", { x: p.x, y: p.y + 0.4 }, g);
+      t.textContent = label;
+      el("title", {}, g).textContent = `Buffed by allies:\n${buffs.list.map((b) => `${b.from}: ${window.CornBuffs.describe(b)}`).join("\n")}`;
+    }
   }
 
   function decorate() {
@@ -447,5 +480,5 @@
   bindKeys();
   decorate();
   installPanelStyles();
-  window.CornBoardPieces = { version: VERSION, decorate, debuffBlock };
+  window.CornBoardPieces = { version: VERSION, decorate, debuffBlock, buffBlock };
 })();

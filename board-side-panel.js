@@ -315,7 +315,7 @@
     }
     const statsHtml = stats ? `<div class="bs-stats">${stats.map(([v, l]) => `<div class="bs-stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>` : "";
     // v0.149.1: debuffs get their own red block; other statuses stay as chips.
-    const debuffs = unit && window.CornBoardPieces?.debuffBlock ? window.CornBoardPieces.debuffBlock(unit) : "";
+    const debuffs = unit && window.CornBoardPieces?.debuffBlock ? (window.CornBoardPieces.buffBlock?.(unit) || "") + window.CornBoardPieces.debuffBlock(unit) : "";
     const DEBUFF_NAMES = ["Poison", "Stun", "Root", "Silence", "Nullify", "CloakSuppressed", "Slumber"];
     const otherStatuses = unit ? Object.fromEntries(Object.entries(unit.statuses || {}).filter(([k]) => !DEBUFF_NAMES.includes(k))) : null;
     // v0.149.6: spells show what they inflict (Nullify, Stun, ...) as chips too, so it can be hovered.

@@ -108,10 +108,11 @@
       try {
         if (graceOn(unit.owner) && Number(amount) > 0) {
           unit.keywords = unit.keywords || {};
-          if (!unit.keywords.Shield) { unit.keywords.Shield = 1; log(`${unit.name} gains Shield from Seraphine's Grace.`); }
+          if (!unit.keywords.Shield) { unit.keywords.Shield = 1; window.CornBuffs?.note(unit, "Seraphine's Grace", { text: "Shield" }); log(`${unit.name} gains Shield from Seraphine's Grace.`); }
           if (Number(amount) > missing && unit.graceKey !== turnKey()) {
             unit.graceKey = turnKey();
             unit.attack += 1; unit.maxHealth += 1; unit.health += 1;
+            window.CornBuffs?.note(unit, "Seraphine's Grace", { attack: 1, health: 1 });
             log(`${unit.name} is overhealed: Grace gives +1 Attack and +1 Health (${unit.health}/${unit.maxHealth}).`);
           }
         }

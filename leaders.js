@@ -297,6 +297,7 @@
       unit.attack += 1;
       unit.health += 1;
       unit.maxHealth += 1;
+      window.CornBuffs?.note(unit, `${lead.name || "Aldreth"}'s Forgemother`, { attack: 1, health: 1 });
     }
     // An Artifact costs a card and adds no body; Forgemother gives the card back.
     if (lead && typeof drawCard === "function") {
