@@ -955,6 +955,36 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  // ---- v0.158.11 Spell Ward vs Poison ---------------------------------------------------------------
+
+  test("v0.158.11", "Spell Ward halves Poison from a Spell on a Leader, not from an attack", (g) => {
+    const state = scene();
+    const foe = state.units.find((u) => u.type === "Leader" && u.owner === "P2");
+    const caster = unit("P1", C);
+    const venom = { id: "test_venom", name: "Test Venom", type: "Spell", cost: 1,
+      effects: [{ kind: "status", status: "Poison", value: 3, duration: 2 }] };
+    W.resolveSpell(venom, foe, 1, caster);
+    g.eq(foe.statuses.Poison?.fromSpell, true, "the Poison remembers it came from a Spell");
+    let before = foe.health;
+    W.applyUpkeep("P2");
+    g.eq(before - foe.health, 2, "a Spell's Poison (3) ticks for 2 on the Leader");
+
+    const grunt = unit("P2", C, { name: "Grunt", health: 20 });
+    W.resolveSpell(venom, grunt, 1, caster);
+    before = grunt.health;
+    W.applyUpkeep("P2");
+    g.eq(before - grunt.health, 3, "a Unit takes the full 3");
+
+    foe.statuses = {};
+    W.applyStatus(foe, "Poison", 3, null); // as from an attack
+    g.eq(!!foe.statuses.Poison.fromSpell, false, "attack Poison isn't marked");
+    before = foe.health;
+    W.applyUpkeep("P2");
+    g.eq(before - foe.health, 3, "attack Poison hits the Leader in full");
+    W.resolveSpell(venom, foe, 1, caster);
+    g.eq(!!foe.statuses.Poison.fromSpell, false, "an equal Spell Poison doesn't ward an attack's Poison");
+  });
+
   // ---- v0.158.8 buffs from allies -----------------------------------------------------------------
 
   test("v0.158.8", "Warcry buffs every adjacent allied Unit and records it", (g) => {

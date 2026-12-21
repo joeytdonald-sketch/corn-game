@@ -11,7 +11,7 @@
   if (typeof LEADER_DB === "undefined") return;
 
   // ---- keywords on Leaders -----------------------------------------------------------
-  const WARD_TEXT = "Takes half damage from Spells, rounded up.";
+  const WARD_TEXT = "Takes half damage from Spells, rounded up. Poison from a Spell deals half each turn, rounded up.";
   const STOKE_TEXT = "Once per turn, spend 1 AP: set an empty tile next to this Leader aflame.";
   const addKeyword = (name, text) => {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text };
@@ -41,8 +41,37 @@
   if (typeof resolveSingleSpellEffect === "function") resolveSingleSpellEffect = duringSpell(resolveSingleSpellEffect);
   if (typeof resolveSpell === "function") resolveSpell = duringSpell(resolveSpell);
   if (typeof playSpellOnTile === "function") playSpellOnTile = duringSpell(playSpellOnTile);
+  // v0.158.11: Poison a Spell put on a Leader is warded too. The Poison remembers
+  // it came from a Spell, and each upkeep tick on a Leader is halved, rounded up.
+  // Poison from an attack keeps its full strength. Poison never stacks (the
+  // stronger one stays), so the flag follows whichever Poison is kept; on a tie
+  // the attack's Poison wins.
+  if (typeof applyStatus === "function") {
+    const previousApplyStatus = applyStatus;
+    applyStatus = function (unit, name) {
+      const old = name === "Poison" && unit && unit.statuses ? unit.statuses.Poison : null;
+      const oldValue = old ? Number(old.value) || 0 : 0;
+      const oldSpell = !!(old && old.fromSpell);
+      const result = previousApplyStatus.apply(this, arguments);
+      const now = name === "Poison" && unit && unit.statuses ? unit.statuses.Poison : null;
+      if (now && now !== old) {
+        const newValue = Number(now.value) || 0;
+        const bySpell = spellDepth > 0;
+        if (!old) now.fromSpell = bySpell;
+        else if (bySpell) now.fromSpell = newValue > oldValue ? true : oldSpell;
+        else now.fromSpell = newValue >= oldValue ? false : oldSpell;
+      }
+      return result;
+    };
+  }
   const previousDealDamage = dealDamage;
   dealDamage = function (source, target, amount, sourceText) {
+    if (sourceText === "Poison upkeep" && !source && target && target.type === "Leader" && amount > 1 &&
+        target.statuses && target.statuses.Poison && target.statuses.Poison.fromSpell) {
+      const halved = Math.ceil(amount / 2);
+      log(`${target.name}'s Spell Ward halves ${amount} Spell Poison to ${halved}.`);
+      return previousDealDamage.call(this, source, target, halved, sourceText);
+    }
     if (spellDepth > 0 && !source && target && target.type === "Leader" && amount > 1) {
       const halved = Math.ceil(amount / 2);
       log(`${target.name}'s Spell Ward halves ${amount} Spell damage to ${halved}.`);

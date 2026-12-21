@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.11
+
+- Spell Ward now covers Poison from Spells. Poison a Spell puts on a Leader
+  remembers where it came from, and each turn's tick on the Leader is halved,
+  rounded up (3 becomes 2, 2 becomes 1). Poison from an attack, including a
+  Leader's own Poison attack, still hits in full. Poison doesn't stack, so the
+  Poison that's kept decides; on a tie the attack's Poison wins. Units are
+  unaffected (they have no Spell Ward).
+
 ## v0.158.10
 
 - Match logs upload automatically. When a match ends, the game sends its log to
