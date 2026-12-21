@@ -4,7 +4,7 @@
 // and local test copies (localhost) send nothing. A send that fails (offline)
 // is kept and retried on the next visit.
 (function () {
-  const MATCH_LOG_URL = "";
+  const MATCH_LOG_URL = "https://script.google.com/macros/s/AKfycby1TKmIS838TChHzUfTo9-7Du8uMazZIlt3B4X23lGwcg2afumt7HZ4U5NAi7isg6v1/exec";
   const MATCH_LOG_TOKEN = "hvNOi4bAc850LZJVwEOwS2zr";
   const PENDING_KEY = "cornMatchUploadPending";
   const SENT_KEY = "cornMatchUploadSent";

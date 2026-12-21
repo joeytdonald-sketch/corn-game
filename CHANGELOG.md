@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.10
+
+- Match logs upload automatically. When a match ends, the game sends its log to
+  the collector (`tools/match-log-collector.gs`), which saves it as a JSON file in
+  the Drive folder "Corn Game match logs" and adds a row to "Corn Game match
+  stats". Online, only P1's browser sends it, so each match is stored once. Bot
+  simulations and local copies (localhost) don't upload.
+
 ## v0.158.9
 
 - Legion's March reworked (playtest: "weak for a finisher"). After picking the target you choose the direction: six arrows appear around it (Escape or a click off the board cancels). The group forms a line abreast through the target and marches up to 3 hexes that way, ignoring terrain. Enemy Units in its path are trampled: pushed on and dealt 2 damage, or 4 if they can't be pushed. Then each Unit in the line attacks an enemy in range at +2 Attack, and the line gains Armour (1) until your next turn. The bot still marches at the nearest enemy Leader.
