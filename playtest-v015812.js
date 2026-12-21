@@ -58,6 +58,20 @@
     return previousAttackUnit.apply(this, arguments);
   };
 
+  // Haste goes to fast attackers, mostly Humanum knights and the Daemon swarm.
+  // Their stats are unchanged: they attack at once, as every Unit did before.
+  const HASTE_CARDS = [
+    "humanum_destrier_lancer", "humanum_knight_errant", "humanum_rose_squire",
+    "daemon_gibbering_imp", "daemon_lesser_fiend", "daemon_fire_dancer",
+    "sylph_wind_scout"
+  ];
+  for (const id of HASTE_CARDS) {
+    const card = typeof CARD_DB !== "undefined" ? CARD_DB[id] : null;
+    if (!card) continue;
+    card.keywords = { ...(card.keywords || {}), Haste: 1 };
+    if (!/^Haste\b/.test(card.text || "")) card.text = card.text ? `Haste. ${card.text}` : "Haste.";
+  }
+
   // ---- Cloak: lost while an enemy is next to it ---------------------------------------------
   const CLOAK_TEXT = "Can't be attacked or targeted by enemies, except while an enemy is next to it (within 1 tile). Attacking breaks Cloak until the start of your next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated.";
   setKeyword("Cloak", "Status", CLOAK_TEXT);
@@ -246,5 +260,5 @@
     setTimeout(hideServer, 500);
   }
 
-  window.CornPlaytestV015812 = { version: "0.158.12", arriving, spotted, referencedKeywords, temporaryChips, openPile, closePiles, liftDock };
+  window.CornPlaytestV015812 = { version: "0.158.12", hasteCards: HASTE_CARDS, arriving, spotted, referencedKeywords, temporaryChips, openPile, closePiles, liftDock };
 })();

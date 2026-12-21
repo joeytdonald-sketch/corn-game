@@ -977,6 +977,14 @@
     g.ok(W.legalAttacks(fresh).some((t) => t.id === foe.id), "and it can attack");
   });
 
+  test("v0.158.12", "Fast attackers have Haste", (g) => {
+    for (const id of W.CornPlaytestV015812.hasteCards) {
+      const card = W.CARD_DB[id];
+      g.ok(!!card, `${id} exists`);
+      if (card) g.ok(card.keywords?.Haste && /^Haste\./.test(card.text || ""), `${card.name} has Haste in its keywords and text`);
+    }
+  });
+
   test("v0.158.12", "Cloak is lost while an enemy is next to it", (g) => {
     const state = scene();
     const sneak = unit("P2", step(step(C, 0), 0), { name: "Sneak", keywords: { Cloak: 1 } });

@@ -12,13 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.13
+
+- **Haste** on seven fast attackers, mostly Humanum knights and the Daemon
+  swarm: Destrier Lancer, Knight Errant, Squire of the Rose, Gibbering Imp,
+  Lesser Fiend, Fire Dancer and Wind Scout. Their stats are unchanged: they
+  attack the turn they are played, as every Unit could before v0.158.12.
+
 ## v0.158.12
 
 Playtest fixes.
 
 - **Units can't attack the turn they are played.** They can still move and
-  spend AP. A new keyword, **Haste**, lets a Unit attack at once (no card has
-  it yet). An "Arriving" chip marks a Unit that came in this turn. The starting
+  spend AP. A new keyword, **Haste**, lets a Unit attack at once. An "Arriving" chip marks a Unit that came in this turn. The starting
   board is not affected.
 - **Cloak** is lost while an enemy is next to it (within 1 tile), as the
   original design had it, and its rule text now says so. Attacking still
