@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.16
+
+- **Mana display.** Beside the Mana pips, a "Next" pill shows the Mana you will
+  have next turn if you end now. Tap the pips for the breakdown: Mana now and
+  maximum; this turn's refill, Mana Wells and Heartland; next turn's maximum,
+  refill, unspent Mana carried over (and any that is over the maximum and
+  lost), the Wells you hold, the Heartland, Strain, and the total. Checked
+  against the real start-of-turn result over six turns.
+- Clicking a Unit keeps the Tile panel open below the card preview, showing the
+  ground it stands on (it used to close).
+
 ## v0.158.15
 
 - **Removal Spells.** No Spell could destroy an enemy Unit, and every damage

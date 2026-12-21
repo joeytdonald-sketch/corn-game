@@ -106,11 +106,119 @@ function mpHandHost() {
     host = document.createElement("span");
     host.className = "mp-hand-mana";
     // Clicking the pips should not fold the hand panel away.
-    host.addEventListener("click", event => event.preventDefault());
+    host.addEventListener("click", mpToggleForecast);
+    host.tabIndex = 0;
+    host.setAttribute("role", "button");
+    host.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") mpToggleForecast(event); });
     parent.appendChild(host);
   }
   return host;
 }
+
+// ---- v0.158.15 Mana forecast ----
+// What you gained this turn and what you will have next turn if you end now:
+// max +1 (base stops at 8), refill (1 on your 2nd turn, 2 on your 3rd, ...),
+// unspent Mana carried over up to the new max, then +1 for each Mana Well you
+// still hold and +1 if your Leader is in the Heartland (up to 11), less Strain.
+const MP_TOTAL_CAP = 11;
+function mpWellsHeld(seat) {
+  if (typeof v061ManaWells !== "function") return [];
+  return v061ManaWells().map((w) => ({ name: String(w.name || "Mana Well").replace(" Mana Well", ""), held: (typeof v061ManaWellController === "function" ? v061ManaWellController(w) : null) === seat }));
+}
+function mpHeartland(seat) {
+  const presence = window.CornLeaderPresence;
+  if (!presence || (presence.enabled && !presence.enabled())) return { on: false, inside: false, bonus: 0 };
+  const leader = state.units.find((u) => u.alive && u.owner === seat && u.type === "Leader");
+  const inside = !!leader && !!presence.inHeartland?.(leader.pos);
+  return { on: true, inside, bonus: inside ? Number(presence.tuning?.mana || 1) : 0, leader: leader?.name };
+}
+function mpForecast(seat) {
+  const p = state?.players?.[seat];
+  if (!p) return null;
+  const max = Math.max(0, Number(p.manaMax) || 0);
+  const cur = Math.max(0, Number(p.manaCurrent) || 0);
+  const taken = Math.max(0, Number(p.turnsTaken) || 0);
+  const thisRefill = taken <= 1 ? max : taken - 1;
+  const nextMax = Math.min(MP_MANA_CAP, max + 1);
+  const refill = taken === 0 ? nextMax : taken; // next turn is turn taken+1, which refills taken
+  const base = Math.min(nextMax, cur + refill);
+  // Unspent Mana that won't fit under next turn's maximum once the refill lands.
+  const kept = Math.min(cur, Math.max(0, nextMax - refill));
+  const lost = cur - kept;
+  const wells = mpWellsHeld(seat);
+  const wellBonus = wells.filter((w) => w.held).length;
+  const heart = mpHeartland(seat);
+  const strain = Math.max(0, Number(state.strainV156?.[seat]) || 0);
+  const beforeStrain = Math.min(MP_TOTAL_CAP, base + wellBonus + heart.bonus);
+  return {
+    seat, max, cur, thisRefill, firstTurn: taken <= 1,
+    thisWells: Math.max(0, Number(p.manaWellBonusThisTurn) || 0),
+    thisHeart: Math.max(0, Number(p.presenceBonusThisTurn) || 0),
+    nextMax, refill, carry: cur, kept, base, lost, wells, wellBonus, heart, strain,
+    next: Math.max(0, beforeStrain - strain), capped: base + wellBonus + heart.bonus > MP_TOTAL_CAP
+  };
+}
+function mpForecastText(f) {
+  return `${f.seat} Mana ${f.cur}/${f.max}. Next turn: ${f.next} (refill +${f.refill}, carry ${f.kept}${f.lost ? `, ${f.lost} unspent lost` : ""}, max ${f.nextMax}`
+    + `${f.wellBonus ? `, Wells +${f.wellBonus}` : ""}${f.heart.bonus ? `, Heartland +${f.heart.bonus}` : ""}${f.strain ? `, Strain -${f.strain}` : ""}). Tap for details.`;
+}
+function mpForecastHtml(f) {
+  const row = (label, value, cls = "") => `<div class="mp-fc-row ${cls}"><span>${label}</span><b>${value}</b></div>`;
+  const wellList = f.wells.length ? f.wells.map((w) => `${escapeHtml(w.name)} ${w.held ? "✓" : "✗"}`).join(" · ") : "none on this board";
+  return `<div class="mp-fc-head">${escapeHtml(f.seat)} Mana</div>`
+    + `<div class="mp-fc-sec">Now</div>`
+    + row("Available", `${f.cur}`)
+    + row("Maximum", `${f.max}${f.max >= MP_MANA_CAP ? " (base cap)" : ""}`)
+    + row(f.firstTurn ? "Refill this turn (first turn fills up)" : "Refill this turn", `+${f.thisRefill}`)
+    + row("Mana Wells this turn", `+${f.thisWells}`, f.thisWells ? "mp-fc-bonus" : "mp-fc-dim")
+    + row("Heartland this turn", f.heart.on ? `+${f.thisHeart}` : "off", f.thisHeart ? "mp-fc-bonus" : "mp-fc-dim")
+    + `<div class="mp-fc-sec">Next turn, if you end now</div>`
+    + row("Maximum", f.nextMax > f.max ? `${f.max} → ${f.nextMax}` : `${f.nextMax}`)
+    + row("Refill", `+${f.refill}`)
+    + row("Unspent now, carried over", `+${f.kept}`, f.kept ? "" : "mp-fc-dim")
+    + (f.lost ? row(`Unspent but over maximum <small>(spend it or lose it)</small>`, `${f.lost} lost`, "mp-fc-loss") : "")
+    + row("Up to your maximum", `${f.base}`, "mp-fc-dim")
+    + row(`Mana Wells held <small>(${wellList})</small>`, `+${f.wellBonus}`, f.wellBonus ? "mp-fc-bonus" : "mp-fc-dim")
+    + row(f.heart.on ? `Heartland <small>(${f.heart.inside ? "Leader is in it" : "Leader within 2 of the centre"})</small>` : "Heartland", f.heart.on ? `+${f.heart.bonus}` : "off", f.heart.bonus ? "mp-fc-bonus" : "mp-fc-dim")
+    + (f.strain ? row("Strain", `−${f.strain}`, "mp-fc-loss") : "")
+    + `<div class="mp-fc-row mp-fc-total"><span>Next turn</span><b>${f.next}</b></div>`
+    + `<div class="mp-fc-note">Wells and the Heartland count if you still hold them at the start of your turn. Base Mana stops at ${MP_MANA_CAP}; bonuses go up to ${MP_TOTAL_CAP}${f.capped ? " (reached)" : ""}.</div>`;
+}
+let mpForecastOpen = false;
+function mpRenderForecastPop() {
+  let pop = document.getElementById("mpForecastPop");
+  const host = document.querySelector(".mp-hand-mana");
+  const f = state?.players ? mpForecast(state.activePlayer) : null;
+  if (!mpForecastOpen || !host || !f) { if (pop) pop.hidden = true; return; }
+  if (!pop) {
+    pop = document.createElement("div");
+    pop.id = "mpForecastPop";
+    pop.className = "mp-forecast-pop";
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Mana breakdown");
+    document.body.appendChild(pop);
+  }
+  pop.innerHTML = `<button type="button" class="mp-fc-close" aria-label="Close">×</button>` + mpForecastHtml(f);
+  pop.querySelector(".mp-fc-close").addEventListener("click", () => { mpForecastOpen = false; mpRenderForecastPop(); });
+  pop.hidden = false;
+  const r = host.getBoundingClientRect();
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  pop.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left))}px`;
+  pop.style.top = `${r.top - h - 8 >= 8 ? r.top - h - 8 : r.bottom + 8}px`;
+}
+function mpToggleForecast(event) {
+  event?.preventDefault?.();
+  event?.stopPropagation?.();
+  mpForecastOpen = !mpForecastOpen;
+  mpRenderForecastPop();
+}
+document.addEventListener("keydown", (event) => { if (event.key === "Escape" && mpForecastOpen) { mpForecastOpen = false; mpRenderForecastPop(); } });
+document.addEventListener("pointerdown", (event) => {
+  if (!mpForecastOpen) return;
+  if (event.target.closest?.("#mpForecastPop, .mp-hand-mana")) return;
+  mpForecastOpen = false;
+  mpRenderForecastPop();
+});
 
 function mpRenderHandPips() {
   if (!state?.players) return;
@@ -127,7 +235,13 @@ function mpRenderHandPips() {
   host.innerHTML = `<span class="mp-seat" aria-hidden="true">${escapeHtml(seat)} Mana</span>`
     + `<span class="mp-pips" role="img" aria-label="${escapeHtml(mpLabel(seat, mana))}">${pips}</span>`
     + `<b class="mp-count" aria-hidden="true">${mana.cur}/${mana.max}</b>${bonusText}`;
-  host.title = mpLabel(seat, mana);
+  const f = mpForecast(seat);
+  if (f) {
+    const extras = (f.wellBonus ? ` <i class="mp-nx-well">+${f.wellBonus}✦</i>` : "") + (f.heart.bonus ? ` <i class="mp-nx-heart">+${f.heart.bonus}♛</i>` : "");
+    host.innerHTML += `<span class="mp-next" aria-hidden="true"><span class="mp-next-k">Next</span> <b>${f.next}</b>${extras}${f.lost ? ` <i class="mp-nx-lost" title="Unspent Mana over next turn's maximum">${f.lost} wasted</i>` : ""}</span>`;
+  }
+  host.title = f ? mpForecastText(f) : mpLabel(seat, mana);
+  host.setAttribute("aria-label", host.title);
 }
 
 // Small pips on each seat in the 3-4 player status strip.
@@ -167,6 +281,7 @@ function mpRenderSeatStripPips() {
 
 function mpRefresh() {
   try { mpRenderHandPips(); } catch (error) { console.warn("Mana pips failed", error); }
+  try { mpRenderForecastPop(); } catch (error) { console.warn("Mana forecast failed", error); }
   try { mpRenderSeatStripPips(); } catch (error) { console.warn("Seat strip mana pips failed", error); }
 }
 
@@ -234,6 +349,28 @@ function mpInstallStyles() {
     .mp-pip.mp-unlock { animation: mp-unlock 0.7s ease-out; }
     .mp-count { font-variant-numeric: tabular-nums; min-width: 2.6em; }
     .mp-bonus-text { color: #7ff0e3; font-weight: 700; }
+    .mp-hand-mana { cursor: pointer; border-radius: 8px; padding: 1px 6px; }
+    .mp-hand-mana:hover, .mp-hand-mana:focus-visible { background: rgba(255, 224, 138, .1); outline: none; }
+    .mp-next { display: inline-flex; align-items: baseline; gap: 3px; padding: 1px 7px; border: 1px solid rgba(255, 224, 138, .35); border-radius: 999px; font-size: 12px; color: #e9dcb4; white-space: nowrap; }
+    .mp-next b { color: #ffe08a; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .mp-next-k { opacity: .75; text-transform: uppercase; letter-spacing: .05em; font-size: 10px; }
+    .mp-next i { font-style: normal; font-weight: 700; }
+    .mp-nx-well { color: #7ff0e3; } .mp-nx-heart { color: #ffd34d; } .mp-nx-lost { color: #ff8a80; }
+    .mp-forecast-pop { position: fixed; z-index: 9000; width: 300px; max-width: calc(100vw - 16px); padding: 12px 14px 10px; border-radius: 12px;
+      background: linear-gradient(180deg, #2a2418, #17140d); border: 1px solid #a8862f; color: #efe4c4; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.55); }
+    .mp-forecast-pop[hidden] { display: none; }
+    .mp-fc-close { position: absolute; top: 6px; right: 8px; background: none; border: 0; color: #e9dcb4; font-size: 18px; cursor: pointer; }
+    .mp-fc-head { font-weight: 800; color: #ffe08a; font-size: 15px; margin-bottom: 4px; }
+    .mp-fc-sec { margin: 8px 0 3px; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #c9b27a; border-bottom: 1px solid rgba(168,134,47,.35); padding-bottom: 2px; }
+    .mp-fc-row { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+    .mp-fc-row b { font-variant-numeric: tabular-nums; }
+    .mp-fc-row small { opacity: .7; font-size: 11px; }
+    .mp-fc-dim { opacity: .55; }
+    .mp-fc-bonus b { color: #7ff0e3; }
+    .mp-fc-loss b { color: #ff8a80; }
+    .mp-fc-total { margin-top: 4px; padding-top: 5px; border-top: 1px solid rgba(168,134,47,.5); font-weight: 800; font-size: 15px; }
+    .mp-fc-total b { color: #ffe08a; }
+    .mp-fc-note { margin-top: 6px; font-size: 11px; opacity: .7; line-height: 1.35; }
     .mp-mini { margin-left: 6px; vertical-align: middle; }
     .mp-mini .mp-pip { width: 8px; height: 9px; }
     .mp-mini .mp-pip::after { inset: 1.5px; }
@@ -254,5 +391,6 @@ if (window.state && typeof render === "function") mpRefresh();
 window.CornManaPips = {
   version: "0.113.0",
   manaFor: mpManaFor,
+  forecast: mpForecast,
   refresh: mpRefresh
 };

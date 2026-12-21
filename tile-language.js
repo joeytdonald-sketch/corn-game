@@ -975,11 +975,12 @@
       if (!board || !board.contains(event.target)) return;
       const h = pointerHex(event);
       if (!h) return;
-      // Clicking a unit shows its card in the Card Preview instead; the tile panel
-      // is for the ground itself.
+      // v0.158.16: clicking a unit shows its card in the Card Preview and keeps the tile
+      // panel below it, showing the ground the unit stands on (playtest: "the tile
+      // display should still be down below").
       const unit = typeof unitAt === "function" ? unitAt(h) : null;
-      if (unit?.alive) { if (pinned) { pinned = null; setTimeout(refreshPanel, 0); } return; }
-      // Clicking the shown tile again closes the panel.
+      if (unit?.alive) { pinned = h; setTimeout(refreshPanel, 0); return; }
+      // Clicking the shown (empty) tile again closes the panel.
       pinned = pinned && key(pinned) === key(h) ? null : h;
       setTimeout(refreshPanel, 0);
     }, true); // v0.146.4: on window, so it runs before the off-turn guards

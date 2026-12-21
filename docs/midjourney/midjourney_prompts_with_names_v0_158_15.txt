@@ -1,0 +1,46 @@
+#1 Crossbow Volley (Humanum Spell)
+Save as: assets/art/humanum/humanum_crossbow_volley.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Battle scene, figures clearly visible, the moment of action is the subject. Subject: Crossbow Volley: a tight line of Humanum crossbowmen in red cloaks and steel helmets kneeling behind rectangular shields, all loosing at once, a dense sheet of dark bolts streaking towards a single armoured enemy brute across a misty field, seen from behind the crossbow line. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#2 Royal Execution (Humanum Spell)
+Save as: assets/art/humanum/humanum_royal_execution.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Humanum: a Roman-inspired human kingdom. Steel and bronze armour, deep red cloth, gold trim, rectangular shields bearing a golden wheat-sheaf with wings, banners, dawn light. Battle scene, figures clearly visible, the moment of action is the subject. Subject: Royal Execution: a ring of Humanum legionaries with raised rectangular shields hemming in a kneeling, defeated armoured enemy warrior, a tall executioner-knight in gold-trimmed armour lifting a great two-handed sword overhead in the dawn light, imperial banners behind. No gore. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#3 Soul Rend (Daemons Spell)
+Save as: assets/art/daemons/daemon_soul_rend.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Soul Rend: two glowing ghostly souls, one orange and one pale blue, torn out of two dark silhouetted bodies and twisted together into a single spiralling rope of fire that is pulled down into a burning crack in black obsidian ground. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#4 Hellbrand (Daemons Spell)
+Save as: assets/art/daemons/daemon_hellbrand.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Daemon fire magic: molten orange light, embers and ash in the air, black-red-orange palette. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Hellbrand: a huge glowing iron brand in the shape of a jagged rune, white-hot and dripping molten metal, slamming down from above onto scorched ground, the ground beneath bursting into a ring of fire, sparks and ash exploding outward. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#5 Drag Under (Nereids Spell)
+Save as: assets/art/nereids/nereid_drag_under.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Drag Under: long dark tentacles and coiling ropes of kelp rising from churning black-green water, wrapping around the legs of a small silhouetted armoured soldier and dragging him down beneath the surface, a ring of white foam closing over him, pale light from below. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#6 Deathbloom (Elphin Spell)
+Save as: assets/art/elphin/elphin_deathbloom.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Elphin forest magic: bright sunlit canopy, golden shafts of light through vivid green leaves, moss and bark. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Deathbloom: a single enormous poisonous flower opening on the forest floor, petals deep violet and sickly green with glowing veins, a cloud of glittering toxic golden pollen bursting from its centre, withered grey leaves curling around it, a fallen dark helmet half-swallowed by roots beside it. --ar 2:3 --no text, lettering, frame, border, watermark, logo
+
+----------------------------------------
+
+#7 Skyfall (Sylphs Spell)
+Save as: assets/art/sylphs/sylph_skyfall.png
+
+Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. Sylph storm magic: storm-blue and violet sky, white streaks of wind, crackling gold-white lightning, mountain peaks above the clouds. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Skyfall: a towering downward column of wind and lightning smashing from the storm clouds onto a mountain ledge, a small silhouetted armoured warrior being hurled sideways off the ledge in the blast, rocks and snow exploding outward. --ar 2:3 --no text, lettering, frame, border, watermark, logo
