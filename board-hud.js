@@ -144,9 +144,9 @@
     const raw = typeof attackValue === "function" ? attackValue(attacker) : attacker.attack;
     let reduction = 0;
     try { reduction = (shieldReductionDetail(target, attacker)?.amount || 0) + armourReduction(target); } catch {}
-    const floored = raw > 0 && raw - reduction < 1;
+    const floored = raw > 0 && raw - reduction < Math.ceil(raw / 2);
     const rows = [
-      `<div class="bh-fc-row"><span>Deals</span><b>${f.damage}${floored ? " (minimum 1)" : ""}</b></div>`,
+      `<div class="bh-fc-row"><span>Deals</span><b>${f.damage}${floored ? " (half gets through)" : ""}</b></div>`,
       `<div class="bh-fc-row"><span>${esc(target.name)}</span><b class="${f.targetDies ? "kill" : ""}">${f.targetDies ? "Destroyed" : `${target.health} → ${after}`}</b></div>`
     ];
     if (f.attackerDamageTaken > 0) {

@@ -168,12 +168,17 @@
     g.eq(ah - a.health, f.attackerDamageTaken, "damage taken vs forecast");
   });
 
-  test("Combat", "A Unit with Attack always deals at least 1 damage (combat floor)", (g) => {
+  test("Combat", "Shield and Armour block at most half a hit (rounded down)", (g) => {
     scene();
     const a = unit("P1", C, { attack: 1, health: 5 });
     const d = unit("P2", step(C, 0), { attack: 0, health: 5, keywords: { Armour: 3 } });
     W.attackUnit(a, d);
-    g.eq(d.health, 4, "target Health");
+    g.eq(d.health, 4, "a 1-Attack hit still deals 1");
+    scene();
+    const b = unit("P1", C, { attack: 5, health: 9 });
+    const e = unit("P2", step(C, 0), { attack: 0, health: 9, keywords: { Armour: 4 } });
+    W.attackUnit(b, e);
+    g.eq(e.health, 6, "a 5-Attack hit into Armour 4 still deals 3 (half, rounded up)");
   });
 
   test("Combat", "Armour reduces damage taken", (g) => {
@@ -191,7 +196,27 @@
     const d = unit("P2", at, { attack: 0, health: 6, keywords: { Shield: 1 } });
     d.facing = facingTo(at, C);
     W.attackUnit(a, d);
-    g.eq(d.health, 4, "target Health (3 − Shield 1)");
+    g.eq(d.health, 4, "target Health (3 − Shield 2, but half gets through: 2)");
+  });
+
+  test("v0.158.19", "Shield blocks 2 from in front at any range, nothing from the side", (g) => {
+    const state = scene();
+    const D = G("DIRECTIONS");
+    const d = unit("P2", C, { attack: 0, health: 20, keywords: { Shield: 1 } });
+    d.facing = 0;
+    const ahead2 = W.add(W.add(C, D[0]), D[0]);
+    const archer = unit("P1", ahead2, { attack: 6, health: 9, range: 2, keywords: { Ranged: 2 } });
+    W.attackUnit(archer, d);
+    g.eq(d.health, 16, "a Ranged 6 from 2 hexes in front deals 4 (Shield 2)");
+    const side = W.add(C, D[2]);
+    const flanker = unit("P1", side, { attack: 6, health: 9 });
+    W.attackUnit(flanker, d);
+    g.eq(d.health, 10, "a 6 from the side deals the full 6");
+    const both = unit("P2", W.add(C, D[3]), { attack: 0, health: 20, keywords: { Shield: 1, Armour: 2 } });
+    both.facing = 3;
+    const front = unit("P1", W.add(both.pos, D[3]), { attack: 6, health: 9 });
+    W.attackUnit(front, both);
+    g.eq(both.health, 17, "Shield 2 + Armour 2 against 6 from the front: half gets through, 3");
   });
 
   test("Combat", "Shield does not help against an attack from behind", (g) => {

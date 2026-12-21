@@ -486,25 +486,43 @@ function attackUnit(attacker, target) {
   resolveAttack(attacker, target, { reactive: false });
 }
 
+// v0.158.19 (playtest: Armour + Shield made Humanum walls near unhittable; Shield should
+// reward facing): Shield blocks 2 per level from the front, and the front is now the whole
+// 120-degree cone the Unit faces at any range (its 3 front hexes and everything beyond
+// them), so Ranged attacks from in front are blocked too. From the side or behind only
+// Armour counts.
+const SHIELD_BLOCK_PER_LEVEL = 2;
+function inFrontOf(defender, source) {
+  if (!defender?.pos || !source?.pos || sameHex(defender.pos, source.pos)) return false;
+  const a = axialToPixel(defender.pos), b = axialToPixel(source.pos);
+  const f = axialToPixel(add(defender.pos, DIRECTIONS[((defender.facing || 0) % 6 + 6) % 6]));
+  const vx = b.x - a.x, vy = b.y - a.y, fx = f.x - a.x, fy = f.y - a.y;
+  const cos = (vx * fx + vy * fy) / (Math.hypot(vx, vy) * Math.hypot(fx, fy));
+  return cos > 1e-6; // strictly less than 90 degrees off the facing
+}
 function shieldReductionDetail(defender, source) {
   if (!hasKeyword(defender, "Shield")) return { amount: 0, fromAura: false };
-  const arc = frontArc(defender.pos, defender.facing);
-  if (!arc.some(h => sameHex(h, source.pos))) return { amount: 0, fromAura: false };
+  if (!inFrontOf(defender, source)) return { amount: 0, fromAura: false };
   const own = rawKeywordValue(defender, "Shield") || 0;
   const aura = auraGrantedValue(defender, "Shield") || 0;
-  const amount = Math.max(own, aura, 1);
-  return { amount, fromAura: aura >= amount && own < amount };
+  const level = Math.max(own, aura, 1);
+  return { amount: level * SHIELD_BLOCK_PER_LEVEL, fromAura: aura >= level && own < level };
 }
 function armourReduction(defender) {
   return keywordValue(defender, "Armour", 0);
 }
-// v0.117 combat floor: an attack or retaliation from a Unit with at least 1
-// Attack always deals at least 1 damage after Shield and Armour. Every combat
+// Combat floor: Shield and Armour can block at most half a hit. An attack or retaliation
+// always deals at least half its Attack, rounded up (so at least 1). v0.117 had a floor of
+// 1; v0.158.19 raised it so stacked Shield and Armour can't wall a Unit off. Every combat
 // calculation (the attack itself, forecasts, bot planning) goes through this.
+function combatFloor(raw) {
+  const attack = Number(raw) || 0;
+  return attack <= 0 ? 0 : Math.ceil(attack / 2);
+}
 function combatDamageAfterReductions(raw, reduction) {
   const attack = Number(raw) || 0;
   if (attack <= 0) return 0;
-  return Math.max(1, attack - (Number(reduction) || 0));
+  return Math.max(combatFloor(attack), attack - (Number(reduction) || 0));
 }
 function resolveAttack(attacker, defender, opts = {}) {
   if (!attacker.alive || !defender.alive) return;
@@ -516,7 +534,7 @@ function resolveAttack(attacker, defender, opts = {}) {
   const attackerDamage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   if (shieldInfo.amount > 0) log(`${defender.name}'s ${shieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces damage by ${shieldInfo.amount}.`);
   if (armourReduction(defender) > 0) log(`${defender.name}'s Armour reduces damage by ${armourReduction(defender)}.`);
-  if (attackReduction >= attackValue(attacker) && attackerDamage > 0) log(`Minimum damage: the hit still deals ${attackerDamage}.`);
+  if (attackValue(attacker) - attackReduction < attackerDamage && attackerDamage > 0) log(`Half gets through: Shield and Armour block at most half, so the hit still deals ${attackerDamage}.`);
 
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
   let defenderDamage = 0;

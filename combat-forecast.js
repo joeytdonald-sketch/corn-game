@@ -66,13 +66,13 @@
     try { shield = shieldReductionDetail(target, attacker)?.amount || 0; } catch { /* none */ }
     try { armour = armourReduction(target) || 0; } catch { /* none */ }
     const raw = attackValue(attacker);
-    return { ...f, shield, armour, floored: raw > 0 && raw - shield - armour < 1 };
+    return { ...f, shield, armour, floored: raw > 0 && raw - shield - armour < Math.ceil(raw / 2) };
   }
 
   function lines(attacker, target, f) {
     const top = f.targetDies
       ? (f.lastWishToTarget ? `Kills (${f.damage} + Last Wish ${f.lastWishToTarget})` : `Kills (${f.damage})`)
-      : `Deals ${f.damage}${f.floored ? " (min)" : ""}`;
+      : `Deals ${f.damage}${f.floored ? " (half gets through)" : ""}`;
     const cuts = [];
     if (f.shield) cuts.push(`Shield −${f.shield}`);
     if (f.armour) cuts.push(`Armour −${f.armour}`);

@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.19
+
+- **Shield is about facing** (playtest: Humanum walls with Shield and stacked
+  Armour took 1 damage from most Sylph hits). Shield now blocks 2 (was 1), and
+  "in front" is the whole cone the Unit faces at any range, so it blocks
+  Ranged attacks from in front too (before, only the 3 hexes touching its
+  front). From the side or behind, only Armour counts.
+- **Half gets through.** Shield and Armour together block at most half a hit:
+  every attack and retaliation deals at least half its Attack, rounded up
+  (was at least 1). Forecasts say "half gets through" when this applies.
+
 ## v0.158.18
 
 - **Legion's March reworked** (playtest: it won Humanum vs Sylphs in one turn,

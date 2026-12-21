@@ -647,7 +647,7 @@
     FirstStrike: ["Combat", "When it attacks, it never takes retaliation, even if the defender survives."],
     Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. It can still move and use abilities."],
     Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. Poison from a Spell deals X damage a turn for the number of turns shown. Poison doesn't stack: a second Poison keeps the higher damage and the longer duration of the two."],
-    Shield: ["Combat", "Shield (X): attacks from its 3 front hexes deal X less damage (a hit from a Unit with Attack still deals at least 1). Facing matters."],
+    Shield: ["Combat", "Attacks from in front (the 3 directions it faces, at any range) deal 2 less damage. Stacks with Armour, but Shield and Armour block at most half a hit. From the side or behind it doesn't help, so facing matters."],
     Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected: Spells reach 2, or the range they state, plus Conduit."],
     Thorns: ["Combat", "Thorns (X): when it survives an attack, it deals X damage to the attacker."],
     VolleyCommand: ["Leader", "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3)."],

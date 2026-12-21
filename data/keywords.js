@@ -1,7 +1,7 @@
 // v0.11 keyword metadata. This does not replace the handbook; it feeds the creator UI and future validation.
 window.KEYWORD_DB = {
-  Shield: { group: "Combat", text: "Shield (1) by default. Reduces damage from attacks in the defender's 3-hex front arc." },
-  Armour: { group: "Combat", text: "Reduce incoming damage by X." },
+  Shield: { group: "Combat", text: "Attacks from in front (the 3 directions it faces, at any range) deal 2 less damage. Stacks with Armour. From the side or behind it doesn't help." },
+  Armour: { group: "Combat", text: "Attacks deal X less damage, from any side. Shield and Armour together block at most half a hit (a hit always deals at least half its Attack, rounded up)." },
   Ranged: { group: "Combat", text: "May attack enemies within printed range. No line of sight required." },
   Cleave: { group: "Combat", text: "Melee arc swing: also hits front-left and front-right side targets for full damage." },
   Pierce: { group: "Combat", text: "Damage continues in a straight line behind the target up to X units/hexes as printed." },
