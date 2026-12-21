@@ -101,6 +101,15 @@
       #bfSide .bs-export:hover { background: rgba(233,196,106,0.25); }
       #bfSide .bs-kw { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: rgba(240, 209, 130, .14); border: 1px solid rgba(240, 209, 130, .25); }
       #bfSide .bs-kw.status { background: rgba(200, 90, 70, .2); border-color: rgba(230, 120, 100, .45); }
+      /* v0.158.12: keywords the rules text names (a lighter chip), temporary effects (blue, dashed),
+         and stat boxes that are buffed (green) or debuffed (red). */
+      #bfSide .bs-kw.ref { background: rgba(240, 209, 130, .05); border-style: dashed; color: #d9c79c; }
+      #bfSide .bs-kw.temp { background: rgba(90, 160, 230, .22); border: 1px dashed rgba(140, 200, 255, .7); color: #dcefff; }
+      #bfSide .bs-stat.buff { background: rgba(70, 170, 90, .28); box-shadow: inset 0 0 0 1px rgba(120, 220, 140, .6); }
+      #bfSide .bs-stat.debuff { background: rgba(190, 60, 50, .3); box-shadow: inset 0 0 0 1px rgba(240, 120, 110, .65); }
+      #bfSide .bs-stat i { display: block; font-style: normal; font-size: 8.5px; font-weight: 700; letter-spacing: .04em; line-height: 1.1; }
+      #bfSide .bs-stat.buff i { color: #9be3a9; }
+      #bfSide .bs-stat.debuff i { color: #ffaaa0; }
       #bfSide .bs-text { color: #e6d9b6; font-size: 12px; line-height: 1.4; }
       #bfSide .bs-flavour { color: #a8987a; font-size: 11px; font-style: italic; }
       #bfSide .bs-linked { border-top: 1px solid rgba(214,190,140,.25); margin-top: 6px; padding-top: 6px; }
@@ -309,11 +318,31 @@
     let stats = "";
     if (unit) {
       const atk = typeof attackValue === "function" ? attackValue(unit) : unit.attack;
-      stats = [[atk, "Attack"], [`${Math.max(0, unit.health)}/${unit.maxHealth}`, "Health"], [`${unit.remainingAP}/${unit.move}`, "AP"], [unit.range || 1, "Range"]];
+      // v0.158.12: each box compares the Unit now with its printed card: green if raised, red if lowered.
+      const shift = (now, printed) => (Number.isFinite(Number(now)) && Number.isFinite(Number(printed)) ? Number(now) - Number(printed) : 0);
+      stats = [
+        [atk, "Attack", shift(atk, card.attack), card.attack],
+        [`${Math.max(0, unit.health)}/${unit.maxHealth}`, "Health", shift(unit.maxHealth, card.health), card.health],
+        [`${unit.remainingAP}/${unit.move}`, "AP", shift(unit.move, card.move), card.move],
+        [unit.range || 1, "Range", shift(unit.range || 1, card.range || 1), card.range || 1]
+      ];
     } else if (isUnit) {
       stats = [[card.attack ?? "—", "Attack"], [card.health ?? "—", "Health"], [card.move ?? "—", "Move"], [card.range || 1, "Range"]];
+    } else if (card.type === "Spell") {
+      // v0.158.12: Spells show their range too (2 unless the card says otherwise; Conduit adds to it).
+      let reach = null;
+      try { reach = typeof spellRangeFor === "function" ? spellRangeFor(card, null) : 2; } catch { reach = 2; }
+      const noTarget = window.CornPlaytestV01587?.needsNoTarget?.(card);
+      stats = [[noTarget ? "—" : reach, noTarget ? "Range (none)" : "Range"]];
     }
-    const statsHtml = stats ? `<div class="bs-stats">${stats.map(([v, l]) => `<div class="bs-stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("")}</div>` : "";
+    const sources = unit && window.CornBuffs?.summary ? (() => { try { return window.CornBuffs.summary(unit) || ""; } catch { return ""; } })() : "";
+    const statBox = ([v, l, delta, printed]) => {
+      if (!delta) return `<div class="bs-stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`;
+      const up = delta > 0;
+      const tip = `${l}: printed ${printed}, now ${Number(printed) + delta} (${up ? "+" : ""}${delta}).${sources ? `\n${sources}` : ""}`;
+      return `<div class="bs-stat ${up ? "buff" : "debuff"}" title="${esc(tip)}"><b>${esc(v)}</b><span>${esc(l)}</span><i>${up ? "buff" : "debuff"} ${up ? "+" : ""}${delta}</i></div>`;
+    };
+    const statsHtml = stats ? `<div class="bs-stats"${stats.length === 1 ? ' style="grid-template-columns: repeat(4, 1fr)"' : ""}>${stats.map(statBox).join("")}</div>` : "";
     // v0.149.1: debuffs get their own red block; other statuses stay as chips.
     const debuffs = unit && window.CornBoardPieces?.debuffBlock ? (window.CornBoardPieces.buffBlock?.(unit) || "") + window.CornBoardPieces.debuffBlock(unit) : "";
     const DEBUFF_NAMES = ["Poison", "Stun", "Root", "Silence", "Nullify", "CloakSuppressed", "Slumber"];
@@ -326,7 +355,22 @@
         for (const effect of effects) if (effect?.status) spellStatuses[effect.status] = 1;
       } catch { /* chips are optional */ }
     }
-    const chips = keywordChips(unit ? unit.keywords : card.keywords) + keywordChips(spellStatuses, "status") + (unit ? keywordChips(otherStatuses, "status") : "");
+    // v0.158.12: temporary effects get their own colour: statuses that wear off, Armour from Perch,
+    // Phalanx or Legion's March, and a Unit that arrived this turn.
+    const temp = unit && window.CornPlaytestV015812 ? window.CornPlaytestV015812.temporaryChips(unit) : {};
+    const ownKeywords = { ...(unit ? unit.keywords : card.keywords) };
+    if (unit?.legionArmourV01589) {
+      ownKeywords.Armour = (Number(ownKeywords.Armour) || 0) - Number(unit.legionArmourV01589);
+      if (ownKeywords.Armour <= 0) delete ownKeywords.Armour;
+    }
+    const timedStatuses = unit ? Object.fromEntries(Object.entries(otherStatuses).filter(([, st]) => st && st.duration != null)) : {};
+    const lastingStatuses = unit ? Object.fromEntries(Object.entries(otherStatuses).filter(([, st]) => !(st && st.duration != null))) : {};
+    let chips = keywordChips(ownKeywords) + keywordChips(spellStatuses, "status") + (unit ? keywordChips(lastingStatuses, "status") : "") +
+      keywordChips(timedStatuses, "temp") + keywordChips(temp, "temp");
+    // v0.158.12: keywords the card's text (or another chip's rule) names but doesn't carry, e.g. Chain on
+    // Arc Bolt or Armour in Perch, get a lighter chip so their rule can be hovered too.
+    const named = window.CornPlaytestV015812 ? window.CornPlaytestV015812.referencedKeywords(card, { ...ownKeywords, ...spellStatuses, ...otherStatuses, ...temp }) : [];
+    chips += named.map((k) => `<span class="bs-kw ref">${esc(k)}</span>`).join("");
     let play = "";
     if (src.kind === "hand" && src.seat !== state.activePlayer) {
       // A card remembered from your own turn: mana is only checked while it is that player's turn.

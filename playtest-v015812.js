@@ -1,0 +1,250 @@
+// v0.158.12 playtest fixes.
+// - Units can't attack the turn they are played (they can still move and spend
+//   AP), unless they have Haste.
+// - Cloak is lost while an enemy is next to it (within 1 tile), as the original
+//   design had it; its text says so.
+// - Card preview helpers: keywords a card's text names, and temporary effects
+//   (used by board-side-panel.js).
+// - Deck and Graveyard open in a window you can browse (any time, either turn).
+// - With "Keep hand up" on, End Turn and the action buttons sit above the hand.
+// - On the hosted site the Server box is hidden: there is only one server.
+(function () {
+  "use strict";
+  if (typeof state === "undefined") return;
+
+  const setKeyword = (name, group, text) => {
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { ...(window.KEYWORD_DB[name] || {}), group, text };
+    if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
+  };
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // ---- Units can't attack the turn they arrive ----------------------------------------------
+  const HASTE_TEXT = "Can attack the turn it is played.";
+  const ARRIVING_TEXT = "Played this turn: it can move and spend AP, but can't attack until your next turn (unless it has Haste).";
+  setKeyword("Haste", "Combat", HASTE_TEXT);
+  setKeyword("Arriving", "Status", ARRIVING_TEXT);
+  // Every turn start counts, so the key changes even when a turn number repeats.
+  const turnKey = () => `${state.turnSerialV015812 || 0}:${state.activePlayer}`;
+
+  // Units made before the first turn starts (the starting board) are not "arriving".
+  const previousStartTurn = startTurn;
+  startTurn = function () {
+    if (state) {
+      state.matchLiveV015812 = true;
+      state.turnSerialV015812 = (Number(state.turnSerialV015812) || 0) + 1;
+    }
+    return previousStartTurn.apply(this, arguments);
+  };
+  const previousMake = makeUnitFromCard;
+  makeUnitFromCard = function () {
+    const unit = previousMake.apply(this, arguments);
+    try {
+      if (unit && unit.type === "Unit" && state?.matchLiveV015812 && !state.winner) unit.arrivedV015812 = turnKey();
+    } catch { /* never blocks making a Unit */ }
+    return unit;
+  };
+  function arriving(unit) {
+    return !!unit && unit.type === "Unit" && unit.arrivedV015812 === turnKey() && unit.owner === state.activePlayer &&
+      !(typeof hasKeyword === "function" && hasKeyword(unit, "Haste"));
+  }
+  const previousLegalAttacks = legalAttacks;
+  legalAttacks = function (unit) {
+    if (arriving(unit)) return [];
+    return previousLegalAttacks.apply(this, arguments);
+  };
+  const previousAttackUnit = attackUnit;
+  attackUnit = function (attacker) {
+    if (arriving(attacker)) throw new Error(`${attacker.name} was played this turn: it can move, but can't attack until your next turn (no Haste).`);
+    return previousAttackUnit.apply(this, arguments);
+  };
+
+  // ---- Cloak: lost while an enemy is next to it ---------------------------------------------
+  const CLOAK_TEXT = "Can't be attacked or targeted by enemies, except while an enemy is next to it (within 1 tile). Attacking breaks Cloak until the start of your next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated.";
+  setKeyword("Cloak", "Status", CLOAK_TEXT);
+  function spotted(unit) {
+    if (!unit?.pos || typeof distance !== "function") return false;
+    return state.units.some((e) => e && e.alive && e.owner !== unit.owner && e.pos && distance(e.pos, unit.pos) <= 1);
+  }
+  const previousKeywordValue = keywordValue;
+  keywordValue = function (unit, name) {
+    const value = previousKeywordValue.apply(this, arguments);
+    if (name === "Cloak" && value > 0 && unit && spotted(unit)) return 0;
+    return value;
+  };
+
+  // ---- card preview helpers -----------------------------------------------------------------
+  // Words that are in the keyword list but read as plain English in rules text.
+  const SKIP = new Set(["Unit", "Units", "Spell", "Leader", "Mana", "AP", "Attack", "Health", "Move", "Range", "Plains", "Heartland", "Status"]);
+  const labelsFor = (key) => {
+    const spaced = key.replace(/([a-z])([A-Z])/g, "$1 $2");
+    return spaced === key ? [key] : [key, spaced];
+  };
+  function referencedKeywords(card, have) {
+    const db = window.KEYWORD_DB || {};
+    const owned = new Set(Object.keys(have || {}).filter((k) => have[k]));
+    const texts = [String(card?.text || "")];
+    for (const k of owned) if (db[k]?.text) texts.push(db[k].text);
+    const body = texts.join(" \n ");
+    const found = [];
+    for (const key of Object.keys(db)) {
+      if (owned.has(key) || SKIP.has(key) || key.length < 3) continue;
+      const hit = labelsFor(key).some((label) => new RegExp(`(^|[^A-Za-z])${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z]|$)`).test(body));
+      if (hit) found.push(key);
+      if (found.length >= 8) break;
+    }
+    return found;
+  }
+  function temporaryChips(unit) {
+    const out = {};
+    if (!unit) return out;
+    let armour = Number(unit.legionArmourV01589) || 0;
+    try {
+      const printed = Number(unit.keywords?.Armour) || 0;
+      const total = typeof armourReduction === "function" ? Number(armourReduction(unit)) || 0 : printed;
+      armour += Math.max(0, total - printed);
+    } catch { /* optional */ }
+    if (armour > 0) out.Armour = armour;
+    if (arriving(unit)) out.Arriving = 1;
+    return out;
+  }
+
+  // ---- Deck and Graveyard window ------------------------------------------------------------
+  function viewerSeat() {
+    return window.CornPlaytestV01589?.viewerSeat?.() || window.CornOnline?.session?.assignedPlayer || state.activePlayer;
+  }
+  const cardOf = (id) => (typeof CARD_DB !== "undefined" && CARD_DB[id]) || (typeof LEADER_DB !== "undefined" && LEADER_DB?.[id]) || null;
+  const artOf = (card) => card?.thumbnailSrc || card?.artOnlySrc || card?.vanity?.art?.src || (typeof v050CardImageSrc === "function" ? v050CardImageSrc(card) : "");
+  function ensureStyle() {
+    if (document.getElementById("cgPileStyle")) return;
+    const style = document.createElement("style");
+    style.id = "cgPileStyle";
+    style.textContent = `
+      #cgPileModal { position: fixed; inset: 0; z-index: 4000; background: rgba(8,6,2,.66); display: flex; align-items: center; justify-content: center; }
+      #cgPileModal .pm-box { width: min(760px, 94vw); max-height: 84vh; display: flex; flex-direction: column; background: #1c160c; color: #f1e5c4;
+        border: 1px solid #b9974f; border-radius: 12px; box-shadow: 0 18px 50px rgba(0,0,0,.6); }
+      #cgPileModal .pm-head { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgba(214,190,140,.3); }
+      #cgPileModal .pm-head h3 { margin: 0; font-size: 17px; flex: 1; }
+      #cgPileModal .pm-tab { padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(233,196,106,.5); background: transparent; color: #f1e5c4; cursor: pointer; font-size: 12px; }
+      #cgPileModal .pm-tab[aria-pressed="true"] { background: #3a2c10; border-color: #f0d182; }
+      #cgPileModal .pm-close { border: 0; background: transparent; color: #f1e5c4; font-size: 22px; cursor: pointer; line-height: 1; }
+      #cgPileModal .pm-note { padding: 6px 14px 0; font-size: 12px; color: #c9b27c; }
+      #cgPileModal .pm-grid { overflow: auto; padding: 10px 14px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+      #cgPileModal .pm-card { cursor: pointer; border: 1px solid rgba(214,190,140,.3); border-radius: 8px; background: rgba(255,255,255,.04); padding: 5px; text-align: left; color: inherit; font: inherit; }
+      #cgPileModal .pm-card:hover, #cgPileModal .pm-card:focus-visible { border-color: #f0d182; background: rgba(240,209,130,.1); }
+      #cgPileModal .pm-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 5px; display: block; }
+      #cgPileModal .pm-card b { display: block; font-size: 12px; margin-top: 4px; }
+      #cgPileModal .pm-card span { font-size: 10.5px; color: #bfae86; }
+      #cgPileModal .pm-empty { padding: 20px 14px; color: #bfae86; }
+    `;
+    document.head.appendChild(style);
+  }
+  let pileView = null; // { kind, seat }
+  function closePiles() {
+    document.getElementById("cgPileModal")?.remove();
+    pileView = null;
+  }
+  function openPile(kind, seat) {
+    ensureStyle();
+    const me = viewerSeat();
+    seat = seat || me;
+    if (kind === "deck") seat = me; // only your own deck (and never its order)
+    pileView = { kind, seat };
+    const players = Object.keys(state.players || {});
+    const player = state.players?.[seat];
+    const pile = player ? (kind === "deck" ? player.deck || [] : player.graveyard || []) : [];
+    let entries;
+    if (kind === "deck") {
+      const tally = new Map();
+      pile.forEach((id) => tally.set(id, (tally.get(id) || 0) + 1));
+      entries = [...tally.entries()].sort((a, b) => String(cardOf(a[0])?.name || a[0]).localeCompare(String(cardOf(b[0])?.name || b[0])));
+    } else {
+      entries = pile.slice().reverse().map((id) => [id, 1]);
+    }
+    const tabs = kind === "graveyard"
+      ? players.map((s) => `<button type="button" class="pm-tab" data-pm-seat="${esc(s)}" aria-pressed="${s === seat}">${esc(s)}${s === me ? " (you)" : ""}</button>`).join("")
+      : "";
+    const cards = entries.map(([id, n]) => {
+      const card = cardOf(id);
+      if (!card || String(id).startsWith("hidden:")) return "";
+      const art = artOf(card);
+      const type = [card.type, card.cost != null ? `${card.cost} Mana` : ""].filter(Boolean).join(" · ");
+      return `<button type="button" class="pm-card" data-pm-card="${esc(id)}">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ""}<b>${n > 1 ? `${n}× ` : ""}${esc(card.name || id)}</b><span>${esc(type)}</span></button>`;
+    }).join("");
+    const note = kind === "deck"
+      ? `${pile.length} card${pile.length === 1 ? "" : "s"} left, A to Z (not the order you will draw them). Click a card to see it in the preview.`
+      : `${pile.length} card${pile.length === 1 ? "" : "s"}, newest first. Click a card to see it in the preview.`;
+    let modal = document.getElementById("cgPileModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "cgPileModal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML = `<div class="pm-box"><div class="pm-head"><h3>${kind === "deck" ? "Your Deck" : "Graveyard"}</h3>${tabs}<button type="button" class="pm-close" aria-label="Close">×</button></div>` +
+      `<div class="pm-note">${note}</div>${cards ? `<div class="pm-grid">${cards}</div>` : `<div class="pm-empty">No cards here yet.</div>`}</div>`;
+    modal.querySelector(".pm-close")?.focus();
+  }
+  document.addEventListener("click", (event) => {
+    const modal = document.getElementById("cgPileModal");
+    if (!modal || !modal.contains(event.target)) return;
+    event.stopPropagation();
+    if (event.target === modal || event.target.closest(".pm-close")) { closePiles(); return; }
+    const tab = event.target.closest("[data-pm-seat]");
+    if (tab) { openPile("graveyard", tab.dataset.pmSeat); return; }
+    const card = event.target.closest("[data-pm-card]");
+    if (card) window.CornActionFeed?.showCard?.(card.dataset.pmCard, { label: pileView?.kind === "deck" ? "In your deck" : `${pileView?.seat || ""} Graveyard` });
+  }, true);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && document.getElementById("cgPileModal")) closePiles();
+  });
+  if (typeof v050PilePreview === "function") {
+    v050PilePreview = function (kind) { openPile(kind === "deck" ? "deck" : "graveyard"); };
+  }
+
+  // ---- Keep hand up: End Turn and the action buttons stay above the hand --------------------
+  function liftDock() {
+    const dock = document.getElementById("boardActionDockV084");
+    if (!dock) return;
+    // The stylesheet sets transform on the dock, so this uses the separate translate property.
+    dock.style.removeProperty("translate");
+    if (!document.body.classList.contains("bf-hand-pinned") || !document.body.classList.contains("bf-wide")) return;
+    const handPanel = document.querySelector("#cg77Hand .board-hand-panel") || document.getElementById("cg77Hand");
+    if (!handPanel) return;
+    const handTop = handPanel.getBoundingClientRect().top;
+    const box = dock.getBoundingClientRect();
+    const over = box.bottom - handTop + 8;
+    if (over > 0) dock.style.setProperty("translate", `0 ${-Math.round(over)}px`, "important");
+  }
+  const schedule = () => { requestAnimationFrame(liftDock); setTimeout(liftDock, 350); };
+  new MutationObserver(schedule).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  window.addEventListener("resize", schedule);
+  if (typeof render === "function") {
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      schedule();
+      return result;
+    };
+  }
+
+  // ---- hosted site: no Server box ---------------------------------------------------------
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === "file:";
+  const serverParam = new URLSearchParams(location.search).get("server");
+  if (!local && !serverParam) {
+    const hideServer = () => {
+      const input = document.getElementById("v111ServerUrl");
+      const label = input?.closest("label");
+      if (label) label.hidden = true;
+      if (input) input.value = `${location.protocol === "https:" ? "wss:" : "ws:"}//${location.host}/ws`;
+      const status = document.getElementById("v111SetupRoomStatus");
+      if (status && /server URL above/.test(status.textContent)) status.textContent = "Local play is ready. Create a room, or join one with its code.";
+    };
+    try { localStorage.removeItem("corn-game-v0.111-server-url"); } catch { /* private mode */ }
+    hideServer();
+    document.addEventListener("DOMContentLoaded", hideServer);
+    setTimeout(hideServer, 500);
+  }
+
+  window.CornPlaytestV015812 = { version: "0.158.12", arriving, spotted, referencedKeywords, temporaryChips, openPile, closePiles, liftDock };
+})();

@@ -473,6 +473,42 @@ export class RoomManager {
     return { roomCode: room.code, player, deleted: false, status: this.roomStatus(room) };
   }
 
+  // v0.158.12: when a match is over, the host brings everyone back to the room's lobby
+  // (the same code, the same seats) for the next match, and may change how many seats
+  // the room has and which are bots. Also used in the lobby to change the seats.
+  resetLobby({ roomCode, clientId, seatCount = null, botSeats = null }) {
+    const room = this.requireRoom(roomCode);
+    const player = this.playerForClient(room, clientId);
+    if (!player) throw new ProtocolError("NOT_IN_ROOM", "Client is not a player in this room.");
+    if (player !== "P1") throw new ProtocolError("HOST_ONLY", "Only the host (P1) can bring the room back or change its seats.");
+    if (room.restoring?.size) {
+      throw new ProtocolError("ROOM_RESTORING", `The server restarted. Waiting for ${[...room.restoring].join(", ")} to reconnect.`);
+    }
+    if (room.snapshot && !room.snapshot.state?.winner) {
+      throw new ProtocolError("MATCH_IN_PROGRESS", "The match isn't over yet. Finish it, or close the room.");
+    }
+    const count = seatCount == null ? room.seatCount : normalizeSeatCount(seatCount);
+    const allowedBots = count > MIN_SEATS ? seatIdsFor(count).slice(1) : [];
+    const wanted = botSeats == null ? [...room.botSeats].filter((seatId) => allowedBots.includes(seatId)) : botSeats;
+    const bots = normalizeBotSeats(wanted.length ? wanted : null, count);
+    for (const seatId of ALL_SEATS) {
+      if (!room.seats[seatId]) continue;
+      if (!seatIdsFor(count).includes(seatId)) {
+        throw new ProtocolError("SEAT_OCCUPIED", `${seatId} is still in the room, so it can't go down to ${count} players. They need to leave first.`);
+      }
+      if (bots.has(seatId)) throw new ProtocolError("SEAT_OCCUPIED", `${seatId} is a player, so it can't be a bot.`);
+    }
+    const seats = {};
+    for (const seatId of seatIdsFor(count)) seats[seatId] = room.seats[seatId] || null;
+    room.seats = seats;
+    room.seatCount = count;
+    room.botSeats = bots;
+    room.snapshot = null;
+    room.revision += 1;
+    room.lastActivityAt = this.now();
+    return { roomCode: room.code, player };
+  }
+
   // v0.150.5: any player in the room can end the game and close the room for everyone.
   closeRoom({ roomCode, clientId }) {
     const room = this.requireRoom(roomCode);

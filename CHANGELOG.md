@@ -12,6 +12,37 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.12
+
+Playtest fixes.
+
+- **Units can't attack the turn they are played.** They can still move and
+  spend AP. A new keyword, **Haste**, lets a Unit attack at once (no card has
+  it yet). An "Arriving" chip marks a Unit that came in this turn. The starting
+  board is not affected.
+- **Cloak** is lost while an enemy is next to it (within 1 tile), as the
+  original design had it, and its rule text now says so. Attacking still
+  breaks it until your next turn.
+- **Card preview:**
+  - Keywords the card's text names, or that another keyword's rule names (Chain
+    on Arc Bolt, Armour in Perch), get a lighter chip, so every rule can be
+    hovered. 71 of 311 cards were missing at least one.
+  - Temporary effects (Perch or Phalanx Armour, Legion's March Armour, timed
+    statuses, Arriving) are blue, dashed chips.
+  - Attack, Health, AP and Range boxes turn green when buffed and red when
+    debuffed, say "buff +N" or "debuff -N", and give the printed and current
+    numbers on hover.
+  - Spells show their Range (2 unless the card says otherwise).
+- **Deck and Graveyard** open in a window you can browse at any time, either
+  turn. The Graveyard has a tab for each player; clicking a card shows it in the
+  preview.
+- **Keep hand up**: End Turn and the action buttons move above the raised hand.
+- **Online:**
+  - When a match ends, the host can bring everyone back to the same room
+    ("Back to room", on the victory screen and the Command Rail) and change the
+    number of players or bots there before starting the next match.
+  - The Server box is hidden on corngame.dev (there is only one server).
+
 ## v0.158.11
 
 - Spell Ward now covers Poison from Spells. Poison a Spell puts on a Leader

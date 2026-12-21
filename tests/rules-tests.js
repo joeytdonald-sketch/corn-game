@@ -87,6 +87,7 @@
       keywords: stats.keywords || {}
     };
     const u = W.makeUnitFromCard(card, owner, pos);
+    delete u.arrivedV015812; // test Units stand on the board already (v0.158.12: new Units can't attack at once)
     if (stats.facing != null) u.facing = stats.facing;
     state.units.push(u);
     return u;
@@ -137,8 +138,9 @@
 
   test("Combat", "Cloak breaks when its Unit attacks, until its next turn", (g) => {
     const state = scene();
-    const sneak = unit("P1", C, { attack: 2, health: 6, keywords: { Cloak: 1 } });
-    const foe = unit("P2", step(C, 0), { attack: 1, health: 9 });
+    // v0.158.12: two tiles apart, as an enemy next to it would break Cloak on its own.
+    const sneak = unit("P1", C, { attack: 2, health: 6, range: 2, keywords: { Cloak: 1 } });
+    const foe = unit("P2", step(step(C, 0), 0), { attack: 1, health: 9, range: 2 });
     g.eq(W.hasKeyword(sneak, "Cloak"), true, "Cloaked before attacking");
     g.eq(throws(() => { state.activePlayer = "P2"; W.attackUnit(foe, sneak); }) !== null, true, "can't be attacked while Cloaked");
     state.activePlayer = "P1"; foe.attacksMade = 0;
@@ -690,6 +692,7 @@
       const at = step(C, dir);
       const a = W.makeUnitFromCard(A, "P1", C);
       const d = W.makeUnitFromCard(D, "P2", at);
+      delete a.arrivedV015812; delete d.arrivedV015812;
       d.facing = Math.floor(rnd() * 6);
       G("state").units.push(a, d);
       if (a.attack <= 0 || W.distance(a.pos, d.pos) > a.range) continue;
@@ -953,6 +956,51 @@
     g.eq(G("mode") === "spell_target", false, "not left waiting for a target");
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.humanum_war_council), true, "War Council needs no target");
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
+  });
+
+  // ---- v0.158.12 playtest fixes ---------------------------------------------------------------------
+
+  test("v0.158.12", "A Unit played this turn can move but not attack, unless it has Haste", (g) => {
+    const state = scene();
+    const foe = unit("P2", step(C, 0), { name: "Foe", health: 9 });
+    const fresh = W.makeUnitFromCard({ id: "test_fresh", name: "Fresh", attack: 2, health: 5, move: 2, range: 1, keywords: {} }, "P1", C);
+    state.units.push(fresh);
+    g.eq(W.CornPlaytestV015812.arriving(fresh), true, "it is arriving");
+    g.eq(W.legalAttacks(fresh).length, 0, "no legal attacks this turn");
+    g.ok(throws(() => W.attackUnit(fresh, foe)), "attacking throws");
+    g.eq(foe.health, 9, "the enemy is unhurt");
+    const hasty = W.makeUnitFromCard({ id: "test_hasty", name: "Hasty", attack: 2, health: 5, move: 2, range: 1, keywords: { Haste: 1 } }, "P1", step(foe.pos, 1));
+    state.units.push(hasty);
+    g.ok(W.legalAttacks(hasty).some((t) => t.id === foe.id), "a Unit with Haste can attack at once");
+    W.startTurn("P2"); W.startTurn("P1");
+    g.eq(W.CornPlaytestV015812.arriving(fresh), false, "next turn it is no longer arriving");
+    g.ok(W.legalAttacks(fresh).some((t) => t.id === foe.id), "and it can attack");
+  });
+
+  test("v0.158.12", "Cloak is lost while an enemy is next to it", (g) => {
+    const state = scene();
+    const sneak = unit("P2", step(step(C, 0), 0), { name: "Sneak", keywords: { Cloak: 1 } });
+    const archer = unit("P1", C, { name: "Archer", range: 3 });
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "Cloaked with nobody next to it");
+    g.eq(W.legalAttacks(archer).some((t) => t.id === sneak.id), false, "the archer can't target it");
+    unit("P1", step(sneak.pos, 1), { name: "Scout" });
+    g.eq(W.hasKeyword(sneak, "Cloak"), false, "an enemy next to it breaks Cloak");
+    g.ok(W.legalAttacks(archer).some((t) => t.id === sneak.id), "now the archer can attack it");
+    g.ok(/next to it/.test(W.KEYWORD_DB.Cloak.text), "Cloak's text says so");
+  });
+
+  test("v0.158.12", "The preview names keywords from the card's text and from other keywords", (g) => {
+    const H = W.CornPlaytestV015812;
+    g.ok(H.referencedKeywords(W.CARD_DB.sylph_arc_bolt, {}).includes("Chain"), "Arc Bolt shows Chain");
+    g.ok(H.referencedKeywords({ text: "" }, { Perch: 1 }).includes("Armour"), "Perch shows Armour");
+  });
+
+  test("v0.158.12", "Perch's Armour on a Mountain shows as temporary", (g) => {
+    const state = scene();
+    const perch = unit("P1", C, { name: "Percher", keywords: { Perch: 1 } });
+    g.eq(W.CornPlaytestV015812.temporaryChips(perch).Armour, undefined, "no Armour on Plains");
+    state.terrain[W.key(C.q, C.r)] = "Mountain";
+    g.eq(W.CornPlaytestV015812.temporaryChips(perch).Armour, 1, "Armour (1) on a Mountain, shown as temporary");
   });
 
   // ---- v0.158.11 Spell Ward vs Poison ---------------------------------------------------------------

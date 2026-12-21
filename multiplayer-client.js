@@ -7,7 +7,7 @@
   const CLIENT_KEY = "corn-game-v0.111-client-id";
   const SERVER_KEY = "corn-game-v0.111-server-url";
   // v0.149.3: Resync in the turn box and card links in the Action Feed work off-turn too.
-  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn, #handPinBtn, #smControls, #fullscreenBtn, #bfRailToggle, #referenceRailV074, #cgRotatePrompt, #hand .pile-slot";
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn, #handPinBtn, #smControls, #fullscreenBtn, #bfRailToggle, #referenceRailV074, #cgRotatePrompt, #hand .pile-slot, #cgPileModal, #backToRoomBtn";
   const DEV_CONTROL_SELECTOR = [
     "#drawBtn",
     "#addManaBtn",
@@ -255,6 +255,62 @@
     leaveRoom();
   }
 
+  // v0.158.12: when the match is over, the host brings every player back to this room's
+  // lobby (same code, same seats) for the next match. In the lobby the host can also
+  // change the number of seats and which are bots.
+  function matchOver() {
+    return online.active && online.roomStarted && !!(state && state.winner);
+  }
+  function resetLobby(options) {
+    if (!online.active || !online.roomCode || online.assignedPlayer !== "P1") return false;
+    if (!socketIsOpen()) { setNotice("Not connected to the room. Reconnect first.", "error"); return false; }
+    const message = { type: "RESET_LOBBY", roomCode: online.roomCode, clientId: online.clientId };
+    if (options && Number.isInteger(options.seatCount)) message.seatCount = options.seatCount;
+    if (options && Array.isArray(options.botSeats)) message.botSeats = options.botSeats;
+    try { send(message); return true; } catch (error) { setNotice(error.message || "Couldn't reach the room.", "error"); return false; }
+  }
+  function backToRoom() {
+    if (!matchOver()) return;
+    resetLobby(null);
+  }
+  function handleLobbyReset(message) {
+    online.pendingAction = null;
+    online.canonicalSnapshot = null;
+    online.roomStarted = false;
+    document.getElementById("vicScreen")?.remove();
+    handleRoomAssignment(message);
+    online.notice = online.assignedPlayer === "P1"
+      ? "Back in room " + online.roomCode + ". Change the players if you like, then start the next match."
+      : (message.by || "The host") + " brought everyone back to room " + online.roomCode + ". Pick your deck; the host starts the next match.";
+    online.noticeState = "connected";
+    refreshOnlineUi();
+  }
+  function decorateVictoryScreen() {
+    const vic = document.getElementById("vicScreen");
+    if (!vic || !matchOver() || vic.querySelector(".vic-room")) return;
+    const series = state && state.seriesV157;
+    if (series && series.phase !== "done") return; // a best-of-3 carries on with its own buttons
+    const actions = vic.querySelector(".vic-actions");
+    if (!actions) return;
+    if (online.assignedPlayer === "P1") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "vic-room";
+      button.textContent = "Back to room " + online.roomCode;
+      button.title = "Bring every player back to this room for another match. You can change the number of players there.";
+      button.addEventListener("click", backToRoom);
+      actions.prepend(button);
+    } else {
+      const note = document.createElement("span");
+      note.className = "vic-room";
+      note.style.cssText = "align-self:center;font:600 13px system-ui,sans-serif;color:#f6ecd2";
+      note.textContent = "The host can bring everyone back to the room for another match.";
+      actions.append(note);
+    }
+  }
+  const watchVictory = function () { new MutationObserver(decorateVictoryScreen).observe(document.body, { childList: true }); };
+  if (document.body) watchVictory(); else document.addEventListener("DOMContentLoaded", watchVictory);
+
   // Tucked at the bottom of the Command Rail's Turn Actions, online only.
   function ensureCloseRoomButton() {
     const section = document.getElementById("turnActionsRailV074");
@@ -273,6 +329,19 @@
     }
     if (button.parentNode !== section) section.appendChild(button);
     button.textContent = online.roomStarted ? "End game & close room " + online.roomCode : "Close room " + online.roomCode;
+    let back = document.getElementById("backToRoomBtn");
+    if (!back) {
+      back = document.createElement("button");
+      back.id = "backToRoomBtn";
+      back.type = "button";
+      back.className = "close-room-btn back-room-btn";
+      back.style.cssText = "border-color:rgba(233,196,106,.7);background:rgba(90,70,20,.45);color:#f6e2a8";
+      back.title = "Bring every player back to this room for another match.";
+      back.addEventListener("click", backToRoom);
+    }
+    if (back.parentNode !== section) section.insertBefore(back, button);
+    back.textContent = "Back to room " + online.roomCode;
+    back.hidden = !(matchOver() && online.assignedPlayer === "P1");
   }
 
   function onRoomClosed(message) {
@@ -620,6 +689,9 @@
       case "ROOM_CREATED":
       case "ROOM_JOINED":
         handleRoomAssignment(message);
+        break;
+      case "LOBBY_RESET":
+        handleLobbyReset(message);
         break;
       case "ROOM_STATUS":
         if (typeof message.peerConnected === "boolean") online.peerConnected = message.peerConnected;
@@ -1160,7 +1232,8 @@
     const count = Number(roomSeatCount?.value || "2");
     const activeSeats = ALL_SEATS.slice(1, count);
     group.hidden = count < 3;
-    group.disabled = online.active || online.connecting;
+    group.disabled = (online.active || online.connecting) &&
+      !(online.active && online.assignedPlayer === "P1" && !online.roomStarted && !online.connecting);
     group.querySelectorAll("input").forEach(function (input) {
       input.closest("label").hidden = !activeSeats.includes(input.value);
       if (online.active) input.checked = online.botSeats.includes(input.value);
@@ -1200,9 +1273,11 @@
     const serverInput = byId("v111ServerUrl");
     if (create) create.disabled = online.active || online.connecting;
     const roomSeatCount = byId("v111RoomSeatCount");
+    // v0.158.12: in the lobby (no match running) the host may still change the seats.
+    const hostLobby = online.active && online.assignedPlayer === "P1" && !online.roomStarted && !online.connecting;
     if (roomSeatCount) {
-      roomSeatCount.disabled = online.active || online.connecting;
-      if (online.active) roomSeatCount.value = String(online.seatCount);
+      roomSeatCount.disabled = (online.active || online.connecting) && !hostLobby;
+      if (online.active && document.activeElement !== roomSeatCount) roomSeatCount.value = String(online.seatCount);
     }
     refreshOnlineBotOptions(roomSeatCount);
     refreshSkipButton();
@@ -1314,7 +1389,20 @@
     byId("v111CopyInviteBtn").addEventListener("click", copyInvite);
     byId("v111ReconnectBtn").addEventListener("click", reconnectNow);
     byId("v111LeaveRoomBtn").addEventListener("click", leaveRoom);
-    byId("v111RoomSeatCount").addEventListener("change", refreshOnlineUi);
+    byId("v111RoomSeatCount").addEventListener("change", function () {
+      if (online.active && online.assignedPlayer === "P1" && !online.roomStarted) {
+        const seatCount = parseInt(byId("v111RoomSeatCount").value, 10) || 2;
+        resetLobby({ seatCount: seatCount, botSeats: seatCount > 2 ? online.botSeats.filter(function (seat) { return ALL_SEATS.slice(1, seatCount).includes(seat); }) : [] });
+      }
+      refreshOnlineUi();
+    });
+    const botGroup = byId("v112OnlineBotSeats");
+    if (botGroup) botGroup.addEventListener("change", function () {
+      if (!(online.active && online.assignedPlayer === "P1" && !online.roomStarted)) return;
+      const botSeats = [...botGroup.querySelectorAll("input:checked")].map(function (input) { return input.value; })
+        .filter(function (seat) { return ALL_SEATS.slice(1, online.seatCount).includes(seat); });
+      resetLobby({ seatCount: online.seatCount, botSeats: botSeats });
+    });
     byId("v111RoomCodeInput").addEventListener("input", function (event) {
       event.target.value = normalizeRoomCode(event.target.value);
     });
@@ -1518,6 +1606,8 @@
     joinRoom: joinRoom,
     leaveRoom: leaveRoom,
     closeRoom: closeRoom,
+    resetLobby: resetLobby,
+    backToRoom: backToRoom,
     reconnect: reconnectNow,
     // v0.145: send a state change made outside a click (the host's match start
     // after an online draft, which finishes asynchronously).

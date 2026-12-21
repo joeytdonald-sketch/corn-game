@@ -73,6 +73,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/ally-buffs.js",
   "/phone-fit.js",
   "/playtest-v01589.js",
+  "/playtest-v015812.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",
@@ -544,6 +545,24 @@ export function createServer(options = {}) {
           }
           const notice = { type: "ROOM_CLOSED", roomCode: result.roomCode, by: result.player };
           for (const connection of new Set([socket, ...result.connections])) sendJson(connection, notice);
+          break;
+        }
+        case "RESET_LOBBY": {
+          // v0.158.12: the host brings everyone back to the room after a match (or changes its seats).
+          const membership = requireSocketMembership(socket, message.roomCode);
+          const result = roomManager.resetLobby({
+            roomCode: membership.roomCode,
+            clientId: membership.clientId,
+            seatCount: message.seatCount ?? null,
+            botSeats: message.botSeats ?? null
+          });
+          const room = roomManager.requireRoom(result.roomCode);
+          for (const connection of roomManager.connections(result.roomCode)) {
+            const viewer = socketMembership.get(connection)?.assignedPlayer;
+            if (!viewer) continue;
+            sendJson(connection, { type: "LOBBY_RESET", by: result.player, ...roomManager.membershipResult(room, viewer, true) });
+          }
+          broadcastStatus(result.roomCode);
           break;
         }
         case "SEAT_CHOICE": {
