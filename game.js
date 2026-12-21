@@ -8878,6 +8878,11 @@ function v062DrawReadyMarkers() {
 
 function v062MaybeShowWinPrompt() {
   let prompt = document.getElementById('v062WinPrompt');
+  // v0.158.17: match logs upload automatically (match-upload.js) and the victory screen
+  // covers the end of a match, so this old export prompt is retired. It used to stay
+  // stuck in the corner after going back to the room.
+  if (prompt) prompt.remove();
+  return;
   if (!state?.winner) { if (prompt) prompt.remove(); return; }
   if (!prompt) {
     prompt = document.createElement('div');

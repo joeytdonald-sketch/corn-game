@@ -18,6 +18,9 @@ changes; the last number goes up for fixes only.
   attack a Taunt Unit, but it can now move (including out of range) and use
   its abilities. Before, it couldn't move at all, which played like a Stun.
   Taunt and Taunted texts say so.
+- The old "Export Match Log" box that stayed in the bottom-right corner after a
+  match (even back in the room) is gone: logs upload automatically. The small
+  ⤓ Log button in the side panel still downloads one by hand.
 
 ## v0.158.16
 
