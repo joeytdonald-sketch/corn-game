@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.18
+
+- **Legion's March reworked** (playtest: it won Humanum vs Sylphs in one turn,
+  taking Zephyra from 9 to 0 with trample damage, crush damage and a free +2
+  attack). Now 6 Mana (was 7). The line forms and marches up to 3 hexes; enemy
+  Units in its path are pushed back ahead of it, 1 hex per step, and take 1
+  damage once (was 2 per push, or 4 if crushed). An enemy that can't be pushed
+  stops the line. No automatic attacks: the line's Units keep their AP and
+  attack as normal afterwards. The line still gains Armour (1) until your next
+  turn.
+
 ## v0.158.17
 
 - **Taunt only limits attacks.** A Unit in range of an enemy Taunt may only

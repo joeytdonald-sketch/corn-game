@@ -915,28 +915,30 @@
     g.eq(behind, false, "no Unit stands behind another (it is a line, not a column)");
   });
 
-  test("v0.158.9", "Legion's March tramples: push and 2 damage, or 4 if it can't be pushed", (g) => {
+  test("v0.158.18", "Legion's March pushes enemies ahead of the line, 1 damage once", (g) => {
     const state = scene();
     const { row, dir, leader } = legionScene(state);
     const a = step(row[0].pos, dir);
     const pushed = unit("P2", a, { name: "Pushed", health: 9, attack: 0 });
-    const wallAt = step(a, dir);
-    unit("P1", step(wallAt, dir), { name: "Blocker", health: 9 }); // not in the line: halts it after
-    const start = { ...pushed.pos };
+    const start = { ...row[0].pos };
     castOn(state, "humanum_legions_march", leader, row[0]);
-    g.ok(pushed.health <= 7 || !pushed.alive, `trampled enemy took damage (${pushed.health})`);
-    g.ok(!pushed.alive || W.distance(start, pushed.pos) >= 1, "and was pushed on");
+    g.eq(pushed.health, 8, "the displaced enemy took exactly 1 damage");
+    g.eq(W.distance(start, row[0].pos), 3, "the line still marched 3 hexes");
+    g.eq(W.distance(a, pushed.pos), 3, "it was pushed ahead of the line, 3 hexes");
+    g.eq(W.CARD_DB.humanum_legions_march.cost, 6, "Legion's March costs 6");
   });
 
-  test("v0.158.9", "Legion's March attacks at +2 and locks shields until the next turn", (g) => {
+  test("v0.158.18", "Legion's March makes no free attacks; the line keeps its AP and locks shields", (g) => {
     const state = scene();
     const { row, dir, leader } = legionScene(state);
     const ahead = step(step(step(step(row[0].pos, dir), dir), dir), dir);
     const foe = unit("P2", ahead, { name: "Foe", health: 20, attack: 0 });
     row[0].attack = 3;
+    row.forEach((u) => { u.remainingAP = u.move; });
     castOn(state, "humanum_legions_march", leader, row[0]);
-    g.eq(20 - foe.health >= 5, true, `the first Unit hit for 3+2 (foe at ${foe.health}/20)`);
-    g.eq(row[0].attack, 3, "the +2 was only for that attack");
+    g.eq(foe.health, 20, "no automatic attack");
+    g.ok(row.every((u) => u.remainingAP === u.move), "the line keeps its AP");
+    g.ok(W.legalAttacks(row[0]).some((u) => u.id === foe.id), "and can attack as normal afterwards");
     g.ok(row.every((u) => (u.keywords?.Armour || 0) >= 1), "the line has Armour");
     W.startTurn("P2"); W.startTurn("P1");
     g.ok(row.every((u) => !u.keywords?.Armour), "Armour drops at the owner's next turn");
