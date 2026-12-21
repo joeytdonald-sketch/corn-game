@@ -12,6 +12,28 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.21
+
+- **Planner bot fixes** (playtest: the Nereid bot held its Flood spells all game
+  with 8 Mana spare; sims: bots ended turns with full hands and never finished a
+  Leader).
+  - Terrain now counts in the bot's score: Nereids value Water and Flood under and
+    around their Units, Elphin value Forest, and fire on the ground is worth
+    something when enemies stand in it. Flood spells used to look like lost Mana.
+  - The search tried every Unit's moves before any card and ran out of time on a big
+    board, so three-click Spells were never tried. Cards and abilities now go first,
+    each choice gets a fair share of the time (at least 10 ms), duplicate cards are
+    searched once, and the thinking time is longer (Normal 160 → 400 ms, Hard
+    380 → 800 ms).
+  - Urgency: after round 6, pushing toward and damaging the enemy Leader is worth
+    more each round, so bot games stop stalling at a standoff. Units now earn credit
+    for being close to the enemy Leader instead of a penalty for being far, so a
+    fresh Unit in the back row is never worth less than keeping the card.
+  - On a slow device each choice still gets at least 6 trials (a three-click Spell
+    needs three), with a hard cap of three times the budget.
+  - Sims (one game per pairing, every Leader twice): Leader kills went from 0 of 3
+    games to 7 of 10, and no bot ended a game holding more than 7 cards (before: 20).
+
 ## v0.158.20
 
 - **Graveyard and Deck window shows the card you click** (playtest: clicking a

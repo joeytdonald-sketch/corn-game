@@ -28,8 +28,10 @@
   const LEVELS = {
     classic: { label: "Classic" },
     easy: { label: "Easy", depth: 1, beam: 0, reply: false, noise: 8, budgetMs: 60 },
-    normal: { label: "Normal", depth: 2, beam: 5, reply: false, noise: 0, budgetMs: 160 },
-    hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 380 }
+    // v0.158.21: budgets raised (160 → 400, 380 → 800). Late in a game a trial costs ~3 ms, so
+    // 160 ms gave a hand of 17 cards about one trial each and three-click Spells were never tried.
+    normal: { label: "Normal", depth: 2, beam: 5, reply: false, noise: 0, budgetMs: 400 },
+    hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 800 }
   };
   const PERSONALITIES = {
     tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60 },
@@ -173,12 +175,23 @@
   function expand(node, opts = {}) {
     const results = [];
     const deadline = opts.deadline || Infinity;
+    let rootDeadline = deadline;
+    // Each starting choice gets a few trials however slow the device is (a three-click Spell
+    // needs three), up to a hard cap of three times the budget.
+    const MIN_ROOT_TRIALS = 6;
+    const hardDeadline = deadline === Infinity ? Infinity : deadline + Math.max(0, deadline - performance.now()) * 2;
+    let rootStart = 0;
+    const outOfTime = () => {
+      const now = performance.now();
+      if (now > hardDeadline) return true;
+      return now > rootDeadline && trialCount - rootStart >= MIN_ROOT_TRIALS;
+    };
     const seenKeys = opts.seenKeys || new Set();
     const rootKey = sandbox(() => { load(node); return stateKey(); });
     const me = node.s.activePlayer;
 
     const explore = (steps, clicksLeft) => {
-      if (performance.now() > deadline) return;
+      if (outOfTime()) return;
       const outcome = sandbox(() => {
         load(node);
         trialCount += 1;
@@ -225,9 +238,11 @@
         if (canAbility) roots.push([{ t: "unit", id: u.id }, { t: "ability" }]);
       }
       const player = s.players[me];
+      const seenCards = new Set();
       (player.hand || []).forEach((id, index) => {
         const card = CARD_DB[id];
-        if (!card) return;
+        if (!card || seenCards.has(id)) return; // two copies of a card are the same choice
+        seenCards.add(id);
         const opts = window.CornMechanics156?.optionsOf(card) || [];
         const strainable = opts.some((o) => o.id === "strain");
         const cost = (card.cost || 0) - (strainable ? 2 : 0);
@@ -238,7 +253,19 @@
         if (card.recycleV156 && (player.manaCurrent || 0) >= card.recycleV156) roots.push([{ t: "recycle", index }]);
       });
     }
-    for (const steps of roots) explore(steps, MAX_CLICKS);
+    // v0.158.21 (sims: from round 9 the bot ended turns with 8 Mana and five playable cards):
+    // every Unit's moves were searched before any card, and a big board used the whole time
+    // budget first. Cards and abilities now go first, and each starting choice gets a fair
+    // share of the time that is left, so nothing is skipped just for coming last.
+    const rank = (steps) => (steps[0].t === "unit" && steps.length === 1 ? 1 : 0);
+    roots.sort((a, b) => rank(a) - rank(b));
+    for (let i = 0; i < roots.length; i++) {
+      const now = performance.now();
+      if (now > hardDeadline) break;
+      rootDeadline = deadline === Infinity ? Infinity : Math.min(deadline, now + Math.max(10, (deadline - now) / (roots.length - i)));
+      rootStart = trialCount;
+      explore(roots[i], MAX_CLICKS);
+    }
     return results;
   }
   function isFightClick(node, unitId, click) {
@@ -316,14 +343,21 @@
     for (const u of foes) if (dist(u.pos, myLeader.pos) <= 2) score -= w.threat;
 
     // Pressure on the nearest enemy Leader, and closing the distance.
+    // v0.158.21 (sims: both armies parked 5–12 hexes from the enemy Leader until round 30):
+    // the longer the game runs, the more closing in and Leader damage are worth.
+    const urgency = 1 + Math.min(3, Math.max(0, ((s.turnNumber || 1) - 6) * 0.3));
+    for (const l of foeLeaders) score -= l.health * w.enemyLeader * (urgency - 1) * 0.5 / Math.max(1, foeLeaders.length);
     if (foeLeaders.length) {
       const target = foeLeaders.slice().sort((a, b) => a.health - b.health || dist(myLeader.pos, a.pos) - dist(myLeader.pos, b.pos))[0];
       const pressure = reachDamage(mine.filter((u) => u.type !== "Leader"), target);
-      score += pressure * w.pressure;
+      score += pressure * w.pressure * urgency;
       if (pressure >= target.health) score += w.kill * 0.5;
+      // Credit for being close rather than a penalty for being far: a penalty made a fresh
+      // Unit in the back row cost more than it was worth, so late in a game (with urgency)
+      // the bot stopped deploying (sims: Darius ended games holding 20 cards).
       for (const u of mine) {
         if (u.type === "Leader") continue;
-        score -= dist(u.pos, target.pos) * w.advance;
+        score += Math.max(0, 14 - dist(u.pos, target.pos)) * w.advance * urgency;
       }
     }
 
@@ -338,9 +372,63 @@
       if (dist(u.pos, { q: 0, r: 0 }) <= 2) score += (u.owner === me ? 1 : -1 / Math.max(1, seats.length)) * w.heart;
     }
 
+    score += terrainScore(s, me, mine, foes);
+
     const player = s.players[me];
     score += (player.hand || []).length * w.hand;
     score += (player.manaCurrent || 0) * w.mana;
+    return score;
+  }
+
+  // v0.158.21 (playtest: the Nereid bot held Rising Tide, Call the Flood and The Sea
+  // Remembers all game with 8 Mana spare): terrain had no value, so a Flood spell only
+  // looked like lost Mana. Now the score counts the ground each side fights on:
+  //   Nereids: Water and Flood under and around their Units (Waterwalk, Submerge, Absorb,
+  //   Tide Surge and Thalassa's heal all want it).
+  //   Flame: an enemy standing in (or next to) your fire is worth something, yours in theirs costs.
+  //   Elphin: Units in or next to Forest (Forestwalk, Rootcall, Cloak).
+  function terrainScore(s, me, mine, foes) {
+    const t = s.terrain || {};
+    const at = (q, r) => t[q + "," + r] || "Plains";
+    const wet = (q, r) => { const x = at(q, r); return x === "Water" || x === "Flood"; };
+    const faction = s.players?.[me]?.faction;
+    const around = (u, radius, test) => {
+      let n = 0;
+      for (let dq = -radius; dq <= radius; dq++) {
+        for (let dr = Math.max(-radius, -dq - radius); dr <= Math.min(radius, -dq + radius); dr++) {
+          if ((dq || dr) && test(u.pos.q + dq, u.pos.r + dr)) n += 1;
+        }
+      }
+      return n;
+    };
+    let score = 0;
+    if (faction === "Nereids") {
+      const near = new Set();
+      for (const u of mine) {
+        if (wet(u.pos.q, u.pos.r)) score += u.type === "Leader" ? 3 : 2;
+        for (let dq = -2; dq <= 2; dq++) for (let dr = Math.max(-2, -dq - 2); dr <= Math.min(2, -dq + 2); dr++) {
+          const q = u.pos.q + dq, r = u.pos.r + dr;
+          if (wet(q, r)) near.add(q + "," + r);
+        }
+      }
+      score += Math.min(14, near.size) * 0.7;
+    }
+    if (faction === "Elphin") {
+      for (const u of mine) if (at(u.pos.q, u.pos.r) === "Forest" || around(u, 1, (q, r) => at(q, r) === "Forest")) score += 0.8;
+    }
+    const flames = s.flames || {};
+    if (Object.keys(flames).length) {
+      const fireOf = (q, r) => flames[q + "," + r];
+      for (const u of foes) {
+        const f = fireOf(u.pos.q, u.pos.r);
+        if (f && f.by === me) score += 2.4;
+        else if (around(u, 1, (q, r) => fireOf(q, r)?.by === me)) score += 0.6;
+      }
+      for (const u of mine) {
+        const f = fireOf(u.pos.q, u.pos.r);
+        if (f && f.by && f.by !== me) score -= 2.4;
+      }
+    }
     return score;
   }
 
