@@ -21,6 +21,7 @@ changes; the last number goes up for fixes only.
 - The old "Export Match Log" box that stayed in the bottom-right corner after a
   match (even back in the room) is gone: logs upload automatically. The small
   ⤓ Log button in the side panel still downloads one by hand.
+- Art for the seven v0.158.15 removal Spells (all 270 cards now have art).
 
 ## v0.158.16
 
