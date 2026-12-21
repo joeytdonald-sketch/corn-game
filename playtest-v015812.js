@@ -189,6 +189,23 @@
       #cgPileModal .pm-card b { display: block; font-size: 12px; margin-top: 4px; }
       #cgPileModal .pm-card span { font-size: 10.5px; color: #bfae86; }
       #cgPileModal .pm-empty { padding: 20px 14px; color: #bfae86; }
+      #cgPileModal .pm-box { width: min(1040px, 96vw); }
+      #cgPileModal .pm-body { display: flex; min-height: 0; flex: 1; }
+      #cgPileModal .pm-body .pm-grid { flex: 1; min-width: 0; }
+      #cgPileModal .pm-detail { width: 300px; flex: none; overflow: auto; padding: 12px 14px 14px; border-left: 1px solid rgba(214,190,140,.3); background: rgba(0,0,0,.18); }
+      #cgPileModal .pm-detail.pm-blank { display: flex; align-items: center; justify-content: center; color: #bfae86; font-size: 13px; text-align: center; }
+      #cgPileModal .pm-detail img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; display: block; }
+      #cgPileModal .pm-detail h4 { margin: 8px 0 2px; font-size: 17px; color: #f6e7b8; }
+      #cgPileModal .pm-d-type { font-size: 12px; color: #c9b27c; text-transform: uppercase; letter-spacing: .05em; }
+      #cgPileModal .pm-d-stats { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+      #cgPileModal .pm-d-stats span { padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.07); font-size: 12px; }
+      #cgPileModal .pm-d-stats b { color: #ffe08a; }
+      #cgPileModal .pm-d-kws { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+      #cgPileModal .pm-d-kws span { font-size: 11px; padding: 1px 7px; border-radius: 9px; background: rgba(240,209,130,.14); border: 1px solid rgba(240,209,130,.25); }
+      #cgPileModal .pm-d-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+      #cgPileModal .pm-d-flav { margin-top: 8px; font-size: 12px; font-style: italic; color: #bfae86; }
+      #cgPileModal .pm-card.pm-on { border-color: #f0d182; background: rgba(240,209,130,.16); }
+      @media (max-width: 700px) { #cgPileModal .pm-body { flex-direction: column-reverse; } #cgPileModal .pm-detail { width: auto; border-left: 0; border-top: 1px solid rgba(214,190,140,.3); max-height: 46vh; } #cgPileModal .pm-detail img { width: 40%; float: left; margin-right: 10px; } }
     `;
     document.head.appendChild(style);
   }
@@ -196,6 +213,31 @@
   function closePiles() {
     document.getElementById("cgPileModal")?.remove();
     pileView = null;
+  }
+  // v0.158.20 (playtest: "you can click a card but can't review it, clicking brings you back to
+  // the board"): the window shows the clicked card in full, beside the list.
+  function detailHtml(id) {
+    const card = cardOf(id);
+    if (!card) return `<div class="pm-detail pm-blank">Click a card to read it here.</div>`;
+    const big = card.artOnlySrc || card.vanity?.art?.src || artOf(card);
+    const stats = card.type === "Unit" || card.type === "Leader"
+      ? [["Attack", card.attack], ["Health", card.health], ["Move", card.move], ["Range", card.range || 1]]
+      : card.type === "Spell" ? [["Range", card.needsNoTarget ? "none" : (typeof spellRangeFor === "function" ? (() => { try { return spellRangeFor(card); } catch { return 2; } })() : 2)]] : [];
+    const db = window.KEYWORD_DB || {};
+    const kws = Object.entries(card.keywords || card.grants?.keywords || {}).filter(([, v]) => v)
+      .map(([k, v]) => `<span title="${esc(db[k]?.text || "")}">${esc(db[k]?.label || k)}${typeof v === "number" && v > 1 ? ` (${v})` : ""}</span>`).join("");
+    const type = [card.faction, card.type, card.cost != null ? `${card.cost} Mana` : ""].filter(Boolean).join(" · ");
+    return `<div class="pm-detail">${big ? `<img src="${esc(big)}" alt="">` : ""}<h4>${esc(card.name || id)}</h4><div class="pm-d-type">${esc(type)}</div>` +
+      (stats.length ? `<div class="pm-d-stats">${stats.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("")}</div>` : "") +
+      (kws ? `<div class="pm-d-kws">${kws}</div>` : "") +
+      `<div class="pm-d-text">${esc(card.text || "")}</div>${card.flavour ? `<div class="pm-d-flav">${esc(card.flavour)}</div>` : ""}</div>`;
+  }
+  function showDetail(id) {
+    const modal = document.getElementById("cgPileModal");
+    const old = modal?.querySelector(".pm-detail");
+    if (!old) return;
+    old.outerHTML = detailHtml(id);
+    modal.querySelectorAll(".pm-card").forEach((b) => b.classList.toggle("pm-on", b.dataset.pmCard === id));
   }
   function openPile(kind, seat) {
     ensureStyle();
@@ -225,8 +267,8 @@
       return `<button type="button" class="pm-card" data-pm-card="${esc(id)}">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ""}<b>${n > 1 ? `${n}× ` : ""}${esc(card.name || id)}</b><span>${esc(type)}</span></button>`;
     }).join("");
     const note = kind === "deck"
-      ? `${pile.length} card${pile.length === 1 ? "" : "s"} left, A to Z (not the order you will draw them). Click a card to see it in the preview.`
-      : `${pile.length} card${pile.length === 1 ? "" : "s"}, newest first. Click a card to see it in the preview.`;
+      ? `${pile.length} card${pile.length === 1 ? "" : "s"} left, A to Z (not the order you will draw them). Click a card to read it.`
+      : `${pile.length} card${pile.length === 1 ? "" : "s"}, newest first. Click a card to read it.`;
     let modal = document.getElementById("cgPileModal");
     if (!modal) {
       modal = document.createElement("div");
@@ -236,7 +278,7 @@
       document.body.appendChild(modal);
     }
     modal.innerHTML = `<div class="pm-box"><div class="pm-head"><h3>${kind === "deck" ? "Your Deck" : "Graveyard"}</h3>${tabs}<button type="button" class="pm-close" aria-label="Close">×</button></div>` +
-      `<div class="pm-note">${note}</div>${cards ? `<div class="pm-grid">${cards}</div>` : `<div class="pm-empty">No cards here yet.</div>`}</div>`;
+      `<div class="pm-note">${note}</div>${cards ? `<div class="pm-body"><div class="pm-grid">${cards}</div>${detailHtml(null)}</div>` : `<div class="pm-empty">No cards here yet.</div>`}</div>`;
     modal.querySelector(".pm-close")?.focus();
   }
   document.addEventListener("click", (event) => {
@@ -247,7 +289,11 @@
     const tab = event.target.closest("[data-pm-seat]");
     if (tab) { openPile("graveyard", tab.dataset.pmSeat); return; }
     const card = event.target.closest("[data-pm-card]");
-    if (card) window.CornActionFeed?.showCard?.(card.dataset.pmCard, { label: pileView?.kind === "deck" ? "In your deck" : `${pileView?.seat || ""} Graveyard` });
+    if (card) {
+      showDetail(card.dataset.pmCard);
+      // Also pin it in the side preview, so it is still there after the window closes.
+      window.CornActionFeed?.showCard?.(card.dataset.pmCard, { label: pileView?.kind === "deck" ? "In your deck" : `${pileView?.seat || ""} Graveyard` });
+    }
   }, true);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && document.getElementById("cgPileModal")) closePiles();

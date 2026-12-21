@@ -111,7 +111,7 @@
   // Clicking anywhere else (board, hand, buttons) goes back to the normal preview.
   document.addEventListener("click", (event) => {
     // Clicks inside the previews (scrolling, reading) keep the card shown.
-    if (!pinned || event.target?.closest?.("#actionFeed, #bfSide .bs-preview, #selectedShowcase")) return;
+    if (!pinned || event.target?.closest?.("#actionFeed, #bfSide .bs-preview, #selectedShowcase, #cgPileModal")) return;
     showCard(null);
   }, true);
 

@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.20
+
+- **Graveyard and Deck window shows the card you click** (playtest: clicking a
+  card sent you back to the board with nothing to read). The window now has a
+  reading pane beside the list: full art, type and cost, stats, keywords (hover
+  for the rule) and the whole rules text. The card also stays pinned in the side
+  preview after the window closes.
+
 ## v0.158.19
 
 - **Shield is about facing** (playtest: Humanum walls with Shield and stacked
