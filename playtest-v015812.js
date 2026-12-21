@@ -79,11 +79,46 @@
     if (!unit?.pos || typeof distance !== "function") return false;
     return state.units.some((e) => e && e.alive && e.owner !== unit.owner && e.pos && distance(e.pos, unit.pos) <= 1);
   }
+  // ---- Submerge (v0.158.13): the Nereids' Cloak, only in Water or Flood ---------------------
+  // A Nereid Unit printed with Cloak has Submerge instead. Submerged, it counts as Cloaked
+  // (so every Cloak rule applies: targeting, the bot, an enemy next to it, Silence, Purge).
+  const SUBMERGE_TEXT = "Cloak while on Water or Flood: can't be attacked or targeted by enemies, except while an enemy is next to it (within 1 tile). Attacking breaks it until the start of your next turn.";
+  setKeyword("Submerge", "Status", SUBMERGE_TEXT);
+  if (typeof CARD_DB !== "undefined") {
+    for (const card of Object.values(CARD_DB)) {
+      if (!card || card.faction !== "Nereids" || card.type !== "Unit" || !card.keywords?.Cloak) continue;
+      const { Cloak, ...rest } = card.keywords;
+      card.keywords = { ...rest, Submerge: Cloak };
+      if (card.text) card.text = card.text.replace(/\bCloak\b/g, "Submerge");
+    }
+  }
+  const inWater = (unit) => {
+    const t = unit?.pos && typeof terrainAt === "function" ? terrainAt(unit.pos) : null;
+    return t === Terrain.WATER || t === Terrain.FLOOD;
+  };
+  function submerged(unit) {
+    if (!unit || !unit.alive || !unit.keywords?.Submerge) return false;
+    if (typeof isSilenced === "function" && isSilenced(unit)) return false;
+    if (unit.statuses?.CloakSuppressed) return false;
+    return inWater(unit);
+  }
   const previousKeywordValue = keywordValue;
   keywordValue = function (unit, name) {
-    const value = previousKeywordValue.apply(this, arguments);
+    let value = previousKeywordValue.apply(this, arguments);
+    if (name === "Cloak" && !(value > 0) && submerged(unit)) value = 1;
     if (name === "Cloak" && value > 0 && unit && spotted(unit)) return 0;
     return value;
+  };
+  // Attacking breaks Submerge until the owner's next turn, like Cloak (the same reveal status).
+  const previousResolveAttack = resolveAttack;
+  resolveAttack = function (attacker) {
+    const was = !!attacker && attacker.keywords?.Submerge && submerged(attacker);
+    const result = previousResolveAttack.apply(this, arguments);
+    if (was && attacker.alive && !attacker.statuses?.CloakSuppressed) {
+      attacker.statuses.CloakSuppressed = { name: "CloakSuppressed", value: 1, duration: null, revealedByAttack: true };
+      if (typeof log === "function") log(`${attacker.name} attacks and surfaces until its next turn.`);
+    }
+    return result;
   };
 
   // ---- card preview helpers -----------------------------------------------------------------
@@ -260,5 +295,5 @@
     setTimeout(hideServer, 500);
   }
 
-  window.CornPlaytestV015812 = { version: "0.158.12", hasteCards: HASTE_CARDS, arriving, spotted, referencedKeywords, temporaryChips, openPile, closePiles, liftDock };
+  window.CornPlaytestV015812 = { version: "0.158.12", hasteCards: HASTE_CARDS, arriving, spotted, submerged, referencedKeywords, temporaryChips, openPile, closePiles, liftDock };
 })();

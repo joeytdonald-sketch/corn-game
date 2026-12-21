@@ -997,6 +997,27 @@
     g.ok(/next to it/.test(W.KEYWORD_DB.Cloak.text), "Cloak's text says so");
   });
 
+  test("v0.158.13", "Nereid Submerge is Cloak only in Water or Flood, and attacking surfaces it", (g) => {
+    const state = scene();
+    const eel = W.CARD_DB.nereid_eel_assassin;
+    g.ok(eel.keywords.Submerge && !eel.keywords.Cloak, "Eel Assassin has Submerge, not Cloak");
+    g.ok(/Submerge/.test(eel.text) && !/Cloak/.test(eel.text), `its text says Submerge (${eel.text})`);
+    const far = step(step(C, 0), 0);
+    const sneak = unit("P2", far, { name: "Eel", range: 2, keywords: { Submerge: 1 } });
+    const archer = unit("P1", C, { name: "Archer", range: 3, attack: 1 });
+    g.eq(W.hasKeyword(sneak, "Cloak"), false, "on Plains it can be seen");
+    state.terrain[W.key(far.q, far.r)] = "Water";
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "on Water it is hidden");
+    g.eq(W.legalAttacks(archer).some((t) => t.id === sneak.id), false, "the archer can't target it");
+    state.terrain[W.key(far.q, far.r)] = "Flood";
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "on Flood too");
+    state.activePlayer = "P2"; sneak.remainingAP = 2; sneak.attacksMade = 0;
+    W.attackUnit(sneak, archer);
+    g.eq(W.hasKeyword(sneak, "Cloak"), false, "attacking surfaces it");
+    W.startTurn("P1"); W.startTurn("P2");
+    g.eq(W.hasKeyword(sneak, "Cloak"), true, "submerged again on its next turn");
+  });
+
   test("v0.158.12", "The preview names keywords from the card's text and from other keywords", (g) => {
     const H = W.CornPlaytestV015812;
     g.ok(H.referencedKeywords(W.CARD_DB.sylph_arc_bolt, {}).includes("Chain"), "Arc Bolt shows Chain");

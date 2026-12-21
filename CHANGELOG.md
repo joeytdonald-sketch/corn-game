@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.14
+
+- **Submerge** (Nereids): the five Nereid Units printed with Cloak (Eel
+  Assassin, Abyssal Assassin, Ink Shade, Wreck Siren, Moray Ambusher) have
+  Submerge instead. It is Cloak only while the Unit stands on Water or Flood:
+  can't be attacked or targeted, except while an enemy is next to it.
+  Attacking surfaces it until its next turn; Silence, Purge and the rest work
+  as on Cloak.
+
 ## v0.158.13
 
 - **Haste** on seven fast attackers, mostly Humanum knights and the Daemon
