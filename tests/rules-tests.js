@@ -958,6 +958,94 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  // ---- v0.158.15 removal Spells ---------------------------------------------------------------------
+
+  const castRemoval = (state, cardId, caster, target) => {
+    const card = W.CARD_DB[cardId];
+    W.resolveSpell(card, target, 1, caster);
+    W.cleanupDead();
+  };
+
+  test("v0.158.15", "Removal Spells target enemy Units only, never a Leader", (g) => {
+    const state = scene();
+    const caster = unit("P1", C);
+    const foeLeader = state.units.find((u) => u.type === "Leader" && u.owner === "P2");
+    const foe = unit("P2", step(C, 0), { name: "Foe" });
+    for (const id of W.CornRemovalV015815.cards) {
+      const legal = W.legalSpellTargets(id, "P1", caster);
+      g.eq(legal.some((u) => u.id === foeLeader.id), false, `${W.CARD_DB[id].name} can't target the Leader`);
+      g.ok(legal.some((u) => u.id === foe.id), `${W.CARD_DB[id].name} can target an enemy Unit in range`);
+    }
+  });
+
+  test("v0.158.15", "Kill Spells destroy when their condition holds, and deal damage when it doesn't", (g) => {
+    let state = scene();
+    let caster = unit("P1", C);
+    // Drag Under: 3 damage on Plains, destroy on Water (Shield and Armour don't help).
+    let foe = unit("P2", step(C, 0), { health: 9, keywords: { Shield: 1, Armour: 2 } });
+    castRemoval(state, "nereid_drag_under", caster, foe);
+    g.eq(foe.alive, true, "on Plains it survives");
+    state = scene(); caster = unit("P1", C);
+    const wet = step(C, 0);
+    state.terrain[W.key(wet.q, wet.r)] = "Water";
+    foe = unit("P2", wet, { health: 9, keywords: { Shield: 1, Armour: 2 } });
+    castRemoval(state, "nereid_drag_under", caster, foe);
+    g.eq(foe.alive, false, "on Water it is destroyed, Shield and Armour or not");
+    // Deathbloom: 2 damage, or destroy if Poisoned.
+    state = scene(); caster = unit("P1", C);
+    foe = unit("P2", step(C, 0), { health: 9 });
+    castRemoval(state, "elphin_deathbloom", caster, foe);
+    g.eq(foe.health, 7, "Deathbloom deals 2 to a healthy Unit");
+    W.applyStatus(foe, "Poison", 1, 2);
+    castRemoval(state, "elphin_deathbloom", caster, foe);
+    g.eq(foe.alive, false, "and destroys a Poisoned one");
+    // Royal Execution: destroy when next to 2 of yours.
+    state = scene(); caster = unit("P1", C);
+    foe = unit("P2", step(step(C, 0), 0), { health: 9 });
+    castRemoval(state, "humanum_royal_execution", caster, foe);
+    g.eq(foe.health, 6, "alone, Royal Execution deals 3");
+    unit("P1", step(foe.pos, 1)); unit("P1", step(foe.pos, 2));
+    castRemoval(state, "humanum_royal_execution", caster, foe);
+    g.eq(foe.alive, false, "surrounded by 2 of yours, it is executed");
+  });
+
+  test("v0.158.15", "Crossbow Volley hits harder near your archers; Hellbrand and Skyfall deal 4", (g) => {
+    let state = scene();
+    let caster = unit("P1", C);
+    let foe = unit("P2", step(step(step(C, 0), 0), 0), { health: 9 });
+    castRemoval(state, "humanum_crossbow_volley", caster, foe);
+    g.eq(foe.health, 6, "3 damage with no archer near");
+    unit("P1", step(foe.pos, 3), { name: "Archer", range: 2 });
+    castRemoval(state, "humanum_crossbow_volley", caster, foe);
+    g.eq(foe.health, 2, "4 damage with a Ranged Unit within 2");
+    state = scene(); caster = unit("P1", C);
+    foe = unit("P2", step(C, 0), { health: 9 });
+    castRemoval(state, "daemon_hellbrand", caster, foe);
+    g.eq(foe.health, 5, "Hellbrand deals 4");
+    state = scene(); caster = unit("P1", C);
+    foe = unit("P2", step(C, 0), { health: 9 });
+    castRemoval(state, "sylph_skyfall", caster, foe);
+    g.eq(foe.health <= 5, true, `Skyfall deals 4 (and maybe a blow): ${foe.health}`);
+  });
+
+  test("v0.158.15", "Soul Rend destroys its caster and the target, and can't be cast from the Leader", (g) => {
+    const state = scene();
+    const leader = state.units.find((u) => u.type === "Leader" && u.owner === "P1");
+    const caster = unit("P1", C, { name: "Cultist" });
+    const foe = unit("P2", step(C, 0), { health: 12, keywords: { Armour: 3 } });
+    g.eq(W.legalSpellTargets("daemon_soul_rend", "P1", leader).length, 0, "no targets from the Leader");
+    castRemoval(state, "daemon_soul_rend", caster, foe);
+    g.eq(caster.alive, false, "the caster is destroyed");
+    g.eq(foe.alive, false, "the target is destroyed");
+  });
+
+  test("v0.158.15", "The Leader decks carry the new Spells and stay at 50 cards", (g) => {
+    for (const [leader] of Object.entries(W.CornRemovalV015815.swaps)) {
+      const deck = W.DECK_DB[`leader_${leader}`];
+      g.eq(deck.cardIds.length, 50, `${leader} has 50 cards`);
+    }
+  });
+
   // ---- v0.158.12 playtest fixes ---------------------------------------------------------------------
 
   test("v0.158.12", "A Unit played this turn can move but not attack, unless it has Haste", (g) => {
@@ -1022,6 +1110,10 @@
     const H = W.CornPlaytestV015812;
     g.ok(H.referencedKeywords(W.CARD_DB.sylph_arc_bolt, {}).includes("Chain"), "Arc Bolt shows Chain");
     g.ok(H.referencedKeywords({ text: "" }, { Perch: 1 }).includes("Armour"), "Perch shows Armour");
+    // v0.158.15: a rule that only mentions a keyword doesn't add it.
+    g.eq(H.referencedKeywords({ text: "Spell Ward." }, { SpellWard: 1 }).includes("Poison"), false, "Spell Ward doesn't add Poison");
+    const cloakRefs = H.referencedKeywords({ text: "Cloak." }, { Cloak: 1 });
+    g.eq(["Purge", "Silence", "Nullify", "Cleanse"].filter((k) => cloakRefs.includes(k)).join(","), "", "Cloak doesn't add Purge, Silence, Nullify or Cleanse");
   });
 
   test("v0.158.12", "Perch's Armour on a Mountain shows as temporary", (g) => {

@@ -12,6 +12,30 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.15
+
+- **Removal Spells.** No Spell could destroy an enemy Unit, and every damage
+  Spell could also hit the Leader, while 46 Units have 6+ Health. Seven new
+  Spells target enemy Units only (so each deals 1 more than an any-target Spell
+  of its cost), weighted by need and faction identity:
+  - Humanum: Crossbow Volley (2: 3 damage, 4 if your Ranged Unit is within 2),
+    Royal Execution (5: 3 damage, destroy if next to 2+ of your Units).
+  - Daemons: Soul Rend (3: cast from a Unit; destroy it and the target),
+    Hellbrand (3: 4 damage, set the tile aflame).
+  - Nereids: Drag Under (4: 3 damage, destroy on Water or Flood).
+  - Elphin: Deathbloom (4: 2 damage, destroy if Poisoned).
+  - Sylphs: Skyfall (4: 4 damage, then blow it 1 tile).
+  "Destroy" ignores Shield and Armour; Cloak and Submerge still hide a Unit.
+  Deck swaps (all stay at 50): Darius and Seraphine +2 Crossbow Volley +2 Royal
+  Execution; Karzul and Malgrith +2 Soul Rend +2 Hellbrand; Thalassa and Ondine
+  +2 Drag Under; Nyxa +2 Deathbloom; Zephyra +2 Skyfall. Out: cheap filler
+  bodies (Shield Bearer, War Engineer, Temple Acolyte, Field Chaplain, Ashborn
+  Thrall, Brimstone Brute, Ember Whelp, Imp Trickster, Shellback Turtle,
+  Sentinel, Leafshot Novice, Zephyr Sprite).
+- Card preview: a keyword's rule only adds a chip for a keyword it grants
+  ("Armour (1)"), not one it mentions, so Leaders no longer show Poison and
+  Cloaked Units no longer show Purge, Silence or Nullify.
+
 ## v0.158.14
 
 - **Submerge** (Nereids): the five Nereid Units printed with Cloak (Eel

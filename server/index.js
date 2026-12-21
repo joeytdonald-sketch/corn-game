@@ -74,6 +74,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/phone-fit.js",
   "/playtest-v01589.js",
   "/playtest-v015812.js",
+  "/removal-v015815.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",

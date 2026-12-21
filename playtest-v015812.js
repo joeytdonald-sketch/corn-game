@@ -128,17 +128,22 @@
     const spaced = key.replace(/([a-z])([A-Z])/g, "$1 $2");
     return spaced === key ? [key] : [key, spaced];
   };
+  // The card's own text may name any keyword. Another keyword's rule only counts when it
+  // grants one ("Armour (1)", "+1 Armour", "gains Shield"): rules that merely mention a
+  // keyword (Spell Ward names Poison, Cloak names Silence) don't put it on the card.
+  const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   function referencedKeywords(card, have) {
     const db = window.KEYWORD_DB || {};
     const owned = new Set(Object.keys(have || {}).filter((k) => have[k]));
-    const texts = [String(card?.text || "")];
-    for (const k of owned) if (db[k]?.text) texts.push(db[k].text);
-    const body = texts.join(" \n ");
+    const own = String(card?.text || "");
+    const rules = [...owned].map((k) => db[k]?.text || "").join(" \n ");
     const found = [];
     for (const key of Object.keys(db)) {
       if (owned.has(key) || SKIP.has(key) || key.length < 3) continue;
-      const hit = labelsFor(key).some((label) => new RegExp(`(^|[^A-Za-z])${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^A-Za-z]|$)`).test(body));
-      if (hit) found.push(key);
+      const labels = labelsFor(key).map(escapeRe);
+      const named = labels.some((l) => new RegExp(`(^|[^A-Za-z])${l}([^A-Za-z]|$)`).test(own));
+      const granted = labels.some((l) => new RegExp(`(\\+\\d+ ${l}\\b|\\bgains? ${l}\\b|(^|[^A-Za-z])${l} \\(\\d)`).test(rules));
+      if (named || granted) found.push(key);
       if (found.length >= 8) break;
     }
     return found;
