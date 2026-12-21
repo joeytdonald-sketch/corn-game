@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.158.17
+
+- **Taunt only limits attacks.** A Unit in range of an enemy Taunt may only
+  attack a Taunt Unit, but it can now move (including out of range) and use
+  its abilities. Before, it couldn't move at all, which played like a Stun.
+  Taunt and Taunted texts say so.
+
 ## v0.158.16
 
 - **Mana display.** Beside the Mana pips, a "Next" pill shows the Mana you will

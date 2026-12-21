@@ -32,7 +32,7 @@
   kwText("Poison", "Poison (X): takes X damage at the start of each of its owner's turns. Poison from a Unit's attack lasts 3 of those turns; a Leader's Poison, and Poison from Spells with no duration, last until Cleansed or Purged. Poison doesn't stack: a second Poison keeps the higher damage and the longer duration.");
   kwText("SlayerHeal", "Slayer: Heal (X): heals 1 every time it deals combat damage, and X more when it kills.");
   kwText("SlayerAttack", "Slayer: Attack (X): +X Attack and +1 Health each time it kills.");
-  kwText("Taunted", "Taunted: an enemy Taunt Unit is in range, so this Unit may only attack a Taunt Unit. Cleanse or Purge frees it for the rest of the turn.");
+  kwText("Taunted", "Taunted: an enemy Taunt Unit is in range, so this Unit may only attack a Taunt Unit (it can still move and use abilities). Cleanse or Purge frees it for the rest of the turn.");
   kwText("Holyfire", "Holyfire: when this Unit is healed, it deals that much damage to an enemy within 2 that you choose.");
   kwText("Grace", "Grace (Seraphine): any healing on your Units gives them Shield; healing past full Health gives +1 Attack and +1 Health, once a turn per Unit.");
   kwText("Eclipse", "Eclipse (Seraphine, 10 Mana, once a match): your healing Spells can also target enemies, dealing double their healing as damage.");

@@ -386,7 +386,7 @@ function legalMoves(unit) {
   if (canActWith(unit)) return [];
   if (unit.remainingAP <= 0) return [];
   if (unit.statuses.Root) return [];
-  if (tauntPressure(unit).length) return [];
+  // v0.158.16: Taunt only limits what a Unit may attack; it can still move and use abilities.
   return neighbors(unit.pos).filter(h => {
     if (unitAt(h)) return false;
     return movementCost(unit, h) <= unit.remainingAP;
@@ -480,7 +480,7 @@ function attackUnit(attacker, target) {
   if (attacker.remainingAP < 1) throw new Error(`${attacker.name} has no AP to attack.`);
   if (attacker.attacksMade >= 1) throw new Error(`${attacker.name} has already attacked this turn.`);
   if (distance(attacker.pos, target.pos) > attacker.range) throw new Error("Target is out of range.");
-  if (!isTauntSatisfiedByTarget(attacker, target)) throw new Error(`${attacker.name} is under Taunt pressure and must attack the Taunting Unit or forfeit.`);
+  if (!isTauntSatisfiedByTarget(attacker, target)) throw new Error(`${attacker.name} is Taunted: while an enemy Taunt Unit is in range it can only attack a Taunt Unit (it can still move and use abilities).`);
   attacker.remainingAP -= 1;
   attacker.attacksMade += 1;
   resolveAttack(attacker, target, { reactive: false });

@@ -258,6 +258,10 @@
     g.ok(throws(() => W.attackUnit(a, other)), "attacking the other Unit should be refused");
     const targets = W.legalAttacks(a).map((u) => u.id);
     g.eq(targets.join(","), taunt.id, "legal targets");
+    // v0.158.16: Taunt only limits attacks, it doesn't stop the Unit moving.
+    g.ok(W.legalMoves(a).length > 0, "a Taunted Unit can still move");
+    const away = W.legalMoves(a).find((h) => W.distance(h, taunt.pos) > 1);
+    if (away) { W.moveUnit(a, away); g.eq(W.legalAttacks(a).some((u) => u.id === taunt.id), false, "out of range, Taunt no longer applies"); }
   });
 
   test("Combat", "Killing the enemy Leader wins the game", (g) => {

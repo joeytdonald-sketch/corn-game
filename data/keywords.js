@@ -6,7 +6,7 @@ window.KEYWORD_DB = {
   Cleave: { group: "Combat", text: "Melee arc swing: also hits front-left and front-right side targets for full damage." },
   Pierce: { group: "Combat", text: "Damage continues in a straight line behind the target up to X units/hexes as printed." },
   FirstStrike: { group: "Combat", text: "Attacker deals damage before retaliation; if defender dies, no retaliation." },
-  Taunt: { group: "Control", text: "Enemies in range must attack this Unit if able or forfeit." },
+  Taunt: { group: "Control", text: "Enemies in range can only attack a Taunt Unit. They can still move and use abilities." },
   Reactive: { group: "Control", text: "Once per enemy Unit per enemy turn, attacks when that enemy moves within range." },
   Root: { group: "Status", text: "Cannot move between tiles; may still attack." },
   Stun: { group: "Status", text: "Cannot move, attack, or use actions." },

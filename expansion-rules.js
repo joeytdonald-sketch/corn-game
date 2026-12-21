@@ -645,7 +645,7 @@
   const FIXED_TEXT = {
     Cloak: ["Status", "Can't be attacked or targeted by enemy Spells. Attacking breaks Cloak until the start of your next turn. Cleanse, Purge, Silence and Nullify also suppress it. Cloak from a Spell lasts the turns stated."],
     FirstStrike: ["Combat", "When it attacks, it never takes retaliation, even if the defender survives."],
-    Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit."],
+    Taunt: ["Control", "Taunt (X): an enemy within X hexes of this Unit may only attack a Taunt Unit. It can still move and use abilities."],
     Poison: ["Status", "Poison (X): an enemy it damages in combat is Poisoned and takes X damage at the start of each of its owner's turns until Cleansed or Purged. Poison from a Spell deals X damage a turn for the number of turns shown. Poison doesn't stack: a second Poison keeps the higher damage and the longer duration of the two."],
     Shield: ["Combat", "Shield (X): attacks from its 3 front hexes deal X less damage (a hit from a Unit with Attack still deals at least 1). Facing matters."],
     Ranged: ["Combat", "Ranged (X): can attack enemies up to X hexes away; no line of sight needed. Spell range is not affected: Spells reach 2, or the range they state, plus Conduit."],
