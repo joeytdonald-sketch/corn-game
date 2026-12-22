@@ -237,5 +237,122 @@
     #msHowTo button { all: unset; cursor: pointer; padding: 9px 20px; border-radius: 8px; font-weight: 700; background: linear-gradient(#f3d27a, #c99a3a) !important; color: #1b1308 !important; }
   `;
 
-  window.CornMatchScreens = { showVs, showHowTo, seatName, mySeat, leftover };
+  // ---- v0.166 first-match hints ------------------------------------------------------------
+  // Each shows once per device, the first time its situation comes up on your turn. One at a time,
+  // at most one a turn. "Hide all tips" turns them off (Settings can turn them back on).
+  const HINT_KEY = "cornHintsSeenV166";
+  const seen = () => { try { return JSON.parse(localStorage.getItem(HINT_KEY) || "{}"); } catch { return {}; } };
+  const markSeen = (id) => { const s = seen(); s[id] = 1; localStorage.setItem(HINT_KEY, JSON.stringify(s)); };
+  const kw = (u, k) => { try { return typeof hasKeyword === "function" ? hasKeyword(u, k) : !!u.keywords?.[k]; } catch { return false; } };
+  const near = (a, b, n) => { try { return distance(a, b) <= n; } catch { return false; } };
+  const HINTS = [
+    { id: "wells", test: (me, mine) => typeof v061ManaWells === "function" && v061ManaWells().some((w) => mine.some((u) => near(u.pos, w.pos, 3))),
+      text: "<b>Mana Well nearby.</b> Start your turn with a Unit standing on a Well (the glowing flank tiles) for +1 Mana every turn." },
+    { id: "shield", test: (me, mine, foes) => foes.some((u) => kw(u, "Shield")) || mine.some((u) => kw(u, "Shield")),
+      text: "<b>Shield faces a way.</b> Attacks from the 3 hexes in front deal 2 less; from the side or behind it doesn't help. Go around it." },
+    { id: "taunt", test: (me, mine, foes) => foes.some((u) => kw(u, "Taunt")),
+      text: "<b>Taunt.</b> While your Units are in range of an enemy Taunt Unit, that's the only thing they can attack. Kill it or stay out of its range." },
+    { id: "flood", test: () => Object.values(state.terrain || {}).includes(Terrain.FLOOD),
+      text: "<b>Flood</b> counts as Water for abilities but costs no extra AP to cross. Fire boils it away; Absorb uses it up." },
+    { id: "cloak", test: (me, mine, foes) => foes.some((u) => u.statuses?.Cloak),
+      text: "<b>Cloaked</b> Units can't be picked by your Spells or abilities until the Cloak wears off. You can still attack them." },
+    { id: "stun", test: (me, mine) => mine.some((u) => u.statuses?.Stun),
+      text: "<b>Stunned.</b> One of your Units can't move, attack or act this turn. It recovers on its own." },
+    { id: "heartland", test: (me, mine) => mine.some((u) => u.type === "Leader" && window.CornLeaderPresence?.inHeartland?.(u.pos)),
+      text: "<b>The Heartland</b> is the middle of the board. Start your turn with your Leader there for +1 Mana, but it's exposed." },
+    { id: "glossary", test: () => (state.turnNumber || 0) >= 3,
+      text: "Not sure what a keyword means? Press <b>?</b> (or open Settings) for the searchable glossary." }
+  ];
+  let hintTurn = "";
+  function hintTick() {
+    if (typeof state === "undefined" || !state?.units || state.winner || localStorage.getItem("cornHintsOff") === "1") return;
+    if (window.CornSim?.running || window.top !== window || document.getElementById("msVs") || document.getElementById("msHowTo") || document.getElementById("msHint")) return;
+    const call = document.getElementById("lbTurnCall");
+    if (call && getComputedStyle(call).display !== "none" && getComputedStyle(call).visibility !== "hidden" && +getComputedStyle(call).opacity > 0.05) return;
+    if (document.getElementById("setupScreen") && !document.getElementById("setupScreen").classList.contains("hidden")) return;
+    const me = mySeat() || state.activePlayer;
+    if (state.activePlayer !== me) return;
+    const turn = `${state.matchSetup?.createdAt || ""}|${state.turnNumber}|${me}`;
+    if (hintTurn === turn) return;
+    const done = seen();
+    const mine = state.units.filter((u) => u.alive && u.owner === me);
+    const foes = state.units.filter((u) => u.alive && u.owner !== me);
+    const hint = HINTS.find((h) => { if (done[h.id]) return false; try { return h.test(me, mine, foes); } catch { return false; } });
+    if (!hint) return;
+    hintTurn = turn;
+    markSeen(hint.id);
+    const el = document.createElement("div");
+    el.id = "msHint";
+    el.setAttribute("role", "status");
+    el.innerHTML = `<span class="ms-hint-tag">Tip</span><p>${hint.text}</p><div><button type="button" data-hint="ok">Got it</button><button type="button" class="ghost" data-hint="off">Hide all tips</button></div>`;
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hint]");
+      if (!b) return;
+      if (b.dataset.hint === "off") localStorage.setItem("cornHintsOff", "1");
+      el.remove();
+    });
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 20000);
+  }
+  setInterval(hintTick, 1200);
+  const hintStyle = document.createElement("style");
+  hintStyle.textContent = `
+    #msHint { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 80; width: min(440px, calc(100vw - 24px)); box-sizing: border-box;
+      padding: 12px 14px; border-radius: 12px; color: #f3e7c9 !important; font: 14px/1.45 system-ui, sans-serif; background: rgb(22,16,8) !important; border: 1px solid #c99a3a;
+      box-shadow: 0 10px 34px rgba(0,0,0,.6); animation: msHintIn .35s ease-out; }
+    @keyframes msHintIn { from { opacity: 0; transform: translate(-50%, 12px); } }
+    #msHint .ms-hint-tag { font: 700 11px system-ui; letter-spacing: .08em; text-transform: uppercase; color: #1b1308; background: #f6d77a; padding: 2px 8px; border-radius: 8px; }
+    #msHint p { margin: 8px 0 10px; color: #f3e7c9 !important; font: 14px/1.45 system-ui, sans-serif !important; } #msHint b { color: #f6d77a; }
+    #msHint div { display: flex; gap: 8px; }
+    #msHint button { all: unset; cursor: pointer; padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; background: linear-gradient(#f3d27a, #c99a3a) !important; color: #1b1308 !important; }
+    #msHint button.ghost { background: none !important; color: #cdbb90 !important; border: 1px solid #8a6d33; }
+  `;
+  document.head.appendChild(hintStyle);
+
+  // ---- v0.166 phone pass (narrow portrait screens) --------------------------------------------
+  // The unit-info side panels and the win helper sat on top of the hexes. On a phone they're
+  // hidden (the Card Preview below the board shows the same unit), the Combat Forecast becomes a
+  // slim strip along the bottom of the board, and Card Ability / End Turn move to its bottom-right
+  // corner, which the hexagon-shaped board leaves empty.
+  const phoneStyle = document.createElement("style");
+  phoneStyle.textContent = `
+    @media (max-width: 620px) {
+      #cg77Board #cg80FriendlyInfo, #cg77Board #cg80EnemyInfo, #cg77Board #winHelperV072, #cg77Board #cg80ThreatInfo { display: none !important; }
+      #cg77Board #cg80CombatInfo { top: auto !important; bottom: 4px !important; left: 6px !important; right: auto !important; width: calc(58% - 6px) !important;
+        max-height: 64px !important; overflow: hidden !important; padding: 4px 8px !important; font-size: 10.5px !important; line-height: 1.3 !important; opacity: .94; }
+      #cg77Board #cg80CombatInfo :is(h3, h4, .cg80-panel-title, summary) { display: none !important; }
+      #cg77Board #boardActionDockV084 { top: auto !important; bottom: 4px !important; right: 6px !important; left: auto !important; width: 38% !important; min-width: 0 !important; gap: 4px !important; }
+      #cg77Board #boardActionDockV084 button { min-height: 34px !important; padding: 4px 6px !important; font-size: 12px !important; }
+      #cgRotatePrompt p { font-size: 15px; }
+    }
+    /* Upright board on a portrait phone: the frame takes the board's full height (viewBox 780 x 985). */
+    @media (max-width: 620px) and (orientation: portrait) {
+      body.board-vertical-v053 #cg77Board { height: calc(100vw * 985 / 780 + 56px) !important; min-height: calc(100vw * 985 / 780 + 56px) !important; max-height: none !important; }
+      html body.board-vertical-v053 #cg77Board #cg80BoardCore #boardSvg#boardSvg { height: calc(100vw * 985 / 780) !important; min-height: 0 !important; max-height: none !important; top: 0 !important; }
+      /* Forecast and the action buttons get their own strip under the board. */
+      body.board-vertical-v053 #cg77Board #cg80CombatInfo { max-height: 48px !important; bottom: 4px !important; width: calc(50% - 8px) !important; }
+      body.board-vertical-v053 #cg77Board #boardActionDockV084 { grid-auto-flow: column !important; grid-template-columns: 1fr 1.2fr !important; bottom: 6px !important; width: calc(50% - 8px) !important; }
+      body.board-vertical-v053 #cg77Board #boardActionDockV084 button { white-space: nowrap !important; border-radius: 10px !important; width: auto !important; height: auto !important;
+        font-size: 11px !important; letter-spacing: 0 !important; padding: 4px 4px !important; min-width: 0 !important; overflow: hidden; text-overflow: ellipsis; }
+      /* The turn header already says whose turn it is. */
+      #turnBanner.turn-banner { display: none !important; }
+      body.board-vertical-v053 #cg77Board #boardActionDockV084 button { min-height: 40px !important; }
+    }
+  `;
+  document.head.appendChild(phoneStyle);
+  // On a portrait phone the board turns upright (Vertical view) so it fills the screen's height;
+  // turned sideways it goes back. A view the player picks themselves is kept.
+  let autoVertical = false, playerPicked = false;
+  document.addEventListener("click", (e) => { if (e.target.closest?.("[data-board-orientation]")) playerPicked = true; }, true);
+  const portraitPhone = matchMedia("(max-width: 620px) and (orientation: portrait)");
+  function fitOrientation() {
+    if (playerPicked || typeof v053SetBoardOrientation !== "function" || typeof v053BoardOrientation === "undefined") return;
+    const quiet = (fn) => { const prev = window.setMessage; try { if (typeof setMessage === "function") window.setMessage = () => {}; fn(); } finally { if (prev) window.setMessage = prev; } };
+    if (portraitPhone.matches && v053BoardOrientation === "sideways") { autoVertical = true; quiet(() => v053SetBoardOrientation("vertical")); }
+    else if (!portraitPhone.matches && autoVertical && v053BoardOrientation === "vertical") { autoVertical = false; quiet(() => v053SetBoardOrientation("sideways")); }
+  }
+  portraitPhone.addEventListener?.("change", fitOrientation);
+  setInterval(fitOrientation, 1500);
+
+  window.CornMatchScreens = { showVs, showHowTo, seatName, mySeat, leftover, HINTS, resetHints: () => { localStorage.removeItem(HINT_KEY); localStorage.removeItem("cornHintsOff"); } };
 })();

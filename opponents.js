@@ -147,5 +147,74 @@
     return result;
   };
 
-  window.CornOpponents = { OPPONENTS, STYLE_NOTE, choose, say };
+  // ---- v0.166 online emotes -----------------------------------------------------------------
+  // A fixed list (no typing), so there is nothing to moderate. Your Leader's two lines are quips.
+  const EMOTES = [
+    ["hello", "Greetings!"], ["luck", "Good luck!"], ["well", "Well played."], ["thanks", "Thanks!"],
+    ["oops", "Oops."], ["think", "Let me think…"], ["quip_kill", null], ["quip_hurt", null]
+  ];
+  const MUTE_KEY = "cornEmotesMuted";
+  const emoteText = (seat, id) => {
+    if (id.startsWith("quip_")) return OPPONENTS[state.players?.[seat]?.leaderId]?.[id.slice(5)] || null;
+    return EMOTES.find(([k]) => k === id)?.[1] || null;
+  };
+  function receiveEmote(seat, id) {
+    if (localStorage.getItem(MUTE_KEY) === "1") return;
+    say(seat, emoteText(seat, id));
+  }
+  function sendEmote(id) {
+    const on = window.CornOnline?.session;
+    if (!on?.active || !on.roomStarted) return;
+    try { window.CornOnline.send({ type: "EMOTE", roomCode: on.roomCode, emote: id }); } catch {}
+    say(on.assignedPlayer, emoteText(on.assignedPlayer, id));
+    document.getElementById("opEmotes")?.classList.remove("open");
+  }
+  function emoteUi() {
+    const on = window.CornOnline?.session;
+    const show = !!(on?.active && on.roomStarted && !state.winner);
+    let box = document.getElementById("opEmotes");
+    if (!show) { if (box) box.hidden = true; return; }
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "opEmotes";
+      box.innerHTML = `<button type="button" class="op-emote-btn" aria-label="Emotes" title="Emotes">💬</button><div class="op-emote-list" role="menu"></div>`;
+      box.querySelector(".op-emote-btn").addEventListener("click", () => { fillEmotes(box); box.classList.toggle("open"); });
+      box.querySelector(".op-emote-list").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-emote]");
+        if (b) return sendEmote(b.dataset.emote);
+        if (e.target.closest("[data-emote-mute]")) {
+          localStorage.setItem(MUTE_KEY, localStorage.getItem(MUTE_KEY) === "1" ? "0" : "1");
+          fillEmotes(box);
+        }
+      });
+      document.body.appendChild(box);
+    }
+    box.hidden = false;
+  }
+  function fillEmotes(box) {
+    const seat = window.CornOnline?.session?.assignedPlayer;
+    const muted = localStorage.getItem(MUTE_KEY) === "1";
+    box.querySelector(".op-emote-list").innerHTML = EMOTES.map(([id]) => {
+      const text = emoteText(seat, id);
+      return text ? `<button type="button" role="menuitem" data-emote="${id}"${id.startsWith("quip_") ? ' class="quip"' : ""}>${text.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</button>` : "";
+    }).join("") + `<button type="button" class="mute" data-emote-mute="1">${muted ? "Show the other player's emotes" : "Mute the other player's emotes"}</button>`;
+  }
+  setInterval(emoteUi, 1000);
+  const emoteStyle = document.createElement("style");
+  emoteStyle.textContent = `
+    #opEmotes { position: fixed; right: 14px; bottom: 96px; z-index: 70; }
+    #opEmotes[hidden] { display: none; }
+    #opEmotes .op-emote-btn { all: unset; cursor: pointer; width: 42px; height: 42px; display: grid; place-items: center; font-size: 20px; border-radius: 50%;
+      background: rgba(16,11,5,.9) !important; border: 1px solid #c99a3a; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+    #opEmotes .op-emote-list { display: none; position: absolute; right: 0; bottom: 50px; width: 250px; max-height: 60vh; overflow: auto; padding: 6px; border-radius: 12px;
+      background: rgba(16,11,5,.96); border: 1px solid #c99a3a; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+    #opEmotes.open .op-emote-list { display: grid; gap: 4px; }
+    #opEmotes .op-emote-list button { all: unset; cursor: pointer; padding: 7px 10px; border-radius: 8px; color: #f3e7c9 !important; font: 600 13.5px/1.3 system-ui, sans-serif; background: rgba(255,255,255,.04) !important; }
+    #opEmotes .op-emote-list button:hover { background: rgba(214,172,84,.2) !important; }
+    #opEmotes .op-emote-list button.quip { font-style: italic; color: #f6d77a !important; }
+    #opEmotes .op-emote-list button.mute { font-weight: 500; font-size: 12px; opacity: .7; text-align: center; }
+  `;
+  document.head.appendChild(emoteStyle);
+
+  window.CornOpponents = { OPPONENTS, STYLE_NOTE, choose, say, sendEmote, receiveEmote, EMOTES };
 })();

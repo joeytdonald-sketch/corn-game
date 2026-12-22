@@ -129,6 +129,14 @@
       @keyframes lb-pulse { 50% { box-shadow: 0 0 0 2px #ff6f5a, 0 0 20px rgba(240, 90, 69, .9); } }
       @keyframes lb-hit { 0% { transform: translateX(-4px); filter: brightness(1.8) saturate(1.6); } 40% { transform: translateX(4px); } 100% { transform: none; filter: none; } }
       @media (max-width: 1100px) { .lb-portrait { width: 54px; height: 54px; } .lb-hp-num { font-size: 21px; } .lb-name { font-size: 13px; } }
+      /* v0.166 phones: portrait, name and Health only. */
+      #leaderBanners.lb-compact .lb-banner { padding: 5px 8px 5px 5px; gap: 6px; }
+      #leaderBanners.lb-compact .lb-portrait { width: 36px; height: 36px; }
+      #leaderBanners.lb-compact .lb-portrait img, #leaderBanners.lb-compact .lb-initial { width: 32px; height: 32px; }
+      #leaderBanners.lb-compact :is(.lb-title, .lb-stand, .lb-bar, .lb-seat) { display: none; }
+      #leaderBanners.lb-compact .lb-turn { font-size: 9px; padding: 1px 6px; top: -9px; }
+      #leaderBanners.lb-compact .lb-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #leaderBanners.lb-compact .lb-hp-num { font-size: 17px; }
     `;
     document.head.appendChild(style);
   }
@@ -354,8 +362,11 @@
     node.classList.toggle("lb-multi", multi);
     const bandMode = multi && window.msBannerLayout?.mode === "band";
     node.classList.toggle("lb-band", bandMode);
+    // v0.166 phones: on a narrow board the two banners shrink to the board's empty top corners.
+    const compact = !multi && rect.width < 600;
+    node.classList.toggle("lb-compact", compact);
     const width = bandMode ? Math.round(Math.max(190, Math.min(230, rect.width * 0.28)))
-      : multi ? (window.msBannerWidth?.(rect) || 128) : Math.max(220, Math.min(310, rect.width * 0.26));
+      : multi ? (window.msBannerWidth?.(rect) || 128) : compact ? Math.round(Math.min(150, rect.width * 0.36)) : Math.max(220, Math.min(310, rect.width * 0.26));
     node.style.setProperty("--lb-w", `${Math.round(width)}px`);
     const left = node.querySelector(".lb-left");
     const right = node.querySelector(".lb-right");

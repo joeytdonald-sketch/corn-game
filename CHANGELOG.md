@@ -12,6 +12,28 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.166.0 — Brutal bot, shareable runs, emotes, tips, phone layout, accessibility
+
+- **Brutal bot.** A fifth difficulty: it looks 4 steps ahead, keeps more plans open, checks
+  more of your replies and thinks longer (a turn takes about 6 seconds). Its Leader also starts
+  with 2 more Health. Harvest Run offers Brutal too (without the extra Health).
+- **Shareable Harvest Runs.** The map and the end screen show a run code with a Copy button.
+  "Play a friend's run" on the Harvest Run screen takes a code and starts the same run: same
+  Leader, map, fights and card offers. Heat is capped at what you've unlocked.
+- **Online emotes.** A 💬 button during online matches: Greetings, Good luck, Well played,
+  Thanks, Oops, Let me think, plus your Leader's two lines. No typing, at most one every 2.5
+  seconds, and you can mute the other player's emotes.
+- **Tips the first time.** Short tips appear once, the first time each comes up on your turn:
+  Mana Wells, Shield facing, Taunt, Flood, Cloak, Stun, the Heartland and the glossary. "Hide
+  all tips" or Settings turns them off; turning them back on shows them again.
+- **Phones held upright.** The board turns upright and fits the screen with your whole deploy
+  zone visible. The Leader banners shrink into the board's empty top corners, the unit-info
+  panels no longer cover the hexes, and the Combat Forecast and End Turn sit in a strip under
+  the board. Turning the phone sideways goes back to the full layout.
+- **Easier to read** (Settings): terrain symbols on every tile (♣ Forest, ≈ Water, ≋ Flood,
+  ▲ Mountain, ∴ Sand) so tiles don't rely on colour, and larger text in the panels, cards and
+  menus.
+
 ## v0.165.1 — Rematch button first
 
 - On the online end screen the host's Rematch button now comes before "Back to room".

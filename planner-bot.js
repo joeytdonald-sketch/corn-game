@@ -31,7 +31,10 @@
     // v0.158.21: budgets raised (160 → 400, 380 → 800). Late in a game a trial costs ~3 ms, so
     // 160 ms gave a hand of 17 cards about one trial each and three-click Spells were never tried.
     normal: { label: "Normal", depth: 2, beam: 5, reply: false, noise: 0, budgetMs: 400 },
-    hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 800 }
+    hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 800 },
+    // v0.166: Brutal looks further (4 steps), keeps more lines open, checks more of your replies,
+    // and thinks longer. Its Leader also starts with 2 more Health (see brutalEdge below).
+    brutal: { label: "Brutal", depth: 4, beam: 7, reply: true, replyCandidates: 6, noise: 0, budgetMs: 1300, edge: true }
   };
   const PERSONALITIES = {
     tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60, exposure: 0.6 },
@@ -651,6 +654,26 @@
   };
 
   // ---- setup screen: difficulty and personality ---------------------------------------
+
+  // v0.166 Brutal's edge: the bot's Leader starts with 2 more Health. Not in Harvest Run, which
+  // sets its own enemies, and not in bot-vs-bot tests that pick levels per seat.
+  if (typeof startConfiguredMatch === "function" && !startConfiguredMatch.__brutal) {
+    const prevStart = startConfiguredMatch;
+    startConfiguredMatch = function () {
+      const result = prevStart.apply(this, arguments);
+      try {
+        if (api.setting.level === "brutal" && !arguments[0]?.harvestRun && !state.harvestRun && !state.matchSetup?.harvestRun && !api.seatOverride) {
+          const bots = String(state.matchSetup?.botControls || "").split(/[,\s]+/).filter(Boolean);
+          for (const u of state.units || []) {
+            if (u.type === "Leader" && bots.includes(u.owner) && !u.brutalEdge) { u.brutalEdge = true; u.health += 2; u.maxHealth = (u.maxHealth || u.health - 2) + 2; }
+          }
+          if (bots.length && typeof render === "function") render();
+        }
+      } catch (error) { console.warn("Brutal edge:", error); }
+      return result;
+    };
+    startConfiguredMatch.__brutal = true;
+  }
 
   function syncSetupControls() {
     const lv = document.getElementById("setupBotLevelV153");

@@ -15,12 +15,12 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.165.0";
+  const VERSION = "0.166.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
   const SIZES = { 3: "Small", 4: "Medium", 5: "Large" };
-  const LEVELS = { easy: "Easy", normal: "Normal", hard: "Hard" };
+  const LEVELS = { easy: "Easy", normal: "Normal", hard: "Hard", brutal: "Brutal" };
   const DRAFT_PICKS = 12;
   const MAX_COPIES = 2;
   const MIN_DECK = 8;
@@ -1384,6 +1384,27 @@
     const leader = leaders[Math.floor(r() * leaders.length)];
     return { faction, leader: leader.id, radius: 4, acts: 3, perAct: 4, level: "normal", heat: 0, seed: `daily-${date}`, daily: date };
   }
+  // v0.166 shareable runs: a short code holds the seed and the setup, so a friend who enters it
+  // gets the same Leader, map, fights and card offers. Example: 7kq2zd.dune_sehkara.2540.n
+  function runCode(r = run) {
+    if (!r) return "";
+    const seed = String(r.seed || "").replace(/^run-/, "");
+    return [seed, r.leader, `${r.acts}${r.perAct}${r.radius}${Number(r.heat) || 0}`, String(r.level || "normal")[0]].join(".");
+  }
+  function parseCode(text) {
+    const m = String(text || "").trim().match(/^([A-Za-z0-9-]{3,24})\.([a-z0-9_]+)\.(\d)(\d)(\d)(\d)\.([enhb])$/);
+    if (!m) return null;
+    const leader = LEADER_DB[m[2]];
+    if (!leader) return null;
+    const level = { e: "easy", n: "normal", h: "hard", b: "brutal" }[m[7]];
+    const opts = { faction: leader.faction, leader: leader.id, acts: +m[3], perAct: +m[4], radius: +m[5], heat: +m[6], level, seed: m[1].startsWith("daily-") ? m[1] : `run-${m[1]}` };
+    if (opts.acts < 1 || opts.acts > 3 || opts.perAct < 3 || opts.perAct > 7 || opts.radius < 3 || opts.radius > 6) return null;
+    return opts;
+  }
+  function codeHtml() {
+    const code = runCode();
+    return code ? `<div class="hr-code">Run code <code>${esc(code)}</code> <button type="button" class="ghost" data-hr-copy="${esc(code)}">Copy</button><span class="hr-sub"> A friend can enter it to play this same run.</span></div>` : "";
+  }
   function recordRun(won) {
     const sc = scoreOf(run, won);
     run.score = sc.total;
@@ -1566,6 +1587,9 @@
     #hrOverlay .hr-score td:nth-child(n+2) { text-align: right; }
     #hrOverlay .hr-history { margin: 14px auto 0; max-width: 620px; text-align: left; } #hrOverlay .hr-history summary { cursor: pointer; color: #f6d77a; font-weight: 700; }
     #hrOverlay .hr-history th { text-align: left; color: #f6d77a; }
+    #hrOverlay .hr-code { margin: 14px 0 0; font-size: 13.5px; } #hrOverlay .hr-code code { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.4); color: #f6d77a; user-select: all; }
+    #hrOverlay .hr-code button { padding: 3px 10px; margin-left: 4px; }
+    #hrOverlay #hrCodeInput { flex: 1; min-width: 220px; padding: 8px 10px; border-radius: 8px; border: 1px solid #8a6d33; background: rgba(0,0,0,.35); color: #f3e7c9; font: 14px ui-monospace, monospace; }
     #hrOverlay .hr-daily { display: flex; gap: 14px; align-items: center; max-width: 620px; margin: 18px auto 0; padding: 12px 14px; text-align: left; border-radius: 12px; border: 1px solid rgba(246,215,122,.5); background: rgba(60,44,16,.55); }
     #hrOverlay .hr-daily img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 2px solid #f6d77a; flex: none; }
     #hrOverlay .hr-daily p { margin: 4px 0 8px; font-size: 13.5px; }
@@ -1676,6 +1700,8 @@
       }).join("")}</div>
       <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
       ${dailyHtml()}
+      <details class="hr-history"><summary>Play a friend's run</summary><p class="hr-sub">Enter the run code from their map or end screen.</p>
+        <div class="hr-row"><input type="text" id="hrCodeInput" placeholder="e.g. 7kq2zd.dune_sehkara.2540.n" spellcheck="false" autocomplete="off"><button type="button" data-hr-go="code">Play this run</button></div><p class="hr-sub" id="hrCodeError" hidden>That code doesn't look right.</p></details>
       ${historyHtml()}
       <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
@@ -1781,6 +1807,7 @@
       <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
+      ${codeHtml()}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
   function viewReward() {
@@ -1890,6 +1917,7 @@
       ${scoreHtml(won)}
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
+      ${codeHtml()}
       <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Main menu</button></div></div></div>`;
@@ -2007,6 +2035,10 @@
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.hrLeader) { setupState.leader = d.hrLeader; view(); return; }
+    if (d.hrCopy) {
+      navigator.clipboard?.writeText(d.hrCopy).then(() => { t.textContent = "Copied"; }, () => { t.textContent = "Select and copy the code"; });
+      return;
+    }
     if (d.hrStory) return storyStep(d.hrStory);
     if (d.hrDraft) return draftPick(d.hrDraft);
     if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return enterStop(i, j); }
@@ -2033,6 +2065,12 @@
       return view();
     }
     if (go === "daily") { newRun(dailyOpts()); return view(); }
+    if (go === "code") {
+      const opts = parseCode(document.getElementById("hrCodeInput")?.value);
+      if (!opts) { const err = document.getElementById("hrCodeError"); if (err) err.hidden = false; return; }
+      newRun(opts);
+      return view();
+    }
     if (go === "close") { hideOverlay(); window.CornTitle?.show(); return; }
     if (go === "map") { afterStop(); return; }
     if (go === "abandon") {
@@ -2076,7 +2114,7 @@
     open: openRun,
     newRun: (opts) => { newRun({ ...setupState, ...opts }); view(); return run; },
     draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
-    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, REGIONS,
+    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, runCode, parseCode, REGIONS,
     EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
   };
 })();

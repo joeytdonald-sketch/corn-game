@@ -732,6 +732,9 @@
       case "LOBBY_RESET":
         handleLobbyReset(message);
         break;
+      case "EMOTE":
+        if (window.CornOpponents && typeof window.CornOpponents.receiveEmote === "function") window.CornOpponents.receiveEmote(message.player, message.emote);
+        break;
       case "ROOM_STATUS":
         if (typeof message.peerConnected === "boolean") online.peerConnected = message.peerConnected;
         if (Array.isArray(message.connectedPlayers)) {

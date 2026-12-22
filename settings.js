@@ -11,7 +11,14 @@
 (function () {
   "use strict";
   const KEY = "cornSettingsV165";
-  const settings = Object.assign({ music: true, musicVolume: 0.35 }, read());
+  const settings = Object.assign({ music: true, musicVolume: 0.35, symbols: false, largeText: false }, read());
+  // v0.166 accessibility: terrain symbols (Forest, Water, Flood, Sand and Mountain told apart by
+  // shape, not only colour) and larger text in the panels around the board.
+  function applyLook() {
+    document.body?.classList.toggle("st-terrain-symbols", !!settings.symbols);
+    document.body?.classList.toggle("st-large-text", !!settings.largeText);
+  }
+  if (document.body) applyLook(); else document.addEventListener("DOMContentLoaded", applyLook);
   function read() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(settings)); } catch {} }
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -153,6 +160,10 @@
         <label><input type="checkbox" data-st="motion" ${s.motion === false ? "" : "checked"}> Movement animation</label>
         <label>Animation speed <select data-st="speed">${[["1", "Normal"], ["0.6", "Fast"], ["0.3", "Very fast"]].map(([v, l]) => `<option value="${v}" ${String(s.speed || 1) === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label><input type="checkbox" data-st="warn" ${warnOn ? "checked" : ""}> Remind me before ending a turn with Mana or attacks left</label>
+        <label><input type="checkbox" data-st="tips" ${localStorage.getItem("cornHintsOff") === "1" ? "" : "checked"}> Show tips the first time something new comes up</label>
+        <h3>Easier to read</h3>
+        <label><input type="checkbox" data-st="symbols" ${settings.symbols ? "checked" : ""}> Terrain symbols, so tiles don't rely on colour (♣ Forest, ≈ Water, ≋ Flood, ▲ Mountain, ∴ Sand)</label>
+        <label><input type="checkbox" data-st="largeText" ${settings.largeText ? "checked" : ""}> Larger text in the panels, cards and menus</label>
         <h3>Help</h3>
         <div class="st-row"><button type="button" data-st="howto">How to play</button><button type="button" data-st-tab="glossary">Keyword glossary</button></div>
       </div>
@@ -185,6 +196,8 @@
       if (k === "music") { settings.music = t.checked; if (t.checked) start(); }
       if (k === "musicVolume") { settings.musicVolume = +t.value; settings.music = true; el.querySelector('[data-st="music"]').checked = true; start(); }
       if (k === "warn") localStorage.setItem("cornEndTurnWarn", t.checked ? "on" : "off");
+      if (k === "tips") { if (t.checked) window.CornMatchScreens?.resetHints?.(); else localStorage.setItem("cornHintsOff", "1"); }
+      if (k === "symbols" || k === "largeText") { settings[k] = t.checked; applyLook(); }
       save();
       volume();
     });
@@ -313,6 +326,10 @@
     #stDialog .st-entry b { color: #f6d77a; font: 700 14.5px Georgia, serif; }
     #stDialog .st-entry small { margin-left: 8px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .6; }
     #stDialog .st-entry p { margin: 2px 0 0; }
+    body.st-terrain-symbols #boardSvg .terrain-icon:not(.plains) { display: block !important; opacity: 1 !important; font: 900 22px/1 system-ui, sans-serif !important;
+      fill: #fff !important; stroke: #000 !important; stroke-width: 3px !important; paint-order: stroke !important; pointer-events: none; }
+    body.st-large-text :is(#cg77Rail, aside.side-panel, #message, #stDialog .st-card, #msHowTo > *, #vicScreen .vic-card, #hrOverlay .hr-panel, #setupScreen .setup-card, #decksScreenV154 > *, .op-bubble, #opGallery) { zoom: 1.15; }
+    body.st-large-text #hand { zoom: 1.08; }
     #stTimer { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 4px 12px; border-radius: 14px; pointer-events: none;
       font: 700 15px/1.2 system-ui, sans-serif; color: #f6d77a; background: rgba(16,11,5,.85); border: 1px solid #8a6d33; }
     #stTimer[hidden] { display: none; }

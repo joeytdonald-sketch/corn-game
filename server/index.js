@@ -578,6 +578,17 @@ export function createServer(options = {}) {
           broadcastStatus(result.roomCode);
           break;
         }
+        case "EMOTE": {
+          // v0.166: a quick emote from a fixed list (no free text), passed to the rest of the room.
+          const membership = requireSocketMembership(socket, message.roomCode);
+          const emote = String(message.emote || "");
+          if (!/^[a-z_]{1,24}$/.test(emote)) throw new ProtocolError("INVALID_EMOTE", "Unknown emote.");
+          const now = Date.now();
+          if (now - (socket.__lastEmote || 0) < 2500) break; // at most one every 2.5 s
+          socket.__lastEmote = now;
+          broadcastRoom(membership.roomCode, { type: "EMOTE", player: membership.assignedPlayer, emote }, socket);
+          break;
+        }
         case "PING":
           sendJson(socket, { type: "PONG", nonce: message.nonce ?? null, serverTime: new Date().toISOString() });
           break;
