@@ -63,6 +63,11 @@
     return table[table.length - 1][0];
   }
 
+  // ---- art ----------------------------------------------------------------------------------
+  // Portraits (bosses, run tokens) sit with the card paintings; wide scenes in assets/harvest.
+  const ART = (id) => `assets/art/harvest/${id}.png`;
+  const SCENE = (id) => `assets/harvest/${id}.png`;
+
   // ---- run-only cards ------------------------------------------------------------------
   // Tokens the run puts on the board, and the Blighted Field's curse card.
   const RUN_CARDS = [
@@ -74,7 +79,7 @@
   ];
   for (const c of RUN_CARDS) {
     if (CARD_DB[c.id]) continue;
-    CARD_DB[c.id] = { faction: "Neutral", keywords: {}, token: !c.curse, draftHidden: true, harvestRun: true, cardId: c.id, flavour: "", ...c };
+    CARD_DB[c.id] = { faction: "Neutral", keywords: {}, token: !c.curse, draftHidden: true, harvestRun: true, cardId: c.id, flavour: "", artOnlySrc: ART(c.id), ...c };
   }
 
   // ---- card pools -----------------------------------------------------------------------
@@ -246,6 +251,8 @@
     const bosses = bossOrder(run.acts, rand("bosses"));
     for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a, bosses[a - 1]));
     nextDraftOffer();
+    run.screen = "story";
+    run.story = { kind: "intro", i: 0, then: "draft" };
     profile.runs += 1;
     saveProfile();
     save();
@@ -382,6 +389,11 @@
         if (run.act >= run.acts) { endRun(true); return; }
         run.act += 1;
         run.pos = null;
+        run.story = { kind: "act", act: run.act, i: 0, then: "map" };
+        run.screen = "story";
+        save();
+        view();
+        return;
       }
     }
     run.screen = "map";
@@ -787,7 +799,7 @@
       const b = BOSSES[hr.boss] || BOSSES.scarecrow;
       std.id = `p2_boss_${hr.boss}`;
       delete std.cardId;
-      Object.assign(std, { name: b.name, attack: b.attack, move: b.move, remainingAP: b.move, range: b.range, keywords: {}, rlBoss: hr.boss });
+      Object.assign(std, { name: b.name, attack: b.attack, move: b.move, remainingAP: b.move, range: b.range, keywords: {}, rlBoss: hr.boss, hrArt: ART(`hr_boss_${hr.boss}`) });
       std.health = std.maxHealth = bossScaled(b.health);
       // Bosses start at the front of their zone, not its far tip.
       const front = zoneEntryCells("P2").filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0]
@@ -1127,6 +1139,15 @@
     return cardId;
   };
 
+  // Bosses have no card id (so Leader rules leave them alone): their art comes from hrArt.
+  if (typeof v067ArtPathForUnit === "function") {
+    const baseArtPath = v067ArtPathForUnit;
+    v067ArtPathForUnit = function (unit) {
+      if (unit?.hrArt) return unit.hrArt;
+      return baseArtPath.apply(this, arguments);
+    };
+  }
+
   // ---- board size --------------------------------------------------------------------------------
   // The main board shrinks to the run's radius; player zones move in with the edge and the
   // Mana Wells sit one hex in from the left and right edges.
@@ -1351,6 +1372,29 @@
     #hrOverlay .hr-opt { display: grid; gap: 8px; }
     #hrOverlay .hr-opt button { text-align: left; }
     #hrOverlay .hr-opt small { display: block; font-weight: 400; opacity: .8; }
+    #hrOverlay .hr-scene { display: block; width: calc(100% + 36px); margin: -16px -18px 14px; aspect-ratio: 3/2; object-fit: cover; border-radius: 10px 10px 0 0; }
+    #hrOverlay .hr-hero { height: 190px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: flex-end; padding: 14px 18px;
+      background: linear-gradient(transparent 40%, rgba(0,0,0,.75)), var(--hr-bg) center 40% / cover no-repeat; border: 1px solid #6b5426; }
+    #hrOverlay .hr-bossthumb { float: right; width: 74px; height: 111px; object-fit: cover; border-radius: 6px; border: 1px solid #8a6d33; margin: 0 0 8px 12px; }
+    #hrOverlay .hr-story { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: #0c0905; }
+    #hrOverlay .hr-story-art { position: relative; background: var(--hr-bg) center / cover no-repeat; animation: hrKen 14s ease-out both; min-height: 0; }
+    #hrOverlay .hr-story-art.portrait { background: radial-gradient(ellipse, rgba(0,0,0,.2), rgba(0,0,0,.85)), var(--hr-bg) center / cover no-repeat; animation: none; }
+    #hrOverlay .hr-story-art.portrait::before { content: ""; position: absolute; inset: 0; backdrop-filter: blur(14px); }
+    #hrOverlay .hr-story-art.portrait img { position: absolute; left: 50%; top: 50%; height: 94%; max-width: 92%; transform: translate(-50%, -50%); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.7); animation: hrRise .7s ease-out both; }
+    #hrOverlay .hr-story.howto .hr-story-art { opacity: .35; }
+    @keyframes hrKen { from { transform: scale(1.08); } to { transform: scale(1); } }
+    @keyframes hrRise { from { opacity: 0; transform: translate(-50%, -46%); } }
+    #hrOverlay .hr-story-art { overflow: hidden; }
+    #hrOverlay .hr-story-text { max-width: 860px; width: 100%; margin: 0 auto; padding: 16px 22px 20px; background: linear-gradient(rgba(12,9,5,.0), #0c0905 30%); animation: hrFade .5s ease-out both; }
+    #hrOverlay .hr-story-text p { font: 17px/1.5 Georgia, serif; margin: 6px 0 10px; }
+    #hrOverlay .hr-story-text .hr-tip { font: 15px/1.45 system-ui, sans-serif; color: #f6d77a; }
+    #hrOverlay .hr-story.howto { grid-template-rows: 22vh auto; }
+    #hrOverlay .hr-howto { margin: 6px 0 12px; padding-left: 20px; font-size: 15.5px; line-height: 1.5; }
+    #hrOverlay .hr-howto li { margin-bottom: 5px; }
+    #hrOverlay .hr-story-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 6px; }
+    #hrOverlay .hr-dots span { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #5a4720; margin-right: 6px; }
+    #hrOverlay .hr-dots span.on { background: #f6d77a; }
+    @keyframes hrFade { from { opacity: 0; transform: translateY(8px); } }
     #hrOverlay .hr-records { font-size: 13px; opacity: .85; margin-top: 10px; }
     /* The game's own button styles are strong; the run screens keep their own look. */
     #hrOverlay button { background-image: none !important; background-color: #e9c25e !important; color: #1b1308 !important; box-shadow: none !important; text-shadow: none !important; }
@@ -1434,7 +1478,7 @@
     // About 70% of stops are fights; a fight is ~4 / 5 / 6.5 minutes by board size, plus the Boss.
     const perFight = s.radius === 3 ? 4 : s.radius === 4 ? 5 : 6.5;
     const minutes = Math.round(s.acts * ((s.perAct * 0.7 + 1.5) * perFight + 2));
-    return `<div class="hr-wrap"><h2>Harvest Run</h2>
+    return `<div class="hr-wrap"><div class="hr-hero" style="--hr-bg:url('${SCENE("hr_scene_title")}')"><h2>Harvest Run</h2></div>
       <p class="hr-sub">A run of short fights against the bot. Draft a small deck, choose your path, earn Kernels, Enchant your cards and keep your Leader alive: wounds carry from fight to fight. Every run ends against the Harvest Mother.</p>
       <div class="hr-setup">
         <label>Faction<select data-hr-set="faction">${FACTIONS.map((f) => `<option ${f === s.faction ? "selected" : ""}>${f}</option>`).join("")}</select></label>
@@ -1501,7 +1545,7 @@
     }));
     const boss = rows[rows.length - 1][0];
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
-      <p class="hr-sub">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
+      <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
       <svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lines}${nodes}</svg>
       <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
@@ -1523,7 +1567,7 @@
   function viewCamp() {
     const share = heat() >= 2 ? 0.2 : 0.3;
     const amount = Math.ceil(run.maxHp * share);
-    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Camp</h2>
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><img class="hr-scene" src="${SCENE("hr_scene_camp")}" alt=""><h2>Camp</h2>
       <p>A fire in the lee of the corn. Choose one.</p>
       <div class="hr-opt">
         <button type="button" data-hr-camp="rest" ${run.hp >= run.maxHp ? "disabled" : ""}>Rest<small>Heal ${amount} (to ${Math.min(run.maxHp, run.hp + amount)}/${run.maxHp}).</small></button>
@@ -1534,10 +1578,10 @@
   function viewEvent() {
     const ev = EVENTS[run.event.id];
     if (run.event.result) {
-      return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>${esc(ev.title)}</h2><p>${esc(run.event.result)}</p>
+      return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><img class="hr-scene" src="${SCENE(`hr_event_${run.event.id}`)}" alt=""><h2>${esc(ev.title)}</h2><p>${esc(run.event.result)}</p>
         <div class="hr-opt"><button type="button" data-hr-go="map">Continue</button></div></div></div>`;
     }
-    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><img class="hr-scene" src="${SCENE(`hr_event_${run.event.id}`)}" alt=""><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>
       <div class="hr-opt">${ev.options().map((o, i) => `<button type="button" data-hr-event="${i}" ${o.disabled?.() ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.note)}</small></button>`).join("")}</div></div></div>`;
   }
   function viewPick() {
@@ -1579,7 +1623,7 @@
       const note = item.sold ? "Sold" : full ? "You have 2 already" : `${item.price} Kernels${item.off ? " · from another faction" : ""}`;
       return cardHtml(item.id, `data-hr-buy="card:${i}" ${item.sold || full || run.kernels < item.price ? "disabled" : ""}`, `<div class="hr-c-price">${esc(note)}</div>`);
     }).join("");
-    return `<div class="hr-wrap">${statusBar()}<h2>The Merchant</h2><p class="hr-sub">"Kernels only, friend. No credit."</p>
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-hero" style="--hr-bg:url('${SCENE("hr_scene_merchant")}')"><h2>The Merchant</h2></div><p class="hr-sub">"Kernels only, friend. No credit."</p>
       <div class="hr-cards">${cards}</div>
       <div class="hr-panel"><div class="hr-opt">
         <button type="button" data-hr-buy="enchant" ${s.enchantSold || run.kernels < s.enchant ? "disabled" : ""}>Enchant a card · ${s.enchant} Kernels<small>${s.enchantSold ? "Sold." : "Choose 1 of 3 Enchants and put it on a card."}</small></button>
@@ -1588,7 +1632,7 @@
       </div></div></div>`;
   }
   function viewEnd(won) {
-    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
+    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
@@ -1597,11 +1641,87 @@
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Back to Match Setup</button></div></div></div>`;
   }
+  // ---- story slides (start of a run, and between acts) ----------------------------------------
+  // Each slide: art, a title and a few lines of story that hint at what's ahead. The start of a
+  // run ends with a short how-to-play.
+  const BOSS_TIPS = {
+    scarecrow: "Strawmen only rise on Forest and Plains next to him. Fight him where the ground is Water, Sand or Mountain, and finish him quickly once the field starts to burn.",
+    bell: "Its tolling floods the ring 2 hexes around it. Close in fast or keep your distance, and once it calls the deep, get your Units off Water and Flood.",
+    tyrant: "Fire follows him, so don't end your turns next to him unless you mean to finish him. When the cinders fall, spread your Units out.",
+    mother: "Each mask lasts 2 turns, always in the same order: fire, flood, growth, shields, gale, sand. Strike before she heals, and hold your healing for the gale."
+  };
+  const ACT_STORY = {
+    2: { art: SCENE("hr_event_mill"), title: "The Deeper Fields", text: "The corn goes quiet for one night. Further in, the fields are older and stranger: mills turn with no wind, wells whisper, and the warbands march in step. The road splits more often here, and Elites guard the best of it." },
+    3: { art: SCENE("hr_event_storm"), title: "The Last Field", text: "A storm sits over the heart of the harvest and never moves. Every faction's banners are here, torn and mixed together, as if one hand gathered them all. Spend your Kernels; there is nothing to save them for after this." }
+  };
+  function bossSlide(boss, title) {
+    const b = BOSSES[boss];
+    return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
+      text: `${b.twist} ${b.phase2}`, tip: BOSS_TIPS[boss] };
+  }
+  function storySlides() {
+    const st = run.story;
+    const bosses = run.map.map((rows) => rows[rows.length - 1][0].boss);
+    if (st.kind === "act") {
+      const a = ACT_STORY[st.act] || ACT_STORY[3];
+      const last = st.act === run.acts;
+      const story = last ? ACT_STORY[3] : a;
+      const slides = [{ art: story.art, title: `Act ${st.act}: ${story.title}`, text: story.text }];
+      slides.push(bossSlide(bosses[st.act - 1], `${last ? "At the end of it all" : "At the end of this act"}: ${BOSSES[bosses[st.act - 1]].name}`));
+      if (run.oaths.length) slides[slides.length - 1].note = `Your Oaths: ${run.oaths.map((k) => OATHS[k].name).join(", ")}.`;
+      return slides;
+    }
+    const L = LEADER_DB[run.leader];
+    const slides = [
+      { art: SCENE("hr_scene_title"), title: "The Long Harvest", text: `Every autumn the corn grows taller than the year before. This year it whispers. Villages along the old road have gone quiet, and scarecrows stand where no farmer planted them. ${L?.name || "Your Leader"} rides out to bring the harvest home.` },
+      { art: SCENE("hr_event_ambush"), title: "The rows are not empty", text: "Warbands of every faction roam the fields under War Standards. Some fights are a plain Rout. Others ask you to hold the Heartland against waves, seize the centre, hunt a fleeing Quarry, escort a Caravan, or break a Shrine and its Nest. The goal of each fight is shown at the top right." },
+      { art: SCENE("hr_scene_camp"), title: "Every wound remains", text: "Your Leader's Health carries from fight to fight, and when your Leader falls the run is over. Camps let you rest, Enchant a card or trim your deck. Pick your road on the map: a quiet path, or Elites with richer rewards." },
+      { art: SCENE("hr_scene_merchant"), title: "Kernels and strangers", text: "Every win pays Kernels. The Merchant sells cards, Enchants and removals for them, and travellers on the road sometimes offer cards from other factions: a Trader, an Envoy, a Deserter, an exiled scholar." },
+      bossSlide(bosses[0], `${run.acts === 1 ? "Waiting at the end" : "Waiting at the end of the first field"}: ${BOSSES[bosses[0]].name}`)
+    ];
+    if (run.acts > 1) slides.push({ ...bossSlide("mother", "Beyond them all: the Harvest Mother"), text: "Whatever is wrong with the harvest began with her. She wears the faces of all six factions, and when she is wounded she wears them all at once." });
+    slides.push({ howTo: true, art: SCENE("hr_scene_title"), title: "How to play", items: [
+      "<b>Draft</b> 12 cards from your Leader's deck, 1 of 3 at a time.",
+      "<b>The map:</b> click a glowing stop. ⚔ Fight · ☠ Elite · 🔥 Camp · ? Event · ⚖ Merchant · ♛ Boss. The label under a fight is its objective.",
+      "<b>Fights</b> are Corn Game matches against the bot on the board size you chose. The enemy has a War Standard instead of a Leader. Read the goal at the top right.",
+      "<b>After a win</b> pick 1 of 3 cards (or skip) and earn Kernels. Elites also give an Enchant, bosses an Oath.",
+      "<b>Your Leader's Health carries over.</b> Rest at Camps; if your Leader falls, the run ends.",
+      "The run <b>saves after every stop</b>. Close the tab and use Resume Harvest Run any time."
+    ] });
+    return slides;
+  }
+  function viewStory() {
+    const slides = storySlides();
+    const i = Math.max(0, Math.min(run.story.i, slides.length - 1));
+    const sl = slides[i];
+    const last = i === slides.length - 1;
+    const body = sl.howTo
+      ? `<ul class="hr-howto">${sl.items.map((t) => `<li>${t}</li>`).join("")}</ul>`
+      : `<p>${esc(sl.text)}</p>${sl.tip ? `<p class="hr-tip"><b>Hint:</b> ${esc(sl.tip)}</p>` : ""}${sl.note ? `<p class="hr-tip">${esc(sl.note)}</p>` : ""}`;
+    const dots = slides.map((_, k) => `<span class="${k === i ? "on" : ""}"></span>`).join("");
+    return `<div class="hr-story ${sl.howTo ? "howto" : ""}">
+      <div class="hr-story-art ${sl.portrait ? "portrait" : ""}" style="--hr-bg:url('${esc(sl.art)}')">${sl.portrait ? `<img src="${esc(sl.art)}" alt="">` : ""}</div>
+      <div class="hr-story-text"><h2>${esc(sl.title)}</h2>${body}
+        <div class="hr-story-nav"><div class="hr-dots">${dots}</div>
+          <div class="hr-row">${i > 0 ? `<button type="button" class="ghost" data-hr-story="back">Back</button>` : ""}
+          ${last ? "" : `<button type="button" class="ghost" data-hr-story="skip">Skip</button>`}
+          <button type="button" data-hr-story="next">${last ? (run.story.then === "draft" ? "Start the draft" : "To the map") : "Next"}</button></div></div>
+      </div></div>`;
+  }
+  function storyStep(how) {
+    const n = storySlides().length;
+    if (how === "back") run.story.i = Math.max(0, run.story.i - 1);
+    else if (how === "skip" || run.story.i >= n - 1) { run.screen = run.story.then; run.story = null; }
+    else run.story.i += 1;
+    save();
+    view();
+  }
+
   function view() {
     const el = ensureOverlay();
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
-    const views = { draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
+    const views = { story: viewStory, draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
     if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
     if (screen === "over" || screen === "won") { el.innerHTML = viewEnd(screen === "won"); return; }
     if (screen === "fight") {
@@ -1630,6 +1750,7 @@
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.hrLeader) { setupState.leader = d.hrLeader; view(); return; }
+    if (d.hrStory) return storyStep(d.hrStory);
     if (d.hrDraft) return draftPick(d.hrDraft);
     if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return enterStop(i, j); }
     if (d.hrReward !== undefined) return claimReward(d.hrReward || null);

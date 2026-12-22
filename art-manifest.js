@@ -529,6 +529,15 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/elphin/elphin_wildwood_sentinel.png",
     "assets/thumbnails/elphin/elphin_wildwood_surge.png",
     "assets/thumbnails/elphin/elphin_wrath_of_the_wildwood.png",
+    "assets/thumbnails/harvest/hr_boss_bell.png",
+    "assets/thumbnails/harvest/hr_boss_mother.png",
+    "assets/thumbnails/harvest/hr_boss_scarecrow.png",
+    "assets/thumbnails/harvest/hr_boss_tyrant.png",
+    "assets/thumbnails/harvest/hr_caravan.png",
+    "assets/thumbnails/harvest/hr_husk.png",
+    "assets/thumbnails/harvest/hr_nest.png",
+    "assets/thumbnails/harvest/hr_shrine.png",
+    "assets/thumbnails/harvest/hr_strawman.png",
     "assets/thumbnails/humanum/humanum_aegis.png",
     "assets/thumbnails/humanum/humanum_arbalest_squad.png",
     "assets/thumbnails/humanum/humanum_ballista.png",
@@ -1005,6 +1014,15 @@ window.CORN_ART_FILES = {
     "assets/art/elphin/elphin_wildwood_sentinel.png",
     "assets/art/elphin/elphin_wildwood_surge.png",
     "assets/art/elphin/elphin_wrath_of_the_wildwood.png",
+    "assets/art/harvest/hr_boss_bell.png",
+    "assets/art/harvest/hr_boss_mother.png",
+    "assets/art/harvest/hr_boss_scarecrow.png",
+    "assets/art/harvest/hr_boss_tyrant.png",
+    "assets/art/harvest/hr_caravan.png",
+    "assets/art/harvest/hr_husk.png",
+    "assets/art/harvest/hr_nest.png",
+    "assets/art/harvest/hr_shrine.png",
+    "assets/art/harvest/hr_strawman.png",
     "assets/art/humanum/humanum_aegis.png",
     "assets/art/humanum/humanum_arbalest_squad.png",
     "assets/art/humanum/humanum_ballista.png",
@@ -1220,5 +1238,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "c04894c695"
+  "thumbTag": "081231c04c"
 };

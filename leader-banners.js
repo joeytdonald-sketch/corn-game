@@ -158,6 +158,7 @@
     .catch(() => {});
 
   function portraitUrl(leader) {
+    if (leader?.hrArt) return leader.hrArt; // Harvest Run bosses (harvest-run.js)
     if (leader?.cardId && portraitIds.has(leader.cardId)) return `${PORTRAIT_DIR}${leader.cardId}.png`;
     try {
       const card = CARD_DB?.[leader?.cardId] || globalThis.LEADER_DB?.[leader?.cardId];

@@ -53,6 +53,14 @@ Code: `harvest-run.js`. 7 new rules tests.
 - **21 events**, several letting you take cards from other factions.
 - **Camps**: rest, Enchant a card, or remove a card.
 - **Heat 1–3**, unlocked by winning runs of 2+ acts.
+- **Story slides with art.** A new run opens with a short illustrated story whose
+  slides hint at what's ahead (objectives, Camps, the Merchant, the first boss and
+  the Harvest Mother), ending in a one-screen How to play. Each new act opens with
+  its own story and a slide on that act's boss with a hint for beating it.
+- **Art.** 35 new paintings: the four bosses (on the board and in the Leader
+  banner), the Caravan, Shrine, Nest, Strawman and Withered Husk, all 21 events,
+  and the title, Camp, Merchant, victory and defeat scenes.
+- Fix (deploy): `harvest-run.js` is on the server's allow-list of root files.
 - **Smaller boards.** Player zones move in with the edge, the Mana Wells sit one
   hex in from the sides, the Heartland is the centre and its ring (7 tiles), and
   the camera zooms to fit.

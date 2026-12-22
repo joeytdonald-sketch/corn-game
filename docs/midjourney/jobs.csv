@@ -333,3 +333,38 @@ dune_drought,35953114-eab3-4d54-a410-2b4577e00d0e,0,v0.161 batch
 dune_sunfall,ffaaf268-7824-4813-88e4-e8ef27074a04,2,v0.161 batch
 dune_glass_buckler,122f348e-15a8-40cc-9abc-332817dbdbd5,2,v0.161 batch
 dune_sun_disc_standard,8aa23f21-45b0-49dc-bd9a-ffcb0950b7ea,0,v0.161 batch
+hr_boss_scarecrow,9b0fe3d3-898f-4553-a52b-7c9272cecaae,0,v0.162 Harvest Run
+hr_boss_bell,e00c2676-7d9e-4464-ae93-1bc92e6116c6,0,v0.162 Harvest Run
+hr_boss_tyrant,e49ed1d7-b739-41ae-a6f3-ac00882e9625,0,v0.162 Harvest Run
+hr_boss_mother,e701208c-b0a3-4bd5-8834-88a6093e4e41,2,v0.162 Harvest Run
+hr_caravan,1e429f76-a45d-4d8f-baa3-39c45202a100,1,v0.162 Harvest Run
+hr_shrine,20d748fb-1c75-4762-9ca1-16bd09f19e61,1,v0.162 Harvest Run
+hr_nest,2c5dfd08-f981-4342-84d6-d4b3d6f933de,2,v0.162 Harvest Run
+hr_strawman,3aada606-e994-4462-9682-26cbd9649c85,0,v0.162 Harvest Run
+hr_husk,7ce0d1aa-cde5-4f99-9d4a-b00b1fb23540,1,v0.162 Harvest Run
+hr_event_trader,fb544b97-9588-4487-8609-2a700e77d085,0,v0.162 Harvest Run
+hr_event_well,444419f0-19c3-4f2b-bb10-d2805e373e96,1,v0.162 Harvest Run
+hr_event_bargain,8da2e93f-5351-49df-814f-135a33b29681,2,v0.162 Harvest Run
+hr_event_granary,2021e79c-53b6-4e59-ac87-ea42f11a00c1,0,v0.162 Harvest Run
+hr_event_ambush,9a954b1b-fc1f-4cec-9776-61befcef166b,0,v0.162 Harvest Run
+hr_event_harvester,96564731-0b2b-4ba0-9aac-a55b13aa996a,0,v0.162 Harvest Run
+hr_event_crows,0a975e86-6935-4629-a45c-530cd0c745a2,2,v0.162 Harvest Run
+hr_event_mill,e9b56261-f074-4c35-8596-5f2811ba455d,2,v0.162 Harvest Run
+hr_event_sunshrine,e519bc79-eafc-4cf7-af5c-cb66f2e2828f,2,v0.162 Harvest Run
+hr_event_witch,6fbdf07f-2745-4826-b685-dfb519bd3c05,0,v0.162 Harvest Run
+hr_event_healer,0f2facb6-b584-4ad7-890b-52421e314553,0,v0.162 Harvest Run
+hr_event_envoy,e68a2b8b-79e4-4786-b431-16ba9135aa14,0,v0.162 Harvest Run
+hr_event_deserter,f2d23650-d594-4cc6-921c-59dcca495c20,0,v0.162 Harvest Run
+hr_event_festival,eab0f7e8-85bd-420f-84a1-b32d90157fb1,2,v0.162 Harvest Run
+hr_event_blight,1976786a-5c1f-472f-8460-5be0b9027b8b,1,v0.162 Harvest Run
+hr_event_seedvault,46f8ecba-9569-4f92-a46f-a8749973b1db,2,v0.162 Harvest Run
+hr_event_storm,7d9fc73f-0146-4b74-bc9b-f3fa2bd91836,0,v0.162 Harvest Run
+hr_event_tinker,50c8834f-a001-40c4-a4ea-21fd76234bee,1,v0.162 Harvest Run
+hr_event_battlefield,ad5016bc-e283-427d-8573-ab8358b1ead7,0,v0.162 Harvest Run
+hr_event_maze,8f96db39-7031-415a-a68e-32e1da0eab6f,1,v0.162 Harvest Run
+hr_event_library,845c1b70-2dc4-45f7-b605-5436dff2878b,1,v0.162 Harvest Run
+hr_scene_title,690692bf-df76-4648-b14e-d738c50fdffd,1,v0.162 Harvest Run
+hr_scene_camp,35aabf40-c0a8-4a1a-9cc8-2a16a72bc723,2,v0.162 Harvest Run
+hr_scene_merchant,b9823e89-2643-4883-8608-29f36dcb3dae,1,v0.162 Harvest Run
+hr_scene_won,25c6833a-4415-4f63-9176-648d43282d50,0,v0.162 Harvest Run
+hr_scene_over,7124ccdc-69ad-41d4-8f3c-55ea82757a9c,2,v0.162 Harvest Run

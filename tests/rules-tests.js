@@ -1468,6 +1468,7 @@
   function runFight(H, objective, radius, prepare) {
     W.localStorage.removeItem("cornHarvestRun.v1");
     H.newRun({ faction: "Humanum", leader: "humanum_darius", radius, acts: 1, perAct: 4, level: "easy" });
+    if (H.run.screen === "story") H.run.screen = "draft";
     while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
     if (prepare) prepare(H.run);
     const stop = { type: "fight", enemy: "Nereids", objective, next: H.run.map[0][0][0].next };
@@ -1490,6 +1491,7 @@
     W.localStorage.removeItem("cornHarvestRun.v1");
     H.newRun({ faction: "Duneborn", leader: "dune_sehkara", radius: 4, acts: 2, perAct: 5, level: "normal" });
     const cheap = [];
+    if (H.run.screen === "story") H.run.screen = "draft";
     while (H.run.screen === "draft") {
       const offer = H.run.draft.offer;
       g.eq(offer.length, 3, "3 cards offered");
@@ -1513,6 +1515,7 @@
     const H = W.CornHarvestRun;
     W.localStorage.removeItem("cornHarvestRun.v1");
     H.newRun({ faction: "Humanum", leader: "humanum_darius", radius: 3, acts: 1, perAct: 4, level: "easy" });
+    if (H.run.screen === "story") H.run.screen = "draft";
     while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
     H.run.hp = 7;
     H.run.map[0][0][0] = { type: "fight", enemy: "Nereids", objective: "rout", next: H.run.map[0][0][0].next };
@@ -1641,6 +1644,7 @@
     const H = W.CornHarvestRun;
     W.localStorage.removeItem("cornHarvestRun.v1");
     H.newRun({ faction: "Nereids", leader: "nereid_ondine", radius: 4, acts: 2, perAct: 4, level: "easy" });
+    if (H.run.screen === "story") H.run.screen = "draft";
     while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
     const R = H.run;
     g.eq(R.map[0].at(-1)[0].boss, "scarecrow", "2 acts: the Scarecrow King first");
@@ -1665,7 +1669,8 @@
     g.eq(R.oathOffer.length, 3, "1 of 3 Oaths");
     H.takeOath(R.oathOffer[0]);
     g.eq(R.act, 2, "on to act 2");
-    g.eq(R.screen, "map", "back to the map");
+    g.eq(R.screen, "story", "act 2 opens on its story");
+    R.screen = "map";
     R.kernels = 200;
     R.pos = { row: 1, col: 0 };
     H.openShop();
@@ -1676,6 +1681,30 @@
     H.pickCard(0);
     g.eq(R.kernels, 75, "second costs 75");
     g.eq(Object.keys(H.EVENTS).length, 21, "21 events");
+    backToHotseat();
+  });
+
+  test("v0.162 Harvest Run", "Story slides: a new run opens on the story (ending in How to play); each new act opens on its story and boss", (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Sylphs", leader: "sylph_aeris", radius: 4, acts: 3, perAct: 4, level: "easy" });
+    g.eq(H.run.screen, "story", "starts on the story");
+    const ov = W.document.getElementById("hrOverlay");
+    const next = () => ov.querySelector('[data-hr-story="next"]').click();
+    let n = 0;
+    while (H.run.screen === "story" && n < 20) { if (!ov.querySelector(".hr-story.howto")) next(); else break; n++; }
+    g.ok(ov.textContent.includes("How to play"), "the last slide is How to play");
+    g.ok(n >= 5, `${n + 1} slides before it`);
+    next();
+    g.eq(H.run.screen, "draft", "then the draft");
+    H.run.queue = ["advance"];
+    H.afterStop();
+    g.eq(H.run.act, 2, "act 2");
+    g.eq(H.run.screen, "story", "act 2 opens on its story");
+    next();
+    g.ok(ov.textContent.includes(W.CornHarvestRun.BOSSES[H.run.map[1].at(-1)[0].boss].name), "then this act's boss");
+    ov.querySelector('[data-hr-story="next"]').click();
+    g.eq(H.run.screen, "map", "then the map");
     backToHotseat();
   });
 

@@ -191,6 +191,13 @@ Beating a boss (except the last) offers 3 Oaths; pick 1. They hold for the rest 
   - Heat 2: Camps heal 20% (not 30%); after a boss you heal a third of your wounds (not half).
   - Heat 3: bosses +4 Health, War Standards +3.
 
+## 10a. Story slides
+
+A new run opens on a slideshow (art, a title, a few lines of story with hints): the long
+harvest, the objectives, Camps and wounds, Kernels and the Merchant, the first boss, the
+Harvest Mother (runs of 2+ acts), then How to play. Each later act opens on its story and a
+slide for that act's boss with a hint. Back, Skip and Next on every slide.
+
 ## 11. Build phases
 
 1. **Playable core (this build):** setup screen with board size, run length and difficulty;
@@ -199,7 +206,7 @@ Beating a boss (except the last) offers 3 Oaths; pick 1. They hold for the rest 
 2. **Depth:** Seize, Hunt, Escort, Breach; Enchants; Merchant and Kernels; events, with the
    cross-faction trader.
 3. **Bosses and Oaths:** the three act bosses and the Oath list.
-4. **Balance and polish:** Heat and records (built); still to come: tuning from human play,
-   art for bosses, events and the map.
+4. **Balance and polish:** Heat, records, story slides and art (built); still to come:
+   tuning from human play.
 
 Phases 1–3 and the code part of phase 4 all ship together in v0.162.0.
