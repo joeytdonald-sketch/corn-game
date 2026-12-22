@@ -137,12 +137,44 @@
   tagAdvanced();
   document.addEventListener("DOMContentLoaded", tagAdvanced);
 
+  // ---- Full screen from the title (v0.167.2) ----------------------------------------------
+  // A corner button on the main screen; F does the same anywhere. Browsers without the
+  // Fullscreen API (Safari on iPhone) get no button.
+  function syncFullscreenBtn() {
+    const btn = $("tsFullBtn");
+    if (!btn) return;
+    const on = !!document.fullscreenElement;
+    btn.textContent = on ? "⤡ Exit full screen" : "⤢ Full screen";
+    btn.title = on ? "Leave full screen (F or Esc)" : "Play in full screen (F)";
+  }
+  function installFullscreenBtn() {
+    const title = $("titleScreen");
+    if (!title || $("tsFullBtn") || !document.documentElement.requestFullscreen) return;
+    const btn = document.createElement("button");
+    btn.id = "tsFullBtn";
+    btn.type = "button";
+    btn.addEventListener("click", () => {
+      try {
+        if (document.fullscreenElement) document.exitFullscreen?.();
+        else document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
+      } catch {}
+    });
+    title.appendChild(btn);
+    syncFullscreenBtn();
+  }
+  installFullscreenBtn();
+  document.addEventListener("DOMContentLoaded", installFullscreenBtn);
+  document.addEventListener("fullscreenchange", syncFullscreenBtn);
+
   const style = document.createElement("style");
   style.textContent = `
     #setupScreen.ts-mode-bot #v111SetupOnline, #setupScreen.ts-mode-local #v111SetupOnline { display: none; }
     #setupScreen.ts-mode-pvp .bot-checkbox-v059 { display: none; }
     body:not(.ts-adv-on) .ts-adv { display: none !important; }
     #v111SetupOnline.ts-flash { outline: 3px solid #f6d77a; outline-offset: 4px; transition: outline-color 1.4s; }
+    #tsFullBtn { position: fixed; top: 12px; right: 12px; z-index: 2; cursor: pointer; padding: 7px 14px; border-radius: 999px; font: 700 13px system-ui, sans-serif;
+      color: #f3e7c9; background: rgba(22,16,8,.78); border: 1px solid rgba(233,194,94,.7); box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+    #tsFullBtn:hover { background: rgba(60,44,16,.92); color: #fff3cf; }
   `;
   document.head.appendChild(style);
 

@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.167.2 — Full screen from the main screen
+
+- A "Full screen" button in the top-right corner of the main screen. The F key still toggles full
+  screen anywhere. Browsers that can't go full screen, such as Safari on iPhone, don't show the button.
+
 ## v0.167.1 — Watch rooms whose codes have digits
 
 - Watching a room now works with codes that include digits (such as 23BU). Before, the code was cut
