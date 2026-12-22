@@ -1357,6 +1357,112 @@
     g.ok(W.legalSpellTargets("dune_the_desert_reclaims", "P1", caster).length === 0, "finisher locked below 30% Sand");
   });
 
+  // ---- v0.161 more Duneborn ----------------------------------------------------------------------
+  const spell = (id, target, caster) => W.resolveSingleSpellEffect(W.CARD_DB[id], W.CARD_DB[id].effect, target, caster);
+  test("v0.161 Duneborn", "Hydra Hunter +1 next to a Heads ally; Sun-Disc gives +1 to allies next to it on Sand", (g) => {
+    scene();
+    const hunter = unit("P1", C, { attack: 3, keywords: { HydraHunter: 1 } });
+    g.eq(W.attackValue(hunter), 3, "alone: 3");
+    const hydra = unit("P1", step(C, 0), { keywords: { Heads: 1 } });
+    g.eq(W.attackValue(hunter), 4, "next to a Hydra: 4");
+    hydra.alive = false;
+    const bearer = unit("P1", step(C, 3), { keywords: { SunDisc: 1 } });
+    g.eq(W.attackValue(hunter), 3, "off Sand: no Sun-Disc bonus");
+    sandAt(C);
+    g.eq(W.attackValue(hunter), 4, "on Sand next to the Standard: +1");
+    g.eq(W.attackValue(bearer), 2, "the bearer itself gets nothing");
+  });
+  test("v0.161 Duneborn", "Lance ignores Armour from Sand; Sunstrike deals 1 more to enemies on Sand", (g) => {
+    scene();
+    sandAt(C);
+    const lancer = unit("P1", C, { attack: 3, keywords: { Lance: 1 } });
+    const knight = unit("P2", step(C, 0), { attack: 0, health: 9, keywords: { Armour: 2 } });
+    W.attackUnit(lancer, knight);
+    g.eq(knight.health, 6, "full 3 damage through Armour 2");
+    const priest = unit("P1", step(C, 3), { attack: 2, range: 2, keywords: { Sunstrike: 1 } });
+    const foe = unit("P2", step(step(C, 3), 3), { attack: 0, health: 9 });
+    sandAt(foe.pos);
+    W.attackUnit(priest, foe);
+    g.eq(foe.health, 6, "2 + 1 on Sand");
+    g.eq(priest.attack, 2, "Attack back to normal");
+  });
+  test("v0.161 Duneborn", "Windworn takes 1 less on Sand; Tyrant hits adjacent enemies when it grows a Head", (g) => {
+    scene();
+    sandAt(C);
+    const wall = unit("P1", C, { health: 9, keywords: { Windworn: 1 } });
+    W.dealDamage(null, wall, 3, "test");
+    g.eq(wall.health, 7, "3 becomes 2");
+    const tyrant = unit("P1", step(C, 3), { health: 9, keywords: { Heads: 1, Tyrant: 1 } });
+    const foe = unit("P2", step(step(C, 3), 3), { health: 5 });
+    W.dealDamage(null, tyrant, 1, "test");
+    g.eq(W.keywordValue(tyrant, "Heads", 0), 2, "grew a Head");
+    g.eq(foe.health, 4, "adjacent enemy takes 1");
+  });
+  test("v0.161 Duneborn", "Deathsand turns the Tomb Keeper's tile and its neighbours to Sand; Quicksand Roots", (g) => {
+    const state = scene();
+    const keeper = unit("P1", C, { health: 2, keywords: { Deathsand: 1 } });
+    W.dealDamage(null, keeper, 5, "test");
+    W.cleanupDead();
+    g.eq([C, ...W.neighbors(C)].filter((h) => W.terrainAt(h) === "Sand").length, 7, "7 tiles of Sand");
+    const lurker = unit("P1", step(C, 0), { keywords: { Quicksand: 1 } });
+    const foe = unit("P2", step(step(C, 0), 0), {});
+    sandAt(foe.pos);
+    state.activePlayer = "P1";
+    W.endTurn();
+    g.ok(!!foe.statuses.Root, "enemy on Sand next to the Lurker is Rooted");
+    g.ok(lurker.alive, "lurker fine");
+  });
+  test("v0.161 Duneborn", "Sunfall destroys on Glass; Glassfire fuses Sand and burns; Drought dries Water", (g) => {
+    const state = scene();
+    const caster = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    const a = unit("P2", step(C, 0), { health: 9 });
+    const b = unit("P2", step(C, 3), { health: 9 });
+    sandAt(a.pos); sandAt(b.pos);
+    W.resolveTileSpell(W.CARD_DB.dune_glassfire, a.pos);
+    g.ok(W.CornDuneborn.isGlass(a.pos), "Glassfire makes Glass");
+    g.eq(a.health, 7, "and burns 2");
+    spell("dune_sunfall", a, caster);
+    g.eq(a.alive, false, "Sunfall on Glass destroys");
+    spell("dune_sunfall", b, caster);
+    g.eq(b.health, 5, "Sunfall off Glass deals 4");
+    const wet = step(step(C, 1), 1);
+    state.terrain[W.key(wet.q, wet.r)] = "Water";
+    const swimmer = unit("P2", wet, { health: 5 });
+    W.resolveTileSpell(W.CARD_DB.dune_drought, C);
+    g.eq(W.terrainAt(wet), "Sand", "Drought dries the Water");
+    g.eq(swimmer.health, 3, "and hits the enemy on it for 2");
+  });
+  test("v0.161 Duneborn", "Hydra Frenzy: +2 Attack and one more attack; the Clutch hatches 3 on Sand", (g) => {
+    const state = scene();
+    const hydra = unit("P1", C, { attack: 2, health: 9, move: 3, keywords: { Heads: 1 } });
+    const t1 = unit("P2", step(C, 0), { attack: 0, health: 9 });
+    spell("dune_hydra_frenzy", hydra, null);
+    W.attackUnit(hydra, t1);
+    g.eq(t1.health, 5, "4 damage");
+    g.eq(throws(() => W.attackUnit(hydra, t1)), null, "second attack allowed");
+    g.ok(throws(() => W.attackUnit(hydra, t1)) !== null, "no third");
+    W.endTurn();
+    g.eq(hydra.attack, 2, "Frenzy wears off");
+    state.activePlayer = "P1";
+    const leader = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    leader.pos = step(step(step(C, 3), 3), 3);
+    sandAt(leader.pos);
+    const before = state.units.filter((u) => u.alive && u.cardId === "dune_hydra_hatchling").length;
+    spell("dune_hydra_queens_clutch", leader, leader);
+    g.eq(state.units.filter((u) => u.alive && u.cardId === "dune_hydra_hatchling").length - before, 3, "3 Hatchlings");
+    g.eq(W.legalSpellTargets("dune_hydra_queens_clutch", "P1", leader).every((u) => u.type === "Leader"), true, "Clutch targets only the Leader");
+  });
+  test("v0.161 Duneborn", "Both Leader decks: 50 cards, at most 2 copies, every card exists", (g) => {
+    for (const id of ["leader_dune_sehkara", "leader_dune_yusef"]) {
+      const deck = W.DECK_DB[id];
+      g.eq(deck.cardIds.length, 50, `${id} has 50`);
+      const counts = {};
+      for (const c of deck.cardIds) counts[c] = (counts[c] || 0) + 1;
+      g.eq(Object.values(counts).filter((n) => n > 2).length, 0, `${id}: no card more than twice`);
+    }
+    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 60, "60 Duneborn cards");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

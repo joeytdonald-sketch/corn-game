@@ -78,6 +78,19 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Clutch | Summon | When played, a Hydra Hatchling hatches on an empty tile next to it. | Duneborn | 1 |  | Hydra Broodmother | 1 | New | v0.160 |
 | Glassmaker | Terrain | When played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 1 |  | Glasswright | 1 | New | v0.160 |
 | Watered | Drawback removal | Ignores Sandbound. | Duneborn | 1 |  | Last Waterskin | 1 | New | v0.160 |
+| Sand-Mend | Healing | At the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it. | Duneborn | 1 |  | Scarab Priest | 1 | New | v0.161 |
+| Reburrow | Stealth | When its attack destroys a Unit, it sinks back under the Sand at once (it can be hidden again). | Duneborn | 1 |  | Sandstalker | 1 | New | v0.161 |
+| Hydra Hunter | Attack | +1 Attack while an allied Unit with Heads is next to it. | Duneborn | 1 |  | Hydra Hunter | 1 | New | v0.161 |
+| Lance | Attack | Attacking from Sand, it ignores the target's Armour (its own Armour still counts on retaliation). | Duneborn | 1 |  | Dune Lancer | 1 | New | v0.161 |
+| Sunstrike | Attack | Its attacks deal 1 more damage to enemies standing on Sand. | Duneborn | 1 |  | Sunpriest | 1 | New | v0.161 |
+| Twin | Summon | When played, a Heat Shade (1/1, Mirage, Sandbound) appears on an empty tile next to it. | Duneborn | 1 |  | Mirage Twins | 1 | New | v0.161 |
+| Windworn | Defence | On Sand, it takes 1 less damage from everything. | Duneborn | 1 |  | Wind-Carved Sentinel | 1 | New | v0.161 |
+| Quicksand | Control | An enemy that starts its turn on Sand next to it is Rooted (1). | Duneborn | 1 |  | Quicksand Lurker | 1 | New | v0.161 |
+| Glass Gaze | Terrain | When played, the Sand under each enemy next to it turns to Glass until your next turn. | Duneborn | 1 |  | Glass Golem | 1 | New | v0.161 |
+| Deathsand | Terrain | When it dies, its tile and each tile next to it become Sand. | Duneborn | 1 |  | Tomb Keeper | 1 | New | v0.161 |
+| Tyrant | Attack | Whenever it grows a Head, it deals 1 damage to each enemy next to it. | Duneborn | 1 |  | Hydra Tyrant | 1 | New | v0.161 |
+| Upheaval | Terrain | When played, its tile and each tile next to it become Sand. | Duneborn | 1 |  | Elder Sand Wyrm | 1 | New | v0.161 |
+| Sun-Disc | Aura | Allied Units next to it standing on Sand have +1 Attack. | Duneborn | 1 |  | Sun-Disc Standard (Artifact) | 1 | New | v0.161 |
 
 ## Leader abilities
 

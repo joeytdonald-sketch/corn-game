@@ -19,12 +19,12 @@
 //               the caster's next turn: a Unit on Glass takes 1 damage at the start of its
 //               turn and can't Burrow.
 // Two Leaders: Sehkara, Mother of Hydras (Hydras and Burrow) and Yusef, Sand Seer
-// (Sun, Glass and Mirages). 34 cards, two 50-card Leader decks, a 30-card starter deck,
+// (Sun, Glass and Mirages). 60 cards (v0.161 added 26), two 50-card Leader decks, a 30-card starter deck,
 // a draft core, two Saga Spells and a finisher, and bot support.
 (function () {
   "use strict";
 
-  const VERSION = "0.160.0";
+  const VERSION = "0.161.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -122,9 +122,65 @@
     S("core", "dune_the_desert_reclaims", "The Desert Reclaims", 8, "ally", { kind: "dune_reclaim", amount: 6 },
       { keywords: { Saga: 1 }, finisherV160: "desert", text: "Saga. Finisher. Needs 30% of the board to be Sand; target your Leader. Every enemy Unit standing on Sand is buried (destroyed); an enemy Leader on Sand takes 6 damage instead.", flavour: "Everything returns to the sand. Everything." }),
 
+    // ---- v0.161: 26 more cards ------------------------------------------------------------------------
+    U("sun", "dune_salt_flats_nomad", "Salt Flats Nomad", 1, 2, 1, {},
+      { move: 3, text: "Move 3. Not Sandbound: she carries her own water.", flavour: "The salt flats have no road. She is the road." }),
+    U("hydra", "dune_scarab_priest", "Scarab Priest", 2, 1, 3, { SandMend: 1, Sandbound: 1 },
+      { text: "Sand-Mend: at the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it. Sandbound.", flavour: "He prays to the beetle that rolls the sun. The sun has never once refused him." }),
+    U("hydra", "dune_sandstalker", "Sandstalker", 2, 2, 2, { Burrow: 1, Reburrow: 1, Sandbound: 1 },
+      { text: "Burrow. Reburrow: when its attack destroys a Unit, it sinks back under the Sand at once. Sandbound.", flavour: "It surfaces to eat. It never stays for the washing up." }),
+    U("hydra", "dune_hydra_hunter", "Hydra Hunter", 3, 3, 3, { HydraHunter: 1, Sandbound: 1 },
+      { text: "Hydra Hunter: +1 Attack while an allied Unit with Heads is next to it. Sandbound.", flavour: "She raised the beasts from eggs. They still let her walk in front." }),
+    U("sun", "dune_lancer", "Dune Lancer", 3, 3, 3, { Lance: 1, Sandbound: 1 },
+      { move: 3, text: "Move 3. Lance: attacking from Sand, it ignores the target's Armour. Sandbound.", flavour: "Down the dune face at a gallop, and no shield is thick enough." }),
+    U("sun", "dune_sunpriest", "Sunpriest", 3, 2, 4, { Ranged: 2, Sunstrike: 1, Sandbound: 1 },
+      { text: "Ranged (2). Sunstrike: its attacks deal 1 more damage to enemies standing on Sand. Sandbound.", flavour: "He does not call the sun down. He simply points." }),
+    U("sun", "dune_mirage_twins", "Mirage Twins", 3, 2, 2, { Mirage: 1, Twin: 1, Sandbound: 1 },
+      { text: "Mirage. Twin: when played, a Heat Shade (1/1, Mirage) appears on an empty tile next to it. Sandbound.", flavour: "One of them is real. They have never agreed which." }),
+    U("hydra", "dune_sand_hydra", "Sand Hydra", 4, 3, 5, { Heads: 2, Burrow: 1, Sandbound: 1 },
+      { text: "Heads (2). Burrow. Sandbound.", flavour: "Two heads come up out of the dune. The rest of it stays down there, waiting." }),
+    U("sun", "dune_mirage_assassin", "Mirage Assassin", 4, 3, 3, { Mirage: 1, Burrow: 1, Sandbound: 1 },
+      { text: "Mirage. Burrow. Sandbound.", flavour: "You never see her. You only see the heat haze, briefly, and then the sky." }),
+    U("hydra", "dune_wind_carved_sentinel", "Wind-Carved Sentinel", 4, 3, 6, { Erode: 1, Windworn: 1, Sandbound: 1 },
+      { text: "Erode. Windworn: on Sand, it takes 1 less damage from everything. Sandbound.", flavour: "The wind carved it a thousand years ago. It is still carving." }),
+    U("hydra", "dune_quicksand_lurker", "Quicksand Lurker", 4, 2, 6, { Quicksand: 1, Sandbound: 1 },
+      { text: "Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.", flavour: "The ground gives a little. Then it gives a lot." }),
+    U("sun", "dune_caravan_master", "Caravan Master", 4, 3, 5, { Sandbound: 1 },
+      { drawRule: "caravanMaster", text: "When played, draw a card for each Sand tile next to it (up to 2). Sandbound.", flavour: "Forty camels, sixty guards and one ledger, which he never lets out of his sight." }),
+    U("sun", "dune_glass_golem", "Glass Golem", 5, 4, 6, { Armour: 1, GlassGaze: 1, Sandbound: 1 },
+      { text: "Armour (1). Glass Gaze: when played, the Sand under each enemy next to it turns to Glass until your next turn. Sandbound.", flavour: "Lightning struck the dune and the dune got up." }),
+    U("hydra", "dune_tomb_keeper", "Tomb Keeper", 5, 3, 7, { Taunt: 1, Deathsand: 1, Sandbound: 1 },
+      { move: 1, text: "Taunt. Deathsand: when it dies, its tile and each tile next to it become Sand. Sandbound. Move 1.", flavour: "When the keeper falls, the tomb comes up to meet him." }),
+    U("hydra", "dune_hydra_tyrant", "Hydra Tyrant", 6, 5, 8, { Heads: 2, Tyrant: 1, Sandbound: 1 },
+      { text: "Heads (2). Tyrant: whenever it grows a Head, it deals 1 damage to each enemy next to it. Sandbound.", flavour: "Every wound you give it comes back with teeth." }),
+    U("hydra", "dune_elder_sand_wyrm", "Elder Sand Wyrm", 7, 6, 8, { Burrow: 1, Erode: 1, Upheaval: 1, Sandbound: 1 },
+      { text: "Burrow. Erode. Upheaval: when played, its tile and each tile next to it become Sand. Sandbound.", flavour: "The oldest dune in the desert is not a dune." }),
+    S("sun", "dune_wind_erosion", "Wind Erosion", 1, "ally", { kind: "dune_wind" },
+      { text: "Target allied Unit and each of your Units with Erode Erode now. If 3 or more tiles changed, draw a card.", flavour: "The wind does in an hour what the years take a lifetime to do." }),
+    S("sun", "dune_heat_haze", "Heat Haze", 2, "ally", { kind: "dune_haze" },
+      { text: "Each of your Units standing on Sand: the next damage it would take before your next turn is ignored.", flavour: "Noon shimmers, and the whole army goes with it." }),
+    S("hydra", "dune_hydra_frenzy", "Hydra Frenzy", 3, "ally", { kind: "dune_frenzy", amount: 2 },
+      { needsHeadsV161: true, text: "Target allied Unit with Heads gains +2 Attack this turn and can attack one more time this turn.", flavour: "Feed one head and the others get ideas." }),
+    S("sun", "dune_glassfire", "Glassfire", 3, "tile", { kind: "dune_glassfire", amount: 2 },
+      { targetRange: 3, text: "Range 3. Target Sand tile turns to Glass until your next turn. An enemy standing on it takes 2 damage.", flavour: "The sun leans in close and the sand runs like water." }),
+    S("hydra", "dune_buried_cache", "Buried Cache", 3, "ally", { kind: "dune_cache", amount: 2 },
+      { text: "Draw 2. The tile under target allied Unit becomes Sand (not in a player zone).", flavour: "Dig where the scarab sleeps. Someone always buries something there." }),
+    S("hydra", "dune_hydra_queens_clutch", "Hydra Queen's Clutch", 4, "ally", { kind: "dune_clutch", amount: 2, bonus: 3 },
+      { leaderOnlyV161: true, text: "Target your Leader. 2 Hydra Hatchlings hatch on empty tiles next to it, or 3 if your Leader stands on Sand.", flavour: "She lays them in the warm sand at dusk. By dawn they are hungry." }),
+    S("sun", "dune_drought", "Drought", 4, "tile", { kind: "dune_drought", radius: 2, amount: 2 },
+      { targetRange: 3, text: "Range 3. Each Water and Flood tile within 2 of target tile becomes Sand. Each enemy on one of those tiles takes 2 damage.", flavour: "The river forgot its way to the sea." }),
+    S("sun", "dune_sunfall", "Sunfall", 5, "enemy", { kind: "dune_sunfall", amount: 4, bonus: 7 },
+      { text: "Deal 4 damage to target enemy. If it stands on Glass, destroy it instead (a Leader takes 7).", flavour: "Look up. That is the last thing anyone does." }),
+    A("hydra", "dune_glass_buckler", "Glass Buckler", 2, { health: 2, keywords: { Mirage: 1 } },
+      { text: "Equipped Unit gains +2 Health and Mirage.", flavour: "Blown from a lightning strike. It shows the enemy a second target." }),
+    A("sun", "dune_sun_disc_standard", "Sun-Disc Standard", 3, { keywords: { Watered: 1, SunDisc: 1 } },
+      { text: "Equipped Unit gains Watered (it ignores Sandbound) and Sun-Disc: allied Units next to it on Sand have +1 Attack.", flavour: "Where the disc goes, the noon follows." }),
+
     // ---- tokens (not in decks or drafts) -------------------------------------------------------------
     U("hydra", "dune_scarab", "Scarab", 1, 1, 1, { Sandbound: 1 },
-      { token: true, draftHidden: true, text: "Sandbound.", flavour: "Click. Click. Click." })
+      { token: true, draftHidden: true, text: "Sandbound.", flavour: "Click. Click. Click." }),
+    U("sun", "dune_heat_shade", "Heat Shade", 1, 1, 1, { Mirage: 1, Sandbound: 1 },
+      { token: true, draftHidden: true, text: "Mirage. Sandbound.", flavour: "A shape in the haze that hits back." })
   ];
   for (const card of CARDS) addCard(card, "duneborn-v0.160");
   const ids = CARDS.map((c) => c.id);
@@ -144,10 +200,24 @@
     Glass: ["Terrain", "Sand fused by the sun, until its maker's next turn. A Unit on Glass takes 1 damage at the start of its turn and can't Burrow."],
     Watered: ["Duneborn", "Ignores Sandbound."],
     Brood: ["Leader", "At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her."],
-    SunGlass: ["Leader", "At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn."]
+    SunGlass: ["Leader", "At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn."],
+    SandMend: ["Duneborn", "At the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it."],
+    Reburrow: ["Duneborn", "When its attack destroys a Unit, it sinks back under the Sand at once (it can be hidden again)."],
+    HydraHunter: ["Duneborn", "+1 Attack while an allied Unit with Heads is next to it."],
+    Lance: ["Duneborn", "Attacking from Sand, it ignores the target's Armour."],
+    Sunstrike: ["Duneborn", "Its attacks deal 1 more damage to enemies standing on Sand."],
+    Twin: ["Duneborn", "When played, a Heat Shade (1/1, Mirage) appears on an empty tile next to it."],
+    Windworn: ["Duneborn", "On Sand, it takes 1 less damage from everything."],
+    Quicksand: ["Duneborn", "An enemy that starts its turn on Sand next to it is Rooted (1)."],
+    GlassGaze: ["Duneborn", "When played, the Sand under each enemy next to it turns to Glass until your next turn."],
+    Deathsand: ["Duneborn", "When it dies, its tile and each tile next to it become Sand."],
+    Tyrant: ["Duneborn", "Whenever it grows a Head, it deals 1 damage to each enemy next to it."],
+    Upheaval: ["Duneborn", "When played, its tile and each tile next to it become Sand."],
+    SunDisc: ["Duneborn", "Allied Units next to it standing on Sand have +1 Attack."]
   };
+  const LABELS = { SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
-    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(name === "SunGlass" ? { label: "Sun-Glass" } : {}) };
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
   }
 
@@ -553,6 +623,233 @@
     return result;
   };
 
+  // ---- v0.161 abilities --------------------------------------------------------------------------------
+  const adjacentAllies = (u) => state.units.filter((a) => a.alive && a !== u && a.owner === u.owner && distance(a.pos, u.pos) === 1);
+  // Hydra Hunter and Sun-Disc: Attack that depends on who stands next to whom.
+  const previousAttackValue = attackValue;
+  attackValue = function (unit) {
+    let value = previousAttackValue.apply(this, arguments);
+    try {
+      if (live() && unit?.alive) {
+        if (hasKeyword(unit, "HydraHunter") && adjacentAllies(unit).some((a) => hasKeyword(a, "Heads"))) value += 1;
+        if (isSand(unit.pos) && adjacentAllies(unit).some((a) => hasKeyword(a, "SunDisc"))) value += 1;
+      }
+    } catch (error) { console.warn("Duneborn attack value:", error); }
+    return value;
+  };
+  // Lance: attacking from Sand ignores the defender's Armour (not the attacker's own, on retaliation).
+  let lanceTarget = null;
+  const previousArmour = armourReduction;
+  armourReduction = function (defender) {
+    if (lanceTarget && defender === lanceTarget) return 0;
+    return previousArmour.apply(this, arguments);
+  };
+  const lanceOn = (attacker, target) => !!attacker && hasKeyword(attacker, "Lance") && isSand(attacker.pos) && !!target;
+  const sunstrikeOn = (attacker, target) => !!attacker && !!target && hasKeyword(attacker, "Sunstrike") && isSand(target.pos);
+  function withAttackMods(attacker, target, fn) {
+    const lance = lanceOn(attacker, target), sun = sunstrikeOn(attacker, target);
+    const before = lanceTarget;
+    if (lance) lanceTarget = target;
+    if (sun) attacker.attack += 1;
+    try { return fn(); } finally {
+      lanceTarget = before;
+      if (sun) attacker.attack -= 1;
+    }
+  }
+  const previousAttackUnit161 = attackUnit;
+  attackUnit = function (attacker, target) {
+    const args = arguments, self = this;
+    if (lanceOn(attacker, target)) log(`${attacker.name} charges down the dune: its Lance ignores ${target.name}'s Armour.`);
+    if (sunstrikeOn(attacker, target)) log(`${attacker.name}'s Sunstrike: +1 damage to ${target.name} on the Sand.`);
+    const result = withAttackMods(attacker, target, () => previousAttackUnit161.apply(self, args));
+    try {
+      if (attacker?.alive && target && !target.alive && hasKeyword(attacker, "Reburrow") && isSand(attacker.pos) && attacker.surfacedV160) {
+        attacker.surfacedV160 = false;
+        log(`${attacker.name} sinks back under the Sand (Reburrow).`);
+      }
+      // Hydra Frenzy: one more attack this turn, after the Heads have had theirs.
+      if (attacker?.alive && attacker.frenzyExtraV161 > 0 && attacker.attacksMade > 0
+        && (attacker.headsUsedV160 || 0) >= keywordValue(attacker, "Heads", 1)) {
+        attacker.frenzyExtraV161 -= 1;
+        attacker.attacksMade -= 1;
+      }
+    } catch (error) { console.warn("Duneborn attacks v0.161:", error); }
+    return result;
+  };
+  if (typeof v065CombatForecast === "function") {
+    const previousForecast161 = v065CombatForecast;
+    v065CombatForecast = function (attacker, target) {
+      const args = arguments, self = this;
+      return withAttackMods(attacker, target, () => previousForecast161.apply(self, args));
+    };
+  }
+  // Windworn and Tyrant: damage.
+  const previousDealDamage161 = dealDamage;
+  dealDamage = function (source, target, amount, sourceText) {
+    const args = [...arguments];
+    if (live() && target?.alive && amount > 0 && hasKeyword(target, "Windworn") && isSand(target.pos)) {
+      args[2] = amount - 1;
+      log(`${target.name} is Windworn: 1 less damage on the Sand.`);
+      if (args[2] <= 0) return false;
+    }
+    const heads = target && hasKeyword(target, "Tyrant") ? keywordValue(target, "Heads", 0) : null;
+    const result = previousDealDamage161.apply(this, args);
+    try {
+      if (heads != null && target.alive && target.health > 0 && keywordValue(target, "Heads", 0) > heads) {
+        const near = foesOf(target.owner).filter((e) => distance(e.pos, target.pos) === 1);
+        if (near.length) log(`${target.name} roars with its new Head (Tyrant).`);
+        for (const e of near) if (e.alive) dealDamage(target, e, 1, "Tyrant damage");
+      }
+    } catch (error) { console.warn("Duneborn Tyrant:", error); }
+    return result;
+  };
+  // Deathsand: the Tomb Keeper's tile and its neighbours become Sand when it dies.
+  const previousCleanup = cleanupDead;
+  cleanupDead = function () {
+    const watching = live() ? state.units.filter((u) => u.alive && hasKeyword(u, "Deathsand")) : [];
+    const result = previousCleanup.apply(this, arguments);
+    try {
+      for (const u of watching) {
+        if (u.alive || u.deathsandDoneV161) continue;
+        u.deathsandDoneV161 = true;
+        const n = [u.pos, ...neighbors(u.pos)].filter((h) => makeSand(h) === true).length;
+        log(`${u.name}'s Deathsand: ${n} tile${n === 1 ? "" : "s"} turn to Sand.`);
+      }
+    } catch (error) { console.warn("Duneborn Deathsand:", error); }
+    return result;
+  };
+  // Start of turn: Sand-Mend and Quicksand.
+  const previousStartTurn161 = startTurn;
+  startTurn = function (playerId) {
+    const result = previousStartTurn161.apply(this, arguments);
+    try {
+      if (!live()) return result;
+      for (const p of state.units.filter((u) => u.alive && u.owner === playerId && hasKeyword(u, "SandMend") && isSand(u.pos))) {
+        const hurt = adjacentAllies(p).filter((a) => isDuneborn(a) && a.health < a.maxHealth).sort((a, b) => (a.health - a.maxHealth) - (b.health - b.maxHealth))[0];
+        if (hurt) { log(`${p.name}'s Sand-Mend:`); healUnit(hurt, 1); }
+      }
+      const lurkers = state.units.filter((u) => u.alive && u.owner !== playerId && hasKeyword(u, "Quicksand"));
+      for (const v of state.units.filter((u) => u.alive && u.owner === playerId && isSand(u.pos))) {
+        if (lurkers.some((l) => distance(l.pos, v.pos) === 1) && !v.statuses?.Root) {
+          applyStatus(v, "Root", 0, 1);
+          log(`${v.name} sinks into the quicksand (Rooted).`);
+        }
+      }
+      for (const u of state.units) if (u.frenzyV161) { u.attack -= u.frenzyV161; u.frenzyV161 = 0; u.frenzyExtraV161 = 0; }
+    } catch (error) { console.warn("Duneborn start of turn v0.161:", error); }
+    return result;
+  };
+  // On play: Twin, Caravan Master, Glass Gaze, Upheaval.
+  const previousPlayUnit161 = playUnitCardAt;
+  playUnitCardAt = function () {
+    const before = state.units.length;
+    const result = previousPlayUnit161.apply(this, arguments);
+    try {
+      const unit = state.units.length > before ? state.units[before] : null;
+      if (unit?.alive && db[unit.cardId]?.faction === F) {
+        if (hasKeyword(unit, "Twin")) spawnToken("dune_heat_shade", unit.owner, unit.pos, `${unit.name}'s Twin`);
+        if (db[unit.cardId]?.drawRule === "caravanMaster") {
+          const n = Math.min(2, neighbors(unit.pos).filter(isSand).length);
+          for (let i = 0; i < n; i++) drawCard(unit.owner);
+          log(`${unit.name} trades for ${n} card${n === 1 ? "" : "s"} (${n} Sand tile${n === 1 ? "" : "s"} next to it).`);
+        }
+        if (hasKeyword(unit, "GlassGaze")) {
+          const fused = foesOf(unit.owner).filter((e) => distance(e.pos, unit.pos) === 1 && isSand(e.pos));
+          for (const e of fused) glass()[k(e.pos)] = { until: state.turnNumber + tuning.glassRounds, by: unit.owner };
+          log(fused.length ? `${unit.name}'s Glass Gaze fuses the Sand under ${fused.map((e) => e.name).join(", ")} into Glass.` : `${unit.name}: no enemy next to it stands on Sand, so nothing turns to Glass.`);
+        }
+        if (hasKeyword(unit, "Upheaval")) {
+          const n = [unit.pos, ...neighbors(unit.pos)].filter((h) => makeSand(h) === true).length;
+          log(`${unit.name}'s Upheaval: ${n} tile${n === 1 ? "" : "s"} turn to Sand.`);
+        }
+      }
+    } catch (error) { console.warn("Duneborn on play v0.161:", error); }
+    return result;
+  };
+  // Hydra Frenzy may only target a Unit with Heads; the Clutch only your Leader.
+  const previousSpellTargets161 = legalSpellTargets;
+  legalSpellTargets = function (cardId) {
+    const list = previousSpellTargets161.apply(this, arguments);
+    const card = db[cardId];
+    if (card?.needsHeadsV161) return (list || []).filter((u) => hasKeyword(u, "Heads"));
+    if (card?.leaderOnlyV161) return (list || []).filter((u) => u.type === "Leader");
+    return list;
+  };
+  // Spells.
+  const previousResolve161 = resolveSingleSpellEffect;
+  resolveSingleSpellEffect = function (card, effect, target) {
+    const kind = effect?.kind || "";
+    const mine = ["dune_wind", "dune_haze", "dune_frenzy", "dune_cache", "dune_clutch", "dune_sunfall"];
+    if (!mine.includes(kind)) return previousResolve161.apply(this, arguments);
+    const owner = state.activePlayer;
+    const amount = Number(effect.amount || 0), bonus = Number(effect.bonus || 0);
+    if (kind === "dune_wind") {
+      const cells = mainBoardCells();
+      const sandBefore = cells.filter(isSand).length, crackedBefore = Object.keys(cracked()).length;
+      const had = target && Object.prototype.hasOwnProperty.call(target.keywords || {}, "Erode");
+      if (target && !had) target.keywords = { ...(target.keywords || {}), Erode: 1 };
+      try { erodeFor(owner); } finally { if (target && !had) { const kw = { ...target.keywords }; delete kw.Erode; target.keywords = kw; } }
+      const changed = (cells.filter(isSand).length - sandBefore) + Math.max(0, Object.keys(cracked()).length - crackedBefore);
+      log(`${card.name}: ${changed} tile${changed === 1 ? "" : "s"} changed.`);
+      if (changed >= 3) drawCard(owner);
+    } else if (kind === "dune_haze") {
+      const veiled = state.units.filter((u) => u.alive && u.owner === owner && isSand(u.pos));
+      for (const u of veiled) u.mirageVeilV160 = true;
+      log(`${card.name}: ${veiled.length ? veiled.map((u) => u.name).join(", ") : "nobody"} shimmer${veiled.length === 1 ? "s" : ""} in the heat.`);
+    } else if (kind === "dune_frenzy") {
+      target.attack += amount;
+      target.frenzyV161 = (target.frenzyV161 || 0) + amount;
+      target.frenzyExtraV161 = (target.frenzyExtraV161 || 0) + 1;
+      log(`${target.name} goes into a frenzy: +${amount} Attack and one more attack this turn.`);
+    } else if (kind === "dune_cache") {
+      for (let i = 0; i < amount; i++) drawCard(owner);
+      if (target && makeSand(target.pos) === true) log(`${card.name}: (${target.pos.q},${target.pos.r}) turns to Sand.`);
+    } else if (kind === "dune_clutch") {
+      const n = isSand(target.pos) ? bonus : amount;
+      for (let i = 0; i < n; i++) spawnToken("dune_hydra_hatchling", owner, target.pos, card.name);
+    } else if (kind === "dune_sunfall") {
+      if (isGlass(target.pos)) {
+        if (target.type === "Leader") dealDamage(null, target, bonus, `${card.name} damage`);
+        else { target.health = 0; log(`${card.name}: ${target.name} burns away on the Glass.`); }
+      } else dealDamage(null, target, amount, `${card.name} damage`);
+    }
+    cleanupDead();
+    return undefined;
+  };
+  // Tile spells: Glassfire and Drought.
+  const TILE_161 = ["dune_glassfire", "dune_drought"];
+  const isTile161 = (card) => card?.type === "Spell" && card.target === "tile" && normalizedSpellEffects(card).some((e) => TILE_161.includes(e.kind));
+  const previousResolveTile161 = resolveTileSpell;
+  resolveTileSpell = function (card, tile) {
+    if (!isTile161(card)) return previousResolveTile161.apply(this, arguments);
+    const owner = state.activePlayer;
+    for (const effect of normalizedSpellEffects(card)) {
+      if (effect.kind === "dune_glassfire") {
+        glass()[k(tile)] = { until: state.turnNumber + tuning.glassRounds, by: owner };
+        log(`${card.name}: the Sand at (${tile.q},${tile.r}) fuses into Glass.`);
+        const u = unitOn(tile);
+        if (u && u.owner !== owner) dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
+      } else if (effect.kind === "dune_drought") {
+        const wet = allCells().filter((h) => distance(h, tile) <= Number(effect.radius || 2) && (terrainAt(h) === Terrain.WATER || terrainAt(h) === Terrain.FLOOD));
+        const hit = foesOf(owner).filter((u) => wet.some((h) => sameHex(h, u.pos)));
+        const n = wet.filter((h) => makeSand(h) === true).length;
+        log(`${card.name}: ${n} Water tile${n === 1 ? "" : "s"} dry to Sand.`);
+        for (const u of hit) dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
+      }
+    }
+    cleanupDead();
+  };
+  const previousTargetsTiles161 = spellTargetsTiles;
+  spellTargetsTiles = function (card) { return isTile161(card) || previousTargetsTiles161.apply(this, arguments); };
+  const previousLegalTiles161 = legalSpellTargetTiles;
+  legalSpellTargetTiles = function (cardId, owner, source) {
+    const card = db[cardId];
+    if (!isTile161(card) || !source) return previousLegalTiles161.apply(this, arguments);
+    const range = spellRangeFor(card, source);
+    const glassfire = normalizedSpellEffects(card).some((e) => e.kind === "dune_glassfire");
+    return allCells().filter((h) => distance(source.pos, h) <= range && isMainBoard(h) && (!glassfire || (isSand(h) && !isGlass(h))));
+  };
+
   // ---- faction data, archetypes, draft, sim ---------------------------------------------------------
   if (window.FACTION_DB && !window.FACTION_DB[F]) window.FACTION_DB[F] = { id: F, emblem: "ᛞ", colour: "#e8b85c", theme: "sand, erosion, Burrow, Hydras, sun and Glass" };
   if (window.CornLeaders?.ARCHETYPES) {
@@ -571,20 +868,24 @@
   const x = (n, id) => Array(n).fill(`dune_${id}`);
   const DECKS = {
     dune_sehkara: [
-      ...x(2, "hydra_hatchling"), ...x(2, "skitter"), ...x(2, "scarab_swarm"), ...x(2, "sand_wurmling"), ...x(2, "strider"),
-      ...x(2, "twin_hydra"), ...x(2, "warden"), ...x(2, "three_hydra"), ...x(2, "burrowing_wyrm"), ...x(2, "scout"),
-      ...x(2, "caravan_trader"), ...x(2, "desertify"), ...x(2, "shifting_dunes"), ...x(2, "swallowing_sands"), ...x(2, "regrowth"),
-      ...x(2, "read_the_dunes"), ...x(2, "entomb"), ...x(2, "sunsteel_khopesh"), ...x(2, "scarab_amulet"), ...x(2, "oasis_lost"),
-      ...x(1, "tomb_guardian"), ...x(1, "hydra_broodmother"), ...x(1, "waterskin"), ...x(1, "great_sandstorm"), ...x(1, "the_desert_reclaims"),
-      ...x(1, "sun_scorch"), ...x(1, "mirage_veil"), ...x(1, "dust_devil"), ...x(1, "sandstorm"), ...x(1, "colossus")
+      ...x(2, "hydra_hatchling"), ...x(2, "skitter"), ...x(2, "scarab_swarm"), ...x(2, "sand_wurmling"), ...x(2, "sandstalker"),
+      ...x(2, "twin_hydra"), ...x(2, "warden"), ...x(2, "sand_hydra"), ...x(2, "three_hydra"), ...x(2, "burrowing_wyrm"),
+      ...x(2, "desertify"), ...x(2, "shifting_dunes"), ...x(2, "swallowing_sands"), ...x(2, "hydra_frenzy"), ...x(2, "hydra_queens_clutch"),
+      ...x(2, "entomb"), ...x(2, "scarab_amulet"),
+      ...x(1, "hydra_hunter"), ...x(1, "quicksand_lurker"), ...x(1, "scarab_priest"), ...x(1, "scout"), ...x(1, "caravan_trader"),
+      ...x(1, "caravan_master"), ...x(1, "read_the_dunes"), ...x(1, "buried_cache"), ...x(1, "regrowth"), ...x(1, "sunsteel_khopesh"),
+      ...x(1, "tomb_keeper"), ...x(1, "hydra_broodmother"), ...x(1, "hydra_tyrant"), ...x(1, "elder_sand_wyrm"),
+      ...x(1, "great_sandstorm"), ...x(1, "the_desert_reclaims")
     ],
     dune_yusef: [
       ...x(2, "skitter"), ...x(2, "scout"), ...x(2, "dust_devil"), ...x(2, "mirage_dancer"), ...x(2, "caravan_trader"),
-      ...x(2, "salt_witch"), ...x(2, "glasswright"), ...x(2, "warden"), ...x(2, "seer"), ...x(2, "desertify"),
-      ...x(2, "shifting_dunes"), ...x(2, "mirage_veil"), ...x(2, "read_the_dunes"), ...x(2, "sun_scorch"), ...x(2, "sandstorm"),
-      ...x(2, "oasis_lost"), ...x(2, "swallowing_sands"), ...x(2, "waterskin"), ...x(2, "strider"), ...x(2, "tomb_guardian"),
-      ...x(1, "sand_wurmling"), ...x(1, "twin_hydra"), ...x(1, "colossus"), ...x(1, "burrowing_wyrm"), ...x(1, "entomb"),
-      ...x(1, "scarab_amulet"), ...x(1, "sunsteel_khopesh"), ...x(1, "regrowth"), ...x(1, "great_sandstorm"), ...x(1, "the_desert_reclaims")
+      ...x(2, "salt_witch"), ...x(2, "glasswright"), ...x(2, "sunpriest"), ...x(2, "lancer"), ...x(2, "seer"),
+      ...x(2, "wind_carved_sentinel"), ...x(2, "desertify"), ...x(2, "shifting_dunes"), ...x(2, "read_the_dunes"), ...x(2, "glassfire"),
+      ...x(2, "sun_scorch"), ...x(2, "sunfall"),
+      ...x(1, "salt_flats_nomad"), ...x(1, "mirage_twins"), ...x(1, "mirage_assassin"), ...x(1, "caravan_master"), ...x(1, "glass_golem"),
+      ...x(1, "colossus"), ...x(1, "wind_erosion"), ...x(1, "mirage_veil"), ...x(1, "heat_haze"), ...x(1, "drought"),
+      ...x(1, "sandstorm"), ...x(1, "oasis_lost"), ...x(1, "waterskin"), ...x(1, "sun_disc_standard"),
+      ...x(1, "great_sandstorm"), ...x(1, "the_desert_reclaims")
     ]
   };
   for (const [leaderId, cardIds] of Object.entries(DECKS)) {

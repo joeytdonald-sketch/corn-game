@@ -12,6 +12,36 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.161.0 — 26 more Duneborn cards
+
+The Duneborn launched with 34 cards, about half of every other faction
+(53–69), so their Leader decks used almost all of them and their curve was
+the cheapest in the game. This adds 26 cards, bringing them to 60, mostly at
+cost 4 and up. Code: `duneborn.js`. 7 new rules tests.
+
+- **16 Units.** Salt Flats Nomad (1), Scarab Priest (2, Sand-Mend), Sandstalker
+  (2, Burrow, Reburrow), Hydra Hunter (3), Dune Lancer (3, Lance), Sunpriest
+  (3, Ranged 2, Sunstrike), Mirage Twins (3, Twin: brings a Heat Shade token),
+  Sand Hydra (4, Heads 2, Burrow), Mirage Assassin (4, Mirage, Burrow),
+  Wind-Carved Sentinel (4, Erode, Windworn), Quicksand Lurker (4, Quicksand),
+  Caravan Master (4, draws per Sand next to it), Glass Golem (5, Glass Gaze),
+  Tomb Keeper (5, Taunt, Deathsand), Hydra Tyrant (6, Heads 2, Tyrant) and
+  Elder Sand Wyrm (7, Burrow, Erode, Upheaval).
+- **8 Spells.** Wind Erosion (1), Heat Haze (2), Hydra Frenzy (3), Glassfire
+  (3, Range 3 tile spell), Buried Cache (3, draw 2), Hydra Queen's Clutch (4,
+  targets your Leader), Drought (4, dries Water and Flood) and Sunfall (5,
+  destroys a Unit on Glass).
+- **2 Artifacts.** Glass Buckler (+2 Health, Mirage) and Sun-Disc Standard
+  (Watered, +1 Attack to allies next to it on Sand).
+- **New keywords:** Sand-Mend, Reburrow, Hydra Hunter, Lance, Sunstrike, Twin,
+  Windworn, Quicksand, Glass Gaze, Deathsand, Tyrant, Upheaval, Sun-Disc. All
+  are in the ability matrix.
+- **Leader decks rebuilt.** Sehkara: 33 unique cards, average cost 3.14 (was
+  2.76), with the new Hydras, Frenzy and the Clutch. Yusef: 33 unique, average
+  2.92 (was 2.70), with Glassfire, Sunfall, Sunpriest, Lancer and the Golem.
+  Both still carry one Great Sandstorm and one The Desert Reclaims.
+- Art prompts for the 26 cards and the Heat Shade: `docs/art_prompts_v0_161.md`.
+
 ## v0.160.0 — new faction: the Duneborn
 
 The sixth faction: desert-folk of an endless sea of dunes, with two Leaders,
