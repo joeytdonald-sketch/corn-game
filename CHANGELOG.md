@@ -14,6 +14,18 @@ changes; the last number goes up for fixes only.
 
 ## v0.162.0 — Harvest Run (roguelike mode)
 
+- New title screen, which is also the loading screen. It offers four modes:
+  Harvest Run, Play Online, Versus Bot and Deckbuilding, plus local 2-player.
+  The Match Setup screen shows only the parts that fit the chosen mode and
+  has a "Main menu" button. Closing My Decks or the Harvest Run returns to the
+  title. Invite links (`?room=`) and rooms in progress skip the title. The
+  title replaces the old "Quick start" popup.
+- Faster first load: the 54 stylesheets are joined into one cached file,
+  `assets/ui_skin/bundle.css`, made by `tools/build_css_bundle.py` from the
+  list in `tools/css_bundle_sources.txt`. Run that script after editing any
+  listed stylesheet. The data scripts now carry `?v=` too, so they are cached
+  as immutable. A first visit now makes about 108 requests instead of 161.
+
 A single-player run of short fights against the bot. Start it from the
 **Harvest Run** button next to Start Match. Design: `docs/harvest_run_design.md`.
 Code: `harvest-run.js`. 7 new rules tests.

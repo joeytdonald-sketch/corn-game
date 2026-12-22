@@ -77,6 +77,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/removal-v015815.js",
   "/duneborn.js",
   "/harvest-run.js",
+  "/title-screen.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",

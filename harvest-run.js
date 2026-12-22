@@ -1495,7 +1495,7 @@
         try { art = window.CornArtLookup?.painting(l.id, l) || ""; } catch {}
         return `<button type="button" class="hr-leader ${l.id === s.leader ? "on" : ""}" data-hr-leader="${esc(l.id)}">${art ? `<img src="${esc(art)}" alt="">` : ""}${esc(l.name)}<br><small>Health ${esc(l.health ?? 12)}</small></button>`;
       }).join("")}</div>
-      <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Back to Match Setup</button></div>
+      <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
       <div class="hr-records">Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
   }
@@ -1550,7 +1550,7 @@
       <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
-      <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Back to Match Setup</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
+      <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
   function viewReward() {
     const rw = run.reward;
@@ -1639,7 +1639,7 @@
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
-      <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Back to Match Setup</button></div></div></div>`;
+      <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Main menu</button></div></div></div>`;
   }
   // ---- story slides (start of a run, and between acts) ----------------------------------------
   // Each slide: art, a title and a few lines of story that hint at what's ahead. The start of a
@@ -1775,14 +1775,14 @@
       newRun({ ...setupState });
       return view();
     }
-    if (go === "close") { hideOverlay(); return; }
+    if (go === "close") { hideOverlay(); window.CornTitle?.show(); return; }
     if (go === "map") { afterStop(); return; }
     if (go === "abandon") {
       if (!confirm("Abandon this run? It can't be resumed.")) return;
       run = null; save(); view(); return;
     }
     if (go === "new") { run = null; save(); view(); return; }
-    if (go === "finish") { run = null; save(); hideOverlay(); try { showSetupScreen(true); } catch {} return; }
+    if (go === "finish") { run = null; save(); hideOverlay(); if (window.CornTitle) window.CornTitle.show(); else try { showSetupScreen(true); } catch {} return; }
   }
 
   // ---- entry point on the Match Setup screen --------------------------------------------------
