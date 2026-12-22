@@ -12,7 +12,7 @@
   "use strict";
 
   const VERSION = "0.118.0";
-  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
 
   let hoverHandIndex = null;
   // Your turn: data-hand-index. Off-turn (online or vs the bot) the hand bar
@@ -146,7 +146,7 @@
   }
 
   function seats() {
-    return Object.keys(state?.players || {}).filter((seat) => /^P[1-4]$/.test(seat));
+    return Object.keys(state?.players || {}).filter((seat) => /^P[1-6]$/.test(seat));
   }
 
   function chip(seat) {

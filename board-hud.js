@@ -60,7 +60,7 @@
       #bhUnitCard .bh-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 6px; border-bottom: 1px solid rgba(240, 209, 130, .18); }
       #bhUnitCard .bh-seat { flex: 0 0 auto; font-weight: 800; font-size: 11px; padding: 2px 6px; border-radius: 5px; background: #555; color: #fff; }
       #bhUnitCard .bh-seat.P1 { background: #3d6fb8; } #bhUnitCard .bh-seat.P2 { background: #b8453d; }
-      #bhUnitCard .bh-seat.P3 { background: #3f8f4e; } #bhUnitCard .bh-seat.P4 { background: #8a5bb5; }
+      #bhUnitCard .bh-seat.P3 { background: #3f8f4e; } #bhUnitCard .bh-seat.P4 { background: #8a5bb5; } #bhUnitCard .bh-seat.P5 { background: #b8702c; } #bhUnitCard .bh-seat.P6 { background: #2a8f98; }
       #bhUnitCard .bh-name { font-weight: 800; font-size: 13px; color: #f6e7b8; line-height: 1.15; }
       #bhUnitCard .bh-sub { font-size: 10.5px; color: #bfae86; text-transform: uppercase; letter-spacing: .04em; }
       #bhUnitCard .bh-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 7px 10px; }

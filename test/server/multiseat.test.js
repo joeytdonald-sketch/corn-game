@@ -8,7 +8,7 @@ import {
   SNAPSHOT_PROTOCOL
 } from "../../server/room-manager.js";
 
-const SEATS = ["P1", "P2", "P3", "P4"];
+const SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
 
 function snapshot({ seatCount = 3, activePlayer = "P1", turnNumber = 1, marker = "initial" } = {}) {
   const players = {};
@@ -261,4 +261,17 @@ test("only the room host may commit actions for the active bot seat", () => {
   const backToHost = commit("P1", "P1", "p4-ends", { botPlayer: "P4" });
   assert.equal(backToHost.snapshot.state.activePlayer, "P1");
   assert.equal(backToHost.revision, 6);
+});
+
+test("six-player rooms seat P1 to P6; five or seven seats are refused", () => {
+  const manager = new RoomManager({ codeGenerator: () => "HEXA" });
+  for (const seatCount of [1, 5, 7]) {
+    expectProtocolError("INVALID_SEAT_COUNT", () => manager.createRoom({ clientId: "client-p1", seatCount }));
+  }
+  const room = manager.createRoom({ clientId: "client-p1", seatCount: 6, botSeats: ["P5", "P6"] });
+  assert.deepEqual(room.botSeats, ["P5", "P6"]);
+  assert.deepEqual(Object.keys(room.status.players), ["P1", "P2", "P3", "P4", "P5", "P6"]);
+  const assigned = ["client-p2", "client-p3", "client-p4"].map((clientId) => manager.joinRoom({ roomCode: "HEXA", clientId }).assignedPlayer);
+  assert.deepEqual(assigned, ["P2", "P3", "P4"]);
+  expectProtocolError("ROOM_FULL", () => manager.joinRoom({ roomCode: "HEXA", clientId: "client-extra" }));
 });

@@ -13,8 +13,8 @@ import { ProtocolError } from "./room-manager.js";
 
 export const HIDDEN_ZONES = ["hand", "deck"];
 const CARD_PILES = ["hand", "deck", "discard", "graveyard"];
-const TOKEN_PATTERN = /^hidden:(P[1-4]):(hand|deck):(\d{1,4})$/;
-const TOKEN_IN_TEXT = /hidden:P[1-4]:(?:hand|deck):\d{1,4}/g;
+const TOKEN_PATTERN = /^hidden:(P[1-6]):(hand|deck):(\d{1,4})$/;
+const TOKEN_IN_TEXT = /hidden:P[1-6]:(?:hand|deck):\d{1,4}/g;
 const LOG_KEYS = ["log", "fullLog"];
 
 export function hiddenToken(seatId, zone, index) {
@@ -33,7 +33,7 @@ export function canSeeSeat({ viewer, seatId, botSeats }) {
 }
 
 function seatIdsIn(state) {
-  return Object.keys(state?.players || {}).filter((seatId) => /^P[1-4]$/.test(seatId));
+  return Object.keys(state?.players || {}).filter((seatId) => /^P[1-6]$/.test(seatId));
 }
 
 function drawLinePattern(seatIds) {

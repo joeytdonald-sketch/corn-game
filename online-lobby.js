@@ -12,8 +12,8 @@
   "use strict";
 
   const VERSION = "0.145.2";
-  const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4" };
-  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4", P5: "Player 5", P6: "Player 6" };
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
   const PICKS = ["Faction", "Leader", "Deck"];
   let lastStatus = null;
   let applied = {};
@@ -175,7 +175,7 @@
     const banner = ensureBanner();
     const s = session();
     const lobby = inLobby();
-    ["P1", "P2", "P3", "P4"].forEach((seat) => {
+    ["P1", "P2", "P3", "P4", "P5", "P6"].forEach((seat) => {
       const fs = fieldsetOf(seat);
       if (!fs) return;
       const mine = lobby && seat === s.assignedPlayer;

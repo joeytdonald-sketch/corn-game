@@ -12,7 +12,7 @@
   "use strict";
 
   const VERSION = "0.128.0";
-  const SEATS = ["P1", "P2", "P3", "P4"];
+  const SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
   const HAZARDS = /^(Flame|Poison|Burn|Ignite)$/i;
   const NEGATIVE_STATUSES = ["Root", "Stun", "Silence", "Nullify", "Poison", "Burn", "Slow", "Ignite", "CloakSuppressed"];
 
@@ -200,7 +200,7 @@
       if (ref) usedRefs += 1;
       let m;
 
-      if ((m = /^(P[1-4]) starts turn\. Mana (\d+)\/(\d+)\./.exec(line))) {
+      if ((m = /^(P[1-6]) starts turn\. Mana (\d+)\/(\d+)\./.exec(line))) {
         const seat = m[1];
         const index = order.indexOf(seat);
         if (round === 0 || index <= lastIndex) round += 1;
@@ -212,25 +212,25 @@
         if (players[seat]) players[seat].turnsTaken += 1;
         continue;
       }
-      if ((m = /^(P[1-4]) gains \+(\d+) Mana from /.exec(line))) {
+      if ((m = /^(P[1-6]) gains \+(\d+) Mana from /.exec(line))) {
         if (players[m[1]]) players[m[1]].manaFromWells += +m[2];
         if (turn?.seat === m[1]) turn.manaFromWells += +m[2];
         continue;
       }
-      if ((m = /^(P[1-4]) Mana after wells: (\d+)\//.exec(line))) {
+      if ((m = /^(P[1-6]) Mana after wells: (\d+)\//.exec(line))) {
         if (turn?.seat === m[1]) turn.manaAvailable = +m[2];
         continue;
       }
-      if ((m = /^(P[1-4]) ends turn\./.exec(line))) {
+      if ((m = /^(P[1-6]) ends turn\./.exec(line))) {
         if (turn?.seat === m[1]) {
           turn.manaUnused = Math.max(0, turn.manaAvailable - turn.manaSpent);
           if (players[m[1]]) players[m[1]].manaUnused += turn.manaUnused;
         }
         continue;
       }
-      if ((m = /^(P[1-4]) plays (.+?) at \(-?\d+,-?\d+\) from .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Unit", +m[3]); continue; }
-      if ((m = /^(P[1-4]) casts (.+?) from .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Spell", +m[3]); continue; }
-      if ((m = /^(P[1-4]) equips (.+?) to .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Artifact", +m[3]); continue; }
+      if ((m = /^(P[1-6]) plays (.+?) at \(-?\d+,-?\d+\) from .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Unit", +m[3]); continue; }
+      if ((m = /^(P[1-6]) casts (.+?) from .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Spell", +m[3]); continue; }
+      if ((m = /^(P[1-6]) equips (.+?) to .+? for (\d+) Mana\./.exec(line))) { recordCard(m[1], m[2], "Artifact", +m[3]); continue; }
 
       if ((m = /^(.+?) moves from \((-?\d+),(-?\d+)\) to \((-?\d+),(-?\d+)\), spending (\d+) AP\./.exec(line))) {
         const stats = players[active];
@@ -325,7 +325,7 @@
         if (ref ? isLeaderId(ref.unit) : m[1] === leaders[owner]) lastHitBy[`leader:${owner}`] = killer;
         continue;
       }
-      if ((m = /^(P[1-4]) is eliminated/.exec(line))) {
+      if ((m = /^(P[1-6]) is eliminated/.exec(line))) {
         const seat = m[1];
         const by = lastHitBy[`leader:${seat}`] || null;
         eliminations.push({ seat, leader: leaders[seat] || null, round, by });

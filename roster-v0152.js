@@ -80,7 +80,7 @@
     };
   }
   setTimeout(() => {
-    for (const seat of ["P1", "P2", "P3", "P4"]) {
+    for (const seat of ["P1", "P2", "P3", "P4", "P5", "P6"]) {
       try {
         if (typeof populateSetupLeaders === "function") populateSetupLeaders(seat);
         if (typeof v026PopulateSetupDecks === "function") v026PopulateSetupDecks(seat);

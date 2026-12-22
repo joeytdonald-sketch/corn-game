@@ -350,14 +350,14 @@
     for (const raw of lines) {
       const line = String(raw || "");
       let m;
-      if ((m = /^(P[1-4]) casts (.+?) from (.+?) for \d+ Mana\./.exec(line))) {
+      if ((m = /^(P[1-6]) casts (.+?) from (.+?) for \d+ Mana\./.exec(line))) {
         current = { seat: m[1], card: m[2], source: m[3], targets: [], hurt: [] };
         out.push(current);
       } else if (current && (m = /^(.+?) resolves on (.+?)\.$/.exec(line)) && m[1] === current.card) {
         current.targets.push(m[2]);
       } else if (current && (m = /^(.+?) takes \d+ .+? damage/.exec(line))) {
         if (!current.hurt.includes(m[1])) current.hurt.push(m[1]);
-      } else if (/^(P[1-4]) (casts|plays|equips|ends|starts) /.test(line)) {
+      } else if (/^(P[1-6]) (casts|plays|equips|ends|starts) /.test(line)) {
         current = null;
       }
     }

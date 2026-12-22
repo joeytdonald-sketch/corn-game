@@ -427,7 +427,7 @@
     p4Faction.dispatchEvent(new Event("change", { bubbles: true }));
   }
   // Re-fill leader and deck lists now that Daemons exist, for every seat on screen.
-  for (const seat of ["P1", "P2", "P3", "P4"]) {
+  for (const seat of ["P1", "P2", "P3", "P4", "P5", "P6"]) {
     try { if (document.getElementById(`setup${seat}Faction`)) populateSetupLeaders(seat); } catch {}
   }
 

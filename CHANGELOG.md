@@ -12,6 +12,24 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.159.0
+
+- **6-player free-for-all.** Pick "6 players" on Start Match (local) or in an
+  online room. Every board edge now has a player zone: the 4-player layout plus
+  one zone north and one south, with turn order going round the table (P1 → P6).
+  - The board grows from radius 5 to radius 6 (127 tiles instead of 91, about 21
+    per player, close to 4-player's 23), and the zones move out with the edge.
+  - Six Mana Wells, one near each board corner, each shared by the two
+    neighbouring seats (5 hexes from both of their Leaders' start tiles).
+  - Leaders have double Health with six players (half again with four).
+  - New seat colours: P5 orange, P6 teal. The six Leader cards stand three down
+    each side of the board, and the board fits into the space above the hand so the
+    south zone isn't hidden.
+  - The server accepts rooms of 2, 3, 4 or 6, and its hidden-hand filter covers
+    P5 and P6.
+- Fix: starting a 2-player match straight after a bigger one could put the Leaders
+  in the old table's start spots.
+
 ## v0.158.21
 
 - **Planner bot fixes** (playtest: the Nereid bot held its Flood spells all game

@@ -157,12 +157,12 @@
     };
   }
   document.addEventListener("change", (event) => {
-    const m = /^setup(P[1-4])Leader$/.exec(event.target?.id || "");
+    const m = /^setup(P[1-6])Leader$/.exec(event.target?.id || "");
     // An online host applying another seat's choice sets the deck itself.
     if (m && !window.CornOnline?.session?.applyingRemote) setTimeout(() => syncSeat(m[1]), 0);
   });
   // The setup lists were filled before this file loaded: refill them now.
-  setTimeout(() => ["P1", "P2", "P3", "P4"].forEach((seat) => {
+  setTimeout(() => ["P1", "P2", "P3", "P4", "P5", "P6"].forEach((seat) => {
     try { if (typeof v026PopulateSetupDecks === "function") v026PopulateSetupDecks(seat); else syncSeat(seat); } catch {}
   }), 0);
 

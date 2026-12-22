@@ -1218,6 +1218,37 @@
     g.ok(/Buffs from allies/.test(W.CornBoardPieces.buffBlock(caster)), "card preview gets a Buffs block");
   });
 
+  // ---- v0.159 six-player table (runs last: it starts new matches) ---------------------------------
+
+  test("v0.159", "6 players: radius-6 board, a zone on every edge, six Wells, turn order round the table", (g) => {
+    const base = W.readSetupConfig();
+    try {
+      W.startConfiguredMatch({ ...base, seatCount: 6, botSeats: [] });
+      const state = G("state");
+      g.eq(state.seatCount, 6, "seat count");
+      g.eq(W.boardRadius(), 6, "board radius");
+      g.eq(W.mainBoardCells().length, 127, "main board tiles");
+      const seats = ["P1", "P2", "P3", "P4", "P5", "P6"];
+      const zones = seats.map((s) => W.CornMultiSeat.zoneCells(s));
+      g.ok(zones.every((z) => z.length === 6), "every seat has a 6-tile zone");
+      const keys = new Set(zones.flat().map((h) => `${h.q},${h.r}`));
+      g.eq(keys.size, 36, "zones don't overlap");
+      g.ok(zones.flat().every((h) => !W.isMainBoard(h)), "zones sit outside the main board");
+      g.eq(W.v061ManaWells().length, 6, "Mana Wells");
+      const leaders = seats.map((s) => state.units.find((u) => u.owner === s && u.type === "Leader"));
+      g.ok(leaders.every((u, i) => u && W.isPlayerZone(u.pos, seats[i])), "each Leader starts in its own zone");
+      g.eq(W.CornMultiSeat.nextSeat("P6"), "P1", "P6 passes to P1");
+      g.eq(W.CornMultiSeat.nextSeat("P2"), "P3", "P2 passes to P3");
+      // Back to two players: normal board and zones again.
+      W.startConfiguredMatch({ ...base, seatCount: 2, botSeats: [] });
+      g.eq(W.boardRadius(), 5, "2-player radius after a 6-player match");
+      const p2 = G("state").units.find((u) => u.owner === "P2" && u.type === "Leader");
+      g.ok(W.isPlayerZone(p2.pos, "P2") && p2.pos.r < 0, "2-player P2 Leader is back at the top");
+    } finally {
+      corners = null;
+    }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

@@ -9,8 +9,8 @@
   "use strict";
 
   const VERSION = "0.128.0";
-  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
-  const SIDE = { P1: "left", P2: "right", P3: "left", P4: "right" };
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
+  const SIDE = { P1: "left", P2: "right", P3: "left", P4: "right", P5: "left", P6: "right" };
   const lastHp = {};
 
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -41,6 +41,16 @@
       #leaderBanners.lb-multi.lb-band .lb-bar { flex: 1; height: 9px; }
       #leaderBanners.lb-multi.lb-band .lb-stand { grid-template-columns: 1fr 1fr; margin-top: 3px; font-size: 9.5px; }
       #leaderBanners.lb-multi .lb-turn { top: -12px; left: 50% !important; right: auto !important; transform: translateX(-50%); font-size: 10px; padding: 1px 8px; }
+      /* v0.159: six Leaders, three compact cards down each side of the board. */
+      #leaderBanners.lb-multi.lb-six .lb-banner { padding: 6px 5px 5px !important; gap: 2px !important; }
+      #leaderBanners.lb-multi.lb-six .lb-portrait { width: 38px; height: 38px; }
+      #leaderBanners.lb-multi.lb-six .lb-title { display: none; }
+      #leaderBanners.lb-multi.lb-six .lb-name { font-size: 12px !important; }
+      #leaderBanners.lb-multi.lb-six .lb-hp-num { font-size: 17px; }
+      #leaderBanners.lb-multi.lb-six .lb-hp-num small { font-size: 11px; }
+      #leaderBanners.lb-multi.lb-six .lb-bar { height: 8px; }
+      #leaderBanners.lb-multi.lb-six .lb-stand { margin-top: 2px; font-size: 9px; }
+      #leaderBanners.lb-six .lb-col { gap: 14px; }
       #leaderBanners .lb-col { position: absolute; display: flex; flex-direction: column; gap: 10px; width: var(--lb-w, 290px); }
       .lb-banner {
         --seat: #888; --gold: #e9c873; pointer-events: auto; position: relative; box-sizing: border-box;
@@ -135,7 +145,7 @@
   }
 
   function seats() {
-    return Object.keys(globalThis.state?.players || {}).filter((seat) => /^P[1-4]$/.test(seat));
+    return Object.keys(globalThis.state?.players || {}).filter((seat) => /^P[1-6]$/.test(seat));
   }
 
   // Square face crops cut from each Leader's full art (tools/crop_leader_portrait.py).
@@ -281,21 +291,47 @@
   // v0.151: each portrait sits on the side of the board where its seat's zone is, top or
   // bottom by where that zone is on screen. Two seats on one corner: the later one moves
   // to the other end of the same side.
-  function seatCorners() {
+  // Where each seat's zone is on screen (the middle of its tiles).
+  function zoneCentres() {
     const board = document.getElementById("boardSvg");
     const group = board?.querySelector("#boardOrientationGroupV053") || board;
     const ctm = group?.getScreenCTM?.();
     const rect = board?.getBoundingClientRect();
+    if (!ctm || !rect || typeof allCells !== "function") return null;
     const out = {};
-    if (!ctm || !rect || typeof allCells !== "function") return { P1: "left", P2: "right", P3: "left-bottom", P4: "right-bottom" };
-    const midX = (rect.left + rect.right) / 2, midY = (rect.top + rect.bottom) / 2;
-    const used = new Set();
     for (const seat of seats()) {
       const cells = allCells().filter((h) => { try { return isPlayerZone(h, seat) && !(globalThis.CornZoneGrowth?.grown?.(h, seat)); } catch { return false; } });
       if (!cells.length) continue;
       let x = 0, y = 0;
       for (const h of cells) { const p = new DOMPoint(axialToPixel(h).x, axialToPixel(h).y).matrixTransform(ctm); x += p.x; y += p.y; }
-      x /= cells.length; y /= cells.length;
+      out[seat] = { x: x / cells.length, y: y / cells.length };
+    }
+    return { rect, out };
+  }
+
+  // v0.159: with six seats, the three zones on each half of the board go down that side, top to bottom.
+  function sixColumns() {
+    const found = zoneCentres();
+    if (!found) return { P1: "left", P2: "left", P3: "left", P4: "right", P5: "right", P6: "right" };
+    const order = Object.entries(found.out).sort((a, b) => a[1].x - b[1].x);
+    const half = Math.ceil(order.length / 2);
+    const out = {};
+    order.forEach(([seat], i) => { out[seat] = i < half ? "left" : "right"; });
+    // Within a column, top to bottom by where the zone is on screen.
+    out.__order = Object.entries(found.out).sort((a, b) => a[1].y - b[1].y).map(([seat]) => seat);
+    return out;
+  }
+
+  function seatCorners() {
+    const found = zoneCentres();
+    if (!found) return { P1: "left", P2: "right", P3: "left-bottom", P4: "right-bottom" };
+    const { rect } = found;
+    const out = {};
+    const midX = (rect.left + rect.right) / 2, midY = (rect.top + rect.bottom) / 2;
+    const used = new Set();
+    for (const seat of seats()) {
+      if (!found.out[seat]) continue;
+      const { x, y } = found.out[seat];
       const side = x < midX ? "left" : "right";
       let corner = y < midY ? side : `${side}-bottom`;
       if (used.has(corner)) corner = corner.endsWith("-bottom") ? side : `${side}-bottom`;
@@ -377,9 +413,12 @@
       // v0.150.6: with 3-4 players each Leader takes its own corner of the board, where a
       // hex board leaves room, instead of stacking two down one side over the tiles.
       const multi = seats().length > 2;
-      const CORNER = multi ? seatCorners() : {};
+      const six = seats().length >= 6;
+      node.classList.toggle("lb-six", six);
+      const CORNER = six ? sixColumns() : multi ? seatCorners() : {};
       const html2 = { left: "", right: "", "left-bottom": "", "right-bottom": "" };
-      for (const seat of seats()) html2[multi ? CORNER[seat] : SIDE[seat]] += bannerHtml(seat, table);
+      const ordered = six && CORNER.__order ? CORNER.__order : seats();
+      for (const seat of ordered) html2[multi ? CORNER[seat] : SIDE[seat]] += bannerHtml(seat, table);
       Object.assign(html, html2);
       for (const side of ["left", "right", "left-bottom", "right-bottom"]) {
         const col = node.querySelector(`.lb-${side}`);

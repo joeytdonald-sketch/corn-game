@@ -184,7 +184,7 @@
     option.textContent = "Draft a deck (pick a Leader, then 20 cards)";
     deckEl.appendChild(option);
   }
-  const SEATS = ["P1", "P2", "P3", "P4"];
+  const SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
   if (typeof v026PopulateSetupDecks === "function") {
     const previousPopulateDecks = v026PopulateSetupDecks;
     v026PopulateSetupDecks = function (player) {
@@ -223,7 +223,7 @@
     }
   }
   document.addEventListener("change", (event) => {
-    if (/^setupP[1-4](Deck|Faction)$/.test(event.target?.id || "")) setTimeout(lockLeaderPickers, 0);
+    if (/^setupP[1-6](Deck|Faction)$/.test(event.target?.id || "")) setTimeout(lockLeaderPickers, 0);
   });
   if (setupScreen) new MutationObserver(() => window.requestAnimationFrame(lockLeaderPickers)).observe(setupScreen, { childList: true, subtree: true });
   const lockStyle = document.createElement("style");

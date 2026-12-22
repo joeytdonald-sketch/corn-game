@@ -23,7 +23,7 @@
   const VERSION = "0.118.0";
   const NS = "http://www.w3.org/2000/svg";
   const COORDS_KEY = "cornBoardShowCoords";
-  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
   const STATUS_ICONS = {
     Poison: { glyph: "☠", color: "#7bd389" },
     Stun: { glyph: "✷", color: "#ffd54a" },

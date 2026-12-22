@@ -10,17 +10,19 @@ const DEFAULT_ACTION_HISTORY_LIMIT = 512;
 const DEFAULT_ROOM_TTL_MS = 30 * 60 * 1000;
 const DEFAULT_MAX_ROOMS = 1000;
 const MAX_SNAPSHOT_BYTES = 512 * 1024;
-const ALL_SEATS = ["P1", "P2", "P3", "P4"];
-const SEAT_COUNT_WORDS = { 2: "two", 3: "three", 4: "four" };
+const ALL_SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
+const SEAT_COUNT_WORDS = { 2: "two", 3: "three", 4: "four", 6: "six" };
 const DEFAULT_SKIP_GRACE_MS = 90 * 1000; // v0.145: was 20 s
 
 export const MIN_SEATS = 2;
-export const MAX_SEATS = 4;
+export const MAX_SEATS = 6;
+// v0.159: tables of 2, 3, 4 or 6 (there is no 5-player board).
+const ALLOWED_SEAT_COUNTS = [2, 3, 4, 6];
 
 export function normalizeSeatCount(seatCount) {
   if (seatCount == null) return MIN_SEATS;
-  if (!Number.isInteger(seatCount) || seatCount < MIN_SEATS || seatCount > MAX_SEATS) {
-    throw new ProtocolError("INVALID_SEAT_COUNT", `seatCount must be an integer from ${MIN_SEATS} to ${MAX_SEATS}.`);
+  if (!Number.isInteger(seatCount) || !ALLOWED_SEAT_COUNTS.includes(seatCount)) {
+    throw new ProtocolError("INVALID_SEAT_COUNT", `seatCount must be ${ALLOWED_SEAT_COUNTS.join(", ")}.`);
   }
   return seatCount;
 }
@@ -34,7 +36,7 @@ function normalizeBotSeats(botSeats, seatCount) {
   const allowedSeats = seatCount > MIN_SEATS ? seatIdsFor(seatCount).slice(1) : [];
   if (!Array.isArray(botSeats) || botSeats.length > allowedSeats.length
     || botSeats.some((seatId) => !allowedSeats.includes(seatId)) || new Set(botSeats).size !== botSeats.length) {
-    throw new ProtocolError("INVALID_BOT_SEATS", "botSeats must list distinct non-host seats in a three- or four-player room.");
+    throw new ProtocolError("INVALID_BOT_SEATS", "botSeats must list distinct non-host seats in a three-, four- or six-player room.");
   }
   return new Set(allowedSeats.filter((seatId) => botSeats.includes(seatId)));
 }
@@ -90,7 +92,7 @@ export function validateSnapshot(snapshot) {
     throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.turnNumber must be a positive integer.");
   }
   if (!isSeatId(state.activePlayer)) {
-    throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.activePlayer must be P1, P2, P3, or P4.");
+    throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.activePlayer must be P1 to P6.");
   }
   if (!isPlainObject(state.players) || !isPlainObject(state.players.P1) || !isPlainObject(state.players.P2)) {
     throw new ProtocolError("INVALID_SNAPSHOT", "Snapshot state.players must contain P1 and P2 objects.");
@@ -123,7 +125,7 @@ export function validateActionEnvelope(action) {
     throw new ProtocolError("INVALID_ACTION", "Only STATE_COMMIT actions are supported in v0.111.");
   }
   if (!isSeatId(action.player)) {
-    throw new ProtocolError("INVALID_ACTION", "action.player must be P1, P2, P3, or P4.");
+    throw new ProtocolError("INVALID_ACTION", "action.player must be P1 to P6.");
   }
   if (action.skipDisconnectedPlayer != null && !isSeatId(action.skipDisconnectedPlayer)) {
     throw new ProtocolError("INVALID_ACTION", "action.skipDisconnectedPlayer must name a seat.");

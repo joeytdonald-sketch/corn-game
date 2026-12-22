@@ -314,7 +314,7 @@
     const baseZone = (h, owner) => previousZone(h, owner);
     function grownSets() {
       const level = growthLevel();
-      const seats = Object.keys(state?.players || {}).filter((s) => /^P[1-4]$/.test(s));
+      const seats = Object.keys(state?.players || {}).filter((s) => /^P[1-6]$/.test(s));
       const key = `${level}|${seats.join(",")}|${state?.seatCount || 2}`;
       if (zoneCache.key === key) return zoneCache.grown;
       const grown = {};
@@ -357,7 +357,7 @@
     const group = board?.querySelector("#boardOrientationGroupV053") || board;
     group?.querySelector("#zgLayer")?.remove();
     if (!group || !window.CornZoneGrowth || growthLevel() === 0 || typeof allCells !== "function") return;
-    const COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+    const COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
     const layer = document.createElementNS(NS, "g");
     layer.id = "zgLayer";
     layer.setAttribute("pointer-events", "none");

@@ -428,7 +428,7 @@
   };
 
   // Re-fill the Leader lists on screen now that the new Leaders exist.
-  for (const seat of ["P1", "P2", "P3", "P4"]) {
+  for (const seat of ["P1", "P2", "P3", "P4", "P5", "P6"]) {
     try { if (document.getElementById(`setup${seat}Faction`)) populateSetupLeaders(seat); } catch {}
   }
 

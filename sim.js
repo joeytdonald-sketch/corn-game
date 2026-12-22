@@ -60,7 +60,7 @@
     renderBoard = noop;
     renderHand = noop;
     // Every seat is a bot. Timers never fire during the run: the simulator steps the bot itself.
-    v058BotSeats = () => Object.keys(state?.players || {}).filter((seat) => /^P[1-4]$/.test(seat));
+    v058BotSeats = () => Object.keys(state?.players || {}).filter((seat) => /^P[1-6]$/.test(seat));
     V058_PLAYTEST_BOT.delayMs = 1e9;
     window.confirm = () => true;
     window.alert = () => {};

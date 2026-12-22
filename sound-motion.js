@@ -359,19 +359,19 @@
     for (const raw of lines) {
       const line = String(raw || "");
       let m;
-      if ((m = /^(P[1-4]) starts turn\./.exec(line))) {
+      if ((m = /^(P[1-6]) starts turn\./.exec(line))) {
         step(personal && m[1] !== viewer ? "turnOther" : "turnMine", 0.35);
-      } else if ((m = /^(P[1-4]) draws /.exec(line))) {
+      } else if ((m = /^(P[1-6]) draws /.exec(line))) {
         step("draw", 0.08, loud(m[1]) * 0.8);
-      } else if ((m = /^(P[1-4]) gains \+\d+ Mana from /.exec(line))) {
+      } else if ((m = /^(P[1-6]) gains \+\d+ Mana from /.exec(line))) {
         step("mana", 0.12, loud(m[1]));
-      } else if ((m = /^(P[1-4]) plays .+ for \d+ Mana\./.exec(line))) {
+      } else if ((m = /^(P[1-6]) plays .+ for \d+ Mana\./.exec(line))) {
         step("mana", 0.06, loud(m[1]) * 0.7); step("thud", 0.18, loud(m[1]));
-      } else if ((m = /^(P[1-4]) casts (.+?)(?: from .+?)? for \d+ Mana\./.exec(line))) {
+      } else if ((m = /^(P[1-6]) casts (.+?)(?: from .+?)? for \d+ Mana\./.exec(line))) {
         let spellSound = "whoosh";
         try { spellSound = window.CornSpellFx?.soundFor?.(m[2]) || "whoosh"; } catch { /* default */ }
         step("mana", 0.06, loud(m[1]) * 0.7); step(spellSound, spellSound === "whoosh" ? 0.25 : 0.45, loud(m[1]));
-      } else if ((m = /^(P[1-4]) equips .+ for \d+ Mana\./.exec(line))) {
+      } else if ((m = /^(P[1-6]) equips .+ for \d+ Mana\./.exec(line))) {
         step("mana", 0.06, loud(m[1]) * 0.7); step("clink", 0.18, loud(m[1]));
       } else if ((m = /^(.+?) moves from \((-?\d+),(-?\d+)\) to \((-?\d+),(-?\d+)\), spending (\d+) AP\./.exec(line))) {
         moves.push({ name: m[1], from: { q: +m[2], r: +m[3] }, to: { q: +m[4], r: +m[5] }, ap: Math.max(1, +m[6]) });
@@ -397,7 +397,7 @@
         step("death", 0.22);
       } else if (/Leader has fallen/.test(line)) {
         step("fallen", 0.6);
-      } else if ((m = /^(P[1-4]) is the last Leader standing|^(P[1-4]) wins/.exec(line))) {
+      } else if ((m = /^(P[1-6]) is the last Leader standing|^(P[1-6]) wins/.exec(line))) {
         const winner = m[1] || m[2];
         step(personal && winner !== viewer ? "lose" : "win", 0.5);
       }

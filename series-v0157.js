@@ -18,7 +18,7 @@
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.CornDecks) return;
   const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(String(v ?? "")) : String(v ?? ""));
-  const seats = () => Object.keys(state?.players || {}).filter((s) => /^P[1-4]$/.test(s)).sort();
+  const seats = () => Object.keys(state?.players || {}).filter((s) => /^P[1-6]$/.test(s)).sort();
   const online = () => window.CornOnline?.session?.active ? window.CornOnline.session : null;
   const isBot = (seat) => { try { return typeof v058BotSeats === "function" && v058BotSeats().includes(seat); } catch { return false; } };
   const need = (s) => Math.floor((s?.bestOf || 3) / 2) + 1;

@@ -67,8 +67,9 @@
     const kinds = shuffled.slice(0, 2);
     const wells = typeof v061ManaWells === "function" ? v061ManaWells().map((w) => w.pos) : [];
     const spots = [];
-    for (let q = -BOARD_RADIUS; q <= BOARD_RADIUS; q++) {
-      for (let r = -BOARD_RADIUS; r <= BOARD_RADIUS; r++) {
+    const R = typeof boardRadius === "function" ? boardRadius() : BOARD_RADIUS;
+    for (let q = -R; q <= R; q++) {
+      for (let r = -R; r <= R; r++) {
         const h = { q, r };
         if (!isMainBoard(h) || (q === 0 && r === 0)) continue;
         spots.push(h);

@@ -9,18 +9,24 @@
 //   2 players: P1 0°, P2 180° (the original layout).
 //   3 players: P1 0°, P2 120°, P3 240° (alternate board edges).
 //   4 players: P1 0°, P2 60°, P3 180°, P4 240° (two opposite pairs).
+//   6 players (v0.159): every board edge has a zone, P1–P6 in turn order around
+//   the table, on a bigger board (radius 6 instead of 5).
 // Elimination: a fallen Leader eliminates that seat (units leave the board,
 // hand is discarded). The last Leader standing wins.
 
 const MS_VERSION = "v0.112";
-const MS_ALL_SEATS = ["P1", "P2", "P3", "P4"];
-const MS_EXTRA_SEATS = ["P3", "P4"];
+const MS_ALL_SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
+const MS_EXTRA_SEATS = ["P3", "P4", "P5", "P6"];
 // Rotation of the P1 zone, in 60° steps, for each seat at each table size.
 const MS_ROTATIONS = {
   2: { P1: 0, P2: 3 },
   3: { P1: 0, P2: 2, P3: 4 },
-  4: { P1: 0, P2: 1, P3: 3, P4: 4 }
+  4: { P1: 0, P2: 1, P3: 3, P4: 4 },
+  6: { P1: 0, P2: 1, P3: 2, P4: 3, P5: 4, P6: 5 }
 };
+// Board radius by table size. Six seats share a radius-6 board (127 tiles, about
+// 21 per player, close to the 23 each of a 4-player radius-5 board).
+const MS_BOARD_RADIUS = { 6: 6 };
 // Mana Wells by table size, all outside the Heartland (v0.150.1) so holding
 // them pulls players apart. 3 players: each well is 6 hexes from two leaders'
 // start tiles and 12 from the third. 4 players: every seat has two wells at 5
@@ -36,10 +42,20 @@ const MS_WELLS = {
     { id: "well_p2_p3", name: "P2–P3 Well", q: -2, r: -2 },
     { id: "well_p3_p4", name: "P3–P4 Well", q: 3, r: -3 },
     { id: "well_p4_p1", name: "P4–P1 Well", q: 2, r: 2 }
+  ],
+  // 6 players: one well at each board corner, 4 hexes in from the centre and
+  // shared by the two neighbouring seats (5 hexes from each of their Leaders' start tiles).
+  6: [
+    { id: "well_p1_p2", name: "P1–P2 Well", q: -4, r: 4 },
+    { id: "well_p2_p3", name: "P2–P3 Well", q: -4, r: 0 },
+    { id: "well_p3_p4", name: "P3–P4 Well", q: 0, r: -4 },
+    { id: "well_p4_p5", name: "P4–P5 Well", q: 4, r: -4 },
+    { id: "well_p5_p6", name: "P5–P6 Well", q: 4, r: 0 },
+    { id: "well_p6_p1", name: "P6–P1 Well", q: 0, r: 4 }
   ]
 };
-const MS_DEFAULT_FACTIONS = { P3: "Elphin", P4: "Humanum" };
-const MS_SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+const MS_DEFAULT_FACTIONS = { P3: "Elphin", P4: "Humanum", P5: "Sylphs", P6: "Humanum" };
+const MS_SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
 const MS_DAMAGE_LEDGER_LIMIT = 600;
 
 // While a match is being built, the new state is not assigned yet, so the
@@ -48,7 +64,7 @@ let msPendingSeatCount = null;
 
 function msClampSeatCount(value) {
   const n = Number(value);
-  return n === 3 || n === 4 ? n : 2;
+  return n === 3 || n === 4 || n === 6 ? n : 2;
 }
 function msSeatCount() {
   if (msPendingSeatCount) return msPendingSeatCount;
@@ -60,6 +76,11 @@ function msIsSeat(id) { return msSeats().includes(id); }
 function msNormalizeBotSeats(botSeats, n) {
   return Array.isArray(botSeats) ? msSeats(n).slice(1).filter(seat => botSeats.includes(seat)) : [];
 }
+// The board grows for 6 players. game.js asks boardRadius() everywhere it needs the size.
+const msBaseBoardRadius = boardRadius;
+boardRadius = function() {
+  return MS_BOARD_RADIUS[msSeatCount()] || msBaseBoardRadius();
+};
 function msRotateHex(h, steps) {
   let q = h.q, r = h.r;
   for (let i = 0; i < steps; i++) {
@@ -85,7 +106,9 @@ function msZoneCells(owner, n = msSeatCount()) {
   }
   const steps = MS_ROTATIONS[n]?.[owner];
   if (steps == null) return [];
-  return msOriginalP1ZoneCells().map(h => msRotateHex(h, steps));
+  // On a bigger board the zone moves out with the edge (one row per extra ring).
+  const grow = (MS_BOARD_RADIUS[n] || BOARD_RADIUS) - BOARD_RADIUS;
+  return msOriginalP1ZoneCells().map(h => msRotateHex({ q: h.q, r: h.r + grow }, steps));
 }
 function msZoneKeys(owner, n = msSeatCount()) {
   const cacheKey = `${n}:${owner}`;
@@ -425,13 +448,14 @@ function msSetUpExtraSeats(cfg, n) {
   }
   // v0.150.6: more players means more damage coming at each Leader, so Leaders get
   // a third more Health in 3-player and half again in 4-player.
-  const toughness = { 3: 4 / 3, 4: 1.5 }[n] || 1;
+  // v0.159: and double Health with six players.
+  const toughness = { 3: 4 / 3, 4: 1.5, 6: 2 }[n] || 1;
   for (const leader of state.units.filter(u => u.type === "Leader" && !u.msToughened)) {
     leader.maxHealth = Math.round(leader.maxHealth * toughness);
     leader.health = leader.maxHealth;
     leader.msToughened = toughness;
   }
-  if (toughness > 1) log(`Leaders have ${n === 3 ? "a third" : "half"} more Health in a ${n}-player match.`);
+  if (toughness > 1) log(`Leaders have ${{ 3: "a third more", 4: "half again as much", 6: "double" }[n]} Health in a ${n}-player match.`);
   msEnsureConnectivity();
   v061EnsureManaWellTerrain();
   state.manaWells = v061ManaWellSummary();
@@ -447,7 +471,12 @@ function msSetUpExtraSeats(cfg, n) {
 const msPreviousStartConfiguredMatch = startConfiguredMatch;
 startConfiguredMatch = function(config, options = {}) {
   const n = msClampSeatCount(config?.seatCount);
-  if (n === 2) return msPreviousStartConfiguredMatch.apply(this, arguments);
+  if (n === 2) {
+    // v0.159: build the new board at two seats even if the last match had more
+    // (zones and the board size are read from the seat count while it is built).
+    msPendingSeatCount = 2;
+    try { return msPreviousStartConfiguredMatch.apply(this, arguments); } finally { msPendingSeatCount = null; }
+  }
   const cfg = clone(config);
   cfg.seatCount = n;
   cfg.botSeats = msNormalizeBotSeats(cfg.botSeats, n);
@@ -572,6 +601,7 @@ function msInstallSetupControls() {
       <option value="2">2 players</option>
       <option value="3">3 players (free-for-all)</option>
       <option value="4">4 players (free-for-all)</option>
+      <option value="6">6 players (free-for-all, bigger board)</option>
     </select>`;
   rules.insertBefore(seatLabel, rules.querySelector("label"));
   const note = document.createElement("p");
@@ -624,12 +654,12 @@ function msDecorateBoard() {
   for (const poly of board.querySelectorAll("polygon.hex")) {
     if (poly.dataset.q == null) continue;
     const owner = msZoneOwnerAt({ q: Number(poly.dataset.q), r: Number(poly.dataset.r) });
-    if (owner === "P3" || owner === "P4") poly.classList.add(`zone-${owner.toLowerCase()}`);
+    if (owner && owner !== "P1" && owner !== "P2") poly.classList.add(`zone-${owner.toLowerCase()}`);
   }
   const owners = new Map(state.units.map(u => [u.id, u.owner]));
   for (const token of board.querySelectorAll("g.unit-token")) {
     const owner = owners.get(token.dataset.v067UnitId);
-    if (owner === "P3" || owner === "P4") {
+    if (owner && owner !== "P1" && owner !== "P2") {
       token.classList.remove("p1", "p2");
       token.classList.add(owner.toLowerCase());
     }
@@ -684,6 +714,15 @@ function msRenderSeatStrip() {
 // The board's view box is tuned for the two-player layout and crops the
 // extra zones, so 3- and 4-player matches fit the view to the drawn board.
 let msBoardFitted = false;
+let msFitHandTop = null;
+// The hand can be raised or dropped without a redraw: re-fit the 6-seat board when it moves.
+setInterval(() => {
+  try {
+    if (typeof state === "undefined" || !state || msSeatCount() < 6) return;
+    const top = document.getElementById("cg77Hand")?.getBoundingClientRect().top;
+    if (top != null && Math.round(top) !== msFitHandTop) msFitBoardView();
+  } catch {}
+}, 300);
 // v0.152.3: one width for the 3-4 player Leader portraits, shared with leader-banners.js.
 function msBannerWidth(rect) {
   return Math.round(Math.max(110, Math.min(128, (rect?.width || 1200) * 0.1)));
@@ -731,17 +770,26 @@ function msFitBoardView() {
   //   band  short cards in a strip above and below the board (narrower screens)
   const W = x1 - x0, H = y1 - y0;
   const availW = right - svgRect.left;
+  // v0.159: the raised hand covers the bottom of the board, so with six seats (a zone on the
+  // south edge) fit the board into the space above it. The fit re-runs when the hand moves.
+  let usableH = svgRect.height;
+  if (msSeatCount() >= 6) {
+    const hand = document.getElementById("cg77Hand")?.getBoundingClientRect();
+    if (hand && hand.height > 0 && hand.top > svgRect.top + 240 && hand.top < svgRect.bottom) usableH = hand.top - svgRect.top;
+    msFitHandTop = hand ? Math.round(hand.top) : null;
+  }
   const gutter = msBannerWidth(svgRect) + 22;
-  const sideW = Math.max(200, availW - gutter * 2), sideH = Math.max(200, svgRect.height - 8);
+  const sideW = Math.max(200, availW - gutter * 2), sideH = Math.max(200, usableH - 8);
   const sideScale = Math.min(sideW / W, sideH / H);
   const bandH = MS_BAND_HEIGHT;
-  const bandW = Math.max(200, availW - 8), bandFreeH = Math.max(200, svgRect.height - bandH * 2);
+  const bandW = Math.max(200, availW - 8), bandFreeH = Math.max(200, usableH - bandH * 2);
   const bandScale = Math.min(bandW / W, bandFreeH / H);
-  const band = bandScale > sideScale * 1.04;
+  // Six Leader cards only fit down the sides.
+  const band = msSeatCount() < 6 && bandScale > sideScale * 1.04;
   window.msBannerLayout = { mode: band ? "band" : "side", bandH };
   const scale = band ? bandScale : sideScale;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const freeCx = band ? availW / 2 : gutter + sideW / 2, freeCy = svgRect.height / 2;
+  const freeCx = band ? availW / 2 : gutter + sideW / 2, freeCy = usableH / 2;
   const next = [cx - freeCx / scale, cy - freeCy / scale, svgRect.width / scale, svgRect.height / scale].map(Math.round).join(" ");
   if (board.getAttribute("viewBox") !== next) board.setAttribute("viewBox", next);
   msBoardFitted = true;
@@ -749,7 +797,7 @@ function msFitBoardView() {
 
 // v0.150.6: in 3- and 4-player the sideways view turns 60° instead of 90°, so P2's zone sits
 // top-centre with P1 and P3 along the bottom, and nothing is lost behind the HUD.
-const MS_SIDEWAYS_ANGLE = { 3: 60, 4: 60 };
+const MS_SIDEWAYS_ANGLE = { 3: 60, 4: 60, 6: 60 };
 if (typeof v053ApplyBoardOrientation === "function") {
   const msPreviousApplyOrientation = v053ApplyBoardOrientation;
   v053ApplyBoardOrientation = function() {
@@ -788,15 +836,12 @@ function msInstallStyles() {
   const style = document.createElement("style");
   style.id = "msStyles";
   style.textContent = `
-    :root { --p3: ${MS_SEAT_COLORS.P3}; --p4: ${MS_SEAT_COLORS.P4}; }
-    .unit-token.p3 .body { stroke: var(--p3); stroke-width: 3; }
-    .unit-token.p4 .body { stroke: var(--p4); stroke-width: 3; }
-    .hex.zone-p3 { stroke: ${MS_SEAT_COLORS.P3} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
-    .hex.zone-p4 { stroke: ${MS_SEAT_COLORS.P4} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
+    :root { ${MS_EXTRA_SEATS.map(seat => `--${seat.toLowerCase()}: ${MS_SEAT_COLORS[seat]};`).join(" ")} }
+    ${MS_EXTRA_SEATS.map(seat => `.unit-token.${seat.toLowerCase()} .body { stroke: var(--${seat.toLowerCase()}); stroke-width: 3; }
+    .hex.zone-${seat.toLowerCase()} { stroke: ${MS_SEAT_COLORS[seat]} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
+    .ms-setup-${seat.toLowerCase()} legend { color: var(--${seat.toLowerCase()}); }`).join("\n    ")}
     .setup-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
     .ms-setup-seat[hidden], .ms-setup-controller[hidden], .bot-checkbox-v059[hidden] { display: none; }
-    .ms-setup-p3 legend { color: var(--p3); }
-    .ms-setup-p4 legend { color: var(--p4); }
     .ms-seat-note { font-size: 12px; margin: 6px 0 0; }
     [aria-label="Board play area"] { position: relative; }
     .ms-seat-strip { position: absolute; left: 10px; top: 250px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 11px; max-width: 260px; }
@@ -804,8 +849,7 @@ function msInstallStyles() {
     .ms-seat { padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); background: rgba(0,0,0,0.35); color: #f3ead2; }
     .ms-seat-p1 strong { color: ${MS_SEAT_COLORS.P1}; }
     .ms-seat-p2 strong { color: ${MS_SEAT_COLORS.P2}; }
-    .ms-seat-p3 strong { color: ${MS_SEAT_COLORS.P3}; }
-    .ms-seat-p4 strong { color: ${MS_SEAT_COLORS.P4}; }
+    ${MS_ALL_SEATS.slice(2).map(seat => `.ms-seat-${seat.toLowerCase()} strong { color: ${MS_SEAT_COLORS[seat]}; }`).join("\n    ")}
     .ms-seat-active { border-color: #f2c76b; box-shadow: 0 0 0 1px #f2c76b inset; }
     .ms-seat-out { opacity: 0.5; text-decoration: line-through; }
     .ms-seat-winner { border-color: #7ee08a; }

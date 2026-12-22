@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4" };
+  const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4", P5: "Player 5", P6: "Player 6" };
   const FACTION_COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff5a1a", Sylphs: "#b9a2ff", Elphin: "#86e36b" };
   const PORTRAIT_DIR = "assets/art/leaders/portraits/";
 
@@ -196,7 +196,7 @@
   function standingsHtml(winner) {
     let players = {};
     try { players = window.CornMatchLog?.buildPayload?.()?.matchAnalytics?.players || {}; } catch { players = {}; }
-    const seats = Object.keys(state.players || {}).filter((s) => /^P[1-4]$/.test(s));
+    const seats = Object.keys(state.players || {}).filter((s) => /^P[1-6]$/.test(s));
     const outRound = (s) => s === winner ? Infinity : Number(players[s]?.eliminatedInRound) || (state.turnNumber || 0) + 0.5;
     const order = seats.slice().sort((a, b) => outRound(b) - outRound(a));
     const place = ["1st", "2nd", "3rd", "4th"];

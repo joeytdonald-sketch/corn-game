@@ -746,7 +746,7 @@
   // Draw Tailwind tiles on the board (they turn with it; labels stay upright).
   // v0.150.6: Tailwind is a tile effect like Flame: an overlay of wind streaks on the
   // tile, a "0 AP" badge with the turns left, and a line in the tile panel.
-  const SEAT_WIND = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
+  const SEAT_WIND = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
   const tailwindAt = (h) => (state?.tailwindTiles || []).find((t) => t.q === h.q && t.r === h.r) || null;
   const tailwindText = (t) => `Tailwind (${t.owner}): the first time each of ${t.owner}'s Units enters this tile in a turn, it costs 0 AP. Lasts ${t.turns} more of ${t.owner}'s turn${t.turns === 1 ? "" : "s"}.`;
   function registerTailwindTile() {

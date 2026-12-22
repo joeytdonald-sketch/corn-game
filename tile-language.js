@@ -27,7 +27,7 @@
 (function () {
   const VERSION = "0.146.4";
   const NS = "http://www.w3.org/2000/svg";
-  const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a" };
+  const SEAT_COLORS = { P1: "#4f8cff", P2: "#e2574c", P3: "#3fbf6f", P4: "#e0a83a", P5: "#d46fb8", P6: "#46c8d4" };
 
   function el(tag, attrs = {}, parent) {
     const node = document.createElementNS(NS, tag);
@@ -909,7 +909,7 @@
       } catch {}
     }
     try {
-      for (const seat of ["P1", "P2", "P3", "P4"]) {
+      for (const seat of ["P1", "P2", "P3", "P4", "P5", "P6"]) {
         if (state.players?.[seat] && typeof isPlayerZone === "function" && isPlayerZone(h, seat)) {
           rows.push(`<div class="tl-row"><b>${seat} starting zone</b>: ${seat} places new Units here.</div>`);
         }

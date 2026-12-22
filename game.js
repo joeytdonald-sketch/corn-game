@@ -2,6 +2,9 @@ const HEX_SIZE = 36;
 const ORIGIN = { x: 520, y: 570 };
 const BOARD_RADIUS = 5;
 const BOARD_SIDE_LENGTH = BOARD_RADIUS + 1;
+// v0.159: the board's radius can depend on the table size (6-player uses a bigger board);
+// multiseat.js replaces this. Always ask boardRadius(), not BOARD_RADIUS.
+function boardRadius() { return BOARD_RADIUS; }
 
 // Both skin versions ship the same bytes for these five terrain images.
 const BOARD_TERRAIN_ART_ROOT = "assets/ui_skin/ui_v0_01/ui/board/";
@@ -86,7 +89,7 @@ function distance(a, b) {
   return (Math.abs(a.q - b.q) + Math.abs((a.q + a.r) - (b.q + b.r)) + Math.abs(a.r - b.r)) / 2;
 }
 function isMainBoard(h) {
-  return Math.max(Math.abs(h.q), Math.abs(h.r), Math.abs(-h.q - h.r)) <= BOARD_RADIUS;
+  return Math.max(Math.abs(h.q), Math.abs(h.r), Math.abs(-h.q - h.r)) <= boardRadius();
 }
 function p2ZoneCells() {
   // Top add-on player zone: 3/2/1 triangle attached to the side-6 main board.
@@ -1190,8 +1193,9 @@ function onHexClick(h) {
 
 function allCells() {
   const map = new Map();
-  for (let q = -BOARD_RADIUS; q <= BOARD_RADIUS; q++) {
-    for (let r = -BOARD_RADIUS; r <= BOARD_RADIUS; r++) {
+  const R = boardRadius();
+  for (let q = -R; q <= R; q++) {
+    for (let r = -R; r <= R; r++) {
       const h = { q, r };
       if (isMainBoard(h)) map.set(key(q,r), h);
     }
@@ -2411,8 +2415,9 @@ function v022SeededRandom(seedText) {
 }
 function mainBoardCells() {
   const cells = [];
-  for (let q = -BOARD_RADIUS; q <= BOARD_RADIUS; q++) {
-    for (let r = -BOARD_RADIUS; r <= BOARD_RADIUS; r++) {
+  const R = boardRadius();
+  for (let q = -R; q <= R; q++) {
+    for (let r = -R; r <= R; r++) {
       const h = { q, r };
       if (isMainBoard(h)) cells.push(h);
     }
@@ -4288,7 +4293,7 @@ function v039AddStatusCount(playerStats, status) {
 }
 
 function v039ComputeAnalytics() {
-  const seats = ["P1", "P2", ...["P3", "P4"].filter(seat => state?.players?.[seat])];
+  const seats = ["P1", "P2", ...["P3", "P4", "P5", "P6"].filter(seat => state?.players?.[seat])];
   // Legacy log entries name the target, but only a duel identifies its attacker.
   const duelOpponent = seat => seats.length === 2 && seats.includes(seat) ? (seat === "P1" ? "P2" : "P1") : null;
   const analytics = {
@@ -4305,18 +4310,18 @@ function v039ComputeAnalytics() {
 
   for (const raw of state?.log || []) {
     const line = String(raw || "");
-    const loggedSeat = /^P[1-4](?= )/.exec(line)?.[0];
+    const loggedSeat = /^P[1-6](?= )/.exec(line)?.[0];
     if (loggedSeat && !analytics.players[loggedSeat]) continue;
     let m;
 
-    if ((m = line.match(/^(P[1-4]) starts turn\. Mana (\d+)\/(\d+)\./))) {
+    if ((m = line.match(/^(P[1-6]) starts turn\. Mana (\d+)\/(\d+)\./))) {
       const p = m[1];
       analytics.turnsStarted[p] += 1;
       analytics.players[p].manaStarts.push({ current: Number(m[2]), max: Number(m[3]) });
       continue;
     }
 
-    if ((m = line.match(/^(P[1-4]) ends turn\./))) {
+    if ((m = line.match(/^(P[1-6]) ends turn\./))) {
       const p = m[1];
       const player = state?.players?.[p];
       if (player) {
@@ -4325,7 +4330,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[1-4]) casts (.+?) from .+? for (\d+) Mana\./))) {
+    if ((m = line.match(/^(P[1-6]) casts (.+?) from .+? for (\d+) Mana\./))) {
       const p = m[1], cardName = m[2];
       const card = v039CardByName(cardName);
       analytics.players[p].cardsPlayed += 1;
@@ -4335,7 +4340,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[1-4]) plays (.+?)\./))) {
+    if ((m = line.match(/^(P[1-6]) plays (.+?)\./))) {
       const p = m[1], cardName = m[2];
       const card = v039CardByName(cardName);
       analytics.players[p].cardsPlayed += 1;
@@ -4347,7 +4352,7 @@ function v039ComputeAnalytics() {
       continue;
     }
 
-    if ((m = line.match(/^(P[1-4]) adds (.+?) from Card Library to hand\./))) {
+    if ((m = line.match(/^(P[1-6]) adds (.+?) from Card Library to hand\./))) {
       const p = m[1];
       analytics.players[p].cardsAddedFromLibrary += 1;
       continue;

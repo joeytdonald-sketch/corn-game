@@ -12,8 +12,8 @@
 
   const VERSION = "0.134.0";
   const NS = "http://www.w3.org/2000/svg";
-  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff" };
-  const SEATS = ["P1", "P2", "P3", "P4"];
+  const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
+  const SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
 
   function installStyles() {
     if (document.getElementById("zmStyles")) return;

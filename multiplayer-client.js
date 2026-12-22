@@ -43,6 +43,12 @@
     "setupP4Faction",
     "setupP4Leader",
     "setupP4Deck",
+    "setupP5Faction",
+    "setupP5Leader",
+    "setupP5Deck",
+    "setupP6Faction",
+    "setupP6Leader",
+    "setupP6Deck",
     "setupTerrainPreset",
     "setupTerrainSeed",
     "setupIncludeFlood",
@@ -53,7 +59,7 @@
     "setupRerollSeedBtn"
   ];
 
-  const ALL_SEATS = ["P1", "P2", "P3", "P4"];
+  const ALL_SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
   const SKIP_AFTER_MS = 90000; // v0.145: was 25 s; a phone screen lock was enough to lose a turn
 
   const online = {
@@ -882,7 +888,8 @@
   function createRoom() {
     online.clientId = makeClientId();
     const seatSelect = byId("v111RoomSeatCount");
-    const seatCount = Math.min(4, Math.max(2, parseInt(seatSelect ? seatSelect.value : "2", 10) || 2));
+    const picked = parseInt(seatSelect ? seatSelect.value : "2", 10) || 2;
+    const seatCount = [2, 3, 4, 6].includes(picked) ? picked : 2;
     const command = { type: "CREATE_ROOM", clientId: online.clientId };
     if (seatCount > 2) {
       command.seatCount = seatCount;
@@ -1181,7 +1188,7 @@
     const guest = online.active && (online.assignedPlayer !== "P1" || online.roomStarted);
     // v0.145: every player picks their own Faction, Leader and deck; the host
     // can't change another human player's picks (see online-lobby.js).
-    const seatPick = /^setup(P[1-4])(Faction|Leader|Deck)$/;
+    const seatPick = /^setup(P[1-6])(Faction|Leader|Deck)$/;
     SETUP_CONFIG_IDS.forEach(function (id) {
       const element = byId(id);
       if (!element) return;
