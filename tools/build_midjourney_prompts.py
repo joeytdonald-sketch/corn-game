@@ -44,7 +44,9 @@ BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
           "Blightfang Spider", "Deathcap Lurker", "Elder Ironbark",
           "Heartwood Colossus", "Mossback Treant",
           "Hydra Hatchling", "Dune Skitter", "Scarab Swarm", "Scarab", "Sand Wurmling", "Twin-Headed Hydra",
-          "Three-Headed Hydra", "Burrowing Wyrm", "Hydra Broodmother", "Dust Devil"}
+          "Three-Headed Hydra", "Burrowing Wyrm", "Hydra Broodmother", "Dust Devil",
+          "Sandstalker", "Sand Hydra", "Wind-Carved Sentinel", "Quicksand Lurker", "Glass Golem",
+          "Hydra Tyrant", "Elder Sand Wyrm"}
 BEAST_FRAME = "Character/creature portrait, three-quarter view, full upper body."
 SPELL_FIGURES = "any figures small or silhouetted."
 # Cards whose first pictures missed the subject: the shared framing or light
