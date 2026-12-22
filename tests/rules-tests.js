@@ -1463,6 +1463,123 @@
     g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 60, "60 Duneborn cards");
   });
 
+  // ---- v0.162 Harvest Run ----------------------------------------------------------------------------
+  // These start run fights in the test page, then put a normal hotseat match back at the end.
+  function runFight(H, objective, radius) {
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Humanum", leader: "humanum_darius", radius, acts: 1, perAct: 4, level: "easy" });
+    while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    const stop = { type: "fight", enemy: "Nereids", objective, next: H.run.map[0][0][0].next };
+    H.run.map[0][0][0] = stop;
+    H.enterStop(0, 0);
+    G("v058BotState").takeover = true; // the test steps every turn itself
+    return G("state");
+  }
+  function backToHotseat() {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    try { W.document.getElementById("hrOverlay").hidden = true; } catch {}
+    G("v058BotState").takeover = false;
+    W.document.getElementById("setupStartBtn").click();
+    corners = null;
+    void H;
+  }
+  test("v0.162 Harvest Run", "Starting draft: 12 cards from the Leader's deck, first 6 cost 3 or less, no Sagas or tokens, at most 2 copies", (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Duneborn", leader: "dune_sehkara", radius: 4, acts: 2, perAct: 5, level: "normal" });
+    const cheap = [];
+    while (H.run.screen === "draft") {
+      const offer = H.run.draft.offer;
+      g.eq(offer.length, 3, "3 cards offered");
+      if (H.run.draft.pick < 6) cheap.push(...offer.map((id) => Number(W.CARD_DB[id].cost) || 0));
+      H.draftPick(offer[offer.length - 1]);
+    }
+    const leaderDeck = new Set(W.DECK_DB.leader_dune_sehkara.cardIds);
+    g.eq(H.run.deck.length, 12, "12 cards");
+    g.ok(H.run.deck.every((id) => leaderDeck.has(id)), "all from Sehkara's deck");
+    g.ok(cheap.every((c) => c <= 3), "first six offers cost 3 or less");
+    g.ok(H.run.deck.every((id) => !W.CARD_DB[id].token && !W.CARD_DB[id].finisher && !W.CARD_DB[id].finisherV160), "no tokens or Sagas");
+    const counts = {};
+    H.run.deck.forEach((id) => { counts[id] = (counts[id] || 0) + 1; });
+    g.ok(Object.values(counts).every((n) => n <= 2), "no card more than twice");
+    g.eq(H.run.map.length, 2, "2 acts");
+    g.eq(H.run.map[0].length, 7, "5 rows + Camp + Boss");
+    g.eq(H.run.map[0].at(-1)[0].type, "boss", "act ends with the Boss");
+    W.localStorage.removeItem("cornHarvestRun.v1");
+  });
+  test("v0.162 Harvest Run", "Small board: radius 3, zones and Mana Wells move in; War Standard; Leader Health carries in", (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Humanum", leader: "humanum_darius", radius: 3, acts: 1, perAct: 4, level: "easy" });
+    while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    H.run.hp = 7;
+    H.run.map[0][0][0] = { type: "fight", enemy: "Nereids", objective: "rout", next: H.run.map[0][0][0].next };
+    H.enterStop(0, 0);
+    G("v058BotState").takeover = true;
+    const state = G("state");
+    g.eq(W.boardRadius(), 3, "radius 3");
+    g.eq(W.mainBoardCells().length, 37, "37 main tiles");
+    g.ok(W.p1ZoneCells().every((h) => !W.isMainBoard(h) && W.neighbors(h).length > 0), "P1 zone sits just off the board");
+    g.eq(W.v061ManaWells().map((w) => `${w.q},${w.r}`).join(" "), "-2,0 2,0", "wells one hex in from the edges");
+    const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    const std = state.units.find((u) => u.owner === "P2" && u.type === "Leader");
+    g.eq(me.health, 7, "Leader starts at the run's Health");
+    g.eq(std.name, "War Standard", "enemy has a War Standard");
+    g.eq(std.attack, 0, "Standard: 0 Attack");
+    g.eq(std.move, 0, "Standard: 0 Move");
+    g.eq(std.health, 7, "Standard Health 5 + 2 per act");
+    g.eq(state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length, 2, "2 enemy Units start on the board");
+    backToHotseat();
+    g.eq(W.boardRadius(), 5, "normal match is back to radius 5");
+    g.eq(W.mainBoardCells().length, 91, "91 main tiles again");
+  });
+  test("v0.162 Harvest Run", "Rout: no enemy Units at the end of a turn wins; the win offers 1 of 3 cards and keeps the Leader's Health", async (g) => {
+    const H = W.CornHarvestRun;
+    const state = runFight(H, "rout", 4);
+    const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    me.health = 9;
+    for (const u of state.units) if (u.owner === "P2" && u.type !== "Leader") u.alive = false;
+    state.turnNumber = 3;
+    state.activePlayer = "P1";
+    W.endTurn();
+    g.eq(state.winner, "P1", "routed: P1 wins");
+    W.render();
+    await wait(1900);
+    g.eq(H.run.screen, "reward", "reward screen");
+    g.eq(H.run.reward.offer.length, 3, "3 cards offered");
+    g.eq(H.run.hp, 9, "Leader Health carried out of the fight");
+    const before = H.run.deck.length;
+    H.claimReward(H.run.reward.offer[0]);
+    g.eq(H.run.deck.length, before + 1, "card added");
+    g.eq(H.run.screen, "map", "back to the map");
+    backToHotseat();
+  });
+  test("v0.162 Harvest Run", "Hold the Heartland: waves arrive and march, Units in the Heartland cost Resolve, surviving the turns wins", (g) => {
+    const H = W.CornHarvestRun;
+    const state = runFight(H, "heartland", 4);
+    const hr = state.matchSetup.harvestRun;
+    g.eq(state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length, 0, "no enemies start on the board");
+    g.ok(state.units.find((u) => u.owner === "P2" && u.type === "Leader").keywords.Cloak, "Standard is Cloaked");
+    state.activePlayer = "P1";
+    W.endTurn(); // P2's first turn: a wave of 2
+    const foes = state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader");
+    g.eq(foes.length, 2, "a wave of 2 arrives");
+    // Put one in the Heartland and one 2 hexes out: the march brings the second 1 hex closer.
+    foes[0].pos = { q: 0, r: 0 };
+    foes[1].pos = { q: 0, r: -3 };
+    foes.forEach((u) => { u.attacksMade = 0; });
+    const resolve = hr.resolve;
+    W.endTurn(); // P2 ends: march, then Resolve
+    g.eq(W.distance(foes[1].pos, { q: 0, r: 0 }), 2, "the second Unit marched 1 hex");
+    g.eq(hr.resolve, resolve - 1, "1 Unit in the Heartland costs 1 Resolve");
+    state.players.P1.turnsTaken = hr.turns;
+    state.activePlayer = "P2";
+    W.endTurn();
+    g.eq(state.winner, "P1", `surviving ${hr.turns} turns wins`);
+    backToHotseat();
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

@@ -12,6 +12,41 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.162.0 — Harvest Run (roguelike mode, phase 1)
+
+A single-player run of short fights against the bot. Start it from the
+**Harvest Run** button next to Start Match. Design: `docs/harvest_run_design.md`.
+Code: `harvest-run.js`. 4 new rules tests.
+
+- **Run setup.** Faction and Leader, difficulty (Easy, Normal, Hard), and sliders
+  for board size (Small radius 3, Medium radius 4, Large radius 5), run length
+  (1–3 acts) and stops per act (4–6). The screen estimates the run's length.
+- **Starting draft.** 12 picks, 1 card of 3, from your Leader's own deck; the
+  first 6 cost 3 or less. No Sagas or tokens, at most 2 copies.
+- **Act map.** Rows of 2–3 linked stops (Fights, Elites, Events, Camps), then a
+  Camp and the act's Boss. Your path is your choice.
+- **Fights against enemy forces.** The enemy has no Leader: a War Standard (0
+  Attack, 0 Move) stands in its place, with Units already on the board and a
+  small deck from another faction. **Rout**: destroy the Standard, or leave no
+  enemy Units at the end of a turn (from turn 3). **Hold the Heartland**: survive
+  6–8 turns while waves march on the centre; each enemy Unit in the Heartland at
+  the end of an enemy turn costs 1 of 6 Resolve.
+- **Leader Health carries** from fight to fight; the run ends when your Leader
+  falls. After a boss you heal half your wounds.
+- **Rewards.** 1 card of 3 (or skip) after every win; Elites and Bosses offer
+  bigger cards, and a Boss can offer your faction's Saga.
+- **Camps** (rest for 30% Health, or remove a card) and three **events** (the
+  Wandering Trader offers off-faction cards, the Old Well, the Scarecrow's
+  Bargain).
+- **Smaller boards.** Player zones move in with the edge, the Mana Wells sit one
+  hex in from the sides, the Heartland is the centre and its ring (7 tiles), and
+  the camera zooms to fit.
+- **Saving.** The run saves in the browser after every stop. A fight in progress
+  restarts from its beginning after a reload.
+- Placeholder bosses: each act ends against a real enemy Leader and a trimmed
+  Leader deck until the act bosses (phase 3) are built. Enchants, the Merchant,
+  more objectives and events come in phase 2.
+
 ## v0.161.0 — 26 more Duneborn cards
 
 The Duneborn launched with 34 cards, about half of every other faction
