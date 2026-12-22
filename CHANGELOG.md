@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.167.0 — Bot intents, puzzles, collection, unlocks, spectators, replays
+
+- **See what the bot will hit.** On your turn, red dashed arrows show each attack the bot's
+  Units could make next turn, with the damage, and a ☠ when it would kill. Settings turns it off.
+- **Puzzles.** Four one-turn challenges, each about one rule: Around the Shield (Shield facing),
+  Through the Guard (Taunt), Call the Flood (Water and Flood) and Both Wells (Mana Wells). Open
+  them from the title screen or Settings. Each has a hint, and solved puzzles are ticked.
+- **Harvest Run card collection.** Every card you're offered in a run is marked as seen.
+  "Card collection" on the Harvest Run screen shows each faction's cards, with unseen ones as "?".
+- **Harvest Run unlocks.** Six things to earn across runs: two Enchants (Plated: +1 Armour;
+  Quick: Haste), two Oaths (Bulwark: your Leader has Armour 1; Hearth: camps heal 15% more) and
+  two starting bonuses (Full Purse: 30 Kernels; Seasoned: +2 max Health). The unlocks panel shows
+  what each needs. Daily runs and friends' run codes use none of them, so everyone plays the same run.
+- **Watch an online match.** Type a room code and press Watch (next to Join Room), or open
+  `?watch=ABCD`. Spectators see the board and the log but no one's hand or deck, and can't act.
+  Players see how many are watching.
+- **Replays.** Match logs now record the board at the start of every turn. "Watch replay" on the
+  end screen, or Settings → "Replay a match log", steps through a match turn by turn with that
+  turn's log lines. Older logs show the final board and the full log.
+
 ## v0.166.0 — Brutal bot, shareable runs, emotes, tips, phone layout, accessibility
 
 - **Brutal bot.** A fifth difficulty: it looks 4 steps ahead, keeps more plans open, checks

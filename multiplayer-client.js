@@ -732,6 +732,9 @@
       case "LOBBY_RESET":
         handleLobbyReset(message);
         break;
+      case "SPECTATORS":
+        if (window.CornSpectate && typeof window.CornSpectate.count === "function") window.CornSpectate.count(message.count);
+        break;
       case "EMOTE":
         if (window.CornOpponents && typeof window.CornOpponents.receiveEmote === "function") window.CornOpponents.receiveEmote(message.player, message.emote);
         break;

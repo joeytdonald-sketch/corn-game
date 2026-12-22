@@ -265,7 +265,7 @@
   ];
   let hintTurn = "";
   function hintTick() {
-    if (typeof state === "undefined" || !state?.units || state.winner || localStorage.getItem("cornHintsOff") === "1") return;
+    if (typeof state === "undefined" || !state?.units || state.winner || state.matchSetup?.puzzle || localStorage.getItem("cornHintsOff") === "1") return;
     if (window.CornSim?.running || window.top !== window || document.getElementById("msVs") || document.getElementById("msHowTo") || document.getElementById("msHint")) return;
     const call = document.getElementById("lbTurnCall");
     if (call && getComputedStyle(call).display !== "none" && getComputedStyle(call).visibility !== "hidden" && +getComputedStyle(call).opacity > 0.05) return;

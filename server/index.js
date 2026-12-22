@@ -81,6 +81,9 @@ const PUBLIC_ROOT_FILES = new Set([
   "/match-screens.js",
   "/opponents.js",
   "/settings.js",
+  "/replay.js",
+  "/puzzles.js",
+  "/spectate.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",
@@ -329,6 +332,48 @@ export function createServer(options = {}) {
     broadcastRoom(roomCode, roomManager.roomStatus(roomCode));
   };
 
+  // v0.167: spectators watch a room by its code. They get the board with every
+  // hand and deck hidden, and can't act, emote or take a seat.
+  const spectators = new Map(); // room code -> Set of sockets
+  const spectatorRoom = new Map(); // socket -> room code
+  const MAX_SPECTATORS = 12;
+  const sendSpectators = (roomCode, extra = {}) => {
+    const set = spectators.get(roomCode);
+    if (!set?.size) return;
+    let room;
+    try { room = roomManager.requireRoom(roomCode); } catch { return; }
+    const message = {
+      type: "SPECTATE_UPDATE", roomCode: room.code, revision: room.revision,
+      snapshot: roomManager.snapshotView(room, "SPECTATOR"), seatCount: room.seatCount, ...extra
+    };
+    for (const socket of set) sendJson(socket, message);
+  };
+  const spectatorCount = (roomCode) => {
+    broadcastRoom(roomCode, { type: "SPECTATORS", roomCode, count: spectators.get(roomCode)?.size || 0 });
+  };
+  const stopSpectating = (socket) => {
+    const code = spectatorRoom.get(socket);
+    if (!code) return;
+    spectatorRoom.delete(socket);
+    const set = spectators.get(code);
+    set?.delete(socket);
+    if (set && !set.size) spectators.delete(code);
+    try { spectatorCount(code); } catch {}
+  };
+  const handleSpectate = (socket, message) => {
+    if (socketMembership.has(socket)) throw new ProtocolError("ALREADY_IN_ROOM", "Players can't also spectate.");
+    requireCurrentVersion(message);
+    stopSpectating(socket);
+    const room = roomManager.requireRoom(message.roomCode);
+    const set = spectators.get(room.code) || new Set();
+    if (set.size >= MAX_SPECTATORS) throw new ProtocolError("ROOM_FULL", "This room already has the most spectators it allows.");
+    set.add(socket);
+    spectators.set(room.code, set);
+    spectatorRoom.set(socket, room.code);
+    sendSpectators(room.code, { joined: true });
+    spectatorCount(room.code);
+  };
+
   const requireSocketMembership = (socket, roomCode) => {
     const membership = socketMembership.get(socket);
     if (!membership) throw new ProtocolError("NOT_IN_ROOM", "Join or create a room first.");
@@ -421,6 +466,7 @@ export function createServer(options = {}) {
           snapshot: roomManager.snapshotFor(result.roomCode, viewer)
         });
       }
+      sendSpectators(result.roomCode);
     }
   };
 
@@ -457,6 +503,7 @@ export function createServer(options = {}) {
       peerConnected: Object.entries(result.status.players)
         .some(([seatId, seat]) => seatId !== result.assignedPlayer && seat.connected)
     });
+    if (spectators.get(result.roomCode)?.size) spectatorCount(result.roomCode);
     broadcastRoom(result.roomCode, {
       type: "PEER_JOINED",
       roomCode: result.roomCode,
@@ -496,6 +543,7 @@ export function createServer(options = {}) {
         snapshot: roomManager.snapshotFor(result.roomCode, viewer)
       });
     }
+    sendSpectators(result.roomCode);
   };
 
   const handleLeaveRoom = (socket, message) => {
@@ -552,6 +600,8 @@ export function createServer(options = {}) {
           }
           const notice = { type: "ROOM_CLOSED", roomCode: result.roomCode, by: result.player };
           for (const connection of new Set([socket, ...result.connections])) sendJson(connection, notice);
+          for (const watcher of spectators.get(result.roomCode) || []) { sendJson(watcher, notice); spectatorRoom.delete(watcher); }
+          spectators.delete(result.roomCode);
           break;
         }
         case "RESET_LOBBY": {
@@ -570,6 +620,8 @@ export function createServer(options = {}) {
             sendJson(connection, { type: "LOBBY_RESET", by: result.player, rematch: message.rematch === true, ...roomManager.membershipResult(room, viewer, true) });
           }
           broadcastStatus(result.roomCode);
+          sendSpectators(result.roomCode, { lobby: true });
+          spectatorCount(result.roomCode);
           break;
         }
         case "SEAT_CHOICE": {
@@ -589,6 +641,12 @@ export function createServer(options = {}) {
           broadcastRoom(membership.roomCode, { type: "EMOTE", player: membership.assignedPlayer, emote }, socket);
           break;
         }
+        case "SPECTATE":
+          handleSpectate(socket, message);
+          break;
+        case "STOP_SPECTATING":
+          stopSpectating(socket);
+          break;
         case "PING":
           sendJson(socket, { type: "PONG", nonce: message.nonce ?? null, serverTime: new Date().toISOString() });
           break;
@@ -602,6 +660,7 @@ export function createServer(options = {}) {
   };
 
   const handleDisconnect = (socket) => {
+    stopSpectating(socket);
     const membership = socketMembership.get(socket);
     socketMembership.delete(socket);
     if (!membership) return;

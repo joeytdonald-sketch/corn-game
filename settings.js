@@ -160,12 +160,13 @@
         <label><input type="checkbox" data-st="motion" ${s.motion === false ? "" : "checked"}> Movement animation</label>
         <label>Animation speed <select data-st="speed">${[["1", "Normal"], ["0.6", "Fast"], ["0.3", "Very fast"]].map(([v, l]) => `<option value="${v}" ${String(s.speed || 1) === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label><input type="checkbox" data-st="warn" ${warnOn ? "checked" : ""}> Remind me before ending a turn with Mana or attacks left</label>
+        <label><input type="checkbox" data-st="intents" ${localStorage.getItem("cornBotIntents") === "off" ? "" : "checked"}> Show the bot's likely attacks on your turn (red arrows)</label>
         <label><input type="checkbox" data-st="tips" ${localStorage.getItem("cornHintsOff") === "1" ? "" : "checked"}> Show tips the first time something new comes up</label>
         <h3>Easier to read</h3>
         <label><input type="checkbox" data-st="symbols" ${settings.symbols ? "checked" : ""}> Terrain symbols, so tiles don't rely on colour (♣ Forest, ≈ Water, ≋ Flood, ▲ Mountain, ∴ Sand)</label>
         <label><input type="checkbox" data-st="largeText" ${settings.largeText ? "checked" : ""}> Larger text in the panels, cards and menus</label>
         <h3>Help</h3>
-        <div class="st-row"><button type="button" data-st="howto">How to play</button><button type="button" data-st-tab="glossary">Keyword glossary</button></div>
+        <div class="st-row"><button type="button" data-st="howto">How to play</button><button type="button" data-st-tab="glossary">Keyword glossary</button><button type="button" data-st="replay">Replay a match log</button><button type="button" data-st="puzzles">Puzzles</button></div>
       </div>
       <div class="st-pane" data-pane="glossary" hidden>${glossaryHtml()}</div>
     </div>`;
@@ -180,6 +181,8 @@
       const tabBtn = t.closest("[data-st-tab]");
       if (tabBtn) return show(tabBtn.dataset.stTab);
       if (t.closest('[data-st="howto"]')) { el.remove(); window.CornMatchScreens?.showHowTo(); }
+      if (t.closest('[data-st="replay"]')) { el.remove(); window.CornReplay?.openFile(); }
+      if (t.closest('[data-st="puzzles"]')) { el.remove(); window.CornPuzzles?.menu(); }
     });
     el.addEventListener("input", (e) => {
       const t = e.target, k = t.dataset.st, S = sm()?.settings;
@@ -196,6 +199,7 @@
       if (k === "music") { settings.music = t.checked; if (t.checked) start(); }
       if (k === "musicVolume") { settings.musicVolume = +t.value; settings.music = true; el.querySelector('[data-st="music"]').checked = true; start(); }
       if (k === "warn") localStorage.setItem("cornEndTurnWarn", t.checked ? "on" : "off");
+      if (k === "intents") { localStorage.setItem("cornBotIntents", t.checked ? "on" : "off"); try { render(); } catch {} }
       if (k === "tips") { if (t.checked) window.CornMatchScreens?.resetHints?.(); else localStorage.setItem("cornHintsOff", "1"); }
       if (k === "symbols" || k === "largeText") { settings[k] = t.checked; applyLook(); }
       save();

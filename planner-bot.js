@@ -662,7 +662,7 @@
     startConfiguredMatch = function () {
       const result = prevStart.apply(this, arguments);
       try {
-        if (api.setting.level === "brutal" && !arguments[0]?.harvestRun && !state.harvestRun && !state.matchSetup?.harvestRun && !api.seatOverride) {
+        if (api.setting.level === "brutal" && !arguments[0]?.harvestRun && !state.harvestRun && !state.matchSetup?.harvestRun && !state.matchSetup?.puzzle && !arguments[0]?.puzzle && !api.seatOverride) {
           const bots = String(state.matchSetup?.botControls || "").split(/[,\s]+/).filter(Boolean);
           for (const u of state.units || []) {
             if (u.type === "Leader" && bots.includes(u.owner) && !u.brutalEdge) { u.brutalEdge = true; u.health += 2; u.maxHealth = (u.maxHealth || u.health - 2) + 2; }
@@ -725,4 +725,103 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", installSetupControls);
   else installSetupControls();
   setTimeout(installSetupControls, 0);
+
+  // ---- v0.167 the bot's next move, shown on your turn ------------------------------------------
+  // Like a tactics game's enemy intents: a red arrow from each bot Unit to the Unit of yours it
+  // can reach next turn and would most like to hit, with the damage it would deal (☠ = it dies).
+  // A read of the board, not the bot's full plan: Spells and cards still in its hand aren't shown.
+  // Settings → "Show the bot's likely attacks" turns it off.
+  const INTENT_KEY = "cornBotIntents";
+  const NS = "http://www.w3.org/2000/svg";
+  const intentsOn = () => localStorage.getItem(INTENT_KEY) !== "off";
+  function intents() {
+    const bots = typeof v058BotSeats === "function" ? v058BotSeats() || [] : [];
+    if (!bots.length || bots.includes(state.activePlayer) || state.winner || state.matchSetup?.puzzle) return [];
+    const me = state.activePlayer;
+    const mine = state.units.filter((u) => u.alive && u.owner === me && u.pos);
+    const out = [];
+    // Who can reach each of my Units: one threat read per Unit.
+    const reachBy = new Map();
+    for (const m of mine) {
+      try { const d = v069ThreatDataForCell(m.pos); reachBy.set(m.id, new Set([...d.attack, ...d.moveAttack].map((x) => x.id))); } catch { reachBy.set(m.id, new Set()); }
+    }
+    for (const e of state.units) {
+      if (!e.alive || !bots.includes(e.owner) || !e.pos || e.statuses?.Stun || !(Number(e.attack) > 0)) continue;
+      let best = null;
+      for (const m of mine) {
+        if (!reachBy.get(m.id)?.has(e.id)) continue;
+        let f = null;
+        try { f = v065CombatForecast(e, m); } catch {}
+        if (!f) continue;
+        const score = (f.targetDies ? 100 : 0) + (m.type === "Leader" ? 40 : 0) + f.damage * 5 - (f.attackerDies ? 30 : 0);
+        if (!best || score > best.score) best = { from: e, to: m, damage: f.damage, kills: f.targetDies, score };
+      }
+      if (best) out.push(best);
+    }
+    return out;
+  }
+  function drawIntents() {
+    const board = document.getElementById("boardSvg");
+    const group = board?.querySelector("#boardOrientationGroupV053") || board;
+    if (!group) return;
+    group.querySelector("#botIntentsV167")?.remove();
+    if (!intentsOn() || typeof axialToPixel !== "function" || window.CornSim?.running) return;
+    const list = intents();
+    if (!list.length) return;
+    if (!board.querySelector("#biArrow")) {
+      const defs = board.querySelector("defs") || board.insertBefore(document.createElementNS(NS, "defs"), board.firstChild);
+      defs.insertAdjacentHTML("beforeend", `<marker id="biArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#ff5a45"/></marker>`);
+    }
+    const g = document.createElementNS(NS, "g");
+    g.id = "botIntentsV167";
+    g.setAttribute("pointer-events", "none");
+    const sideways = typeof v053BoardOrientation !== "undefined" && v053BoardOrientation === "sideways";
+    const totals = new Map();
+    for (const it of list) {
+      const a = axialToPixel(it.from.pos), b = axialToPixel(it.to.pos);
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const sx = a.x + dx / len * 26, sy = a.y + dy / len * 26, ex = b.x - dx / len * 30, ey = b.y - dy / len * 30;
+      const line = document.createElementNS(NS, "path");
+      // A slight curve so two arrows into one Unit don't overlap.
+      const mx = (sx + ex) / 2 - dy / len * 14, my = (sy + ey) / 2 + dx / len * 14;
+      line.setAttribute("d", `M${sx} ${sy} Q${mx} ${my} ${ex} ${ey}`);
+      line.setAttribute("class", "bi-line");
+      line.setAttribute("marker-end", "url(#biArrow)");
+      g.appendChild(line);
+      const t = totals.get(it.to.id) || { unit: it.to, damage: 0, kills: false };
+      t.damage += it.damage;
+      t.kills = t.kills || it.kills || t.damage >= (it.to.health || 1);
+      totals.set(it.to.id, t);
+    }
+    for (const t of totals.values()) {
+      const p = axialToPixel(t.unit.pos);
+      const tag = document.createElementNS(NS, "g");
+      tag.setAttribute("class", `bi-tag${t.kills ? " kills" : ""}`);
+      if (sideways) tag.setAttribute("transform", `rotate(-90 ${p.x} ${p.y})`);
+      tag.innerHTML = `<rect x="${p.x - 24}" y="${p.y - 46}" width="48" height="20" rx="10"/><text x="${p.x}" y="${p.y - 31}" text-anchor="middle">${t.kills ? "☠ " : ""}−${t.damage}</text>`;
+      g.appendChild(tag);
+    }
+    group.appendChild(g);
+  }
+  if (typeof render === "function" && !render.__intents) {
+    const prevRender = render;
+    render = function () {
+      const out = prevRender.apply(this, arguments);
+      try { drawIntents(); } catch (error) { console.warn("Bot intents:", error); }
+      return out;
+    };
+    render.__intents = true;
+  }
+  const intentStyle = document.createElement("style");
+  intentStyle.textContent = `
+    #botIntentsV167 .bi-line { fill: none; stroke: #ff5a45; stroke-width: 4; stroke-dasharray: 10 6; opacity: .9; filter: drop-shadow(0 0 3px rgba(0,0,0,.8)); animation: biDash 1.2s linear infinite; }
+    @keyframes biDash { to { stroke-dashoffset: -32; } }
+    #botIntentsV167 .bi-tag rect { fill: rgba(30,8,4,.92); stroke: #ff5a45; stroke-width: 2; }
+    #botIntentsV167 .bi-tag text { fill: #ffd9d2; font: 800 14px system-ui, sans-serif; }
+    #botIntentsV167 .bi-tag.kills rect { fill: #9b1d10; stroke: #ffb3a6; }
+    #botIntentsV167 .bi-tag.kills text { fill: #fff; }
+  `;
+  document.head.appendChild(intentStyle);
+  api.intents = intents;
+  api.drawIntents = drawIntents;
 })();

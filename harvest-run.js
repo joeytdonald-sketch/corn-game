@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.166.0";
+  const VERSION = "0.167.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -122,6 +122,9 @@
     swift: { name: "Swift", text: "+1 Move.", fits: isUnit, bake: (c) => { c.move = (Number(c.move) || 0) + 1; } },
     kindred: { name: "Kindred", text: "When you play it, draw a card if you control another Unit of your faction.", fits: () => true },
     rooted: { name: "Rooted", text: "Always starts in your opening hand.", fits: () => true },
+    // v0.167 unlocks (see UNLOCKS): offered only once unlocked.
+    plated: { name: "Plated", text: "+1 Armour.", unlock: true, fits: isUnit, bake: (c) => { c.keywords = { ...(c.keywords || {}), Armour: (Number(c.keywords?.Armour) || 0) + 1 }; } },
+    quick: { name: "Quick", text: "Haste: it can move and attack the turn it's played.", unlock: true, fits: (c) => isUnit(c) && !c.keywords?.Haste, bake: (c) => { c.keywords = { ...(c.keywords || {}), Haste: 1 }; c.text = `Haste. ${c.text || ""}`.trim(); } },
     faction: {
       name: "Faction", text: "", fits: (c, faction) => isUnit(c) && !(faction === "Sylphs" && c.keywords?.Flying),
       bake: (c, faction) => {
@@ -158,8 +161,32 @@
     swift: { name: "Oath of the Road", text: "Your Leader has +1 Move." },
     might: { name: "Oath of Might", text: "Your Leader has +1 Attack." },
     plunder: { name: "Oath of Plunder", text: "Earn half as many Kernels again from fights." },
-    foresight: { name: "Oath of Foresight", text: "Draw 1 extra card at the start of every fight." }
+    foresight: { name: "Oath of Foresight", text: "Draw 1 extra card at the start of every fight." },
+    // v0.167 unlocks
+    bulwark: { name: "Oath of the Bulwark", text: "Your Leader has Armour 1.", unlock: true },
+    hearth: { name: "Oath of the Hearth", text: "Resting at a Camp heals 15% more of your maximum Health.", unlock: true }
   };
+  // ---- v0.167 unlocks between runs ------------------------------------------------------------
+  // Milestones across all your runs add new Enchants, Oaths and starting bonuses. They only add:
+  // nothing you had is taken away. Daily runs and runs from a friend's code use the base pool, so
+  // they stay the same for everyone.
+  const UNLOCKS = [
+    { id: "purse", kind: "Starting bonus", name: "Full Purse", text: "Start the run with 30 Kernels.", need: (p) => (p.bestAct || 0) >= 1, needText: "Clear Act 1 once." },
+    { id: "plated", kind: "Enchant", name: "Plated", text: ENCHANTS_TEXT("plated"), need: (p) => (p.fightsWon || 0) >= 10, progress: (p) => [p.fightsWon || 0, 10], needText: "Win 10 fights." },
+    { id: "quick", kind: "Enchant", name: "Quick", text: ENCHANTS_TEXT("quick"), need: (p) => (p.elitesWon || 0) >= 3, progress: (p) => [p.elitesWon || 0, 3], needText: "Defeat 3 Elites." },
+    { id: "bulwark", kind: "Oath", name: "Oath of the Bulwark", text: "Your Leader has Armour 1.", need: (p) => (p.bossesWon || 0) >= 2, progress: (p) => [p.bossesWon || 0, 2], needText: "Defeat 2 bosses." },
+    { id: "seasoned", kind: "Starting bonus", name: "Seasoned", text: "Start the run with 2 more maximum Health.", need: (p) => (p.fightsWon || 0) >= 25, progress: (p) => [p.fightsWon || 0, 25], needText: "Win 25 fights." },
+    { id: "hearth", kind: "Oath", name: "Oath of the Hearth", text: "Resting at a Camp heals 15% more.", need: (p) => (p.wins || 0) >= 1, needText: "Win a run." }
+  ];
+  function ENCHANTS_TEXT(k) { return { plated: "+1 Armour.", quick: "Haste: it can move and attack the turn it's played." }[k]; }
+  const unlocked = (id) => !!UNLOCKS.find((u) => u.id === id)?.need(profile);
+  const enchantPool = () => Object.keys(ENCHANTS).filter((k) => !ENCHANTS[k].unlock || run?.pool?.includes(k));
+  const oathPool = () => Object.keys(OATHS).filter((k) => !OATHS[k].unlock || run?.pool?.includes(k));
+  function checkUnlocks(before) {
+    const fresh = UNLOCKS.filter((u) => !before.includes(u.id) && u.need(profile)).map((u) => u.id);
+    if (fresh.length && run) run.newUnlocks = [...new Set([...(run.newUnlocks || []), ...fresh])];
+  }
+  const unlockedNow = () => UNLOCKS.filter((u) => u.need(profile)).map((u) => u.id);
   const hasOath = (key) => !!run?.oaths?.includes(key);
 
   // ---- bosses ---------------------------------------------------------------------------------
@@ -302,8 +329,12 @@
       act: 1, pos: null, map: [], screen: "draft",
       draft: { pick: 0, offer: null },
       reward: null, event: null, fight: null, shop: null, enchanting: null, picking: null, oathOffer: null,
-      stats: {}, history: [], daily: opts.daily || null
+      stats: {}, history: [], daily: opts.daily || null,
+      pool: opts.daily || opts.shared ? [] : unlockedNow(),
+      bonus: !opts.daily && !opts.shared && opts.bonus && unlocked(opts.bonus) ? opts.bonus : null
     });
+    if (run.bonus === "purse") run.kernels += 30;
+    if (run.bonus === "seasoned") { run.maxHp += 2; run.hp += 2; }
     const bosses = bossOrder(run.acts, rand("bosses"));
     for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a, bosses[a - 1]));
     nextDraftOffer();
@@ -492,7 +523,7 @@
 
   // Enchanting: choose 1 of `n` Enchants, then a card it fits.
   function startEnchant(n, fixedKey) {
-    const keys = Object.keys(ENCHANTS);
+    const keys = enchantPool();
     const r = rand(`enchant|${stopTag(run.stats.enchants)}`);
     const options = fixedKey ? [fixedKey] : shuffle(keys, r).slice(0, n);
     run.enchanting = { options, chosen: fixedKey || null };
@@ -510,7 +541,7 @@
   }
   function enchantRandomCard() {
     const r = rand(`randench|${stopTag(run.stats.enchants)}`);
-    for (const key of shuffle(Object.keys(ENCHANTS), r)) {
+    for (const key of shuffle(enchantPool(), r)) {
       const open = enchantableIndexes(key);
       if (!open.length) continue;
       const i = pickOne(open, r);
@@ -523,7 +554,7 @@
 
   // Oaths: pick 1 of 3 after a boss (not after the last one).
   function offerOaths() {
-    const open = Object.keys(OATHS).filter((k) => !run.oaths.includes(k));
+    const open = oathPool().filter((k) => !run.oaths.includes(k));
     run.oathOffer = shuffle(open, rand(`oath|${run.act}`)).slice(0, 3);
     run.screen = "oath";
   }
@@ -857,6 +888,7 @@
       if (hasOath("reach")) me.range = (Number(me.range) || 1) + 1;
       if (hasOath("swift")) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
       if (hasOath("might")) me.attack = (Number(me.attack) || 0) + 1;
+      if (hasOath("bulwark")) me.keywords = { ...(me.keywords || {}), Armour: (Number(me.keywords?.Armour) || 0) + 1 };
     }
     const p1 = state.players.P1;
     if (hasOath("plenty")) { p1.manaMax += 1; p1.manaCurrent += 1; }
@@ -1340,6 +1372,14 @@
     run.hp = Math.max(1, Math.min(run.maxHp, me.health));
     run.stats.fights += 1;
     if (hr.kind === "elite") run.stats.elites += 1;
+    {
+      const before = unlockedNow();
+      profile.fightsWon = (profile.fightsWon || 0) + 1;
+      if (hr.kind === "elite") profile.elitesWon = (profile.elitesWon || 0) + 1;
+      if (hr.kind === "boss") profile.bossesWon = (profile.bossesWon || 0) + 1;
+      saveProfile();
+      checkUnlocks(before);
+    }
     const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hasOath("plunder") ? 1.5 : 1));
     gainKernels(kernels);
     if (hasOath("mending")) heal(2);
@@ -1397,7 +1437,7 @@
     const leader = LEADER_DB[m[2]];
     if (!leader) return null;
     const level = { e: "easy", n: "normal", h: "hard", b: "brutal" }[m[7]];
-    const opts = { faction: leader.faction, leader: leader.id, acts: +m[3], perAct: +m[4], radius: +m[5], heat: +m[6], level, seed: m[1].startsWith("daily-") ? m[1] : `run-${m[1]}` };
+    const opts = { faction: leader.faction, leader: leader.id, acts: +m[3], perAct: +m[4], radius: +m[5], heat: +m[6], level, seed: m[1].startsWith("daily-") ? m[1] : `run-${m[1]}`, shared: true };
     if (opts.acts < 1 || opts.acts > 3 || opts.perAct < 3 || opts.perAct > 7 || opts.radius < 3 || opts.radius > 6) return null;
     return opts;
   }
@@ -1425,6 +1465,7 @@
     run.endedAt = new Date().toISOString();
     if (!run.recorded) {
       run.recorded = true;
+      var unlocksBefore = unlockedNow();
       profile.bestAct = Math.max(profile.bestAct, won ? run.acts : run.act - 1);
       if (won) {
         profile.wins += 1;
@@ -1433,6 +1474,7 @@
       }
       recordRun(won);
       saveProfile();
+      checkUnlocks(unlocksBefore);
     }
     save();
     showOverlay();
@@ -1587,6 +1629,17 @@
     #hrOverlay .hr-score td:nth-child(n+2) { text-align: right; }
     #hrOverlay .hr-history { margin: 14px auto 0; max-width: 620px; text-align: left; } #hrOverlay .hr-history summary { cursor: pointer; color: #f6d77a; font-weight: 700; }
     #hrOverlay .hr-history th { text-align: left; color: #f6d77a; }
+    #hrOverlay .hr-unlocked { margin: 12px auto; max-width: 560px; padding: 10px 14px; border-radius: 10px; border: 1px solid #f6d77a; background: rgba(90,66,20,.5); }
+    #hrOverlay .hr-unlocked b { color: #f6d77a; }
+    #hrOverlay .hr-history tr.locked { opacity: .6; } #hrOverlay .hr-history td small { opacity: .6; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
+    #hrOverlay .hr-col-tabs { justify-content: center; flex-wrap: wrap; }
+    #hrOverlay .hr-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; text-align: left; }
+    #hrOverlay .hr-col-card { border-radius: 10px; overflow: hidden; background: rgba(20,14,6,.85); border: 1px solid rgba(214,172,84,.45); font-size: 12px; }
+    #hrOverlay .hr-col-card img, #hrOverlay .hr-col-q { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #1c1409; }
+    #hrOverlay .hr-col-q { display: grid; place-items: center; font: 700 34px Georgia, serif; color: rgba(214,172,84,.35); }
+    #hrOverlay .hr-col-card b { display: block; padding: 5px 7px 0; font-size: 12px; line-height: 1.25; }
+    #hrOverlay .hr-col-card small { display: block; padding: 0 7px 6px; opacity: .65; }
+    #hrOverlay .hr-col-card.unseen { opacity: .55; border-style: dashed; }
     #hrOverlay .hr-code { margin: 14px 0 0; font-size: 13.5px; } #hrOverlay .hr-code code { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.4); color: #f6d77a; user-select: all; }
     #hrOverlay .hr-code button { padding: 3px 10px; margin-left: 4px; }
     #hrOverlay #hrCodeInput { flex: 1; min-width: 220px; padding: 8px 10px; border-radius: 8px; border: 1px solid #8a6d33; background: rgba(0,0,0,.35); color: #f3e7c9; font: 14px ui-monospace, monospace; }
@@ -1630,9 +1683,20 @@
   function showOverlay() { ensureOverlay().hidden = false; }
   function hideOverlay() { ensureOverlay().hidden = true; }
 
+  // v0.167 card collection: every card a run shows you (draft, rewards, events, the merchant)
+  // is marked as seen, for good.
+  let seenDirty = false;
+  function markSeen(id) {
+    if (!id || !playable(CARD_DB[id])) return;
+    profile.seen = profile.seen || {};
+    if (profile.seen[id]) return;
+    profile.seen[id] = 1;
+    if (!seenDirty) { seenDirty = true; setTimeout(() => { seenDirty = false; saveProfile(); }, 400); }
+  }
   function cardHtml(id, attrs, extra = "", ench = null) {
     const c = CARD_DB[id];
     if (!c) return "";
+    markSeen(id);
     let art = "";
     try { art = window.CornArtLookup?.painting(id, c) || c.artOnlySrc || ""; } catch {}
     const stats = c.type === "Unit" ? ` · ${c.attack}/${c.health}${c.range > 1 ? ` · Range ${c.range}` : ""}` : "";
@@ -1673,7 +1737,32 @@
   // Setup screen state (not saved until the run starts).
   const setupState = { faction: "Humanum", leader: null, radius: 4, acts: 2, perAct: 5, level: "normal", heat: 0 };
   function leadersFor(faction) { return activeLeaders(faction); }
+  let collectionOpen = null; // null, or the faction shown
+  function collectionCount() {
+    const all = FACTIONS.flatMap((f) => factionCards(f));
+    const seen = all.filter((c) => profile.seen?.[c.id]).length;
+    return { seen, total: all.length };
+  }
+  function viewCollection() {
+    const f = collectionOpen;
+    const cards = factionCards(f).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || String(a.name).localeCompare(b.name));
+    const seenHere = cards.filter((c) => profile.seen?.[c.id]).length;
+    const { seen, total } = collectionCount();
+    const tile = (c) => {
+      if (!profile.seen?.[c.id]) return `<div class="hr-col-card unseen"><div class="hr-col-q">?</div><b>${esc(c.cost ?? 0)} · ???</b><small>${esc(c.type)}</small></div>`;
+      let art = "";
+      try { art = window.CornArtLookup?.painting(c.id, c) || ""; } catch {}
+      return `<div class="hr-col-card" title="${esc(c.text || "")}">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : `<div class="hr-col-q"></div>`}<b>${esc(c.cost ?? 0)} · ${esc(c.name)}</b><small>${esc(c.type)}${c.type === "Unit" ? ` ${esc(c.attack)}/${esc(c.health)}` : ""}</small></div>`;
+    };
+    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:1100px"><h2>Card collection</h2>
+      <p class="hr-sub">Every card a Harvest Run shows you is added here. You've seen <b>${seen}</b> of ${total}. Hover a card for its text.</p>
+      <div class="hr-row hr-col-tabs">${FACTIONS.map((x) => { const all = factionCards(x); const n = all.filter((c) => profile.seen?.[c.id]).length; return `<button type="button" class="${x === f ? "" : "ghost"}" data-hr-col="${x}">${esc(x)} ${n}/${all.length}</button>`; }).join("")}</div>
+      <h3>${esc(f)}: ${seenHere} of ${cards.length}</h3>
+      <div class="hr-col-grid">${cards.map(tile).join("")}</div>
+      <div class="hr-row" style="margin-top:18px"><button type="button" class="ghost" data-hr-col="close">Back</button></div></div></div>`;
+  }
   function viewSetup() {
+    if (collectionOpen) return viewCollection();
     const s = setupState;
     s.heat = Math.min(s.heat, profile.heat);
     const leaders = leadersFor(s.faction);
@@ -1690,6 +1779,7 @@
         <label>Run length <output>${plural(s.acts, "act")}</output><input type="range" min="1" max="3" step="1" value="${s.acts}" data-hr-set="acts"></label>
         <label>Stops per act <output>${s.perAct} before the Camp and Boss</output><input type="range" min="4" max="6" step="1" value="${s.perAct}" data-hr-set="perAct"></label>
         ${profile.heat ? `<label>Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
+        ${UNLOCKS.some((u) => u.kind === "Starting bonus" && u.need(profile)) ? `<label>Starting bonus<select data-hr-set="bonus"><option value="">None</option>${UNLOCKS.filter((u) => u.kind === "Starting bonus" && u.need(profile)).map((u) => `<option value="${u.id}" ${s.bonus === u.id ? "selected" : ""}>${esc(u.name)}: ${esc(u.text)}</option>`).join("")}</select></label>` : ""}
         <label>Estimated length <output>about ${minutes} minutes</output></label>
       </div>
       <h3>Leader</h3>
@@ -1700,8 +1790,10 @@
       }).join("")}</div>
       <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
       ${dailyHtml()}
+      <div class="hr-row" style="justify-content:center;margin-top:14px"><button type="button" class="ghost" data-hr-col="${esc(setupState.faction)}">Card collection: ${collectionCount().seen} of ${collectionCount().total} seen</button></div>
       <details class="hr-history"><summary>Play a friend's run</summary><p class="hr-sub">Enter the run code from their map or end screen.</p>
         <div class="hr-row"><input type="text" id="hrCodeInput" placeholder="e.g. 7kq2zd.dune_sehkara.2540.n" spellcheck="false" autocomplete="off"><button type="button" data-hr-go="code">Play this run</button></div><p class="hr-sub" id="hrCodeError" hidden>That code doesn't look right.</p></details>
+      ${unlocksHtml()}
       ${historyHtml()}
       <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
@@ -1818,7 +1910,7 @@
     if (rw.kind === "boss") bits.push("Your Leader heals some of its wounds.");
     if (rw.note) bits.push(esc(rw.note));
     bits.push(`Health ${run.hp}/${run.maxHp}.`);
-    return `<div class="hr-wrap">${statusBar()}<h2>${head}</h2><p class="hr-sub">${bits.join(" ")} Add 1 card to your deck, or skip.</p>
+    return `<div class="hr-wrap">${statusBar()}<h2>${head}</h2><p class="hr-sub">${bits.join(" ")} Add 1 card to your deck, or skip.</p>${newUnlocksHtml()}
       <div class="hr-cards">${rw.offer.map((id) => cardHtml(id, `data-hr-reward="${esc(id)}"`)).join("")}</div>
       <div class="hr-row" style="justify-content:center"><button type="button" class="ghost" data-hr-reward="">Skip</button></div></div>`;
   }
@@ -1896,6 +1988,15 @@
       ${sc.mult > 1 ? `<tr><td>Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
       <p class="hr-sub">${run.daily ? `Daily run of ${esc(run.daily)}. Your best today: ${profile.daily?.[run.daily]?.score ?? sc.total}. ` : ""}Best ever: ${profile.bestScore || sc.total}.</p></div>`;
   }
+  function unlocksHtml() {
+    const done = UNLOCKS.filter((u) => u.need(profile)).length;
+    return `<details class="hr-history"><summary>Unlocks (${done} of ${UNLOCKS.length})</summary><p class="hr-sub">Milestones across all your runs add new Enchants, Oaths and starting bonuses. Daily runs and friends' runs use the base set, so they're the same for everyone.</p>
+      <table>${UNLOCKS.map((u) => { const ok = u.need(profile); const pr = u.progress?.(profile); return `<tr class="${ok ? "" : "locked"}"><td>${ok ? "✓" : "🔒"}</td><td><b>${esc(u.name)}</b> <small>${esc(u.kind)}</small><br>${esc(u.text)}</td><td>${ok ? "Unlocked" : `${esc(u.needText)}${pr ? ` (${Math.min(pr[0], pr[1])}/${pr[1]})` : ""}`}</td></tr>`; }).join("")}</table></details>`;
+  }
+  function newUnlocksHtml() {
+    const list = (run?.screen === "reward" ? (run.newUnlocks || []).filter((id) => !(run.shownUnlocks || []).includes(id)) : run?.newUnlocks || []).map((id) => UNLOCKS.find((u) => u.id === id)).filter(Boolean);
+    return list.length ? `<div class="hr-unlocked"><b>Unlocked!</b> ${list.map((u) => `${esc(u.name)} (${esc(u.kind)}: ${esc(u.text)})`).join(" · ")}<br><span class="hr-sub">${list.some((u) => u.kind === "Starting bonus") ? "Pick starting bonuses when you set up a run." : "They can turn up from your next run on."}</span></div>` : "";
+  }
   function historyHtml() {
     const list = Array.isArray(profile.history) ? profile.history : [];
     if (!list.length) return "";
@@ -1915,6 +2016,7 @@
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
       ${scoreHtml(won)}
+      ${newUnlocksHtml()}
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       ${codeHtml()}
@@ -2027,7 +2129,7 @@
     const k = e.target.dataset.hrSet;
     if (!k) return;
     const v = e.target.value;
-    setupState[k] = ["radius", "acts", "perAct", "heat"].includes(k) ? Number(v) : v;
+    setupState[k] = ["radius", "acts", "perAct", "heat"].includes(k) ? Number(v) : v || null;
     view();
   }
   function onClick(e) {
@@ -2035,6 +2137,7 @@
     if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.hrLeader) { setupState.leader = d.hrLeader; view(); return; }
+    if (d.hrCol) { collectionOpen = d.hrCol === "close" ? null : d.hrCol; view(); ensureOverlay().scrollTop = 0; return; }
     if (d.hrCopy) {
       navigator.clipboard?.writeText(d.hrCopy).then(() => { t.textContent = "Copied"; }, () => { t.textContent = "Select and copy the code"; });
       return;
@@ -2042,7 +2145,7 @@
     if (d.hrStory) return storyStep(d.hrStory);
     if (d.hrDraft) return draftPick(d.hrDraft);
     if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return enterStop(i, j); }
-    if (d.hrReward !== undefined) return claimReward(d.hrReward || null);
+    if (d.hrReward !== undefined) { run.shownUnlocks = [...(run.newUnlocks || [])]; return claimReward(d.hrReward || null); }
     if (d.hrEvent !== undefined) {
       const o = EVENTS[run.event.id].options()[Number(d.hrEvent)];
       if (!o || o.disabled?.()) return;
@@ -2055,7 +2158,7 @@
     if (d.hrEnchantCard !== undefined) return applyEnchant(Number(d.hrEnchantCard));
     if (d.hrOath) return takeOath(d.hrOath);
     if (d.hrBuy) { const [kind, i] = d.hrBuy.split(":"); return buy(kind, Number(i)); }
-    if (d.hrCamp === "rest") { heal(run.maxHp * (heat() >= 2 ? 0.2 : 0.3)); return afterStop(); }
+    if (d.hrCamp === "rest") { heal(run.maxHp * ((heat() >= 2 ? 0.2 : 0.3) + (hasOath("hearth") ? 0.15 : 0))); return afterStop(); }
     if (d.hrCamp === "enchant") { startEnchant(3); save(); return view(); }
     if (d.hrCamp === "trim") { startPicking("remove"); save(); return view(); }
     const go = d.hrGo;

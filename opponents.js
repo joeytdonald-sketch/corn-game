@@ -106,7 +106,7 @@
 
   // ---- lines during the match ----------------------------------------------------------------
   const botSeats = () => (typeof v058BotSeats === "function" ? v058BotSeats() : []) || [];
-  const off = () => !!(window.CornSim?.running || state?.matchSetup?.harvestRun || window.top !== window);
+  const off = () => !!(window.CornSim?.running || state?.matchSetup?.harvestRun || state?.matchSetup?.puzzle || window.top !== window);
   let last = { key: "", humans: null, hurt: {}, saidTurn: -9 };
   function say(seat, text) {
     if (!text) return;

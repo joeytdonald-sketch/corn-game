@@ -26,6 +26,7 @@
 
   function shouldSend() {
     if (!state?.winner) return false;
+    if (state.matchSetup?.puzzle || state.matchSetup?.spectating || window.CornSpectating) return false; // v0.167 puzzles and spectators
     const online = window.CornOnline?.session;
     if (online?.active && online.roomStarted && online.assignedPlayer !== "P1") return false;
     return true;

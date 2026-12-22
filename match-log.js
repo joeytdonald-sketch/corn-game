@@ -404,7 +404,8 @@
 
   function exportLog() {
     if (!state) return;
-    const payload = buildPayload();
+    // v0.167: through window.CornMatchLog, so replay.js can add the turn-by-turn board.
+    const payload = (window.CornMatchLog?.buildPayload || buildPayload)();
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
     const name = `corn_game_match_log_v${window.CORN_GAME_VERSION || VERSION}_${payload.seats.length}p_${stamp}.json`;
     downloadText(name, JSON.stringify(payload, null, 2));
