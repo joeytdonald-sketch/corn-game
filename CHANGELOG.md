@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.167.4 — What AP means, on hover
+
+- Hovering any "AP" label (unit panels, the selected-unit card, the AP numbers on the board)
+  explains it: Action Points, spent 1 per tile moved (2 for Water) and 1 per attack, refilled
+  each turn. The keyword glossary has an "AP (Action Points)" entry too.
+
 ## v0.167.3 — Random bot opponent
 
 - **Random opponent.** A 🎲 Random tile leads the "Choose your opponent" gallery. With it on,

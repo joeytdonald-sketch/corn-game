@@ -132,8 +132,33 @@
     for (const [name, k] of Object.entries(window.KEYWORD_DB || {})) add(name, k.group || "Keyword", k.text);
     try { for (const [name, text] of Object.entries(STATUS_RULES || {})) if (!/Suppressed$/.test(name)) add(name, "Status", text); } catch {}
     for (const [name, t] of Object.entries(window.CornTileLanguage?.tiles || {})) if (!t.preview && t.rule) add(name, "Terrain", `${t.rule}${t.cost ? ` Movement: ${t.cost}.` : ""}`);
+    add("AP (Action Points)", "Basics", AP_TEXT);
     return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
   }
+
+  // ---- AP on hover (v0.167.4) ----------------------------------------------------------------
+  // "AP" stays short on the board and in card text; hovering any AP label explains it.
+  const AP_TEXT = "Action Points: what a Unit or Leader can spend this turn. Each tile moved costs 1 (Water costs 2), and an attack costs 1. They refill at the start of your turn. Shown as left / most, such as 1/2.";
+  const AP_LABEL = /^(?:[−-]?\d+(?:\s*\/\s*\d+)?\s*)?AP$/;
+  document.addEventListener("mouseover", (e) => {
+    let el = e.target;
+    for (let i = 0; el && i < 3; i++, el = el.parentElement) {
+      if (el.dataset?.apTip) return;
+      const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (text.length > 14) return;
+      const own = [...el.childNodes].some((n) => n.nodeType === 3 && /\bAP\b/.test(n.textContent)) || /^AP$/.test(text);
+      if (!own || !AP_LABEL.test(text.replace(/^[≋\s]+/, ""))) continue;
+      if (el.dataset) el.dataset.apTip = "1";
+      if (el instanceof SVGElement) {
+        if (!el.querySelector("title")) { const t = document.createElementNS("http://www.w3.org/2000/svg", "title"); t.textContent = AP_TEXT; el.appendChild(t); }
+      } else {
+        const host = el.parentElement && (el.parentElement.textContent || "").trim().length <= 14 ? el.parentElement : el;
+        if (!host.title) host.title = AP_TEXT;
+        host.style.cursor = host.style.cursor || "help";
+      }
+      return;
+    }
+  }, true);
   function glossaryHtml() {
     return `<input type="search" class="st-search" placeholder="Search keywords, statuses and terrain…" aria-label="Search the glossary">
       <div class="st-gloss">${entries().map((e) => `<div class="st-entry" data-q="${esc((e.name + " " + e.group + " " + e.text).toLowerCase())}"><b>${esc(e.name)}</b><small>${esc(e.group)}</small><p>${esc(e.text)}</p></div>`).join("")}</div>`;
