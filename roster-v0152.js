@@ -37,7 +37,7 @@
     // Gale Dancers make Tailwinds, which Stormgate needs.
     sylph_voltaris: ["gale_dancer", "crag_archer", "cloud_sentinel", "windborne_herald", "skyborn_scout", "kite_rider", "raise_the_crag", "stormfeather_cloak", "avalanche", "read_the_winds:1", "thunderhawk:1"]
   };
-  const PREFIX = { Humanum: "humanum_", Elphin: "elphin_", Nereids: "nereid_", Daemons: "daemon_", Sylphs: "sylph_" };
+  const PREFIX = { Humanum: "humanum_", Elphin: "elphin_", Nereids: "nereid_", Daemons: "daemon_", Sylphs: "sylph_", Duneborn: "dune_" };
   const DECK_SIZE = 50;
   const base = window.CornLeaderDecks?.decks || {};
   for (const [leaderId, extra] of Object.entries(ADDED)) {

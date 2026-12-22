@@ -177,6 +177,8 @@
       P(g, "M-14 -8 q3.5 -3 7 0 t7 0 t7 0 t7 0", { fill: "none", stroke: "rgba(215, 245, 255, .7)", "stroke-width": 1.6, "stroke-linecap": "round" });
     }
   });
+  // v0.160: Duneborn Sand, the end state of a tile.
+  defineTile("Sand", { icon: "∴", swatch: "#d9b46a", height: -1, wall: [160, 124, 70], cost: "1 AP", rule: "Destroyed ground. Never burns, never floods, never turns to Forest or Mountain. Parched: a Unit here can't be healed unless it is Duneborn. Duneborn Burrow hides here; Sandbound Duneborn keep their full AP here." });
   defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 10, block: true, cost: "Can't enter (Flying can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
 
   // Planned tiles: pictures now so they are ready; no rules in normal matches yet.
@@ -354,7 +356,7 @@
 
   const BOARD_BASE = -8;
   const PW = 240, PH = 208;
-  const GROUND_TERRAINS = { Plains: "tlGroundPlains", Forest: "tlGroundForest", Water: "tlGroundWater", Flood: "tlGroundFlood", Mountain: "tlGroundMountain" };
+  const GROUND_TERRAINS = { Plains: "tlGroundPlains", Forest: "tlGroundForest", Water: "tlGroundWater", Flood: "tlGroundFlood", Mountain: "tlGroundMountain", Sand: "tlGroundSand" };
 
   function seeded(seed) {
     let h = 2166136261 ^ seed;
@@ -406,6 +408,16 @@
           return wrap(x, y, 6, (X, Y) => `<path d="M${n2(X)} ${n2(Y)}l${n2(Math.cos(a) * 4)} ${n2(Math.sin(a) * 4)}" stroke="#6fae5c" stroke-width="1.3" opacity=".45"/>`); }) +
         times(18, () => { const x = r() * PW, y = r() * PH, rx = 22 + r() * 30;
           return wrap(x, y, rx, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(rx)}" ry="${n2(rx * .6)}" fill="#62bfd0" opacity=".3"/>`); });
+    },
+    // v0.160: pale wind-rippled dunes.
+    Sand(r) {
+      return `<rect width="${PW}" height="${PH}" fill="#d8b26a"/>` +
+        times(18, () => { const x = r() * PW, y = r() * PH, rx = 30 + r() * 40, ry = 12 + r() * 16, c = r() > .5 ? "#e6c584" : "#c49a52";
+          return wrap(x, y, rx, (X, Y) => `<ellipse cx="${n2(X)}" cy="${n2(Y)}" rx="${n2(rx)}" ry="${n2(ry)}" fill="${c}" opacity=".45"/>`); }) +
+        times(26, () => { const x = r() * PW, y = r() * PH, w = 24 + r() * 30, b = 3 + r() * 4;
+          return wrap(x, y, w, (X, Y) => `<path d="M${n2(X - w / 2)} ${n2(Y)}q${n2(w / 4)} ${n2(-b)} ${n2(w / 2)} 0t${n2(w / 2)} 0" fill="none" stroke="#b88c44" stroke-width="1.3" opacity=".5" stroke-linecap="round"/>`); }) +
+        times(160, () => { const x = r() * PW, y = r() * PH;
+          return wrap(x, y, 3, (X, Y) => `<circle cx="${n2(X)}" cy="${n2(Y)}" r="${n2(.5 + r() * .8)}" fill="${r() > .5 ? "#f7e2a8" : "#9c7438"}" opacity=".6"/>`); });
     },
     Mountain(r) {
       return `<rect width="${PW}" height="${PH}" fill="#857559"/>` +

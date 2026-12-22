@@ -32,7 +32,10 @@ const Terrain = {
   FOREST: "Forest",
   WATER: "Water",
   FLOOD: "Flood",
-  MOUNTAIN: "Mountain"
+  MOUNTAIN: "Mountain",
+  // v0.160: Duneborn Sand. A destroyed tile: it never burns, never floods, never grows
+  // Forest or a Mountain again. Only Sand-making effects ever produce it.
+  SAND: "Sand"
 };
 
 const STATUS_RULES = {
@@ -145,6 +148,8 @@ function hexPoints(center, size = HEX_SIZE) {
 function terrainAt(h) { return state.terrain[key(h.q, h.r)] || Terrain.PLAINS; }
 function floodTile(h) {
   const k = key(h.q, h.r);
+  // v0.160: Sand can't be quenched.
+  if (state.terrain[k] === Terrain.SAND) return false;
   if (terrainAt(h) !== Terrain.FLOOD && !Object.prototype.hasOwnProperty.call(state.floodBaseTerrain, k)) {
     state.floodBaseTerrain[k] = terrainAt(h);
   }
@@ -681,7 +686,7 @@ function cleanupDead() {
       if (unit.artifactCardIds && ownerPlayer) {
         for (const artId of unit.artifactCardIds) ownerPlayer.graveyard.push(artId);
       }
-      if (hasKeyword(unit, "LastWishFlood")) {
+      if (hasKeyword(unit, "LastWishFlood") && terrainAt(unit.pos) !== Terrain.SAND) {
         state.terrain[key(unit.pos.q, unit.pos.r)] = Terrain.FLOOD;
         log(`${unit.name}'s Last Wish floods (${unit.pos.q},${unit.pos.r}).`);
       }
@@ -2597,13 +2602,13 @@ function applyTerrainMapToMainBoard(map, sourceLabel = "randomised") {
   bootRender();
 }
 function terrainCounts() {
-  const counts = { [Terrain.PLAINS]: 0, [Terrain.FOREST]: 0, [Terrain.WATER]: 0, [Terrain.FLOOD]: 0, [Terrain.MOUNTAIN]: 0 };
+  const counts = { [Terrain.PLAINS]: 0, [Terrain.FOREST]: 0, [Terrain.WATER]: 0, [Terrain.FLOOD]: 0, [Terrain.MOUNTAIN]: 0, [Terrain.SAND]: 0 };
   for (const h of mainBoardCells()) counts[terrainAt(h)] = (counts[terrainAt(h)] || 0) + 1;
   return counts;
 }
 function terrainStatsText(prefix = "Terrain") {
   const c = terrainCounts();
-  return `${prefix}: Plains ${c[Terrain.PLAINS]}, Forest ${c[Terrain.FOREST]}, Water ${c[Terrain.WATER]}, Flood ${c[Terrain.FLOOD]}, Mountain ${c[Terrain.MOUNTAIN]}. Player zones unchanged.`;
+  return `${prefix}: Plains ${c[Terrain.PLAINS]}, Forest ${c[Terrain.FOREST]}, Water ${c[Terrain.WATER]}, Flood ${c[Terrain.FLOOD]}, Mountain ${c[Terrain.MOUNTAIN]}${c[Terrain.SAND] ? `, Sand ${c[Terrain.SAND]}` : ""}. Player zones unchanged.`;
 }
 function updateTerrainStats(prefix = "Terrain") {
   const el = document.getElementById("terrainStats");
@@ -8704,7 +8709,7 @@ cleanupDead = function() {
   const result = v062PreviousCleanupDead();
   for (const item of floodCandidates) {
     const k = key(item.pos.q, item.pos.r);
-    if (terrainAt(item.pos) !== Terrain.FLOOD) {
+    if (terrainAt(item.pos) !== Terrain.FLOOD && terrainAt(item.pos) !== Terrain.SAND) {
       if (item.before !== Terrain.FLOOD && state.floodBaseTerrain && !Object.prototype.hasOwnProperty.call(state.floodBaseTerrain, k)) state.floodBaseTerrain[k] = item.before;
       state.terrain[k] = Terrain.FLOOD;
       log(`${item.name}'s Last Wish confirms Flood on (${item.pos.q},${item.pos.r})${v061IsManaWell(item.pos) ? " beneath the Mana Well" : ""}.`);
@@ -10546,6 +10551,7 @@ const V068_TILE_REGISTRY = {
   Water: { id: "Water", className: "water", icon: "≈", layer: "base", active: true, rulesText: "Entering Water costs +1 AP unless a rule says otherwise. Nereids often benefit from Water.", futureHook: "Reefs, bridges, tide control, aquatic units." },
   Flood: { id: "Flood", className: "flood", icon: "≋", layer: "overlay", active: true, rulesText: "Counts as Water with no movement penalty. Can be created by current Nereid effects.", futureHook: "Layered Flood over base terrain." },
   Mountain: { id: "Mountain", className: "mountain", icon: "▲", layer: "base", active: true, rulesText: "Impassable except for abilities such as Flying.", futureHook: "Destructible terrain and path control." },
+  Sand: { id: "Sand", className: "sand", icon: "∴", layer: "base", active: true, rulesText: "Sand: a destroyed tile. It never burns, never floods and never becomes Forest or a Mountain again. A Unit on Sand can't be healed unless it is Duneborn (Parched).", futureHook: "Duneborn Erode, Burrow and Sandbound." },
   ManaWell: { id: "ManaWell", className: "mana-well", icon: "✦", layer: "objective", active: true, rulesText: "If occupied at start of turn, grants +1 Mana for that turn.", futureHook: "Objective control ring and score variants." },
 
   Sanctuary: { id: "Sanctuary", className: "sanctuary", icon: "✚", layer: "base", active: false, rulesText: "Preview tile — no active rules in normal matches.", futureHook: "Healing, protection, Cleanse, holy control point." },
@@ -11244,6 +11250,7 @@ function v070FolderForCard(cardId, card = null) {
   if (faction.includes("elphin") || faction.includes("elf") || String(cardId).startsWith("elphin_")) return "elphin";
   if (faction.includes("daemon") || String(cardId).startsWith("daemon_")) return "daemons";
   if (faction.includes("sylph") || String(cardId).startsWith("sylph_")) return "sylphs";
+  if (faction.includes("duneborn") || String(cardId).startsWith("dune_")) return "duneborn";
   // Any other faction: use the folder named in the card's own art path, if it has one.
   const own = /assets\/art\/([a-z0-9_-]+)\//i.exec(String(c.artOnlySrc || c.image || ""));
   if (own && own[1] !== "leaders") return own[1];

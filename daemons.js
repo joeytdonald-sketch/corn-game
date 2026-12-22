@@ -168,7 +168,8 @@
     if (typeof isPlayableCell === "function" && !isPlayableCell(pos)) return false;
     const t = terrainAt(pos);
     // v0.148.2: Flood can burn (the fire boils it off); real Water can't.
-    return t !== Terrain.WATER && t !== Terrain.MOUNTAIN;
+    // v0.160: Sand never burns.
+    return t !== Terrain.WATER && t !== Terrain.MOUNTAIN && t !== Terrain.SAND;
   }
   function isAflame(pos) {
     return !!state?.flames?.[key(pos.q, pos.r)];

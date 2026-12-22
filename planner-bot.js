@@ -416,6 +416,14 @@
     if (faction === "Elphin") {
       for (const u of mine) if (at(u.pos.q, u.pos.r) === "Forest" || around(u, 1, (q, r) => at(q, r) === "Forest")) score += 0.8;
     }
+    // v0.160: Duneborn want Sand under their Units (Sandbound, Burrow) and under enemies (Parched, Sun-Scorch).
+    if (faction === "Duneborn") {
+      for (const u of mine) if (at(u.pos.q, u.pos.r) === "Sand") score += u.type === "Leader" ? 2.5 : 1.6;
+      for (const f of foes) if (at(f.pos.q, f.pos.r) === "Sand") score += 0.8;
+      let sand = 0;
+      for (const k in t) if (t[k] === "Sand") sand += 1;
+      score += Math.min(40, sand) * 0.25;
+    }
     const flames = s.flames || {};
     if (Object.keys(flames).length) {
       const fireOf = (q, r) => flames[q + "," + r];

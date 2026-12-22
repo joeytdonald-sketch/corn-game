@@ -1249,6 +1249,114 @@
     }
   });
 
+  // ---- v0.160 Duneborn and Sand ------------------------------------------------------------------
+  const sandAt = (h) => { G("state").terrain[W.key(h.q, h.r)] = "Sand"; };
+  test("v0.160 Sand", "Sand never burns, never floods, and never becomes Forest or a Mountain", (g) => {
+    scene();
+    const h = step(C, 1);
+    sandAt(h);
+    W.floodTile(h);
+    g.eq(W.terrainAt(h), "Sand", "floodTile leaves Sand");
+    g.eq(W.CornDaemons.ignite(h, "test", "P2"), false, "Sand can't be set aflame");
+    g.eq(W.terrainAt(h), "Sand", "still Sand");
+    g.eq(W.CornDuneborn.makeSand(h), false, "already Sand");
+  });
+  test("v0.160 Sand", "Parched: a non-Duneborn Unit on Sand can't be healed; a Duneborn one can", (g) => {
+    scene();
+    const h = step(C, 2);
+    sandAt(h); sandAt(C);
+    const man = unit("P1", h, { health: 6 });
+    man.health = 3;
+    W.healUnit(man, 2);
+    g.eq(man.health, 3, "not healed on Sand");
+    const hatch = W.makeUnitFromCard(W.CARD_DB.dune_hydra_hatchling, "P1", C);
+    G("state").units.push(hatch);
+    hatch.health = 1;
+    W.healUnit(hatch, 1);
+    g.eq(hatch.health, 2, "Duneborn heals on Sand");
+  });
+  test("v0.160 Erode", "Erode turns an adjacent tile to Sand at the end of its turn; a Mountain cracks first", (g) => {
+    const state = scene();
+    const e = unit("P1", C, { keywords: { Erode: 1 } });
+    for (let d = 0; d < 6; d++) state.terrain[W.key(step(C, d).q, step(C, d).r)] = "Mountain";
+    W.CornDuneborn.erodeFor("P1");
+    g.eq(W.neighbors(C).filter((h) => W.terrainAt(h) === "Sand").length, 0, "first Erode only cracks");
+    W.CornDuneborn.erodeFor("P1");
+    g.eq(W.neighbors(C).filter((h) => W.terrainAt(h) === "Sand").length, 1, "second Erode turns it to Sand");
+    for (let d = 0; d < 6; d++) state.terrain[W.key(step(C, d).q, step(C, d).r)] = "Plains";
+    state.terrain[W.key(step(C, 3).q, step(C, 3).r)] = "Water";
+    W.endTurn();
+    g.eq(W.terrainAt(step(C, 3)), "Sand", "end of turn Erodes, Water first");
+    g.ok(e.alive, "eroder fine");
+  });
+  test("v0.160 Heads", "Heads (2) attacks twice a turn and grows a Head when it survives damage", (g) => {
+    scene();
+    const hydra = unit("P1", C, { attack: 2, health: 9, move: 3, keywords: { Heads: 2 } });
+    const a = unit("P2", step(C, 0), { attack: 0, health: 9 });
+    const b = unit("P2", step(C, 1), { attack: 0, health: 9 });
+    W.attackUnit(hydra, a);
+    g.eq(throws(() => W.attackUnit(hydra, b)), null, "second attack allowed");
+    g.ok(throws(() => W.attackUnit(hydra, a)) !== null, "no third attack with 2 Heads");
+    g.eq(hydra.remainingAP, 1, "each attack cost 1 AP");
+    W.dealDamage(null, hydra, 2, "test damage");
+    W.dealDamage(null, hydra, 2, "test damage");
+    g.eq(W.keywordValue(hydra, "Heads", 0), 3, "grows a Head when it survives damage, capped at 3");
+  });
+  test("v0.160 Burrow", "Burrow hides a Unit on Sand; attacking from Sand gives +1 Attack and surfaces it", (g) => {
+    const state = scene();
+    const far = step(step(C, 0), 0);
+    sandAt(C);
+    const wurm = unit("P1", C, { attack: 2, health: 6, range: 2, keywords: { Burrow: 1 } });
+    const foe = unit("P2", far, { attack: 1, health: 9, range: 2 });
+    state.activePlayer = "P2";
+    g.ok(throws(() => W.attackUnit(foe, wurm)) !== null, "can't be attacked from 2 away while Burrowed");
+    state.activePlayer = "P1";
+    W.attackUnit(wurm, foe);
+    g.eq(foe.health, 6, "+1 Attack bursting from the Sand (3 damage)");
+    g.eq(wurm.attack, 2, "Attack back to normal");
+    state.activePlayer = "P2"; foe.attacksMade = 0; foe.remainingAP = 2;
+    g.eq(throws(() => W.attackUnit(foe, wurm)), null, "surfaced: can be attacked");
+  });
+  test("v0.160 Sandbound", "Sandbound Units off Sand start the turn with 1 less AP", (g) => {
+    const state = scene();
+    const h = step(C, 3);
+    sandAt(h);
+    const off = unit("P1", C, { move: 2, keywords: { Sandbound: 1 } });
+    const on = unit("P1", h, { move: 2, keywords: { Sandbound: 1 } });
+    const wet = unit("P1", step(C, 0), { move: 2, keywords: { Sandbound: 1, Watered: 1 } });
+    state.activePlayer = "P2";
+    W.endTurn();
+    g.eq(off.remainingAP, 1, "off Sand: 1 less");
+    g.eq(on.remainingAP, 2, "on Sand: full AP");
+    g.eq(wet.remainingAP, 2, "Watered ignores Sandbound");
+  });
+  test("v0.160 Mirage", "Mirage ignores the first damage each turn", (g) => {
+    const state = scene();
+    const m = unit("P2", step(C, 0), { attack: 1, health: 4, keywords: { Mirage: 1 } });
+    const a = unit("P1", C, { attack: 3, health: 9, range: 2 });
+    const b = unit("P1", step(C, 3), { attack: 3, health: 9, range: 2 });
+    W.attackUnit(a, m);
+    g.eq(m.health, 4, "first hit ignored");
+    W.attackUnit(b, m);
+    g.eq(m.health, 1, "second hit lands");
+  });
+  test("v0.160 Spells", "Entomb destroys a Unit on Sand; Swallowing Sands deals 4 and Roots on Sand", (g) => {
+    const state = scene();
+    const caster = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    const t1 = unit("P2", step(C, 0), { health: 9 });
+    const t2 = unit("P2", step(C, 3), { health: 9 });
+    const t3 = unit("P2", step(C, 1), { health: 9 });
+    sandAt(t1.pos); sandAt(t2.pos);
+    W.resolveSingleSpellEffect(W.CARD_DB.dune_entomb, W.CARD_DB.dune_entomb.effect, t1, caster);
+    g.eq(t1.alive, false, "Entomb on Sand destroys");
+    W.resolveSingleSpellEffect(W.CARD_DB.dune_entomb, W.CARD_DB.dune_entomb.effect, t3, caster);
+    g.eq(t3.health, 5, "Entomb off Sand deals 4");
+    W.resolveSingleSpellEffect(W.CARD_DB.dune_swallowing_sands, W.CARD_DB.dune_swallowing_sands.effect, t2, caster);
+    g.eq(t2.health, 5, "Swallowing Sands deals 4 on Sand");
+    g.ok(!!t2.statuses.Root, "and Roots it");
+    g.ok(W.legalSpellTargets("dune_the_desert_reclaims", "P1", caster).length === 0, "finisher locked below 30% Sand");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

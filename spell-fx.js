@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff6a1a", Sylphs: "#c9b8ff", Elphin: "#86e36b" };
+  const COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff6a1a", Sylphs: "#c9b8ff", Elphin: "#86e36b", Duneborn: "#e8b85c" };
   let byName = null;
   let lastLogLength = 0;
 
@@ -87,6 +87,11 @@
         if (has("Root", "forest")) return { look: "roots", sound: "spellRoots" };
         if (mends || has("draw")) return { look: "leaves", sound: "spellNature" };
         return { look: "arrow", sound: "spellArrow" };
+      case "Duneborn":
+        if (/Storm|Dunes|Desert|Sands|Entomb|Reclaim/.test(name)) return { look: "quake", sound: "spellQuake" };
+        if (/Scorch|Sun|Oasis/.test(name)) return { look: "fire", sound: "spellFire" };
+        if (mends || has("draw", "dune_read", "dune_veil")) return { look: "gust", sound: "spellBreeze" };
+        return { look: "quake", sound: "spellQuake" };
       default:
         return { look: "spark", sound: "whoosh" };
     }

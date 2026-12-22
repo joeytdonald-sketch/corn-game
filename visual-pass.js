@@ -13,7 +13,7 @@
 
   const VERSION = "0.116.0";
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const FACTIONS = { Humanum: "humanum", Nereids: "nereids", Elphin: "elphin", Daemons: "daemons", Sylphs: "sylphs" };
+  const FACTIONS = { Humanum: "humanum", Nereids: "nereids", Elphin: "elphin", Daemons: "daemons", Sylphs: "sylphs", Duneborn: "duneborn" };
   const TYPE_ICONS = { Unit: "⚔", Spell: "✦", Artifact: "⛨" };
   const TERRAINS = ["plains", "forest", "water", "flood", "mountain"];
   const RIM_SCALE = 0.86;

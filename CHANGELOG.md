@@ -12,6 +12,45 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.160.0 — new faction: the Duneborn
+
+The sixth faction: desert-folk of an endless sea of dunes, with two Leaders,
+34 cards plus a Scarab token, two 50-card Leader decks, a 30-card starter deck
+and a draft core. Code: `duneborn.js`.
+
+- **Sand**, a new tile. It's a destroyed tile: it never burns, never floods
+  and never becomes Forest or a Mountain again. Only the Duneborn make it, and
+  nothing unmakes it. **Parched**: a Unit on Sand can't be healed unless it
+  is Duneborn.
+- **Leaders.** Sehkara, Mother of Hydras (3/13, Heads 1, **Brood**: a Hydra
+  Hatchling hatches next to her each turn she starts on Sand, up to 2) and
+  Yusef, Sand Seer (2/12, Ranged 2, **Sun-Glass**: each turn the Sand tile
+  within 3 with the weakest enemy on it fuses into Glass).
+- **New keywords.**
+  - Erode: at the end of your turn, a tile next to the Unit turns to Sand. A
+    Mountain cracks first and falls on the second Erode.
+  - Burrow: hidden on Sand like Forestwalk. Its first attack from the Sand gets
+    +1 Attack and surfaces it until its next turn.
+  - Heads (X): attacks X times a turn. It grows a Head whenever it survives
+    damage (up to 3; 2 for a Leader).
+  - Sandbound: the price. Off Sand and outside your zone, the Unit has 1 less
+    AP at the start of your turn.
+  - Also: Mirage, Swarm, Clutch, Glassmaker, Watered.
+  - Glass: a Unit on Glass takes 1 damage at the start of its turn and can't
+    Burrow.
+- **Cards.**
+  - Draw: Desertify, Read the Dunes, Mirage Veil, Caravan Trader, Dune Scout.
+  - Removal: Swallowing Sands, Entomb, Oasis Lost, Sun-Scorch, Sandstorm.
+  - Artifacts: Scarab Amulet, Sunsteel Khopesh, Last Waterskin.
+  - Sagas: Great Sandstorm, and the finisher The Desert Reclaims (needs 30% of
+    the board to be Sand; it buries every enemy Unit on Sand and deals 6 to an
+    enemy Leader on Sand).
+- **Bots, forecast and docs.** The Planner bot values Sand for the Duneborn.
+  The attack forecast counts Mirage and Burrow. Spell effects and colours, the
+  victory taunts and the deck codes (`dune_`) all know the faction. There are 8
+  new rules tests (92 in all), and the ability matrix and faction identities
+  are updated. Art prompts are in `docs/art_prompts_v0_160.md`.
+
 ## v0.159.0
 
 - **6-player free-for-all.** Pick "6 players" on Start Match (local) or in an

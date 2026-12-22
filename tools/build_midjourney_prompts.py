@@ -23,22 +23,28 @@ NEREID_LINE = "Nereids: sea-folk of the deep. Blue-green skin tones, scale and c
 NEREID_SPELL_LINE = "Nereid sea magic: deep teal and blue water, white foam, pearlescent light, underwater or storm-sea light."
 ELPHIN_LINE = "Elphin: wood elves and living forest. Leather, bark and leaf armour, longbows, mushrooms and moss, forest greens with silver moonlight."
 ELPHIN_SPELL_LINE = "Elphin forest magic: deep forest greens, moss, leaves and silver moonlight."
+DUNE_LINE = "Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand."
+DUNE_SPELL_LINE = "Duneborn desert magic: blinding noon sun, gold and ochre sand, blowing dust, turquoise glints."
+DUNE_BEAST_LINE = "Duneborn desert creature: sand-gold and ochre scales or shell, bronze and turquoise glints, blowing sand, blinding noon sun."
 # Faction lines that describe the people paint those people into every
 # spell; spells keep only the faction's palette and light.
 SPELL_LINES = [
     (DAEMON_LINE, DAEMON_SPELL_LINE, ", creature, monster, demon, horns"),
     (NEREID_LINE, NEREID_SPELL_LINE, ", mermaid, fish tail"),
     (ELPHIN_LINE, ELPHIN_SPELL_LINE, ""),
+    (DUNE_LINE, DUNE_SPELL_LINE, ", person in foreground"),
 ]
 
 NEREID_BEAST_LINE = "Nereid sea beast: teal and deep-blue palette, barnacles and kelp, storm-sea or underwater light."
 ELPHIN_BEAST_LINE = "Elphin forest creature: deep forest greens, moss and bark, mushrooms, silver moonlight."
-BEAST_LINES = [(NEREID_LINE, NEREID_BEAST_LINE), (ELPHIN_LINE, ELPHIN_BEAST_LINE)]
+BEAST_LINES = [(NEREID_LINE, NEREID_BEAST_LINE), (ELPHIN_LINE, ELPHIN_BEAST_LINE), (DUNE_LINE, DUNE_BEAST_LINE)]
 # Beast cards: the people in the faction line turn the animal into an armoured
 # humanoid, so they get the palette only and an animal framing.
 BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
           "Blightfang Spider", "Deathcap Lurker", "Elder Ironbark",
-          "Heartwood Colossus", "Mossback Treant"}
+          "Heartwood Colossus", "Mossback Treant",
+          "Hydra Hatchling", "Dune Skitter", "Scarab Swarm", "Scarab", "Sand Wurmling", "Twin-Headed Hydra",
+          "Three-Headed Hydra", "Burrowing Wyrm", "Hydra Broodmother", "Dust Devil"}
 BEAST_FRAME = "Character/creature portrait, three-quarter view, full upper body."
 SPELL_FIGURES = "any figures small or silhouetted."
 # Cards whose first pictures missed the subject: the shared framing or light

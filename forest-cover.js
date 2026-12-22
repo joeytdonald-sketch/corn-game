@@ -17,8 +17,11 @@
 
   function inForestCover(unit) {
     if (!unit || !unit.alive || unit.type === "Leader") return false;
-    if (!unit.pos || terrainAt(unit.pos) !== Terrain.FOREST) return false;
+    if (!unit.pos) return false;
     if (unit.statuses?.CloakSuppressed) return false;
+    // v0.160: Duneborn Burrow is the same cover, under Sand; it breaks for a turn when the Unit surfaces to attack.
+    if (terrainAt(unit.pos) === Terrain.SAND) return hasKeyword(unit, "Burrow") && !unit.surfacedV160 && !window.CornDuneborn?.isGlass(unit.pos);
+    if (terrainAt(unit.pos) !== Terrain.FOREST) return false;
     return hasKeyword(unit, "Forestwalk");
   }
 
@@ -36,7 +39,9 @@
   }
 
   function coverMessage(target) {
-    return `${target.name} is hidden in the forest: only enemies next to it can attack it or target it with spells.`;
+    return terrainAt(target.pos) === Terrain.SAND
+      ? `${target.name} is Burrowed under the Sand: only enemies next to it can attack it or target it with spells.`
+      : `${target.name} is hidden in the forest: only enemies next to it can attack it or target it with spells.`;
   }
 
   function install() {
@@ -104,7 +109,9 @@
       if (isHidden && !title) {
         const node = document.createElementNS("http://www.w3.org/2000/svg", "title");
         node.setAttribute("class", "fc-title");
-        node.textContent = "Hidden in the forest: only adjacent enemies can attack it or target it with spells.";
+        node.textContent = terrainAt(state.units.find((u) => u.id === token.dataset.v067UnitId)?.pos || { q: 0, r: 0 }) === Terrain.SAND
+          ? "Burrowed under the Sand: only adjacent enemies can attack it or target it with spells."
+          : "Hidden in the forest: only adjacent enemies can attack it or target it with spells.";
         token.prepend(node);
       } else if (!isHidden && title) {
         title.remove();

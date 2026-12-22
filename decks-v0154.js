@@ -18,7 +18,7 @@
   if (!db || !window.DECK_DB) return;
   if (db.elphin_wildwood_surge) db.elphin_wildwood_surge.maxCopies = 3;
 
-  const PREFIX = { Humanum: "humanum_", Elphin: "elphin_", Nereids: "nereid_", Daemons: "daemon_", Sylphs: "sylph_" };
+  const PREFIX = { Humanum: "humanum_", Elphin: "elphin_", Nereids: "nereid_", Daemons: "daemon_", Sylphs: "sylph_", Duneborn: "dune_" };
   const maxCopies = (id) => db[id]?.maxCopies || MAX_COPIES;
   const isPlayerMade = (id) => /^custom_deck_|^__custom_|^__series_/.test(id || "") || !!window.DECK_DB[id]?.uploaded || !!window.DECK_DB[id]?.remoteCustom;
 

@@ -1,4 +1,4 @@
-# Ability Matrix (v0.142.0)
+# Ability Matrix (v0.142.0, Duneborn rows added in v0.160.0)
 
 Built from the game's own data on 2026-12-16. Each rules text was checked against the code;
 where the in-game tooltip is vague or wrong, the text here is the corrected one (Audit = Text fix).
@@ -69,6 +69,15 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Sporeburst | Last Wish | Last Wish (X): when it dies, Poison (X) each enemy next to it. | Elphin | 1 |  | Sporemother | 2 | OK |  |
 | Conduit | Spell | Conduit (X): Spells cast from this Unit reach X hexes further, on top of their normal or printed range. | Nereids/Elphin/Sylphs | 3 |  | Undertow Adept; Starbloom Mystic; Tempest Mage | 1 | OK | v0.141: new (the old sheet's Magical Conduit); v0.142: on Tempest Mage. |
 | Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
+| Erode | Terrain | At the end of your turn, one tile next to this Unit turns to Sand. It picks an enemy's tile first, then Water/Flood, Forest or a burning tile. Not zones. A Mountain cracks on the first Erode and turns to Sand on the second. | Duneborn | 8 |  | Dune Skitter; Salt Witch; Burrowing Wyrm | 1 | New | v0.160. The Duneborn engine: it slowly unmakes the board. |
+| Burrow | Movement | On Sand it is hidden: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it anywhere). Its first attack from Sand surfaces it: +1 Attack on that strike, and it can be seen until its next turn. Not on Glass. | Duneborn | 3 |  | Sand Wurmling; Burrowing Wyrm; Scarab Amulet | 1 | New | v0.160. Forestwalk's desert twin, with an ambush bonus and a price (it surfaces). |
+| Heads | Attack | Heads (X): attacks up to X times a turn, each attack costing 1 AP. Whenever it takes damage and survives, it grows a Head, up to 3 (2 for a Leader). | Duneborn | 4 | Sehkara, Mother of Hydras | Hydra Hatchling; Twin-Headed Hydra; Three-Headed Hydra; Hydra Broodmother | 1-3 | New | v0.160. Hydras get worse to leave wounded: kill them in one go. |
+| Sandbound | Drawback | Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1). | Duneborn | 21 |  | Most Duneborn Units | 1 | New | v0.160. The faction's weakness: slow until the desert spreads. Dust Devil doesn't have it. |
+| Mirage | Defence | The first damage it would take each turn is ignored. Mirage Veil gives a one-time version until your next turn. | Duneborn | 1 |  | Mirage Dancer; Mirage Veil | 1 | New | v0.160. The attack forecast accounts for it. |
+| Swarm | Summon | When played, a Scarab (1/1, Sandbound) joins it on an empty tile next to it, or two if it is played on Sand. | Duneborn | 1 |  | Scarab Swarm | 1 | New | v0.160 |
+| Clutch | Summon | When played, a Hydra Hatchling hatches on an empty tile next to it. | Duneborn | 1 |  | Hydra Broodmother | 1 | New | v0.160 |
+| Glassmaker | Terrain | When played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 1 |  | Glasswright | 1 | New | v0.160 |
+| Watered | Drawback removal | Ignores Sandbound. | Duneborn | 1 |  | Last Waterskin | 1 | New | v0.160 |
 
 ## Leader abilities
 
@@ -98,6 +107,8 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Skyhost | Leader | Your Flying Units enter play with +1 Attack. | Sylphs | 0 | Aeris, Wing-Marshal |  | 1 | OK |  |
 | Eyrie | Leader | At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1. | Sylphs | 0 | Nimbus, Keeper of the Eyrie |  | 1 | OK |  |
 | Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
+| Brood | Leader | At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. | Duneborn | 0 | Sehkara, Mother of Hydras |  | 1 | New | v0.160. She wants Sand early: Desertify and Erode feed it. |
+| Sun-Glass | Leader | At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 0 | Yusef, Sand Seer |  | 1 | New | v0.160 |
 
 ## Statuses
 
@@ -121,6 +132,9 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Blow | Board | An enemy Pushed with nowhere to go (Unit, Mountain or board edge) takes 1 damage instead. |  |  |  |  |  | OK |  |
 | Chain | Board | Lightning that, after its target, jumps to the nearest other enemy within 2 of the last one hit. |  |  |  |  |  | OK |  |
 | Purge | Board | Removes buffs, negative statuses and Cloak. |  |  |  |  |  | OK |  |
+| Sand | Terrain | A destroyed tile: costs 1 AP to enter. It never burns, never floods, and never becomes Forest or a Mountain again (Spells, Kindle, Overgrowth, Cragcall and Wellspring all fail on it). Parched: a Unit on Sand can't be healed unless it is Duneborn. | Duneborn |  |  | Desertify; Shifting Dunes; Erode |  | New | v0.160. Only Duneborn make it, and nothing unmakes it. |
+| Glass | Terrain | Sand fused by the sun until its maker's next turn. A Unit on Glass takes 1 damage at the start of its turn and can't Burrow. | Duneborn |  | Yusef, Sand Seer | Glasswright |  | New | v0.160 |
+| Cracked Mountain | Terrain | A Mountain hit by Erode once (dashed gold outline). The next Erode turns it to Sand. | Duneborn |  |  |  |  | New | v0.160 |
 
 ## Spell effects
 
@@ -151,6 +165,12 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | forest | Spell | Turn tiles into Forest. | Elphin | 1 |  | Wildwood Surge |  | OK |  |
 | gain_mana | Spell | Gain Mana. | Daemons | 1 |  | Blood for Fire |  | OK |  |
 | crag | Spell | Raise a Mountain. | Sylphs | 1 |  | Raise the Crag |  | OK |  |
+| dune_desert | Terrain | Target tile (and radius) becomes Sand. | Duneborn | 2 |  | Desertify; Shifting Dunes | 0-1 | New | v0.160 |
+| dune_storm | Damage | Damage each enemy within the radius of a tile, then those tiles become Sand. | Duneborn | 2 |  | Sandstorm; Great Sandstorm | 1-3 | New | v0.160 |
+| dune_swallow / dune_entomb | Removal | Bigger on Sand: Swallowing Sands 2 (4 and Root on Sand); Entomb 4 to a Unit (destroy on Sand). | Duneborn | 2 |  | Swallowing Sands; Entomb |  | New | v0.160 |
+| dune_oasis / dune_scorch | Damage | Oasis Lost 3 (5 on Water/Flood, and the tile dries to Sand); Sun-Scorch 2 to a target and its neighbours, +1 to each on Sand. | Duneborn | 2 |  | Oasis Lost; Sun-Scorch |  | New | v0.160 |
+| dune_read / dune_veil / dune_regrowth | Utility | Read the Dunes: draw 2, or 3 if the ally is on Sand. Mirage Veil: ignore the next damage, draw 1. Regrowth: heal 3 and +1 Head. | Duneborn | 3 |  | Read the Dunes; Mirage Veil; Regrowth |  | New | v0.160 |
+| dune_reclaim | Finisher | Saga. Needs 30% of the board to be Sand. Every enemy Unit on Sand is destroyed; an enemy Leader on Sand takes 6. | Duneborn | 1 |  | The Desert Reclaims | 6 | New | v0.160 |
 
 ## Core rules
 
@@ -165,6 +185,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Mulligan | Rule | Once, before spending Mana or ending your first turn: shuffle your hand into your deck and draw the same number (v0.143). |  |  |  |  |  | OK |  |
 | Duration | Rule | 'For N turns' counts down once on each of the affected Unit's owner's turns. |  |  |  |  |  | OK |  |
 | Leader immunity | Rule | Leaders don't get Forestwalk cover. |  |  |  |  |  | OK |  |
+| Parched | Rule | A Unit standing on Sand can't be healed unless it is Duneborn. | Duneborn |  |  |  |  | New | v0.160 |
 
 ## The old Google Sheet matrix, mapped to the game
 

@@ -61,12 +61,12 @@
 
   // Terrain changers. A tile keeps its Mana Well, Building or player zone.
   function canReshape(h) {
-    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || wellAt(h) || buildingOn(h)) return false;
+    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || wellAt(h) || buildingOn(h) || terrainAt(h) === Terrain.SAND) return false;
     try { if (isPlayerZone(h, "P1") || isPlayerZone(h, "P2")) return false; } catch {}
     return true;
   }
   function makeForest(h) {
-    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || isForest(h)) return false;
+    if (!isPlayableCell(h) || isMountain(h) || isWaterish(h) || isForest(h) || terrainAt(h) === Terrain.SAND) return false;
     state.terrain[key(h.q, h.r)] = Terrain.FOREST;
     return true;
   }
