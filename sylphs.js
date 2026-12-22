@@ -286,7 +286,7 @@
       if (card?.faction !== F || typeof state === "undefined" || !state?.units) return base;
       const owner = state.activePlayer;
       const mine = state.units.filter((u) => u.alive && u.owner === owner);
-      const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+      const foes = state.units.filter((u) => u.alive && isFoe(u.owner, owner));
       if (card.id === "sylph_raise_the_crag") {
         const perchers = mine.filter((u) => hasKeyword(u, "Perch")).length;
         const lead = mine.find((u) => u.type === "Leader");

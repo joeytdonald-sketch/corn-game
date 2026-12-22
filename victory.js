@@ -206,18 +206,20 @@
 
   // v0.151: every player's place and stats. Later eliminations place higher; the winner
   // is first.
+  // v0.168 co-op: in a 2 v 2 the winner's teammate wins too.
+  const sameSide = (s, winner) => s === winner || (!!state?.teams && typeof isFoe === "function" && !isFoe(s, winner));
   function standingsHtml(winner) {
     let players = {};
     try { players = window.CornMatchLog?.buildPayload?.()?.matchAnalytics?.players || {}; } catch { players = {}; }
     const seats = Object.keys(state.players || {}).filter((s) => /^P[1-6]$/.test(s));
-    const outRound = (s) => s === winner ? Infinity : Number(players[s]?.eliminatedInRound) || (state.turnNumber || 0) + 0.5;
+    const outRound = (s) => sameSide(s, winner) ? (s === winner ? Infinity : 1e9) : Number(players[s]?.eliminatedInRound) || (state.turnNumber || 0) + 0.5;
     const order = seats.slice().sort((a, b) => outRound(b) - outRound(a));
     const place = ["1st", "2nd", "3rd", "4th"];
     const rows = order.map((s, i) => {
       const a = players[s] || {};
       const dmg = (a.combatDamageDealt || 0) + (a.spellAndAbilityDamageDealt || 0);
-      const end = s === winner ? "Winner" : a.eliminatedInRound ? `Out round ${a.eliminatedInRound}${a.eliminatedBy ? ` (${a.eliminatedBy})` : ""}` : "Lost";
-      return `<tr class="${s === winner ? "win" : ""}"><td>${place[i]}</td><td><b>${escapeText(leaderName(s).split(",")[0])}</b>${viewer() === s ? " (you)" : ""}</td>
+      const end = sameSide(s, winner) ? (state.teams ? "Winning team" : "Winner") : a.eliminatedInRound ? `Out round ${a.eliminatedInRound}${a.eliminatedBy ? ` (${a.eliminatedBy})` : ""}` : "Lost";
+      return `<tr class="${sameSide(s, winner) ? "win" : ""}"><td>${place[i]}</td><td><b>${escapeText(leaderName(s).split(",")[0])}</b>${viewer() === s ? " (you)" : ""}</td>
         <td>${dmg}</td><td>${a.leaderDamageDealt || 0}</td><td>${a.kills || 0}</td><td>${a.unitsLost || 0}</td><td>${a.cardsPlayed || 0}</td><td>${a.manaSpent || 0}</td><td>${a.manaFromWells || 0}</td><td>${a.healingDone || 0}</td><td>${escapeText(end)}</td></tr>`;
     }).join("");
     return `<div class="vic-table-wrap"><table class="vic-table"><thead><tr><th>Place</th><th>Player</th><th>Damage</th><th>To Leaders</th><th>Kills</th><th>Lost</th><th>Cards</th><th>Mana</th><th>Wells</th><th>Healing</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -228,20 +230,23 @@
     document.getElementById("vicScreen")?.remove();
     const faction = state.players?.[winner]?.faction;
     const color = FACTION_COLORS[faction] || "#ffd76a";
-    const losers = Object.keys(state.players || {}).filter((s) => s !== winner);
+    const losers = Object.keys(state.players || {}).filter((s) => !sameSide(s, winner));
+    const partner = state.teams ? Object.keys(state.players || {}).find((s) => s !== winner && sameSide(s, winner)) : null;
+    const winName = partner ? `${leaderName(winner).split(",")[0]} & ${leaderName(partner).split(",")[0]}` : leaderName(winner);
     const lines = TAUNTS[faction] || TAUNTS.default;
     const taunt = lines[Math.floor(Math.random() * lines.length)]
       .replace(/\{L\}/g, loserList(losers))
       .replace(/\{l\}/g, losers.length === 1 ? loserList(losers) : "all of you");
     const me = viewer();
-    const title = !me ? "Victory!" : me === winner ? "Victory!" : "Defeat";
-    const sub = !me ? `${leaderName(winner)} wins the match` : me === winner ? "You win the match" : `${leaderName(winner)} wins the match`;
+    const won = !me || sameSide(me, winner);
+    const title = won ? "Victory!" : "Defeat";
+    const sub = !me ? `${winName} ${partner ? "win" : "wins"} the match` : won ? (partner ? "Your team wins the match" : "You win the match") : `${winName} ${partner ? "win" : "wins"} the match`;
     const pic = portrait(winner);
 
     const root = document.createElement("div");
     root.id = "vicScreen";
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", `${leaderName(winner)} wins`);
+    root.setAttribute("aria-label", `${winName} ${partner ? "win" : "wins"}`);
     root.style.setProperty("--vic", color);
     root.innerHTML = `
       <div class="vic-rays"></div>
@@ -249,7 +254,7 @@
         <div class="vic-title">${escapeText(title)}</div>
         <div class="vic-sub">${escapeText(sub)}</div>
         <div class="vic-portrait"><img alt=""></div>
-        <div class="vic-name">${escapeText(leaderName(winner))}</div>
+        <div class="vic-name">${escapeText(winName)}</div>
         <div class="vic-bubble" aria-live="polite"></div>
         <div class="vic-stats">${stats(winner).map((s) => `<span>${escapeText(s)}</span>`).join("")}</div>
         ${standingsHtml(winner)}
@@ -266,9 +271,9 @@
       try { window.CornMatchLog?.export?.(); } catch (error) { if (typeof exportMatchLog === "function") exportMatchLog(); }
     });
     document.body.appendChild(root);
-    if ((!me || me === winner) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) confetti(root, color);
+    if (won && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) confetti(root, color);
     typeOut(root.querySelector(".vic-bubble"), `“${taunt}”`);
-    fanfare(!me || me === winner);
+    fanfare(won);
   }
 
   function update() {

@@ -48,7 +48,7 @@
 
   const live = () => typeof state !== "undefined" && state && Array.isArray(state.units);
   const alliesOf = (owner) => state.units.filter((u) => u.alive && u.owner === owner);
-  const foesOf = (owner) => state.units.filter((u) => u.alive && u.owner !== owner);
+  const foesOf = (owner) => state.units.filter((u) => u.alive && isFoe(u.owner, owner));
   const occupied = (h) => state.units.some((u) => u.alive && sameHex(u.pos, h));
   const isWaterish = (h) => [Terrain.WATER, Terrain.FLOOD].includes(terrainAt(h));
   const isForest = (h) => terrainAt(h) === Terrain.FOREST;
@@ -125,8 +125,8 @@
       const block = windBlocker(next);
       if (block) {
         const hit = blowDamage(owner);
-        if (target.owner !== owner) dealDamage(null, target, hit, `${why}: slammed into ${block.what}`);
-        if (block.unit && block.unit.alive && block.unit.owner !== owner) dealDamage(null, block.unit, hit, `${why}: ${target.name} is slammed into it`);
+        if (isFoe(target.owner, owner)) dealDamage(null, target, hit, `${why}: slammed into ${block.what}`);
+        if (block.unit && block.unit.alive && isFoe(block.unit.owner, owner)) dealDamage(null, block.unit, hit, `${why}: ${target.name} is slammed into it`);
         break;
       }
       left.push({ ...target.pos });
@@ -278,7 +278,7 @@
       const D = window.CornDaemons;
       let spot = unit.pos;
       if (D.isAflame(unit.pos)) {
-        const enemies = state.units.filter((u) => u.alive && u.type === "Leader" && u.owner !== unit.owner);
+        const enemies = state.units.filter((u) => u.alive && u.type === "Leader" && isFoe(u.owner, unit.owner));
         const near = (h) => Math.min(99, ...enemies.map((e) => distance(h, e.pos)));
         spot = neighbors(unit.pos)
           .filter((h) => (typeof isPlayableCell !== "function" || isPlayableCell(h)) && !D.isAflame(h) &&

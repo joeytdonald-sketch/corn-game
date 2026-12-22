@@ -197,7 +197,7 @@
         healUnit(u, 1);
       }
     }
-    const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+    const foes = state.units.filter((u) => u.alive && isFoe(u.owner, owner));
     const tiles = allCells().filter((h) => distance(h, lead.pos) <= 2 && terrainAt(h) !== Terrain.MOUNTAIN && !isWaterish(h));
     if (!tiles.length) return;
     const near = (h) => foes.reduce((m, f) => Math.min(m, distance(h, f.pos)), 99);
@@ -338,7 +338,7 @@
   // ---- statuses, movement, deaths ----------------------------------------------------------------
   const previousApplyStatus = applyStatus;
   applyStatus = function (unit, name, value = 0, duration = null) {
-    if (name === "Poison" && unit && typeof state !== "undefined" && state && unit.owner !== state.activePlayer &&
+    if (name === "Poison" && unit && typeof state !== "undefined" && state && isFoe(unit.owner, state.activePlayer) &&
         leaderWith(state.activePlayer, "Venomweaver")) {
       return previousApplyStatus.call(this, unit, name, (Number(value) || 1) + 1, duration);
     }
@@ -348,7 +348,7 @@
   moveTargetByForce = function (target, source, amount, modeName) {
     const before = target && { ...target.pos };
     const result = previousForce.apply(this, arguments);
-    const lead = target && target.owner !== state.activePlayer && leaderWith(state.activePlayer, "Undertow");
+    const lead = target && isFoe(target.owner, state.activePlayer) && leaderWith(state.activePlayer, "Undertow");
     if (lead && target.alive && !sameHex(before, target.pos)) {
       dealDamage(null, target, 1, `${lead.name}'s Undertow damage`);
       cleanupDead();
@@ -369,7 +369,7 @@
         const lead = leaderWith(d.owner, "PyreRite");
         if (!lead) continue;
         const target = state.units
-          .filter((u) => u.alive && u.owner !== d.owner && distance(u.pos, d.pos) <= 1)
+          .filter((u) => u.alive && isFoe(u.owner, d.owner) && distance(u.pos, d.pos) <= 1)
           .sort((a, b) => distance(a.pos, d.pos) - distance(b.pos, d.pos) || a.health - b.health)[0];
         if (!target) continue;
         dealDamage(null, target, 1, `${lead.name}'s Pyre Rite (for ${d.name})`);

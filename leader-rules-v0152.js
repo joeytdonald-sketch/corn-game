@@ -250,7 +250,7 @@
       const before = target && target.pos ? { ...target.pos } : null;
       const result = previousForce.apply(this, arguments);
       const lead = state.units.find((u) => u.alive && u.type === "Leader" && u.owner === state.activePlayer && hasKeyword(u, "Undertow"));
-      if (lead && target && target.alive && target.owner !== state.activePlayer && before && !sameHex(before, target.pos) &&
+      if (lead && target && target.alive && isFoe(target.owner, state.activePlayer) && before && !sameHex(before, target.pos) &&
           state.undertowFloodOn !== turnKey()) {
         const t = terrainAt(target.pos);
         if (t !== Terrain.WATER && t !== Terrain.FLOOD && t !== Terrain.MOUNTAIN) {

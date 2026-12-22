@@ -77,7 +77,7 @@
   setKeyword("Cloak", "Status", CLOAK_TEXT);
   function spotted(unit) {
     if (!unit?.pos || typeof distance !== "function") return false;
-    return state.units.some((e) => e && e.alive && e.owner !== unit.owner && e.pos && distance(e.pos, unit.pos) <= 1);
+    return state.units.some((e) => e && e.alive && isFoe(e.owner, unit.owner) && e.pos && distance(e.pos, unit.pos) <= 1);
   }
   // ---- Submerge (v0.158.13): the Nereids' Cloak, only in Water or Flood ---------------------
   // A Nereid Unit printed with Cloak has Submerge instead. Submerged, it counts as Cloaked

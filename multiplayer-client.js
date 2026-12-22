@@ -927,12 +927,16 @@
   function createRoom() {
     online.clientId = makeClientId();
     const seatSelect = byId("v111RoomSeatCount");
-    const picked = parseInt(seatSelect ? seatSelect.value : "2", 10) || 2;
+    // v0.168: "Co-op" is a 4-seat room with bots in seats 3 and 4, played as 2 v 2.
+    const coop = seatSelect && seatSelect.value === "coop";
+    const picked = coop ? 4 : parseInt(seatSelect ? seatSelect.value : "2", 10) || 2;
     const seatCount = [2, 3, 4, 6].includes(picked) ? picked : 2;
     const command = { type: "CREATE_ROOM", clientId: online.clientId };
+    online.coop = coop;
+    if (window.CornMultiSeat && window.CornMultiSeat.setTeams) window.CornMultiSeat.setTeams(coop);
     if (seatCount > 2) {
       command.seatCount = seatCount;
-      const botSeats = [...document.querySelectorAll("#v112OnlineBotSeats input:checked")]
+      const botSeats = coop ? ["P3", "P4"] : [...document.querySelectorAll("#v112OnlineBotSeats input:checked")]
         .map(input => input.value).filter(seat => ALL_SEATS.slice(1, seatCount).includes(seat));
       if (botSeats.length) command.botSeats = botSeats;
     }
@@ -1275,9 +1279,10 @@
   function refreshOnlineBotOptions(roomSeatCount) {
     const group = byId("v112OnlineBotSeats");
     if (!group) return;
-    const count = Number(roomSeatCount?.value || "2");
+    const coop = roomSeatCount?.value === "coop";
+    const count = coop ? 4 : Number(roomSeatCount?.value || "2");
     const activeSeats = ALL_SEATS.slice(1, count);
-    group.hidden = count < 3;
+    group.hidden = count < 3 || coop;
     group.disabled = (online.active || online.connecting) &&
       !(online.active && online.assignedPlayer === "P1" && !online.roomStarted && !online.connecting);
     group.querySelectorAll("input").forEach(function (input) {
@@ -1323,7 +1328,7 @@
     const hostLobby = online.active && online.assignedPlayer === "P1" && !online.roomStarted && !online.connecting;
     if (roomSeatCount) {
       roomSeatCount.disabled = (online.active || online.connecting) && !hostLobby;
-      if (online.active && document.activeElement !== roomSeatCount) roomSeatCount.value = String(online.seatCount);
+      if (online.active && document.activeElement !== roomSeatCount && !(online.coop && online.seatCount === 4)) roomSeatCount.value = String(online.seatCount);
     }
     refreshOnlineBotOptions(roomSeatCount);
     refreshSkipButton();
@@ -1437,8 +1442,11 @@
     byId("v111LeaveRoomBtn").addEventListener("click", leaveRoom);
     byId("v111RoomSeatCount").addEventListener("change", function () {
       if (online.active && online.assignedPlayer === "P1" && !online.roomStarted) {
-        const seatCount = parseInt(byId("v111RoomSeatCount").value, 10) || 2;
-        resetLobby({ seatCount: seatCount, botSeats: seatCount > 2 ? online.botSeats.filter(function (seat) { return ALL_SEATS.slice(1, seatCount).includes(seat); }) : [] });
+        const coop = byId("v111RoomSeatCount").value === "coop";
+        const seatCount = coop ? 4 : parseInt(byId("v111RoomSeatCount").value, 10) || 2;
+        online.coop = coop;
+        if (window.CornMultiSeat && window.CornMultiSeat.setTeams) window.CornMultiSeat.setTeams(coop);
+        resetLobby({ seatCount: seatCount, botSeats: coop ? ["P3", "P4"] : seatCount > 2 ? online.botSeats.filter(function (seat) { return ALL_SEATS.slice(1, seatCount).includes(seat); }) : [] });
       }
       refreshOnlineUi();
     });

@@ -276,7 +276,7 @@
     if (hintTurn === turn) return;
     const done = seen();
     const mine = state.units.filter((u) => u.alive && u.owner === me);
-    const foes = state.units.filter((u) => u.alive && u.owner !== me);
+    const foes = state.units.filter((u) => u.alive && isFoe(u.owner, me));
     const hint = HINTS.find((h) => { if (done[h.id]) return false; try { return h.test(me, mine, foes); } catch { return false; } });
     if (!hint) return;
     hintTurn = turn;

@@ -57,6 +57,8 @@ const MS_WELLS = {
 const MS_DEFAULT_FACTIONS = { P3: "Elphin", P4: "Humanum", P5: "Sylphs", P6: "Humanum" };
 const MS_SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
 const MS_DAMAGE_LEDGER_LIMIT = 600;
+// v0.168 co-op: the 4-seat board puts P1 and P2 side by side (0° and 60°), facing P3 and P4.
+const MS_COOP_TEAMS = { P1: "A", P2: "A", P3: "B", P4: "B" };
 
 // While a match is being built, the new state is not assigned yet, so the
 // seat count comes from here instead of state.seatCount.
@@ -246,12 +248,24 @@ function msEliminate(seat, reason) {
 function msCheckLastStanding(fallen = []) {
   if (!state || state.winner) return;
   const alive = msAliveSeats();
+  // v0.168 co-op: the match ends when every Leader still standing is on one team. The winner
+  // is that team's first seat still standing (state.winningTeam names the team).
+  if (state.teams && alive.length > 1 && alive.every(seat => !isFoe(seat, alive[0]))) {
+    state.winner = alive[0];
+    state.winningTeam = teamOf(alive[0]);
+    const names = alive.map(seat => typeof seatLeaderName === "function" ? seatLeaderName(seat) : seat).join(" and ");
+    log(`Team ${state.winningTeam} (${names}) wins!`);
+    setMessage(`GAME WON — ${names} win together!`);
+    return;
+  }
   if (alive.length === 1) {
     state.winner = alive[0];
+    if (state.teams) state.winningTeam = teamOf(alive[0]);
   } else if (alive.length === 0 && fallen.length) {
     // Simultaneous final knockout: the active player takes it if they were
     // part of it, otherwise the first seat to fall in this step.
     state.winner = fallen.includes(state.activePlayer) ? state.activePlayer : fallen[0];
+    if (state.teams) state.winningTeam = teamOf(state.winner);
     log(`The last Leaders fell together; ${state.winner} takes the win.`);
   }
   if (state.winner) {
@@ -414,6 +428,7 @@ function msEnsureConnectivity() {
 
 function msSetUpExtraSeats(cfg, n) {
   state.seatCount = n;
+  state.teams = n === 4 && cfg.teams ? { ...MS_COOP_TEAMS } : null;
   state.seatOrder = msSeats(n);
   state.eliminated = {};
   state.damageLedger = [];
@@ -461,7 +476,8 @@ function msSetUpExtraSeats(cfg, n) {
   state.manaWells = v061ManaWellSummary();
   msRewriteRecentLog(/^Mana Wells fixed at .*$/, `Mana Wells fixed at ${msWellListText()}; setup terrain kept them passable.`);
   msRewriteRecentLog(/^Mana Wells active: .*$/, `Mana Wells active: ${msWellListText()}. Occupy at start of turn for +1 Mana each.`);
-  log(`${n}-player free-for-all. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader eliminates that player; the last Leader standing wins.`);
+  if (state.teams) log(`2 v 2: P1 and P2 (Team A) against P3 and P4 (Team B). Turn order: ${state.seatOrder.join(" → ")}. Teammates can't hurt each other. A fallen Leader is out, but their partner fights on; the last team standing wins.`);
+  else log(`${n}-player free-for-all. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader eliminates that player; the last Leader standing wins.`);
   if (cfg.botSeats.length) {
     state.matchSetup.botProfile = "Playtest Bot Alpha";
     log(`Bot seats: ${cfg.botSeats.join(", ")}.`);
@@ -505,6 +521,7 @@ readSetupConfig = function() {
     const selectedBots = online?.active ? online.botSeats : msSeats(n).slice(1)
       .filter(seat => document.getElementById(`setup${seat}Controller`)?.value === "bot");
     cfg.botSeats = msNormalizeBotSeats(selectedBots, n);
+    cfg.teams = n === 4 && document.getElementById("setupTeams")?.value === "2v2" ? { ...MS_COOP_TEAMS } : null;
     cfg.opponentMode = "local";
     cfg.botControls = null;
     cfg.botProfile = null;
@@ -568,6 +585,16 @@ function msApplySetupSeatCount() {
     const fieldset = document.getElementById(`msSetup${seat}`);
     if (fieldset) fieldset.hidden = MS_ALL_SEATS.indexOf(seat) >= n;
   }
+  const teamLabel = document.getElementById("msTeamsLabel");
+  if (teamLabel) teamLabel.hidden = n !== 4;
+  const coop = n === 4 && document.getElementById("setupTeams")?.value === "2v2";
+  for (const seat of MS_ALL_SEATS) {
+    const legend = (seat === "P1" ? document.getElementById("setupP1Faction") : seat === "P2" ? document.getElementById("setupP2Faction") : document.getElementById(`msSetup${seat}`))?.closest("fieldset")?.querySelector("legend");
+    if (!legend) continue;
+    legend.dataset.msBase = legend.dataset.msBase || legend.textContent;
+    const team = coop && MS_ALL_SEATS.indexOf(seat) < 4 ? (MS_COOP_TEAMS[seat] === "A" ? " · Team A" : " · Team B") : "";
+    legend.textContent = legend.dataset.msBase + team;
+  }
   const onlineActive = !!window.CornOnline?.session?.active;
   for (const seat of MS_ALL_SEATS.slice(1)) {
     const control = document.getElementById(`setup${seat}Controller`);
@@ -585,7 +612,9 @@ function msApplySetupSeatCount() {
   if (mode && n > 2) mode.value = "local";
   const note = document.getElementById("msSeatNote");
   if (note) {
-    note.textContent = n > 2
+    note.textContent = coop
+      ? "2 v 2: Players 1 & 2 play together against Players 3 & 4. Set any seat to Bot to play with or against the bot. Teammates can't hurt each other; the last team standing wins."
+      : n > 2
       ? `${n}-player free-for-all: a fallen Leader eliminates that player; the last Leader standing wins.`
       : "";
   }
@@ -604,6 +633,15 @@ function msInstallSetupControls() {
       <option value="6">6 players (free-for-all, bigger board)</option>
     </select>`;
   rules.insertBefore(seatLabel, rules.querySelector("label"));
+  // v0.168 co-op: with four players, Players 1 & 2 can team up against Players 3 & 4.
+  const teamLabel = document.createElement("label");
+  teamLabel.id = "msTeamsLabel";
+  teamLabel.innerHTML = `Teams
+    <select id="setupTeams">
+      <option value="ffa">Free-for-all</option>
+      <option value="2v2">2 v 2: Players 1 &amp; 2 vs Players 3 &amp; 4</option>
+    </select>`;
+  seatLabel.after(teamLabel);
   const note = document.createElement("p");
   note.id = "msSeatNote";
   note.className = "ms-seat-note kv";
@@ -629,6 +667,7 @@ function msInstallSetupControls() {
     msRefreshSetupSeat(seat);
   }
   document.getElementById("setupSeatCount").addEventListener("change", msApplySetupSeatCount);
+  document.getElementById("setupTeams").addEventListener("change", msApplySetupSeatCount);
   msApplySetupSeatCount();
 }
 
@@ -678,11 +717,12 @@ function msSeatStripHtml() {
     const classes = ["ms-seat", `ms-seat-${seat.toLowerCase()}`];
     if (seat === state.activePlayer && !state.winner) classes.push("ms-seat-active");
     if (out) classes.push("ms-seat-out");
-    if (state.winner === seat) classes.push("ms-seat-winner");
+    if (state.winner === seat || (state.winner && state.teams && !isFoe(seat, state.winner))) classes.push("ms-seat-winner");
+    if (state.teams) classes.push(`ms-team-${teamOf(seat).toLowerCase()}`);
     const health = out ? "Out" : leader ? `${Math.max(0, leader.health)}/${leader.maxHealth}` : "—";
     const title = `${seat} — ${player.faction || ""}. Leader damage taken: ${taken || "none"}.`;
     return `<span class="${classes.join(" ")}" title="${escapeHtml(title)}">
-      <strong>${seat}</strong> ${escapeHtml(player.faction || "")}${botSeats.includes(seat) ? " · Bot" : ""}
+      <strong>${seat}</strong>${state.teams ? ` <em class="ms-team-tag">Team ${teamOf(seat)}</em>` : ""} ${escapeHtml(player.faction || "")}${botSeats.includes(seat) ? " · Bot" : ""}
       · ♥ ${health} · Hand ${(player.hand || []).length} · Wells ${wells}${out ? ` · ${escapeHtml(state.eliminated[seat].reason)}` : ""}
     </span>`;
   }).join("");
@@ -836,6 +876,8 @@ function msInstallStyles() {
   const style = document.createElement("style");
   style.id = "msStyles";
   style.textContent = `
+    .ms-team-tag { font-style: normal; font-size: .72em; padding: 0 .4em; border-radius: 6px; background: rgba(92,168,255,.22); }
+    .ms-team-b .ms-team-tag { background: rgba(255,107,107,.22); }
     :root { ${MS_EXTRA_SEATS.map(seat => `--${seat.toLowerCase()}: ${MS_SEAT_COLORS[seat]};`).join(" ")} }
     ${MS_EXTRA_SEATS.map(seat => `.unit-token.${seat.toLowerCase()} .body { stroke: var(--${seat.toLowerCase()}); stroke-width: 3; }
     .hex.zone-${seat.toLowerCase()} { stroke: ${MS_SEAT_COLORS[seat]} !important; stroke-width: 4.5; stroke-dasharray: 8 4; }
@@ -888,6 +930,8 @@ function msMetadata() {
     nextSeat: msNextSeat,
     isEliminated: msIsEliminated,
     lockSetupSeatCount: msLockSetupSeatCount,
+    // v0.168: the online room's "Co-op vs bots" choice presets 2 v 2 on the host's setup.
+    setTeams: (on) => { const t = document.getElementById("setupTeams"); if (t) { t.value = on ? "2v2" : "ffa"; msApplySetupSeatCount(); } },
     metadata: msMetadata
   };
 })();

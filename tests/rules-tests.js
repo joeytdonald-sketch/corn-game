@@ -1781,6 +1781,61 @@
     state.units = state.units.filter((x) => x !== u);
   });
 
+  // ---- v0.168 co-op (2 v 2) — starts new matches, so it sits at the end --------------------------
+
+  function coopMatch() {
+    const base = W.readSetupConfig();
+    W.startConfiguredMatch({ ...base, seatCount: 4, botSeats: [], teams: { P1: "A", P2: "A", P3: "B", P4: "B" } });
+    const state = G("state");
+    state.units = state.units.filter((u) => u.type === "Leader");
+    state.winner = null; state.winningTeam = null; state.activePlayer = "P1";
+    return state;
+  }
+  test("v0.168 co-op", "2 v 2: teammates are never enemies; attacks, Cleave and enemy spells skip them", (g) => {
+    try {
+      const state = coopMatch();
+      g.eq(JSON.stringify(state.teams), JSON.stringify({ P1: "A", P2: "A", P3: "B", P4: "B" }), "teams stored on the state");
+      g.ok(!W.isFoe("P1", "P2") && W.isFoe("P1", "P3") && W.isFoe("P2", "P4"), "isFoe follows the teams");
+      const a = unit("P1", C, { name: "Axe", attack: 3, health: 6, keywords: { Cleave: true } });
+      const friend = unit("P2", step(C, 0), { name: "Friend", health: 6 });
+      const foe = unit("P3", step(C, 1), { name: "Foe", health: 6 });
+      const targets = W.legalAttacks(a).map((u) => u.id);
+      g.ok(!targets.includes(friend.id), "can't attack a teammate's Unit");
+      g.ok(targets.includes(foe.id), "can attack the other team");
+      g.ok(!W.enemies("P1").some((u) => u.owner === "P2"), "enemies() leaves teammates out");
+      g.ok(W.targetMatchesCardTarget({ target: "enemy" }, "P1", foe) && !W.targetMatchesCardTarget({ target: "enemy" }, "P1", friend), "enemy spells can't pick a teammate");
+      const fh = friend.health;
+      const dir = W.directionToAdjacent(a.pos, foe.pos);
+      a.facing = dir;
+      W.resolveAttack ? W.resolveAttack(a, foe) : W.attackUnit(a, foe);
+      g.eq(friend.health, fh, "Cleave beside the target spares the teammate");
+    } finally { corners = null; }
+  });
+  test("v0.168 co-op", "2 v 2: a fallen Leader's partner fights on; the last team standing wins", (g) => {
+    try {
+      const state = coopMatch();
+      const L = (s) => state.units.find((u) => u.owner === s && u.type === "Leader");
+      L("P1").health = 0; W.cleanupDead();
+      g.ok(!state.winner, "no winner while P2 still stands");
+      g.ok(W.CornMultiSeat.isEliminated("P1"), "P1 is out");
+      L("P3").health = 0; W.cleanupDead();
+      g.ok(!state.winner, "no winner while P4 still stands");
+      L("P4").health = 0; W.cleanupDead();
+      g.eq(state.winner, "P2", "P2 (Team A) wins");
+      g.eq(state.winningTeam, "A", "winning team recorded");
+    } finally { corners = null; }
+  });
+  test("v0.168 co-op", "Free-for-all 4 players stay free-for-all (no teams)", (g) => {
+    const base = W.readSetupConfig();
+    try {
+      W.startConfiguredMatch({ ...base, seatCount: 4, botSeats: [], teams: null });
+      g.eq(G("state").teams, null, "no teams");
+      g.ok(W.isFoe("P1", "P2"), "every other seat is an enemy");
+      W.startConfiguredMatch({ ...base, seatCount: 2, botSeats: [] });
+      g.ok(!G("state").teams, "2 players: no teams");
+    } finally { corners = null; }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

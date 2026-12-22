@@ -272,7 +272,7 @@
     return results;
   }
   function isFightClick(node, unitId, click) {
-    return node.s.units.some((u) => u.alive && u.owner !== node.s.activePlayer && u.pos.q === click.q && u.pos.r === click.r);
+    return node.s.units.some((u) => u.alive && isFoe(u.owner, node.s.activePlayer) && u.pos.q === click.q && u.pos.r === click.r);
   }
 
   // ---- scoring a position --------------------------------------------------------
@@ -316,14 +316,14 @@
   // Higher is better for `me`. Reads the real `state` (call it inside a sandbox for copies).
   function evaluate(me, w) {
     const s = state;
-    if (s.winner) return s.winner === me ? 1e6 : -1e6;
+    if (s.winner) return !isFoe(s.winner, me) ? 1e6 : -1e6; // co-op: a teammate's win is ours
     const alive = s.units.filter((u) => u.alive);
     const mine = alive.filter((u) => u.owner === me);
-    const foes = alive.filter((u) => u.owner !== me);
+    const foes = alive.filter((u) => isFoe(u.owner, me));
     const myLeader = mine.find((u) => u.type === "Leader");
     if (!myLeader) return -1e6;
     const foeLeaders = foes.filter((u) => u.type === "Leader");
-    const seats = Object.keys(s.players || {}).filter((p) => p !== me);
+    const seats = Object.keys(s.players || {}).filter((p) => isFoe(p, me));
     let score = 0;
 
     score += myLeader.health * w.myLeader;
@@ -395,14 +395,14 @@
     for (const well of wells) {
       const u = alive.find((x) => x.pos.q === well.pos.q && x.pos.r === well.pos.r);
       // Holding must beat standing next to it (the walk-up credit below tops out near 1.1×).
-      if (u) { score += (u.owner === me ? 1.6 : -1) * wellWorth; continue; }
+      if (u) { score += (u.owner === me ? 1.6 : isFoe(u.owner, me) ? -1 : 0.8) * wellWorth; continue; }
       let near = 99;
       for (const m of mine) if (m.type !== "Leader") near = Math.min(near, dist(m.pos, well.pos));
       // Only the nearest Unit feels the pull, so one Unit goes per Well, not the army.
       if (near < 9) score += (1 - near / 9) * wellWorth * 1.2;
     }
     for (const u of alive) {
-      if (dist(u.pos, { q: 0, r: 0 }) <= 2) score += (u.owner === me ? 1 : -1 / Math.max(1, seats.length)) * w.heart;
+      if (dist(u.pos, { q: 0, r: 0 }) <= 2) score += (u.owner === me ? 1 : isFoe(u.owner, me) ? -1 / Math.max(1, seats.length) : 0) * w.heart;
     }
 
     score += terrainScore(s, me, mine, foes);

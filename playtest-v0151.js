@@ -73,7 +73,7 @@
     resolveSingleSpellEffect = function (card, effect, target, source) {
       const kind = effect?.kind;
       // Eclipse: a heal aimed at an enemy hurts it for double.
-      if (kind === "heal" && target && source && target.owner !== source.owner && eclipseOn(source.owner)) {
+      if (kind === "heal" && target && source && isFoe(target.owner, source.owner) && eclipseOn(source.owner)) {
         const amount = 2 * Math.max(0, Number(effect.amount) || 0);
         log(`Eclipse turns ${card?.name || "the heal"} into ${amount} damage on ${target.name}.`);
         dealDamage(source, target, amount, `${card?.name || "Eclipse"} (Eclipse)`);
@@ -123,7 +123,7 @@
   }
   // Holyfire: the player picks the enemy. With one enemy in reach there is nothing to pick.
   // A bot's Unit, or one healed outside its owner's turn, burns the weakest enemy.
-  const holyTargets = (unit) => living().filter((e) => e.owner !== unit.owner && distance(e.pos, unit.pos) <= 2 && !e.keywords?.Cloak);
+  const holyTargets = (unit) => living().filter((e) => isFoe(e.owner, unit.owner) && distance(e.pos, unit.pos) <= 2 && !e.keywords?.Cloak);
   const holyQueue = () => (Array.isArray(state.holyfireQueue) ? state.holyfireQueue : (state.holyfireQueue = []));
   const isBotSeat = (seat) => { try { return typeof v058BotEnabled === "function" && v058BotEnabled() && v058BotSeats().includes(seat); } catch { return false; } };
   function burn(unit, foe, amount, auto) {
@@ -246,7 +246,7 @@
       const card = window.CARD_DB[cardId];
       const reach = Number(card.targetRange) || 2;
       const sources = source ? [source] : living().filter((u) => u.owner === owner);
-      const extra = living().filter((e) => e.owner !== owner && !list.includes(e) && !e.keywords?.Cloak && sources.some((s) => distance(s.pos, e.pos) <= reach));
+      const extra = living().filter((e) => isFoe(e.owner, owner) && !list.includes(e) && !e.keywords?.Cloak && sources.some((s) => distance(s.pos, e.pos) <= reach));
       return list.concat(extra);
     };
   }
@@ -283,7 +283,7 @@
   }
 
   // ---- Skirmish: Ranged Units step away for free ---------------------------------------
-  const nextToEnemy = (unit) => living().some((e) => e.owner !== unit.owner && distance(e.pos, unit.pos) === 1);
+  const nextToEnemy = (unit) => living().some((e) => isFoe(e.owner, unit.owner) && distance(e.pos, unit.pos) === 1);
   const skirmish = (unit, dest) => !!unit && !!dest && unit.type !== "Leader" && (unit.keywords?.Ranged || (unit.range || 1) >= 2)
     && unit.skirmishKey !== turnKey() && distance(unit.pos, dest) === 1 && nextToEnemy(unit);
   if (typeof movementCost === "function" && typeof moveUnit === "function") {

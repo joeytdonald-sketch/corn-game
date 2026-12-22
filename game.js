@@ -167,7 +167,13 @@ function consumeFloodTile(h) {
 function unitAt(h) { return state.units.find(u => u.alive && sameHex(u.pos, h)); }
 function buildingAt(h) { return state.buildings.find(b => sameHex(b.pos, h)); }
 function allies(owner) { return state.units.filter(u => u.alive && u.owner === owner); }
-function enemies(owner) { return state.units.filter(u => u.alive && u.owner !== owner); }
+// v0.168 co-op: state.teams maps each seat to a team ("A", "B"). Without it every seat is its
+// own team. A teammate is never an enemy (no attacks, no enemy spells, no enemy splash), but your
+// own "your Units" effects still only touch your own Units.
+function teamOf(seat, teams = (typeof state !== "undefined" && state ? state.teams : null)) { return (teams && teams[seat]) || seat; }
+function isFoe(a, b, teams) { return a !== b && teamOf(a, teams) !== teamOf(b, teams); }
+function isTeammate(a, b, teams) { return a !== b && !isFoe(a, b, teams); }
+function enemies(owner) { return state.units.filter(u => u.alive && isFoe(u.owner, owner)); }
 function isSilenced(unit) { return !!(unit && (unit.statuses.Silence || unit.statuses.Nullify)); }
 function rawKeywordValue(unit, name) { return unit && unit.keywords ? (unit.keywords[name] || 0) : 0; }
 function auraGrantDetails(unit, name) {
@@ -433,9 +439,9 @@ function spellTargetsTiles(card) {
 function targetMatchesCardTarget(card, owner, unit) {
   const target = card.target || firstSpellEffect(card).target || "enemy";
   if (target === "ally") return unit.owner === owner;
-  if (target === "enemy") return unit.owner !== owner;
-  if (target === "enemy_unit") return unit.owner !== owner && unit.type === "Unit";
-  if (target === "enemy_leader") return unit.owner !== owner && unit.type === "Leader";
+  if (target === "enemy") return isFoe(unit.owner, owner);
+  if (target === "enemy_unit") return isFoe(unit.owner, owner) && unit.type === "Unit";
+  if (target === "enemy_leader") return isFoe(unit.owner, owner) && unit.type === "Leader";
   if (target === "self") return unit.owner === owner;
   return true;
 }
@@ -607,7 +613,7 @@ function applyCleaveAndPierce(attacker, defender, damage) {
     let hitAny = false;
     for (const h of sideHexes) {
       const u = unitAt(h);
-      if (u && u.alive && u.owner !== attacker.owner) {
+      if (u && u.alive && isFoe(u.owner, attacker.owner)) {
         hitAny = true;
         dealDamage(attacker, u, damage, "Cleave damage");
       }
@@ -621,7 +627,7 @@ function applyCleaveAndPierce(attacker, defender, damage) {
     for (let i = 0; i < keywordValue(attacker, "Pierce", 1); i++) {
       h = add(h, DIRECTIONS[dir]);
       const u = unitAt(h);
-      if (u && u.alive && u.owner !== attacker.owner) {
+      if (u && u.alive && isFoe(u.owner, attacker.owner)) {
         hitAny = true;
         dealDamage(attacker, u, damage, "Pierce damage");
       }
@@ -1171,7 +1177,7 @@ function onHexClick(h) {
 
     const clickedUnit = unitAt(h);
     const unit = selectedUnit();
-    if (unit && clickedUnit && clickedUnit.owner !== unit.owner && legalCache.attacks.some(t => t.id === clickedUnit.id)) {
+    if (unit && clickedUnit && isFoe(clickedUnit.owner, unit.owner) && legalCache.attacks.some(t => t.id === clickedUnit.id)) {
       attackUnit(unit, clickedUnit);
       render();
       return;
@@ -3685,7 +3691,7 @@ var v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
   }
 
   const bypassCloak = v030CardBypassesCloak(card);
-  if (target.owner !== owner && hasKeyword(target, "Cloak") && !bypassCloak) {
+  if (isFoe(target.owner, owner) && hasKeyword(target, "Cloak") && !bypassCloak) {
     return `That target is not legal because ${target.name} has Cloak. Cloaked enemy Units/Leaders cannot be targeted by enemy spells unless the spell is ${v030BypassNames()}.`;
   }
 
@@ -3719,7 +3725,7 @@ resolveSingleSpellEffect = function(card, effect, target, source = null) {
 };
 
 attackUnit = function(attacker, target) {
-  if (target && target.owner !== attacker.owner && hasKeyword(target, "Cloak")) {
+  if (target && isFoe(target.owner, attacker.owner) && hasKeyword(target, "Cloak")) {
     throw new Error(`${target.name} has Cloak and cannot be attacked until Cloak expires, is suppressed by ${v030BypassNames()}, or is otherwise removed.`);
   }
   return v029BaseAttackUnit(attacker, target);
@@ -8509,8 +8515,8 @@ function v061UpdateManaWellUi() {
 function v061BotTargetManaWell(owner, unit) {
   if (!unit || unit.type === "Leader") return null;
   const wells = v061ManaWells()
-    .filter(w => v061ManaWellController(w) !== owner)
-    .filter(w => !unitAt(w.pos) || unitAt(w.pos)?.owner !== owner)
+    .filter(w => isFoe(v061ManaWellController(w), owner))
+    .filter(w => !unitAt(w.pos) || isFoe(unitAt(w.pos).owner, owner))
     .map(w => ({ ...w, dist: distance(unit.pos, w.pos), danger: typeof v060ProjectedThreatScore === "function" ? v060ProjectedThreatScore(w.pos, owner) : 0 }))
     .sort((a,b) => a.dist - b.dist || a.danger - b.danger);
   return wells[0] || null;
@@ -9470,7 +9476,7 @@ var legalSpellTargets = function(cardId, owner, source) {
 const v065PreviousExplainSpellTargetIssue = typeof v028ExplainSpellTargetIssue === "function" ? v028ExplainSpellTargetIssue : null;
 v028ExplainSpellTargetIssue = function(cardId, owner, source, target) {
   const card = CARD_DB[cardId];
-  if (card && target && target.owner !== owner && v065HasSpellveil(target) && !v065SpellBypassesSpellveil(card)) {
+  if (card && target && isFoe(target.owner, owner) && v065HasSpellveil(target) && !v065SpellBypassesSpellveil(card)) {
     return `That target is not legal because ${target.name} has Spellveil. Spellveil blocks enemy Spells, but this Leader can still be attacked normally. Silence and Nullify bypass Spellveil.`;
   }
   return v065PreviousExplainSpellTargetIssue ? v065PreviousExplainSpellTargetIssue(cardId, owner, source, target) : "That target is not legal for this spell.";
@@ -12119,7 +12125,7 @@ function v072UnitPanelHtml(unit, sideLabel) {
   const sts = v072Statuses(unit);
   const arts = v072Artifacts(unit);
   const selected = state.units.find(u => u.id === selectedUnitId && u.alive) || null;
-  const forecast = unit.owner !== state.activePlayer && selected && selected.owner === state.activePlayer
+  const forecast = isFoe(unit.owner, state.activePlayer) && selected && selected.owner === state.activePlayer
     ? v072CombatForecastHtml(selected, unit)
     : "";
   const role = unit.type === "Leader" ? "Leader" : "Unit";
@@ -12166,15 +12172,15 @@ function v072BestFriendlyInspect() {
 }
 
 function v072BestEnemyInspect() {
-  const selected = state.units.find(u => u.id === selectedUnitId && u.alive && u.owner !== state.activePlayer);
+  const selected = state.units.find(u => u.id === selectedUnitId && u.alive && isFoe(u.owner, state.activePlayer));
   if (selected) { v072LastEnemyInspectId = selected.id; return selected; }
-  const last = state.units.find(u => u.id === v072LastEnemyInspectId && u.alive && u.owner !== state.activePlayer);
+  const last = state.units.find(u => u.id === v072LastEnemyInspectId && u.alive && isFoe(u.owner, state.activePlayer));
   if (last) return last;
   const friendly = v072BestFriendlyInspect();
   if (friendly) {
-    return state.units.filter(u => u.alive && u.owner !== state.activePlayer).sort((a,b) => distance(a.pos, friendly.pos) - distance(b.pos, friendly.pos))[0] || null;
+    return state.units.filter(u => u.alive && isFoe(u.owner, state.activePlayer)).sort((a,b) => distance(a.pos, friendly.pos) - distance(b.pos, friendly.pos))[0] || null;
   }
-  return state.units.find(u => u.alive && u.owner !== state.activePlayer) || null;
+  return state.units.find(u => u.alive && isFoe(u.owner, state.activePlayer)) || null;
 }
 
 function v072UpdateInspectPanels() {
@@ -12477,9 +12483,9 @@ if (typeof v072BestFriendlyInspect === "function") {
 }
 if (typeof v072BestEnemyInspect === "function") {
   v072BestEnemyInspect = function() {
-    const selected = state.units.find(u => u.id === selectedUnitId && u.alive && u.owner !== state.activePlayer);
+    const selected = state.units.find(u => u.id === selectedUnitId && u.alive && isFoe(u.owner, state.activePlayer));
     if (selected) { v072LastEnemyInspectId = selected.id; return selected; }
-    return state.units.find(u => u.id === v072LastEnemyInspectId && u.alive && u.owner !== state.activePlayer) || null;
+    return state.units.find(u => u.id === v072LastEnemyInspectId && u.alive && isFoe(u.owner, state.activePlayer)) || null;
   };
 }
 
@@ -12818,9 +12824,9 @@ function v074UpdateCombatRail() {
   let enemy = null;
   if (typeof v072BestEnemyInspect === "function") enemy = v072BestEnemyInspect();
   if (!enemy && selected) {
-    enemy = state.units.filter(u => u.alive && u.owner !== selected.owner).sort((a,b) => distance(a.pos, selected.pos) - distance(b.pos, selected.pos))[0] || null;
+    enemy = state.units.filter(u => u.alive && isFoe(u.owner, selected.owner)).sort((a,b) => distance(a.pos, selected.pos) - distance(b.pos, selected.pos))[0] || null;
   }
-  if (selected && enemy && selected.owner === state.activePlayer && enemy.owner !== state.activePlayer && typeof v072CombatForecastHtml === "function") {
+  if (selected && enemy && selected.owner === state.activePlayer && isFoe(enemy.owner, state.activePlayer) && typeof v072CombatForecastHtml === "function") {
     body.className = "";
     body.innerHTML = v072CombatForecastHtml(selected, enemy);
   } else {
@@ -13772,7 +13778,7 @@ function v079FriendlyUnitForCard() {
 function v079EnemyUnitForCard() {
   if (typeof v072BestEnemyInspect === "function") return v072BestEnemyInspect();
   const friendly = v079FriendlyUnitForCard();
-  const enemies = state?.units?.filter(u => u.alive && u.owner !== state.activePlayer) || [];
+  const enemies = state?.units?.filter(u => u.alive && isFoe(u.owner, state.activePlayer)) || [];
   if (friendly) enemies.sort((a,b) => distance(a.pos, friendly.pos) - distance(b.pos, friendly.pos));
   return enemies[0] || null;
 }
@@ -14007,7 +14013,7 @@ function v080FriendlyUnit() {
 function v080EnemyUnit() {
   if (typeof v072BestEnemyInspect === "function") return v072BestEnemyInspect();
   const friendly = v080FriendlyUnit();
-  const enemies = state?.units?.filter(u => u.alive && u.owner !== state.activePlayer) || [];
+  const enemies = state?.units?.filter(u => u.alive && isFoe(u.owner, state.activePlayer)) || [];
   if (friendly) enemies.sort((a,b) => distance(a.pos, friendly.pos) - distance(b.pos, friendly.pos));
   return enemies[0] || null;
 }
@@ -14034,7 +14040,7 @@ function v080MoveThreatAndCombat() {
   if (combatBody) {
     const selected = state?.units?.find(u => u.id === selectedUnitId && u.alive) || null;
     const enemy = v080EnemyUnit();
-    if (selected && enemy && selected.owner === state.activePlayer && enemy.owner !== state.activePlayer && typeof v072CombatForecastHtml === "function") {
+    if (selected && enemy && selected.owner === state.activePlayer && isFoe(enemy.owner, state.activePlayer) && typeof v072CombatForecastHtml === "function") {
       combatBody.innerHTML = v072CombatForecastHtml(selected, enemy);
     } else {
       combatBody.textContent = "Select your unit and inspect an enemy to preview final damage, retaliation, and leader lethal.";
@@ -15137,16 +15143,16 @@ function v086FriendlyUnit() {
 
 function v086EnemyUnit() {
   const remembered = v086UnitById(v086EnemyInspectId);
-  if (remembered && remembered.owner !== state.activePlayer) return remembered;
+  if (remembered && isFoe(remembered.owner, state.activePlayer)) return remembered;
 
   const selected = typeof selectedUnit === "function" ? selectedUnit() : null;
-  if (selected && selected.alive && selected.owner !== state.activePlayer) {
+  if (selected && selected.alive && isFoe(selected.owner, state.activePlayer)) {
     v086EnemyInspectId = selected.id;
     return selected;
   }
 
   const friendly = v086FriendlyUnit();
-  const enemies = v086LiveUnits().filter(u => u.owner !== state.activePlayer);
+  const enemies = v086LiveUnits().filter(u => isFoe(u.owner, state.activePlayer));
   if (friendly) enemies.sort((a,b) => distance(a.pos, friendly.pos) - distance(b.pos, friendly.pos));
   const enemy = enemies[0] || null;
   if (enemy) v086EnemyInspectId = enemy.id;

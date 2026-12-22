@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.168.0 — Co-op: 2 v 2
+
+- **Teams.** With 4 players, Match Setup has a new **Teams** choice: *2 v 2: Players 1 & 2 vs
+  Players 3 & 4*. Teammates sit side by side on the board. Any seat can be a bot, so you can
+  play with a bot partner, or with a friend against two bots.
+- **Online co-op.** Create a room with *Co-op: 2 players vs 2 bots*. A friend joins with the
+  code, and you both face two bots, run from the host's browser.
+- **Team rules.** A teammate is never an enemy: you can't attack their Units, enemy Spells
+  can't target them, and splash damage (Cleave, Pierce, blasts, slams, burning) spares them.
+  Your own "your Units" effects still only touch your own Units. A fallen Leader is out, but
+  their partner fights on; the match ends when one team has no Leaders left.
+- The seat strip shows each player's team. The victory screen names both winners, and both
+  teammates see Victory.
+- Bots play as a team: they don't take their partner's Wells and count a teammate's win as their own.
+- This is groundwork for co-op Harvest Run.
+
 ## v0.167.4 — What AP means, on hover
 
 - Hovering any "AP" label (unit panels, the selected-unit card, the AP numbers on the board)

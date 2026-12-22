@@ -398,7 +398,7 @@
         return !isPlayableCell(n) || (there && there.owner === owner && !group.includes(there));
       });
       if (halted) break;
-      const inPath = [...new Set(dests.map((n) => unitAt(n)).filter((e) => e && e.alive && e.owner !== owner))];
+      const inPath = [...new Set(dests.map((n) => unitAt(n)).filter((e) => e && e.alive && isFoe(e.owner, owner)))];
       let blocked = false;
       for (const foe of inPath) {
         const back = addHex(foe.pos, dir);

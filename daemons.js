@@ -232,11 +232,11 @@
     if (!lord) return;
     const tiles = allCells().filter((h) => distance(h, lord.pos) <= 2 && canBurn(h) && !isAflame(h));
     if (!tiles.length) return;
-    const foes = state.units.filter((u) => u.alive && u.owner !== playerId);
+    const foes = state.units.filter((u) => u.alive && isFoe(u.owner, playerId));
     const occupant = (h) => state.units.find((u) => u.alive && sameHex(u.pos, h));
     const score = (h) => {
       const here = occupant(h);
-      if (here && here.owner !== playerId) return 100 - here.health;
+      if (here && isFoe(here.owner, playerId)) return 100 - here.health;
       if (here && (here.type === "Leader" || !hasKeyword(here, "Flameborn"))) return -100; // never its own seat: no free Leader healing
       if (here) return 30; // a Flameborn ally that will heal
       const nearest = foes.reduce((m, f) => Math.min(m, distance(h, f.pos)), 99);
@@ -288,7 +288,7 @@
       for (const wish of dying) {
         if (wish.unit.alive) continue;
         if (wish.blast > 0) {
-          const hit = state.units.filter((u) => u.alive && u.owner !== wish.unit.owner && distance(u.pos, wish.pos) === 1);
+          const hit = state.units.filter((u) => u.alive && isFoe(u.owner, wish.unit.owner) && distance(u.pos, wish.pos) === 1);
           log(`${wish.unit.name}'s Last Wish explodes${hit.length ? "" : ", but no enemy is next to it"}.`);
           for (const target of hit) dealDamage(null, target, wish.blast, `${wish.unit.name} Last Wish damage`);
         }
@@ -349,7 +349,7 @@
     }
     if (kind === "area" && effect.igniteAll) {
       const caster = state.activePlayer;
-      const tiles = [target, ...state.units.filter((u) => u.alive && u !== target && u.owner !== caster && distance(u.pos, target.pos) <= Number(effect.radius || 1))]
+      const tiles = [target, ...state.units.filter((u) => u.alive && u !== target && isFoe(u.owner, caster) && distance(u.pos, target.pos) <= Number(effect.radius || 1))]
         .map((u) => ({ ...u.pos }));
       const result = previousResolveSingle.apply(this, arguments);
       tiles.forEach((t) => ignite(t, null));
@@ -507,13 +507,13 @@
   // ---- Playtest Bot ---------------------------------------------------------------------------
   const isDaemonSpell = (card, id) => card?.id === id;
   function foesNear(pos, owner, radius = 1) {
-    return state.units.filter((u) => u.alive && u.owner !== owner && distance(u.pos, pos) <= radius).length;
+    return state.units.filter((u) => u.alive && isFoe(u.owner, owner) && distance(u.pos, pos) <= radius).length;
   }
   function sacrificeValue(u, owner) {
     if (u.type === "Leader") return -1;
     const blast = keywordValue(u, "LastWishBlast", 0);
     const inferno = hasKeyword(u, "LastWishInferno");
-    const adjacent = state.units.filter((e) => e.alive && e.owner !== owner && distance(e.pos, u.pos) === 1).length;
+    const adjacent = state.units.filter((e) => e.alive && isFoe(e.owner, owner) && distance(e.pos, u.pos) === 1).length;
     if (!adjacent) return -1;
     return adjacent * (blast + (inferno ? 1 : 0));
   }
@@ -527,7 +527,7 @@
       for (const t of area) {
         const u = state.units.find((v) => v.alive && sameHex(v.pos, t));
         if (!u) continue;
-        if (u.owner !== owner) score += 2;
+        if (isFoe(u.owner, owner)) score += 2;
         else score += hasKeyword(u, "Flameborn") ? 1 : -2;
       }
       if (!best || score > best.score) best = { h, score };
@@ -568,7 +568,7 @@
       if (wantsToTrade(attacker) && v065CombatForecast(attacker, target)?.attackerDies) {
         score += 70; // undo the usual suicide penalty
         const blast = keywordValue(attacker, "LastWishBlast", 0);
-        if (blast) score += 10 * blast * state.units.filter((u) => u.alive && u.owner !== attacker.owner && distance(u.pos, attacker.pos) === 1).length;
+        if (blast) score += 10 * blast * state.units.filter((u) => u.alive && isFoe(u.owner, attacker.owner) && distance(u.pos, attacker.pos) === 1).length;
       }
       return score;
     };
@@ -607,7 +607,7 @@
       const score = (h) => [h, ...neighbors(h)].reduce((s, t) => {
         const u = state.units.find((v) => v.alive && sameHex(v.pos, t));
         if (!u) return s;
-        return s + (u.owner !== owner ? 2 : hasKeyword(u, "Flameborn") ? 1 : -2);
+        return s + (isFoe(u.owner, owner) ? 2 : hasKeyword(u, "Flameborn") ? 1 : -2);
       }, 0);
       return [...tiles].sort((a, b) => score(b) - score(a))[0];
     }
@@ -632,7 +632,7 @@
       escapeTried.add(`${turnKey}:${unit.id}`);
       try {
         selectUnit(unit.id);
-        const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+        const foes = state.units.filter((u) => u.alive && isFoe(u.owner, owner));
         const safe = [...(legalCache.moves || [])].filter((h) => !isAflame(h) || state.flames[key(h.q, h.r)]?.by === owner);
         if (!safe.length) continue;
         const danger = (h) => (typeof v060ProjectedThreatScore === "function" ? v060ProjectedThreatScore(h, owner) : 0);

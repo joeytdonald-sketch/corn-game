@@ -150,7 +150,7 @@
     const grave = state.players[owner]?.graveyard || [];
     const index = reviveChoice(owner, Number(effect.maxCost || 4));
     if (index < 0) { log(`${card.name}: no Unit costing ${effect.maxCost || 4} or less in the graveyard.`); return; }
-    const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+    const foes = state.units.filter((u) => u.alive && isFoe(u.owner, owner));
     const near = (h) => foes.reduce((m, f) => Math.min(m, distance(h, f.pos)), 99);
     const spot = neighbors(target.pos).filter((h) => isPlayableCell(h) && !unitAt(h) && terrainAt(h) !== Terrain.MOUNTAIN)
       .sort((a, b) => near(a) - near(b) || a.q - b.q || a.r - b.r)[0];

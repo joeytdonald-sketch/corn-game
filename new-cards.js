@@ -239,7 +239,7 @@
   function areaVictims(target, radius) {
     const caster = state.activePlayer;
     const centre = { ...target.pos };
-    const others = state.units.filter((u) => u.alive && u !== target && u.owner !== caster && distance(u.pos, centre) <= radius);
+    const others = state.units.filter((u) => u.alive && u !== target && isFoe(u.owner, caster) && distance(u.pos, centre) <= radius);
     return { centre, victims: [target, ...others] };
   }
   const previousResolveSingle = resolveSingleSpellEffect;
@@ -288,7 +288,7 @@
     if (!isArea(card) || !targets?.length) return previousChooseSpellTarget.apply(this, arguments);
     const radius = Number(card.effect?.radius || 1);
     const score = (t) => state.units
-      .filter((u) => u.alive && u.owner !== owner && distance(u.pos, t.pos) <= radius)
+      .filter((u) => u.alive && isFoe(u.owner, owner) && distance(u.pos, t.pos) <= radius)
       .reduce((sum, u) => sum + (u.type === "Leader" ? 3 : 2) + (u.attack || 0) * 0.3, 0);
     return [...targets].sort((a, b) => score(b) - score(a))[0];
   };
@@ -298,7 +298,7 @@
     const base = previousCardPriority.apply(this, arguments);
     if (!isArea(card) || typeof state === "undefined" || !state) return base;
     const owner = state.activePlayer;
-    const foes = state.units.filter((u) => u.alive && u.owner !== owner);
+    const foes = state.units.filter((u) => u.alive && isFoe(u.owner, owner));
     const best = foes.reduce((m, t) => Math.max(m, foes.filter((u) => distance(u.pos, t.pos) <= 1).length), 0);
     return best >= 2 ? base + 40 : -9999;
   };

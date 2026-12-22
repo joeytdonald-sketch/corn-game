@@ -253,7 +253,7 @@
   const factionOf = (seat) => state.players?.[seat]?.faction;
   const isDuneborn = (u) => !!u && (db[u.cardId]?.faction === F || window.LEADER_DB?.[u.cardId]?.faction === F || factionOf(u.owner) === F);
   const unitOn = (h) => state.units.find((u) => u.alive && sameHex(u.pos, h)) || null;
-  const foesOf = (owner) => state.units.filter((u) => u.alive && u.owner !== owner);
+  const foesOf = (owner) => state.units.filter((u) => u.alive && isFoe(u.owner, owner));
   const glass = () => (state.glassV160 = state.glassV160 || {});
   const cracked = () => (state.crackedV160 = state.crackedV160 || {});
   function isGlass(h) {
@@ -307,7 +307,7 @@
   function erodeScore(h, owner) {
     const u = unitOn(h);
     let s = 1;
-    if (u && u.owner !== owner) s += 5;
+    if (u && isFoe(u.owner, owner)) s += 5;
     const t = terrainAt(h);
     if (t === Terrain.WATER || t === Terrain.FLOOD) s += 4;
     else if (t === Terrain.FOREST) s += 3;
@@ -740,7 +740,7 @@
         const hurt = adjacentAllies(p).filter((a) => isDuneborn(a) && a.health < a.maxHealth).sort((a, b) => (a.health - a.maxHealth) - (b.health - b.maxHealth))[0];
         if (hurt) { log(`${p.name}'s Sand-Mend:`); healUnit(hurt, 1); }
       }
-      const lurkers = state.units.filter((u) => u.alive && u.owner !== playerId && hasKeyword(u, "Quicksand"));
+      const lurkers = state.units.filter((u) => u.alive && isFoe(u.owner, playerId) && hasKeyword(u, "Quicksand"));
       for (const v of state.units.filter((u) => u.alive && u.owner === playerId && isSand(u.pos))) {
         if (lurkers.some((l) => distance(l.pos, v.pos) === 1) && !v.statuses?.Root) {
           applyStatus(v, "Root", 0, 1);
@@ -840,7 +840,7 @@
         glass()[k(tile)] = { until: state.turnNumber + tuning.glassRounds, by: owner };
         log(`${card.name}: the Sand at (${tile.q},${tile.r}) fuses into Glass.`);
         const u = unitOn(tile);
-        if (u && u.owner !== owner) dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
+        if (u && isFoe(u.owner, owner)) dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
       } else if (effect.kind === "dune_drought") {
         const wet = allCells().filter((h) => distance(h, tile) <= Number(effect.radius || 2) && (terrainAt(h) === Terrain.WATER || terrainAt(h) === Terrain.FLOOD));
         const hit = foesOf(owner).filter((u) => wet.some((h) => sameHex(h, u.pos)));
