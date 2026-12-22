@@ -447,7 +447,7 @@
         if (chain) {
           delete byName[unit.name];
           for (const mv of chain) {
-            const dur = STEP_MS * mv.ap;
+            const dur = STEP_MS * mv.ap * (Number(settings.speed) || 1); // v0.165: Settings → animation speed
             const delay = settings.motion ? addSegment(unit.id, mv.from, mv.to, dur) : 0;
             for (let i = 0; i < mv.ap; i++) play("click", delay + (i * dur) / mv.ap / 1000);
             const land = terrainSound(mv.to);
@@ -496,6 +496,7 @@
       .sm-panel input[type=range] { flex: 1; accent-color: #d9a93e; }
       .sm-panel input[type=checkbox] { accent-color: #d9a93e; }
       .sm-panel .sm-title { font: 700 13px Georgia, serif; color: #ffe39a; }
+      .sm-panel .sm-more { all: unset; cursor: pointer; font-size: 12px; color: #ffe39a; text-decoration: underline; }
     `;
     document.head.appendChild(style);
     const box = document.createElement("div");
@@ -512,7 +513,8 @@
         <div class="sm-title">Sound and motion</div>
         <label><input type="checkbox" data-sm="sound"> Sound</label>
         <label>Volume <input type="range" min="0" max="1" step="0.05" data-sm="volume"></label>
-        <label><input type="checkbox" data-sm="motion"> Movement animation</label>`;
+        <label><input type="checkbox" data-sm="motion"> Movement animation</label>
+        <button type="button" class="sm-more" data-sm="more">All settings and keyword glossary</button>`;
     document.body.appendChild(panel);
     dock(box);
     setInterval(() => dock(box), 1500);
@@ -551,6 +553,7 @@
     volume.addEventListener("input", () => { settings.volume = +volume.value; if (settings.muted) settings.muted = false; applyVolume(); saveSettings(); icon(); });
     volume.addEventListener("change", () => play("thud"));
     motion.addEventListener("change", () => { settings.motion = motion.checked; saveSettings(); if (!settings.motion) paths.clear(); });
+    panel.querySelector('[data-sm="more"]').addEventListener("click", () => { panel.hidden = true; window.CornSettings?.open(); });
   }
 
   function dock(box) {
@@ -589,5 +592,7 @@
   }
 
   installControls();
-  window.CornSoundMotion = { version: VERSION, play, settings, update, history };
+  // v0.165: the Settings menu (settings.js) changes these and calls apply().
+  const apply = () => { applyVolume(); saveSettings(); };
+  window.CornSoundMotion = { version: VERSION, play, settings, update, history, apply };
 })();

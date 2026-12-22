@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.164.0";
+  const VERSION = "0.165.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -292,7 +292,7 @@
   const leaderMaxHealth = (leaderId) => Number(LEADER_DB[leaderId]?.health ?? 12);
 
   function newRun(opts) {
-    const seed = `run-${Math.random().toString(36).slice(2, 8)}`;
+    const seed = opts.seed || `run-${Math.random().toString(36).slice(2, 8)}`;
     const maxHp = leaderMaxHealth(opts.leader);
     run = migrate({
       v: 1, version: VERSION, seed, startedAt: new Date().toISOString(),
@@ -302,7 +302,7 @@
       act: 1, pos: null, map: [], screen: "draft",
       draft: { pick: 0, offer: null },
       reward: null, event: null, fight: null, shop: null, enchanting: null, picking: null, oathOffer: null,
-      stats: {}, history: []
+      stats: {}, history: [], daily: opts.daily || null
     });
     const bosses = bossOrder(run.acts, rand("bosses"));
     for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a, bosses[a - 1]));
@@ -1356,6 +1356,48 @@
     showOverlay();
     afterStop();
   }
+  // ---- score, run history and the daily run (v0.165) ------------------------------------------
+  function scoreOf(r, won) {
+    const st = r.stats || {};
+    const cleared = won ? r.acts : r.act - 1;
+    const lines = [
+      ["Fights won", st.fights || 0, 10],
+      ["Elites defeated", st.elites || 0, 25],
+      ["Bosses defeated", st.bosses || 0, 60],
+      ["Acts cleared", cleared, 50],
+      ["Health left", won ? Math.max(0, r.hp) : 0, 3],
+      ["Kernels left", Math.floor((r.kernels || 0) / 5), 1],
+      ["Run won", won ? 1 : 0, 200]
+    ];
+    let total = lines.reduce((t, [, n, pts]) => t + n * pts, 0);
+    // Heat multiplies everything; a longer run is worth more per act already.
+    const mult = 1 + 0.25 * (Number(r.heat) || 0);
+    total = Math.round(total * mult);
+    return { lines, mult, total };
+  }
+  const today = () => new Date().toISOString().slice(0, 10); // UTC, so it is the same day for everyone
+  // Everyone gets the same daily run: the same Leader, map, fights and card offers.
+  function dailyOpts(date = today()) {
+    const r = rng(`daily|${date}`);
+    const faction = FACTIONS[Math.floor(r() * FACTIONS.length)];
+    const leaders = activeLeaders(faction);
+    const leader = leaders[Math.floor(r() * leaders.length)];
+    return { faction, leader: leader.id, radius: 4, acts: 3, perAct: 4, level: "normal", heat: 0, seed: `daily-${date}`, daily: date };
+  }
+  function recordRun(won) {
+    const sc = scoreOf(run, won);
+    run.score = sc.total;
+    const entry = { date: (run.endedAt || "").slice(0, 10), leader: run.leader, faction: run.faction, won, act: run.act, acts: run.acts, heat: run.heat || 0, score: sc.total, daily: run.daily || null };
+    profile.history = [entry, ...(Array.isArray(profile.history) ? profile.history : [])].slice(0, 15);
+    if (sc.total > (profile.bestScore || 0)) { profile.bestScore = sc.total; run.newBest = true; }
+    if (run.daily) {
+      profile.daily = profile.daily || {};
+      const was = profile.daily[run.daily];
+      if (!was || sc.total > was.score) profile.daily[run.daily] = { score: sc.total, won };
+      // Keep a month of daily results.
+      for (const d of Object.keys(profile.daily).sort().slice(0, -31)) delete profile.daily[d];
+    }
+  }
   function endRun(won) {
     run.screen = won ? "won" : "over";
     if (!won) run.hp = 0;
@@ -1365,8 +1407,10 @@
       profile.bestAct = Math.max(profile.bestAct, won ? run.acts : run.act - 1);
       if (won) {
         profile.wins += 1;
-        if (run.acts >= 2 && run.heat >= profile.heat && profile.heat < 3) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
+        // A daily run is the same for everyone, so it doesn't unlock Heat.
+        if (!run.daily && run.acts >= 2 && run.heat >= profile.heat && profile.heat < 3) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
       }
+      recordRun(won);
       saveProfile();
     }
     save();
@@ -1514,6 +1558,17 @@
     #hrOverlay .hr-map { border-radius: 10px; box-shadow: 0 6px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(214,172,84,.4); }
     #hrOverlay .hr-region-name { font: italic 700 15px Georgia, serif; fill: #fbf0d0; paint-order: stroke; stroke: #120c05; stroke-width: 4px; letter-spacing: .06em; opacity: .9; pointer-events: none; }
     #hrOverlay .hr-node-tag { font: 700 11px system-ui, sans-serif; fill: #fff3cf; paint-order: stroke; stroke: #120c05; stroke-width: 3.5px; pointer-events: none; }
+    #hrOverlay .hr-score { margin: 12px auto; max-width: 420px; text-align: left; }
+    #hrOverlay .hr-score h3 { margin: 0 0 6px; } #hrOverlay .hr-score h3 b { color: #f6d77a; font-size: 26px; }
+    #hrOverlay .hr-score .hr-best { font: 700 13px system-ui; color: #1b1308; background: #f6d77a; padding: 2px 8px; border-radius: 10px; vertical-align: middle; }
+    #hrOverlay .hr-score table, #hrOverlay .hr-history table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    #hrOverlay .hr-score td, #hrOverlay .hr-history td, #hrOverlay .hr-history th { padding: 3px 6px; border-bottom: 1px solid rgba(214,172,84,.18); }
+    #hrOverlay .hr-score td:nth-child(n+2) { text-align: right; }
+    #hrOverlay .hr-history { margin: 14px auto 0; max-width: 620px; text-align: left; } #hrOverlay .hr-history summary { cursor: pointer; color: #f6d77a; font-weight: 700; }
+    #hrOverlay .hr-history th { text-align: left; color: #f6d77a; }
+    #hrOverlay .hr-daily { display: flex; gap: 14px; align-items: center; max-width: 620px; margin: 18px auto 0; padding: 12px 14px; text-align: left; border-radius: 12px; border: 1px solid rgba(246,215,122,.5); background: rgba(60,44,16,.55); }
+    #hrOverlay .hr-daily img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 2px solid #f6d77a; flex: none; }
+    #hrOverlay .hr-daily p { margin: 4px 0 8px; font-size: 13.5px; }
     #hrOverlay .hr-regions { display: grid; gap: 6px; margin-top: 10px; text-align: left; font-size: 13px; }
     #hrOverlay .hr-regions > div { display: flex; align-items: center; gap: 8px; }
     #hrOverlay .hr-regions i { flex: none; width: 30px; height: 20px; border-radius: 4px; background-size: cover; border: 1px solid rgba(214,172,84,.5); }
@@ -1620,7 +1675,9 @@
         return `<button type="button" class="hr-leader ${l.id === s.leader ? "on" : ""}" data-hr-leader="${esc(l.id)}">${art ? `<img src="${esc(art)}" alt="">` : ""}${esc(l.name)}<br><small>Health ${esc(l.health ?? 12)}</small></button>`;
       }).join("")}</div>
       <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
-      <div class="hr-records">Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
+      ${dailyHtml()}
+      ${historyHtml()}
+      <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
   }
   function viewDraft() {
@@ -1685,7 +1742,7 @@
     };
     const present = [...new Set(rows.flat().map((st) => st.region).filter(Boolean))];
     const defs = `<defs>
-      ${Object.entries(REGIONS).map(([id, g]) => `<pattern id="hrTex_${id}" patternUnits="userSpaceOnUse" width="256" height="256"><rect width="256" height="256" fill="${g.color}"/><image href="${SCENE(g.tex).replace(".png", ".webp")}" width="256" height="256" preserveAspectRatio="xMidYMid slice"/></pattern>`).join("")}
+      ${Object.entries(REGIONS).map(([id, g]) => `<pattern id="hrTex_${id}" patternUnits="userSpaceOnUse" width="256" height="256"><rect width="256" height="256" fill="${g.color}"/><image href="${SCENE(g.tex).replace(".png", `.webp?v=${VERSION}`)}" width="256" height="256" preserveAspectRatio="xMidYMid slice"/></pattern>`).join("")}
       <filter id="hrRagged" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="${run.act * 7}"/><feDisplacementMap in="SourceGraphic" scale="34"/></filter>
       <radialGradient id="hrVignette" cx="50%" cy="50%" r="70%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#0b0805" stop-opacity=".85"/></radialGradient>
     </defs>`;
@@ -1721,7 +1778,7 @@
       <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
       <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${land}${lines}${nodes}</svg>
       <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
-      <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", ".webp")});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
+      <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
@@ -1805,10 +1862,32 @@
         <button type="button" class="ghost" data-hr-go="map">Leave</button>
       </div></div></div>`;
   }
+  function scoreHtml(won) {
+    const sc = scoreOf(run, won);
+    return `<div class="hr-score"><h3>Score <b>${sc.total}</b>${run.newBest ? ` <span class="hr-best">New best!</span>` : ""}</h3>
+      <table>${sc.lines.filter(([, n]) => n).map(([label, n, pts]) => `<tr><td>${esc(label)}</td><td>${n} × ${pts}</td><td>${n * pts}</td></tr>`).join("")}
+      ${sc.mult > 1 ? `<tr><td>Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
+      <p class="hr-sub">${run.daily ? `Daily run of ${esc(run.daily)}. Your best today: ${profile.daily?.[run.daily]?.score ?? sc.total}. ` : ""}Best ever: ${profile.bestScore || sc.total}.</p></div>`;
+  }
+  function historyHtml() {
+    const list = Array.isArray(profile.history) ? profile.history : [];
+    if (!list.length) return "";
+    return `<details class="hr-history"><summary>Recent runs (${list.length})</summary><table><tr><th>Date</th><th>Leader</th><th>Result</th><th>Score</th></tr>
+      ${list.map((h) => `<tr><td>${esc(h.date)}${h.daily ? " · daily" : ""}</td><td>${esc((LEADER_DB[h.leader]?.name || h.leader || "").split(",")[0])}</td><td>${h.won ? `Won (${plural(h.acts, "act")})` : `Fell in Act ${h.act}`}${h.heat ? ` · Heat ${h.heat}` : ""}</td><td>${h.score}</td></tr>`).join("")}</table></details>`;
+  }
+  function dailyHtml() {
+    const d = dailyOpts();
+    const l = LEADER_DB[d.leader];
+    const mine = profile.daily?.[d.daily];
+    return `<div class="hr-daily"><img src="${esc(`assets/art/leaders/portraits/${d.leader}.png`)}" alt=""><div><b>Daily run · ${esc(d.daily)}</b>
+      <p>Today everyone plays <b>${esc(l?.name || d.leader)}</b> (${esc(d.faction)}) on the same map, with the same fights and card offers: 3 acts, normal bot.${mine ? ` Your best today: <b>${mine.score}</b>.` : ""}</p>
+      <button type="button" data-hr-go="daily">Play today's run</button></div></div>`;
+  }
   function viewEnd(won) {
     return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
+      ${scoreHtml(won)}
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
@@ -1953,6 +2032,7 @@
       newRun({ ...setupState });
       return view();
     }
+    if (go === "daily") { newRun(dailyOpts()); return view(); }
     if (go === "close") { hideOverlay(); window.CornTitle?.show(); return; }
     if (go === "map") { afterStop(); return; }
     if (go === "abandon") {
@@ -1996,7 +2076,7 @@
     open: openRun,
     newRun: (opts) => { newRun({ ...setupState, ...opts }); view(); return run; },
     draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
-    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder,
+    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, REGIONS,
     EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
   };
 })();

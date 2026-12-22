@@ -34,9 +34,9 @@
     hard: { label: "Hard", depth: 3, beam: 5, reply: true, replyCandidates: 4, noise: 0, budgetMs: 800 }
   };
   const PERSONALITIES = {
-    tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60 },
-    rusher: { label: "Rusher", myLeader: 11, enemyLeader: 26, material: 0.8, threat: 2.8, lethalRisk: 240, pressure: 2.6, advance: 0.9, wells: 3, heart: 1.5, hand: 1.6, mana: 0.4, kill: 90 },
-    warden: { label: "Warden", myLeader: 18, enemyLeader: 12, material: 1.1, threat: 5, lethalRisk: 420, pressure: 0.8, advance: 0.15, wells: 9, heart: 6, hand: 2.2, mana: 0.7, kill: 50 }
+    tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60, exposure: 0.6 },
+    rusher: { label: "Rusher", myLeader: 11, enemyLeader: 26, material: 0.8, threat: 2.8, lethalRisk: 240, pressure: 2.6, advance: 0.9, wells: 3, heart: 1.5, hand: 1.6, mana: 0.4, kill: 90, exposure: 0.3 },
+    warden: { label: "Warden", myLeader: 18, enemyLeader: 12, material: 1.1, threat: 5, lethalRisk: 420, pressure: 0.8, advance: 0.15, wells: 9, heart: 6, hand: 2.2, mana: 0.7, kill: 50, exposure: 0.8 }
   };
   // legalCache lists a click can come from. The others (attackRange, spellRange…) only draw rings.
   const CLICK_KEYS = ["moves", "attacks", "spawns", "cardTargets", "cardSources", "spellTileTargets", "absorbTargets"];
@@ -329,6 +329,21 @@
 
     for (const u of mine) if (u.type !== "Leader") score += unitWorth(u) * w.material;
     for (const u of foes) if (u.type !== "Leader") score -= unitWorth(u) * w.material;
+
+    // v0.165 (real games: the bot lost 2–3 Units for each kill): a Unit the enemy can kill
+    // next turn is mostly lost already, unless it takes something with it. Count the best
+    // attacker in reach in full and the others at half (they can't all reach the same hex).
+    const hitters = foes.filter((u) => (u.attack || 0) > 0 && !u.statuses?.Stun);
+    for (const u of mine) {
+      if (u.type === "Leader") continue;
+      const hits = hitters.filter((e) => dist(e.pos, u.pos) <= (e.move || 0) + (e.range || 1)).map(attackOf).sort((a, b) => b - a);
+      if (!hits.length) continue;
+      const blocked = Math.min(Math.floor((hits[0] || 0) / 2), (u.armour || u.keywords?.Armour || 0) + (u.shield || u.keywords?.Shield || 0));
+      const incoming = hits[0] - blocked + hits.slice(1).reduce((t, h) => t + h * 0.5, 0);
+      const worth = unitWorth(u) * w.material;
+      if (incoming >= (u.health || 1)) score -= worth * (w.exposure ?? 0.6);
+      else score -= worth * (w.exposure ?? 0.6) * 0.25 * (incoming / (u.health || 1));
+    }
 
     // Danger to my Leader next turn: what can reach it, plus burn spells in their hands.
     let threat = reachDamage(foes.filter((u) => u.type !== "Leader" || (u.attack || 0) > 0), myLeader);

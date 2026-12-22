@@ -12,6 +12,31 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.165.0 — Named opponents, settings, music, glossary, daily run, turn timer
+
+- **Named opponents.** With "Play against bot" on, Match Setup shows a gallery of the 12 Leaders.
+  Picking one sets the bot's faction, Leader, deck and play style (Warden, Tactician or Rusher),
+  and they talk a little during the match.
+- **Smarter bot.** Before it moves forward, the bot counts what the player could hit next turn
+  and avoids leaving Units where they would die for nothing.
+- **Settings menu** (title screen, Match Setup, and the sound button in a match): sound effects
+  and music on/off and volume, movement animation and its speed, the End Turn reminder, and
+  How to play.
+- **Music**, generated in the browser like the sound effects: a theme for the menus and one for
+  each faction.
+- **Keyword glossary**: every keyword, status and terrain rule, searchable. Open it from
+  Settings or press `?` anywhere.
+- **Harvest Run score and history.** The end of a run shows a score breakdown (Heat multiplies
+  it), your best score, and your last 15 runs.
+- **Daily run.** Once a day everyone gets the same run: the same Leader, map, fights and card
+  offers. It shows your best score for the day and doesn't unlock Heat.
+- **Turn timer** (optional, in Match Setup's Rules): 60 seconds to 3 minutes. When time runs
+  out the turn ends; online, the active player's own game ends it. Bots are never timed.
+- **Rematch online.** The host gets a Rematch button at the end of an online match: everyone
+  goes back to the room and the same match starts again once all seats are ready.
+- Art backdrops behind Match Setup, the online waiting room and My Decks.
+- New region art now loads with a version number, so a stale cached copy can't hide it.
+
 ## v0.164.0 — Harvest Run regions and War Standards
 
 **Harvest Run**

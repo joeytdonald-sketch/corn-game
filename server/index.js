@@ -79,6 +79,8 @@ const PUBLIC_ROOT_FILES = new Set([
   "/harvest-run.js",
   "/title-screen.js",
   "/match-screens.js",
+  "/opponents.js",
+  "/settings.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",
@@ -565,7 +567,7 @@ export function createServer(options = {}) {
           for (const connection of roomManager.connections(result.roomCode)) {
             const viewer = socketMembership.get(connection)?.assignedPlayer;
             if (!viewer) continue;
-            sendJson(connection, { type: "LOBBY_RESET", by: result.player, ...roomManager.membershipResult(room, viewer, true) });
+            sendJson(connection, { type: "LOBBY_RESET", by: result.player, rematch: message.rematch === true, ...roomManager.membershipResult(room, viewer, true) });
           }
           broadcastStatus(result.roomCode);
           break;

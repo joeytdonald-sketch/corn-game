@@ -273,11 +273,34 @@
     const message = { type: "RESET_LOBBY", roomCode: online.roomCode, clientId: online.clientId };
     if (options && Number.isInteger(options.seatCount)) message.seatCount = options.seatCount;
     if (options && Array.isArray(options.botSeats)) message.botSeats = options.botSeats;
+    if (options && options.rematch) message.rematch = true;
     try { send(message); return true; } catch (error) { setNotice(error.message || "Couldn't reach the room.", "error"); return false; }
   }
   function backToRoom() {
     if (!matchOver()) return;
     resetLobby(null);
+  }
+  // v0.165: Rematch = back to the room, then the host starts again with the same players,
+  // Leaders and decks as soon as every seat is back and ready.
+  function rematch() {
+    if (!matchOver() || online.assignedPlayer !== "P1") return;
+    online.rematchPending = true;
+    if (!resetLobby({ rematch: true })) online.rematchPending = false;
+  }
+  function startRematchWhenReady(triesLeft) {
+    if (!online.active || online.roomStarted || online.assignedPlayer !== "P1") { online.rematchPending = false; return; }
+    if (online.allSeatsReady && online.connected && !online.pendingAction) {
+      online.rematchPending = false;
+      const start = byId("setupStartBtn");
+      if (start) start.click();
+      return;
+    }
+    if (triesLeft <= 0) {
+      online.rematchPending = false;
+      setNotice("Rematch: not every player is back yet. Start the match when they are.", "connected");
+      return;
+    }
+    setTimeout(function () { startRematchWhenReady(triesLeft - 1); }, 500);
   }
   function handleLobbyReset(message) {
     online.pendingAction = null;
@@ -286,10 +309,13 @@
     document.getElementById("vicScreen")?.remove();
     handleRoomAssignment(message);
     online.notice = online.assignedPlayer === "P1"
-      ? "Back in room " + online.roomCode + ". Change the players if you like, then start the next match."
-      : (message.by || "The host") + " brought everyone back to room " + online.roomCode + ". Pick your deck; the host starts the next match.";
+      ? (online.rematchPending ? "Rematch: starting as soon as everyone is back in room " + online.roomCode + "." : "Back in room " + online.roomCode + ". Change the players if you like, then start the next match.")
+      : message.rematch
+        ? (message.by || "The host") + " asked for a rematch: the same match starts again in a moment."
+        : (message.by || "The host") + " brought everyone back to room " + online.roomCode + ". Pick your deck; the host starts the next match.";
     online.noticeState = "connected";
     refreshOnlineUi();
+    if (online.rematchPending && online.assignedPlayer === "P1") setTimeout(function () { startRematchWhenReady(30); }, 600);
   }
   function decorateVictoryScreen() {
     const vic = document.getElementById("vicScreen");
@@ -299,9 +325,16 @@
     const actions = vic.querySelector(".vic-actions");
     if (!actions) return;
     if (online.assignedPlayer === "P1") {
+      const again = document.createElement("button");
+      again.type = "button";
+      again.className = "vic-room vic-rematch-online";
+      again.textContent = "Rematch";
+      again.title = "Play again in this room with the same players, Leaders and decks.";
+      again.addEventListener("click", rematch);
+      actions.prepend(again);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "vic-room";
+      button.className = "vic-room ghost";
       button.textContent = "Back to room " + online.roomCode;
       button.title = "Bring every player back to this room for another match. You can change the number of players there.";
       button.addEventListener("click", backToRoom);
@@ -1614,6 +1647,7 @@
     leaveRoom: leaveRoom,
     closeRoom: closeRoom,
     resetLobby: resetLobby,
+    rematch: rematch,
     backToRoom: backToRoom,
     reconnect: reconnectNow,
     // v0.145: send a state change made outside a click (the host's match start
@@ -1622,6 +1656,8 @@
     send: function (message) { return send(message); },
     // v0.157: the host starts the next game of a best-of-3 after a win, whoever's turn it was.
     commitSeries: function () { commitState("series-next", online.assignedPlayer); },
+    // v0.165: the turn timer ran out on this player's own turn (match-screens.js ended it).
+    commitTimedOut: function () { commitState("turn-timer", online.assignedPlayer); },
     // Whose screen this is: online, the assigned seat; against the bot, the
     // human seat; in pass-and-play, whoever is active (personal: false).
     turnView: function () {
