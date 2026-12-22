@@ -2,6 +2,24 @@
 
 The Duneborn faction: 2 Leaders, 22 Units (one is the Scarab token), 12 Spells and 3 Artifacts. Same style as `docs/art_prompts_v0_131.md`; run `python3 tools/build_midjourney_prompts.py v0_160` for the Midjourney-ready lines. Original desert fantasy: no names, creatures or costume details from other desert franchises.
 
+## Progress (2026-12-22)
+
+Midjourney ran out of Fast hours after 9 of 37 jobs (they refresh on 15 Jan 2027). Picks so far, as job id and image index (not yet saved into `assets/art`):
+
+| Card | Job | Pick | Note |
+| --- | --- | --- | --- |
+| Sehkara, Mother of Hydras | 5208c32b-e4d6-40d0-8539-a407a765c83b | 1 | Face hidden in all four: redo as a close-up bust |
+| Yusef, Sand Seer | 26547fd9-d369-46cd-8049-b8f80c25a802 | 3 | |
+| Hydra Hatchling | f81524cd-0ab4-4a00-9625-8cb90c7b3487 | 1 | |
+| Dune Skitter | 766074c2-1053-4ea5-9f2b-210826b64896 | 1 | |
+| Scarab Swarm | 07bb61e3-a564-4bd0-ad9f-9a0f2bc74b88 | 1 | Reads as one big beetle more than a swarm |
+| Scarab | 21cb0c27-9248-4718-a09d-5f5edb3569fe | 3 | |
+| Sand Wurmling | 8d068a6a-170b-4f14-806f-71a781dd48bc | 0 | |
+| Dune Strider | f3b60848-db84-4dd0-90de-3ef90ea18447 | 3 | Mounts came out camel-like |
+| Twin-Headed Hydra | 4a2efb52-1f6f-4d57-a90c-2531dd7d73bb | 0 | |
+
+Still to make: #10 Dune Warden onwards (28 prompts).
+
 ### 1. Sehkara, Mother of Hydras (Duneborn Leader)
 
 - [ ] Save as `assets/art/leaders/dune_sehkara.png`
