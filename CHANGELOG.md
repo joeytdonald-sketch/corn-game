@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.167.3 — Random bot opponent
+
+- **Random opponent.** A 🎲 Random tile leads the "Choose your opponent" gallery. With it on,
+  a random opponent (any Leader except your own) is picked each time you press Start, so you
+  find out on the vs screen. The choice is remembered; picking a named opponent turns it off.
+
 ## v0.167.2 — Full screen from the main screen
 
 - A "Full screen" button in the top-right corner of the main screen. The F key still toggles full

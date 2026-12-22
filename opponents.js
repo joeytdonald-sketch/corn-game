@@ -41,6 +41,27 @@
     el.value = value;
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
+  // v0.167.3: "Random" picks an opponent when the match starts, so it's a surprise until the
+  // vs screen. Remembered between visits; picking a named opponent turns it off.
+  const RANDOM_KEY = "cornOpRandom";
+  let randomOn = localStorage.getItem(RANDOM_KEY) === "1";
+  function setRandom(on) {
+    randomOn = on;
+    localStorage.setItem(RANDOM_KEY, on ? "1" : "0");
+    sync();
+  }
+  function rollRandom() {
+    const mine = $("setupP1Leader")?.value;
+    const pool = list().filter((id) => id !== mine);
+    if (!pool.length) return;
+    choose(pool[Math.floor(Math.random() * pool.length)]);
+  }
+  // Roll just before Start reads the setup (capture phase runs before the button's own handler).
+  document.addEventListener("click", (e) => {
+    if (!randomOn || !e.target.closest?.("#setupStartBtn")) return;
+    if (!$("setupBotOpponent")?.checked || window.CornOnline?.session?.active) return;
+    rollRandom();
+  }, true);
   function choose(id) {
     const leader = LEADER_DB[id];
     const o = OPPONENTS[id];
@@ -58,13 +79,18 @@
     const box = document.createElement("section");
     box.id = "opGallery";
     box.innerHTML = `<h3>Choose your opponent</h3>
-      <div class="op-list">${list().map((id) => {
+      <div class="op-list"><button type="button" data-op-random="1" title="A random opponent, picked when the match starts">
+          <span class="op-dice">🎲</span><b>Random</b><small>Surprise me</small></button>${list().map((id) => {
         const l = LEADER_DB[id];
         return `<button type="button" data-op="${esc(id)}" title="${esc(l.name)} (${esc(l.faction)}). ${esc(STYLE_NOTE[OPPONENTS[id].style])}">
           <img src="${esc(portrait(id))}" alt="" loading="lazy"><b>${esc(l.name.split(",")[0])}</b><small>${esc(l.faction)} · ${esc(OPPONENTS[id].style[0].toUpperCase() + OPPONENTS[id].style.slice(1))}</small></button>`;
       }).join("")}</div>
       <p class="op-note"></p>`;
-    box.addEventListener("click", (e) => { const b = e.target.closest("[data-op]"); if (b) choose(b.dataset.op); });
+    box.addEventListener("click", (e) => {
+      if (e.target.closest("[data-op-random]")) { setRandom(!randomOn); return; }
+      const b = e.target.closest("[data-op]");
+      if (b) { randomOn = false; localStorage.setItem(RANDOM_KEY, "0"); choose(b.dataset.op); }
+    });
     grid.parentNode.insertBefore(box, grid);
     $("setupP2Leader")?.addEventListener("change", sync);
     $("setupBotOpponent")?.addEventListener("change", sync);
@@ -75,10 +101,11 @@
     if (!box) return;
     box.hidden = !$("setupBotOpponent")?.checked;
     const id = $("setupP2Leader")?.value;
-    for (const b of box.querySelectorAll("[data-op]")) b.classList.toggle("on", b.dataset.op === id);
+    for (const b of box.querySelectorAll("[data-op]")) b.classList.toggle("on", !randomOn && b.dataset.op === id);
+    box.querySelector("[data-op-random]")?.classList.toggle("on", randomOn);
     const o = OPPONENTS[id];
     const l = LEADER_DB[id];
-    box.querySelector(".op-note").textContent = o && l ? `${l.name}. ${STYLE_NOTE[o.style]}` : "";
+    box.querySelector(".op-note").textContent = randomOn ? "A random opponent is picked when the match starts." : o && l ? `${l.name}. ${STYLE_NOTE[o.style]}` : "";
   }
   const style = document.createElement("style");
   style.textContent = `
@@ -91,6 +118,8 @@
     #opGallery button img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 20%; border: 2px solid rgba(214,172,84,.5); }
     #opGallery button b { font: 700 12.5px Georgia, serif; line-height: 1.15; }
     #opGallery button small { font-size: 10.5px; opacity: .75; }
+    #opGallery .op-dice { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 32px; border: 2px dashed rgba(214,172,84,.6); background: rgba(60,44,16,.5); }
+    #opGallery button.on .op-dice { border-color: #f6d77a; border-style: solid; }
     #opGallery button:hover { border-color: #f6d77a; }
     #opGallery button.on { border-color: #f6d77a; background: rgba(120,90,30,.45) !important; box-shadow: 0 0 0 1px #f6d77a inset; }
     #opGallery button.on img { border-color: #f6d77a; }
