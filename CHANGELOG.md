@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.165.1 — Rematch button first
+
+- On the online end screen the host's Rematch button now comes before "Back to room".
+
 ## v0.165.0 — Named opponents, settings, music, glossary, daily run, turn timer
 
 - **Named opponents.** With "Play against bot" on, Match Setup shows a gallery of the 12 Leaders.

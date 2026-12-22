@@ -338,7 +338,7 @@
       button.textContent = "Back to room " + online.roomCode;
       button.title = "Bring every player back to this room for another match. You can change the number of players there.";
       button.addEventListener("click", backToRoom);
-      actions.prepend(button);
+      again.after(button);
     } else {
       const note = document.createElement("span");
       note.className = "vic-room";
