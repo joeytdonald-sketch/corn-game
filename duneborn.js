@@ -601,7 +601,7 @@
     id: "duneborn_starter", name: "Duneborn Starter Deck", faction: F, targetSize: 30, locked: true,
     description: "Turn the board to Sand, hide under it, and let the Hydras grow.",
     cardIds: [
-      ...x(3, "skitter"), ...x(2, "hydra_hatchling"), ...x(2, "scout"), ...x(2, "strider"), ...x(2, "sand_wurmling"),
+      ...x(2, "skitter"), ...x(1, "mirage_dancer"), ...x(2, "hydra_hatchling"), ...x(2, "scout"), ...x(2, "strider"), ...x(2, "sand_wurmling"),
       ...x(2, "twin_hydra"), ...x(2, "warden"), ...x(2, "salt_witch"), ...x(2, "desertify"), ...x(2, "swallowing_sands"),
       ...x(2, "shifting_dunes"), ...x(1, "three_hydra"), ...x(1, "burrowing_wyrm"), ...x(1, "sun_scorch"), ...x(2, "oasis_lost"), ...x(2, "read_the_dunes")
     ]
