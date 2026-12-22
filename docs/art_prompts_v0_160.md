@@ -4,11 +4,11 @@ The Duneborn faction: 2 Leaders, 22 Units (one is the Scarab token), 12 Spells a
 
 ## Progress (2026-12-22)
 
-Midjourney ran out of Fast hours after 9 of 37 jobs (they refresh on 15 Jan 2027). Picks so far, as job id and image index (not yet saved into `assets/art`):
+Midjourney ran out of Fast hours after 9 of 37 jobs (they refresh on 15 Jan 2027). Picks so far, as job id and image index (all 9 saved into `assets/art`):
 
 | Card | Job | Pick | Note |
 | --- | --- | --- | --- |
-| Sehkara, Mother of Hydras | 5208c32b-e4d6-40d0-8539-a407a765c83b | 1 | Face hidden in all four: redo as a close-up bust |
+| Sehkara, Mother of Hydras | 5208c32b-e4d6-40d0-8539-a407a765c83b | 1 | Face is clear at full size; portrait cut |
 | Yusef, Sand Seer | 26547fd9-d369-46cd-8049-b8f80c25a802 | 3 | |
 | Hydra Hatchling | f81524cd-0ab4-4a00-9625-8cb90c7b3487 | 1 | |
 | Dune Skitter | 766074c2-1053-4ea5-9f2b-210826b64896 | 1 | |
@@ -22,8 +22,8 @@ Still to make: #10 Dune Warden onwards (28 prompts).
 
 ### 1. Sehkara, Mother of Hydras (Duneborn Leader)
 
-- [ ] Save as `assets/art/leaders/dune_sehkara.png`
-- [ ] Crop portrait to `assets/art/leaders/portraits/dune_sehkara.png` (see `docs/art_framing_rules.md`)
+- [x] Save as `assets/art/leaders/dune_sehkara.png`
+- [x] Crop portrait to `assets/art/leaders/portraits/dune_sehkara.png` (see `docs/art_framing_rules.md`)
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Sehkara, Mother of Hydras: a tall regal desert matriarch in gold-scaled robes and a bronze serpent crown, standing among dunes, three sand-gold hydra heads coiling protectively over her shoulders, eggs half-buried in the sand at her feet.
@@ -31,8 +31,8 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 2. Yusef, Sand Seer (Duneborn Leader)
 
-- [ ] Save as `assets/art/leaders/dune_yusef.png`
-- [ ] Crop portrait to `assets/art/leaders/portraits/dune_yusef.png` (see `docs/art_framing_rules.md`)
+- [x] Save as `assets/art/leaders/dune_yusef.png`
+- [x] Crop portrait to `assets/art/leaders/portraits/dune_yusef.png` (see `docs/art_framing_rules.md`)
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Heroic Leader scene, the leader large in frame, face clearly visible, well lit and turned towards the viewer, not hidden by a helmet, hood, smoke or shadow. Subject: Yusef, Sand Seer: a lean grey-bearded desert seer in pale layered robes and a turquoise-beaded headwrap pushed back to show his face, holding a bronze staff topped with a glass sun-disc, sand swirling up into floating patterns around his raised hand, eyes bright gold.
@@ -40,7 +40,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 3. Hydra Hatchling (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_hydra_hatchling.png`
+- [x] Save as `assets/art/duneborn/dune_hydra_hatchling.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame, small hatchling no bigger than a dog. Subject: Hydra Hatchling: a small sand-gold hydra with two stubby heads hatching from a cracked bronze-speckled egg half-buried in a dune, hissing.
@@ -48,7 +48,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 4. Dune Skitter (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_skitter.png`
+- [x] Save as `assets/art/duneborn/dune_skitter.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Dune Skitter: a long-legged desert lizard the size of a hound, sand-coloured scales, racing across a dune ridge and leaving a trail of crumbling dry earth behind it.
@@ -56,7 +56,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 5. Scarab Swarm (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_scarab_swarm.png`
+- [x] Save as `assets/art/duneborn/dune_scarab_swarm.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Scarab Swarm: a churning cloud of hundreds of iridescent turquoise and gold scarab beetles pouring over a dune, one big scarab in front.
@@ -64,7 +64,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 6. Scarab (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_scarab.png`
+- [x] Save as `assets/art/duneborn/dune_scarab.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame, a single beetle large in frame. Subject: Scarab: one iridescent turquoise-and-gold scarab beetle on rippled sand, close-up, sunlight glinting on its shell.
@@ -72,7 +72,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 7. Sand Wurmling (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_sand_wurmling.png`
+- [x] Save as `assets/art/duneborn/dune_sand_wurmling.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Sand Wurmling: a young segmented sand wyrm the size of a horse bursting up out of a dune, ring of small teeth, sand cascading off its pale ochre hide.
@@ -80,7 +80,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 8. Dune Strider (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_strider.png`
+- [x] Save as `assets/art/duneborn/dune_strider.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Rider and mount, the whole mount in frame. Subject: Dune Strider: a veiled desert rider with a curved spear on a tall long-legged desert lizard mount, striding down a dune at sunset.
@@ -88,7 +88,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 9. Twin-Headed Hydra (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_twin_hydra.png`
+- [x] Save as `assets/art/duneborn/dune_twin_hydra.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Twin-Headed Hydra: a sand-gold desert hydra with two snarling serpent heads, scaled body coiled on a dune, bronze sheen on its scales.
