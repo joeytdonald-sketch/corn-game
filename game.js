@@ -1483,10 +1483,10 @@ function escapeHtml(str) {
 }
 function renderHeader() {
   const p = activePlayer();
-  turnLabel.textContent = state.winner ? `GAME WON — ${state.winner}` : `Turn ${state.turnNumber} — Active: ${state.activePlayer}`;
+  turnLabel.textContent = state.winner ? `GAME WON — ${seatLeaderName(state.winner)}` : `Turn ${state.turnNumber} — ${seatLeaderName(state.activePlayer).split(",")[0]}`;
   manaLabel.textContent = `Mana ${p.manaCurrent}/${p.manaMax} | Hand ${p.hand.length} | Deck ${p.deck.length} | Graveyard ${p.graveyard?.length || 0}`;
   if (winnerBannerEl) {
-    winnerBannerEl.textContent = state.winner ? `GAME WON — ${state.winner} wins!` : "";
+    winnerBannerEl.textContent = state.winner ? `GAME WON — ${seatLeaderName(state.winner)} wins!` : "";
     winnerBannerEl.classList.toggle("hidden", !state.winner);
   }
 }
@@ -3281,15 +3281,20 @@ selectCard = function(index) {
   }
   return v027PreviousSelectCard(index);
 };
+// v0.163: players see Leader names, not seat codes.
+function seatLeaderName(seat) {
+  const id = state?.players?.[seat]?.leaderId;
+  return (id && LEADER_DB[id]?.name) || seat;
+}
 function v027Concede() {
-  if (state.winner) return setMessage(`Game already over — ${state.winner} has won.`);
+  if (state.winner) return setMessage(`Game already over — ${seatLeaderName(state.winner)} has won.`);
   const loser = state.activePlayer;
   const winner = loser === "P1" ? "P2" : "P1";
-  if (!confirm(`${loser} concede the match? ${winner} will win.`)) return;
+  if (!confirm(`Concede the match as ${seatLeaderName(loser)}? ${seatLeaderName(winner)} will win.`)) return;
   state.winner = winner;
   log(`${loser} concedes. ${winner} wins!`);
   setMessage(`${loser} concedes — ${winner} wins!`);
-  v027ShowTurnBanner(`${winner} wins by concession`);
+  v027ShowTurnBanner(`${seatLeaderName(winner)} wins by concession`);
   bootRender();
 }
 function v027MatchSummaryHtml() {
@@ -6832,6 +6837,8 @@ function v052RefineDeveloperTools() {
 }
 
 function v052ShowFirstPlayOverlay() {
+  // v0.163: replaced by How to play (match-screens.js); this out-of-date popup no longer shows.
+  return;
   if (sessionStorage.getItem("cornGameV052FirstPlayDismissed") === "1") return;
   if (document.getElementById("firstPlayOverlay")) return;
   const overlay = document.createElement("div");

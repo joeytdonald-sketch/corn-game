@@ -75,7 +75,10 @@
 
   function createDraft(faction, seed) {
     const rand = rng(`${seed}|${faction}`);
-    const leaders = shuffle(CornLeaders.leadersFor(faction), rand).slice(0, 3);
+    // v0.163: only the active Leaders (archived ones are not offered anywhere else either).
+    const all = CornLeaders.leadersFor(faction);
+    const live = all.filter((id) => !window.LEADER_DB?.[id]?.archived);
+    const leaders = shuffle(live.length ? live : all, rand).slice(0, 3);
     return {
       faction, seed, rand,
       leaderOptions: leaders,

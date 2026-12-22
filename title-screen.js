@@ -61,6 +61,7 @@
       window.CornDecksScreen?.open();
       return;
     }
+    if (mode === "howto") { window.CornMatchScreens?.showHowTo(); return; }
     if (MODES.includes(mode)) setup(mode);
   }
 
@@ -90,18 +91,62 @@
     btn.textContent = "Main menu";
     btn.addEventListener("click", show);
     row.insertBefore(btn, row.firstChild);
+    const how = document.createElement("button");
+    how.id = "tsHowBtn";
+    how.type = "button";
+    how.textContent = "How to play";
+    how.addEventListener("click", () => window.CornMatchScreens?.showHowTo());
+    btn.insertAdjacentElement("afterend", how);
   }
   installMenuButton();
+
+  // ---- Advanced options (v0.163) ----------------------------------------------------------
+  // Seed, starting hand and Mana, A/B rule tests, the server address and the in-match
+  // developer drawers are for testing. They hide behind one switch, remembered here.
+  const ADV_KEY = "cornAdvancedOptions";
+  const advOn = () => localStorage.getItem(ADV_KEY) === "1" || new URLSearchParams(location.search).has("dev");
+  function tagAdvanced() {
+    const setupEl = $("setupScreen");
+    if (!setupEl) return;
+    const mark = (el) => el && el.classList.add("ts-adv");
+    mark($("setupTerrainSeed")?.closest("label"));
+    mark($("setupRerollSeedBtn"));
+    mark($("setupHideBtn"));
+    mark($("v111ServerUrl")?.closest("label"));
+    for (const label of setupEl.querySelectorAll("label")) {
+      const t = (label.firstChild?.textContent || label.textContent || "").trim();
+      if (/^(Starting Hand Size|Starting Mana|Draw per turn|Catch-up draw)/i.test(t)) mark(label);
+    }
+    for (const d of setupEl.querySelectorAll("details")) if (/developer|playtest pack/i.test(d.querySelector("summary")?.textContent || "")) mark(d);
+    for (const d of document.querySelectorAll(".more-actions-drawer, .v075-dev, .developer-tools-panel")) mark(d);
+    const row = setupEl.querySelector(".setup-actions");
+    if (row && !$("tsAdvBtn")) {
+      const btn = document.createElement("button");
+      btn.id = "tsAdvBtn";
+      btn.type = "button";
+      btn.addEventListener("click", () => { localStorage.setItem(ADV_KEY, advOn() ? "0" : "1"); syncAdv(); });
+      row.appendChild(btn);
+    }
+    syncAdv();
+  }
+  function syncAdv() {
+    document.body.classList.toggle("ts-adv-on", advOn());
+    const btn = $("tsAdvBtn");
+    if (btn) btn.textContent = advOn() ? "Hide advanced options" : "Advanced options";
+  }
+  tagAdvanced();
+  document.addEventListener("DOMContentLoaded", tagAdvanced);
 
   const style = document.createElement("style");
   style.textContent = `
     #setupScreen.ts-mode-bot #v111SetupOnline, #setupScreen.ts-mode-local #v111SetupOnline { display: none; }
     #setupScreen.ts-mode-pvp .bot-checkbox-v059 { display: none; }
+    body:not(.ts-adv-on) .ts-adv { display: none !important; }
     #v111SetupOnline.ts-flash { outline: 3px solid #f6d77a; outline-offset: 4px; transition: outline-color 1.4s; }
   `;
   document.head.appendChild(style);
 
   const version = $("tsVersion");
   if (version) version.textContent = window.CORN_GAME_VERSION ? `v${String(window.CORN_GAME_VERSION).replace(/^v/, "")}` : "";
-  window.CornTitle = { show, hide, choose };
+  window.CornTitle = { show, hide, choose, tagAdvanced };
 })();

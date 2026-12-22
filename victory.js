@@ -4,6 +4,8 @@
 // a burst of light in their faction's colour, with confetti and a fanfare, and
 // trash-talks the players they beat, by name. A few lines of the match's
 // numbers sit underneath. "Back to the board" closes it; ⤓ Log saves the match.
+// v0.163: Leader names instead of seat codes, Defeat when you lose to the bot,
+// and Rematch and Main menu buttons.
 (function () {
   "use strict";
 
@@ -60,6 +62,9 @@
   function viewer() {
     const online = window.CornOnline?.session;
     if (online?.active && online.roomStarted) return online.assignedPlayer;
+    // v0.163: against the bot, the human seat (so losing to the bot says Defeat).
+    const bots = String(state?.matchSetup?.botControls || "").split(/[,\s]+/).filter(Boolean);
+    if (bots.length) return Object.keys(state.players || {}).find((s) => !bots.includes(s)) || null;
     return null;
   }
 
@@ -81,7 +86,7 @@
   const escapeText = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   function loserList(seats) {
-    const names = seats.map((s) => `${SEAT_NAMES[s]} (${leaderName(s).split(",")[0]})`);
+    const names = seats.map((s) => leaderName(s).split(",")[0]);
     if (names.length <= 1) return names[0] || "you";
     return names.slice(0, -1).join(", ") + " and " + names[names.length - 1];
   }
@@ -140,10 +145,12 @@
       #vicScreen .vic-stats { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; animation: vicFade .5s ease-out 1.6s both; }
       #vicScreen .vic-stats span { padding: 4px 12px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--vic) 60%, transparent);
         background: rgba(0,0,0,.35); font: 600 13px system-ui, sans-serif; }
-      #vicScreen .vic-actions { display: flex; gap: 10px; animation: vicFade .5s ease-out 1.8s both; }
-      #vicScreen .vic-actions button { font: 700 15px system-ui, sans-serif; padding: 10px 20px; border-radius: 10px; cursor: pointer;
-        border: 2px solid var(--vic); background: var(--vic); color: #1a1206; }
-      #vicScreen .vic-actions button.ghost { background: transparent; color: #f6ecd2; }
+      #vicScreen .vic-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; animation: vicFade .5s ease-out 1.8s both; }
+      #vicScreen .vic-actions button { font: 700 15px system-ui, sans-serif !important; padding: 10px 20px !important; border-radius: 10px !important; cursor: pointer;
+        border: 2px solid var(--vic) !important; background: var(--vic) !important; color: #1a1206 !important; box-shadow: none !important; min-height: 0 !important; width: auto !important; }
+      #vicScreen .vic-actions button.ghost { background: rgba(0,0,0,.45) !important; color: #f6ecd2 !important; }
+      #vicScreen .vic-table-wrap { max-width: 96vw; overflow-x: auto; border-radius: 10px; }
+      @media (max-width: 640px) { #vicScreen .vic-card { gap: 8px; } #vicScreen .vic-portrait { width: 140px; } #vicScreen .vic-table { font-size: 11.5px; } #vicScreen .vic-table th, #vicScreen .vic-table td { padding: 4px 5px; } }
       #vicScreen .vic-confetti { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; pointer-events: none;
         animation: vicFall linear forwards; }
       @keyframes vicFade { from { opacity: 0 } to { opacity: 1 } }
@@ -210,10 +217,10 @@
       const a = players[s] || {};
       const dmg = (a.combatDamageDealt || 0) + (a.spellAndAbilityDamageDealt || 0);
       const end = s === winner ? "Winner" : a.eliminatedInRound ? `Out round ${a.eliminatedInRound}${a.eliminatedBy ? ` (${a.eliminatedBy})` : ""}` : "Lost";
-      return `<tr class="${s === winner ? "win" : ""}"><td>${place[i]}</td><td><b>${escapeText(SEAT_NAMES[s] || s)}</b> ${escapeText(leaderName(s).split(",")[0])}</td>
-        <td>${dmg}</td><td>${a.leaderDamageDealt || 0}</td><td>${a.kills || 0}</td><td>${a.unitsLost || 0}</td><td>${a.cardsPlayed || 0}</td><td>${a.manaSpent || 0}</td><td>${a.healingDone || 0}</td><td>${escapeText(end)}</td></tr>`;
+      return `<tr class="${s === winner ? "win" : ""}"><td>${place[i]}</td><td><b>${escapeText(leaderName(s).split(",")[0])}</b>${viewer() === s ? " (you)" : ""}</td>
+        <td>${dmg}</td><td>${a.leaderDamageDealt || 0}</td><td>${a.kills || 0}</td><td>${a.unitsLost || 0}</td><td>${a.cardsPlayed || 0}</td><td>${a.manaSpent || 0}</td><td>${a.manaFromWells || 0}</td><td>${a.healingDone || 0}</td><td>${escapeText(end)}</td></tr>`;
     }).join("");
-    return `<table class="vic-table"><thead><tr><th>Place</th><th>Player</th><th>Damage</th><th>To Leaders</th><th>Kills</th><th>Lost</th><th>Cards</th><th>Mana</th><th>Healing</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+    return `<div class="vic-table-wrap"><table class="vic-table"><thead><tr><th>Place</th><th>Player</th><th>Damage</th><th>To Leaders</th><th>Kills</th><th>Lost</th><th>Cards</th><th>Mana</th><th>Wells</th><th>Healing</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   function show(winner) {
@@ -228,13 +235,13 @@
       .replace(/\{l\}/g, losers.length === 1 ? loserList(losers) : "all of you");
     const me = viewer();
     const title = !me ? "Victory!" : me === winner ? "Victory!" : "Defeat";
-    const sub = !me ? `${SEAT_NAMES[winner]} wins the match` : me === winner ? "You win the match" : `${SEAT_NAMES[winner]} wins the match`;
+    const sub = !me ? `${leaderName(winner)} wins the match` : me === winner ? "You win the match" : `${leaderName(winner)} wins the match`;
     const pic = portrait(winner);
 
     const root = document.createElement("div");
     root.id = "vicScreen";
     root.setAttribute("role", "dialog");
-    root.setAttribute("aria-label", `${SEAT_NAMES[winner]} wins`);
+    root.setAttribute("aria-label", `${leaderName(winner)} wins`);
     root.style.setProperty("--vic", color);
     root.innerHTML = `
       <div class="vic-rays"></div>
@@ -246,17 +253,20 @@
         <div class="vic-bubble" aria-live="polite"></div>
         <div class="vic-stats">${stats(winner).map((s) => `<span>${escapeText(s)}</span>`).join("")}</div>
         ${standingsHtml(winner)}
-        <div class="vic-actions"><button type="button" class="vic-close">Back to the board</button><button type="button" class="ghost vic-log">⤓ Log</button></div>
+        <div class="vic-actions">${window.CornOnline?.session?.active ? "" : `<button type="button" class="vic-rematch">Rematch</button>`}<button type="button" class="ghost vic-close">Back to the board</button><button type="button" class="ghost vic-menu">Main menu</button><button type="button" class="ghost vic-log">⤓ Log</button></div>
       </div>`;
     const img = root.querySelector(".vic-portrait img");
     img.onerror = () => { if (pic.fallback && img.src !== new URL(pic.fallback, location.href).href) img.src = pic.fallback; else img.remove(); };
     img.src = pic.primary || pic.fallback;
     root.querySelector(".vic-close").addEventListener("click", () => root.remove());
+    // v0.163: Rematch (same Leaders, decks and board settings) and Main menu.
+    root.querySelector(".vic-rematch")?.addEventListener("click", () => { root.remove(); try { resetGame(); } catch (error) { console.error(error); } });
+    root.querySelector(".vic-menu").addEventListener("click", () => { root.remove(); if (window.CornTitle) window.CornTitle.show(); else try { showSetupScreen(true); } catch {} });
     root.querySelector(".vic-log").addEventListener("click", () => {
       try { window.CornMatchLog?.export?.(); } catch (error) { if (typeof exportMatchLog === "function") exportMatchLog(); }
     });
     document.body.appendChild(root);
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) confetti(root, color);
+    if ((!me || me === winner) && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) confetti(root, color);
     typeOut(root.querySelector(".vic-bubble"), `“${taunt}”`);
     fanfare(!me || me === winner);
   }

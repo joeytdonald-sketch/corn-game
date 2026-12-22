@@ -1708,6 +1708,51 @@
     backToHotseat();
   });
 
+  // ---- v0.163 bot: real positions where it used to stall -------------------------------------------
+  // Final positions from real human-vs-bot logs (tests/fixtures). On v0.158.19 the bot ended turns
+  // there holding 7–10 cards and 8 Mana. Its Leader is revived and its Units refreshed.
+  function loadPosition(name) {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", `fixtures/${name}.json`, false);
+    xhr.send();
+    const d = JSON.parse(xhr.responseText);
+    const state = G("state");
+    for (const k of ["players", "units", "buildings", "terrain"]) state[k] = W.structuredClone(d[k]);
+    state.winner = null;
+    state.flames = {};
+    state.activePlayer = "P2";
+    for (const u of state.units) {
+      if (u.type === "Leader" && u.health <= 0) { u.health = 8; u.alive = true; }
+      if (u.owner === "P2" && u.alive) { u.remainingAP = u.move; u.attacksMade = 0; }
+    }
+    state.players.P2.manaCurrent = state.players.P2.manaMax;
+    G("selectedUnitId = null; selectedCardIndex = null; mode = 'unit';");
+    return state;
+  }
+  for (const name of ["bot_stall_nereids_vs_daemons", "bot_stall_nereids_vs_humanum"]) {
+    test("v0.163 Bot", `Spends its Mana in a real position where it used to stall (${name.replace("bot_stall_", "")})`, (g) => {
+      const state = loadPosition(name);
+      W.CornPlanner.seatOverride = { P2: { level: "normal", personality: "tactician" } };
+      try {
+        const plan = W.CornPlanner.plan("P2");
+        g.ok(!plan.end, "it does not just end the turn");
+        g.eq(plan.steps?.[0]?.t, "card", "its first action plays a card");
+        g.ok(state.players.P2.hand.length >= 7, "with a full hand to choose from");
+      } finally { W.CornPlanner.seatOverride = null; }
+    });
+  }
+  test("v0.163 Bot", "A Unit on a Mana Well scores higher than one next to it", (g) => {
+    const state = scene();
+    const well = W.v061ManaWells()[0].pos;
+    const u = unit("P2", step(well, 0), { name: "Runner" });
+    const w = W.CornPlanner.PERSONALITIES.tactician;
+    const beside = W.CornPlanner.evaluate("P2", w);
+    u.pos = { ...well };
+    const on = W.CornPlanner.evaluate("P2", w);
+    g.ok(on > beside + 5, `on the Well ${Math.round(on)} vs beside it ${Math.round(beside)}`);
+    state.units = state.units.filter((x) => x !== u);
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

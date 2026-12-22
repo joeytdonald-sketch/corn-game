@@ -332,6 +332,7 @@
 
     // Danger to my Leader next turn: what can reach it, plus burn spells in their hands.
     let threat = reachDamage(foes.filter((u) => u.type !== "Leader" || (u.attack || 0) > 0), myLeader);
+    const unitThreat = threat;
     for (const p of seats) if (s.players[p]) threat += spellBurn(s.players[p], true);
     score -= threat * w.threat;
     if (threat >= myLeader.health) score -= w.lethalRisk;
@@ -339,7 +340,11 @@
     // Bodyguards next to my Leader; enemies closing in on it.
     let guards = 0;
     for (const u of mine) if (u.type !== "Leader" && dist(u.pos, myLeader.pos) <= 1) guards += 1;
-    score += Math.min(3, guards) * w.threat * 0.7;
+    // v0.163: guards only count when something can actually reach the Leader. With no threat,
+    // the bonus kept fresh Units clinging to their Leader in the deploy zone for whole games.
+    // (Spells in their hand don't count here: a bodyguard can't block a spell.)
+    const danger = unitThreat > 0 || foes.some((u) => dist(u.pos, myLeader.pos) <= 5);
+    if (danger) score += Math.min(3, guards) * w.threat * 0.7;
     for (const u of foes) if (dist(u.pos, myLeader.pos) <= 2) score -= w.threat;
 
     // Pressure on the nearest enemy Leader, and closing the distance.
@@ -364,9 +369,19 @@
     // Board control: Mana Wells and the Heartland.
     let wells = [];
     try { wells = typeof v061ManaWells === "function" ? v061ManaWells() : []; } catch {}
+    // v0.163 (real games: the bot took 0–2 Mana from Wells, humans 24–28): a Well pays +1 Mana
+    // every turn it is held, and they sit 6 hexes from the deploy zones, so a search 2–3 actions
+    // deep never reached one. Holding is worth more, and walking a Unit toward an open Well counts.
+    // Early Wells pay for longer, so they matter most before the armies meet.
+    const wellWorth = w.wells * 3 * ((s.turnNumber || 1) <= 10 ? 1.3 : 0.8);
     for (const well of wells) {
       const u = alive.find((x) => x.pos.q === well.pos.q && x.pos.r === well.pos.r);
-      if (u) score += (u.owner === me ? 1 : -1) * w.wells;
+      // Holding must beat standing next to it (the walk-up credit below tops out near 1.1×).
+      if (u) { score += (u.owner === me ? 1.6 : -1) * wellWorth; continue; }
+      let near = 99;
+      for (const m of mine) if (m.type !== "Leader") near = Math.min(near, dist(m.pos, well.pos));
+      // Only the nearest Unit feels the pull, so one Unit goes per Well, not the army.
+      if (near < 9) score += (1 - near / 9) * wellWorth * 1.2;
     }
     for (const u of alive) {
       if (dist(u.pos, { q: 0, r: 0 }) <= 2) score += (u.owner === me ? 1 : -1 / Math.max(1, seats.length)) * w.heart;
@@ -376,7 +391,11 @@
 
     const player = s.players[me];
     score += (player.hand || []).length * w.hand;
-    score += (player.manaCurrent || 0) * w.mana;
+    // v0.163: only Mana that carries into next turn is worth keeping. Late in a game the
+    // refill alone fills you up, so the bot was holding spells to "save" Mana it would lose.
+    let keep = player.manaCurrent || 0;
+    try { const f = typeof mpForecast === "function" ? mpForecast(me) : null; if (f) keep = f.kept; } catch {}
+    score += keep * w.mana;
     return score;
   }
 
@@ -528,6 +547,7 @@
     api.stats.ms += ms;
     api.stats.lastMs = Math.round(ms);
     api.stats.lastTrials = trialCount;
+    api.lastCandidates = candidates.slice(0, 40).map((c) => ({ first: c.first, score: Math.round(c.score * 10) / 10 }));
     api.lastPlan = { seat: me, leaves: leaves.length, candidates: candidates.length, endScore: endNow.score, best: best ? best.score : null, trials: trialCount, ms: Math.round(ms), mana: state.players[me].manaCurrent, hand: (state.players[me].hand || []).length };
     if (!best || best.score <= endNow.score + 0.25) return { end: true, endScore: endNow.score, ms };
     return { steps: best.first, score: best.score, endScore: endNow.score, ms };

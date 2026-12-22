@@ -12,6 +12,33 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.163.0 — Smarter bot, match start and end screens, cleaner setup
+
+**Bot**
+- Values only the Mana that will carry over, so it no longer ends turns holding Mana and
+  playable cards. Utility and terrain spells now beat doing nothing.
+- Goes for the Mana Wells: holding a Well is worth more than standing next to it, one Unit
+  walks to each Well early, and Units stop hugging their Leader when nothing threatens it.
+  (Real games had the bot take 0–2 Mana from Wells against the players' 24–28; a 10-round
+  bot-vs-bot test went from 0 to 11.)
+- Rules tests replay two real positions where the bot used to stall (tests/fixtures).
+
+**Matches**
+- "Leader vs Leader" splash when a match starts (stacked on phones). Click to skip.
+- The victory screen says Defeat when you lose to the bot (no confetti), names Leaders
+  instead of P1/P2, shows Mana from Wells, and has Rematch and Main menu buttons.
+- Leader names replace P1/P2 in the turn header, winner banner and messages.
+- End Turn reminds you when Mana would be wasted on a card you can play or a Unit can still
+  attack. "Don't warn me again" turns it off.
+
+**Setup and new players**
+- Match Setup hides the seed, Reroll Seed, Sandbox, starting hand and Mana, A/B rule
+  options, the server address and the developer drawers behind "Advanced options"
+  (remembered; `?dev=1` shows them too).
+- A short, current How to play replaces the old Quick start popup: shown once before your
+  first match, and from the title screen and Match Setup.
+- The deck draft offers only the two active Leaders of each faction.
+
 ## v0.162.1 — Faction title screen, Harvest Run backdrops
 
 - The title screen now shows one faction per visit: its colour, its two active
