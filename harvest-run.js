@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.162.0";
+  const VERSION = "0.164.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -190,6 +190,60 @@
     boss: { name: "Boss", short: "" }
   };
 
+  // ---- regions (v0.164) --------------------------------------------------------------------------
+  // The map is split into painted regions; a stop's region sets the board for its fight, so
+  // routes differ: the left road may climb into the Highlands while the right one is waterlogged.
+  const REGIONS = {
+    // `top`: the board's generator thins Mountains to keep a road open, so a few regions top
+    // their terrain up to a share of the board afterwards (never closing the road, never
+    // under a Unit, a building or a zone entrance).
+    fields: { name: "Cornfields", preset: "balanced", flood: false, color: "#8a7a3a", tex: "hr_terrain_fields",
+      note: "Open farmland: the usual mix of terrain." },
+    highlands: { name: "Highlands", preset: "rugged", flood: false, top: { Mountain: 0.22 }, color: "#6d6a63", tex: "hr_terrain_highlands",
+      note: "Rocky and mountainous: Mountains block movement, so the lanes are narrow." },
+    marsh: { name: "Waterlogged", preset: "watery", flood: true, top: { Water: 0.2, Flood: 0.16 }, color: "#3f6a6e", tex: "hr_terrain_marsh",
+      note: "Flooded fields: lots of Water and Flood. Good for the Nereids, slow for everyone else." },
+    deepwood: { name: "Deepwood", preset: "forested", flood: false, color: "#3e5b32", tex: "hr_terrain_deepwood",
+      note: "Thick forest: plenty of Forest cover." },
+    dunes: { name: "Dunes", preset: "sandy", flood: false, color: "#b08d4e", tex: "hr_terrain_dunes",
+      note: "Drifting sand: Sand instead of Water. Sand never burns or floods." }
+  };
+  const REGION_WEIGHTS = {
+    1: [["fields", 4], ["deepwood", 3], ["marsh", 2], ["highlands", 1], ["dunes", 1]],
+    2: [["marsh", 3], ["deepwood", 3], ["highlands", 2], ["fields", 1], ["dunes", 2]],
+    3: [["highlands", 3], ["dunes", 3], ["marsh", 2], ["deepwood", 1], ["fields", 1]]
+  };
+  // Four region centres: two in the lower half, two in the upper half, one on each side, so the
+  // left and right roads cross different country. Each stop takes the nearest centre's region.
+  function regionSeeds(act, seed = run?.seed) {
+    const r = rng(`${seed}|regions|${act}`);
+    const table = REGION_WEIGHTS[Math.min(3, act)] || REGION_WEIGHTS[1];
+    const used = [];
+    const pick = () => {
+      const left = table.filter(([id]) => !used.includes(id));
+      const id = weighted(left.length ? left : table, r);
+      used.push(id);
+      return id;
+    };
+    const seeds = [
+      { x: 0.12 + r() * 0.22, y: 0.15 + r() * 0.25 },
+      { x: 0.66 + r() * 0.22, y: 0.15 + r() * 0.25 },
+      { x: 0.12 + r() * 0.22, y: 0.62 + r() * 0.25 },
+      { x: 0.66 + r() * 0.22, y: 0.62 + r() * 0.25 }
+    ];
+    for (const sd of seeds) sd.region = pick();
+    return seeds;
+  }
+  const nearestRegion = (seeds, x, y) => seeds.reduce((best, sd) => ((sd.x - x) ** 2 + (sd.y - y) ** 2 < (best.x - x) ** 2 + (best.y - y) ** 2 ? sd : best), seeds[0]).region;
+  // y runs 0 (first row) to 1 (boss).
+  function assignRegions(rows, act, seed) {
+    const seeds = regionSeeds(act, seed);
+    rows.forEach((row, i) => row.forEach((s, j) => {
+      if (!s.region) s.region = nearestRegion(seeds, (j + 0.5) / row.length, i / Math.max(1, rows.length - 1));
+    }));
+    return seeds;
+  }
+
   // ---- profile (between runs) and Heat --------------------------------------------------------
   function loadProfile() {
     try { return { runs: 0, wins: 0, heat: 0, bestAct: 0, ...(JSON.parse(localStorage.getItem(PROFILE) || "null") || {}) }; } catch { return { runs: 0, wins: 0, heat: 0, bestAct: 0 }; }
@@ -222,6 +276,8 @@
     r.heat = Number(r.heat) || 0;
     r.removals = Number(r.removals) || 0;
     r.stats = { fights: 0, elites: 0, bosses: 0, cardsAdded: 0, enchants: 0, ...(r.stats || {}) };
+    // v0.164: runs saved before regions get them now (the same ones a new run would draw).
+    if (Array.isArray(r.map)) r.map.forEach((rows, i) => Array.isArray(rows) && assignRegions(rows, i + 1, r.seed));
     return r;
   }
   function save() {
@@ -295,6 +351,7 @@
     }
     rows.push([{ type: "camp" }]);
     rows.push([{ type: "boss", boss, enemy: pickOne(FACTIONS.filter((f) => f !== run.faction), r) }]);
+    assignRegions(rows, act);
     // Links: each stop leads to the nearest 1–2 stops in the next row; every stop is reachable.
     for (let i = 0; i < rows.length - 1; i++) {
       const a = rows[i], b = rows[i + 1];
@@ -686,6 +743,25 @@
   function fightDeck() {
     return run.deck.map((id, i) => (run.ench[i] ? enchantedId(id, run.ench[i]) : id));
   }
+  function topUpTerrain(top, r) {
+    if (!top) return;
+    const cells = mainBoardCells();
+    const keep = protectedTerrainKeys();
+    for (const [terrain, share] of Object.entries(top)) {
+      const want = Math.round(cells.length * share) - cells.filter((h) => terrainAt(h) === terrain).length;
+      const open = cells.filter((h) => terrainAt(h) === Terrain.PLAINS && !keep.has(key(h.q, h.r)) && !buildingAt(h));
+      for (let i = open.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [open[i], open[j]] = [open[j], open[i]]; }
+      let added = 0;
+      for (const h of open) {
+        if (added >= want) break;
+        const k = key(h.q, h.r);
+        state.terrain[k] = terrain;
+        if (terrain === Terrain.MOUNTAIN && !pathExistsBetweenPlayerZones(state.terrain)) { delete state.terrain[k]; continue; }
+        if (terrain === Terrain.FLOOD) { state.floodBaseTerrain = state.floodBaseTerrain || {}; state.floodBaseTerrain[k] = Terrain.PLAINS; }
+        added++;
+      }
+    }
+  }
   function startFight(stop) {
     const act = run.act;
     const kind = stop.type === "boss" ? "boss" : stop.type === "elite" ? "elite" : "fight";
@@ -693,13 +769,17 @@
     const r = rand(tag);
     const enemy = stop.enemy;
     const objective = kind === "boss" ? "boss" : (stop.objective || "rout");
+    // An ambush (from an event) is fought in the country of the stop you are standing on.
+    const here = run.pos ? actRows()?.[run.pos.row]?.[run.pos.col] : null;
+    const regionId = stop.region || here?.region || "fields";
+    const region = REGIONS[regionId] || REGIONS.fields;
     const sizes = { heartland: 4, boss: 12 + 2 * act };
     const p2Deck = enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0), r);
     DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: fightDeck(), drafted: true, harvestRun: true };
     DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? BOSSES[stop.boss]?.name : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
     const extra = heat() >= 1 ? 1 : 0;
     const hr = {
-      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush,
+      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId,
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
@@ -713,7 +793,7 @@
     const cfg = {
       version: `harvest-${VERSION}`, createdAt: new Date().toISOString(),
       p1Faction: run.faction, p1Leader: run.leader, p2Faction: enemy, p2Leader: enemyLeaderFor(enemy),
-      terrainPreset: "balanced", terrainSeed: `${run.seed}|${tag}`, includeFlood: false,
+      terrainPreset: region.preset, terrainSeed: `${run.seed}|${tag}`, includeFlood: region.flood,
       startingHandSize: 5, startingMana: 3, devTerrain: false,
       p1Deck: "__run_P1", p2Deck: "__run_P2",
       opponentMode: "bot", botControls: "P2", botSeats: ["P2"], botProfile: "Harvest Run",
@@ -789,13 +869,15 @@
       if (back >= 0) p1.deck.push(p1.hand.splice(back, 1)[0]);
       p1.hand.push(id);
     }
+    topUpTerrain(REGIONS[hr.region]?.top, r);
     const std = leaderOf("P2");
     if (std && hr.objective !== "boss") {
       // Its own id, so Leader-specific rules (e.g. Thalassa's, matched by id or card id) leave it alone.
       std.id = "p2_war_standard";
       delete std.cardId;
-      std.name = "War Standard";
+      std.name = `War Standard, ${hr.enemy} warband`;
       std.rlStandard = true;
+      std.hrArt = ART(`hr_standard_${String(hr.enemy).toLowerCase()}`);
       std.attack = 0; std.move = 0; std.remainingAP = 0; std.range = 0;
       const safe = hr.objective !== "rout";
       std.health = std.maxHealth = safe ? 99 : hr.standardHealth;
@@ -1324,7 +1406,7 @@
     }
     el.hidden = false;
     const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
-    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div><button type="button" data-hr-abandon>Abandon fight</button>`;
+    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div><button type="button" data-hr-abandon>Abandon fight</button>`;
   }
 
   // ---- overlay UI ----------------------------------------------------------------------------------
@@ -1429,6 +1511,14 @@
     #hrOverlay .hr-mapbox { padding: 14px 10px 10px; margin: 8px auto 0; max-width: 700px;
       background: radial-gradient(ellipse at center, rgba(70,52,22,.55), rgba(16,11,5,.8)); }
     #hrOverlay .hr-map .node.open:hover circle { filter: drop-shadow(0 0 8px #f6d77a); }
+    #hrOverlay .hr-map { border-radius: 10px; box-shadow: 0 6px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(214,172,84,.4); }
+    #hrOverlay .hr-region-name { font: italic 700 15px Georgia, serif; fill: #fbf0d0; paint-order: stroke; stroke: #120c05; stroke-width: 4px; letter-spacing: .06em; opacity: .9; pointer-events: none; }
+    #hrOverlay .hr-node-tag { font: 700 11px system-ui, sans-serif; fill: #fff3cf; paint-order: stroke; stroke: #120c05; stroke-width: 3.5px; pointer-events: none; }
+    #hrOverlay .hr-regions { display: grid; gap: 6px; margin-top: 10px; text-align: left; font-size: 13px; }
+    #hrOverlay .hr-regions > div { display: flex; align-items: center; gap: 8px; }
+    #hrOverlay .hr-regions i { flex: none; width: 30px; height: 20px; border-radius: 4px; background-size: cover; border: 1px solid rgba(214,172,84,.5); }
+    #hrOverlay .hr-regions b { color: #f6d77a; white-space: nowrap; }
+    #hrOverlay .hr-regions .hr-regions-tip { opacity: .75; font-style: italic; }
     #hrOverlay .hr-hp i { display: inline-block; vertical-align: middle; width: 70px; height: 7px; margin-left: 6px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
     #hrOverlay .hr-hp i i { display: block; height: 100%; margin: 0; border-radius: 4px; background: linear-gradient(90deg, #b8322a, #e9c25e); }
     #hrOverlay .hr-card { box-shadow: 0 6px 20px rgba(0,0,0,.6); transition: transform .15s, border-color .15s, box-shadow .15s; }
@@ -1543,17 +1633,65 @@
   const ICON = { fight: "⚔", elite: "☠", camp: "🔥", event: "?", boss: "♛", merchant: "⚖" };
   const COLOR = { fight: "#7a5a2a", elite: "#8b2a2a", camp: "#2f6b3a", event: "#3c4f8a", boss: "#6b2a7a", merchant: "#8a7322" };
   function stopLabel(s) {
-    if (s.type === "fight") return `Fight: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}`;
-    if (s.type === "elite") return `Elite: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}`;
+    const where = REGIONS[s.region] ? ` · ${REGIONS[s.region].name}` : "";
+    if (s.type === "fight") return `Fight: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}${where}`;
+    if (s.type === "elite") return `Elite: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}${where}`;
+    if (s.type === "boss") return `Boss: ${BOSSES[s.boss]?.name || "?"}${where}`;
     if (s.type === "boss") return `Boss: ${BOSSES[s.boss]?.name || "?"}`;
     if (s.type === "camp") return "Camp";
     if (s.type === "merchant") return "Merchant";
     return "Event";
   }
+  // The part of the W×H box nearer to `seed` than to any other seed (a Voronoi cell), as points.
+  function regionPolygon(seed, seeds, W, H) {
+    let poly = [[0, 0], [W, 0], [W, H], [0, H]];
+    for (const o of seeds) {
+      if (o === seed) continue;
+      // Keep points p with |p-seed|² <= |p-o|²: a half-plane a·p <= c.
+      const ax = 2 * (o.px - seed.px), ay = 2 * (o.py - seed.py);
+      const c = o.px ** 2 + o.py ** 2 - seed.px ** 2 - seed.py ** 2;
+      const inside = (p) => ax * p[0] + ay * p[1] <= c;
+      const out = [];
+      for (let i = 0; i < poly.length; i++) {
+        const a = poly[i], b = poly[(i + 1) % poly.length];
+        const ia = inside(a), ib = inside(b);
+        if (ia) out.push(a);
+        if (ia !== ib) {
+          const t = (c - ax * a[0] - ay * a[1]) / (ax * (b[0] - a[0]) + ay * (b[1] - a[1]));
+          out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+        }
+      }
+      poly = out;
+    }
+    return poly.map((p) => p.map((v) => Math.round(v)).join(",")).join(" ");
+  }
   function viewMap() {
     const rows = actRows();
     const W = 640, rowH = 74, H = rows.length * rowH + 30;
     const pos = (i, j) => ({ x: ((j + 0.5) / rows[i].length) * W, y: H - 30 - i * rowH });
+    // Painted regions: the same centres the stops were given (y 0 = first row, at the bottom).
+    const seeds = regionSeeds(run.act).map((sd) => ({ ...sd, px: sd.x * W, py: (H - 30) - sd.y * (rows.length - 1) * rowH }));
+    // A region's name goes where it is clearest: inside its region, as far from stops and roads as possible.
+    const stopsXY = rows.flatMap((row, i) => row.map((_, j) => pos(i, j)));
+    const labelSpot = (sd) => {
+      let best = { x: sd.px, y: sd.py, d: -1 };
+      for (let gx = 50; gx <= W - 50; gx += 18) for (let gy = 16; gy <= H - 10; gy += 12) {
+        const near = seeds.reduce((b, o) => ((o.px - gx) ** 2 + (o.py - gy) ** 2 < (b.px - gx) ** 2 + (b.py - gy) ** 2 ? o : b), seeds[0]);
+        if (near !== sd) continue;
+        const d = Math.min(...stopsXY.map((p) => Math.hypot((p.x - gx) / 1.6, p.y - gy))) - 0.08 * Math.hypot(gx - sd.px, gy - sd.py);
+        if (d > best.d) best = { x: gx, y: gy, d };
+      }
+      return best;
+    };
+    const present = [...new Set(rows.flat().map((st) => st.region).filter(Boolean))];
+    const defs = `<defs>
+      ${Object.entries(REGIONS).map(([id, g]) => `<pattern id="hrTex_${id}" patternUnits="userSpaceOnUse" width="256" height="256"><rect width="256" height="256" fill="${g.color}"/><image href="${SCENE(g.tex).replace(".png", ".webp")}" width="256" height="256" preserveAspectRatio="xMidYMid slice"/></pattern>`).join("")}
+      <filter id="hrRagged" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="${run.act * 7}"/><feDisplacementMap in="SourceGraphic" scale="34"/></filter>
+      <radialGradient id="hrVignette" cx="50%" cy="50%" r="70%"><stop offset="55%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#0b0805" stop-opacity=".85"/></radialGradient>
+    </defs>`;
+    const land = `<g filter="url(#hrRagged)">${seeds.map((sd) => `<polygon points="${regionPolygon(sd, seeds, W, H)}" fill="url(#hrTex_${sd.region})" stroke="#1c140a" stroke-width="5" stroke-opacity=".55"/>`).join("")}</g>
+      <rect width="${W}" height="${H}" fill="url(#hrVignette)"/>
+      ${seeds.map((sd) => { const p = labelSpot(sd); return `<text x="${p.x}" y="${p.y}" text-anchor="middle" class="hr-region-name">${esc(REGIONS[sd.region].name)}</text>`; }).join("")}`;
     const open = reachable();
     const isOpen = (i, j) => open.some((p) => p.row === i && p.col === j);
     let lines = "", nodes = "";
@@ -1561,7 +1699,7 @@
       const a = pos(i, j);
       for (const k of s.next || []) {
         const b = pos(i + 1, k);
-        lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#8a6d33" stroke-width="2" stroke-dasharray="5 5" opacity=".7"/>`;
+        lines += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#120c05" stroke-width="6" opacity=".55"/><line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#f1dca0" stroke-width="2.5" stroke-dasharray="7 6" opacity=".9"/>`;
       }
     }));
     rows.forEach((row, i) => row.forEach((s, j) => {
@@ -1572,16 +1710,18 @@
       const r = s.type === "boss" ? 26 : 20;
       const short = OBJECTIVES[s.objective]?.short;
       nodes += `<g class="${cls}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}</title>
+        <circle cx="${a.x}" cy="${a.y}" r="${r + 4}" fill="${REGIONS[s.region]?.color || "#2a1f0e"}" stroke="#120c05" stroke-width="2"/>
         <circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${COLOR[s.type]}" stroke="#2a1f0e" stroke-width="2"/>
         <text x="${a.x}" y="${a.y + 6}" text-anchor="middle" font-size="${s.type === "boss" ? 22 : 17}" fill="#fff" style="pointer-events:none">${ICON[s.type]}</text>
-        ${short ? `<text x="${a.x}" y="${a.y + r + 13}" text-anchor="middle" font-size="11" fill="#f3e7c9" style="pointer-events:none">${esc(short)}</text>` : ""}
+        ${short ? `<text x="${a.x}" y="${a.y + r + 17}" text-anchor="middle" class="hr-node-tag">${esc(short)}</text>` : ""}
         ${s.type === "boss" ? `<text x="${a.x}" y="${a.y - r - 8}" text-anchor="middle" font-size="13" fill="#f6d77a" style="pointer-events:none">${esc(BOSSES[s.boss]?.name || "")}</text>` : ""}</g>`;
     }));
     const boss = rows[rows.length - 1][0];
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
       <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
-      <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lines}${nodes}</svg>
-      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div></div>
+      <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${land}${lines}${nodes}</svg>
+      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
+      <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", ".webp")});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;

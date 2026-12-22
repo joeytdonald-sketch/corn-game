@@ -49,8 +49,9 @@
 
   const CARDS = [
     // ---- Hydras and Burrow (Sehkara) ------------------------------------------------------------
-    U("hydra", "dune_hydra_hatchling", "Hydra Hatchling", 1, 1, 2, { Heads: 1, Sandbound: 1 },
-      { text: "Heads (1). Sandbound.", flavour: "Cut off its head and it thanks you for the room." }),
+    // v0.164: Haste (user request): a hatchling bites the turn it hatches.
+    U("hydra", "dune_hydra_hatchling", "Hydra Hatchling", 1, 1, 2, { Haste: 1, Heads: 1, Sandbound: 1 },
+      { text: "Haste. Heads (1). Sandbound.", flavour: "Cut off its head and it thanks you for the room." }),
     U("hydra", "dune_skitter", "Dune Skitter", 1, 1, 2, { Erode: 1, Sandbound: 1 },
       { text: "Erode. Sandbound.", flavour: "Where it scuttles, the ground forgets it was ever green." }),
     U("hydra", "dune_scarab_swarm", "Scarab Swarm", 2, 1, 3, { Swarm: 1, Sandbound: 1 },

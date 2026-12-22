@@ -368,3 +368,14 @@ hr_scene_camp,35aabf40-c0a8-4a1a-9cc8-2a16a72bc723,2,v0.162 Harvest Run
 hr_scene_merchant,b9823e89-2643-4883-8608-29f36dcb3dae,1,v0.162 Harvest Run
 hr_scene_won,25c6833a-4415-4f63-9176-648d43282d50,0,v0.162 Harvest Run
 hr_scene_over,7124ccdc-69ad-41d4-8f3c-55ea82757a9c,2,v0.162 Harvest Run
+hr_terrain_fields,09c58c1a-4dad-4f48-bfde-f04e47b7e2ac,1,v0.164 Harvest Run map region (--tile)
+hr_terrain_highlands,ca543110-763a-41bb-a430-52412ab2b199,1,v0.164 Harvest Run map region (--tile)
+hr_terrain_marsh,e4784284-6c31-4b3e-ba88-21df1ca0b064,1,v0.164 Harvest Run map region (--tile)
+hr_terrain_deepwood,5ba91171-0232-4498-8451-fe22708f3eb1,1,v0.164 Harvest Run map region (--tile)
+hr_terrain_dunes,ec00515b-2a15-4140-a726-edaffc41be83,1,v0.164 Harvest Run map region (--tile)
+hr_standard_humanum,20f6ad01-8799-4cd9-bf98-806119dedf99,2,v0.164 War Standard
+hr_standard_nereids,50dc3abc-4a42-4ab5-bdbb-2e8a2b83322a,0,v0.164 War Standard
+hr_standard_elphin,3ea54318-bdab-44c2-9b70-db78ee696fa4,3,v0.164 War Standard
+hr_standard_daemons,1129d571-d23f-4cb7-bbcf-4a384f1058aa,1,v0.164 War Standard
+hr_standard_sylphs,f07b3c0e-966d-4669-9e72-26f7990bb29a,2,v0.164 War Standard
+hr_standard_duneborn,e2bfd924-1b7b-4cc5-854d-dda31bcab5da,1,v0.164 War Standard

@@ -2523,6 +2523,9 @@ function terrainQuotas(preset, includeFlood) {
     rugged: includeFlood
       ? { [Terrain.PLAINS]: 0.37, [Terrain.FOREST]: 0.15, [Terrain.WATER]: 0.12, [Terrain.MOUNTAIN]: 0.30, [Terrain.FLOOD]: 0.06 }
       : { [Terrain.PLAINS]: 0.42, [Terrain.FOREST]: 0.15, [Terrain.WATER]: 0.13, [Terrain.MOUNTAIN]: 0.30 }
+,
+    // v0.164 (Harvest Run Dunes): Sand instead of Water, a few rocky outcrops.
+    sandy: { [Terrain.PLAINS]: 0.40, [Terrain.SAND]: 0.38, [Terrain.FOREST]: 0.08, [Terrain.MOUNTAIN]: 0.14 }
   };
   const weights = presets[preset] || presets.balanced;
   const quotas = {};

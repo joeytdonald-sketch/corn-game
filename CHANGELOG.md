@@ -12,6 +12,24 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.164.0 — Harvest Run regions and War Standards
+
+**Harvest Run**
+- The act map is painted in regions: Cornfields, Highlands, Waterlogged, Deepwood and
+  Dunes. Every stop belongs to one, so the roads cross different country, and a fight is
+  played on its region's ground: Highlands boards are mountainous (narrow lanes),
+  Waterlogged ones full of Water and Flood, Deepwood heavy with Forest, Dunes sandy.
+  The road between the players is always kept open. Later acts lean towards harsher
+  country. A key under the map says what each region does; stop names show the region.
+- Runs saved before this update get regions too.
+- Each faction's warband fights under its own War Standard, with new art.
+
+**Cards**
+- Hydra Hatchling has Haste, so hatchlings can attack the turn they hatch.
+
+**Board**
+- New terrain preset "sandy" (used by the Dunes): Sand instead of Water.
+
 ## v0.163.0 — Smarter bot, match start and end screens, cleaner setup
 
 **Bot**

@@ -1529,7 +1529,7 @@
     const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
     const std = state.units.find((u) => u.owner === "P2" && u.type === "Leader");
     g.eq(me.health, 7, "Leader starts at the run's Health");
-    g.eq(std.name, "War Standard", "enemy has a War Standard");
+    g.ok(/^War Standard/.test(std.name) && std.hrArt.includes("hr_standard_"), `enemy has a War Standard with its own art (${std.name})`);
     g.eq(std.attack, 0, "Standard: 0 Attack");
     g.eq(std.move, 0, "Standard: 0 Move");
     g.eq(std.health, 7, "Standard Health 5 + 2 per act");
@@ -1573,6 +1573,9 @@
     foes[0].pos = { q: 0, r: 0 };
     foes[1].pos = { q: 0, r: -3 };
     foes.forEach((u) => { u.attacksMade = 0; });
+    // v0.164: fights take their region's terrain; this test is about the march, so open ground.
+    state.terrain = {};
+    state.floodBaseTerrain = {};
     const resolve = hr.resolve;
     W.endTurn(); // P2 ends: march, then Resolve
     g.eq(W.distance(foes[1].pos, { q: 0, r: 0 }), 2, "the second Unit marched 1 hex");
@@ -1706,6 +1709,31 @@
     ov.querySelector('[data-hr-story="next"]').click();
     g.eq(H.run.screen, "map", "then the map");
     backToHotseat();
+  });
+
+  // ---- v0.164 Harvest Run regions and Hatchling Haste -----------------------------------------------
+  test("v0.164 Harvest Run", "Every map stop has a region, and a fight's board follows it (Highlands: Mountains, Waterlogged: Water and Flood, Dunes: Sand)", (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Humanum", leader: "humanum_darius", radius: 4, acts: 3, perAct: 4, level: "easy" });
+    g.ok(H.run.map.every((act) => act.flat().every((st) => st.region)), "all stops have a region");
+    const count = (pred) => W.mainBoardCells().filter((h) => pred(W.terrainAt(h))).length;
+    const T = G("Terrain");
+    const boards = {};
+    for (const region of ["fields", "highlands", "marsh", "dunes"]) {
+      H.run.screen = "map";
+      H.startFight({ type: "fight", objective: "rout", enemy: "Elphin", region });
+      boards[region] = { mountain: count((t) => t === T.MOUNTAIN), wet: count((t) => t === T.WATER || t === T.FLOOD), sand: count((t) => t === T.SAND), road: W.pathExistsBetweenPlayerZones(G("state").terrain) };
+    }
+    g.ok(boards.highlands.mountain > boards.fields.mountain + 4, `Highlands ${boards.highlands.mountain} Mountains vs Cornfields ${boards.fields.mountain}`);
+    g.ok(boards.marsh.wet > boards.fields.wet + 8, `Waterlogged ${boards.marsh.wet} Water/Flood vs Cornfields ${boards.fields.wet}`);
+    g.ok(boards.dunes.sand >= 10 && boards.fields.sand === 0, `Dunes ${boards.dunes.sand} Sand`);
+    g.ok(Object.values(boards).every((b) => b.road), "the road between the players is always open");
+    backToHotseat();
+  });
+  test("v0.164", "Hydra Hatchling has Haste: it can attack the turn it hatches", (g) => {
+    const card = W.CARD_DB.dune_hydra_hatchling;
+    g.ok(card.keywords.Haste > 0 && /^Haste\./.test(card.text), "the card has Haste");
   });
 
   // ---- v0.163 bot: real positions where it used to stall -------------------------------------------
