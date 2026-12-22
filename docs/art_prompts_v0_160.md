@@ -18,7 +18,7 @@ Midjourney ran out of Fast hours after 9 of 37 jobs (they refresh on 15 Jan 2027
 | Dune Strider | f3b60848-db84-4dd0-90de-3ef90ea18447 | 3 | Mounts came out camel-like |
 | Twin-Headed Hydra | 4a2efb52-1f6f-4d57-a90c-2531dd7d73bb | 0 | |
 
-Still to make: #10 Dune Warden onwards (28 prompts).
+The other 28 were made with a bought Fast hour the same day; their picks are in `docs/midjourney/jobs.csv`. All 37 are saved.
 
 ### 1. Sehkara, Mother of Hydras (Duneborn Leader)
 
@@ -96,7 +96,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 10. Dune Warden (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_warden.png`
+- [x] Save as `assets/art/duneborn/dune_warden.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Dune Warden: a broad desert guard in bronze scale armour and sand-coloured veils, a huge round bronze shield planted in the sand, standing immovable in a sandstorm.
@@ -104,7 +104,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 11. Tomb Guardian (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_tomb_guardian.png`
+- [x] Save as `assets/art/duneborn/dune_tomb_guardian.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Tomb Guardian: an ancient sandstone statue-warrior come to life before a half-buried tomb door, a plain stone helm, cracked limbs leaking sand, holding a stone glaive.
@@ -112,7 +112,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 12. Three-Headed Hydra (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_three_hydra.png`
+- [x] Save as `assets/art/duneborn/dune_three_hydra.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Three-Headed Hydra: a huge sand-gold desert hydra with three serpent heads rearing and roaring, dunes and a blazing sun behind.
@@ -120,7 +120,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 13. Burrowing Wyrm (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_burrowing_wyrm.png`
+- [x] Save as `assets/art/duneborn/dune_burrowing_wyrm.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Burrowing Wyrm: an enormous armoured sand wyrm erupting from the desert floor, a mountain of sand sliding off its banded ochre hide, a tiny caravan fleeing in the foreground.
@@ -128,7 +128,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 14. Hydra Broodmother (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_hydra_broodmother.png`
+- [x] Save as `assets/art/duneborn/dune_hydra_broodmother.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild creature, whole body in frame. Subject: Hydra Broodmother: a massive two-headed sand hydra curled protectively around a nest of speckled eggs in a hollow between dunes, one hatchling peeking out.
@@ -136,7 +136,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 15. Dune Scout (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_scout.png`
+- [x] Save as `assets/art/duneborn/dune_scout.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Dune Scout: a young veiled desert scout crouching on a dune crest, shading her eyes against the sun, reading tracks in the rippled sand.
@@ -144,7 +144,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 16. Dust Devil (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_dust_devil.png`
+- [x] Save as `assets/art/duneborn/dune_dust_devil.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Wild elemental, whole thing in frame. Subject: Dust Devil: a living whirlwind of sand and grit with two glowing amber eyes in the spinning column, tearing across the desert floor.
@@ -152,7 +152,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 17. Mirage Dancer (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_mirage_dancer.png`
+- [x] Save as `assets/art/duneborn/dune_mirage_dancer.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Mirage Dancer: a desert dancer with twin curved blades in flowing gold veils, her body shimmering and splitting into three heat-haze copies of herself.
@@ -160,7 +160,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 18. Caravan Trader (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_caravan_trader.png`
+- [x] Save as `assets/art/duneborn/dune_caravan_trader.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Caravan Trader: a cheerful plump desert merchant in rich striped robes beside a laden pack-beast, holding up a waterskin and a scroll, a caravan line behind on the dunes.
@@ -168,7 +168,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 19. Salt Witch (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_salt_witch.png`
+- [x] Save as `assets/art/duneborn/dune_salt_witch.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Salt Witch: a gaunt desert witch in white salt-crusted robes, scattering glittering salt from her hand onto green grass that withers to cracked earth where it lands.
@@ -176,7 +176,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 20. Glasswright (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_glasswright.png`
+- [x] Save as `assets/art/duneborn/dune_glasswright.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Glasswright: a desert artisan with a leather apron and bronze goggles pushed up, holding a blowpipe that pours a beam of focused sunlight onto the sand, the sand melting into glowing glass.
@@ -184,7 +184,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 21. Dune Seer (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_seer.png`
+- [x] Save as `assets/art/duneborn/dune_seer.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Character/creature portrait, three-quarter view, full upper body. Subject: Dune Seer: an elderly blind-folded desert seeress kneeling on a dune, sand rising from the ground in floating rings around her outstretched hands, turquoise beads in her hair.
@@ -192,7 +192,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 22. Sunscorched Colossus (Duneborn Unit)
 
-- [ ] Save as `assets/art/duneborn/dune_colossus.png`
+- [x] Save as `assets/art/duneborn/dune_colossus.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Giant statue, whole figure in frame, tiny people at its feet. Subject: Sunscorched Colossus: a towering ancient sandstone king-statue striding across the desert, cracked and sun-bleached, sand pouring from its joints, a bronze sun-disc on its chest.
@@ -200,7 +200,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 23. Swallowing Sands (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_swallowing_sands.png`
+- [x] Save as `assets/art/duneborn/dune_swallowing_sands.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Swallowing Sands: a whirlpool of quicksand opening in the desert floor, a lone armoured soldier sinking to the waist, reaching up, sand spiralling down.
@@ -208,7 +208,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 24. Regrowth (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_regrowth.png`
+- [x] Save as `assets/art/duneborn/dune_regrowth.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Regrowth: a severed hydra neck stump glowing gold as two new serpent heads sprout from it, sand-gold light and swirling sand.
@@ -216,7 +216,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 25. Entomb (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_entomb.png`
+- [x] Save as `assets/art/duneborn/dune_entomb.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Entomb: a great sandstone sarcophagus rising out of the dunes and closing its lid, sand pouring over it, a sun-glare halo behind.
@@ -224,7 +224,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 26. Desertify (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_desertify.png`
+- [x] Save as `assets/art/duneborn/dune_desertify.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Desertify: a line where lush green grassland turns to dry sand, the green crumbling into gold dust as a wave of heat sweeps across it.
@@ -232,7 +232,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 27. Shifting Dunes (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_shifting_dunes.png`
+- [x] Save as `assets/art/duneborn/dune_shifting_dunes.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Shifting Dunes: great waves of sand rolling like a sea over a valley, burying the tops of trees and a ruined tower.
@@ -240,7 +240,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 28. Mirage Veil (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_mirage_veil.png`
+- [x] Save as `assets/art/duneborn/dune_mirage_veil.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Mirage Veil: a shimmering curtain of heat haze over the desert, an arrow passing harmlessly through a ghostly double of a warrior.
@@ -248,7 +248,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 29. Read the Dunes (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_read_the_dunes.png`
+- [x] Save as `assets/art/duneborn/dune_read_the_dunes.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Read the Dunes: rippled sand patterns glowing faintly gold like script across a vast dune field at dusk, seen from above, one tiny figure reading them.
@@ -256,7 +256,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 30. Oasis Lost (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_oasis_lost.png`
+- [x] Save as `assets/art/duneborn/dune_oasis_lost.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Oasis Lost: a small palm oasis pool boiling away into steam under a merciless sun, the water shrinking to cracked mud and then sand, dead palms.
@@ -264,7 +264,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 31. Sandstorm (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_sandstorm.png`
+- [x] Save as `assets/art/duneborn/dune_sandstorm.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Sandstorm: a wall of ochre sand towering over the desert, swallowing a line of tiny silhouetted soldiers, the sun a dim disc behind it.
@@ -272,7 +272,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 32. Sun-Scorch (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_sun_scorch.png`
+- [x] Save as `assets/art/duneborn/dune_sun_scorch.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Sun-Scorch: a blinding beam of noon sunlight focused through the sky onto the desert, a ring of white-hot sand and rising heat, scorched shields in the glare.
@@ -280,7 +280,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 33. Great Sandstorm (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_great_sandstorm.png`
+- [x] Save as `assets/art/duneborn/dune_great_sandstorm.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: Great Sandstorm: a colossal swirling storm of sand the size of a mountain range, lightning inside it, bone-coloured sky, the whole horizon consumed.
@@ -288,7 +288,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 34. The Desert Reclaims (Duneborn Spell)
 
-- [ ] Save as `assets/art/duneborn/dune_the_desert_reclaims.png`
+- [x] Save as `assets/art/duneborn/dune_the_desert_reclaims.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Spell effect scene, the magic itself is the subject; any figures small or silhouetted. Subject: The Desert Reclaims: a ruined city of towers and banners half-swallowed by endless dunes, only the tips of spires showing, a vast gold sun setting behind.
@@ -296,7 +296,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 35. Scarab Amulet (Duneborn Artifact)
 
-- [ ] Save as `assets/art/duneborn/dune_scarab_amulet.png`
+- [x] Save as `assets/art/duneborn/dune_scarab_amulet.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Single item hero shot, the object alone on a stand or half-buried in sand, no person holding it. Subject: Scarab Amulet: a gold and turquoise scarab amulet on a bronze chain, half-buried in rippled sand, sunlight glinting.
@@ -304,7 +304,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 36. Sunsteel Khopesh (Duneborn Artifact)
 
-- [ ] Save as `assets/art/duneborn/dune_sunsteel_khopesh.png`
+- [x] Save as `assets/art/duneborn/dune_sunsteel_khopesh.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Single item hero shot, the object alone on a stand or half-buried in sand, no person holding it. Subject: Sunsteel Khopesh: a sickle-curved bronze sword glowing with noon light, planted point-down in a dune, sand blowing off its edge.
@@ -312,7 +312,7 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 
 ### 37. Last Waterskin (Duneborn Artifact)
 
-- [ ] Save as `assets/art/duneborn/dune_waterskin.png`
+- [x] Save as `assets/art/duneborn/dune_waterskin.png`
 
 ```text
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong faction accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, head and key action in the middle of the frame, top and bottom quarters kept as quiet atmospheric background. No text, no lettering, no card frame, no border, no watermark, no logo. Duneborn: desert-folk of an endless sea of dunes. Sun-bronzed skin, layered sand-coloured robes and veils, bronze and gold jewellery, scarab motifs, turquoise and lapis accents, blinding noon sun or deep orange dusk, blowing sand. Single item hero shot, the object alone on a stand or half-buried in sand, no person holding it. Subject: Last Waterskin: a worn leather waterskin with bronze fittings and a turquoise stopper, a single drop of water on its neck, resting on a sun-bleached stone.
