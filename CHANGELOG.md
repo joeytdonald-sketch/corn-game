@@ -12,6 +12,21 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.162.1 — Faction title screen, Harvest Run backdrops
+
+- The title screen now shows one faction per visit: its colour, its two active
+  Leaders on either side, and three of its cards on the mode buttons. The
+  faction emblems switch between factions; a picked faction stays on later
+  visits, and otherwise the next faction comes round. Versus Bot, local play
+  and Harvest Run start on the shown faction.
+- Harvest Run: every screen now has the act's painting behind it (the corn
+  fields in Act 1, the mills in Act 2, the storm in Act 3). Panels are glass,
+  the map sits in a frame, the status bar has a Health bar, and buttons and
+  cards are more polished.
+- Harvest Run offers only the two active Leaders of each faction, as Match
+  Setup does. Archived Leaders no longer appear as your Leader or as enemy
+  Leaders.
+
 ## v0.162.0 — Harvest Run (roguelike mode)
 
 - New title screen, which is also the loading screen. It offers four modes:

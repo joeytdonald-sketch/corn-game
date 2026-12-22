@@ -3,37 +3,62 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="phone-fit.js?v=0.162.0"></script>
-  <title>The Corn Game v0.162.0</title>
+  <script src="phone-fit.js?v=0.162.1"></script>
+  <title>The Corn Game v0.162.1</title>
   <link rel="stylesheet" href="assets/ui_skin/bundle.css?v=da4e6af132" />
   <!-- v0.148.5: a loading screen until every script has run (no flash of the bare layout). -->
   <style>
     html.corn-booting body { visibility: hidden; }
     html.corn-booting { background: #15110c; }
-    /* v0.162: the title screen doubles as the loading screen (title-screen.js). */
-    #titleScreen { position: fixed; inset: 0; z-index: 9800; visibility: visible; overflow: auto; color: #f3e7c9;
-      background: #0c0905 url("assets/harvest/hr_scene_title.png") center 30% / cover no-repeat; font: 15px/1.4 system-ui, sans-serif; }
+    /* v0.162: the title screen doubles as the loading screen (title-screen.js). Each visit shows one
+       faction (its colour, its two active Leaders and three of its cards); the emblems switch faction. */
+    #titleScreen { --tf: #e9c25e; position: fixed; inset: 0; z-index: 9800; visibility: visible; overflow: auto; overflow-x: hidden; color: #f3e7c9;
+      background: #0c0905; font: 15px/1.4 system-ui, sans-serif; }
     #titleScreen[hidden] { display: none; }
-    #titleScreen .ts-shade { position: fixed; inset: 0; background: linear-gradient(rgba(8,6,3,.25), rgba(8,6,3,.55) 45%, rgba(8,6,3,.92)); pointer-events: none; }
-    #titleScreen .ts-inner { position: relative; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 18px; padding: 28px 18px 26px; box-sizing: border-box; }
-    #titleScreen h1 { margin: 0; font: 700 clamp(40px, 7vw, 78px)/1 Georgia, serif; color: #f6d77a; letter-spacing: .02em; text-shadow: 0 3px 18px rgba(0,0,0,.8); text-align: center; }
-    #titleScreen .ts-sub { margin: -8px 0 0; font: italic 17px Georgia, serif; opacity: .9; text-shadow: 0 2px 8px #000; text-align: center; }
+    #titleScreen .ts-bg { position: fixed; inset: 0; background: url("assets/harvest/hr_scene_title.webp") center 30% / cover no-repeat; }
+    #titleScreen .ts-tint { position: fixed; inset: 0; pointer-events: none; transition: background .6s;
+      background: radial-gradient(ellipse at 50% 38%, color-mix(in srgb, var(--tf) 22%, transparent), transparent 60%),
+        linear-gradient(rgba(8,6,3,.3), rgba(8,6,3,.6) 45%, rgba(8,6,3,.95)); }
+    #titleScreen .ts-leader { position: fixed; bottom: 0; height: min(92vh, 980px); aspect-ratio: 2/3; object-fit: cover; pointer-events: none;
+      opacity: 0; transition: opacity .6s, transform .6s; filter: drop-shadow(0 0 30px rgba(0,0,0,.8)); }
+    #titleScreen .ts-leader { -webkit-mask-composite: source-in; mask-composite: intersect; }
+    #titleScreen .ts-leader.l { left: 0; transform: translateX(-30px);
+      -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 96%), linear-gradient(transparent, #000 22%);
+      mask-image: linear-gradient(90deg, #000 40%, transparent 96%), linear-gradient(transparent, #000 22%); }
+    #titleScreen .ts-leader.r { right: 0; transform: translateX(30px);
+      -webkit-mask-image: linear-gradient(270deg, #000 40%, transparent 96%), linear-gradient(transparent, #000 22%);
+      mask-image: linear-gradient(270deg, #000 40%, transparent 96%), linear-gradient(transparent, #000 22%); }
+    #titleScreen .ts-leader.in { opacity: .92; transform: none; }
+    #titleScreen .ts-inner { position: relative; min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding: 28px 18px 22px; box-sizing: border-box; }
+    #titleScreen h1 { margin: 0; font: 700 clamp(40px, 7vw, 80px)/1 Georgia, serif; color: #f6d77a; letter-spacing: .02em; text-shadow: 0 3px 22px rgba(0,0,0,.9); text-align: center; }
+    #titleScreen .ts-faction { text-align: center; text-shadow: 0 2px 10px #000; min-height: 66px; transition: opacity .3s; }
+    #titleScreen .ts-faction b { display: block; font: 700 22px Georgia, serif; color: var(--tf); letter-spacing: .06em; text-transform: uppercase; }
+    #titleScreen .ts-faction i { display: block; font: italic 17px Georgia, serif; opacity: .92; }
+    #titleScreen .ts-faction small { display: block; font-size: 13px; opacity: .75; margin-top: 2px; }
     #titleScreen .ts-loading { display: none; align-items: center; gap: 12px; font: 600 16px Georgia, serif; }
     html.corn-booting #titleScreen .ts-loading { display: flex; }
     #titleScreen .ts-bar { width: 220px; height: 6px; border-radius: 3px; background: rgba(255,255,255,.15); overflow: hidden; }
-    #titleScreen .ts-bar i { display: block; width: 40%; height: 100%; background: #e9c25e; border-radius: 3px; animation: tsLoad 1.1s ease-in-out infinite alternate; }
+    #titleScreen .ts-bar i { display: block; width: 40%; height: 100%; background: var(--tf); border-radius: 3px; animation: tsLoad 1.1s ease-in-out infinite alternate; }
     @keyframes tsLoad { from { transform: translateX(-60%); } to { transform: translateX(210%); } }
-    #titleScreen .ts-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 210px)); gap: 16px; justify-content: center; width: 100%; transition: opacity .4s; }
+    #titleScreen .ts-modes { display: grid; grid-template-columns: repeat(4, minmax(0, 200px)); gap: 16px; justify-content: center; width: 100%; transition: opacity .4s; }
     html.corn-booting #titleScreen .ts-modes, html.corn-booting #titleScreen .ts-foot { opacity: .35; pointer-events: none; }
     #titleScreen .ts-mode { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; border-radius: 12px; overflow: hidden;
-      background: rgba(20,14,6,.88); border: 2px solid #6b5426; box-shadow: 0 6px 24px rgba(0,0,0,.6); transition: transform .15s, border-color .15s; }
-    #titleScreen .ts-mode:hover, #titleScreen .ts-mode:focus-visible { transform: translateY(-4px); border-color: #f6d77a; }
+      background: rgba(18,12,5,.82); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 2px solid color-mix(in srgb, var(--tf) 45%, #3a2c14);
+      box-shadow: 0 8px 26px rgba(0,0,0,.65); transition: transform .15s, border-color .15s, box-shadow .15s; }
+    #titleScreen .ts-mode:hover, #titleScreen .ts-mode:focus-visible { transform: translateY(-5px); border-color: var(--tf); box-shadow: 0 12px 30px rgba(0,0,0,.7), 0 0 24px color-mix(in srgb, var(--tf) 35%, transparent); }
     #titleScreen .ts-mode img { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: center 22%; display: block; background: #000; }
     #titleScreen .ts-mode b { display: block; padding: 10px 12px 2px; font: 700 19px Georgia, serif; color: #f6d77a; }
     #titleScreen .ts-mode span { display: block; padding: 0 12px 12px; font-size: 13px; opacity: .88; }
+    #titleScreen .ts-factions { display: flex; gap: 8px; justify-content: center; }
+    #titleScreen .ts-factions button { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 17px Georgia, serif;
+      color: var(--c); background: rgba(18,12,5,.8); border: 2px solid color-mix(in srgb, var(--c) 40%, transparent); transition: transform .15s, border-color .15s; }
+    #titleScreen .ts-factions button { background-image: none !important; background-color: rgba(18,12,5,.85) !important; color: var(--c) !important; box-shadow: none !important; padding: 0 !important; min-width: 0 !important; }
+    #titleScreen .ts-factions button[aria-pressed="true"] { background-color: color-mix(in srgb, var(--c) 28%, #120c05) !important; }
+    #titleScreen .ts-factions button:hover, #titleScreen .ts-factions button[aria-pressed="true"] { border-color: var(--c); transform: scale(1.12); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 50%, transparent); }
     #titleScreen .ts-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; font-size: 13px; opacity: .85; }
     #titleScreen .ts-foot button { all: unset; cursor: pointer; text-decoration: underline; }
-    @media (max-width: 900px) { #titleScreen .ts-modes { grid-template-columns: repeat(2, minmax(0, 220px)); } }
+    @media (max-width: 1100px) { #titleScreen .ts-leader { opacity: 0; } #titleScreen .ts-leader.in { opacity: .45; } }
+    @media (max-width: 900px) { #titleScreen .ts-modes { grid-template-columns: repeat(2, minmax(0, 220px)); } #titleScreen .ts-leader { height: 70vh; top: 0; bottom: auto; } }
     @media (max-width: 460px) { #titleScreen .ts-modes { grid-template-columns: 1fr 1fr; gap: 10px; } #titleScreen .ts-mode span { display: none; } }
   </style>
   <script>
@@ -43,7 +68,7 @@
       function finish() {
         if (!window.__cornBooting) return;
         window.__cornBooting = false;
-        // v0.162.0: if the setup screen is up, the hidden match is drawn when it closes.
+        // v0.162.1: if the setup screen is up, the hidden match is drawn when it closes.
         var setup = document.getElementById("setupScreen");
         if (setup && !setup.classList.contains("hidden")) {
           window.__cornHoldMatchDraw = true;
@@ -69,33 +94,84 @@
 </head>
 <body class="corn-skin ui-reskin-v047">
   <div id="titleScreen" role="dialog" aria-modal="true" aria-label="The Corn Game">
-    <div class="ts-shade"></div>
+    <div class="ts-bg"></div><div class="ts-tint"></div>
+    <img class="ts-leader l" alt=""><img class="ts-leader r" alt="">
     <div class="ts-inner">
       <h1>The Corn Game</h1>
-      <p class="ts-sub">Six factions. One hex board. Bring the harvest home.</p>
+      <div class="ts-faction" aria-live="polite"><b></b><i></i><small></small></div>
       <div class="ts-loading"><span class="ts-bar"><i></i></span>Loading…</div>
       <div class="ts-modes">
-        <button type="button" class="ts-mode" data-ts-mode="run"><img src="assets/thumbnails/harvest/hr_boss_mother.png" alt=""><b>Harvest Run</b><span>Single-player roguelike: draft a deck, choose your road, beat the act bosses.</span></button>
-        <button type="button" class="ts-mode" data-ts-mode="pvp"><img src="assets/thumbnails/leaders/daemon_azhkar.png" alt=""><b>Play Online</b><span>Create a private room or join with a code. 2 to 6 players.</span></button>
-        <button type="button" class="ts-mode" data-ts-mode="bot"><img src="assets/thumbnails/leaders/nereid_leader.png" alt=""><b>Versus Bot</b><span>Pick your faction, Leader and deck and play the bot.</span></button>
-        <button type="button" class="ts-mode" data-ts-mode="decks"><img src="assets/thumbnails/leaders/elphin_sylvae.png" alt=""><b>Deckbuilding</b><span>Browse every card, copy a Leader deck or build your own.</span></button>
+        <button type="button" class="ts-mode" data-ts-mode="run"><img src="assets/thumbnails/harvest/hr_boss_mother.webp" alt=""><b>Harvest Run</b><span>Single-player roguelike: draft a deck, choose your road, beat the act bosses.</span></button>
+        <button type="button" class="ts-mode" data-ts-mode="pvp"><img data-ts-card="0" alt=""><b>Play Online</b><span>Create a private room or join with a code. 2 to 6 players.</span></button>
+        <button type="button" class="ts-mode" data-ts-mode="bot"><img data-ts-card="1" alt=""><b>Versus Bot</b><span>Pick a Leader and deck and play the bot.</span></button>
+        <button type="button" class="ts-mode" data-ts-mode="decks"><img data-ts-card="2" alt=""><b>Deckbuilding</b><span>Browse every card, copy a Leader deck or build your own.</span></button>
       </div>
+      <div class="ts-factions" role="group" aria-label="Faction"></div>
       <div class="ts-foot"><button type="button" data-ts-mode="local">Local 2-player on one screen</button><span id="tsVersion"></span></div>
     </div>
   </div>
   <script>
-    // Straight past the title for invite links, a room in progress, and pages inside a frame (tests).
+    // The title's faction: a different one each visit, unless the player picked one with the emblems.
+    // Leaders are the two active ones per faction (the ones Match Setup offers).
     (function () {
-      var q = new URLSearchParams(location.search), skip = q.has("room") || q.has("notitle") || window.top !== window;
+      var F = [
+        { id: "Humanum", e: "\u265B", c: "#d8c27a", dir: "humanum", t: "Discipline, shields and formations. The line holds.",
+          L: [["humanum_darius", "Emperor Darius"], ["humanum_seraphine", "Seraphine, High Priestess"]], cards: ["humanum_grand_paladin", "humanum_ballista", "humanum_excalibur"] },
+        { id: "Nereids", e: "\u224B", c: "#69d4e8", dir: "nereids", t: "Tide, flood and cloak. The water always returns.",
+          L: [["nereid_leader", "Thalassa, Tide-Sovereign"], ["nereid_ondine", "Ondine, Voice of the Deep"]], cards: ["nereid_ancient_kraken", "nereid_leviathan", "nereid_maelstrom"] },
+        { id: "Elphin", e: "\u2663", c: "#8ee08f", dir: "elphin", t: "Forest, bow and poison. The wood remembers.",
+          L: [["elphin_nyxa", "Nyx'a, Venomweaver"], ["elphin_oakheart", "Oakheart the Elder"]], cards: ["elphin_ancient_treant", "elphin_huntmaster", "elphin_heart_of_the_world_tree"] },
+        { id: "Daemons", e: "\u2666", c: "#d96855", dir: "daemons", t: "Sacrifice and fire. Every death feeds the pyre.",
+          L: [["daemon_malgrith", "Malgrith, the Pyre Priest"], ["daemon_karzul", "Karzul, the Molten King"]], cards: ["daemon_inferno_drake", "daemon_hellhound", "daemon_dark_pact"] },
+        { id: "Sylphs", e: "\u16CB", c: "#b9a8ff", dir: "sylphs", t: "Wind, storm and wing. Strike from the peaks.",
+          L: [["sylph_zephyra", "Zephyra, the Gale Queen"], ["sylph_voltaris", "Voltaris, Storm Herald"]], cards: ["sylph_great_roc", "sylph_thunderbird_matriarch", "sylph_chain_lightning"] },
+        { id: "Duneborn", e: "\u16DE", c: "#e8b85c", dir: "duneborn", t: "Sand, sun and Hydras. Even mountains turn to sand.",
+          L: [["dune_sehkara", "Sehkara, Mother of Hydras"], ["dune_yusef", "Yusef, Sand Seer"]], cards: ["dune_elder_sand_wyrm", "dune_hydra_tyrant", "dune_great_sandstorm"] }
+      ];
+      var root = document.getElementById("titleScreen"), q = function (s) { return root.querySelectorAll(s); };
+      var dots = root.querySelector(".ts-factions");
+      F.forEach(function (f, i) {
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = f.e; b.title = f.id; b.setAttribute("aria-label", f.id);
+        b.style.setProperty("--c", f.c);
+        b.onclick = function () { apply(i, true); };
+        dots.appendChild(b);
+      });
+      function apply(i, picked) {
+        var f = F[i];
+        window.CornTitleFaction = f.id;
+        try { localStorage.setItem("cornTitleFaction", JSON.stringify({ i: i, picked: !!picked })); } catch (e) {}
+        root.style.setProperty("--tf", f.c);
+        var info = root.querySelector(".ts-faction");
+        info.querySelector("b").textContent = f.e + "  " + f.id + "  " + f.e;
+        info.querySelector("i").textContent = f.t;
+        info.querySelector("small").textContent = f.L[0][1] + "  \u00B7  " + f.L[1][1];
+        q(".ts-leader").forEach(function (img, k) {
+          img.classList.remove("in");
+          img.onload = function () { img.classList.add("in"); };
+          img.src = "assets/art/leaders/" + f.L[k][0] + ".webp";
+          img.alt = f.L[k][1];
+        });
+        q("[data-ts-card]").forEach(function (img) { img.src = "assets/art/" + f.dir + "/" + f.cards[+img.dataset.tsCard] + ".webp"; });
+        q(".ts-factions button").forEach(function (b, k) { b.setAttribute("aria-pressed", String(k === i)); });
+      }
+      function store() { try { return JSON.parse(localStorage.getItem("cornTitleFaction") || "{}") || {}; } catch (e) { return {}; } }
+      // A picked faction stays; otherwise the next one in turn (a random one on the first visit).
+      var saved = store(), had = typeof saved.i === "number" && saved.i >= 0 && saved.i < F.length;
+      var start = !had ? Math.floor(Math.random() * F.length) : saved.picked ? saved.i : (saved.i + 1) % F.length;
+      apply(start, had && !!saved.picked);
+      window.CornTitleFactions = F;
+      // Straight past the title for invite links, a room in progress, and pages inside a frame (tests).
+      var p = new URLSearchParams(location.search), skip = p.has("room") || p.has("notitle") || window.top !== window;
       try { skip = skip || !!sessionStorage.getItem("corn-game-v0.111-room-session"); } catch (e) {}
-      if (skip) document.getElementById("titleScreen").hidden = true;
+      if (skip) root.hidden = true;
     })();
   </script>
   <div id="app">
     <header class="topbar">
       <div>
         <h1>🌽 The Corn Game</h1>
-        <p>v0.162.0 · local hotseat, playtest bot and private online rooms</p>
+        <p>v0.162.1 · local hotseat, playtest bot and private online rooms</p>
       </div>
       <div class="turn-box">
         <strong id="turnLabel">Turn</strong>
@@ -113,7 +189,7 @@
             <h2>Start Match</h2>
             <p>Choose factions, leaders, terrain, and starting hand size. The seed makes the board reproducible.</p>
           </div>
-          <span class="setup-version">v0.162.0</span>
+          <span class="setup-version">v0.162.1</span>
         </div>
         <div class="setup-grid">
           <fieldset>
@@ -580,82 +656,82 @@
     </main>
   </div>
 
-  <script src="data/factions.js?v=0.162.0"></script>
-  <script src="data/keywords.js?v=0.162.0"></script>
-  <script src="data/leaders.js?v=0.162.0"></script>
-  <script src="data/decks.js?v=0.162.0"></script>
-  <script src="data/cards.js?v=0.162.0"></script>
-  <script src="game.js?v=0.162.0"></script>
-  <script src="multiseat.js?v=0.162.0"></script>
-  <script src="mana-pips.js?v=0.162.0"></script>
-  <script src="board-overlay.js?v=0.162.0"></script>
-  <script src="forest-cover.js?v=0.162.0"></script>
-  <script src="visual-pass.js?v=0.162.0"></script>
-  <script src="layout-board-first.js?v=0.162.0"></script>
-  <script src="board-hud.js?v=0.162.0"></script>
-  <script src="board-pieces.js?v=0.162.0"></script>
-  <script src="board-side-panel.js?v=0.162.0"></script>
-  <script src="art-manifest.js?v=0.162.0"></script>
-  <script src="new-cards.js?v=0.162.0"></script>
-  <script src="daemons.js?v=0.162.0"></script>
-  <script src="leaders.js?v=0.162.0"></script>
-  <script src="card-pool.js?v=0.162.0"></script>
-  <script src="expansion-rules.js?v=0.162.0"></script>
-  <script src="expansion-cards.js?v=0.162.0"></script>
-  <script src="draft.js?v=0.162.0"></script>
-  <script src="sim.js?v=0.162.0"></script>
-  <script src="sylphs.js?v=0.162.0"></script>
-  <script src="ui-polish.js?v=0.162.0"></script>
-  <script src="leader-banners.js?v=0.162.0"></script>
-  <script src="zone-markers.js?v=0.162.0"></script>
-  <script src="tile-language.js?v=0.162.0"></script>
-  <script src="combat-forecast.js?v=0.162.0"></script>
-  <script src="target-clicks.js?v=0.162.0"></script>
-  <script src="match-log.js?v=0.162.0"></script>
-  <script src="match-upload.js?v=0.162.0"></script>
-  <script src="sound-motion.js?v=0.162.0"></script>
-  <script src="art-pass.js?v=0.162.0"></script>
-  <script src="art-lookup.js?v=0.162.0"></script>
-  <script src="setup-screen.js?v=0.162.0"></script>
-  <script src="planner-bot.js?v=0.162.0"></script>
-  <script src="multiplayer-client.js?v=0.162.0"></script>
-  <script src="action-feed.js?v=0.162.0"></script>
-  <script src="new-tiles.js?v=0.162.0"></script>
-  <script src="combat-fx.js?v=0.162.0"></script>
-  <script src="spell-fx.js?v=0.162.0"></script>
-  <script src="victory.js?v=0.162.0"></script>
-  <script src="hand-pin-version.js?v=0.162.0"></script>
-  <script src="push-preview.js?v=0.162.0"></script>
-  <script src="action-cues.js?v=0.162.0"></script>
-  <script src="mulligan.js?v=0.162.0"></script>
-  <script src="xcost.js?v=0.162.0"></script>
-  <script src="leader-decks.js?v=0.162.0"></script>
-  <script src="finishers.js?v=0.162.0"></script>
-  <script src="hellfire.js?v=0.162.0"></script>
-  <script src="spawn-paths.js?v=0.162.0"></script>
-  <script src="cancel-action.js?v=0.162.0"></script>
-  <script src="leader-presence.js?v=0.162.0"></script>
-  <script src="online-lobby.js?v=0.162.0"></script>
-  <script src="roster-v0152.js?v=0.162.0"></script>
-  <script src="playtest-v0151.js?v=0.162.0"></script>
-  <script src="perf.js?v=0.162.0"></script>
-  <script src="leader-rules-v0152.js?v=0.162.0"></script>
-  <script src="draw-units-v0154.js?v=0.162.0"></script>
-  <script src="decks-v0154.js?v=0.162.0"></script>
-  <script src="decks-screen.js?v=0.162.0"></script>
-  <script src="mechanics-v0156.js?v=0.162.0"></script>
-  <script src="series-v0157.js?v=0.162.0"></script>
-  <script src="ability-focus.js?v=0.162.0"></script>
-  <script src="rail-trim.js?v=0.162.0"></script>
-  <script src="playtest-v01587.js?v=0.162.0"></script>
-  <script src="ally-buffs.js?v=0.162.0"></script>
-  <script src="playtest-v01589.js?v=0.162.0"></script>
-  <script src="playtest-v015812.js?v=0.162.0"></script>
-  <script src="removal-v015815.js?v=0.162.0"></script>
-  <script src="duneborn.js?v=0.162.0"></script>
-  <script src="harvest-run.js?v=0.162.0"></script>
-  <script src="title-screen.js?v=0.162.0"></script>
-  <script src="boot-done.js?v=0.162.0"></script>
+  <script src="data/factions.js?v=0.162.1"></script>
+  <script src="data/keywords.js?v=0.162.1"></script>
+  <script src="data/leaders.js?v=0.162.1"></script>
+  <script src="data/decks.js?v=0.162.1"></script>
+  <script src="data/cards.js?v=0.162.1"></script>
+  <script src="game.js?v=0.162.1"></script>
+  <script src="multiseat.js?v=0.162.1"></script>
+  <script src="mana-pips.js?v=0.162.1"></script>
+  <script src="board-overlay.js?v=0.162.1"></script>
+  <script src="forest-cover.js?v=0.162.1"></script>
+  <script src="visual-pass.js?v=0.162.1"></script>
+  <script src="layout-board-first.js?v=0.162.1"></script>
+  <script src="board-hud.js?v=0.162.1"></script>
+  <script src="board-pieces.js?v=0.162.1"></script>
+  <script src="board-side-panel.js?v=0.162.1"></script>
+  <script src="art-manifest.js?v=0.162.1"></script>
+  <script src="new-cards.js?v=0.162.1"></script>
+  <script src="daemons.js?v=0.162.1"></script>
+  <script src="leaders.js?v=0.162.1"></script>
+  <script src="card-pool.js?v=0.162.1"></script>
+  <script src="expansion-rules.js?v=0.162.1"></script>
+  <script src="expansion-cards.js?v=0.162.1"></script>
+  <script src="draft.js?v=0.162.1"></script>
+  <script src="sim.js?v=0.162.1"></script>
+  <script src="sylphs.js?v=0.162.1"></script>
+  <script src="ui-polish.js?v=0.162.1"></script>
+  <script src="leader-banners.js?v=0.162.1"></script>
+  <script src="zone-markers.js?v=0.162.1"></script>
+  <script src="tile-language.js?v=0.162.1"></script>
+  <script src="combat-forecast.js?v=0.162.1"></script>
+  <script src="target-clicks.js?v=0.162.1"></script>
+  <script src="match-log.js?v=0.162.1"></script>
+  <script src="match-upload.js?v=0.162.1"></script>
+  <script src="sound-motion.js?v=0.162.1"></script>
+  <script src="art-pass.js?v=0.162.1"></script>
+  <script src="art-lookup.js?v=0.162.1"></script>
+  <script src="setup-screen.js?v=0.162.1"></script>
+  <script src="planner-bot.js?v=0.162.1"></script>
+  <script src="multiplayer-client.js?v=0.162.1"></script>
+  <script src="action-feed.js?v=0.162.1"></script>
+  <script src="new-tiles.js?v=0.162.1"></script>
+  <script src="combat-fx.js?v=0.162.1"></script>
+  <script src="spell-fx.js?v=0.162.1"></script>
+  <script src="victory.js?v=0.162.1"></script>
+  <script src="hand-pin-version.js?v=0.162.1"></script>
+  <script src="push-preview.js?v=0.162.1"></script>
+  <script src="action-cues.js?v=0.162.1"></script>
+  <script src="mulligan.js?v=0.162.1"></script>
+  <script src="xcost.js?v=0.162.1"></script>
+  <script src="leader-decks.js?v=0.162.1"></script>
+  <script src="finishers.js?v=0.162.1"></script>
+  <script src="hellfire.js?v=0.162.1"></script>
+  <script src="spawn-paths.js?v=0.162.1"></script>
+  <script src="cancel-action.js?v=0.162.1"></script>
+  <script src="leader-presence.js?v=0.162.1"></script>
+  <script src="online-lobby.js?v=0.162.1"></script>
+  <script src="roster-v0152.js?v=0.162.1"></script>
+  <script src="playtest-v0151.js?v=0.162.1"></script>
+  <script src="perf.js?v=0.162.1"></script>
+  <script src="leader-rules-v0152.js?v=0.162.1"></script>
+  <script src="draw-units-v0154.js?v=0.162.1"></script>
+  <script src="decks-v0154.js?v=0.162.1"></script>
+  <script src="decks-screen.js?v=0.162.1"></script>
+  <script src="mechanics-v0156.js?v=0.162.1"></script>
+  <script src="series-v0157.js?v=0.162.1"></script>
+  <script src="ability-focus.js?v=0.162.1"></script>
+  <script src="rail-trim.js?v=0.162.1"></script>
+  <script src="playtest-v01587.js?v=0.162.1"></script>
+  <script src="ally-buffs.js?v=0.162.1"></script>
+  <script src="playtest-v01589.js?v=0.162.1"></script>
+  <script src="playtest-v015812.js?v=0.162.1"></script>
+  <script src="removal-v015815.js?v=0.162.1"></script>
+  <script src="duneborn.js?v=0.162.1"></script>
+  <script src="harvest-run.js?v=0.162.1"></script>
+  <script src="title-screen.js?v=0.162.1"></script>
+  <script src="boot-done.js?v=0.162.1"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
 <p><a href="docs/premium_leader_runtime_import_v0_46.html" target="_blank" rel="noopener">Premium Leader Import Notes</a></p>

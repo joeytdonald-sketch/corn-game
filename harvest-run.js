@@ -662,8 +662,14 @@
   };
 
   // ---- fights -------------------------------------------------------------------------------------
+  // The two active Leaders of a faction: archived Leaders are not offered anywhere.
+  function activeLeaders(faction) {
+    const all = Object.values(LEADER_DB).filter((l) => l.faction === faction);
+    const live = all.filter((l) => !l.archived);
+    return live.length ? live : all;
+  }
   function enemyLeaderFor(faction) {
-    return Object.values(LEADER_DB).filter((l) => l.faction === faction).map((l) => l.id)[0];
+    return activeLeaders(faction).map((l) => l.id)[0];
   }
   function enemyDeck(faction, act, size, r) {
     const cap = 3 + act;
@@ -1324,8 +1330,9 @@
   // ---- overlay UI ----------------------------------------------------------------------------------
   const style = document.createElement("style");
   style.textContent = `
-    #hrOverlay { position: fixed; inset: 0; z-index: 9500; overflow: auto; color: #f3e7c9;
-      background: radial-gradient(ellipse at top, #3a2c14 0%, #17110a 60%, #0c0905 100%); font: 14px/1.4 system-ui, sans-serif; }
+    #hrOverlay { position: fixed; inset: 0; z-index: 9500; overflow: auto; color: #f3e7c9; font: 14px/1.4 system-ui, sans-serif;
+      background: radial-gradient(ellipse at 50% 30%, transparent, rgba(10,7,3,.55) 75%),
+        linear-gradient(rgba(10,7,3,.1), rgba(10,7,3,.35) 50%, rgba(10,7,3,.75)), var(--hr-act-bg, none) center 35% / cover no-repeat fixed, #0c0905; }
     #hrOverlay[hidden] { display: none; }
     #hrOverlay .hr-wrap { max-width: 1080px; margin: 0 auto; padding: 22px 18px 60px; }
     #hrOverlay h2 { font: 700 30px/1.1 Georgia, serif; margin: 0 0 4px; color: #f6d77a; }
@@ -1409,6 +1416,33 @@
     #hrHud b { color: #f6d77a; }
     #hrHud button { font: 600 12px system-ui; padding: 3px 9px; border-radius: 10px; border: 1px solid #8a6d33; cursor: pointer; }
     #hrEntry { background: linear-gradient(#e9c25e, #b98b2c); color: #1b1308; font-weight: 700; }
+    /* v0.162: glass panels over the act backdrop. */
+    #hrOverlay h2 { text-shadow: 0 2px 12px rgba(0,0,0,.9); }
+    #hrOverlay h3, #hrOverlay .hr-sub { text-shadow: 0 1px 6px rgba(0,0,0,.9); }
+    #hrOverlay .hr-bar, #hrOverlay .hr-panel, #hrOverlay .hr-mapbox, #hrOverlay .hr-deck, #hrOverlay .hr-setup, #hrOverlay .hr-records {
+      background: rgba(16,11,5,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(214,172,84,.45); border-radius: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,230,160,.08); }
+    #hrOverlay .hr-bar { position: sticky; top: 8px; z-index: 2; }
+    #hrOverlay .hr-setup { padding: 14px 16px; }
+    #hrOverlay .hr-deck { padding: 10px; }
+    #hrOverlay .hr-records { display: inline-block; padding: 6px 12px; }
+    #hrOverlay .hr-mapbox { padding: 14px 10px 10px; margin: 8px auto 0; max-width: 700px;
+      background: radial-gradient(ellipse at center, rgba(70,52,22,.55), rgba(16,11,5,.8)); }
+    #hrOverlay .hr-map .node.open:hover circle { filter: drop-shadow(0 0 8px #f6d77a); }
+    #hrOverlay .hr-hp i { display: inline-block; vertical-align: middle; width: 70px; height: 7px; margin-left: 6px; border-radius: 4px; background: rgba(255,255,255,.15); overflow: hidden; }
+    #hrOverlay .hr-hp i i { display: block; height: 100%; margin: 0; border-radius: 4px; background: linear-gradient(90deg, #b8322a, #e9c25e); }
+    #hrOverlay .hr-card { box-shadow: 0 6px 20px rgba(0,0,0,.6); transition: transform .15s, border-color .15s, box-shadow .15s; }
+    #hrOverlay .hr-card:hover:not(:disabled) { box-shadow: 0 10px 28px rgba(0,0,0,.7), 0 0 0 1px #f6d77a; }
+    #hrOverlay .hr-hero { box-shadow: 0 8px 28px rgba(0,0,0,.55); }
+    #hrOverlay .hr-hero h2 { font-size: 40px; }
+    #hrOverlay .hr-leaders { gap: 14px; }
+    #hrOverlay .hr-leader { width: 170px; transition: transform .15s, border-color .15s; box-shadow: 0 6px 20px rgba(0,0,0,.55); }
+    #hrOverlay .hr-leader:hover { transform: translateY(-3px); }
+    #hrOverlay .hr-leader.on { box-shadow: 0 0 0 1px #f6d77a, 0 0 22px rgba(246,215,122,.35); }
+    #hrOverlay button:not(.ghost):not(.hr-chip):not(.hr-card):not(.hr-leader) { background-image: linear-gradient(#f3d27a, #c99a3a) !important; box-shadow: 0 3px 10px rgba(0,0,0,.45) !important; }
+    #hrOverlay button.ghost { background-color: rgba(16,11,5,.6) !important; }
+    #hrOverlay button.ghost:hover:not(:disabled) { border-color: #f6d77a; }
+
     #boardSvg polygon.hex.hr-mark { stroke: #f6d77a !important; stroke-width: 4px !important; }
   `;
   document.head.appendChild(style);
@@ -1462,14 +1496,14 @@
   function statusBar() {
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
-      <span>Health <b>${run.hp}/${run.maxHp}</b></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
+      <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
       <span>Deck <b>${run.deck.length}</b></span><span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
       <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}</div>`;
   }
 
   // Setup screen state (not saved until the run starts).
   const setupState = { faction: "Humanum", leader: null, radius: 4, acts: 2, perAct: 5, level: "normal", heat: 0 };
-  function leadersFor(faction) { return Object.values(LEADER_DB).filter((l) => l.faction === faction); }
+  function leadersFor(faction) { return activeLeaders(faction); }
   function viewSetup() {
     const s = setupState;
     s.heat = Math.min(s.heat, profile.heat);
@@ -1546,8 +1580,8 @@
     const boss = rows[rows.length - 1][0];
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
       <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
-      <svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lines}${nodes}</svg>
-      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
+      <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lines}${nodes}</svg>
+      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
@@ -1717,8 +1751,12 @@
     view();
   }
 
+  // The painted backdrop behind every run screen: the corn fields, the mills, then the storm.
+  const ACT_BG = { 1: "hr_scene_title", 2: "hr_event_mill", 3: "hr_event_storm" };
   function view() {
     const el = ensureOverlay();
+    const bg = ACT_BG[run && !["over", "won"].includes(run.screen) ? Math.min(3, run.act) : 1];
+    el.style.setProperty("--hr-act-bg", `url("assets/harvest/${bg}.webp")`);
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
     const views = { story: viewStory, draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
@@ -1790,7 +1828,8 @@
     const btn = $("hrEntry");
     if (btn) btn.textContent = run && !["over", "won"].includes(run.screen) ? "Resume Harvest Run" : "Harvest Run";
   }
-  function openRun() {
+  function openRun(opts) {
+    if (opts?.faction && FACTIONS.includes(opts.faction) && !run) setupState.faction = opts.faction;
     if (run && run.screen === "fight" && fightCfg()) { try { showSetupScreen(false); } catch {} hideOverlay(); return; }
     showOverlay();
     view();

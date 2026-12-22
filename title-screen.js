@@ -2,7 +2,8 @@
 // its markup and styles are inline in index.html so they paint before the scripts load).
 //
 // Four ways in: Harvest Run (roguelike), Play Online (rooms), Versus Bot, Deckbuilding,
-// plus local hotseat. The Match Setup screen gets a "Main menu" button back here, and
+// plus local hotseat. The title shows one faction per visit (index.html), and Versus Bot,
+// local play and Harvest Run start on that faction. The Match Setup screen gets a "Main menu" button back here, and
 // the setup shows only the parts that fit the chosen mode.
 (function () {
   "use strict";
@@ -30,6 +31,12 @@
       bot.checked = mode === "bot";
       bot.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    // Player 1 starts on the faction the title showed.
+    const fac = $("setupP1Faction");
+    if (fac && window.CornTitleFaction && [...fac.options].some((o) => o.value === window.CornTitleFaction) && fac.value !== window.CornTitleFaction) {
+      fac.value = window.CornTitleFaction;
+      fac.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     try { showSetupScreen(true); } catch {}
     const title = setupEl?.querySelector("h2");
     if (title) title.textContent = { pvp: "Play Online", bot: "Versus Bot", local: "Local 2-Player" }[mode] || "Start Match";
@@ -45,7 +52,7 @@
   function choose(mode) {
     if (mode === "run") {
       hide();
-      window.CornHarvestRun?.open();
+      window.CornHarvestRun?.open({ faction: window.CornTitleFaction });
       return;
     }
     if (mode === "decks") {
