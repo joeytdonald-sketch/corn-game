@@ -1,13 +1,14 @@
-// v0.162 — Harvest Run: a single-player roguelike mode (phase 1).
+// v0.162 — Harvest Run: a single-player roguelike mode.
 //
 // Design: docs/harvest_run_design.md. A run is a branching map of short fights
 // against the bot. You draft a 12-card deck from your Leader's deck, your Leader's
-// Health carries from fight to fight, and you add a card after each win.
+// Health carries from fight to fight, and you add cards, Enchants and Oaths as you go.
 //
-// Phase 1 has: run setup (board size, acts, fights per act, difficulty), the starting
-// draft, the act map, Rout and Hold the Heartland fights against enemy forces led by a
-// War Standard, Elites, Camps, three events, placeholder act bosses (a real enemy
-// Leader), card rewards and saving in the browser.
+// - Run setup: board size, acts, stops per act, difficulty, Heat (unlocked by wins).
+// - Stops: Fights (Rout, Hold the Heartland, Seize, Hunt, Escort, Breach), Elites,
+//   Camps, Events (21), Merchants, and an act Boss (Scarecrow King, Drowned Bell or
+//   Ash Tyrant, and the Harvest Mother at the end of every run).
+// - Kernels (currency), Enchants (one per card), Leader Oaths (after a boss).
 //
 // Everything here only acts while a run fight is in progress (state.matchSetup.harvestRun),
 // so normal, online and simulated matches are untouched.
@@ -16,17 +17,20 @@
 
   const VERSION = "0.162.0";
   const STORE = "cornHarvestRun.v1";
+  const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
   const SIZES = { 3: "Small", 4: "Medium", 5: "Large" };
   const LEVELS = { easy: "Easy", normal: "Normal", hard: "Hard" };
   const DRAFT_PICKS = 12;
   const MAX_COPIES = 2;
-  const START_RESOLVE = 6;
+  const MIN_DECK = 8;
+  const CENTRE = { q: 0, r: 0 };
   if (!window.CARD_DB || !window.DECK_DB || !window.LEADER_DB) return;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const $ = (id) => document.getElementById(id);
   const trial = () => !!window.CORN_TRIAL_RUN;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
   // ---- seeded randomness ------------------------------------------------------------
   function hashString(text) {
@@ -52,6 +56,26 @@
     }
     return out;
   }
+  function weighted(table, rand) {
+    const total = table.reduce((s, [, w]) => s + w, 0);
+    let roll = rand() * total;
+    for (const [value, w] of table) { roll -= w; if (roll < 0) return value; }
+    return table[table.length - 1][0];
+  }
+
+  // ---- run-only cards ------------------------------------------------------------------
+  // Tokens the run puts on the board, and the Blighted Field's curse card.
+  const RUN_CARDS = [
+    { id: "hr_caravan", name: "Caravan", type: "Unit", cost: 0, attack: 0, health: 8, move: 0, range: 1, text: "Escort it to the far side. It moves on its own at the end of each of your turns." },
+    { id: "hr_shrine", name: "Harvest Shrine", type: "Unit", cost: 0, attack: 0, health: 6, move: 0, range: 1, text: "At the start of each enemy turn, heals every enemy Unit 1." },
+    { id: "hr_nest", name: "Brood Nest", type: "Unit", cost: 0, attack: 0, health: 6, move: 0, range: 1, text: "At the start of each enemy turn, a Unit crawls out next to it." },
+    { id: "hr_strawman", name: "Strawman", type: "Unit", cost: 1, attack: 1, health: 2, move: 1, range: 1, text: "Raised by the Scarecrow King." },
+    { id: "hr_husk", name: "Withered Husk", type: "Unit", cost: 1, attack: 0, health: 1, move: 1, range: 1, text: "A curse from the Blighted Field. Does nothing.", curse: true }
+  ];
+  for (const c of RUN_CARDS) {
+    if (CARD_DB[c.id]) continue;
+    CARD_DB[c.id] = { faction: "Neutral", keywords: {}, token: !c.curse, draftHidden: true, harvestRun: true, cardId: c.id, flavour: "", ...c };
+  }
 
   // ---- card pools -----------------------------------------------------------------------
   const isSaga = (c) => !!(c && (c.finisher || c.finisherV160));
@@ -65,21 +89,135 @@
     const ids = [...new Set(DECK_DB[`leader_${leaderId}`]?.cardIds || [])].filter((id) => playable(CARD_DB[id]));
     return ids.length >= 12 ? ids : factionCards(faction).map((c) => c.id);
   }
+  const costOf = (id) => Number(CARD_DB[id]?.cost) || 0;
   const copies = (deck, id) => deck.filter((x) => x === id).length;
   const sagaOf = (faction) => Object.values(CARD_DB).find((c) => c.faction === faction && isSaga(c))?.id || null;
   // Offer `n` distinct cards from `ids` that the deck can still take.
   function offerFrom(ids, deck, n, rand) {
-    const open = shuffle(ids.filter((id) => copies(deck, id) < MAX_COPIES), rand);
-    return open.slice(0, n);
+    return shuffle([...new Set(ids)].filter((id) => copies(deck, id) < MAX_COPIES), rand).slice(0, n);
   }
 
+  // ---- Enchants ---------------------------------------------------------------------------
+  // One per card, for the whole run. In a fight the card is a copy with the Enchant baked in
+  // (id `<card>__hr_<enchant>`, forgedFrom the card), so the engine plays it like any card.
+  const isUnit = (c) => c?.type === "Unit";
+  const FACTION_ENCHANT = {
+    Duneborn: { name: "Sandborn", text: "When it enters, its tile turns to Sand." },
+    Nereids: { name: "Tideborn", text: "When it enters, its tile floods (not Sand)." },
+    Elphin: { name: "Rootborn", text: "When it enters on Plains, Forest grows under it." },
+    Humanum: { name: "Shieldbearer", text: "+1 Shield." },
+    Sylphs: { name: "Windborne", text: "Gains Flying." },
+    Daemons: { name: "Bloodpact", text: "+1 Attack and +1 Health; your Leader takes 1 damage when it enters." }
+  };
+  const ENCHANTS = {
+    lighter: { name: "Lighter", text: "Costs 1 less Mana.", fits: (c) => (Number(c.cost) || 0) >= 1, bake: (c) => { c.cost = Math.max(0, (Number(c.cost) || 0) - 1); } },
+    echo: { name: "Echo", text: "The first time you play it each fight, a copy returns to your hand.", fits: () => true },
+    hardened: { name: "Hardened", text: "+1 Health.", fits: isUnit, bake: (c) => { c.health = (Number(c.health) || 0) + 1; } },
+    honed: { name: "Honed", text: "+1 Attack.", fits: isUnit, bake: (c) => { c.attack = (Number(c.attack) || 0) + 1; } },
+    swift: { name: "Swift", text: "+1 Move.", fits: isUnit, bake: (c) => { c.move = (Number(c.move) || 0) + 1; } },
+    kindred: { name: "Kindred", text: "When you play it, draw a card if you control another Unit of your faction.", fits: () => true },
+    rooted: { name: "Rooted", text: "Always starts in your opening hand.", fits: () => true },
+    faction: {
+      name: "Faction", text: "", fits: (c, faction) => isUnit(c) && !(faction === "Sylphs" && c.keywords?.Flying),
+      bake: (c, faction) => {
+        c.keywords = { ...(c.keywords || {}) };
+        if (faction === "Humanum") c.keywords.Shield = (Number(c.keywords.Shield) || 0) + 1;
+        if (faction === "Sylphs") c.keywords.Flying = 1;
+        if (faction === "Daemons") { c.attack = (Number(c.attack) || 0) + 1; c.health = (Number(c.health) || 0) + 1; }
+      }
+    }
+  };
+  const enchantName = (key) => (key === "faction" ? FACTION_ENCHANT[run?.faction]?.name : ENCHANTS[key]?.name) || key;
+  const enchantText = (key) => (key === "faction" ? FACTION_ENCHANT[run?.faction]?.text : ENCHANTS[key]?.text) || "";
+  const enchantFits = (key, id) => !!CARD_DB[id] && !CARD_DB[id].curse && ENCHANTS[key].fits(CARD_DB[id], run.faction);
+  function enchantedId(base, key) {
+    const id = `${base}__hr_${key}${key === "faction" ? `_${run.faction}` : ""}`;
+    if (CARD_DB[id]) return id;
+    const src = CARD_DB[base];
+    if (!src) return base;
+    const copy = JSON.parse(JSON.stringify(src));
+    Object.assign(copy, { id, cardId: id, forgedFrom: base, hrEnchant: key, hrFaction: run.faction, name: `${src.name} ✦` });
+    ENCHANTS[key].bake?.(copy, run.faction);
+    copy.text = `${src.text || ""} ✦ ${enchantName(key)}: ${enchantText(key)}`.trim();
+    CARD_DB[id] = copy;
+    return id;
+  }
+
+  // ---- Leader Oaths (after a boss) ---------------------------------------------------------
+  const OATHS = {
+    iron: { name: "Oath of Iron", text: "+3 maximum Health (and heal 3 now)." },
+    plenty: { name: "Oath of Plenty", text: "Start every fight with 1 extra Mana (maximum and current)." },
+    vanguard: { name: "Oath of the Vanguard", text: "Your first Unit each fight enters with +1 Health." },
+    mending: { name: "Oath of Mending", text: "Heal 2 after every fight you win." },
+    reach: { name: "Oath of Reach", text: "Your Leader's attack range is 1 more." },
+    swift: { name: "Oath of the Road", text: "Your Leader has +1 Move." },
+    might: { name: "Oath of Might", text: "Your Leader has +1 Attack." },
+    plunder: { name: "Oath of Plunder", text: "Earn half as many Kernels again from fights." },
+    foresight: { name: "Oath of Foresight", text: "Draw 1 extra card at the start of every fight." }
+  };
+  const hasOath = (key) => !!run?.oaths?.includes(key);
+
+  // ---- bosses ---------------------------------------------------------------------------------
+  const BOSSES = {
+    scarecrow: { name: "The Scarecrow King", attack: 3, health: 18, move: 1, range: 1,
+      twist: "Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him.",
+      phase2: "Below half Health he sets the field alight: 3 tiles near him catch fire each turn." },
+    bell: { name: "The Drowned Bell", attack: 2, health: 22, move: 1, range: 2,
+      twist: "Every 3 turns it tolls and floods the ring of tiles 2 hexes around it.",
+      phase2: "Below half Health the deep tolls every turn: your Units on Water or Flood take 1." },
+    tyrant: { name: "The Ash Tyrant", attack: 4, health: 22, move: 2, range: 1,
+      twist: "Fire follows him: at the end of his turns, his tile and the tiles around him catch fire.",
+      phase2: "Below half Health, cinders fall: up to 3 of your Units take 2 at the start of his turns." },
+    mother: { name: "The Harvest Mother", attack: 3, health: 28, move: 1, range: 2,
+      twist: "She wears a faction's mask for 2 turns at a time: Daemon fire, Nereid flood, Elphin growth, Humanum shields, Sylph gales, Duneborn sand.",
+      phase2: "Below half Health she wears all six masks at once, each a little weaker." }
+  };
+  const MASKS = ["Daemons", "Nereids", "Elphin", "Humanum", "Sylphs", "Duneborn"];
+
+  // ---- objectives ------------------------------------------------------------------------------
+  const OBJECTIVES = {
+    rout: { name: "Rout", short: "" },
+    heartland: { name: "Hold the Heartland", short: "Heartland" },
+    seize: { name: "Seize", short: "Seize" },
+    hunt: { name: "Hunt", short: "Hunt" },
+    escort: { name: "Escort", short: "Escort" },
+    breach: { name: "Breach", short: "Breach" },
+    boss: { name: "Boss", short: "" }
+  };
+
+  // ---- profile (between runs) and Heat --------------------------------------------------------
+  function loadProfile() {
+    try { return { runs: 0, wins: 0, heat: 0, bestAct: 0, ...(JSON.parse(localStorage.getItem(PROFILE) || "null") || {}) }; } catch { return { runs: 0, wins: 0, heat: 0, bestAct: 0 }; }
+  }
+  let profile = loadProfile();
+  function saveProfile() { try { localStorage.setItem(PROFILE, JSON.stringify(profile)); } catch {} }
+  const HEAT_TEXT = [
+    "No Heat: the standard run.",
+    "Heat 1: one more enemy Unit in every fight; Hold the Heartland starts with 5 Resolve.",
+    "Heat 2: Heat 1, and Camps heal 20% (not 30%); after a boss you heal a third of your wounds (not half).",
+    "Heat 3: Heat 2, and bosses have 4 more Health; War Standards have 3 more."
+  ];
+  const heat = () => Number(run?.heat) || 0;
+
   // ---- run state and saving ----------------------------------------------------------------
-  let run = load();
+  let run = migrate(load());
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) || "null");
       return saved && saved.v === 1 ? saved : null;
     } catch { return null; }
+  }
+  function migrate(r) {
+    if (!r) return null;
+    r.ench = Array.isArray(r.ench) ? r.ench : [];
+    while (r.ench.length < r.deck.length) r.ench.push(null);
+    r.kernels = Number(r.kernels) || 0;
+    r.oaths = Array.isArray(r.oaths) ? r.oaths : [];
+    r.queue = Array.isArray(r.queue) ? r.queue : [];
+    r.heat = Number(r.heat) || 0;
+    r.removals = Number(r.removals) || 0;
+    r.stats = { fights: 0, elites: 0, bosses: 0, cardsAdded: 0, enchants: 0, ...(r.stats || {}) };
+    return r;
   }
   function save() {
     try {
@@ -89,42 +227,67 @@
     syncEntryButton();
   }
   const rand = (tag) => rng(`${run.seed}|${tag}`);
+  const stopTag = (extra) => `${run.act}|${run.pos?.row}|${run.pos?.col}|${extra}`;
   const leaderMaxHealth = (leaderId) => Number(LEADER_DB[leaderId]?.health ?? 12);
 
   function newRun(opts) {
     const seed = `run-${Math.random().toString(36).slice(2, 8)}`;
     const maxHp = leaderMaxHealth(opts.leader);
-    run = {
+    run = migrate({
       v: 1, version: VERSION, seed, startedAt: new Date().toISOString(),
-      faction: opts.faction, leader: opts.leader,
+      faction: opts.faction, leader: opts.leader, heat: Math.min(profile.heat, Number(opts.heat) || 0),
       radius: opts.radius, acts: opts.acts, perAct: opts.perAct, level: opts.level,
-      deck: [], hp: maxHp, maxHp,
+      deck: [], ench: [], hp: maxHp, maxHp, kernels: 0, oaths: [], queue: [],
       act: 1, pos: null, map: [], screen: "draft",
       draft: { pick: 0, offer: null },
-      reward: null, event: null, fight: null,
-      stats: { fights: 0, elites: 0, bosses: 0, cardsAdded: 0 },
-      history: []
-    };
-    for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a));
+      reward: null, event: null, fight: null, shop: null, enchanting: null, picking: null, oathOffer: null,
+      stats: {}, history: []
+    });
+    const bosses = bossOrder(run.acts, rand("bosses"));
+    for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a, bosses[a - 1]));
     nextDraftOffer();
+    profile.runs += 1;
+    saveProfile();
     save();
+  }
+  // Every run ends with the Harvest Mother; earlier acts get the Scarecrow King, then the Bell or the Tyrant.
+  function bossOrder(acts, r) {
+    if (acts === 1) return ["mother"];
+    if (acts === 2) return ["scarecrow", "mother"];
+    return ["scarecrow", r() < 0.5 ? "bell" : "tyrant", "mother"];
+  }
+  function addCard(id, ench = null) {
+    run.deck.push(id);
+    run.ench.push(ench);
+  }
+  function removeAt(index) {
+    run.deck.splice(index, 1);
+    run.ench.splice(index, 1);
   }
 
   // ---- the map ----------------------------------------------------------------------------------
   // Each act: `perAct` rows of 2–3 mixed stops, then one Camp, then the Boss.
-  function buildAct(act) {
+  function buildAct(act, boss) {
     const r = rand(`map|${act}`);
     const rows = [];
     for (let i = 0; i < run.perAct; i++) {
       const count = i === 0 ? 3 : (r() < 0.5 ? 2 : 3);
       const row = [];
-      for (let j = 0; j < count; j++) row.push(makeStop(act, i, j, r));
+      for (let j = 0; j < count; j++) row.push(makeStop(i, r));
       // Every row offers at least one plain fight.
-      if (!row.some((s) => s.type === "fight")) row[0] = makeStop(act, i, 0, r, "fight");
+      if (!row.some((s) => s.type === "fight")) row[0] = makeStop(i, r, "fight");
       rows.push(row);
     }
+    // At least one Merchant per act.
+    if (!rows.flat().some((s) => s.type === "merchant")) {
+      const i = Math.max(1, Math.floor(run.perAct / 2));
+      const row = rows[i];
+      const j = row.findIndex((s, k) => s.type !== "fight" || row.filter((x) => x.type === "fight").length > 1 || k > 0);
+      row[j >= 0 ? j : row.length - 1] = { type: "merchant" };
+      if (!row.some((s) => s.type === "fight")) row[0] = makeStop(i, r, "fight");
+    }
     rows.push([{ type: "camp" }]);
-    rows.push([{ type: "boss", enemy: pickOne(FACTIONS.filter((f) => f !== run.faction), r) }]);
+    rows.push([{ type: "boss", boss, enemy: pickOne(FACTIONS.filter((f) => f !== run.faction), r) }]);
     // Links: each stop leads to the nearest 1–2 stops in the next row; every stop is reachable.
     for (let i = 0; i < rows.length - 1; i++) {
       const a = rows[i], b = rows[i + 1];
@@ -145,18 +308,19 @@
     rows[rows.length - 1][0].next = [];
     return rows;
   }
-  function makeStop(act, row, col, r, force) {
+  function makeStop(row, r, force) {
     let type = force || "fight";
     if (!force && row > 0) {
-      const roll = r();
-      if (row >= 2 && roll < 0.18) type = "elite";
-      else if (roll < 0.33) type = "event";
-      else if (row < run.perAct - 1 && roll < 0.43) type = "camp";
+      const table = [["fight", 50], ["event", 20], ["merchant", 8]];
+      if (row >= 2) table.push(["elite", 12]);
+      if (row < run.perAct - 1) table.push(["camp", 9]);
+      type = weighted(table, r);
     }
     const stop = { type };
     if (type === "fight" || type === "elite") {
       stop.enemy = pickOne(FACTIONS.filter((f) => f !== run.faction), r);
-      stop.objective = type === "fight" && row > 0 && r() < 0.35 ? "heartland" : "rout";
+      if (type === "elite") stop.objective = r() < 0.6 ? "rout" : "breach";
+      else stop.objective = row === 0 ? "rout" : weighted([["rout", 40], ["heartland", 15], ["seize", 15], ["hunt", 10], ["escort", 10], ["breach", 10]], r);
     }
     if (type === "event") stop.event = pickOne(Object.keys(EVENTS), r);
     return stop;
@@ -173,12 +337,12 @@
   function nextDraftOffer() {
     const pool = leaderDeckPool(run.leader, run.faction);
     const cheap = run.draft.pick < 6;
-    const ids = pool.filter((id) => !cheap || (Number(CARD_DB[id].cost) || 0) <= 3);
+    const ids = pool.filter((id) => !cheap || costOf(id) <= 3);
     run.draft.offer = offerFrom(ids.length >= 3 ? ids : pool, run.deck, 3, rand(`draft|${run.draft.pick}`));
   }
   function draftPick(id) {
-    if (!run.draft.offer?.includes(id)) return;
-    run.deck.push(id);
+    if (!run?.draft?.offer?.includes(id)) return;
+    addCard(id);
     run.draft.pick += 1;
     if (run.draft.pick >= DRAFT_PICKS) {
       run.draft = null;
@@ -188,21 +352,38 @@
     view();
   }
 
-  // ---- stops ------------------------------------------------------------------------------------------
+  // ---- flow: stops and the step queue ----------------------------------------------------------
   function enterStop(row, col) {
     if (!reachable().some((p) => p.row === row && p.col === col)) return;
     run.pos = { row, col };
     const stop = actRows()[row][col];
-    run.history.push(`${run.act}.${row + 1} ${stop.type}`);
+    run.history.push(`${run.act}.${row + 1} ${stop.type}${stop.objective ? ` (${stop.objective})` : ""}`);
     if (stop.type === "camp") run.screen = "camp";
-    else if (stop.type === "event") { run.screen = "event"; run.event = { id: stop.event, step: 0 }; }
+    else if (stop.type === "event") { run.screen = "event"; run.event = { id: stop.event }; }
+    else if (stop.type === "merchant") { openShop(); }
     else { save(); startFight(stop); return; }
     save();
     view();
   }
+  // Steps after a stop: "reward:<kind>", "enchant", "oath", "shop", "advance". Empty → the map.
   function afterStop() {
     run.reward = null;
     run.event = null;
+    run.enchanting = null;
+    run.picking = null;
+    run.oathOffer = null;
+    while (run.queue.length) {
+      const step = run.queue.shift();
+      if (step.startsWith("reward:")) { offerReward(step.slice(7)); save(); view(); return; }
+      if (step === "enchant") { startEnchant(3); save(); view(); return; }
+      if (step === "oath") { offerOaths(); save(); view(); return; }
+      if (step === "shop") { run.screen = "shop"; save(); view(); return; }
+      if (step === "advance") {
+        if (run.act >= run.acts) { endRun(true); return; }
+        run.act += 1;
+        run.pos = null;
+      }
+    }
     run.screen = "map";
     save();
     view();
@@ -212,76 +393,265 @@
     run.hp = Math.min(run.maxHp, run.hp + Math.max(0, Math.round(amount)));
     return run.hp - before;
   }
+  function hurt(amount) { run.hp = Math.max(1, run.hp - amount); }
+  function gainKernels(n) { run.kernels += Math.max(0, Math.round(n)); }
 
   // Rewards: 1 of 3 cards, or skip.
-  function offerReward(kind) {
-    const r = rand(`reward|${run.act}|${run.pos?.row}|${run.pos?.col}|${kind}`);
-    let ids = factionCards(run.faction).map((c) => c.id);
-    if (kind === "elite" || kind === "boss") {
-      const big = ids.filter((id) => (Number(CARD_DB[id].cost) || 0) >= 4);
-      if (big.length >= 3) ids = big;
+  function offerReward(kind, custom) {
+    const r = rand(`reward|${stopTag(kind)}`);
+    let offer = custom;
+    if (!offer) {
+      let ids = factionCards(run.faction).map((c) => c.id);
+      if (kind === "elite" || kind === "boss") {
+        const big = ids.filter((id) => costOf(id) >= 4);
+        if (big.length >= 3) ids = big;
+      }
+      offer = offerFrom(ids, run.deck, 3, r);
+      // A boss can offer your faction's Saga.
+      const saga = sagaOf(run.faction);
+      if (kind === "boss" && saga && !run.deck.includes(saga)) offer = [saga, ...offer.slice(0, 2)];
     }
-    let offer = offerFrom(ids, run.deck, 3, r);
-    // A boss can offer your faction's Saga.
-    const saga = sagaOf(run.faction);
-    if (kind === "boss" && saga && !run.deck.includes(saga)) offer = [saga, ...offer.slice(0, 2)];
-    run.reward = { kind, offer };
+    const kernels = ["fight", "elite", "boss"].includes(kind) ? Number(run.lastKernels) || 0 : 0;
+    run.lastKernels = 0;
+    run.reward = { kind, offer, kernels };
     run.screen = "reward";
   }
-  function takeReward(id) {
-    if (id && run.reward?.offer?.includes(id)) { run.deck.push(id); run.stats.cardsAdded += 1; }
+  function claimReward(id) {
+    if (id && run.reward?.offer?.includes(id)) { addCard(id); run.stats.cardsAdded += 1; }
     afterStop();
   }
 
-  // ---- events (phase 1: three) ---------------------------------------------------------------
-  const EVENTS = {
-    trader: {
-      title: "The Wandering Trader",
-      text: "A cart creaks out of the rows, hung with charms from distant lands. \"Something foreign for your deck, friend? First one's free.\"",
-      options: () => [
-        { label: "Look at the wares", note: "Pick 1 of 3 cards from another faction.", go: () => {
-          const r = rand(`trader|${run.act}|${run.pos.row}`);
-          const faction = pickOne(FACTIONS.filter((f) => f !== run.faction), r);
-          run.reward = { kind: "trader", faction, offer: offerFrom(factionCards(faction).filter((c) => (Number(c.cost) || 0) <= 5).map((c) => c.id), run.deck, 3, r) };
-          run.screen = "reward";
-        } },
-        { label: "Wave it on", note: "Nothing happens.", go: afterStop }
-      ]
-    },
-    well: {
-      title: "The Old Well",
-      text: "A stone well stands alone in a stubble field. The water is cold and tastes of iron.",
-      options: () => [
-        { label: "Drink deeply", note: "Heal 4.", go: () => { heal(4); afterStop(); } },
-        { label: "Drop a coin and make a wish", note: "Gain 1 maximum Health.", go: () => { run.maxHp += 1; run.hp += 1; afterStop(); } }
-      ]
-    },
-    bargain: {
-      title: "The Scarecrow's Bargain",
-      text: "The scarecrow's head turns to follow you. \"Leave something behind,\" it rasps, \"or bleed a little and take something better.\"",
-      options: () => [
-        { label: "Leave something behind", note: "Remove a card from your deck.", go: () => { run.screen = "remove"; } },
-        { label: "Bleed a little", note: "Lose 3 Health. Pick 1 of 3 cards costing 4 or more.", disabled: run.hp <= 3, go: () => {
-          run.hp -= 3;
-          const r = rand(`bargain|${run.act}|${run.pos.row}`);
-          const big = factionCards(run.faction).filter((c) => (Number(c.cost) || 0) >= 4).map((c) => c.id);
-          run.reward = { kind: "bargain", offer: offerFrom(big, run.deck, 3, r) };
-          run.screen = "reward";
-        } },
-        { label: "Walk on", note: "Nothing happens.", go: afterStop }
-      ]
-    }
-  };
-  function removeCard(index) {
-    if (run.deck.length <= 8) return;
-    run.deck.splice(index, 1);
+  // Enchanting: choose 1 of `n` Enchants, then a card it fits.
+  function startEnchant(n, fixedKey) {
+    const keys = Object.keys(ENCHANTS);
+    const r = rand(`enchant|${stopTag(run.stats.enchants)}`);
+    const options = fixedKey ? [fixedKey] : shuffle(keys, r).slice(0, n);
+    run.enchanting = { options, chosen: fixedKey || null };
+    run.screen = "enchant";
+  }
+  function enchantableIndexes(key) {
+    return run.deck.map((id, i) => i).filter((i) => !run.ench[i] && enchantFits(key, run.deck[i]));
+  }
+  function applyEnchant(index) {
+    const key = run.enchanting?.chosen;
+    if (!key || run.ench[index] || !enchantFits(key, run.deck[index])) return;
+    run.ench[index] = key;
+    run.stats.enchants += 1;
     afterStop();
   }
+  function enchantRandomCard() {
+    const r = rand(`randench|${stopTag(run.stats.enchants)}`);
+    for (const key of shuffle(Object.keys(ENCHANTS), r)) {
+      const open = enchantableIndexes(key);
+      if (!open.length) continue;
+      const i = pickOne(open, r);
+      run.ench[i] = key;
+      run.stats.enchants += 1;
+      return `${CARD_DB[run.deck[i]]?.name} is now ${enchantName(key)}.`;
+    }
+    return "Nothing in your deck could take an Enchant.";
+  }
+
+  // Oaths: pick 1 of 3 after a boss (not after the last one).
+  function offerOaths() {
+    const open = Object.keys(OATHS).filter((k) => !run.oaths.includes(k));
+    run.oathOffer = shuffle(open, rand(`oath|${run.act}`)).slice(0, 3);
+    run.screen = "oath";
+  }
+  function takeOath(key) {
+    if (!run.oathOffer?.includes(key)) return;
+    run.oaths.push(key);
+    if (key === "iron") { run.maxHp += 3; run.hp += 3; }
+    afterStop();
+  }
+
+  // Picking a card from the deck: remove, transform (Mill), copy (Seed Vault).
+  function startPicking(mode, price = 0, shop = false) {
+    run.picking = { mode, price, shop };
+    run.screen = "pick";
+  }
+  function pickCard(index) {
+    const p = run.picking;
+    const id = run.deck[index];
+    if (!p || !id) return;
+    if (p.mode === "remove") {
+      if (run.deck.length <= MIN_DECK) return;
+      if (p.price) { if (run.kernels < p.price) return; run.kernels -= p.price; if (p.shop) run.removals += 1; }
+      removeAt(index);
+    } else if (p.mode === "transform") {
+      if (run.deck.length <= MIN_DECK - 1) return;
+      const r = rand(`mill|${stopTag(index)}`);
+      const target = Math.min(7, costOf(id) + 1);
+      const pool = factionCards(run.faction).map((c) => c.id).filter((x) => costOf(x) === target && copies(run.deck, x) < MAX_COPIES);
+      removeAt(index);
+      if (pool.length) addCard(pickOne(pool, r));
+    } else if (p.mode === "copy") {
+      if (copies(run.deck, id) >= MAX_COPIES) return;
+      addCard(id, run.ench[index]);
+    }
+    afterStop();
+  }
+
+  // ---- the Merchant -------------------------------------------------------------------------------
+  const priceOf = (id, off) => (costOf(id) <= 2 ? 35 : costOf(id) <= 4 ? 50 : 70) + (off ? 15 : 0);
+  function openShop() {
+    const r = rand(`shop|${stopTag("")}`);
+    const own = offerFrom(factionCards(run.faction).map((c) => c.id), run.deck, 5, r);
+    const offFaction = pickOne(FACTIONS.filter((f) => f !== run.faction), r);
+    const off = offerFrom(factionCards(offFaction).map((c) => c.id), run.deck, 1, r)[0];
+    run.shop = {
+      cards: [...own.map((id) => ({ id, price: priceOf(id, false) })), ...(off ? [{ id: off, price: priceOf(off, true), off: true }] : [])],
+      enchant: 75, enchantSold: false
+    };
+    run.screen = "shop";
+  }
+  const removePrice = () => 50 + 25 * run.removals;
+  function buy(kind, index) {
+    const shop = run.shop;
+    if (!shop) return;
+    if (kind === "card") {
+      const item = shop.cards[index];
+      if (!item || item.sold || run.kernels < item.price || copies(run.deck, item.id) >= MAX_COPIES) return;
+      run.kernels -= item.price;
+      item.sold = true;
+      addCard(item.id);
+      run.stats.cardsAdded += 1;
+      save(); view();
+      return;
+    }
+    if (kind === "enchant") {
+      if (shop.enchantSold || run.kernels < shop.enchant) return;
+      run.kernels -= shop.enchant;
+      shop.enchantSold = true;
+      run.queue.unshift("shop");
+      startEnchant(3);
+      save(); view();
+      return;
+    }
+    if (kind === "remove") {
+      if (run.kernels < removePrice() || run.deck.length <= MIN_DECK) return;
+      run.queue.unshift("shop");
+      startPicking("remove", removePrice(), true);
+      save(); view();
+    }
+  }
+
+  // ---- events (21) ---------------------------------------------------------------------------------
+  // Each option: label, note, optional disabled(), and go() which sets the next screen or calls done().
+  const done = () => afterStop();
+  function offFactionCards(filter, n, tag) {
+    const r = rand(`${tag}|${stopTag("")}`);
+    const faction = pickOne(FACTIONS.filter((f) => f !== run.faction), r);
+    return { faction, offer: offerFrom(factionCards(faction).filter(filter).map((c) => c.id), run.deck, n, r) };
+  }
+  function cardChoice(kind, offer, note) {
+    if (!offer.length) return done();
+    offerReward(kind, offer);
+    run.reward.note = note || "";
+  }
+  function ownCards(filter) { return factionCards(run.faction).filter(filter).map((c) => c.id); }
+  function randomOwnCard(filter, tag) {
+    const pool = ownCards(filter).filter((id) => copies(run.deck, id) < MAX_COPIES);
+    return pool.length ? pickOne(pool, rand(`${tag}|${stopTag("")}`)) : null;
+  }
+  function eventNote(text) { run.event.result = text; }
+  const EVENTS = {
+    trader: { title: "The Wandering Trader", text: "A cart creaks out of the rows, hung with charms from distant lands. \"Something foreign for your deck, friend? First one's free.\"",
+      options: () => [
+        { label: "Look at the wares", note: "Pick 1 of 3 cards from another faction.", go: () => { const o = offFactionCards((c) => costOf(c.id) <= 5, 3, "trader"); cardChoice("trader", o.offer, `${o.faction} cards. Off-faction cards only reach a run through events and the Merchant.`); } },
+        { label: "Wave it on", note: "Nothing happens.", go: done }] },
+    well: { title: "The Old Well", text: "A stone well stands alone in a stubble field. The water is cold and tastes of iron.",
+      options: () => [
+        { label: "Drink deeply", note: "Heal 4.", go: () => { heal(4); done(); } },
+        { label: "Drop a coin and make a wish", note: "Gain 1 maximum Health.", go: () => { run.maxHp += 1; run.hp += 1; done(); } }] },
+    bargain: { title: "The Scarecrow's Bargain", text: "The scarecrow's head turns to follow you. \"Leave something behind,\" it rasps, \"or bleed a little and take something better.\"",
+      options: () => [
+        { label: "Leave something behind", note: "Remove a card from your deck.", disabled: () => run.deck.length <= MIN_DECK, go: () => startPicking("remove") },
+        { label: "Bleed a little", note: "Lose 3 Health. Pick 1 of 3 cards costing 4 or more.", disabled: () => run.hp <= 3, go: () => { hurt(3); cardChoice("bargain", offerFrom(ownCards((c) => costOf(c.id) >= 4), run.deck, 3, rand(`bargain|${stopTag("")}`))); } },
+        { label: "Walk on", note: "Nothing happens.", go: done }] },
+    granary: { title: "The Burnt Granary", text: "The granary is a black shell, but something in the ashes still glows with a strange warmth.",
+      options: () => [
+        { label: "Reach into the embers", note: "Lose 3 Health. Enchant a card (1 of 3 Enchants).", disabled: () => run.hp <= 3, go: () => { hurt(3); startEnchant(3); } },
+        { label: "Leave it be", note: "Nothing happens.", go: done }] },
+    ambush: { title: "Ambush in the Rows", text: "Stalks rustle on every side. Whoever is out there has been waiting for you.",
+      options: () => [
+        { label: "Turn and fight", note: "A Rout fight with 1 extra enemy. Win: a card, an Enchant and double Kernels.", go: () => { run.queue.push("enchant"); startFight({ type: "fight", objective: "rout", enemy: pickOne(FACTIONS.filter((f) => f !== run.faction), rand(`ambush|${stopTag("")}`)), ambush: true }); } },
+        { label: "Slip away", note: "Lose 2 Health.", go: () => { hurt(2); done(); } }] },
+    harvester: { title: "The Lost Harvester", text: "An abandoned harvester sits in a half-cut field, its hopper still full.",
+      options: () => [
+        { label: "Empty the hopper", note: "Gain 40 Kernels.", go: () => { gainKernels(40); done(); } },
+        { label: "Search the cab", note: "Add a random card of your faction (cost 4 or less).", go: () => { const id = randomOwnCard((c) => costOf(c.id) <= 4, "harvester"); if (id) { addCard(id); eventNote(`You find ${CARD_DB[id].name}.`); } else done(); } }] },
+    crows: { title: "A Murder of Crows", text: "Black wings boil up out of the corn, shrieking, and they want what you carry.",
+      options: () => [
+        { label: "Throw them some Kernels", note: "Lose 25 Kernels.", disabled: () => run.kernels < 25, go: () => { run.kernels -= 25; done(); } },
+        { label: "Fight them off", note: "Lose 3 Health.", disabled: () => run.hp <= 3, go: () => { hurt(3); done(); } }] },
+    mill: { title: "The Mill of Whispers", text: "The millstones turn with no wind and no water. Whatever goes in comes out changed.",
+      options: () => [
+        { label: "Feed it a card", note: "Remove a card; gain a random card of your faction costing 1 more.", go: () => startPicking("transform") },
+        { label: "Back away", note: "Nothing happens.", go: done }] },
+    sunshrine: { title: "Shrine of the Sun", text: "A ring of sunflowers turns as one to face you.",
+      options: () => [
+        { label: "Kneel and offer a card", note: "A random card in your deck gains a random Enchant.", go: () => eventNote(enchantRandomCard()) },
+        { label: "Rest in the warmth", note: "Heal 3.", go: () => { heal(3); done(); } }] },
+    witch: { title: "The Hedge Witch", text: "\"Thirty Kernels,\" she says, stirring something that smells of mint and copper, \"and you'll walk out whole.\"",
+      options: () => [
+        { label: "Pay her", note: "Pay 30 Kernels: heal to full.", disabled: () => run.kernels < 30 || run.hp >= run.maxHp, go: () => { run.kernels -= 30; heal(run.maxHp); done(); } },
+        { label: "Decline", note: "Nothing happens.", go: done }] },
+    healer: { title: "The Travelling Healer", text: "A healer with a donkey and a great many jars offers you a seat.",
+      options: () => [
+        { label: "Full treatment", note: "Pay 20 Kernels: heal 8.", disabled: () => run.kernels < 20, go: () => { run.kernels -= 20; heal(8); done(); } },
+        { label: "Just a poultice", note: "Heal 2.", go: () => { heal(2); done(); } }] },
+    envoy: { title: "The Foreign Envoy", text: "An envoy under a strange banner bows low and presses a gift into your hands.",
+      options: () => [
+        { label: "Accept the gift", note: "Add a random card from another faction (cost 4 or less) and gain 20 Kernels.", go: () => { const o = offFactionCards((c) => costOf(c.id) <= 4, 1, "envoy"); gainKernels(20); if (o.offer[0]) { addCard(o.offer[0]); eventNote(`The envoy gives you ${CARD_DB[o.offer[0]].name} (${o.faction}).`); } else done(); } },
+        { label: "Decline politely", note: "Nothing happens.", go: done }] },
+    deserter: { title: "The Deserter", text: "A soldier in torn colours steps out of the corn with his hands raised. \"Take me with you. Please.\"",
+      options: () => [
+        { label: "Let him join", note: "Add a random Unit from another faction (cost 3 or less).", go: () => { const o = offFactionCards((c) => c.type === "Unit" && costOf(c.id) <= 3, 1, "deserter"); if (o.offer[0]) { addCard(o.offer[0]); eventNote(`${CARD_DB[o.offer[0]].name} (${o.faction}) joins you.`); } else done(); } },
+        { label: "Turn him in", note: "Gain 30 Kernels.", go: () => { gainKernels(30); done(); } }] },
+    festival: { title: "The Harvest Festival", text: "Lanterns, music and long tables. For one night nobody is fighting.",
+      options: () => [
+        { label: "Feast", note: "Gain 2 maximum Health and heal 2.", go: () => { run.maxHp += 2; run.hp += 2; done(); } },
+        { label: "Win the games", note: "Gain 50 Kernels.", go: () => { gainKernels(50); done(); } }] },
+    blight: { title: "The Blighted Field", text: "Grey stalks, grey soil, grey air. The quick way across goes straight through it.",
+      options: () => [
+        { label: "Walk through", note: "Lose 4 Health.", disabled: () => run.hp <= 4, go: () => { hurt(4); done(); } },
+        { label: "Go around", note: "Something follows you: add a Withered Husk (a 1-cost card that does nothing) to your deck.", go: () => { addCard("hr_husk"); done(); } }] },
+    seedvault: { title: "The Seed Vault", text: "Rows of sealed jars, each holding seed from a famous harvest. One can be planted again.",
+      options: () => [
+        { label: "Plant a seed", note: "Copy a card in your deck (at most 2 copies, Enchant included).", go: () => startPicking("copy") },
+        { label: "Leave the jars sealed", note: "Nothing happens.", go: done }] },
+    storm: { title: "Storm Front", text: "The sky turns the colour of a bruise. A barn stands nearby; the road ahead is clear for now.",
+      options: () => [
+        { label: "Shelter in the barn", note: "Heal 3.", go: () => { heal(3); done(); } },
+        { label: "Press on through it", note: "Lose 3 Health, gain 35 Kernels.", disabled: () => run.hp <= 3, go: () => { hurt(3); gainKernels(35); done(); } }] },
+    tinker: { title: "The Tinker's Cart", text: "\"Fix anything, change anything,\" says the tinker, \"for a price.\"",
+      options: () => [
+        { label: "Have a card enchanted", note: "Pay 50 Kernels: Enchant a card (1 of 3 Enchants).", disabled: () => run.kernels < 50, go: () => { run.kernels -= 50; startEnchant(3); } },
+        { label: "Have a card taken off your hands", note: "Pay 25 Kernels: remove a card.", disabled: () => run.kernels < 25 || run.deck.length <= MIN_DECK, go: () => startPicking("remove", 25) },
+        { label: "Move along", note: "Nothing happens.", go: done }] },
+    battlefield: { title: "The Old Battlefield", text: "Rusted blades and broken banners lie half-buried among the stalks. Something valuable might be down there, or something sharp.",
+      options: () => [
+        { label: "Dig", note: "Half the time you find a card costing 5 or more (1 of 3); otherwise you lose 4 Health.", go: () => {
+          const r = rand(`battlefield|${stopTag("")}`);
+          if (r() < 0.5) cardChoice("battlefield", offerFrom(ownCards((c) => costOf(c.id) >= 5), run.deck, 3, r), "Your spade strikes something.");
+          else { hurt(4); eventNote("A buried blade bites your hand. You lose 4 Health."); }
+        } },
+        { label: "Leave the dead in peace", note: "Nothing happens.", go: done }] },
+    maze: { title: "The Corn Maze", text: "Three paths. Somebody has scratched a picture at the mouth of each: a card, a coin, and a flame.",
+      options: () => [
+        { label: "The card path", note: "Pick 1 of 3 cards of your faction.", go: () => cardChoice("maze", offerFrom(ownCards(() => true), run.deck, 3, rand(`maze|${stopTag("")}`))) },
+        { label: "The coin path", note: "Gain 40 Kernels.", go: () => { gainKernels(40); done(); } },
+        { label: "The flame path", note: "Lose 3 Health. Enchant a card (1 of 3 Enchants).", disabled: () => run.hp <= 3, go: () => { hurt(3); startEnchant(3); } }] },
+    library: { title: "The Exile's Library", text: "A scholar exiled from a far country has kept their spellbooks dry in a hayloft.",
+      options: () => [
+        { label: "Study", note: "Pick 1 of 3 Spells from another faction.", go: () => { const o = offFactionCards((c) => c.type === "Spell" && costOf(c.id) <= 5, 3, "library"); cardChoice("library", o.offer, `${o.faction} Spells.`); } },
+        { label: "Leave them to their books", note: "Nothing happens.", go: done }] }
+  };
 
   // ---- fights -------------------------------------------------------------------------------------
   function enemyLeaderFor(faction) {
-    const ids = Object.values(LEADER_DB).filter((l) => l.faction === faction).map((l) => l.id);
-    return ids[0];
+    return Object.values(LEADER_DB).filter((l) => l.faction === faction).map((l) => l.id)[0];
   }
   function enemyDeck(faction, act, size, r) {
     const cap = 3 + act;
@@ -295,30 +665,28 @@
     take(units, size - deck.length);
     return shuffle(deck, r);
   }
+  function fightDeck() {
+    return run.deck.map((id, i) => (run.ench[i] ? enchantedId(id, run.ench[i]) : id));
+  }
   function startFight(stop) {
     const act = run.act;
-    const kind = stop.type;
-    const tag = `fight|${act}|${run.pos.row}|${run.pos.col}`;
+    const kind = stop.type === "boss" ? "boss" : stop.type === "elite" ? "elite" : "fight";
+    const tag = `fight|${act}|${run.pos?.row}|${run.pos?.col}|${stop.ambush ? "ambush" : ""}`;
     const r = rand(tag);
     const enemy = stop.enemy;
-    let enemyLeader = enemyLeaderFor(enemy);
-    let p2Deck;
-    if (kind === "boss") {
-      enemyLeader = pickOne(Object.values(LEADER_DB).filter((l) => l.faction === enemy).map((l) => l.id), r);
-      const ids = (DECK_DB[`leader_${enemyLeader}`]?.cardIds || []).filter((id) => CARD_DB[id] && !CARD_DB[id].leaderOnlyV161);
-      p2Deck = shuffle(ids, r).slice(0, 16 + 4 * act);
-    } else {
-      p2Deck = enemyDeck(enemy, act, (stop.objective === "heartland" ? 4 : 10) + 2 * (act - 1) + (kind === "elite" ? 2 : 0), r);
-    }
-    DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: [...run.deck], drafted: true, harvestRun: true };
-    DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? `${LEADER_DB[enemyLeader]?.name} (boss)` : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
     const objective = kind === "boss" ? "boss" : (stop.objective || "rout");
-    const heartRadius = 1; // the centre and the ring around it: 7 tiles you can physically hold
+    const sizes = { heartland: 4, boss: 12 + 2 * act };
+    const p2Deck = enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0), r);
+    DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: fightDeck(), drafted: true, harvestRun: true };
+    DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? BOSSES[stop.boss]?.name : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
+    const extra = heat() >= 1 ? 1 : 0;
     const hr = {
-      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius,
-      resolve: START_RESOLVE, turns: 5 + run.radius - 2 /* 6 / 7 / 8 */,
-      standardHealth: 5 + 2 * act + (kind === "elite" ? 3 : 0),
-      preplaced: kind === "boss" ? 1 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0),
+      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush,
+      resolve: heat() >= 1 ? 5 : 6,
+      turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
+      held: 0, phase: 1,
+      standardHealth: 5 + 2 * act + (kind === "elite" ? 3 : 0) + (heat() >= 3 ? 3 : 0),
+      preplaced: kind === "boss" ? 2 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0) + (stop.ambush ? 1 : 0) + extra,
       seed: tag, hpAtStart: run.hp
     };
     run.fight = { stop: { ...stop }, hr };
@@ -326,7 +694,7 @@
     save();
     const cfg = {
       version: `harvest-${VERSION}`, createdAt: new Date().toISOString(),
-      p1Faction: run.faction, p1Leader: run.leader, p2Faction: enemy, p2Leader: enemyLeader,
+      p1Faction: run.faction, p1Leader: run.leader, p2Faction: enemy, p2Leader: enemyLeaderFor(enemy),
       terrainPreset: "balanced", terrainSeed: `${run.seed}|${tag}`, includeFlood: false,
       startingHandSize: 5, startingMana: 3, devTerrain: false,
       p1Deck: "__run_P1", p2Deck: "__run_P2",
@@ -354,26 +722,31 @@
   const fightCfg = () => (typeof state !== "undefined" && state?.matchSetup?.harvestRun) || null;
   function leaderOf(owner) { return state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader") || null; }
   function enemyUnits() { return state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader"); }
+  function myUnits(withLeader) { return state.units.filter((u) => u.alive && u.owner === "P1" && (withLeader || u.type !== "Leader")); }
+  const findUnit = (flag) => state.units.find((u) => u[flag]) || null;
   function freeCell(h) {
     return isPlayableCell(h) && !unitAt(h) && !buildingAt(h) && isPassableTerrain(terrainAt(h)) && terrainAt(h) !== Terrain.WATER;
   }
-  function spawnEnemy(cardId, cells) {
+  function spawn(cardId, owner, cells) {
     const card = CARD_DB[cardId];
     const cell = cells.find(freeCell);
     if (!card || !cell) return null;
-    const unit = makeUnitFromCard(card, "P2", cell);
+    const unit = makeUnitFromCard(card, owner, cell);
     unit.remainingAP = unit.move;
     unit.attacksMade = 0;
     state.units.push(unit);
     return unit;
   }
+  const spawnEnemy = (cardId, cells) => spawn(cardId, "P2", cells);
   function enemyUnitIds(faction, cap) {
     return factionCards(faction).filter((c) => c.type === "Unit" && (Number(c.cost) || 0) <= cap).map((c) => c.id);
   }
   function enemyHalfCells(r) {
     const R = boardRadius();
-    const cells = mainBoardCells().filter((h) => h.r <= -Math.max(1, Math.floor(R / 2)));
-    return shuffle(cells, r);
+    return shuffle(mainBoardCells().filter((h) => h.r <= -Math.max(1, Math.floor(R / 2))), r);
+  }
+  function bossScaled(base) {
+    return base + (heat() >= 3 ? 4 : 0);
   }
   function setUpForces() {
     const hr = fightCfg();
@@ -383,6 +756,20 @@
     if (me) {
       me.maxHealth = run.maxHp;
       me.health = Math.max(1, Math.min(run.hp, run.maxHp));
+      if (hasOath("reach")) me.range = (Number(me.range) || 1) + 1;
+      if (hasOath("swift")) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
+      if (hasOath("might")) me.attack = (Number(me.attack) || 0) + 1;
+    }
+    const p1 = state.players.P1;
+    if (hasOath("plenty")) { p1.manaMax += 1; p1.manaCurrent += 1; }
+    if (hasOath("foresight")) drawCard("P1");
+    // Rooted cards start in the opening hand (a non-Rooted card goes back under the deck for each).
+    const rooted = p1.deck.filter((id) => CARD_DB[id]?.hrEnchant === "rooted");
+    for (const id of rooted) {
+      p1.deck.splice(p1.deck.indexOf(id), 1);
+      const back = p1.hand.findIndex((h) => CARD_DB[h]?.hrEnchant !== "rooted");
+      if (back >= 0) p1.deck.push(p1.hand.splice(back, 1)[0]);
+      p1.hand.push(id);
     }
     const std = leaderOf("P2");
     if (std && hr.objective !== "boss") {
@@ -392,12 +779,20 @@
       std.name = "War Standard";
       std.rlStandard = true;
       std.attack = 0; std.move = 0; std.remainingAP = 0; std.range = 0;
-      std.health = std.maxHealth = hr.objective === "heartland" ? 99 : hr.standardHealth;
-      std.keywords = hr.objective === "heartland" ? { Cloak: 1 } : {};
+      const safe = hr.objective !== "rout";
+      std.health = std.maxHealth = safe ? 99 : hr.standardHealth;
+      std.keywords = safe ? { Cloak: 1 } : {};
     }
     if (std && hr.objective === "boss") {
-      std.maxHealth += 2 * (hr.act - 1);
-      std.health = std.maxHealth;
+      const b = BOSSES[hr.boss] || BOSSES.scarecrow;
+      std.id = `p2_boss_${hr.boss}`;
+      delete std.cardId;
+      Object.assign(std, { name: b.name, attack: b.attack, move: b.move, remainingAP: b.move, range: b.range, keywords: {}, rlBoss: hr.boss });
+      std.health = std.maxHealth = bossScaled(b.health);
+      // Bosses start at the front of their zone, not its far tip.
+      const front = zoneEntryCells("P2").filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0]
+        || p2ZoneCells().filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
+      if (front) std.pos = { ...front };
     }
     const cap = 2 + hr.act;
     const unitIds = enemyUnitIds(hr.enemy, cap);
@@ -408,13 +803,33 @@
       const champion = spawnEnemy(pickOne(top, r).id, cells);
       if (champion) { champion.maxHealth += 2; champion.health += 2; champion.name = `${champion.name} (Elite)`; }
     }
-    const goal = {
-      rout: "Rout: destroy the War Standard, or leave no enemy Units on the board.",
-      heartland: `Hold the Heartland: survive ${hr.turns} turns. Each enemy Unit in the Heartland at the end of an enemy turn costs 1 Resolve (${hr.resolve} left).`,
-      boss: `Boss: defeat ${state.units.find((u) => u.owner === "P2" && u.type === "Leader")?.name || "the enemy Leader"}.`
-    }[hr.objective];
+    if (hr.objective === "seize") {
+      if ([Terrain.MOUNTAIN, Terrain.WATER].includes(terrainAt(CENTRE))) state.terrain[key(0, 0)] = Terrain.PLAINS;
+    }
+    if (hr.objective === "hunt") {
+      const pool = factionCards(hr.enemy).filter((c) => c.type === "Unit" && (Number(c.cost) || 0) <= 3 + hr.act).sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
+      const quarry = spawnEnemy(pickOne(pool, r).id, cells);
+      if (quarry) { quarry.rlQuarry = true; quarry.maxHealth += 3; quarry.health += 3; quarry.name = `${quarry.name} (Quarry)`; }
+    }
+    if (hr.objective === "escort") {
+      const start = zoneEntryCells("P1").filter(freeCell).sort((a, b) => distance(a, CENTRE) - distance(b, CENTRE));
+      const caravan = spawn("hr_caravan", "P1", [...start, ...p1ZoneCells()]);
+      if (caravan) { caravan.rlCaravan = true; caravan.maxHealth = caravan.health = 8 + 2 * (hr.act - 1); }
+    }
+    if (hr.objective === "breach") {
+      const far = mainBoardCells().filter((h) => h.r <= -1 && distance(h, CENTRE) >= 1);
+      const spots = shuffle(far, r);
+      const shrine = spawnEnemy("hr_shrine", spots);
+      const rest = spots.filter((h) => !shrine || distance(h, shrine.pos) >= 3);
+      const nest = spawnEnemy("hr_nest", rest.length ? rest : spots);
+      if (shrine) shrine.rlShrine = true;
+      if (nest) nest.rlNest = true;
+      for (const u of [shrine, nest]) if (u) { u.rlTarget = true; u.maxHealth = u.health = 6 + 2 * (hr.act - 1); }
+    }
+    const goal = goalText(hr, true);
     log(`Harvest Run — Act ${hr.act}, ${hr.kind}. ${goal}`);
-    setMessage(goal);
+    if (hr.objective === "boss") log(`${BOSSES[hr.boss]?.name}: ${BOSSES[hr.boss]?.twist}`);
+    setMessage(goal.replace(/<[^>]+>/g, ""));
   }
 
   function winFight(text) {
@@ -430,11 +845,10 @@
     setMessage(text);
   }
 
-  // Waves for Hold the Heartland: at the start of every enemy turn.
+  // Hold the Heartland waves: at the start of every enemy turn, 2, 1, 2, 1, … Units (+1 per act after the first).
   function spawnWave() {
     const hr = fightCfg();
     const turns = Number(state.players.P2.turnsTaken) || 1;
-    // 2, 1, 2, 1, … Units, plus 1 per act after the first.
     const count = (turns % 2 === 1 ? 2 : 1) + (hr.act - 1);
     const r = rng(`${hr.seed}|wave|${turns}`);
     const ids = enemyUnitIds(hr.enemy, 2 + hr.act);
@@ -442,61 +856,275 @@
     const cells = shuffle(allCells().filter((h) => distance(h, tip) <= 3), r).sort((a, b) => distance(a, tip) - distance(b, tip));
     let made = 0;
     for (let i = 0; i < count; i++) if (spawnEnemy(pickOne(ids, r), cells)) made++;
-    if (made) log(`A wave of ${made} enemy Unit${made === 1 ? "" : "s"} enters the field.`);
+    if (made) log(`A wave of ${plural(made, "enemy Unit")} enters the field.`);
   }
-  function inHeart(h, hr) { return distance(h, { q: 0, r: 0 }) <= hr.heartRadius; }
-  // Waves march: at the end of each enemy turn, every enemy Unit that didn't attack steps
-  // 1 hex toward the centre (the bot doesn't know the objective; this keeps the pressure on).
+  const inHeart = (h) => distance(h, CENTRE) <= 1;
+  // The march: at the end of each enemy turn, every enemy Unit that didn't attack steps 1 hex
+  // toward the centre (the bot doesn't know the objective; this keeps the pressure on).
   function march() {
-    const hr = fightCfg();
-    const centre = { q: 0, r: 0 };
     let moved = 0;
-    const order = enemyUnits().sort((a, b) => distance(a.pos, centre) - distance(b.pos, centre));
+    const order = enemyUnits().filter((u) => !u.rlTarget).sort((a, b) => distance(a.pos, CENTRE) - distance(b.pos, CENTRE));
     for (const u of order) {
-      if (u.attacksMade > 0 || inHeart(u.pos, hr)) continue;
+      if (u.attacksMade > 0 || inHeart(u.pos) || !(Number(u.move) > 0)) continue;
       if (u.statuses?.Root || u.statuses?.Stun || u.statuses?.Freeze) continue;
-      const here = distance(u.pos, centre);
-      const step = neighbors(u.pos).filter((h) => isMainBoard(h) && freeCell(h) && distance(h, centre) < here)[0];
+      const here = distance(u.pos, CENTRE);
+      const step = neighbors(u.pos).filter((h) => isMainBoard(h) && freeCell(h) && distance(h, CENTRE) < here)[0];
       if (step) { u.pos = { ...step }; moved++; }
     }
-    if (moved) log(`The enemy marches on the Heartland (${moved} Unit${moved === 1 ? "" : "s"} advance 1 hex).`);
+    if (moved) log(`The enemy marches on the centre (${plural(moved, "Unit")} advance 1 hex).`);
   }
   function checkResolve() {
     const hr = fightCfg();
     march();
-    const inside = enemyUnits().filter((u) => inHeart(u.pos, hr));
+    const inside = enemyUnits().filter((u) => inHeart(u.pos));
     if (!inside.length) return;
     hr.resolve = Math.max(0, hr.resolve - inside.length);
-    log(`${inside.length} enemy Unit${inside.length === 1 ? "" : "s"} in the Heartland: Resolve ${hr.resolve}.`);
+    log(`${plural(inside.length, "enemy Unit")} in the Heartland: Resolve ${hr.resolve}.`);
     if (hr.resolve <= 0) loseFight("The Heartland is overrun. The fight is lost.");
   }
-
-  const baseStartTurn = startTurn;
-  startTurn = function (playerId, first) {
+  // Seize: hold the centre tile with one of your Units at the end of 2 of your turns in a row.
+  function checkSeize() {
     const hr = fightCfg();
-    if (hr && !trial() && !state.winner && playerId === "P1" && hr.objective === "heartland" && (Number(state.players.P1.turnsTaken) || 0) >= hr.turns) {
-      winFight(`The Heartland held for ${hr.turns} turns. Victory!`);
-      return;
+    const holder = unitAt(CENTRE);
+    if (holder && holder.owner === "P1") {
+      hr.held += 1;
+      log(`You hold the centre (${hr.held}/2).`);
+      if (hr.held >= 2) winFight("The centre is yours. Victory!");
+    } else hr.held = 0;
+  }
+  // Hunt: the Quarry steps 1 hex away from your nearest Unit at the end of each enemy turn.
+  function quarryFlees() {
+    const q = findUnit("rlQuarry");
+    if (!q || !q.alive) return;
+    const mine = myUnits(true);
+    if (!mine.length) return;
+    const near = (h) => Math.min(...mine.map((u) => distance(u.pos, h)));
+    const options = neighbors(q.pos).filter((h) => freeCell(h) && near(h) > near(q.pos)).sort((a, b) => near(b) - near(a));
+    if (options[0]) { q.pos = { ...options[0] }; log(`${q.name} flees to (${q.pos.q},${q.pos.r}).`); }
+  }
+  // Escort: the Caravan moves 1 hex (2 on the Large board) toward the enemy's zone at the end of each of your turns.
+  const caravanSpeed = () => ((fightCfg()?.radius || 5) >= 5 ? 2 : 1);
+  function caravanMoves() {
+    const c = findUnit("rlCaravan");
+    if (!c || !c.alive) return;
+    const tip = v025TipCell("P2");
+    let steps = 0;
+    const speed = caravanSpeed();
+    for (let i = 0; i < speed; i++) {
+      const here = distance(c.pos, tip);
+      const step = neighbors(c.pos).filter((h) => freeCell(h) && distance(h, tip) < here).sort((a, b) => distance(a, tip) - distance(b, tip))[0];
+      if (!step) break;
+      c.pos = { ...step };
+      steps++;
+    }
+    log(steps ? `The Caravan rolls ${steps === 1 ? "1 hex" : `${steps} hexes`} forward.` : "The Caravan is blocked: clear its path.");
+    if (p2ZoneCells().some((z) => distance(z, c.pos) <= 1)) winFight("The Caravan gets through. Victory!");
+  }
+  // Breach: the Shrine heals the enemy, the Nest spawns a Unit, at the start of each enemy turn.
+  function breachTurn() {
+    const hr = fightCfg();
+    const shrine = state.units.find((u) => u.alive && u.rlShrine);
+    const nest = state.units.find((u) => u.alive && u.rlNest);
+    if (shrine) {
+      let healed = 0;
+      for (const u of enemyUnits()) if (u !== shrine && u.health < u.maxHealth) { u.health += 1; healed++; }
+      if (healed) log(`The Harvest Shrine heals ${plural(healed, "enemy Unit")}.`);
+    }
+    if (nest) {
+      const r = rng(`${hr.seed}|nest|${state.players.P2.turnsTaken}`);
+      const u = spawnEnemy(pickOne(enemyUnitIds(hr.enemy, 1 + hr.act), r), shuffle(neighbors(nest.pos), r));
+      if (u) log(`${u.name} crawls out of the Brood Nest.`);
+    }
+  }
+
+  // ---- boss twists ------------------------------------------------------------------------------
+  const ignite = (h, why) => { try { return !!window.CornDaemons?.ignite(h, why, "P2"); } catch { return false; } };
+  const canTerraform = (h) => isMainBoard(h) && ![Terrain.SAND, Terrain.MOUNTAIN].includes(terrainAt(h)) && !buildingAt(h);
+  function flood(h) {
+    if (!canTerraform(h) || terrainAt(h) === Terrain.WATER) return false;
+    if (typeof floodTile === "function") floodTile(h); else state.terrain[key(h.q, h.r)] = Terrain.FLOOD;
+    return true;
+  }
+  function ring(centre, radius) { return mainBoardCells().filter((h) => distance(h, centre) === radius); }
+  function burnNear(centre, radius, count, why, r) {
+    const tiles = shuffle(mainBoardCells().filter((h) => distance(h, centre) <= radius), r);
+    let lit = 0;
+    for (const h of tiles) { if (lit >= count) break; if (ignite(h)) lit++; }
+    if (lit) log(`${why} sets ${plural(lit, "tile")} aflame.`);
+  }
+  function hitRandom(units, count, amount, why, r) {
+    for (const u of shuffle(units, r).slice(0, count)) dealDamage(null, u, amount, why);
+    try { cleanupDead(); } catch {}
+  }
+  function makeSand(h) {
+    if (!isMainBoard(h) || unitAt(h)?.owner === "P1" || buildingAt(h)) return false;
+    state.terrain[key(h.q, h.r)] = Terrain.SAND;
+    if (state.flames) delete state.flames[key(h.q, h.r)];
+    return true;
+  }
+  function wearMask(mask, boss, weak, r) {
+    const me = leaderOf("P1");
+    if (mask === "Daemons" && me) burnNear(me.pos, 2, weak ? 1 : 3, "Daemon mask: fire", r);
+    if (mask === "Nereids") { const n = shuffle(ring(boss.pos, 2), r).slice(0, weak ? 2 : 12).filter(flood).length; if (n) log(`Nereid mask: ${plural(n, "tile")} flood.`); }
+    if (mask === "Elphin") { let n = 0; for (const u of [boss, ...enemyUnits()]) if (u.health < u.maxHealth) { u.health = Math.min(u.maxHealth, u.health + (weak ? 1 : 2)); n++; } if (n) log(`Elphin mask: ${plural(n, "enemy")} heal.`); }
+    if (mask === "Humanum") { const list = enemyUnits().filter((u) => !u.keywords?.Shield); for (const u of shuffle(list, r).slice(0, weak ? 1 : 99)) u.keywords = { ...(u.keywords || {}), Shield: 1 }; if (list.length) log("Humanum mask: enemy Units raise Shields."); }
+    if (mask === "Sylphs") { const mine = myUnits(false); if (mine.length) { hitRandom(mine, weak ? 2 : 99, 1, "Sylph mask: gale", r); log("Sylph mask: a gale tears at your Units."); } }
+    if (mask === "Duneborn") {
+      const n = shuffle(neighbors(boss.pos), r).slice(0, weak ? 1 : 3).filter(makeSand).length;
+      if (n) log(`Duneborn mask: ${plural(n, "tile")} turn to Sand.`);
+      const scarab = Object.values(CARD_DB).find((c) => c.faction === "Duneborn" && c.token && /scarab/i.test(c.name));
+      if (!weak && scarab) spawnEnemy(scarab.id, shuffle(neighbors(boss.pos), r));
+    }
+  }
+  function bossStartTurn() {
+    const hr = fightCfg();
+    const boss = state.units.find((u) => u.alive && u.rlBoss);
+    if (!boss) return;
+    const t = Number(state.players.P2.turnsTaken) || 1;
+    const r = rng(`${hr.seed}|boss|${t}`);
+    const def = BOSSES[hr.boss];
+    if (hr.phase === 1 && boss.health <= boss.maxHealth / 2) {
+      hr.phase = 2;
+      log(`${def.name} enters a second phase! ${def.phase2}`);
+      setMessage(`${def.name}: second phase. ${def.phase2}`);
+    }
+    if (hr.boss === "scarecrow") {
+      if (t % 2 === 0) {
+        const spots = neighbors(boss.pos).filter((h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)));
+        let n = 0;
+        for (const h of spots) if (n < 3 && spawnEnemy("hr_strawman", [h])) n++;
+        if (n) log(`${n === 1 ? "A Strawman rises" : `${n} Strawmen rise`} around the Scarecrow King.`);
+      }
+      if (hr.phase === 2) burnNear(boss.pos, 2, 3, "The Scarecrow King", r);
+    }
+    if (hr.boss === "bell") {
+      if (t % 3 === 0) {
+        // Around the Bell; if it is still at the edge, the tide rises round the middle of the board.
+        const around = ring(boss.pos, 2).length >= 4 ? ring(boss.pos, 2) : ring(CENTRE, 2);
+        const n = around.filter(flood).length;
+        log(`The Drowned Bell tolls: ${plural(n, "tile")} flood.`);
+      }
+      if (hr.phase === 2) {
+        const wet = myUnits(true).filter((u) => [Terrain.WATER, Terrain.FLOOD].includes(terrainAt(u.pos)));
+        for (const u of wet) dealDamage(null, u, 1, "the tolling deep");
+        if (wet.length) { log(`The deep tolls: ${plural(wet.length, "Unit")} on Water or Flood take 1.`); try { cleanupDead(); } catch {} }
+      }
+    }
+    if (hr.boss === "tyrant" && hr.phase === 2) hitRandom(myUnits(true), 3, 2, "falling cinders", r);
+    if (hr.boss === "mother") {
+      if (hr.phase === 2) { hr.mask = "All six"; for (const m of MASKS) wearMask(m, boss, true, r); }
+      else { hr.mask = MASKS[Math.floor((t - 1) / 2) % MASKS.length]; log(`The Harvest Mother wears the ${hr.mask} mask.`); wearMask(hr.mask, boss, false, r); }
+    }
+  }
+  function bossEndTurn() {
+    const hr = fightCfg();
+    const boss = state.units.find((u) => u.alive && u.rlBoss);
+    if (boss && hr.boss === "tyrant") {
+      const lit = [boss.pos, ...neighbors(boss.pos)].filter((h) => ignite(h)).length;
+      if (lit) log(`Fire follows the Ash Tyrant: ${plural(lit, "tile")} aflame.`);
+    }
+  }
+
+  // ---- engine hooks ------------------------------------------------------------------------------------
+  const live = () => { const hr = fightCfg(); return hr && !trial() && !state.winner ? hr : null; };
+  const baseStartTurn = startTurn;
+  startTurn = function (playerId) {
+    let hr = live();
+    if (hr && playerId === "P1") {
+      const taken = Number(state.players.P1.turnsTaken) || 0;
+      if (hr.objective === "heartland" && taken >= hr.turns) { winFight(`The Heartland held for ${hr.turns} turns. Victory!`); return; }
+      if (hr.objective === "seize" && taken >= hr.turns) { loseFight("Time runs out before you take the centre. The fight is lost."); return; }
+      if (hr.objective === "hunt" && taken >= hr.turns) { loseFight("The Quarry escapes. The fight is lost."); return; }
     }
     const result = baseStartTurn.apply(this, arguments);
-    if (hr && !trial() && !state.winner && playerId === "P2" && hr.objective === "heartland") spawnWave();
+    hr = live();
+    if (hr && playerId === "P2") {
+      if (hr.objective === "heartland") spawnWave();
+      if (hr.objective === "breach") breachTurn();
+      if (hr.objective === "boss") bossStartTurn();
+    }
     return result;
   };
   const baseEndTurn = endTurn;
   endTurn = function () {
-    const hr = fightCfg();
-    if (hr && !trial() && !state.winner) {
-      if (state.activePlayer === "P2" && hr.objective === "heartland") checkResolve();
+    const hr = live();
+    if (hr) {
+      if (state.activePlayer === "P2") {
+        if (hr.objective === "heartland") checkResolve();
+        if (hr.objective === "seize") march();
+        if (hr.objective === "hunt") quarryFlees();
+        if (hr.objective === "boss") bossEndTurn();
+      } else {
+        if (hr.objective === "seize") checkSeize();
+        if (hr.objective === "escort") caravanMoves();
+      }
       if (!state.winner && hr.objective === "rout" && state.turnNumber >= 3 && !enemyUnits().length) winFight("The enemy warband is routed. Victory!");
+      if (!state.winner) checkTargets();
       if (state.winner) { try { bootRender(); } catch {} return; }
     }
     return baseEndTurn.apply(this, arguments);
   };
-  // The Heartland's War Standard can't be harmed.
+  // Objective Units dying (Quarry, Caravan, Shrine and Nest) end the fight straight away.
+  function checkTargets() {
+    const hr = live();
+    if (!hr) return;
+    if (hr.objective === "hunt") { const q = findUnit("rlQuarry"); if (q && !q.alive) winFight("The Quarry is brought down. Victory!"); }
+    if (hr.objective === "escort") { const c = findUnit("rlCaravan"); if (c && !c.alive) loseFight("The Caravan is destroyed. The fight is lost."); }
+    if (hr.objective === "breach") { const t = state.units.filter((u) => u.rlTarget); if (t.length && t.every((u) => !u.alive)) winFight("The Shrine and the Nest are destroyed. Victory!"); }
+  }
+  // A War Standard outside Rout can't be harmed.
   const baseDealDamage = dealDamage;
   dealDamage = function (source, target, amount, sourceText) {
-    if (target?.rlStandard && fightCfg()?.objective === "heartland") return baseDealDamage.call(this, source, target, 0, sourceText);
+    const hr = fightCfg();
+    if (target?.rlStandard && hr && hr.objective !== "rout") return baseDealDamage.call(this, source, target, 0, sourceText);
     return baseDealDamage.apply(this, arguments);
+  };
+  // Enchanted Units: report the real card, and apply faction Enchants and the Vanguard Oath as they enter.
+  const baseMake = makeUnitFromCard;
+  makeUnitFromCard = function (card, owner) {
+    const unit = baseMake.apply(this, arguments);
+    if (!unit || !fightCfg()) return unit;
+    if (card?.hrEnchant) {
+      unit.hrFrom = card.id;
+      unit.cardId = card.forgedFrom;
+      if (card.hrEnchant === "faction" && !trial()) factionEntry(card.hrFaction, unit);
+    }
+    if (owner === "P1" && !trial() && hasOath("vanguard") && !state.rlVanguard && !card?.token && card?.id !== "hr_caravan") {
+      state.rlVanguard = true;
+      unit.maxHealth += 1;
+      unit.health += 1;
+    }
+    return unit;
+  };
+  function factionEntry(faction, unit) {
+    const h = unit.pos;
+    if (!h) return;
+    const t = terrainAt(h);
+    if (faction === "Duneborn" && t !== Terrain.SAND && t !== Terrain.MOUNTAIN) { state.terrain[key(h.q, h.r)] = Terrain.SAND; if (state.flames) delete state.flames[key(h.q, h.r)]; log(`Sandborn: (${h.q},${h.r}) turns to Sand.`); }
+    if (faction === "Nereids" && ![Terrain.SAND, Terrain.MOUNTAIN, Terrain.WATER, Terrain.FLOOD].includes(t)) { flood(h); log(`Tideborn: (${h.q},${h.r}) floods.`); }
+    if (faction === "Elphin" && t === Terrain.PLAINS) { state.terrain[key(h.q, h.r)] = Terrain.FOREST; log(`Rootborn: Forest grows at (${h.q},${h.r}).`); }
+    if (faction === "Daemons") { const me = leaderOf("P1"); if (me) dealDamage(null, me, 1, "Bloodpact"); }
+  }
+  // Echo and Kindred trigger as the card leaves your hand.
+  const baseRemove = removeCardFromHand;
+  removeCardFromHand = function () {
+    const seat = typeof state !== "undefined" ? state?.activePlayer : null;
+    const cardId = baseRemove.apply(this, arguments);
+    if (!cardId || trial() || seat !== "P1" || !fightCfg()) return cardId;
+    const card = CARD_DB[cardId];
+    if (card?.hrEnchant === "echo") {
+      state.rlEchoed = state.rlEchoed || {};
+      if (!state.rlEchoed[cardId]) {
+        state.rlEchoed[cardId] = true;
+        state.players.P1.hand.push(card.forgedFrom);
+        log(`Echo: a copy of ${CARD_DB[card.forgedFrom]?.name} returns to your hand.`);
+      }
+    }
+    if (card?.hrEnchant === "kindred") {
+      const kin = myUnits(false).some((u) => u.hrFrom !== cardId && CARD_DB[u.cardId]?.faction === run.faction);
+      if (kin) { drawCard("P1"); log("Kindred: you draw a card."); }
+    }
+    return cardId;
   };
 
   // ---- board size --------------------------------------------------------------------------------
@@ -576,6 +1204,8 @@
     const result = baseRender.apply(this, arguments);
     const hr = fightCfg();
     if (hr && !trial()) {
+      checkTargets();
+      markObjectives();
       hud();
       if (state.winner && !state.rlHandled && run?.screen === "fight") {
         state.rlHandled = true;
@@ -584,6 +1214,12 @@
     }
     return result;
   };
+  // Outline the tile that matters: the centre in Seize.
+  function markObjectives() {
+    const hr = fightCfg();
+    document.querySelectorAll("#boardSvg .hr-mark").forEach((el) => el.classList.remove("hr-mark"));
+    if (hr?.objective === "seize") document.querySelector('#boardSvg polygon.hex[data-q="0"][data-r="0"]')?.classList.add("hr-mark");
+  }
   function finishFight() {
     const hr = fightCfg();
     if (!run || run.screen !== "fight" || !hr) return;
@@ -591,36 +1227,42 @@
     const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
     const won = state.winner === "P1" && me && me.alive;
     run.fight = null;
-    if (!won) {
-      run.hp = 0;
-      run.screen = "over";
-      run.endedAt = new Date().toISOString();
-      save();
-      showOverlay();
-      view();
-      return;
-    }
+    if (!won) { endRun(false); return; }
     run.hp = Math.max(1, Math.min(run.maxHp, me.health));
     run.stats.fights += 1;
     if (hr.kind === "elite") run.stats.elites += 1;
+    const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hasOath("plunder") ? 1.5 : 1));
+    gainKernels(kernels);
+    if (hasOath("mending")) heal(2);
+    const steps = [`reward:${hr.kind}`];
+    if (hr.kind === "elite") steps.push("enchant");
     if (hr.kind === "boss") {
       run.stats.bosses += 1;
-      heal((run.maxHp - run.hp) / 2);
+      heal((run.maxHp - run.hp) / (heat() >= 2 ? 3 : 2));
+      if (run.act < run.acts) steps.push("oath");
+      steps.push("advance");
     }
-    offerReward(hr.kind);
+    run.queue = [...steps, ...run.queue];
+    run.lastKernels = kernels;
+    showOverlay();
+    afterStop();
+  }
+  function endRun(won) {
+    run.screen = won ? "won" : "over";
+    if (!won) run.hp = 0;
+    run.endedAt = new Date().toISOString();
+    if (!run.recorded) {
+      run.recorded = true;
+      profile.bestAct = Math.max(profile.bestAct, won ? run.acts : run.act - 1);
+      if (won) {
+        profile.wins += 1;
+        if (run.acts >= 2 && run.heat >= profile.heat && profile.heat < 3) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
+      }
+      saveProfile();
+    }
     save();
     showOverlay();
     view();
-  }
-  function claimReward(id) {
-    const wasBoss = run.reward?.kind === "boss";
-    takeReward(id);
-    if (wasBoss) {
-      if (run.act >= run.acts) { run.screen = "won"; run.endedAt = new Date().toISOString(); }
-      else { run.act += 1; run.pos = null; run.screen = "map"; }
-      save();
-      view();
-    }
   }
   function abandonFight() {
     if (!fightCfg() || state.winner) return;
@@ -630,6 +1272,19 @@
   }
 
   // ---- in-fight HUD ---------------------------------------------------------------------------------
+  function goalText(hr, start) {
+    const taken = Math.min(hr.turns, Number(state.players.P1.turnsTaken) || 0);
+    switch (hr.objective) {
+      case "rout": return `<b>Rout:</b> destroy the War Standard (${leaderOf("P2")?.health ?? 0} Health) or every enemy Unit (${enemyUnits().length} left).`;
+      case "heartland": return `<b>Hold the Heartland:</b> survive to the end of turn ${hr.turns}${start ? "" : ` (now ${taken})`}. Resolve <b>${hr.resolve}</b>: each enemy Unit in the Heartland at the end of an enemy turn costs 1.`;
+      case "seize": return `<b>Seize:</b> end 2 of your turns in a row with one of your Units on the centre tile, within ${hr.turns} turns${start ? "" : ` (now ${taken}, held ${hr.held}/2)`}.`;
+      case "hunt": { const q = findUnit("rlQuarry"); return `<b>Hunt:</b> kill ${esc(q?.name || "the Quarry")}${q ? ` (${q.health} Health)` : ""} within ${hr.turns} turns${start ? "" : ` (now ${taken})`}. It flees from your Units.`; }
+      case "escort": { const c = findUnit("rlCaravan"); return `<b>Escort:</b> get the Caravan${c ? ` (${c.health} Health)` : ""} to the enemy's zone. It moves ${caravanSpeed() === 1 ? "1 hex" : "2 hexes"} at the end of your turns; clear its path.`; }
+      case "breach": { const t = state.units.filter((u) => u.rlTarget && u.alive); return `<b>Breach:</b> destroy the Harvest Shrine and the Brood Nest (${t.length} left).`; }
+      case "boss": { const b = BOSSES[hr.boss]; const u = state.units.find((x) => x.rlBoss); return `<b>Boss:</b> defeat ${esc(b?.name)}${u ? ` (${u.health}/${u.maxHealth})` : ""}. ${esc(hr.phase === 2 ? b?.phase2 : b?.twist)}${hr.mask ? ` Mask: ${esc(hr.mask)}.` : ""}`; }
+      default: return "";
+    }
+  }
   function hud() {
     let el = $("hrHud");
     const hr = fightCfg();
@@ -642,11 +1297,7 @@
     }
     el.hidden = false;
     const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
-    let goal = "";
-    if (hr.objective === "rout") goal = `<b>Rout:</b> destroy the War Standard (${leaderOf("P2")?.health ?? 0} Health) or every enemy Unit (${enemyUnits().length} left).`;
-    if (hr.objective === "heartland") goal = `<b>Hold the Heartland:</b> survive to the end of turn ${hr.turns} (now ${Math.min(hr.turns, Number(state.players.P1.turnsTaken) || 0)}). Resolve <b>${hr.resolve}</b>: each enemy Unit in the Heartland at the end of an enemy turn costs 1.`;
-    if (hr.objective === "boss") goal = `<b>Boss:</b> defeat ${esc(leaderOf("P2")?.name || "the enemy Leader")}.`;
-    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}</div><div class="hr-goal">${goal}</div><div>Leader Health carries to the next fight.</div><button type="button" data-hr-abandon>Abandon fight</button>`;
+    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div><button type="button" data-hr-abandon>Abandon fight</button>`;
   }
 
   // ---- overlay UI ----------------------------------------------------------------------------------
@@ -655,14 +1306,14 @@
     #hrOverlay { position: fixed; inset: 0; z-index: 9500; overflow: auto; color: #f3e7c9;
       background: radial-gradient(ellipse at top, #3a2c14 0%, #17110a 60%, #0c0905 100%); font: 14px/1.4 system-ui, sans-serif; }
     #hrOverlay[hidden] { display: none; }
-    #hrOverlay .hr-wrap { max-width: 1040px; margin: 0 auto; padding: 22px 18px 60px; }
+    #hrOverlay .hr-wrap { max-width: 1080px; margin: 0 auto; padding: 22px 18px 60px; }
     #hrOverlay h2 { font: 700 30px/1.1 Georgia, serif; margin: 0 0 4px; color: #f6d77a; }
     #hrOverlay h3 { font: 700 19px Georgia, serif; margin: 18px 0 8px; color: #f6d77a; }
-    #hrOverlay .hr-sub { opacity: .8; margin: 0 0 14px; }
+    #hrOverlay .hr-sub { opacity: .85; margin: 0 0 14px; }
     #hrOverlay .hr-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px 12px; border: 1px solid #6b5426; border-radius: 8px; background: rgba(0,0,0,.35); margin-bottom: 14px; }
     #hrOverlay .hr-bar b { color: #f6d77a; }
-    #hrOverlay button { font: 600 14px system-ui, sans-serif; color: #1b1308; background: #e9c25e; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
-    #hrOverlay button.ghost { background: transparent; color: #f3e7c9; border: 1px solid #8a6d33; }
+    #hrOverlay button { font: 600 14px system-ui, sans-serif; border: 0; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+    #hrOverlay button.ghost { border: 1px solid #8a6d33; }
     #hrOverlay button:disabled { opacity: .45; cursor: default; }
     #hrOverlay .hr-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     #hrOverlay .hr-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
@@ -670,22 +1321,24 @@
     #hrOverlay .hr-setup select, #hrOverlay .hr-setup input { font: 14px system-ui; }
     #hrOverlay .hr-setup output { font-weight: 400; opacity: .85; }
     #hrOverlay .hr-leaders { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
-    #hrOverlay .hr-leader { width: 132px; padding: 6px; border-radius: 8px; border: 2px solid transparent; background: rgba(0,0,0,.35); color: inherit; text-align: center; font-weight: 600; }
+    #hrOverlay .hr-leader { width: 132px; padding: 6px; border-radius: 8px; border: 2px solid transparent; text-align: center; font-weight: 600; }
     #hrOverlay .hr-leader img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 5px; display: block; margin-bottom: 4px; }
     #hrOverlay .hr-leader.on { border-color: #f6d77a; }
     #hrOverlay .hr-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 10px 0; }
-    #hrOverlay .hr-card { width: 232px; border-radius: 10px; overflow: hidden; background: #241a0d; border: 2px solid #6b5426; color: inherit; padding: 0; text-align: left; font-weight: 400; cursor: pointer; }
-    #hrOverlay .hr-card:hover { border-color: #f6d77a; transform: translateY(-2px); }
+    #hrOverlay .hr-card { width: 232px; border-radius: 10px; overflow: hidden; border: 2px solid #6b5426; padding: 0; text-align: left; font-weight: 400; cursor: pointer; }
+    #hrOverlay .hr-card:hover:not(:disabled) { border-color: #f6d77a; transform: translateY(-2px); }
     #hrOverlay .hr-card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #000; }
     #hrOverlay .hr-card .hr-c-body { padding: 8px 10px 10px; }
     #hrOverlay .hr-card .hr-c-name { font: 700 15px Georgia, serif; color: #f6d77a; display: flex; justify-content: space-between; gap: 6px; }
     #hrOverlay .hr-card .hr-c-cost { background: #2f6fb8; color: #fff; border-radius: 50%; min-width: 24px; height: 24px; display: inline-grid; place-items: center; font: 700 13px system-ui; }
     #hrOverlay .hr-card .hr-c-type { font-size: 12px; opacity: .75; margin: 2px 0 4px; }
     #hrOverlay .hr-card .hr-c-text { font-size: 13.5px; }
+    #hrOverlay .hr-card .hr-c-price { margin-top: 8px; font-weight: 700; color: #f6d77a; }
+    #hrOverlay .hr-ench { color: #f6d77a; }
     #hrOverlay .hr-deck { display: flex; flex-wrap: wrap; gap: 6px; }
-    #hrOverlay .hr-chip { padding: 3px 8px; border-radius: 12px; background: rgba(0,0,0,.4); border: 1px solid #6b5426; font-size: 12.5px; color: inherit; font-weight: 400; }
-    #hrOverlay button.hr-chip:hover { border-color: #ff8a6b; }
-    #hrOverlay .hr-map { display: block; margin: 0 auto; max-width: 100%; }
+    #hrOverlay .hr-chip { padding: 3px 8px; border-radius: 12px; border: 1px solid #6b5426; font-size: 12.5px; font-weight: 400; }
+    #hrOverlay button.hr-chip:hover:not(:disabled) { border-color: #ff8a6b; }
+    #hrOverlay .hr-map { display: block; margin: 0 auto; max-width: 100%; height: auto; }
     #hrOverlay .hr-map .node { cursor: default; }
     #hrOverlay .hr-map .node.open { cursor: pointer; }
     #hrOverlay .hr-map .node.open circle { stroke: #f6d77a; stroke-width: 3; animation: hrPulse 1.4s ease-in-out infinite; }
@@ -693,25 +1346,26 @@
     #hrOverlay .hr-map .node.here circle { stroke: #fff; stroke-width: 4; }
     @keyframes hrPulse { 50% { stroke-width: 6; } }
     #hrOverlay .hr-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: center; font-size: 13px; opacity: .85; margin: 6px 0 0; }
-    #hrOverlay .hr-panel { border: 1px solid #6b5426; border-radius: 10px; background: rgba(0,0,0,.35); padding: 16px 18px; max-width: 640px; margin: 18px auto; }
+    #hrOverlay .hr-panel { border: 1px solid #6b5426; border-radius: 10px; background: rgba(0,0,0,.35); padding: 16px 18px; max-width: 660px; margin: 18px auto; }
     #hrOverlay .hr-panel p { margin: 0 0 12px; }
     #hrOverlay .hr-opt { display: grid; gap: 8px; }
     #hrOverlay .hr-opt button { text-align: left; }
     #hrOverlay .hr-opt small { display: block; font-weight: 400; opacity: .8; }
+    #hrOverlay .hr-records { font-size: 13px; opacity: .85; margin-top: 10px; }
     /* The game's own button styles are strong; the run screens keep their own look. */
     #hrOverlay button { background-image: none !important; background-color: #e9c25e !important; color: #1b1308 !important; box-shadow: none !important; text-shadow: none !important; }
     #hrOverlay button.ghost, #hrOverlay button.hr-chip { background-color: transparent !important; color: #f3e7c9 !important; }
     #hrOverlay button.hr-leader { background-color: rgba(0,0,0,.35) !important; color: #f3e7c9 !important; }
     #hrOverlay button.hr-card { background-color: #241a0d !important; color: #f3e7c9 !important; }
     #hrHud button { background-image: none !important; background-color: transparent !important; color: #f3e7c9 !important; }
-    #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 250px;
+    #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 260px;
       padding: 10px 12px; border-radius: 10px; background: rgba(20, 14, 6, .9); border: 1px solid #8a6d33; color: #f3e7c9; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
-    #hrHud .hr-goal { font-size: 13px; }
     @media (max-width: 900px) { #hrHud { right: auto; left: 50%; top: 4px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; max-width: 96vw; padding: 5px 10px; font-size: 12px; } }
     #hrHud[hidden] { display: none; }
     #hrHud b { color: #f6d77a; }
-    #hrHud button { font: 600 12px system-ui; padding: 3px 9px; border-radius: 10px; border: 1px solid #8a6d33; background: transparent; color: #f3e7c9; cursor: pointer; }
+    #hrHud button { font: 600 12px system-ui; padding: 3px 9px; border-radius: 10px; border: 1px solid #8a6d33; cursor: pointer; }
     #hrEntry { background: linear-gradient(#e9c25e, #b98b2c); color: #1b1308; font-weight: 700; }
+    #boardSvg polygon.hex.hr-mark { stroke: #f6d77a !important; stroke-width: 4px !important; }
   `;
   document.head.appendChild(style);
 
@@ -729,55 +1383,66 @@
   function showOverlay() { ensureOverlay().hidden = false; }
   function hideOverlay() { ensureOverlay().hidden = true; }
 
-  function cardHtml(id, attrs) {
+  function cardHtml(id, attrs, extra = "", ench = null) {
     const c = CARD_DB[id];
     if (!c) return "";
     let art = "";
     try { art = window.CornArtLookup?.painting(id, c) || c.artOnlySrc || ""; } catch {}
     const stats = c.type === "Unit" ? ` · ${c.attack}/${c.health}${c.range > 1 ? ` · Range ${c.range}` : ""}` : "";
     const saga = isSaga(c) ? " · Saga" : "";
+    const enchLine = ench ? `<div class="hr-ench">✦ ${esc(enchantName(ench))}: ${esc(enchantText(ench))}</div>` : "";
     return `<button type="button" class="hr-card" ${attrs}>
       ${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ""}
       <div class="hr-c-body"><div class="hr-c-name"><span>${esc(c.name)}</span><span class="hr-c-cost">${esc(c.cost ?? 0)}</span></div>
       <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${stats}${saga}</div>
-      <div class="hr-c-text">${esc(c.text || "")}</div></div></button>`;
+      <div class="hr-c-text">${esc(c.text || "")}</div>${enchLine}${extra}</div></button>`;
   }
-  function deckChips(clickable) {
-    const counts = new Map();
-    run.deck.forEach((id) => counts.set(id, (counts.get(id) || 0) + 1));
-    const sorted = [...counts.entries()].sort((a, b) => (CARD_DB[a[0]]?.cost || 0) - (CARD_DB[b[0]]?.cost || 0) || String(CARD_DB[a[0]]?.name).localeCompare(CARD_DB[b[0]]?.name));
-    return `<div class="hr-deck">${sorted.map(([id, n]) => {
-      const c = CARD_DB[id];
-      const label = `${esc(c?.cost ?? "")} · ${esc(c?.name || id)}${n > 1 ? ` ×${n}` : ""}`;
-      return clickable ? `<button type="button" class="hr-chip" data-hr-remove="${esc(id)}">${label}</button>` : `<span class="hr-chip" title="${esc(c?.text || "")}">${label}</span>`;
+  // The deck, one chip per card and Enchant (copies grouped). `pick(index)` makes chips clickable.
+  function deckChips(clickable, filter = () => true) {
+    const groups = new Map();
+    run.deck.forEach((id, i) => {
+      if (!filter(i)) return;
+      const k = `${id}|${run.ench[i] || ""}`;
+      if (!groups.has(k)) groups.set(k, { id, ench: run.ench[i], idx: [] });
+      groups.get(k).idx.push(i);
+    });
+    const sorted = [...groups.values()].sort((a, b) => costOf(a.id) - costOf(b.id) || String(CARD_DB[a.id]?.name).localeCompare(CARD_DB[b.id]?.name));
+    if (!sorted.length) return `<p class="hr-sub">No card in your deck fits.</p>`;
+    return `<div class="hr-deck">${sorted.map((g) => {
+      const c = CARD_DB[g.id];
+      const label = `${esc(c?.cost ?? "")} · ${esc(c?.name || g.id)}${g.ench ? ` <span class="hr-ench">✦ ${esc(enchantName(g.ench))}</span>` : ""}${g.idx.length > 1 ? ` ×${g.idx.length}` : ""}`;
+      const title = esc(`${c?.text || ""}${g.ench ? ` ✦ ${enchantName(g.ench)}: ${enchantText(g.ench)}` : ""}`);
+      return clickable ? `<button type="button" class="hr-chip" title="${title}" data-hr-pick="${g.idx[0]}">${label}</button>` : `<span class="hr-chip" title="${title}">${label}</span>`;
     }).join("")}</div>`;
   }
   function statusBar() {
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
-      <span>Health <b>${run.hp}/${run.maxHp}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
-      <span>Deck <b>${run.deck.length}</b></span><span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot</span>
-      <span>Fights won <b>${run.stats.fights}</b></span></div>`;
+      <span>Health <b>${run.hp}/${run.maxHp}</b></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
+      <span>Deck <b>${run.deck.length}</b></span><span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
+      <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}</div>`;
   }
 
   // Setup screen state (not saved until the run starts).
-  const setupState = { faction: "Humanum", leader: null, radius: 4, acts: 2, perAct: 5, level: "normal" };
+  const setupState = { faction: "Humanum", leader: null, radius: 4, acts: 2, perAct: 5, level: "normal", heat: 0 };
   function leadersFor(faction) { return Object.values(LEADER_DB).filter((l) => l.faction === faction); }
   function viewSetup() {
     const s = setupState;
+    s.heat = Math.min(s.heat, profile.heat);
     const leaders = leadersFor(s.faction);
     if (!leaders.some((l) => l.id === s.leader)) s.leader = leaders[0]?.id || null;
     // About 70% of stops are fights; a fight is ~4 / 5 / 6.5 minutes by board size, plus the Boss.
     const perFight = s.radius === 3 ? 4 : s.radius === 4 ? 5 : 6.5;
     const minutes = Math.round(s.acts * ((s.perAct * 0.7 + 1.5) * perFight + 2));
     return `<div class="hr-wrap"><h2>Harvest Run</h2>
-      <p class="hr-sub">A run of short fights against the bot. Draft a small deck, choose your path, and keep your Leader alive: wounds carry from fight to fight.</p>
+      <p class="hr-sub">A run of short fights against the bot. Draft a small deck, choose your path, earn Kernels, Enchant your cards and keep your Leader alive: wounds carry from fight to fight. Every run ends against the Harvest Mother.</p>
       <div class="hr-setup">
         <label>Faction<select data-hr-set="faction">${FACTIONS.map((f) => `<option ${f === s.faction ? "selected" : ""}>${f}</option>`).join("")}</select></label>
         <label>Difficulty<select data-hr-set="level">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === s.level ? "selected" : ""}>${v}</option>`).join("")}</select></label>
         <label>Board size <output>${SIZES[s.radius]} (radius ${s.radius})</output><input type="range" min="3" max="5" step="1" value="${s.radius}" data-hr-set="radius"></label>
-        <label>Run length <output>${s.acts} act${s.acts === 1 ? "" : "s"}</output><input type="range" min="1" max="3" step="1" value="${s.acts}" data-hr-set="acts"></label>
+        <label>Run length <output>${plural(s.acts, "act")}</output><input type="range" min="1" max="3" step="1" value="${s.acts}" data-hr-set="acts"></label>
         <label>Stops per act <output>${s.perAct} before the Camp and Boss</output><input type="range" min="4" max="6" step="1" value="${s.perAct}" data-hr-set="perAct"></label>
+        ${profile.heat ? `<label>Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
         <label>Estimated length <output>about ${minutes} minutes</output></label>
       </div>
       <h3>Leader</h3>
@@ -787,6 +1452,7 @@
         return `<button type="button" class="hr-leader ${l.id === s.leader ? "on" : ""}" data-hr-leader="${esc(l.id)}">${art ? `<img src="${esc(art)}" alt="">` : ""}${esc(l.name)}<br><small>Health ${esc(l.health ?? 12)}</small></button>`;
       }).join("")}</div>
       <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Back to Match Setup</button></div>
+      <div class="hr-records">Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
   }
   function viewDraft() {
@@ -796,13 +1462,14 @@
       ${run.deck.length ? `<h3>Your deck so far</h3>${deckChips(false)}` : ""}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
-  const ICON = { fight: "⚔", elite: "☠", camp: "🔥", event: "?", boss: "♛" };
-  const COLOR = { fight: "#7a5a2a", elite: "#8b2a2a", camp: "#2f6b3a", event: "#3c4f8a", boss: "#6b2a7a" };
+  const ICON = { fight: "⚔", elite: "☠", camp: "🔥", event: "?", boss: "♛", merchant: "⚖" };
+  const COLOR = { fight: "#7a5a2a", elite: "#8b2a2a", camp: "#2f6b3a", event: "#3c4f8a", boss: "#6b2a7a", merchant: "#8a7322" };
   function stopLabel(s) {
-    if (s.type === "fight") return `Fight: ${s.objective === "heartland" ? "Hold the Heartland" : "Rout"} vs ${s.enemy}`;
-    if (s.type === "elite") return `Elite vs ${s.enemy}`;
-    if (s.type === "boss") return `Boss: ${s.enemy} Leader`;
+    if (s.type === "fight") return `Fight: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}`;
+    if (s.type === "elite") return `Elite: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}`;
+    if (s.type === "boss") return `Boss: ${BOSSES[s.boss]?.name || "?"}`;
     if (s.type === "camp") return "Camp";
+    if (s.type === "merchant") return "Merchant";
     return "Event";
   }
   function viewMap() {
@@ -825,73 +1492,125 @@
       const past = run.pos && i <= run.pos.row && !here;
       const cls = `node ${isOpen(i, j) ? "open" : ""} ${here ? "here" : ""} ${past ? "past" : ""}`;
       const r = s.type === "boss" ? 26 : 20;
+      const short = OBJECTIVES[s.objective]?.short;
       nodes += `<g class="${cls}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}</title>
         <circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${COLOR[s.type]}" stroke="#2a1f0e" stroke-width="2"/>
         <text x="${a.x}" y="${a.y + 6}" text-anchor="middle" font-size="${s.type === "boss" ? 22 : 17}" fill="#fff" style="pointer-events:none">${ICON[s.type]}</text>
-        ${s.objective === "heartland" ? `<text x="${a.x}" y="${a.y + r + 13}" text-anchor="middle" font-size="11" fill="#f3e7c9" style="pointer-events:none">Heartland</text>` : ""}</g>`;
+        ${short ? `<text x="${a.x}" y="${a.y + r + 13}" text-anchor="middle" font-size="11" fill="#f3e7c9" style="pointer-events:none">${esc(short)}</text>` : ""}
+        ${s.type === "boss" ? `<text x="${a.x}" y="${a.y - r - 8}" text-anchor="middle" font-size="13" fill="#f6d77a" style="pointer-events:none">${esc(BOSSES[s.boss]?.name || "")}</text>` : ""}</g>`;
     }));
+    const boss = rows[rows.length - 1][0];
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
-      <p class="hr-sub">Choose your next stop (the glowing ones). Hover a stop to see what it is.</p>
+      <p class="hr-sub">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
       <svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lines}${nodes}</svg>
-      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>♛ Boss</span><span>"Heartland" = Hold the Heartland</span></div>
+      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Back to Match Setup</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
   function viewReward() {
     const rw = run.reward;
-    const head = { fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price" }[rw.kind] || "Reward";
-    const note = rw.kind === "boss" ? `Your Leader heals half of its wounds (Health ${run.hp}/${run.maxHp}).` : rw.kind === "trader" ? `${esc(rw.faction)} cards. Off-faction cards only reach a run this way.` : `Health ${run.hp}/${run.maxHp}.`;
-    return `<div class="hr-wrap">${statusBar()}<h2>${head}</h2><p class="hr-sub">${note} Add 1 card to your deck, or skip.</p>
+    const head = { fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
+    const bits = [];
+    if (rw.kernels) bits.push(`+${rw.kernels} Kernels.`);
+    if (rw.kind === "boss") bits.push("Your Leader heals some of its wounds.");
+    if (rw.note) bits.push(esc(rw.note));
+    bits.push(`Health ${run.hp}/${run.maxHp}.`);
+    return `<div class="hr-wrap">${statusBar()}<h2>${head}</h2><p class="hr-sub">${bits.join(" ")} Add 1 card to your deck, or skip.</p>
       <div class="hr-cards">${rw.offer.map((id) => cardHtml(id, `data-hr-reward="${esc(id)}"`)).join("")}</div>
       <div class="hr-row" style="justify-content:center"><button type="button" class="ghost" data-hr-reward="">Skip</button></div></div>`;
   }
   function viewCamp() {
-    const amount = Math.ceil(run.maxHp * 0.3);
+    const share = heat() >= 2 ? 0.2 : 0.3;
+    const amount = Math.ceil(run.maxHp * share);
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Camp</h2>
-      <p>A fire in the lee of the corn. You can rest, or thin out your deck.</p>
+      <p>A fire in the lee of the corn. Choose one.</p>
       <div class="hr-opt">
         <button type="button" data-hr-camp="rest" ${run.hp >= run.maxHp ? "disabled" : ""}>Rest<small>Heal ${amount} (to ${Math.min(run.maxHp, run.hp + amount)}/${run.maxHp}).</small></button>
-        <button type="button" data-hr-camp="trim" ${run.deck.length <= 8 ? "disabled" : ""}>Trim the deck<small>Remove 1 card.</small></button>
-        <button type="button" class="ghost" data-hr-camp="enchant" disabled>Enchant a card<small>Coming in the next update.</small></button>
+        <button type="button" data-hr-camp="enchant">Enchant a card<small>Choose 1 of 3 Enchants and put it on a card. It lasts the whole run.</small></button>
+        <button type="button" data-hr-camp="trim" ${run.deck.length <= MIN_DECK ? "disabled" : ""}>Trim the deck<small>Remove 1 card.</small></button>
       </div></div></div>`;
   }
   function viewEvent() {
     const ev = EVENTS[run.event.id];
-    const opts = ev.options();
+    if (run.event.result) {
+      return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>${esc(ev.title)}</h2><p>${esc(run.event.result)}</p>
+        <div class="hr-opt"><button type="button" data-hr-go="map">Continue</button></div></div></div>`;
+    }
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>${esc(ev.title)}</h2><p>${esc(ev.text)}</p>
-      <div class="hr-opt">${opts.map((o, i) => `<button type="button" data-hr-event="${i}" ${o.disabled ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.note)}</small></button>`).join("")}</div></div></div>`;
+      <div class="hr-opt">${ev.options().map((o, i) => `<button type="button" data-hr-event="${i}" ${o.disabled?.() ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.note)}</small></button>`).join("")}</div></div></div>`;
   }
-  function viewRemove() {
-    return `<div class="hr-wrap">${statusBar()}<h2>Remove a card</h2><p class="hr-sub">Click a card to remove one copy. Your deck can't go below 8 cards.</p>
-      ${deckChips(true)}<div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="map">Keep them all</button></div></div>`;
+  function viewPick() {
+    const p = run.picking;
+    const text = {
+      remove: [`Remove a card`, `Click a card to remove one copy${p.price ? ` (${p.price} Kernels)` : ""}. Your deck can't go below ${MIN_DECK} cards.`],
+      transform: ["Feed the Mill", "Click a card: it's removed, and a random card of your faction costing 1 more takes its place."],
+      copy: ["Plant a seed", "Click a card to add a copy of it (Enchant included). At most 2 copies of a card."]
+    }[p.mode];
+    const filter = p.mode === "copy" ? (i) => copies(run.deck, run.deck[i]) < MAX_COPIES : () => true;
+    return `<div class="hr-wrap">${statusBar()}<h2>${text[0]}</h2><p class="hr-sub">${text[1]}</p>
+      ${deckChips(true, filter)}<div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="map">Never mind</button></div></div>`;
+  }
+  function viewEnchant() {
+    const e = run.enchanting;
+    if (!e.chosen) {
+      return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Choose an Enchant</h2>
+        <p>An Enchant stays on its card for the whole run. A card can carry one.</p>
+        <div class="hr-opt">${e.options.map((k) => {
+          const n = enchantableIndexes(k).length;
+          return `<button type="button" data-hr-ench="${k}" ${n ? "" : "disabled"}>✦ ${esc(enchantName(k))}<small>${esc(enchantText(k))} ${n ? `(${plural(n, "card")} in your deck can take it.)` : "(No card in your deck can take it.)"}</small></button>`;
+        }).join("")}
+        <button type="button" class="ghost" data-hr-go="map">Skip</button></div></div></div>`;
+    }
+    const open = new Set(enchantableIndexes(e.chosen));
+    return `<div class="hr-wrap">${statusBar()}<h2>✦ ${esc(enchantName(e.chosen))}</h2><p class="hr-sub">${esc(enchantText(e.chosen))} Click the card to enchant.</p>
+      ${deckChips(true, (i) => open.has(i)).replace(/data-hr-pick=/g, "data-hr-enchant-card=")}
+      <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="map">Skip</button></div></div>`;
+  }
+  function viewOath() {
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Swear an Oath</h2>
+      <p>The boss is beaten. Your Leader swears an Oath that holds for the rest of the run.</p>
+      <div class="hr-opt">${run.oathOffer.map((k) => `<button type="button" data-hr-oath="${k}">${esc(OATHS[k].name)}<small>${esc(OATHS[k].text)}</small></button>`).join("")}</div></div></div>`;
+  }
+  function viewShop() {
+    const s = run.shop;
+    const cards = s.cards.map((item, i) => {
+      const full = copies(run.deck, item.id) >= MAX_COPIES;
+      const note = item.sold ? "Sold" : full ? "You have 2 already" : `${item.price} Kernels${item.off ? " · from another faction" : ""}`;
+      return cardHtml(item.id, `data-hr-buy="card:${i}" ${item.sold || full || run.kernels < item.price ? "disabled" : ""}`, `<div class="hr-c-price">${esc(note)}</div>`);
+    }).join("");
+    return `<div class="hr-wrap">${statusBar()}<h2>The Merchant</h2><p class="hr-sub">"Kernels only, friend. No credit."</p>
+      <div class="hr-cards">${cards}</div>
+      <div class="hr-panel"><div class="hr-opt">
+        <button type="button" data-hr-buy="enchant" ${s.enchantSold || run.kernels < s.enchant ? "disabled" : ""}>Enchant a card · ${s.enchant} Kernels<small>${s.enchantSold ? "Sold." : "Choose 1 of 3 Enchants and put it on a card."}</small></button>
+        <button type="button" data-hr-buy="remove" ${run.kernels < removePrice() || run.deck.length <= MIN_DECK ? "disabled" : ""}>Remove a card · ${removePrice()} Kernels<small>The price rises by 25 each time.</small></button>
+        <button type="button" class="ghost" data-hr-go="map">Leave</button>
+      </div></div></div>`;
   }
   function viewEnd(won) {
-    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:720px"><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
-      <p>${won ? `You cleared all ${run.acts} act${run.acts === 1 ? "" : "s"} with ${esc(LEADER_DB[run.leader]?.name)}.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
-      Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}.</p>
+    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
+      <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
+      Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
+      ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
+      ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
+      <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Back to Match Setup</button></div></div></div>`;
   }
   function view() {
     const el = ensureOverlay();
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
-    if (screen === "draft") el.innerHTML = viewDraft();
-    else if (screen === "map") el.innerHTML = viewMap();
-    else if (screen === "reward") el.innerHTML = viewReward();
-    else if (screen === "camp") el.innerHTML = viewCamp();
-    else if (screen === "event") el.innerHTML = viewEvent();
-    else if (screen === "remove") el.innerHTML = viewRemove();
-    else if (screen === "over") el.innerHTML = viewEnd(false);
-    else if (screen === "won") el.innerHTML = viewEnd(true);
-    else if (screen === "fight") {
+    const views = { draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
+    if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
+    if (screen === "over" || screen === "won") { el.innerHTML = viewEnd(screen === "won"); return; }
+    if (screen === "fight") {
       // A fight in progress can't be restored after a reload: replay it from its start.
       if (!fightCfg()) {
         run.hp = run.fight?.hr?.hpAtStart ?? run.hp;
         const stop = run.fight?.stop;
         run.fight = null;
-        if (stop && run.pos) { run.history.push("fight restarted"); save(); startFight(stop); return; }
+        if (stop) { run.history.push("fight restarted"); save(); startFight(stop); return; }
         run.screen = "map"; save(); view();
         return;
       }
@@ -900,24 +1619,35 @@
   }
 
   function onInput(e) {
-    const key = e.target.dataset.hrSet;
-    if (!key) return;
+    const k = e.target.dataset.hrSet;
+    if (!k) return;
     const v = e.target.value;
-    setupState[key] = ["radius", "acts", "perAct"].includes(key) ? Number(v) : v;
+    setupState[k] = ["radius", "acts", "perAct", "heat"].includes(k) ? Number(v) : v;
     view();
   }
   function onClick(e) {
     const t = e.target.closest("button, [data-hr-stop]");
-    if (!t) return;
+    if (!t || t.disabled) return;
     const d = t.dataset;
     if (d.hrLeader) { setupState.leader = d.hrLeader; view(); return; }
     if (d.hrDraft) return draftPick(d.hrDraft);
     if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return enterStop(i, j); }
     if (d.hrReward !== undefined) return claimReward(d.hrReward || null);
-    if (d.hrEvent !== undefined) { const o = EVENTS[run.event.id].options()[Number(d.hrEvent)]; if (o && !o.disabled) { o.go(); if (run.screen !== "fight") { save(); view(); } } return; }
-    if (d.hrRemove) { const i = run.deck.indexOf(d.hrRemove); if (i >= 0) removeCard(i); return; }
-    if (d.hrCamp === "rest") { heal(run.maxHp * 0.3); return afterStop(); }
-    if (d.hrCamp === "trim") { run.screen = "remove"; save(); return view(); }
+    if (d.hrEvent !== undefined) {
+      const o = EVENTS[run.event.id].options()[Number(d.hrEvent)];
+      if (!o || o.disabled?.()) return;
+      o.go();
+      if (run && run.screen !== "fight") { save(); view(); }
+      return;
+    }
+    if (d.hrPick !== undefined) return pickCard(Number(d.hrPick));
+    if (d.hrEnch) { run.enchanting.chosen = d.hrEnch; save(); return view(); }
+    if (d.hrEnchantCard !== undefined) return applyEnchant(Number(d.hrEnchantCard));
+    if (d.hrOath) return takeOath(d.hrOath);
+    if (d.hrBuy) { const [kind, i] = d.hrBuy.split(":"); return buy(kind, Number(i)); }
+    if (d.hrCamp === "rest") { heal(run.maxHp * (heat() >= 2 ? 0.2 : 0.3)); return afterStop(); }
+    if (d.hrCamp === "enchant") { startEnchant(3); save(); return view(); }
+    if (d.hrCamp === "trim") { startPicking("remove"); save(); return view(); }
     const go = d.hrGo;
     if (go === "begin") {
       if (!setupState.leader) return;
@@ -962,9 +1692,11 @@
   window.CornHarvestRun = {
     version: VERSION,
     get run() { return run; },
+    get profile() { return profile; },
     open: openRun,
     newRun: (opts) => { newRun({ ...setupState, ...opts }); view(); return run; },
-    draftPick, enterStop, claimReward, reachable,
-    finishFight, fightCfg, factionCards, buildAct, EVENTS
+    draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
+    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder,
+    EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
   };
 })();

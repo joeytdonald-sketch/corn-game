@@ -680,7 +680,18 @@
     const previousForecast161 = v065CombatForecast;
     v065CombatForecast = function (attacker, target) {
       const args = arguments, self = this;
-      return withAttackMods(attacker, target, () => previousForecast161.apply(self, args));
+      const f = withAttackMods(attacker, target, () => previousForecast161.apply(self, args));
+      // Tyrant: struck back and still standing, it grows a Head and bites the target next to it.
+      try {
+        const cap = attacker?.type === "Leader" ? 2 : 3;
+        const hit = (Number(f?.damage) || 0) + (Number(f?.lastWishToTarget) || 0) + (Number(f?.blow) || 0);
+        if (f && attacker && hasKeyword(attacker, "Tyrant") && !f.targetDies && !f.attackerDies && f.attackerDamageTaken > 0
+          && keywordValue(attacker, "Heads", 0) < cap && distance(attacker.pos, target.pos) === 1) {
+          f.damage = (Number(f.damage) || 0) + 1;
+          if (hit + 1 >= target.health) f.targetDies = true;
+        }
+      } catch {}
+      return f;
     };
   }
   // Windworn and Tyrant: damage.

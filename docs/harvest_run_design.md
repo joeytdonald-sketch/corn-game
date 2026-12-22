@@ -61,16 +61,20 @@ wins any Rout fight. The enemy has:
 
 Enemy faction varies from fight to fight, so you meet everyone over a run.
 
-### Objectives (phase 1: Rout and Hold the Heartland)
+### Objectives
 
 | Objective | Win | Lose |
 | --- | --- | --- |
-| **Rout** (default) | Destroy the War Standard, or have no enemy Units on the board at the end of any turn from turn 3 | Your Leader falls |
+| **Rout** (default; always the first row) | Destroy the War Standard, or have no enemy Units on the board at the end of any turn from turn 3 | Your Leader falls |
 | **Hold the Heartland** (swarm) | Survive 6 of your turns (7 on Medium, 8 on Large) | Resolve reaches 0, or your Leader falls |
-| Seize (phase 2) | Hold the marked centre tile with a Unit for 2 of your turns in a row | Turn limit runs out |
-| Hunt (phase 2) | Kill the fleeing target within 5 turns | It escapes, or your Leader falls |
-| Escort (phase 2) | The Caravan (0 Attack, 8 Health) reaches the far edge | It dies |
-| Breach (phase 2) | Destroy the enemy Shrine and Nest | Your Leader falls |
+| **Seize** | End 2 of your turns in a row with one of your Units on the centre tile (outlined in gold; made passable). Enemies march on it | 7 / 8 / 9 turns run out |
+| **Hunt** | Kill the Quarry (a top-cost enemy Unit with +3 Health) within 5 / 6 / 7 turns. It steps away from your nearest Unit at the end of every enemy turn | It escapes, or your Leader falls |
+| **Escort** | Your Caravan (0 Attack, 0 Move, 8 Health +2 per act) gets next to the enemy's zone. It moves itself toward it at the end of your turns: 1 hex (2 on Large) | The Caravan dies |
+| **Breach** (also Elites) | Destroy the Harvest Shrine (heals every enemy 1 each enemy turn) and the Brood Nest (a Unit crawls out each enemy turn); 6 Health +2 per act each | Your Leader falls |
+
+Outside Rout the War Standard is cloaked and can't be harmed: only the objective counts.
+Map odds after the first row: Rout 40%, Heartland, Seize 15% each, Hunt, Escort, Breach 10% each.
+Elites: Rout 60%, Breach 40%.
 
 **Hold the Heartland** is fought over the centre tile and the ring around it (7 tiles, small
 enough to block with your own Units). It starts with 6 Resolve. At the start of every enemy turn a wave enters on the
@@ -97,48 +101,95 @@ run. A card carries at most one Enchant, shown as a gold mark on the card.
 | --- | --- |
 | Lighter | Costs 1 less Mana (never below 0) |
 | Echo | The first time you play it each fight, a copy returns to your hand |
-| Hardened | +1 Health (Units; Artifacts give +1 more Health) |
-| Honed | +1 Attack (Units; Artifacts give +1 more Attack) |
-| Swift | Units +1 Move; Spells +1 Range |
+| Hardened | +1 Health (Units) |
+| Honed | +1 Attack (Units) |
+| Swift | +1 Move (Units) |
 | Kindred | When you play it, draw a card if you control another Unit of your faction |
 | Rooted | Always starts in your opening hand |
-| Faction Enchant | One per faction: Duneborn turns its tile to Sand when played; Daemons set a fire where it dies; Nereids Flood its tile when played; Elphin grow Forest under it; Humanum +1 Shield; Sylphs gain Flying for its first turn |
+| Faction Enchant (Units) | Duneborn *Sandborn*: its tile turns to Sand as it enters. Nereids *Tideborn*: its tile floods. Elphin *Rootborn*: Plains under it becomes Forest. Humanum *Shieldbearer*: +1 Shield. Sylphs *Windborne*: Flying. Daemons *Bloodpact*: +1 Attack and +1 Health, your Leader takes 1 as it enters |
 
-## 7. Events (about 20, phase 2)
+In a fight an enchanted card is a copy with the Enchant baked in (marked ✦), so every rule
+treats it as the card it came from.
 
-Short text choices with a trade-off, for example:
-- **The Wandering Trader** (cross-faction draft): pick 1 of 3 cards from another faction.
-  The only way off-faction cards enter a run, so it stays occasional.
-- **Burnt Granary**: lose 3 Health, gain an Enchant.
-- **The Scarecrow's Bargain**: remove a card from your deck, or take 40 Kernels and a curse
-  card (a 0-cost card that does nothing).
-- **Ambush in the Rows**: start a fight now with an extra enemy Unit for a double reward.
-- **Old Well**: heal 5, or Enchant a random card.
+## 6a. Kernels and the Merchant
 
-## 8. Act bosses (phase 3)
+Kernels are the run's currency. A win pays (10 + 5 × act) Kernels: × 2 for an Elite, × 3 for a
+Boss, × 2 for an Ambush. Events also give and take them.
 
-New characters, not existing Leaders. Each has a twist and a second phase at half Health.
-Until they are built, each act ends with a fight against a real enemy Leader of another
-faction and a trimmed Leader deck.
+The **Merchant** (⚖, at least one per act) sells 5 cards of your faction (35 / 50 / 70 Kernels
+for cost ≤2 / 3–4 / 5+), 1 card from another faction (+15), one Enchant (75) and card
+removal (50, then 25 more each time).
 
-| Act | Boss | Twist | Second phase |
+## 7. Events (21)
+
+Short text choices with a trade-off. Off-faction cards reach a run only through the Trader,
+the Envoy, the Deserter, the Exile's Library and the Merchant.
+
+| Event | Choices |
+| --- | --- |
+| The Wandering Trader | 1 of 3 off-faction cards (cost ≤5), or walk on |
+| The Old Well | Heal 4, or +1 maximum Health |
+| The Scarecrow's Bargain | Remove a card; or lose 3 Health for 1 of 3 cards costing 4+; or walk on |
+| The Burnt Granary | Lose 3 Health for an Enchant, or leave it |
+| Ambush in the Rows | Fight a Rout with 1 extra enemy (win: card, Enchant, double Kernels), or lose 2 Health |
+| The Lost Harvester | 40 Kernels, or a random card of your faction (cost ≤4) |
+| A Murder of Crows | Lose 25 Kernels or 3 Health |
+| The Mill of Whispers | Turn a card into a random card of your faction costing 1 more |
+| Shrine of the Sun | A random card gains a random Enchant, or heal 3 |
+| The Hedge Witch | 30 Kernels: heal to full |
+| The Travelling Healer | 20 Kernels: heal 8; or heal 2 |
+| The Foreign Envoy | A random off-faction card (cost ≤4) and 20 Kernels |
+| The Deserter | A random off-faction Unit (cost ≤3), or 30 Kernels |
+| The Harvest Festival | +2 maximum Health, or 50 Kernels |
+| The Blighted Field | Lose 4 Health, or take a Withered Husk (a 1-cost curse card) |
+| The Seed Vault | Copy a card (Enchant included, at most 2 copies) |
+| Storm Front | Heal 3, or lose 3 Health for 35 Kernels |
+| The Tinker's Cart | 50 Kernels: an Enchant; 25 Kernels: remove a card |
+| The Old Battlefield | Dig: half the time 1 of 3 cards costing 5+, otherwise lose 4 Health |
+| The Corn Maze | 1 of 3 cards; 40 Kernels; or lose 3 Health for an Enchant |
+| The Exile's Library | 1 of 3 off-faction Spells (cost ≤5) |
+
+## 8. Act bosses
+
+New characters, not existing Leaders. The boss stands in the enemy Leader's place, at the
+front of its zone, with an enemy army (a deck of 12 + 2 × act cards and 2 Units on the board).
+Each has a twist and a second phase below half Health. Every run ends with the Harvest Mother:
+1 act: Mother; 2 acts: Scarecrow King, Mother; 3 acts: Scarecrow King, Bell or Tyrant, Mother.
+
+| Boss | Stats | Twist | Second phase |
 | --- | --- | --- | --- |
-| 1 | The Scarecrow King | Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him | Sets the field alight; fire spreads one tile a turn |
-| 2 | The Drowned Bell or The Ash Tyrant | Floods a ring of tiles every 3 turns / leaves fire wherever he moves | Gains a Saga-sized area spell |
-| 3 | The Harvest Mother | Wears faction masks in turn: 2 turns Daemon fire, then Nereid flood, Elphin growth, and so on | Uses all six masks at once at reduced strength |
+| The Scarecrow King | 3 Attack, 18 Health, Move 1 | Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him (up to 3) | 3 tiles within 2 hexes of him catch fire each turn |
+| The Drowned Bell | 2 Attack, 22 Health, Range 2 | Every 3 turns it floods the ring of tiles 2 hexes around it | Each turn your Units on Water or Flood take 1 |
+| The Ash Tyrant | 4 Attack, 22 Health, Move 2 | At the end of his turns his tile and the tiles around him catch fire | Cinders: up to 3 of your Units take 2 at the start of his turns |
+| The Harvest Mother | 3 Attack, 28 Health, Range 2 | A faction mask for 2 turns at a time: Daemon fire near your Leader, Nereid flood, Elphin healing, Humanum Shields, Sylph gale (1 to each of your Units), Duneborn Sand and a Scarab | All six masks every turn, each weaker |
 
 ## 9. Leader Oaths (instead of relics)
 
-Beating a boss offers 3 Oaths; pick 1. They upgrade your Leader for the rest of the run, so a
-run has at most 3. Examples: +2 maximum Health; Leader ability range +1; start each fight with
-1 extra Mana; your first Unit each fight enters with +1 Health; heal 2 after every fight.
+Beating a boss (except the last) offers 3 Oaths; pick 1. They hold for the rest of the run.
 
-## 10. Saving and the end of a run
+| Oath | Effect |
+| --- | --- |
+| Iron | +3 maximum Health (and heal 3) |
+| Plenty | Start every fight with 1 extra Mana |
+| the Vanguard | Your first Unit each fight enters with +1 Health |
+| Mending | Heal 2 after every fight you win |
+| Reach | Leader range +1 |
+| the Road | Leader +1 Move |
+| Might | Leader +1 Attack |
+| Plunder | Half as many Kernels again from fights |
+| Foresight | Draw 1 extra card at the start of every fight |
 
-- The run saves in the browser after every stop, so you can close the tab and resume.
+## 10. Saving, Heat and records
+
+- The run saves in the browser after every stop, so you can close the tab and resume. A fight
+  in progress restarts from its beginning after a reload.
 - Abandoning a fight counts as losing it (the run ends).
-- End screen: acts cleared, fights won, final deck, Enchants and Oaths.
-- Between runs (phase 4): a light unlock track (harder modes, starting card choices).
+- End screen: acts cleared, fights won, Kernels, final deck, Enchants, Oaths and the path.
+- Records (runs, wins, best act) are kept between runs. Winning a run of 2+ acts unlocks the
+  next **Heat** level (up to 3), chosen on a slider at setup:
+  - Heat 1: one more enemy Unit in every fight; Hold the Heartland starts with 5 Resolve.
+  - Heat 2: Camps heal 20% (not 30%); after a boss you heal a third of your wounds (not half).
+  - Heat 3: bosses +4 Health, War Standards +3.
 
 ## 11. Build phases
 
@@ -148,4 +199,7 @@ run has at most 3. Examples: +2 maximum Health; Leader ability range +1; start e
 2. **Depth:** Seize, Hunt, Escort, Breach; Enchants; Merchant and Kernels; events, with the
    cross-faction trader.
 3. **Bosses and Oaths:** the three act bosses and the Oath list.
-4. **Balance and polish:** tuning with the simulator, unlocks, art for bosses, events and the map.
+4. **Balance and polish:** Heat and records (built); still to come: tuning from human play,
+   art for bosses, events and the map.
+
+Phases 1–3 and the code part of phase 4 all ship together in v0.162.0.

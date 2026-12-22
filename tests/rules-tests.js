@@ -1465,10 +1465,11 @@
 
   // ---- v0.162 Harvest Run ----------------------------------------------------------------------------
   // These start run fights in the test page, then put a normal hotseat match back at the end.
-  function runFight(H, objective, radius) {
+  function runFight(H, objective, radius, prepare) {
     W.localStorage.removeItem("cornHarvestRun.v1");
     H.newRun({ faction: "Humanum", leader: "humanum_darius", radius, acts: 1, perAct: 4, level: "easy" });
     while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    if (prepare) prepare(H.run);
     const stop = { type: "fight", enemy: "Nereids", objective, next: H.run.map[0][0][0].next };
     H.run.map[0][0][0] = stop;
     H.enterStop(0, 0);
@@ -1577,6 +1578,104 @@
     state.activePlayer = "P2";
     W.endTurn();
     g.eq(state.winner, "P1", `surviving ${hr.turns} turns wins`);
+    backToHotseat();
+  });
+
+  test("v0.162 Harvest Run", "Enchants: Lighter costs 1 less, Honed adds Attack, Rooted starts in hand, Echo returns a copy once", (g) => {
+    const H = W.CornHarvestRun;
+    let R = null;
+    let units = [];
+    const state = runFight(H, "rout", 4, (run) => {
+      R = run;
+      units = R.deck.map((id, i) => i).filter((i) => W.CARD_DB[R.deck[i]].type === "Unit" && W.CARD_DB[R.deck[i]].cost >= 1);
+      R.ench[units[0]] = "lighter"; R.ench[units[1]] = "honed"; R.ench[units[2]] = "rooted"; R.ench[units[3]] = "echo";
+    });
+    const light = W.CARD_DB[H.enchantedId(R.deck[units[0]], "lighter")];
+    g.eq(light.cost, W.CARD_DB[R.deck[units[0]]].cost - 1, "Lighter: 1 less Mana");
+    g.eq(light.forgedFrom, R.deck[units[0]], "enchanted copy remembers its card");
+    g.eq(W.CARD_DB[H.enchantedId(R.deck[units[1]], "honed")].attack, W.CARD_DB[R.deck[units[1]]].attack + 1, "Honed: +1 Attack");
+    const p1 = state.players.P1;
+    g.ok(p1.hand.some((id) => W.CARD_DB[id]?.hrEnchant === "rooted"), "Rooted card is in the opening hand");
+    const echo = W.DECK_DB.__run_P1.cardIds.find((id) => W.CARD_DB[id].hrEnchant === "echo");
+    state.activePlayer = "P1";
+    p1.hand.push(echo);
+    W.removeCardFromHand(p1.hand.length - 1, "none");
+    g.eq(p1.hand.at(-1), W.CARD_DB[echo].forgedFrom, "Echo: a plain copy returns to the hand");
+    p1.hand.push(echo);
+    const n = p1.hand.length;
+    W.removeCardFromHand(p1.hand.length - 1, "none");
+    g.eq(p1.hand.length, n - 1, "Echo works once per fight");
+    backToHotseat();
+  });
+  test("v0.162 Harvest Run", "Seize, Escort and Breach: their win conditions end the fight", (g) => {
+    const H = W.CornHarvestRun;
+    let state = runFight(H, "seize", 4);
+    let hr = state.matchSetup.harvestRun;
+    for (const u of state.units) if (u.owner === "P2" && u.type !== "Leader") u.alive = false;
+    const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    me.pos = { q: 0, r: 0 };
+    state.activePlayer = "P1"; W.endTurn(); // held 1
+    g.eq(hr.held, 1, "held the centre once");
+    W.endTurn(); // P2
+    W.endTurn(); // held 2
+    g.eq(state.winner, "P1", "Seize: 2 turns on the centre wins");
+    backToHotseat();
+    state = runFight(H, "escort", 5);
+    const caravan = state.units.find((u) => u.rlCaravan);
+    g.ok(caravan && caravan.owner === "P1" && caravan.attack === 0, "a P1 Caravan with 0 Attack");
+    caravan.pos = { q: 3, r: -5 };
+    for (const u of state.units) if (u !== caravan && W.distance(u.pos, caravan.pos) <= 3 && u.type !== "Leader") u.alive = false;
+    state.activePlayer = "P1"; W.endTurn();
+    g.eq(state.winner, "P1", "Escort: reaching the enemy zone wins");
+    backToHotseat();
+    state = runFight(H, "breach", 4);
+    hr = state.matchSetup.harvestRun;
+    const targets = state.units.filter((u) => u.rlTarget);
+    g.eq(targets.length, 2, "a Shrine and a Nest");
+    targets.forEach((u) => { u.alive = false; });
+    state.activePlayer = "P1"; W.endTurn();
+    g.eq(state.winner, "P1", "Breach: destroying both wins");
+    backToHotseat();
+  });
+  test("v0.162 Harvest Run", "Boss: a named boss Leader; the win offers the Saga, then an Oath, then the next act; the Merchant's removal price rises", async (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Nereids", leader: "nereid_ondine", radius: 4, acts: 2, perAct: 4, level: "easy" });
+    while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    const R = H.run;
+    g.eq(R.map[0].at(-1)[0].boss, "scarecrow", "2 acts: the Scarecrow King first");
+    g.eq(R.map[1].at(-1)[0].boss, "mother", "the run ends with the Harvest Mother");
+    g.ok(R.map.every((act) => act.flat().some((s) => s.type === "merchant")), "a Merchant in every act");
+    R.pos = { row: R.perAct, col: 0 };
+    H.startFight(R.map[0].at(-1)[0]);
+    const state = G("state");
+    G("v058BotState").takeover = true;
+    const boss = state.units.find((u) => u.rlBoss);
+    g.eq(boss.name, "The Scarecrow King", "boss Leader is named");
+    g.eq(boss.health, 18, "18 Health");
+    W.dealDamage(null, boss, 99, "test");
+    W.cleanupDead();
+    W.render();
+    await wait(1900);
+    g.eq(R.screen, "reward", "reward screen");
+    g.ok(R.reward.offer.some((id) => W.CARD_DB[id].finisher || W.CARD_DB[id].finisherV160), "the Saga is offered");
+    g.ok(R.kernels >= 45, "boss pays Kernels");
+    H.claimReward(null);
+    g.eq(R.screen, "oath", "then an Oath");
+    g.eq(R.oathOffer.length, 3, "1 of 3 Oaths");
+    H.takeOath(R.oathOffer[0]);
+    g.eq(R.act, 2, "on to act 2");
+    g.eq(R.screen, "map", "back to the map");
+    R.kernels = 200;
+    R.pos = { row: 1, col: 0 };
+    H.openShop();
+    H.buy("remove");
+    H.pickCard(0);
+    g.eq(R.kernels, 150, "first removal costs 50");
+    H.buy("remove");
+    H.pickCard(0);
+    g.eq(R.kernels, 75, "second costs 75");
+    g.eq(Object.keys(H.EVENTS).length, 21, "21 events");
     backToHotseat();
   });
 

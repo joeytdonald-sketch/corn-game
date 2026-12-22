@@ -12,40 +12,54 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.162.0 — Harvest Run (roguelike mode, phase 1)
+## v0.162.0 — Harvest Run (roguelike mode)
 
 A single-player run of short fights against the bot. Start it from the
 **Harvest Run** button next to Start Match. Design: `docs/harvest_run_design.md`.
-Code: `harvest-run.js`. 4 new rules tests.
+Code: `harvest-run.js`. 7 new rules tests.
 
 - **Run setup.** Faction and Leader, difficulty (Easy, Normal, Hard), and sliders
   for board size (Small radius 3, Medium radius 4, Large radius 5), run length
-  (1–3 acts) and stops per act (4–6). The screen estimates the run's length.
+  (1–3 acts), stops per act (4–6) and, once unlocked, Heat. The screen estimates
+  the run's length and shows your records.
 - **Starting draft.** 12 picks, 1 card of 3, from your Leader's own deck; the
   first 6 cost 3 or less. No Sagas or tokens, at most 2 copies.
-- **Act map.** Rows of 2–3 linked stops (Fights, Elites, Events, Camps), then a
-  Camp and the act's Boss. Your path is your choice.
+- **Act map.** Rows of 2–3 linked stops (Fights, Elites, Events, Camps,
+  Merchants), then a Camp and the act's Boss. Each fight shows its objective.
 - **Fights against enemy forces.** The enemy has no Leader: a War Standard (0
   Attack, 0 Move) stands in its place, with Units already on the board and a
-  small deck from another faction. **Rout**: destroy the Standard, or leave no
-  enemy Units at the end of a turn (from turn 3). **Hold the Heartland**: survive
-  6–8 turns while waves march on the centre; each enemy Unit in the Heartland at
-  the end of an enemy turn costs 1 of 6 Resolve.
+  small deck from another faction. Six objectives:
+  - **Rout**: destroy the Standard, or leave no enemy Units (from turn 3).
+  - **Hold the Heartland**: survive 6–8 turns while waves march on the centre;
+    each enemy in the Heartland at the end of an enemy turn costs 1 of 6 Resolve.
+  - **Seize**: hold the centre tile for 2 of your turns in a row.
+  - **Hunt**: kill the fleeing Quarry before it escapes.
+  - **Escort**: get your Caravan across the board.
+  - **Breach**: destroy the Harvest Shrine and the Brood Nest.
+- **Four act bosses**, each with a twist and a second phase: the Scarecrow King
+  (Strawmen, then fire), the Drowned Bell (floods), the Ash Tyrant (fire and
+  cinders) and the Harvest Mother (faction masks), who ends every run.
 - **Leader Health carries** from fight to fight; the run ends when your Leader
   falls. After a boss you heal half your wounds.
-- **Rewards.** 1 card of 3 (or skip) after every win; Elites and Bosses offer
-  bigger cards, and a Boss can offer your faction's Saga.
-- **Camps** (rest for 30% Health, or remove a card) and three **events** (the
-  Wandering Trader offers off-faction cards, the Old Well, the Scarecrow's
-  Bargain).
+- **Rewards and Kernels.** 1 card of 3 (or skip) after every win, plus Kernels.
+  Elites and Bosses offer bigger cards (and an Enchant after an Elite); a Boss can
+  offer your faction's Saga.
+- **Enchants.** One per card, for the whole run: Lighter, Echo, Hardened, Honed,
+  Swift, Kindred, Rooted, and a faction Enchant (Sandborn, Tideborn, Rootborn,
+  Shieldbearer, Windborne, Bloodpact).
+- **Leader Oaths** (instead of relics): pick 1 of 3 after each boss but the last.
+- **The Merchant** sells cards (one from another faction), an Enchant and card
+  removal for Kernels.
+- **21 events**, several letting you take cards from other factions.
+- **Camps**: rest, Enchant a card, or remove a card.
+- **Heat 1–3**, unlocked by winning runs of 2+ acts.
 - **Smaller boards.** Player zones move in with the edge, the Mana Wells sit one
   hex in from the sides, the Heartland is the centre and its ring (7 tiles), and
   the camera zooms to fit.
 - **Saving.** The run saves in the browser after every stop. A fight in progress
   restarts from its beginning after a reload.
-- Placeholder bosses: each act ends against a real enemy Leader and a trimmed
-  Leader deck until the act bosses (phase 3) are built. Enchants, the Merchant,
-  more objectives and events come in phase 2.
+- Fix: the attack forecast now counts the Hydra Tyrant's Tyrant bite when it
+  survives a counter-attack.
 
 ## v0.161.0 — 26 more Duneborn cards
 
