@@ -22,7 +22,7 @@
   }
 
   function watch(code) {
-    code = String(code || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4);
+    code = String(code || "").toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 4);
     if (code.length !== 4) { bar("Enter the four-letter room code to watch."); return; }
     if (window.CornOnline?.session?.active) { bar("Leave your own room first to watch another."); return; }
     sp.code = code;

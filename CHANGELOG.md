@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.167.1 — Watch rooms whose codes have digits
+
+- Watching a room now works with codes that include digits (such as 23BU). Before, the code was cut
+  down to its letters and the room couldn't be found.
+
 ## v0.167.0 — Bot intents, puzzles, collection, unlocks, spectators, replays
 
 - **See what the bot will hit.** On your turn, red dashed arrows show each attack the bot's
