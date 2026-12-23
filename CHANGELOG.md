@@ -14,6 +14,12 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.185.3: Thalassa's strike is more watery
+
+- **Thalassa's trident wave is wetter.** The painted wave sheds a wake of drops as it flies. As it lands, a curtain of spray is thrown up and crashes down in a great splash, foam rings spread from the impact and water runs down the target's portrait.
+- **New sound:** a surge of rushing water with bubbles as it flies. The landing is a wave crash with a hiss of spray, then drops patter and water runs off.
+
 ## v0.185.2: Ondine's water blade sounds like water
 
 - **More water slicing sound on Ondine's strike.** Water gathers with a gurgle as her blade forms. Each cut is a wet swish through the air, a sharp hissing slice and a splash with droplets pattering down. The last cut is a big wave crash with a shower of droplets.

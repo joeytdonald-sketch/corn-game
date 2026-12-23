@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.185.2";
+  const VERSION = "0.185.3";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -746,7 +746,7 @@
   const PAINT = {
     humanum_darius: { kind: "burst", size: 1.7, col: "rgba(255,214,110,A)", spin: -.25 },
     humanum_seraphine: { kind: "fall", size: 1.0, col: "rgba(255,236,160,A)" },
-    nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)" },
+    nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)", extra: waterFX },
     nereid_ondine: { kind: "travel", size: 1.0, col: "rgba(95,208,230,A)", spin: 9 },
     elphin_nyxa: { kind: "own", size: 1.5, col: "rgba(184,107,255,A)" }, // used inside her drawn move (arrow, then this poison)
     elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2 },
@@ -757,6 +757,41 @@
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
     dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX }
   };
+  // v0.185.3 Thalassa, "more watery": the painted wave sheds a wake of drops as it flies; as it lands a curtain
+  // of spray is thrown up and crashes down in a great splash, foam rings spread, and water runs down the portrait.
+  function waterFX(S, T, U, dir, H) {
+    const from = { x: S.x + dir * U * .2, y: S.y }, WATER = ["#e8fbff", "#9fe6ff", "#49b8de", "#2a8fc0", "#c8f4ff"];
+    const at = (f) => ({ x: lerp(from.x, T.x, easeIn(f)), y: lerp(from.y, T.y, f) });
+    const wake = Array.from({ length: 260 }, () => { const f = rnd(0, 1); return { f, t0: H - 300 + 300 * (f ** (1 / 3)), vx: -dir * rnd(40, 200), vy: rnd(-260, 40), life: rnd(350, 700), r: rnd(2, 5.5), col: WATER[Math.floor(Math.random() * WATER.length)] }; });
+    const splash = burstOf(320, { x: T.x, y: T.y, jitter: U * .08, at: H, stagger: 50, angle: -Math.PI / 2 + dir * .35, spread: Math.PI * .8, speed: [280, 1050], life: [700, 1300], size: [2.5, 7], col: WATER });
+    const curtain = burstOf(200, { x: T.x, y: T.y + U * .4, jitter: U * .35, at: H - 20, stagger: 120, angle: -Math.PI / 2, spread: .35, speed: [500, 1100], life: [600, 1000], size: [2, 5], col: ["#ffffff", "#e8fbff", "#c8f4ff"] });
+    const runs = Array.from({ length: 16 }, () => ({ x: T.x + rnd(-.32, .32) * U, y0: T.y + rnd(-.35, .1) * U, at: H + rnd(150, 500), len: rnd(.2, .55) * U, w: rnd(2, 5) }));
+    return (g, t, over) => {
+      if (!over) { const sv = seg(t, 0, 200) * (1 - seg(t, H + 200, H + 900)); if (sv > 0) { g.fillStyle = `rgba(20,80,120,${.22 * sv})`; g.fillRect(0, 0, innerWidth, innerHeight); } return; }
+      // the wake: drops shed from the trident as it flies, falling back
+      for (const q of wake) {
+        const age = t - q.t0; if (age < 0 || age > q.life) continue;
+        const p = at(q.f), s = age / 1000, fl = 1 - age / q.life;
+        const x = p.x + q.vx * s, y = p.y + q.vy * s + 700 * s * s;
+        g.globalAlpha = .85 * fl; g.fillStyle = q.col; g.beginPath(); g.ellipse(x, y, q.r * .7, q.r * 1.3, Math.atan2(q.vy + 1400 * s, q.vx) + Math.PI / 2, 0, TAU); g.fill();
+      }
+      g.globalAlpha = 1;
+      // a curtain of spray thrown up over the target as the wave crashes
+      drawParts(g, t, curtain, { gravity: 1100, drag: 1.2, shape: "drop" });
+      // foam rings spreading on the impact
+      for (const [d, sz] of [[0, 1], [90, .8], [200, .6]]) { const p = seg(t, H + d, H + d + 700); if (p > 0 && p < 1) { g.globalAlpha = .7 * (1 - p); g.strokeStyle = "#e8fbff"; g.lineWidth = 5 * sz * (1 - p) + 1; g.beginPath(); g.ellipse(T.x, T.y + U * .3, U * .7 * sz * easeOut(p), U * .16 * sz * easeOut(p), 0, 0, TAU); g.stroke(); } }
+      g.globalAlpha = 1;
+      // water running down the portrait
+      for (const q of runs) {
+        const p = seg(t, q.at, q.at + 700); if (p <= 0 || p >= 1) continue;
+        const y1 = q.y0 + q.len * easeOut(p), y0 = Math.max(q.y0, y1 - U * .18);
+        g.globalAlpha = .6 * (1 - p); g.strokeStyle = "#bfefff"; g.lineWidth = q.w; g.lineCap = "round"; g.beginPath(); g.moveTo(q.x, y0); g.lineTo(q.x, y1); g.stroke();
+        g.fillStyle = "#e8fbff"; g.beginPath(); g.arc(q.x, y1, q.w * .9, 0, TAU); g.fill();
+      }
+      g.globalAlpha = 1;
+      drawParts(g, t, splash, { gravity: 1500, shape: "drop" });
+    };
+  }
   // v0.185.1 Yusef, "more of a sandy feel and splash": a stream of sand pours from him to the target, a
   // sandstorm whirls round the glyphs, and when they collapse the sand bursts out in a heavy splash:
   // grains thrown up and raining down, a fan of spray along the ground and a cloud of dust that drifts off.
