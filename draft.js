@@ -293,6 +293,31 @@
     #draftOverlay .dr-progress { height: 6px; border-radius: 3px; background: #3a2f1a; overflow: hidden; }
     #draftOverlay .dr-progress div { height: 100%; background: #f2d488; }
     #draftOverlay .dr-hint { font-size: 12px; color: #a8987a; text-align: center; }
+    /* v0.168.2: tap a card to inspect it here, then confirm (playtest: "select the card, it appears on the right"). */
+    #draftOverlay .dr-card.selected { border-color: #f2d488; box-shadow: 0 0 0 3px #f2d48866, 0 8px 24px #000a; transform: translateY(-4px); }
+    #draftOverlay .dr-preview { border: 1px solid #c99a3c; border-radius: 12px; background: #20180c; padding: 0 0 12px; margin-bottom: 16px; overflow: hidden; }
+    #draftOverlay .dr-preview img { width: 100%; height: 190px; object-fit: cover; display: block; background: #000; }
+    #draftOverlay .dr-preview .dr-pv-body { padding: 10px 12px 0; display: flex; flex-direction: column; gap: 7px; }
+    #draftOverlay .dr-preview .dr-name { font-size: 19px; }
+    #draftOverlay .dr-preview .dr-text { font-size: 14px; }
+    #draftOverlay .dr-preview .dr-abilities { font-size: 12px; }
+    #draftOverlay .dr-pv-owned { font-size: 12px; color: #c9b894; }
+    #draftOverlay .dr-pv-actions { display: flex; gap: 8px; padding: 10px 12px 0; position: sticky; bottom: -14px; background: linear-gradient(#20180c00, #20180c 30%); }
+    @media (min-width: 981px) {
+      #draftOverlay aside { position: sticky; top: 0; max-height: calc(100vh - 150px); align-self: start; }
+      #draftOverlay .dr-preview { max-height: calc(100vh - 182px); overflow: auto; }
+    }
+    #draftOverlay .dr-confirm { flex: 1; padding: 10px 14px; border-radius: 10px; border: 1px solid #f2d488; background: linear-gradient(#5a4515, #3a2c10);
+      color: #ffeec0; font: 700 15px system-ui, sans-serif; cursor: pointer; }
+    #draftOverlay .dr-confirm:hover, #draftOverlay .dr-confirm:focus-visible { background: linear-gradient(#6c5418, #4a3812); outline: none; }
+    #draftOverlay .dr-unselect { padding: 10px 12px; border-radius: 10px; border: 1px solid #6b5630; background: none; color: #c9b894; font: 600 13px system-ui, sans-serif; cursor: pointer; }
+    #draftOverlay .dr-pv-empty { border: 1px dashed #6b5630; border-radius: 12px; padding: 14px; margin-bottom: 16px; color: #a8987a; font-size: 13px; text-align: center; }
+    @media (max-width: 980px) {
+      #draftOverlay .dr-pv-empty { display: none; }
+      #draftOverlay .dr-preview { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 9600; margin: 0; max-height: 62vh; overflow: auto;
+        box-shadow: 0 -10px 30px #000c; }
+      #draftOverlay .dr-preview img { height: 120px; }
+    }
     @media (max-width: 980px) {
       #draftOverlay { padding: 14px; }
       #draftOverlay .dr-main { grid-template-columns: 1fr; }
@@ -349,6 +374,36 @@
     </button>`;
   }
 
+  function previewHtml(draft, id) {
+    const choosingLeader = !draft.leader;
+    const card = choosingLeader ? LEADER_DB[id] : CARD_DB[id];
+    if (!card) return `<div class="dr-pv-empty">Tap a card to look at it here, then add it to your deck.</div>`;
+    const leaderArch = LEADER_DB[draft.leader]?.archetype;
+    const tag = card.archetype || "core";
+    const match = !choosingLeader && tag === leaderArch;
+    const stats = card.type === "Unit" || choosingLeader
+      ? `<span class="dr-stats">${esc(card.attack)} Attack · ${esc(card.health)} Health</span> · Move ${esc(card.move)}${(card.range || 1) > 1 ? ` · Range ${esc(card.range)}` : ""}`
+      : "";
+    const owned = choosingLeader ? 0 : deckOf(draft).filter((x) => x === id).length;
+    return `<section class="dr-preview" aria-label="Selected card">
+      <img src="${esc(artOf(card))}" alt="">
+      <div class="dr-pv-body">
+        <div class="dr-name"><span>${esc(card.name)}</span>${choosingLeader ? "" : `<span class="dr-cost">${esc(card.cost)}</span>`}</div>
+        <div class="dr-meta"><span>${esc(choosingLeader ? "Leader" : card.type)}</span>${stats ? `<span>${stats}</span>` : ""}
+          <span class="dr-chip${match ? " match" : ""}">${esc(archetypeName(draft.faction, tag))}${match ? " ★ your Leader's style" : ""}</span></div>
+        <div class="dr-text">${esc(card.text || "")}</div>
+        ${abilitiesHtml(card)}
+        ${choosingLeader ? `<div class="dr-text"><em>${esc(CornLeaders.ARCHETYPES[draft.faction]?.[tag]?.text || "")}</em></div>` : ""}
+        ${card.flavour ? `<div class="dr-flavour">“${esc(card.flavour)}”</div>` : ""}
+        ${choosingLeader ? "" : `<div class="dr-pv-owned">${owned ? `You have ${owned} in your deck already.` : "Not in your deck yet."}</div>`}
+      </div>
+      <div class="dr-pv-actions">
+        <button type="button" class="dr-confirm">${choosingLeader ? `Lead with ${esc(card.name.split(",")[0])}` : "Add to deck"}</button>
+        <button type="button" class="dr-unselect">Back</button>
+      </div>
+    </section>`;
+  }
+
   function sideHtml(draft) {
     const deck = deckOf(draft);
     const curve = { low: 0, three: 0, four: 0, high: 0 };
@@ -381,6 +436,7 @@
       overlay.setAttribute("aria-label", `${seat} draft`);
       document.body.appendChild(overlay);
       const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+      let selected = null;
       function draw() {
         const choosingLeader = !draft.leader;
         const leaderArch = LEADER_DB[draft.leader]?.archetype;
@@ -395,16 +451,26 @@
           <div class="dr-progress"><div style="width:${Math.round(progress * 100)}%"></div></div>
           <div class="dr-main">
             <div><div class="dr-offer">${options.map((c) => cardHtml(c, faction, leaderArch, choosingLeader)).join("")}</div>
-              <p class="dr-hint">Keys 1, 2 and 3 pick the matching card.</p></div>
-            <aside>${sideHtml(draft)}</aside>
+              <p class="dr-hint">Tap a card to look at it, then confirm. Keys 1, 2 and 3 select, Enter confirms.</p></div>
+            <aside>${previewHtml(draft, selected)}${sideHtml(draft)}</aside>
           </div>`;
         overlay.querySelector(".dr-cancel").onclick = () => { close(); reject(new Error("Draft cancelled.")); };
         overlay.querySelectorAll(".dr-card").forEach((button) => {
-          button.onclick = () => choose(button.dataset.id);
+          if (button.dataset.id === selected) button.classList.add("selected");
+          // Tapping the selected card again also confirms it.
+          button.onclick = () => (button.dataset.id === selected ? choose(selected) : select(button.dataset.id));
         });
-        overlay.querySelector(".dr-card")?.focus();
+        overlay.querySelector(".dr-confirm")?.addEventListener("click", () => choose(selected));
+        overlay.querySelector(".dr-unselect")?.addEventListener("click", () => select(null));
+        (overlay.querySelector(".dr-confirm") || overlay.querySelector(".dr-card"))?.focus({ preventScroll: true });
+      }
+      function select(id) {
+        selected = id;
+        draw();
       }
       function choose(id) {
+        if (!id) return;
+        selected = null;
         if (!draft.leader) chooseLeader(draft, id);
         else pick(draft, id);
         if (isDone(draft)) {
@@ -418,7 +484,13 @@
         const n = Number(event.key);
         if (n >= 1 && n <= 3) {
           const id = (!draft.leader ? draft.leaderOptions : draft.offer)?.[n - 1];
-          if (id) { event.preventDefault(); choose(id); }
+          if (id) { event.preventDefault(); select(id); }
+        } else if (event.key === "Enter" && selected && !event.target.closest?.(".dr-cancel, .dr-unselect")) {
+          event.preventDefault();
+          choose(selected);
+        } else if (event.key === "Escape" && selected) {
+          event.preventDefault();
+          select(null);
         }
       }
       document.addEventListener("keydown", onKey);
@@ -472,5 +544,5 @@
     }
   }, true);
 
-  window.CornDraft = { version: "0.146.0", leaderLocked, lockLeaderPickers, runDraftUI, registerDraftedDeck, DRAFT_VALUE, PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
+  window.CornDraft = { version: "0.168.2", leaderLocked, lockLeaderPickers, runDraftUI, registerDraftedDeck, DRAFT_VALUE, PICKS, CORE, CURVE_TARGET, createDraft, chooseLeader, pick, nextOffer, isDone, deckOf, autoDraft, factionPool };
 })();

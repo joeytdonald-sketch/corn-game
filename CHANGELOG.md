@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.168.2 — Look before you pick (draft)
+
+- In a draft, tapping a card no longer adds it straight away. It is highlighted and shown in
+  full in a preview on the right (art, stats, every ability explained, its archetype, and how
+  many you already have), with **Add to deck** and **Back**. Leaders work the same way
+  ("Lead with …").
+- Tapping the highlighted card again also confirms it. Keys 1–3 select, Enter confirms,
+  Esc backs out.
+- On a phone the preview slides up from the bottom of the screen.
+
 ## v0.168.1 — More room on phones
 
 **Phone held upright** (after "Play anyway", and narrow browser windows):
