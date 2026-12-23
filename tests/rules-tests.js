@@ -989,6 +989,31 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  test("v0.180.2", "X Spells: the player chooses X; left alone it spends all your Mana", (g) => {
+    const state = scene();
+    const caster = unit("P1", C);
+    const foe = unit("P2", { q: 1, r: 0 }, { health: 9 });
+    const p = state.players.P1;
+    const cast = (x) => {
+      p.manaMax = 6; p.manaCurrent = 6;
+      p.hand.push("nereid_crushing_tide");
+      const index = p.hand.length - 1;
+      W.selectCard(index);
+      if (x != null) W.CornXCost.setX(x);
+      W.chooseSpellSource(index, caster);
+      W.playSpellOnTarget(index, foe);
+    };
+    cast(3);
+    g.eq(foe.health, 6, "X = 3 deals 3");
+    g.eq(p.manaCurrent, 3, "X = 3 keeps 3 of 6 Mana");
+    cast(1);
+    g.eq(p.manaCurrent, 4, "X can't go below the printed minimum (2)");
+    foe.health = 9;
+    cast(null);
+    g.eq(foe.health, 3, "untouched, X = all 6 Mana");
+    g.eq(p.manaCurrent, 0, "and spends it all");
+  });
+
   // ---- v0.158.15 removal Spells ---------------------------------------------------------------------
 
   const castRemoval = (state, cardId, caster, target) => {

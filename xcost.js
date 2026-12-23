@@ -1,32 +1,68 @@
 // v0.143 X-cost Spells (playtest request).
 //
-// An X Spell spends all your current Mana (at least its printed minimum).
-// X is the Mana spent, and effects marked `perX` grow with it:
+// An X Spell spends X Mana (at least its printed minimum). X is the Mana spent, and effects
+// marked `perX` grow with it:
 // amount = amount + perX × X. Each new card goes into one starter deck in
 // place of a card that does a similar job, and into the draft pool.
+//
+// v0.180.2: the player chooses X (playtest: "X spells should have player choose X, especially as
+// Mana can roll over"). While an X Spell is selected, a picker above the hand sets X from the
+// minimum to all your Mana; it starts at all your Mana, as before. The bot still spends all.
 (function () {
   "use strict";
 
-  const VERSION = "0.143.0";
+  const VERSION = "0.180.2";
   const db = window.CARD_DB;
   const helpers = window.CornNewCards;
   if (!db || !window.DECK_DB || !helpers) return;
 
   // ---- the rule ------------------------------------------------------------------
   let currentX = 0;
+  // The X the player picked, for one card in hand on one turn: { key, x }.
+  let chosen = null;
+  const selectionKey = () => {
+    try {
+      if (typeof state === "undefined" || !state || selectedCardIndex == null) return null;
+      const id = activePlayer()?.hand?.[selectedCardIndex];
+      return id ? `${state.turnNumber}|${state.activePlayer}|${selectedCardIndex}|${id}` : null;
+    } catch { return null; }
+  };
+  const minOf = (card) => Number(card?.cost) || 0;
+  function xFor(card, mana) {
+    const key = selectionKey();
+    const want = chosen && key && chosen.key === key ? chosen.x : mana;
+    return Math.max(minOf(card), Math.min(mana, want));
+  }
   const previousSpend = spendManaForCard;
   spendManaForCard = function (card) {
     if (!card?.xCost) return previousSpend.apply(this, arguments);
     const player = activePlayer();
-    const min = Number(card.cost) || 0;
+    const min = minOf(card);
     if (player.manaCurrent < min) throw new Error(`Not enough Mana. ${card.name} needs at least ${min}.`);
-    currentX = player.manaCurrent;
-    player.manaCurrent = 0;
+    currentX = xFor(card, player.manaCurrent);
+    player.manaCurrent -= currentX;
+    chosen = null;
     if (state) state.lastSpellX = currentX;
+    castFix = { name: card.name, min, x: currentX };
     log(`${card.name}: X = ${currentX}.`);
     // Let other wrappers (Static, mulligan) see a Spell was cast, at no extra cost.
     return previousSpend.call(this, { ...card, cost: 0, xCost: false });
   };
+
+  // The game logs "casts <Spell> … for <printed cost> Mana"; for an X Spell, say what was spent.
+  let castFix = null;
+  if (typeof log === "function") {
+    const previousLog = log;
+    log = function (message) {
+      if (castFix && typeof message === "string" && message.includes(`casts ${castFix.name}`)) {
+        const fix = castFix;
+        castFix = null;
+        message = message.replace(new RegExp(`for ${fix.min} Mana\\.$`), `for ${fix.x} Mana (X = ${fix.x}).`);
+        return previousLog.call(this, message, ...Array.from(arguments).slice(1));
+      }
+      return previousLog.apply(this, arguments);
+    };
+  }
 
   const previousResolve = resolveSingleSpellEffect;
   resolveSingleSpellEffect = function (card, effect, target, source) {
@@ -40,24 +76,119 @@
     return previousResolve.apply(this, arguments);
   };
 
+  // ---- choosing X ------------------------------------------------------------------
+  // What the Spell does at a given X, for the picker ("Deal 4 damage", "Draw 3").
+  function effectText(card, x) {
+    const parts = [];
+    for (const e of card.effects || []) {
+      const n = (Number(e.amount) || 0) + (Number(e.perX) || 0) * x;
+      if (e.kind === "damage") parts.push(`Deal ${n} damage`);
+      else if (e.kind === "draw") parts.push(`Draw ${n}`);
+      else if (e.kind === "heal") parts.push(`Heal ${n}`);
+    }
+    return parts.join(", then ");
+  }
+  function pickerCard() {
+    try {
+      if (typeof state === "undefined" || !state || state.winner || selectedCardIndex == null) return null;
+      if (!["card", "spell_source", "spell_target"].includes(mode)) return null;
+      if (typeof spellProgress !== "undefined" && spellProgress?.paid) return null;
+      if (typeof v058IsBotTurn === "function" && v058IsBotTurn()) return null;
+      const online = window.CornOnline?.session;
+      if (online?.active && online.assignedPlayer && online.assignedPlayer !== state.activePlayer) return null;
+      const card = db[activePlayer()?.hand?.[selectedCardIndex]];
+      return card?.xCost ? card : null;
+    } catch { return null; }
+  }
+  function installStyles() {
+    if (document.getElementById("xPickStyleV180")) return;
+    const style = document.createElement("style");
+    style.id = "xPickStyleV180";
+    style.textContent = `
+      #xPickV180 { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 140; display: flex; align-items: center; gap: 10px;
+        padding: 8px 12px; border-radius: 12px; background: rgba(22, 16, 9, .94); border: 1px solid #b8913f; box-shadow: 0 8px 24px rgba(0,0,0,.55);
+        color: #f3e7c9; font: 600 13px system-ui, sans-serif; }
+      #xPickV180[hidden] { display: none; }
+      #xPickV180 .xp-name { color: #f6d77a; font: 700 14px Georgia, serif; }
+      #xPickV180 button { min-width: 32px; height: 32px; border-radius: 8px; border: 1px solid #8a6a2c; background: #2a1f10; color: #f6d77a; font: 700 16px system-ui; cursor: pointer; }
+      #xPickV180 button:disabled { opacity: .35; cursor: default; }
+      #xPickV180 button.xp-edge { min-width: 0; padding: 0 8px; font-size: 11px; }
+      #xPickV180 .xp-x { min-width: 52px; text-align: center; font: 800 20px system-ui; color: #fff; }
+      #xPickV180 .xp-what { color: #e8d8b0; }
+      #xPickV180 .xp-left { color: #b9a77f; font-weight: 500; }`;
+    document.head.appendChild(style);
+  }
+  function pickerNode() {
+    let el = document.getElementById("xPickV180");
+    if (el) return el;
+    installStyles();
+    el = document.createElement("div");
+    el.id = "xPickV180";
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", "Choose X");
+    el.hidden = true;
+    el.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-xp]");
+      if (!btn) return;
+      event.stopPropagation();
+      const card = pickerCard();
+      const key = selectionKey();
+      if (!card || !key) return;
+      const mana = activePlayer().manaCurrent;
+      const now = xFor(card, mana);
+      const step = btn.dataset.xp;
+      const next = step === "min" ? minOf(card) : step === "max" ? mana : now + Number(step);
+      chosen = { key, x: Math.max(minOf(card), Math.min(mana, next)) };
+      updatePicker();
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function updatePicker() {
+    const card = pickerCard();
+    const el = document.getElementById("xPickV180") || (card ? pickerNode() : null);
+    if (!el) return;
+    if (!card) { el.hidden = true; return; }
+    const mana = activePlayer().manaCurrent;
+    const x = xFor(card, mana), min = minOf(card);
+    const left = mana - x;
+    el.innerHTML = `<span class="xp-name">${card.name}</span>
+      <button type="button" class="xp-edge" data-xp="min" ${x <= min ? "disabled" : ""} title="Spend the least (${min})">Min</button>
+      <button type="button" data-xp="-1" ${x <= min ? "disabled" : ""} aria-label="Lower X">−</button>
+      <span class="xp-x" aria-live="polite">X = ${x}</span>
+      <button type="button" data-xp="1" ${x >= mana ? "disabled" : ""} aria-label="Raise X">+</button>
+      <button type="button" class="xp-edge" data-xp="max" ${x >= mana ? "disabled" : ""} title="Spend all your Mana (${mana})">All</button>
+      <span class="xp-what">${effectText(card, x)}</span>
+      <span class="xp-left">· ${left ? `keeps ${left} Mana` : "spends all your Mana"}</span>`;
+    el.hidden = false;
+  }
+  if (typeof render === "function") {
+    const previousRender = render;
+    render = function () {
+      const result = previousRender.apply(this, arguments);
+      try { updatePicker(); } catch {}
+      return result;
+    };
+  }
+
   // ---- the cards -----------------------------------------------------------------
   const CARDS = [
     {
       id: "humanum_war_council", name: "War Council", faction: "Humanum", type: "Spell", cost: 2, xCost: true,
       target: "ally", effects: [{ kind: "draw", amount: -1, perX: 1 }],
-      text: "X (at least 2): spend all your Mana. Draw X − 1 cards.",
+      text: "X (at least 2): spend X Mana. Draw X − 1 cards.",
       flavour: "Every captain speaks. The Emperor listens, then decides."
     },
     {
       id: "nereid_crushing_tide", name: "Crushing Tide", faction: "Nereids", type: "Spell", cost: 2, xCost: true,
       target: "enemy", effects: [{ kind: "damage", amount: 0, perX: 1 }],
-      text: "X (at least 2): spend all your Mana. Deal X damage to target enemy.",
+      text: "X (at least 2): spend X Mana. Deal X damage to target enemy.",
       flavour: "The sea is patient until it isn't."
     },
     {
       id: "elphin_lifebloom", name: "Lifebloom", faction: "Elphin", type: "Spell", cost: 2, xCost: true,
       target: "ally", effects: [{ kind: "draw", amount: 1 }, { kind: "heal", amount: 0, perX: 1 }],
-      text: "X (at least 2): spend all your Mana. Draw 1, then heal target ally X.",
+      text: "X (at least 2): spend X Mana. Draw 1, then heal target ally X.",
       flavour: "The grove gives back everything you give it."
     }
   ];
@@ -86,7 +217,7 @@
     if (at >= 0) deck.cardIds.splice(at, 1, add);
   }
 
-  if (window.KEYWORD_DB) window.KEYWORD_DB.XCost = { group: "Spell", text: "X Spell: spends all your Mana (at least the printed minimum); X is the Mana spent." };
+  if (window.KEYWORD_DB) window.KEYWORD_DB.XCost = { group: "Spell", text: "X Spell: when you cast it, choose X, from its printed minimum up to all your Mana. It spends X Mana; Mana you keep carries over as usual." };
 
-  window.CornXCost = { version: VERSION, cards: CARDS.map((c) => c.id) };
+  window.CornXCost = { version: VERSION, cards: CARDS.map((c) => c.id), update: updatePicker, setX: (x) => { const key = selectionKey(); if (key) chosen = { key, x }; updatePicker(); } };
 })();

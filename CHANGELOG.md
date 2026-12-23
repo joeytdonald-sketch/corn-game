@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.2 — Choose X for X Spells
+
+X Spells (War Council, Crushing Tide, Lifebloom) no longer always spend all your Mana. While one is
+selected, a picker above the hand sets X from the printed minimum up to all your Mana (− / +, Min,
+All) and shows what it will do ("Deal 3 damage · keeps 2 Mana"). It starts at all your Mana, as
+before, so leaving it alone plays the card the old way. Mana you keep carries over as usual. The bot
+still spends all. The log now says what was spent ("for 3 Mana (X = 3)"), not the printed minimum.
+Card text and the glossary say "spend X Mana". New rules test (117).
+
 ## v0.180.1 — Triangle start zones on Medium Harvest Run boards
 
 On Medium (radius 4) Harvest Run boards the start zone is the usual 3/2/1 triangle again, half a
