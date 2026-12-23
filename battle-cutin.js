@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.0";
+  const VERSION = "0.186.1";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -557,5 +557,5 @@
     render.__bciWrapped = true;
   }
 
-  window.CornCutins = { version: VERSION, MODES, KEY, SPELL_KEY, BIG_SPELL, mode, spellsOn, update, skip, play: (ev) => { queue.push(ev); pump(); } };
+  window.CornCutins = { version: VERSION, MODES, KEY, SPELL_KEY, BIG_SPELL, mode, spellsOn, update, skip, busy: () => !!playing || queue.length > 0, play: (ev) => { queue.push(ev); pump(); } };
 })();

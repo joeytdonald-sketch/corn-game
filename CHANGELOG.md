@@ -18,6 +18,13 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.1: Saga board effects wait for the close-up; the World Tree stands upright
+
+- A Finisher's board effect now waits until its spell close-up has finished. Before, the close-up could open on top of the effect a moment after it had started.
+- On the first Finisher cast after loading, the lasting World Tree could be drawn sideways. It is now upright on the first cast too.
+- The lasting World Tree stays hidden while its growing animation plays, then fades in.
+
 ## v0.186.0: Saga Finishers play out on the board
 
 "Give the saga cards effects on the board that give visual clarity." After a Finisher's spell close-up, its effect now plays out on the board itself, in the 2D board and the 3D view, so everyone can see what happened and where:

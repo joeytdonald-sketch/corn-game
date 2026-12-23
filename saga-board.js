@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.0";
+  const VERSION = "0.186.1";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -107,7 +107,7 @@
   }
 
   // ---- the overlay ----
-  let cv = null, g = null, playing = null;
+  let cv = null, g = null, playing = null, growing = false;
   const queue = [];
   function canvasUp() {
     if (cv?.isConnected) return;
@@ -120,7 +120,7 @@
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  const closeupUp = () => !!document.querySelector("#bciLayer.on");
+  const closeupUp = () => !!window.CornCutins?.busy?.() || !!document.querySelector("#bciLayer.on");
   function pump() {
     if (playing || !queue.length) return;
     // wait for the spell close-up to finish (it always plays for a Finisher, unless turned off)
@@ -255,6 +255,9 @@
       const motes = Array.from({ length: 60 }, () => ({ x: rnd(-1.6, 1.6), y: rnd(-3.2, 0), at: GROW + rnd(600, 1900), life: rnd(700, 1200) }));
       return {
         dur: GROW + 2600,
+        // the standing tree waits hidden until this one has grown, then takes over
+        start() { growing = true; document.querySelectorAll(".saga-canopy").forEach((n) => { n.style.opacity = "0"; }); },
+        end() { growing = false; document.querySelectorAll(".saga-canopy").forEach((n) => { n.style.transition = "opacity .4s"; n.style.opacity = ""; }); },
         sounds: [[0, "rustle", 1], [GROW, "thud", 1.2], [GROW + 500, "rustle", 1.2], [GROW + 900, "heal", .8]],
         shakes: [[GROW, 1.2], [GROW + 300, .6]],
         draw(g, t) {
@@ -541,9 +544,12 @@
       im.setAttribute("class", "saga-canopy"); im.setAttribute("href", treeSprite());
       im.setAttribute("x", c.x - 128 * k); im.setAttribute("y", c.y + HEX_SIZE * .35 - 300 * k); im.setAttribute("width", w); im.setAttribute("height", h);
       im.setAttribute("pointer-events", "none");
+      if (growing) im.style.opacity = "0";
       // the board group may be turned (Sideways/Vertical layouts): turn the tree back upright on its tile
-      const turn = /rotate\(\s*(-?[\d.]+)/.exec(parent.getAttribute("transform") || "");
-      if (turn && Number(turn[1])) im.setAttribute("transform", `rotate(${-Number(turn[1])} ${c.x} ${c.y})`);
+      // (tokens may sit in an inner group: add up the turns of every group above it)
+      let deg = 0;
+      for (let n = parent; n && n !== board; n = n.parentNode) { const m = /rotate\(\s*(-?[\d.]+)/.exec(n.getAttribute?.("transform") || ""); if (m) deg += Number(m[1]); }
+      if (deg % 360) im.setAttribute("transform", `rotate(${-deg} ${c.x} ${c.y})`);
       parent.insertBefore(im, tok);
     }
   }
@@ -556,7 +562,8 @@
   }
   function update() {
     if (typeof state === "undefined" || !Array.isArray(state?.units) || window.CORN_TRIAL_RUN) return;
-    try { decorate(); } catch (e) { console.warn("Saga board:", e); }
+    // place the standing tree once the whole render has finished (the board's turn is set after this runs)
+    if (!update.__deco) { update.__deco = true; queueMicrotask(() => { update.__deco = false; try { decorate(); } catch (e) { console.warn("Saga board:", e); } }); }
     const log = state.log || [];
     const reset = first || log.length < lastLog;
     const lines = reset ? [] : log.slice(lastLog);
@@ -592,5 +599,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, play(kind, ev) { queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

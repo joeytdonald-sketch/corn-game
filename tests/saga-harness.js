@@ -78,12 +78,13 @@
       return () => cast("dune_the_desert_reclaims", L, L);
     }
   };
-  // stage(kind): builds the scene, renders it, then casts the Finisher under the fake clock
-  window.__sagaStage = async (kind) => {
+  // stage(kind, real): real = run on the real clock (close-up then board effect); builds the scene, renders it, then casts the Finisher under the fake clock
+  window.__sagaStage = async (kind, real) => {
     __fake(false);
     document.getElementById("lbTurnCall")?.remove();
     const go = STAGES[kind]();
     render(); await new Promise((r) => setTimeout(r, 200)); render();
+    if (real) { go(); render(); return { log: S().log.slice(-3) }; }
     __fake(true); go(); render(); __adv(32);
     return { log: S().log.slice(-3) };
   };
