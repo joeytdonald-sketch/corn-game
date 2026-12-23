@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+
+## v0.185.1: Nyx'a's arrow, hissing snakes, Yusef's sand
+
+- **Nyx'a's strike has more oomph.** A bow of light bends at her side and the string snaps. Then a heavy arrow flies with afterimages and lands with a bright flash, a jolt and flying splinters. It sticks quivering in the target's portrait while poison takes hold. Green veins creep out from the wound, her painted poison blooms from it, and bubbles boil up and venom drips off the shaft. A second and third sting follow, each with its own hiss and bubble sound. The arrow's hit is now a deep thunk.
+- **Sehkara's snakes hiss more.** Each hydra head hisses as it rears, a sharp hiss comes right before every bite, and the last bite ends in a long angry hiss.
+- **Yusef is sandier.** A thick stream of sand pours from him to the target and a sandstorm whirls round the glyphs. When the glyphs collapse, the sand bursts out in a heavy splash: grains thrown up and raining down, spray along the ground and a drifting dust cloud. New sound: a dry rushing pour with pattering grains, then a whump, a gritty spray and grains raining down.
+
 ## v0.185.0 — Card rarities
 
 - Every card now has a rarity: Common, Renowned, Fabled or Legendary (data/rarity.js, from the draft in docs/rarity). Rarity is how rare a card is to find; it changes nothing in play. 23 Legendary, 60 Fabled, 113 Renowned, 180 Common. Cards in a starter deck are at most Renowned.

@@ -70,6 +70,12 @@
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
+  // A snake's hiss: a sibilant band of noise that swells, holds and trails off, with a quick flutter.
+  function hiss(t, v, dur = 0.5, freq = 5000, attack = 0.06) {
+    noise(t, { dur, filter: "bandpass", freq, to: freq * 0.82, q: 2.2, gain: 0.34 * v, attack });
+    noise(t, { dur: dur * 0.9, filter: "highpass", freq: freq * 1.3, gain: 0.16 * v, attack: attack * 1.5 });
+    for (let i = 0; i < Math.round(dur * 14); i++) noise(t + i * 0.07, { dur: 0.05, filter: "bandpass", freq: freq * 0.7, q: 4, gain: 0.06 * v, attack: 0.01 });
+  }
   function noise(t, { dur = 0.1, filter = "bandpass", freq = 1200, to = null, q = 1, gain = 0.25, attack = 0.004 }) {
     const src = ctx.createBufferSource();
     src.buffer = noiseBuffer;
@@ -238,8 +244,10 @@
     ls_nereid_leader_hit: (t, v) => { boom(t, v, 75, 0.55); noise(t, { dur: 0.7, freq: 600, to: 2400, q: 0.7, gain: 0.45 * v, attack: 0.01 }); noise(t + 0.15, { dur: 0.6, filter: "highpass", freq: 2500, to: 5000, gain: 0.15 * v, attack: 0.05 }); },
     ls_nereid_ondine_start: (t, v) => { noise(t, { dur: 0.3, freq: 500, to: 2000, q: 1.2, gain: 0.25 * v, attack: 0.15 }); },
     ls_nereid_ondine_hit: (t, v) => { noise(t, { dur: 0.18, freq: 4200, to: 900, q: 2.5, gain: 0.4 * v, attack: 0.004 }); noise(t + 0.03, { dur: 0.4, freq: 800, to: 2200, q: 0.8, gain: 0.3 * v }); tone(t, { freq: 140, to: 60, dur: 0.2, gain: 0.35 * v }); },
-    ls_elphin_nyxa_start: (t, v) => { tone(t + 0.12, { freq: 196, to: 150, dur: 0.22, type: "triangle", gain: 0.3 * v, attack: 0.002 }); noise(t + 0.15, { dur: 0.2, freq: 4200, to: 1800, q: 6, gain: 0.18 * v, attack: 0.05 }); },
-    ls_elphin_nyxa_hit: (t, v) => { tone(t, { freq: 170, to: 55, dur: 0.14, gain: 0.45 * v }); noise(t, { dur: 0.25, filter: "lowpass", freq: 1200, to: 300, gain: 0.4 * v }); for (let i = 0; i < 9; i++) tone(t + 0.12 + i * rand(0.05, 0.1), { freq: rand(350, 900), to: rand(900, 1500), dur: 0.06, type: "sine", gain: 0.08 * v }); noise(t + 0.05, { dur: 1.0, freq: 300, q: 4, gain: 0.08 * v, attack: 0.2 }); },
+    // v0.185.1: Nyx'a: the bow creaks as she draws, the string snaps; a heavy thunk as the arrow sinks in; then poison hisses and boils.
+    ls_elphin_nyxa_start: (t, v) => { noise(t, { dur: 0.18, freq: 900, to: 500, q: 9, gain: 0.12 * v, attack: 0.12 }); tone(t + 0.19, { freq: 220, to: 110, dur: 0.18, type: "triangle", gain: 0.35 * v, attack: 0.002 }); noise(t + 0.19, { dur: 0.16, freq: 5200, to: 1500, q: 5, gain: 0.22 * v, attack: 0.004 }); },
+    ls_elphin_nyxa_hit: (t, v) => { tone(t, { freq: 140, to: 42, dur: 0.2, gain: 0.6 * v }); noise(t, { dur: 0.12, filter: "lowpass", freq: 1600, to: 250, gain: 0.55 * v }); tone(t + 0.02, { freq: 480, to: 300, dur: 0.18, type: "triangle", gain: 0.12 * v }); },
+    ls_elphin_nyxa_poison: (t, v) => { noise(t, { dur: 0.6, freq: 2600, to: 900, q: 2, gain: 0.14 * v, attack: 0.04 }); for (let i = 0; i < 8; i++) tone(t + 0.05 + i * rand(0.04, 0.09), { freq: rand(300, 800), to: rand(800, 1400), dur: 0.06, type: "sine", gain: 0.07 * v }); },
     ls_elphin_oakheart_start: (t, v) => { noise(t, { dur: 0.7, filter: "lowpass", freq: 160, to: 420, gain: 0.5 * v, attack: 0.3 }); for (let i = 0; i < 6; i++) tone(t + i * 0.1, { freq: rand(70, 140), to: rand(50, 90), dur: 0.12, type: "sawtooth", gain: 0.05 * v }); },
     ls_elphin_oakheart_hit: (t, v) => { if (v < 0.6) { noise(t, { dur: 0.25, filter: "lowpass", freq: 300, gain: 0.3 * v }); return; } boom(t, v, 65, 0.8); crackles(t, v, 14, 0.3, 0.3); noise(t, { dur: 0.3, freq: 1500, to: 400, q: 1, gain: 0.3 * v }); },
     ls_sylph_zephyra_start: (t, v) => { noise(t, { dur: 1.1, freq: 500, to: 1400, q: 3, gain: 0.18 * v, attack: 0.3 }); noise(t + 0.1, { dur: 1.0, freq: 900, to: 600, q: 5, gain: 0.1 * v, attack: 0.2 }); for (let i = 0; i < 14; i++) noise(t + 0.2 + i * 0.05, { dur: 0.06, freq: rand(2500, 6000), to: 900, q: 2, gain: 0.16 * v, attack: 0.005 }); },
@@ -250,10 +258,13 @@
     ls_daemon_malgrith_hit: (t, v) => { if (v < 0.8) return; boom(t, v, 70, 1.1); noise(t, { dur: 1.2, filter: "lowpass", freq: 1800, to: 200, gain: 0.5 * v, attack: 0.005 }); crackles(t + 0.1, v, 24, 0.9, 0.18); },
     ls_daemon_karzul_start: (t, v) => { noise(t + 0.15, { dur: 0.45, filter: "lowpass", freq: 120, to: 400, gain: 0.45 * v, attack: 0.2 }); crackles(t + 0.15, v, 16, 0.42, 0.14); },
     ls_daemon_karzul_hit: (t, v) => { boom(t, v, v < 1 ? 70 : 55, v < 1 ? 0.5 : 1.2); noise(t, { dur: 1.0, filter: "lowpass", freq: 900, to: 150, gain: 0.45 * v }); if (v >= 1) { noise(t + 0.1, { dur: 1.0, filter: "highpass", freq: 3000, to: 6000, gain: 0.12 * v, attack: 0.2 }); crackles(t, v, 20, 0.8, 0.2); } },
-    ls_dune_sehkara_start: (t, v) => { noise(t, { dur: 0.6, filter: "highpass", freq: 4200, gain: 0.22 * v, attack: 0.15 }); noise(t + 0.25, { dur: 0.4, filter: "highpass", freq: 5000, gain: 0.18 * v, attack: 0.1 }); },
-    ls_dune_sehkara_hit: (t, v) => { tone(t, { freq: 900, to: 300, dur: 0.06, type: "square", gain: 0.12 * v }); noise(t, { dur: 0.05, filter: "highpass", freq: 2000, gain: 0.5 * v, attack: 0.001 }); tone(t, { freq: 140, to: 50, dur: 0.25, gain: 0.5 * v }); noise(t + 0.06, { dur: 0.3, filter: "highpass", freq: 4500, gain: 0.15 * v, attack: 0.04 }); },
-    ls_dune_yusef_start: (t, v) => { noise(t, { dur: 0.7, filter: "highpass", freq: 2500, to: 5000, gain: 0.16 * v, attack: 0.4 }); [330, 440, 554].forEach((f, i) => tone(t + 0.15 + i * 0.1, { freq: f, to: f * 1.5, dur: 0.5, type: "sine", gain: 0.06 * v, attack: 0.25 })); },
-    ls_dune_yusef_hit: (t, v) => { boom(t, v, 80, 0.8); ring(t, v, [392, 523, 659, 784, 1046], 1.4, 0.07); noise(t, { dur: 1.0, filter: "highpass", freq: 3500, gain: 0.1 * v, attack: 0.05 }); }
+    // v0.185.1 "snakes should hiss more": each hydra head hisses as it rears (three heads, each a little
+    // apart in pitch), a sharp hiss right before every bite, and a long angry hiss to finish.
+    ls_dune_sehkara_start: (t, v) => { hiss(t, v * 1.1, 0.75, 5200); hiss(t + 0.1, v, 0.6, 3900); hiss(t + 0.2, v * 0.9, 0.5, 6400); },
+    ls_dune_sehkara_hit: (t, v) => { hiss(t - 0.13, v * 0.9, 0.16, 4800, 0.03); tone(t, { freq: 900, to: 300, dur: 0.06, type: "square", gain: 0.12 * v }); noise(t, { dur: 0.05, filter: "highpass", freq: 2000, gain: 0.5 * v, attack: 0.001 }); tone(t, { freq: 140, to: 50, dur: 0.25, gain: 0.5 * v }); hiss(t + 0.05, v * (v > 1.2 ? 1.2 : 0.6), v > 1.2 ? 0.9 : 0.35, 4400); },
+    // v0.185.1: Yusef: sand pours with a dry rushing hiss and grains pattering; the hit is a heavy sand splash (a whump, a gritty spray, then grains raining down) under the sun-disc chord.
+    ls_dune_yusef_start: (t, v) => { noise(t, { dur: 0.75, filter: "bandpass", freq: 1800, to: 3200, q: 0.8, gain: 0.2 * v, attack: 0.3 }); for (let i = 0; i < 18; i++) noise(t + 0.1 + i * rand(0.025, 0.04), { dur: 0.02, filter: "highpass", freq: rand(3000, 6000), gain: 0.07 * v, attack: 0.002 }); [330, 440, 554].forEach((f, i) => tone(t + 0.15 + i * 0.1, { freq: f, to: f * 1.5, dur: 0.5, type: "sine", gain: 0.05 * v, attack: 0.25 })); },
+    ls_dune_yusef_hit: (t, v) => { boom(t, v, 70, 0.8); noise(t, { dur: 0.5, filter: "lowpass", freq: 1400, to: 300, gain: 0.45 * v, attack: 0.005 }); noise(t + 0.02, { dur: 0.7, filter: "bandpass", freq: 2600, to: 1200, q: 0.7, gain: 0.25 * v, attack: 0.01 }); for (let i = 0; i < 30; i++) noise(t + 0.2 + i * rand(0.02, 0.05), { dur: 0.02, filter: "highpass", freq: rand(2500, 6000), gain: rand(0.03, 0.08) * v, attack: 0.002 }); ring(t, v, [392, 523, 659, 784], 1.2, 0.05); },
   };
   Object.assign(SOUNDS, SPELL_SOUNDS, LEADER_SOUNDS);
 

@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.185.0";
+  const VERSION = "0.185.1";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table

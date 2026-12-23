@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.185.0";
+  const VERSION = "0.185.1";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -298,35 +298,108 @@
       });
     } },
 
-    // Nyx'a: a great poisoned arrow streaks across, bursts into a toxic cloud, and the wound boils.
-    elphin_nyxa: { hits: [[340, 1.2]], play(layer, S, T, U, dir, k) {
-      const from = { x: S.x + dir * U * .3, y: S.y - U * .1 }, hitP = { x: T.x - dir * U * .04, y: T.y - U * .02 };
-      const bubbles = burstOf(80, { x: hitP.x, y: hitP.y + U * .05, jitter: U * .22, at: 380, stagger: 900, angle: -Math.PI / 2, spread: .5, speed: [40, 150], life: [400, 800], size: [4, 13], col: ["#b86bff", "#d29bff", "#7dff6a", "#9a4cff"] });
-      const splat = burstOf(60, { x: hitP.x, y: hitP.y, at: 340, speed: [150, 520], life: [300, 700], size: [3, 7], col: ["#b86bff", "#7a2bd6", "#7dff6a"] });
-      const puffs = Array.from({ length: 26 }, () => ({ a: rnd(0, TAU), d: rnd(.15, .55), r: rnd(.12, .25), at: 340 + rnd(0, 120) }));
-      run(layer, 1700, k, (g, t) => {
-        charge(g, t, from.x, from.y, U, "rgba(184,107,255,A)", 0, 160);
-        const fly = seg(t, 150, 340), L = U * .45, ang = Math.atan2(hitP.y - from.y, hitP.x - from.x);
-        const ax = fly < 1 ? lerp(from.x, hitP.x, easeIn(fly)) : hitP.x, ay = fly < 1 ? lerp(from.y, hitP.y, fly) : hitP.y;
-        const stuck = 1 - seg(t, 650, 950);
-        if (fly > 0 && stuck > 0) {
-          if (fly < 1) { g.globalCompositeOperation = "lighter"; g.strokeStyle = "rgba(170,90,255,.55)"; g.lineWidth = 16; g.lineCap = "round"; g.beginPath(); g.moveTo(lerp(from.x, ax, .2), lerp(from.y, ay, .2)); g.lineTo(ax, ay); g.stroke(); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 3; g.stroke(); g.globalCompositeOperation = "source-over"; }
-          g.save(); g.translate(ax, ay); g.rotate(ang); g.globalAlpha = stuck; glow(g, "#b86bff", 18);
-          g.strokeStyle = "#d7c49a"; g.lineWidth = 5; g.beginPath(); g.moveTo(-L, 0); g.lineTo(0, 0); g.stroke();
-          g.fillStyle = "#e0d0ff"; g.beginPath(); g.moveTo(16, 0); g.lineTo(-10, -11); g.lineTo(-6, 0); g.lineTo(-10, 11); g.closePath(); g.fill();
-          g.fillStyle = "#7dff6a"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-L + 14, 0); g.lineTo(-L - 14, s * 13); g.lineTo(-L - 4, 0); g.closePath(); g.fill(); }
-          g.restore(); g.globalAlpha = 1; g.shadowBlur = 0;
+    // Nyx'a (v0.185.1, "more oomph, the arrow sticks in the portrait, then poison"): she draws the bow back
+    // as power gathers, looses a heavy arrow that lands with a thunk and sticks quivering in the target's
+    // portrait, then the poison takes hold: green veins creep out from the wound, the painted poison
+    // blooms from it, bubbles boil up and venom drips off the shaft, with a second sting as it bites.
+    elphin_nyxa: { hits: [[330, 1.6], [760, .9, "poison"], [1120, .55, "poison"]], play(layer, S, T, U, dir, k) {
+      const from = { x: S.x + dir * U * .32, y: S.y - U * .12 };
+      const hitP = { x: T.x - dir * U * .06, y: T.y - U * .08 };
+      const ang = Math.atan2(hitP.y - from.y, hitP.x - from.x), ca = Math.cos(ang), sa = Math.sin(ang);
+      const L = U * .62, sink = U * .07; // shaft length, how deep the head goes in
+      const bloom = sprites.elphin_nyxa?.ready ? sprites.elphin_nyxa.cv : null;
+      const splinters = burstOf(46, { x: hitP.x, y: hitP.y, at: 330, angle: ang + Math.PI, spread: 1.1, speed: [260, 760], life: [220, 520], size: [2, 4], col: ["#fff", "#e6d3ff", "#d7c49a"] });
+      const splat = burstOf(50, { x: hitP.x, y: hitP.y, at: 340, speed: [120, 420], life: [300, 700], size: [3, 7], col: ["#b86bff", "#7a2bd6", "#7dff6a"] });
+      const bubbles = burstOf(110, { x: hitP.x, y: hitP.y, jitter: U * .2, at: 700, stagger: 1000, angle: -Math.PI / 2, spread: .6, speed: [40, 170], life: [450, 900], size: [4, 14], col: ["#b86bff", "#d29bff", "#7dff6a", "#9a4cff"] });
+      const drips = burstOf(22, { x: hitP.x - ca * L * .45, y: hitP.y - sa * L * .45 + 4, jitter: U * .1, at: 760, stagger: 900, angle: Math.PI / 2, spread: .15, speed: [10, 40], life: [500, 900], size: [3, 5], col: ["#7dff6a", "#b86bff"] });
+      // veins: crooked lines that grow out from the wound
+      const veins = Array.from({ length: 9 }, (_, i) => {
+        let a = (i / 9) * TAU + rnd(-.3, .3), x = 0, y = 0; const pts = [{ x, y }];
+        for (let j = 0; j < 6; j++) { a += rnd(-.6, .6); const r = U * rnd(.04, .07); x += Math.cos(a) * r; y += Math.sin(a) * r * .85; pts.push({ x, y }); }
+        return { pts, at: 640 + i * 25, w: rnd(2.5, 5) };
+      });
+      const ghosts = [0, 1, 2, 3];
+      const arrow = (g, x, y, a, alpha, scale = 1) => {
+        g.save(); g.translate(x, y); g.rotate(a); g.scale(scale, scale); g.globalAlpha = alpha;
+        glow(g, "#b86bff", 22);
+        g.strokeStyle = "#e2cf9e"; g.lineWidth = 7; g.lineCap = "butt"; g.beginPath(); g.moveTo(-L, 0); g.lineTo(-8, 0); g.stroke();
+        g.strokeStyle = "#7a5a2a"; g.lineWidth = 2; g.beginPath(); g.moveTo(-L, 2); g.lineTo(-8, 2); g.stroke();
+        g.fillStyle = "#efe4ff"; g.beginPath(); g.moveTo(26, 0); g.lineTo(-12, -16); g.lineTo(-5, 0); g.lineTo(-12, 16); g.closePath(); g.fill();
+        g.fillStyle = "#b86bff"; g.beginPath(); g.moveTo(18, 0); g.lineTo(-6, -8); g.lineTo(-2, 0); g.lineTo(-6, 8); g.closePath(); g.fill();
+        g.fillStyle = "#7dff6a"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(-L + 22, 0); g.lineTo(-L - 20, s * 20); g.lineTo(-L - 6, 0); g.closePath(); g.fill(); }
+        g.restore(); g.globalAlpha = 1; g.shadowBlur = 0;
+      };
+      run(layer, 2150, k, (g, t) => {
+        // the draw: a bow of light bends at her side, the string pulls back, then snaps forward
+        const pull = easeOut(seg(t, 0, 190)), snap = seg(t, 190, 260), bowA = 1 - seg(t, 260, 520);
+        if (bowA > 0) {
+          g.save(); g.translate(from.x, from.y); g.rotate(ang);
+          g.globalCompositeOperation = "lighter"; glow(g, "#b86bff", 20); g.globalAlpha = bowA;
+          g.strokeStyle = "#d29bff"; g.lineWidth = 6; g.beginPath(); g.arc(-U * .02, 0, U * .2, -1.15, 1.15); g.stroke();
+          const sx = Math.cos(1.15) * U * .2 - U * .02, sy = Math.sin(1.15) * U * .2, back = -U * .16 * pull * (1 - snap) + U * .05 * snap * (1 - snap) * 4;
+          g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, -sy); g.lineTo(back, 0); g.lineTo(sx, sy); g.stroke();
+          g.restore(); g.globalCompositeOperation = "source-over"; g.shadowBlur = 0; g.globalAlpha = 1;
+          if (t < 200) arrow(g, from.x + ca * (U * .06 - U * .16 * pull), from.y + sa * (U * .06 - U * .16 * pull), ang, seg(t, 20, 90), .85);
         }
-        // the toxic cloud
-        for (const q of puffs) {
-          const p = seg(t, q.at, q.at + 1100); if (p <= 0 || p >= 1) continue;
-          const d = U * q.d * easeOut(p), r = U * q.r * (.5 + p);
-          radial(g, hitP.x + Math.cos(q.a) * d, hitP.y + Math.sin(q.a) * d * .8 - p * U * .1, r, [[0, `rgba(160,80,240,${.45 * (1 - p)})`], [.6, `rgba(90,200,80,${.2 * (1 - p)})`], [1, "rgba(60,20,120,0)"]]);
+        charge(g, t, from.x, from.y, U, "rgba(184,107,255,A)", 0, 200, 1.1);
+        flash(g, t, 200, "#e6d3ff", .18, 80);
+        // the flight: fast and heavy, with afterimages and a torn trail
+        const fly = seg(t, 200, 330);
+        const tip = (f) => ({ x: lerp(from.x, hitP.x + ca * sink, f), y: lerp(from.y, hitP.y + sa * sink, f) });
+        if (fly > 0 && fly < 1) {
+          const p = tip(easeIn(fly) * .3 + fly * .7);
+          g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+          g.strokeStyle = "rgba(170,90,255,.5)"; g.lineWidth = 26; g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(p.x, p.y); g.stroke();
+          g.strokeStyle = "rgba(125,255,106,.45)"; g.lineWidth = 9; g.stroke();
+          g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.stroke();
+          g.globalCompositeOperation = "source-over";
+          for (const i of ghosts) { const q = tip(Math.max(0, easeIn(fly) * .3 + fly * .7 - (i + 1) * .07)); arrow(g, q.x, q.y, ang, .18 * (4 - i) / 4); }
+          arrow(g, p.x, p.y, ang, 1);
         }
-        impact(g, t, 340, hitP.x, hitP.y, U, ["rgba(184,107,255,A)", "#c98bff", "#7dff6a"], 1.1);
-        flash(g, t, 340, "#c98bff", .25);
+        // the painted poison blooms out of the wound (the drawn cloud if the painting has not loaded)
+        if (bloom && t > 700) {
+          const p = seg(t, 700, 980), out = 1 - seg(t, 1450, 2000), w = U * 1.25 * (.3 + .7 * easeOut(p)) * (1 + .06 * Math.sin(t / 70)), h = w * bloom.height / bloom.width;
+          if (out > 0) {
+            g.save(); g.globalAlpha = .9 * out * seg(t, 700, 780); g.translate(hitP.x, hitP.y); g.drawImage(bloom, -w / 2, -h / 2, w, h);
+            for (const ms of [760, 1120]) { const q = seg(t, ms, ms + 180); if (q > 0 && q < 1) { g.globalCompositeOperation = "lighter"; g.globalAlpha = .5 * (1 - q) * out; g.drawImage(bloom, -w / 2, -h / 2, w, h); } }
+            g.restore();
+          }
+        } else if (t > 700) {
+          for (let i = 0; i < 20; i++) { const p = seg(t, 700 + i * 12, 1700 + i * 12); if (p <= 0 || p >= 1) continue; const a = i * 2.4, d = U * (.1 + .35 * easeOut(p));
+            radial(g, hitP.x + Math.cos(a) * d, hitP.y + Math.sin(a) * d * .8 - p * U * .1, U * (.1 + .12 * p), [[0, `rgba(160,80,240,${.45 * (1 - p)})`], [.6, `rgba(90,200,80,${.2 * (1 - p)})`], [1, "rgba(60,20,120,0)"]]); }
+        }
+        // stuck: a jolt on impact, then it quivers and stays in the portrait
+        if (t >= 330) {
+          const age = t - 330, quiver = Math.sin(age / 22) * .13 * Math.exp(-age / 260), push = U * .025 * Math.exp(-age / 60);
+          const fade = 1 - seg(t, 1700, 2100);
+          const x = hitP.x + ca * (sink + push), y = hitP.y + sa * (sink + push);
+          // the wound: dark, then glowing poison
+          const tox = seg(t, 600, 900) * fade;
+          radial(g, hitP.x, hitP.y, U * (.07 + .09 * tox), [[0, `rgba(20,0,30,${.85 * fade})`], [.5, `rgba(120,40,200,${.55 * tox})`], [1, "rgba(60,20,120,0)"]]);
+          // veins of poison spreading out under the skin
+          g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+          for (const v of veins) {
+            const p = seg(t, v.at, v.at + 380); if (p <= 0) continue;
+            const n = Math.max(1, Math.floor(p * (v.pts.length - 1))), a = .85 * fade * (.6 + .4 * Math.sin(t / 90 + v.w));
+            g.strokeStyle = `rgba(125,255,106,${a})`; g.lineWidth = v.w; glow(g, "#7dff6a", 10);
+            g.beginPath(); g.moveTo(hitP.x, hitP.y); for (let j = 1; j <= n; j++) g.lineTo(hitP.x + v.pts[j].x, hitP.y + v.pts[j].y); g.stroke();
+            g.strokeStyle = `rgba(210,155,255,${a * .7})`; g.lineWidth = v.w * .4; g.stroke();
+          }
+          g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
+          if (fade > 0) {
+            arrow(g, x, y, ang + quiver, fade);
+            // the head is inside: cover it with the wound so the arrow reads as sunk in
+            radial(g, hitP.x + ca * sink * .6, hitP.y + sa * sink * .6, U * .05, [[0, `rgba(30,5,45,${.9 * fade})`], [1, "rgba(30,5,45,0)"]]);
+          }
+        }
+        impact(g, t, 330, hitP.x, hitP.y, U, ["rgba(225,200,255,A)", "#ffffff", "#c98bff"], 1.3);
+        flash(g, t, 330, "#f0e4ff", .35, 120);
+        impact(g, t, 760, hitP.x, hitP.y, U, ["rgba(125,255,106,A)", "#b86bff", "#7dff6a"], .75);
+        impact(g, t, 1120, hitP.x, hitP.y, U, ["rgba(184,107,255,A)", "#7dff6a", "#d29bff"], .5);
+        g.globalCompositeOperation = "lighter"; drawParts(g, t, splinters, { gravity: 300, shape: "streak" }); g.globalCompositeOperation = "source-over";
         drawParts(g, t, splat, { gravity: 600 });
-        drawParts(g, t, bubbles, { gravity: -50, shape: "bubble" });
+        drawParts(g, t, drips, { gravity: 700, shape: "drop" });
+        drawParts(g, t, bubbles, { gravity: -60, shape: "bubble" });
       });
     } },
 
@@ -675,15 +748,54 @@
     humanum_seraphine: { kind: "fall", size: 1.0, col: "rgba(255,236,160,A)" },
     nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)" },
     nereid_ondine: { kind: "travel", size: 1.0, col: "rgba(95,208,230,A)", spin: 9 },
-    elphin_nyxa: { kind: "burst", size: 1.5, col: "rgba(184,107,255,A)" },
+    elphin_nyxa: { kind: "own", size: 1.5, col: "rgba(184,107,255,A)" }, // used inside her drawn move (arrow, then this poison)
     elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2 },
     sylph_zephyra: { kind: "burst", size: 1.6, col: "rgba(220,205,255,A)", spin: .4 },
     sylph_voltaris: { kind: "fall", size: 1.0, col: "rgba(200,180,255,A)" },
     daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
     daemon_karzul: { kind: "rise", size: 1.15, col: "rgba(255,130,40,A)" },
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
-    dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3 }
+    dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX }
   };
+  // v0.185.1 Yusef, "more of a sandy feel and splash": a stream of sand pours from him to the target, a
+  // sandstorm whirls round the glyphs, and when they collapse the sand bursts out in a heavy splash:
+  // grains thrown up and raining down, a fan of spray along the ground and a cloud of dust that drifts off.
+  function sandFX(S, T, U, dir, H) {
+    const from = { x: S.x + dir * U * .25, y: S.y - U * .15 }, SAND = ["#e9c27a", "#d9a85a", "#f3d79a", "#b98a45", "#fff0b8"];
+    const stream = Array.from({ length: 380 }, () => ({ at: rnd(0, H - 180), off: rnd(-1, 1), sp: rnd(.7, 1.3), r: rnd(2, 4.6), col: SAND[Math.floor(Math.random() * SAND.length)] }));
+    const storm = Array.from({ length: 320 }, () => ({ a: rnd(0, TAU), r: rnd(.22, .75), sp: rnd(.6, 1.5), y: rnd(-.45, .45), s: rnd(2, 5), col: SAND[Math.floor(Math.random() * SAND.length)] }));
+    const splash = burstOf(420, { x: T.x, y: T.y, jitter: U * .1, at: H, stagger: 60, angle: -Math.PI / 2, spread: Math.PI * .9, speed: [300, 1100], life: [800, 1400], size: [2.5, 6.5], col: SAND });
+    const spray = burstOf(160, { x: T.x, y: T.y + U * .42, jitter: U * .2, at: H + 20, angle: -Math.PI / 2, spread: 1.5, speed: [400, 900], life: [500, 1000], size: [3, 6], col: SAND });
+    const dust = Array.from({ length: 30 }, (_, i) => ({ a: rnd(0, TAU), d: rnd(.15, .75), r: rnd(.18, .36), at: H + rnd(0, 140), drift: rnd(-.15, .15) }));
+    return (g, t, over) => {
+      const shut = easeIn(seg(t, H - 160, H)), sv = seg(t, 120, 320) * (1 - seg(t, H - 20, H + 120));
+      if (!over) { if (sv > 0) { g.fillStyle = `rgba(120,85,40,${.28 * sv})`; g.fillRect(0, 0, innerWidth, innerHeight); } return; }
+      // the stream of sand, in an arc from Yusef to the target
+      for (const q of stream) {
+        const f = seg(t, q.at, q.at + 320 / q.sp); if (f <= 0 || f >= 1) continue;
+        const e = easeOut(f), cx = lerp(from.x, T.x, .5), cy = Math.min(from.y, T.y) - U * .4;
+        const x = (1 - e) ** 2 * from.x + 2 * (1 - e) * e * cx + e * e * T.x + Math.sin(f * 9 + q.off * 5) * U * .05;
+        const y = (1 - e) ** 2 * from.y + 2 * (1 - e) * e * cy + e * e * T.y + q.off * U * .08;
+        g.globalAlpha = .9 * (1 - f * .3); g.fillStyle = q.col; g.beginPath(); g.arc(x, y, q.r, 0, TAU); g.fill();
+      }
+      // the sandstorm round the glyphs, closing in as they collapse
+      if (sv > 0) for (const q of storm) {
+        const a = q.a + t / 1000 * 5.5 * q.sp, r = U * q.r * (1 - shut * .85);
+        const x = T.x + Math.cos(a) * r, y = T.y + q.y * U * (1 - shut) + Math.sin(a) * r * .32;
+        g.globalAlpha = .75 * sv; g.strokeStyle = q.col; g.lineWidth = q.s; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.sin(a) * q.s * 4, y + Math.cos(a) * q.s * 1.3); g.stroke();
+      }
+      g.globalAlpha = 1;
+      // the dust cloud after the splash
+      for (const q of dust) {
+        const p = seg(t, q.at, q.at + 1200); if (p <= 0 || p >= 1) continue;
+        const d = U * q.d * easeOut(p);
+        radial(g, T.x + Math.cos(q.a) * d + q.drift * U * p, T.y + Math.sin(q.a) * d * .5 + U * (.15 - .25 * p), U * q.r * (.6 + p), [[0, `rgba(214,170,100,${.75 * (1 - p)})`], [.6, `rgba(170,125,65,${.4 * (1 - p)})`], [1, "rgba(150,110,60,0)"]]);
+      }
+      drawParts(g, t, splash, { gravity: 1300, drag: .8 });
+      drawParts(g, t, spray, { gravity: 1600, shape: "streak" });
+    };
+  }
   const sprites = {};
   // The paintings are glow on black. Once loaded, black becomes see-through (alpha = brightest channel,
   // colour divided back out) so the effect sits over the close-up like light, not a dark box.
@@ -715,7 +827,13 @@
     const P = PAINT[id], im = sprites[id].cv, H = hits[0][0];
     const W0 = im.width, H0 = im.height, w = U * P.size, h = w * H0 / W0;
     const last = hits[hits.length - 1][0];
-    run(layer, last + 1000, k, (g, t) => {
+    const extra = P.extra ? P.extra(S, T, U, dir, H) : null;
+    run(layer, last + (extra ? 1400 : 1000), k, (g, t) => {
+      if (extra) { g.save(); extra(g, t, false); g.restore(); }
+      g.save(); paint(g, t); g.restore();
+      if (extra) { g.save(); extra(g, t, true); g.restore(); }
+    });
+    function paint(g, t) {
       charge(g, t, S.x + dir * U * .2, S.y - U * .2, U, P.col, Math.max(0, H - 320), H - 120, 1.2);
       let x = T.x, y = T.y, sc = 1, a = 1, rot = 0, clipTop = 0, clipBottom = 1;
       if (P.kind === "travel") {
@@ -752,7 +870,7 @@
       g.restore();
       for (const [ms, pw] of hits) if (pw >= .8) impact(g, t, ms, T.x, T.y, U, [P.col, "#ffffff", "#ffffff"], .8 * pw);
       flash(g, t, H, "#ffffff", .25);
-    });
+    }
   }
   if (artMode() === "painted") Object.keys(PAINT).forEach(spriteOf);
 
@@ -770,14 +888,14 @@
       const dir = T.x >= S.x ? 1 : -1;
       const im = artMode() === "painted" ? spriteOf(id) : null;
       try {
-        if (im && im.ready && im.cv) playPainted(layer, id, S, T, U, dir, k, m.hits);
+        if (im && im.ready && im.cv && PAINT[id].kind !== "own") playPainted(layer, id, S, T, U, dir, k, m.hits);
         else m.play(layer, S, T, U, dir, k);
       } catch (e) { console.warn("Leader strike:", e); }
       const snd = window.CornSoundMotion;
       snd?.play?.(`ls_${id}_start`, 0, 1);
-      for (const [ms, power] of m.hits) {
+      for (const [ms, power, sound] of m.hits) {
         setTimeout(() => shake(layer, power), ms * k);
-        snd?.play?.(`ls_${id}_hit`, (ms * k) / 1000, Math.min(1.4, power));
+        snd?.play?.(`ls_${id}_${sound || "hit"}`, (ms * k) / 1000, Math.min(1.4, power));
       }
       const first = m.hits.find(([, p]) => p >= .8) || m.hits[0];
       return Math.round(first[0] * k);
