@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.171.1 — Bolder Mana Wells, solid stone edges
+
+- **Mana Wells (2D)** are bigger and easier to spot: a taller stone well with standing stones
+  and glowing runes, a larger gem with a halo, a purple glow round the tile and a heavier rim.
+  The "+1 Mana" label sits below the well, and the old small "+1" marker is gone.
+- **3D board:** the stone hexes at the edge are now cut to shape and solid, with worn bevelled
+  edges, instead of looking hollow, and every stone has its own cracks, lichen and shade.
+- New tile and Three.js files keep their addresses between versions, so they stay cached.
+
 ## v0.171.0 — Painted board tiles and the 3D stone board
 
 **New board look (2D).**

@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.171.0";
+  const VERSION = "0.171.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2076,7 +2076,7 @@
       <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${stats}${saga}</div>
       <div class="hr-c-text">${esc(c.text || "")}</div>${enchLine}${extra}</div></button>`;
   }
-  // v0.171.0: look before you pick. Tapping a card in the draft, a card reward or the Merchant
+  // v0.171.1: look before you pick. Tapping a card in the draft, a card reward or the Merchant
   // shows it in full in a preview; "Add to deck" (or tapping it again) takes it.
   let pick = null; // { key, id, kind, value }
   const KW_NAMES = { FirstStrike: "First Strike", AuraShield: "Aura: Shield", SlayerHeal: "Slayer: Heal" };

@@ -1,4 +1,4 @@
-// v0.171.0 — painted board tiles (2D and 3D).
+// v0.171.1 — painted board tiles (2D and 3D).
 //
 // Each terrain has a clear palette colour with a painting laid over it for detail (four
 // variants per terrain, picked per hex), soft blends where terrain changes, embers and flames
@@ -256,27 +256,40 @@
           mk("linearGradient", "tt_wbeam", { x1: "0", y1: "1", x2: "0", y2: "0" }, [["0", "#d8c2ff", "0.75"], ["1", "#d8c2ff", "0"]]);
         }
         const k = HEX_SIZE;
-        marks.appendChild(hexPoly(c, { fill: "url(#tt_wg)" }));
-        marks.appendChild(el("polygon", { points: corners(c).map((p) => `${c.x + (p.x - c.x) * 0.78},${c.y + (p.y - c.y) * 0.78}`).join(" "), fill: "none", stroke: "#f2c94c", "stroke-width": 1.2, "stroke-opacity": 0.6, "stroke-dasharray": "3 3" }));
+        if (!defs.querySelector("#tt_whalo")) {
+          const hg = el("radialGradient", { id: "tt_whalo" });
+          [["0", "#ffffff", 0.95], ["0.25", "#c9f3ff", 0.7], ["1", "#8f6bff", 0]].forEach(([o, c2, op]) => hg.appendChild(el("stop", { offset: o, "stop-color": c2, "stop-opacity": op })));
+          defs.appendChild(hg);
+        }
+        marks.appendChild(hexPoly(c, { fill: "url(#tt_wg)", class: "tt-wground" }));
+        marks.appendChild(el("polygon", { points: corners(c).map((p) => `${c.x + (p.x - c.x) * 0.84},${c.y + (p.y - c.y) * 0.84}`).join(" "), fill: "none", stroke: "#f2c94c", "stroke-width": 1.4, "stroke-opacity": 0.7, "stroke-dasharray": "4 3" }));
         const g = el("g", { transform: upRot(c), class: "tt-well" });
-        const cx = c.x, cy = c.y + 0.2 * k, rx = 0.5 * k, ry = 0.2 * k, hgt = 0.17 * k;
-        g.appendChild(el("ellipse", { cx: cx + 0.06 * k, cy: cy + hgt + 0.06 * k, rx: rx * 1.1, ry: ry * 1.1, fill: "#000", "fill-opacity": "0.4" }));
+        const cx = c.x, cy = c.y + 0.04 * k, rx = 0.6 * k, ry = 0.24 * k, hgt = 0.22 * k; // high enough that the +1 Mana label sits below it
+        // standing stones behind the well, with glowing rune caps
+        const stone = (sx, sy, sh) => {
+          g.appendChild(el("path", { d: `M${sx - 0.06 * k},${sy} L${sx - 0.05 * k},${sy - sh} L${sx + 0.05 * k},${sy - sh - 0.02 * k} L${sx + 0.06 * k},${sy} Z`, fill: "url(#tt_wside)", stroke: "#2e271e", "stroke-width": 0.7 }));
+          g.appendChild(el("rect", { x: sx - 0.025 * k, y: sy - sh + 0.05 * k, width: 0.05 * k, height: 0.07 * k, rx: 0.01 * k, fill: "#d9c2ff", class: "tt-rune" }));
+        };
+        stone(cx - 0.62 * k, cy - 0.02 * k, 0.4 * k); stone(cx + 0.62 * k, cy - 0.02 * k, 0.4 * k);
+        stone(cx - 0.36 * k, cy - 0.2 * k, 0.36 * k); stone(cx + 0.36 * k, cy - 0.2 * k, 0.36 * k);
+        g.appendChild(el("ellipse", { cx: cx + 0.06 * k, cy: cy + hgt + 0.06 * k, rx: rx * 1.08, ry: ry * 1.08, fill: "#000", "fill-opacity": "0.45" }));
         g.appendChild(el("path", { d: `M${cx - rx},${cy} L${cx - rx},${cy + hgt} A${rx},${ry} 0 0 0 ${cx + rx},${cy + hgt} L${cx + rx},${cy} Z`, fill: "url(#tt_wside)" }));
-        for (let i = 1; i < 6; i++) { const x = cx - rx + (2 * rx * i) / 6; const yb = cy + hgt + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)); g.appendChild(el("line", { x1: x, y1: cy + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)), x2: x, y2: yb, stroke: "#2e271e", "stroke-opacity": "0.5", "stroke-width": 0.8 })); }
-        g.appendChild(el("path", { d: `M${cx - rx},${cy + hgt * 0.5} A${rx},${ry} 0 0 0 ${cx + rx},${cy + hgt * 0.5}`, fill: "none", stroke: "#2e271e", "stroke-opacity": "0.45", "stroke-width": 0.8 }));
-        g.appendChild(el("ellipse", { cx, cy, rx, ry, fill: "url(#tt_wstone)", stroke: "#4a4033", "stroke-width": 0.8 }));
-        g.appendChild(el("ellipse", { cx, cy: cy + 0.01 * k, rx: rx * 0.78, ry: ry * 0.72, fill: "url(#tt_wpool)", class: "tt-pool" }));
-        g.appendChild(el("path", { d: `M${cx - rx * 0.5},${cy} L${cx - 0.07 * k},${cy - 0.8 * k} L${cx + 0.07 * k},${cy - 0.8 * k} L${cx + rx * 0.5},${cy} Z`, fill: "url(#tt_wbeam)", style: "mix-blend-mode:screen", class: "tt-beam" }));
-        const gy = cy - 0.55 * k;
+        for (let i = 1; i < 7; i++) { const x = cx - rx + (2 * rx * i) / 7; const yy = ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)); g.appendChild(el("line", { x1: x + (i % 2 ? 0 : 0), y1: cy + yy + (i % 2 ? hgt * 0.5 : 0), x2: x, y2: cy + yy + (i % 2 ? hgt : hgt * 0.5), stroke: "#2e271e", "stroke-opacity": "0.55", "stroke-width": 0.9 })); }
+        g.appendChild(el("path", { d: `M${cx - rx},${cy + hgt * 0.5} A${rx},${ry} 0 0 0 ${cx + rx},${cy + hgt * 0.5}`, fill: "none", stroke: "#2e271e", "stroke-opacity": "0.5", "stroke-width": 0.9 }));
+        g.appendChild(el("ellipse", { cx, cy, rx, ry, fill: "url(#tt_wstone)", stroke: "#4a4033", "stroke-width": 1 }));
+        g.appendChild(el("ellipse", { cx, cy: cy + 0.012 * k, rx: rx * 0.78, ry: ry * 0.72, fill: "url(#tt_wpool)", class: "tt-pool" }));
+        g.appendChild(el("path", { d: `M${cx - rx * 0.55},${cy} L${cx - 0.1 * k},${cy - 0.8 * k} L${cx + 0.1 * k},${cy - 0.8 * k} L${cx + rx * 0.55},${cy} Z`, fill: "url(#tt_wbeam)", style: "mix-blend-mode:screen", class: "tt-beam" }));
+        const gy = cy - 0.5 * k;
+        g.appendChild(el("circle", { cx, cy: gy, r: 0.34 * k, fill: "url(#tt_whalo)", style: "mix-blend-mode:screen", class: "tt-beam" }));
         const gem = el("g", { class: "tt-gem" });
-        gem.appendChild(el("ellipse", { cx, cy: cy + 0.01 * k, rx: 0.12 * k, ry: 0.04 * k, fill: "#1b0f38", "fill-opacity": "0.45" }));
-        const T = { x: cx, y: gy - 0.24 * k }, R = { x: cx + 0.14 * k, y: gy - 0.06 * k }, B = { x: cx, y: gy + 0.22 * k }, L = { x: cx - 0.14 * k, y: gy - 0.06 * k }, M = { x: cx + 0.02 * k, y: gy - 0.06 * k };
+        const gs = 1.3;
+        const T = { x: cx, y: gy - 0.24 * k * gs }, R = { x: cx + 0.14 * k * gs, y: gy - 0.06 * k * gs }, B = { x: cx, y: gy + 0.22 * k * gs }, L = { x: cx - 0.14 * k * gs, y: gy - 0.06 * k * gs }, M = { x: cx + 0.02 * k * gs, y: gy - 0.06 * k * gs };
         const tri = (a2, b2, c2, f) => gem.appendChild(el("polygon", { points: `${a2.x},${a2.y} ${b2.x},${b2.y} ${c2.x},${c2.y}`, fill: f }));
-        tri(T, L, M, "#d9f7ff"); tri(T, M, R, "#8fe4ff"); tri(L, B, M, "#5cc8f0"); tri(M, B, R, "#2f8fc4");
-        gem.appendChild(el("polygon", { points: `${T.x},${T.y} ${R.x},${R.y} ${B.x},${B.y} ${L.x},${L.y}`, fill: "none", stroke: "#fff6c8", "stroke-width": 1.2 }));
+        tri(T, L, M, "#e6fbff"); tri(T, M, R, "#8fe4ff"); tri(L, B, M, "#5cc8f0"); tri(M, B, R, "#2f8fc4");
+        gem.appendChild(el("polygon", { points: `${T.x},${T.y} ${R.x},${R.y} ${B.x},${B.y} ${L.x},${L.y}`, fill: "none", stroke: "#fff6c8", "stroke-width": 1.5 }));
         g.appendChild(gem);
         marks.appendChild(g);
-        marks.appendChild(hexPoly(c, { fill: "none", stroke: rim, "stroke-width": 3.2, class: holder ? "tt-wrim held" : "tt-wrim" }));
+        marks.appendChild(hexPoly(c, { fill: "none", stroke: rim, "stroke-width": 4.2, class: holder ? "tt-wrim held" : "tt-wrim" }));
       }
     }
     art.appendChild(fills);
@@ -315,7 +328,7 @@
   const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
   window.CornTilesTest = { tex3d, refresh, mode: MODE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
   const st = document.createElement("style");
-  st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important}";
+  st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important} body.tiles-test .mana-well-marker-v061{display:none!important} body.tiles-test .tt-wground{filter:drop-shadow(0 0 7px rgba(165,123,255,.85))} body.tiles-test .tt-rune{filter:drop-shadow(0 0 3px #b48cff);animation:tt-wpulse 2.2s ease-in-out infinite}";
   document.head.appendChild(st);
   document.body.classList.add("tiles-test");
 })();

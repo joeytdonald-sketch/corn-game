@@ -1,4 +1,4 @@
-// v0.171.0 — 3D board (test).
+// v0.171.1 — 3D board (test).
 //
 // A 3D view of the same board, drawn with Three.js (vendor/three.module.min.js, MIT). Off by
 // default: Settings → "3D board (test)", the 3D button by the board, or ?board3d=1.
@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.171.0";
+  const VERSION = "0.171.1";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -93,7 +93,7 @@
   // ---- startup --------------------------------------------------------------------------------
   function loadThree() {
     if (THREE) return Promise.resolve(THREE);
-    loading ||= import(new URL(`vendor/three.module.min.js?v=${VERSION}`, document.baseURI).href).then((m) => (THREE = m));
+    loading ||= import(new URL(`vendor/three.module.min.js?v=r170`, document.baseURI).href).then((m) => (THREE = m));
     return loading;
   }
   async function start() {
@@ -131,7 +131,6 @@
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, matchMedia("(max-width: 900px)").matches ? 1.5 : 2));
     renderer.shadowMap.enabled = true;
-    renderer.localClippingEnabled = true; // stone hexes are sliced off at the rune band
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -449,7 +448,7 @@
         g.fillStyle = rg; g.fillRect(0, 0, 512, 512);
         campTex.needsUpdate = true;
       };
-      img.src = `assets/tiles/tile_encampment_2.webp?v=${VERSION}`;
+      img.src = `assets/tiles/tile_encampment_2.webp?v=0.171.0`;
     }
     const tentM = new THREE.MeshStandardMaterial({ color: "#d9cbb0", roughness: 0.9 });
     const poleM = new THREE.MeshStandardMaterial({ color: "#5a3d22" });
@@ -675,28 +674,60 @@
       if (hexInside(w.x, -w.z, r0 + 1.0, 0)) spots.push({ w, q, r });
     }
     if (spots.length) {
-      const hexTex = stoneCanvas(512, 19, "#8b8f95", { cracks: 5, lichen: 14 });
-      // a worn bevel line round each stone
-      const hg = hexTex.g; hg.strokeStyle = "rgba(235,238,242,.25)"; hg.lineWidth = 10; hg.beginPath();
-      for (let k = 0; k <= 6; k++) { const th = k * Math.PI / 3, x = 256 + Math.sin(th) * 236, y = 256 - Math.cos(th) * 236; k ? hg.lineTo(x, y) : hg.moveTo(x, y); } hg.stroke();
-      const hexMap = new THREE.CanvasTexture(hexTex.cv); hexMap.colorSpace = THREE.SRGBColorSpace;
-      const geo = new THREE.CylinderGeometry(0.95, 0.99, 0.12, 6);
-      // CylinderGeometry's top cap uses a circle UV: good enough for one stone per hex
-      const clip = [];
-      const aEdge = (r0 - 0.02) * Math.cos(Math.PI / 6);
-      for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3; clip.push(new THREE.Plane(new THREE.Vector3(-Math.sin(th), 0, Math.cos(th)), aEdge)); }
-      const mat = new THREE.MeshStandardMaterial({ map: hexMap, bumpMap: hexMap, bumpScale: 1.4, color: "#ffffff", roughness: 0.95, clippingPlanes: clip, clipShadows: true, side: THREE.DoubleSide });
-      const inst = new THREE.InstancedMesh(geo, mat, spots.length);
-      const m4 = new THREE.Matrix4(), col = new THREE.Color(), qn = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3();
-      spots.forEach((sp, i) => {
-        const hgt = 0.1 + rr() * 0.05;
-        e.set((rr() - 0.5) * 0.02, 0, (rr() - 0.5) * 0.02); qn.setFromEuler(e); sc.set(1, hgt / 0.12, 1);
-        ps.set(sp.w.x, 0.015 + hgt / 2, sp.w.z);
-        m4.compose(ps, qn, sc); inst.setMatrixAt(i, m4);
-        const v = 0.78 + rr() * 0.22; col.setRGB(v * 0.97, v * 0.99, v * 1.03); inst.setColorAt(i, col);
-      });
-      inst.castShadow = true; inst.receiveShadow = true;
-      grp.add(inst);
+      // Each stone is its hex cut to the band (a real cut, so edge stones are solid), with a
+      // worn bevel, its own patch of a big stone texture and its own tint; all merged into one mesh.
+      const big = stoneCanvas(1024, 19, "#8b8f95", { cracks: 26, lichen: 36 });
+      const stoneMap = new THREE.CanvasTexture(big.cv); stoneMap.colorSpace = THREE.SRGBColorSpace;
+      stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping; stoneMap.anisotropy = 4;
+      const aEdge = (r0 - 0.03) * Math.cos(Math.PI / 6);
+      const cutPoly = (pts) => {
+        let out = pts;
+        for (let k = 0; k < 6 && out.length; k++) {
+          const th = Math.PI / 6 + k * Math.PI / 3, nx = Math.sin(th), ny = Math.cos(th);
+          const d = (p) => p[0] * nx + p[1] * ny - aEdge, src = out; out = [];
+          for (let i = 0; i < src.length; i++) {
+            const A = src[i], B = src[(i + 1) % src.length], da = d(A), db = d(B);
+            if (da <= 0) out.push(A);
+            if ((da <= 0) !== (db <= 0)) { const t = da / (da - db); out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t]); }
+          }
+        }
+        return out;
+      };
+      const area = (pts) => { let s2 = 0; for (let i = 0; i < pts.length; i++) { const A = pts[i], B = pts[(i + 1) % pts.length]; s2 += A[0] * B[1] - B[0] * A[1]; } return s2 / 2; };
+      const P = [], N = [], U = [], C = [];
+      const col = new THREE.Color();
+      for (const sp of spots) {
+        const R = 0.955, hex = [];
+        for (let k = 0; k < 6; k++) { const th = k * Math.PI / 3; hex.push([sp.w.x + Math.sin(th) * R, -(sp.w.z + Math.cos(th) * R)]); }
+        let poly = cutPoly(hex);
+        if (poly.length < 3) continue;
+        if (area(poly) < 0) poly = poly.reverse();
+        if (Math.abs(area(poly)) < 0.05) continue;
+        const sh = new THREE.Shape(poly.map(([x, y]) => new THREE.Vector2(x, y)));
+        const hgt = 0.07 + rr() * 0.05;
+        const g2 = new THREE.ExtrudeGeometry(sh, { depth: hgt, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+        g2.rotateX(-Math.PI / 2); g2.translate(0, 0.015, 0);
+        const pos = g2.attributes.position, nor = g2.attributes.normal;
+        const ox = rr() * 7, oz = rr() * 7, rot = rr() * 6.283, cs = Math.cos(rot), sn = Math.sin(rot), sc2 = 1 / 3.6;
+        const v = 0.8 + rr() * 0.2, warm = (rr() - 0.5) * 0.06; col.setRGB(v * (0.98 + warm), v * 0.99, v * (1.02 - warm));
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          P.push(x, y, z); N.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+          const lx = x - sp.w.x, lz = z - sp.w.z;
+          U.push((lx * cs - lz * sn) * sc2 + ox + y * 0.6, (lx * sn + lz * cs) * sc2 + oz);
+          C.push(col.r, col.g, col.b);
+        }
+        g2.dispose();
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(P, 3));
+      geo.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(U, 2));
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(C, 3));
+      const mat = new THREE.MeshStandardMaterial({ map: stoneMap, bumpMap: stoneMap, bumpScale: 1.4, vertexColors: true, roughness: 0.95 });
+      const stones = new THREE.Mesh(geo, mat);
+      stones.castShadow = true; stones.receiveShadow = true;
+      grp.add(stones);
     }
     return grp;
   }
