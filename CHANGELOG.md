@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.179.0 — Screen tests, and the board stops moving house
+
+A redraw now takes about 16–17 ms, down from 23–24 ms in v0.178.0 (measured by the new screen tests on a fast Mac). Nothing should look or play differently: the new screen tests check that across 12 scenes.
+
+- **New: screen tests** (`tests/screen.html`, run like the rules tests). They play a fixed, seeded script of 12 scenes in the real game: 2-player hotseat, selecting and moving, hand cards, both turns, a narrow window, an upright phone-sized window and a 4-player match. For each scene they check every visible panel's position, size and text, the board's contents and the Command Rail order against a saved baseline, and time the redraws. They also time a whole bot turn.
+- **The board stays put.** On every redraw, three old layout layers (v0.77, v0.80, v0.81) moved the whole board (about 5,700 elements) between two containers and back, twice. Now each leaves it alone when it is already in the board area.
+- **No layout read for piece angles.** The board pieces worked out their on-screen angle with a call that forced the browser to lay out the page mid-redraw; it now reads the angle from the board's own rotation.
+- **Hidden panels skip their work.** The old leader bars, the old unit inspect panels and the side info panels were rebuilt on every redraw while hidden (one of them three times). They now update only when they can be seen, and both layout switches redraw as they change.
+
 ## v0.178.0 — Leaner redraws
 
 A redraw now takes about 26 ms, down from 41 ms in v0.177.0 and 29 ms in v0.177.1 (measured on a fast Mac). Nothing should look or play differently.

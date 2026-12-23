@@ -9201,6 +9201,9 @@ function v063EnsureLeaderHealthBars() {
 }
 
 function v063UpdateLeaderHealthBars() {
+  // v0.179: the v0.64 bars replace these and hide them on every render, so
+  // once they exist there is nothing to show here.
+  if (document.getElementById("leaderHealthBarsV064")) return;
   const panel = v063EnsureLeaderHealthBars();
   const p1 = v063Leader("P1");
   const p2 = v063Leader("P2");
@@ -9334,7 +9337,12 @@ function v064UpdateLeaderHealthBars() {
   const center = state.winner
     ? `Winner: ${escapeHtml(state.winner)}`
     : "Victory: reduce enemy Leader to 0";
-  panel.innerHTML = `
+  // v0.179: in the wide board-first layout and on upright phones these bars sit
+  // in #cg77Top, which is hidden (the leader banners show the same thing).
+  // Both layouts redraw when they switch off, so the bars are filled then.
+  const topHidden = panel.parentElement?.id === "cg77Top"
+    && (document.body.classList.contains("bf-wide") || document.documentElement.classList.contains("pl-portrait"));
+  if (!topHidden || !panel.children.length) panel.innerHTML = `
     ${v063LeaderCardHtml("P1")}
     <div class="v063-victory-label">${center}</div>
     ${v063LeaderCardHtml("P2")}
@@ -12218,6 +12226,8 @@ function v072BestEnemyInspect() {
 }
 
 function v072UpdateInspectPanels() {
+  // v0.179: the v0.80 board shell hides these panels on every render.
+  if (document.getElementById("cg80BoardCore")) return;
   const { left, right } = v072EnsureInspectPanels();
   const friendly = v072BestFriendlyInspect();
   const enemy = v072BestEnemyInspect();
@@ -13476,7 +13486,10 @@ function v077EnsureShell() {
   // Board-only elements.
   ["winnerBanner", "boardSvg", "message", "friendlyInspectPanelV072", "enemyInspectPanelV072", "boardEndTurnV072", "winHelperV072"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) v077Move(el, board);
+    // v0.179: v080EnsurePreciseBoardShell moves some of these one level deeper
+    // (into #cg80BoardCore). Moving them back here every render re-parented
+    // the whole board SVG (~5,700 nodes) twice per redraw.
+    if (el && !board.contains(el)) v077Move(el, board);
   });
 
   // Hand dock.
@@ -14064,10 +14077,16 @@ function v080EnemyUnit() {
 function v080UpdateSidePanels() {
   const shell = v080EnsurePreciseBoardShell();
   if (!shell) return;
+  // v0.179: hidden in the wide board-first layout (which redraws when it
+  // switches off); elsewhere only rewritten when the text changes, since three
+  // layers call this on each render.
+  if (document.body.classList.contains("bf-wide") && shell.friendly.children.length) return;
   const friendly = v080FriendlyUnit();
   const enemy = v080EnemyUnit();
-  shell.friendly.innerHTML = v080UnitPanelHtml(friendly, "Friendly", "Select a friendly piece to inspect stats, status, and abilities.");
-  shell.enemy.innerHTML = v080UnitPanelHtml(enemy, "Enemy", "Click or hover an enemy piece to inspect stats, status, and abilities.");
+  const fHtml = v080UnitPanelHtml(friendly, "Friendly", "Select a friendly piece to inspect stats, status, and abilities.");
+  const eHtml = v080UnitPanelHtml(enemy, "Enemy", "Click or hover an enemy piece to inspect stats, status, and abilities.");
+  if (shell.friendly.__v179Html !== fHtml) { shell.friendly.innerHTML = fHtml; shell.friendly.__v179Html = fHtml; }
+  if (shell.enemy.__v179Html !== eHtml) { shell.enemy.innerHTML = eHtml; shell.enemy.__v179Html = eHtml; }
 }
 
 function v080MoveThreatAndCombat() {
@@ -14290,7 +14309,10 @@ function v081RestoreBoardBaseLayer() {
   if (!svgEl) svgEl = document.querySelector("svg#boardSvg, .board-panel svg, #cg80BoardCore svg");
   if (svgEl) {
     svgEl.id = "boardSvg";
-    v081Move(svgEl, board, true);
+    // v0.179: a later v0.80 step puts the SVG back into #cg80BoardCore, so
+    // leave it wherever it is inside the board (this round trip re-parented
+    // ~5,700 nodes twice per redraw).
+    if (!board.contains(svgEl)) v081Move(svgEl, board, true);
     svgEl.style.display = "block";
     svgEl.style.visibility = "visible";
     svgEl.style.opacity = "1";
@@ -14303,7 +14325,7 @@ function v081RestoreBoardBaseLayer() {
   // Move functional board controls back onto the board layer.
   ["winnerBanner", "message", "boardEndTurnV072", "winHelperV072"].forEach(id => {
     const el = document.getElementById(id);
-    if (el) v081Move(el, board);
+    if (el && !board.contains(el)) v081Move(el, board);
   });
 
   return { board, svgEl };

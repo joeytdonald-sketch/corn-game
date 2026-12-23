@@ -189,9 +189,21 @@
   // ---- geometry -------------------------------------------------------
 
   // The rotation (degrees) of the board group as seen on screen.
+  // v0.179: worked out from the transform attributes up to the <svg> instead of
+  // getCTM(), which forced a page layout in the middle of each redraw. Same
+  // result (checked on every hex and piece in both board orientations).
   function screenAngle(node) {
-    const m = node.getCTM?.();
-    if (!m) return 0;
+    const chain = [];
+    for (let n = node; n && n.nodeName !== "svg"; n = n.parentNode) chain.push(n);
+    let m = new DOMMatrix();
+    for (let i = chain.length - 1; i >= 0; i--) {
+      const list = chain[i].transform?.baseVal;
+      if (!list) continue;
+      for (let j = 0; j < list.numberOfItems; j++) {
+        const t = list.getItem(j).matrix;
+        m = m.multiply(new DOMMatrix([t.a, t.b, t.c, t.d, t.e, t.f]));
+      }
+    }
     return Math.atan2(m.b, m.a) * 180 / Math.PI;
   }
 
