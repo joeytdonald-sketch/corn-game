@@ -12,28 +12,6 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.170.0 — 3D board (test)
-
-A first look at the board in 3D, with miniatures and battle animations. Off unless you turn it
-on: the **3D board (test)** button at the board's bottom-left, Settings → "3D board (test)", or
-`?board3d=1`. The rules don't change; it's another view of the same match.
-
-- **Board:** raised hex tiles with their terrain art, trees on Forest, rocks on Mountain, low
-  Water and Flood, and Mana Wells with a spinning crystal and a ring in the controller's colour.
-  Move, attack, spawn, spell and range highlights are copied from the 2D board.
-- **Humanum miniatures** on one shared skeleton: helmet with plume, tabard and back panel in the
-  owner's colour, a shield painted with the card's art, a sword for melee and a bow for ranged
-  Units. Leaders are bigger, crowned and caped. Attack and Health float above each figure.
-  Other factions get a plain robed stand-in for now.
-- **Animations:** idle breathing, a marching hop per tile, a sword swing and lunge (or a bow shot
-  with an arrow), a counter-swing when the defender hits back, a hit flash with knockback and a
-  damage number, a heal glow, a topple-and-fade death, a rise from the ground for new Units, and a
-  cast (the caster raises its arms and light falls on the target).
-- **Camera:** behind your own zone and fitted to the board. Drag to turn it, scroll to zoom,
-  double-click to reset. Clicking a figure or tile does what clicking it on the 2D board does.
-- Three.js (MIT, vendor/three.module.min.js, r170) is loaded only when the 3D board is on.
-- Not yet: phone layout; online guests see moves, hits and deaths but not the attack swings.
-
 ## v0.169.1 — Look before you pick in Harvest Run
 
 - In a Harvest Run, tapping a card in the starting draft, a card reward or the Merchant no
