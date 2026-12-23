@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.173.1 — Centred Harvest Run start zones
+
+- On Harvest Run boards the start zones sat off the middle row: yours low on one side, the enemy's high
+  on the other. Each zone now sits on the board's centre line.
+  - On radius 3 boards the 3/2/1 zone slides straight in.
+  - On radius 4 (the default and daily run) and radius 6, a 3-wide row can't be centred, so the zone
+    is a 7-hex cluster with the Leader starting in its middle.
+- Normal matches (radius 5) are unchanged.
+
 ## v0.173.0 — Stone UI, part two
 
 Two more Midjourney pieces in `assets/ui/`: a card back (carved slate, a gold ear of corn in a hexagon)

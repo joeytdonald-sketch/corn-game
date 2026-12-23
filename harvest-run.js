@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.173.0";
+  const VERSION = "0.173.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1313,8 +1313,25 @@
       const R = fightRadius();
       const coopLayout = (n ?? msSeatCount()) === 3 && typeof msCoopLayout === "function" && msCoopLayout();
       if (!R || ((n ?? msSeatCount()) !== 2 && !coopLayout)) return cells;
-      const d = 5 - R;
-      return cells.map((h) => (owner === "P1" || (coopLayout && owner === "P3") ? { q: h.q + d, r: h.r - d } : owner === "P2" ? { q: h.q - d, r: h.r + d } : h));
+      const p1Side = owner === "P1" || (coopLayout && owner === "P3");
+      if (!p1Side && owner !== "P2") return cells;
+      const flip = (list) => (p1Side ? list : list.map((h) => ({ q: -h.q, r: -h.r })));
+      // v0.173.1: keep each zone on the board's centre line (screen x = 0 means q + r/2 = 0).
+      // On an odd radius (3) the 3/2/1 triangle slides straight in: two rows in per two rings
+      // smaller, half as many columns across. On an even radius (4, 6) the edge-side rows sit half
+      // a hex off the centre line, so no 3-wide row can be centred: the zone becomes the 7-hex
+      // cluster around the centre-line hex two rows off the edge, Leader in the middle (last).
+      if (R % 2 === 1) {
+        const dr = R - 5, dq = (5 - R) / 2;
+        return flip(msOriginalP1ZoneCells().map((h) => ({ q: h.q + dq, r: h.r + dr })));
+      }
+      const cr = R + 2, cq = -cr / 2;
+      return flip([
+        { q: cq, r: cr - 1 }, { q: cq + 1, r: cr - 1 },
+        { q: cq - 1, r: cr }, { q: cq + 1, r: cr },
+        { q: cq - 1, r: cr + 1 }, { q: cq, r: cr + 1 },
+        { q: cq, r: cr }
+      ]);
     };
   }
   function clearZoneCache() {
