@@ -989,6 +989,17 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  test("v0.180.3", "Threat preview: a Unit keeps 1 AP to attack, so Move 2 reaches 1 step + its range", (g) => {
+    const state = scene();
+    const foe = unit("P2", C, { move: 2, range: 1 });
+    const near = unit("P1", { q: 2, r: 0 });
+    const far = unit("P1", { q: -3, r: 0 });
+    for (const h of [C, { q: 1, r: 0 }, { q: 2, r: 0 }, { q: -1, r: 0 }, { q: -2, r: 0 }, { q: -3, r: 0 }]) state.terrain[`${h.q},${h.r}`] = "Plains";
+    const by = (u) => { const d = W.v069ThreatDataForCell(u.pos); return [...d.attack, ...d.moveAttack].some((x) => x.id === foe.id); };
+    g.eq(by(near), true, "2 tiles away: step 1, attack");
+    g.eq(by(far), false, "3 tiles away: out of reach (it needs 1 AP left to attack)");
+  });
+
   test("v0.180.2", "X Spells: the player chooses X; left alone it spends all your Mana", (g) => {
     const state = scene();
     const caster = unit("P1", C);

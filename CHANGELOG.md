@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.3 — Threat arrows only flag Units the enemy can really reach
+
+The bot's red dashed attack arrows (and the Danger overlay, which reads the same threat data)
+flagged Units one tile out of reach. The reach check let an enemy spend all its AP walking and still
+attack, but attacking costs 1 AP: a Move 2 Unit reaches 1 step plus its range, not 2. It now keeps
+1 AP for the attack. New rules test (118).
+
 ## v0.180.2 — Choose X for X Spells
 
 X Spells (War Council, Crushing Tide, Lifebloom) no longer always spend all your Mana. While one is

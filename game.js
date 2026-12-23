@@ -8537,7 +8537,9 @@ function v069ThreatDataForCell(h) {
       data.reactive.push({ id: unit.id, name: unit.name, owner: unit.owner, range, attack: attackValue(unit) });
     }
 
-    const reachable = v069ReachableTilesForPreview(unit, unit.move || unit.remainingAP || 0);
+    // v0.180.3: attacking costs 1 AP, so a Unit can only walk with what's left after keeping
+    // 1 for the attack (playtest: Units one tile out of reach were flagged as threatened).
+    const reachable = v069ReachableTilesForPreview(unit, Math.max(0, (Number(unit.move || unit.remainingAP) || 0) - 1));
     if (reachable.some(r => distance(r, h) <= range)) {
       if (distance(unit.pos, h) > range) {
         data.moveAttack.push({ id: unit.id, name: unit.name, owner: unit.owner, range, attack: attackValue(unit) });
