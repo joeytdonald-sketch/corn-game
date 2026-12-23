@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.173.1";
+  const VERSION = "0.174.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2540,6 +2540,23 @@
     2: { art: SCENE("hr_event_mill"), title: "The Deeper Fields", text: "The corn goes quiet for one night. Further in, the fields are older and stranger: mills turn with no wind, wells whisper, and the warbands march in step. The road splits more often here, and Elites guard the best of it." },
     3: { art: SCENE("hr_event_storm"), title: "The Last Field", text: "A storm sits over the heart of the harvest and never moves. Every faction's banners are here, torn and mixed together, as if one hand gathered them all. Spend your Kernels; there is nothing to save them for after this." }
   };
+  // v0.174: each faction starts its run with its own reason to ride out. All six threads lead to the
+  // same place: whatever is wrong with the harvest has taken something from every faction (the
+  // Harvest Mother wears all six of their faces).
+  const FACTION_OPENINGS = {
+    Humanum: { art: "hr_open_humanum", title: "The Empty Wagons",
+      text: (who) => `The Empire's granaries feed half the world, and every autumn the grain wagons roll home along the old road. This year they came back empty, or not at all. The cohort sent to find them returned marching in perfect step, with nothing under their helms but straw. ${who} gathers the shields and rides out to bring the harvest home.` },
+    Nereids: { art: "hr_open_nereids", title: "The River Runs Backward",
+      text: (who) => `Every river finds the sea. This autumn the rivers turned and ran uphill, inland, into the corn. At night the drowned bells of the old flooded villages ring again, and the tide pulls toward something out in the fields. ${who} follows the water to see what is calling it.` },
+    Elphin: { art: "hr_open_elphin", title: "The Wood Grows Husks",
+      text: (who) => `The forest has stood longer than any field. Now the corn is creeping in among the trees, and the oldest of them have gone silent. This morning the oldest tree of all grew husks instead of leaves. ${who} leaves the wood for the fields, to find whatever is planting them.` },
+    Daemons: { art: "hr_open_daemons", title: "The Pyre Bends",
+      text: (who) => `Every death feeds the pyre, and the pyre answers to its priests. This autumn the flames lean toward the fields, and the offerings burn for someone else. Something out in the corn is taking what was promised. ${who} goes to take it back.` },
+    Sylphs: { art: "hr_open_sylphs", title: "The Dead Calm",
+      text: (who) => `The wind has always come when the Sylphs call it. This autumn it stopped. Feathers fall straight down from the peaks, and far out over the harvest country a storm that should be theirs sits fixed in the sky, answering another voice. ${who} comes down from the peaks to find whose.` },
+    Duneborn: { art: "hr_open_duneborn", title: "Corn in the Dunes",
+      text: (who) => `The desert has never had a harvest. This year the dunes grew corn: neat rows of it, overnight, marching out of the sand toward the old caravan roads. The sand remembers every footprint, and these lead east, into the fields. ${who} turns the caravan to follow them.` }
+  };
   function bossSlide(boss, title) {
     const b = BOSSES[boss];
     return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
@@ -2558,8 +2575,13 @@
       return slides;
     }
     const L = LEADER_DB[run.leader];
+    const opening = FACTION_OPENINGS[L?.faction || run.faction];
+    // Short name in the sentence ("Thalassa follows the water", not "Thalassa, Tide-Sovereign follows ...").
+    const who = (L?.name || "Your Leader").split(",")[0].trim();
     const slides = [
-      { art: SCENE("hr_scene_title"), title: "The Long Harvest", text: `Every autumn the corn grows taller than the year before. This year it whispers. Villages along the old road have gone quiet, and scarecrows stand where no farmer planted them. ${L?.name || "Your Leader"} rides out to bring the harvest home.` },
+      opening
+        ? { art: SCENE(opening.art).replace(".png", `.webp?v=${VERSION}`), title: opening.title, text: opening.text(who) }
+        : { art: SCENE("hr_scene_title"), title: "The Long Harvest", text: `Every autumn the corn grows taller than the year before. This year it whispers. Villages along the old road have gone quiet, and scarecrows stand where no farmer planted them. ${who} rides out to bring the harvest home.` },
       { art: SCENE("hr_event_ambush"), title: "The rows are not empty", text: "Warbands of every faction roam the fields under War Standards. Some fights are a plain Rout. Others ask you to hold the Heartland against waves, seize the centre, hunt a fleeing Quarry, escort a Caravan, or break a Shrine and its Nest. The goal of each fight is shown at the top right." },
       { art: SCENE("hr_scene_camp"), title: "Every wound remains", text: "Your Leader's Health carries from fight to fight, and when your Leader falls the run is over. Camps let you rest, Enchant a card or trim your deck. Pick your road on the map: a quiet path, or Elites with richer rewards." },
       { art: SCENE("hr_scene_merchant"), title: "Kernels and strangers", text: "Every win pays Kernels. The Merchant sells cards, Enchants and removals for them, and travellers on the road sometimes offer cards from other factions: a Trader, an Envoy, a Deserter, an exiled scholar." },

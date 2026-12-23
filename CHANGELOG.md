@@ -12,6 +12,24 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.174.0 — Faction openings for Harvest Run, and the board sleeps under menus
+
+- **Every faction starts its Harvest Run with its own story.** The first slide now gives your
+  faction its own reason to ride out, with new Midjourney art for each. All six threads lead to the
+  Harvest Mother, who wears all six factions' faces:
+  - Humanum: The Empty Wagons
+  - Nereids: The River Runs Backward
+  - Elphin: The Wood Grows Husks
+  - Daemons: The Pyre Bends
+  - Sylphs: The Dead Calm
+  - Duneborn: Corn in the Dunes
+  The slides after it are shared, as before.
+- **The board no longer shows or runs behind full-screen menus.** These menus now hide the board
+  and pause its animations: the title screen, Versus Bot / online setup, Decks, Harvest Run,
+  Puzzles and How to play. The 3D board stops drawing too. Before, the board showed through the
+  see-through menus, and its Mana Well pulses (and the 3D board, if switched on) kept the browser
+  repainting under every menu.
+
 ## v0.173.1 — Centred Harvest Run start zones
 
 - On Harvest Run boards the start zones sat off the middle row: yours low on one side, the enemy's high

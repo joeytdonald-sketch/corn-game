@@ -13,7 +13,7 @@
 //   for ordinary buttons, gold for main actions, ember for End Turn and red for
 //   dangerous ones.
 (function () {
-  const VERSION = "0.173.1";
+  const VERSION = "0.174.0";
   window.CORN_GAME_VERSION = VERSION;
   const TITLE = `The Corn Game v${VERSION}`;
 
@@ -122,4 +122,44 @@
   setTimeout(init, 0);
 
   window.CornUiPolish = { version: VERSION };
+})();
+
+// v0.174.0: the board sleeps under full-screen menus.
+// The game shell (#cg77Shell) stays in the page under every menu. Its board animations (Mana Well
+// pulses, ready pulses) and, when it is switched on, the 3D board's frame loop kept running and
+// repainting under the title screen, and the see-through menus (Versus Bot, How to play) showed the
+// board behind them. While one of these screens covers the window, body gets "cg-menu-up": the
+// shell is hidden (visibility only, so its layout and every measurement stay valid), its
+// animations pause, and board3d.js skips drawing.
+(function () {
+  "use strict";
+  const MENUS = ["#titleScreen", "#setupScreen", "#decksScreenV154", "#draftOverlay", "#hrOverlay", "#pzMenu", "#msHowTo"];
+  const style = document.createElement("style");
+  style.id = "cgMenuSleep";
+  style.textContent = `
+    body.cg-menu-up #cg77Shell, body.cg-menu-up #leaderBanners, body.cg-menu-up #bfRailToggle, body.cg-menu-up #b3dHost { visibility: hidden !important; }
+    body.cg-menu-up #cg77Shell *, body.cg-menu-up #leaderBanners * { animation-play-state: paused !important; }
+    /* with nothing behind them now, the see-through menus get a stone ground of their own */
+    body.cg-menu-up #setupScreen, body.cg-menu-up #msHowTo { background-color: #0d0a06 !important; }
+  `;
+  document.head.appendChild(style);
+  function covers(el) {
+    if (!el || el.hidden) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9;
+  }
+  let last = null;
+  function check() {
+    const up = MENUS.some((sel) => covers(document.querySelector(sel)));
+    if (up === last) return;
+    last = up;
+    document.body.classList.toggle("cg-menu-up", up);
+  }
+  window.CornMenuSleep = { check };
+  // A cheap poll catches every way a menu opens or closes; clicks and keys check straight away.
+  setInterval(check, 400);
+  for (const ev of ["click", "keydown"]) document.addEventListener(ev, () => { setTimeout(check, 0); setTimeout(check, 120); }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
 })();

@@ -384,3 +384,9 @@ ui_stone_dark,9767e3fd-4ead-40da-9aff-fc58a68ee925,0,v0.172 stone UI: dark stone
 ui_plaque,78aebf08-174f-4b5f-b624-fc7de8ca5104,0,v0.172 stone UI: carved plaque for End Turn and banners
 ui_cardback,eb9ea309-103d-4584-b197-65d34806b4d5,1,v0.173 card back (deck pile)
 ui_grave,92004004-9970-4389-a5ef-29f5f918d760,1,v0.173 empty graveyard niche
+hr_open_humanum,1d426906-4d82-4a35-8bd4-68f676918f6c,1,v0.174 Harvest Run faction opening
+hr_open_nereids,00571913-deea-4333-a483-388077c1c83b,0,v0.174 Harvest Run faction opening
+hr_open_elphin,98e709d9-096c-4c08-999a-a9d6fbb99fec,1,v0.174 Harvest Run faction opening (signature patched out)
+hr_open_daemons,0dad244f-4667-453d-9599-ae1959e8ff3c,2,v0.174 Harvest Run faction opening (signature patched out)
+hr_open_sylphs,527e3dba-581d-41f4-8f3f-ccedbf87b71a,1,v0.174 Harvest Run faction opening (signature patched out)
+hr_open_duneborn,85f8ea05-6d6e-4412-8043-b4fae5e2ff79,3,v0.174 Harvest Run faction opening
