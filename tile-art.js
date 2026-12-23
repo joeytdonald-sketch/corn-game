@@ -8,11 +8,12 @@
 // ?tilemode=a|b|c picks the older test looks; ?demo=1 adds sample sand patches and camps.
 (function () {
   const ROOT = "assets/tiles/";
+  const TILE_V = "0.171.0"; // new asset URLs carry the version so a CDN never keeps a stale 404
   const KEY = { Plains: "plains", Forest: "forest", Water: "water", Flood: "flood", Mountain: "mountain", Sand: "sand" };
   const NS = "http://www.w3.org/2000/svg";
   const hash = (q, r) => { let x = (q * 73856093) ^ (r * 19349663); x = (x ^ (x >>> 13)) * 1274126177; return Math.abs(x ^ (x >>> 16)); };
   const keyOf = (t) => KEY[t] || "plains";
-  const urlFor = (key, h) => `${ROOT}tile_${key}_${hash(h.q, h.r) % 4}.webp`;
+  const urlFor = (key, h) => `${ROOT}tile_${key}_${hash(h.q, h.r) % 4}.webp?v=${TILE_V}`;
   const isWell = (h) => { try { return typeof v061IsManaWell === "function" && v061IsManaWell(h); } catch { return false; } };
   const inHeart = (h) => { try { return !!window.CornLeaderPresence?.inHeartland?.(h); } catch { return false; } };
 
@@ -67,7 +68,7 @@
         : el("pattern", { id, patternUnits: "userSpaceOnUse", width: T, height: T });
       const sz = MODE === "a" ? 1 : T;
       const tone = MODE === "c" ? "contrast(.85) brightness(1.15) saturate(1.05)" : (TONE[k] || "none");
-      const href = `${ROOT}tile_${k}_${seedVariant(k)}.webp`;
+      const href = `${ROOT}tile_${k}_${seedVariant(k)}.webp?v=${TILE_V}`;
       p.appendChild(el("image", { href, x: 0, y: 0, width: sz, height: sz, preserveAspectRatio: "xMidYMid slice", style: `filter:${tone}` }));
       defs.appendChild(p);
     }
@@ -84,7 +85,7 @@
     return el("image", Object.assign({ href, x: c.x - HEX_SIZE * 1.1, y: c.y - HEX_SIZE * 1.1, width: HEX_SIZE * 2.2, height: HEX_SIZE * 2.2, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${clipId})` }, extra || {}));
   }
 
-  v055TileImageForTerrain = function (t) { return `${ROOT}tile_${keyOf(t)}_0.webp`; };
+  v055TileImageForTerrain = function (t) { return `${ROOT}tile_${keyOf(t)}_0.webp?v=${TILE_V}`; };
   const base = v055EnsureSyncedTileArt;
   v055EnsureSyncedTileArt = function () {
     base.apply(this, arguments);
@@ -237,7 +238,7 @@
         defs.appendChild(rg); defs.appendChild(m); defs.appendChild(cp);
         const gimg = el("g", { "clip-path": `url(#${cid})` });
         const gr2 = el("g", { transform: upRot(c) }); gimg.appendChild(gr2);
-        gr2.appendChild(el("image", { href: `${ROOT}tile_encampment_2.webp`, x: c.x - HEX_SIZE * 1.35, y: c.y - HEX_SIZE * 1.42, width: HEX_SIZE * 2.7, height: HEX_SIZE * 2.7, mask: `url(#${mk})` }));
+        gr2.appendChild(el("image", { href: `${ROOT}tile_encampment_2.webp?v=${TILE_V}`, x: c.x - HEX_SIZE * 1.35, y: c.y - HEX_SIZE * 1.42, width: HEX_SIZE * 2.7, height: HEX_SIZE * 2.7, mask: `url(#${mk})` }));
         marks.appendChild(gimg);
       }
       if (isWell(h)) {
@@ -298,7 +299,7 @@
       tex.needsUpdate = true;
       for (const c of clones[k] || []) c.needsUpdate = true;
     };
-    img.src = `${ROOT}tile_${k}_${seedVariant(k)}.webp`;
+    img.src = `${ROOT}tile_${k}_${seedVariant(k)}.webp?v=${TILE_V}`;
     clones[k] = [];
     return (baked[k] = tex);
   }

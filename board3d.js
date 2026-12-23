@@ -93,7 +93,7 @@
   // ---- startup --------------------------------------------------------------------------------
   function loadThree() {
     if (THREE) return Promise.resolve(THREE);
-    loading ||= import(new URL("vendor/three.module.min.js", document.baseURI).href).then((m) => (THREE = m));
+    loading ||= import(new URL(`vendor/three.module.min.js?v=${VERSION}`, document.baseURI).href).then((m) => (THREE = m));
     return loading;
   }
   async function start() {
@@ -449,7 +449,7 @@
         g.fillStyle = rg; g.fillRect(0, 0, 512, 512);
         campTex.needsUpdate = true;
       };
-      img.src = "assets/tiles/tile_encampment_2.webp";
+      img.src = `assets/tiles/tile_encampment_2.webp?v=${VERSION}`;
     }
     const tentM = new THREE.MeshStandardMaterial({ color: "#d9cbb0", roughness: 0.9 });
     const poleM = new THREE.MeshStandardMaterial({ color: "#5a3d22" });
