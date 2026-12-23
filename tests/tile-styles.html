@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Corn Game: 2D tile styles</title>
+<style>
+  body { margin: 0; background: #14100a; color: #f3e6c4; font: 14px Georgia, serif; }
+  h1 { font-size: 18px; margin: 10px 14px 4px; }
+  p { margin: 0 14px 8px; opacity: .8; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 8px 8px; }
+  figure { margin: 0; background: #000; border: 1px solid #5a4a2a; }
+  figcaption { padding: 5px 10px; font-weight: bold; background: #2a2114; }
+  figcaption span { font-weight: normal; opacity: .75; }
+  iframe { width: 100%; height: 44vh; border: 0; display: block; }
+</style>
+</head>
+<body>
+<h1>2D tile styles: the same board, four looks</h1>
+<p>Same seed and pieces in each. Open one full size with <code>/index.html?tilestyle=crisp</code> (soft, crisp, framed, flat).</p>
+<div class="grid">
+  <figure><figcaption>A · Soft <span>(live now: painted, blended edges)</span></figcaption><iframe data-style="soft"></iframe></figure>
+  <figure><figcaption>B · Crisp <span>(paintings, hard hex edges, stronger colour)</span></figcaption><iframe data-style="crisp"></iframe></figure>
+  <figure><figcaption>C · Framed <span>(each hex its own whole painting)</span></figcaption><iframe data-style="framed"></iframe></figure>
+  <figure><figcaption>D · Flat <span>(clear colour + terrain symbol)</span></figcaption><iframe data-style="flat"></iframe></figure>
+</div>
+<script>
+  // Each frame starts the same local match and places the same pieces, with the 2D board.
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  for (const f of document.querySelectorAll("iframe")) {
+    f.src = `../index.html?tilestyle=${f.dataset.style}`;
+    f.addEventListener("load", async () => {
+      const W = f.contentWindow;
+      try {
+        W.localStorage.setItem("cornBoard3d", "off");
+        await wait(1800);
+        W.document.getElementById("titleScreen")?.remove();
+        W.eval(`startConfiguredMatch({ ...readSetupConfig(), botSeats: [] });`);
+        await wait(1500);
+        W.document.querySelectorAll("[role=dialog]").forEach((e) => e.remove());
+        W.eval(`(() => {
+          const mk = (owner, pos, id) => { const u = makeUnitFromCard(CARD_DB[id], owner, pos); u.pos = { ...pos }; state.units.push(u); };
+          const ids = Object.keys(CARD_DB).filter((k) => CARD_DB[k].type === "Unit");
+          const pick = (re) => ids.find((k) => re.test(k)) || ids[0];
+          mk("P1", { q: -2, r: 3 }, pick(/legionnaire/)); mk("P1", { q: -1, r: 2 }, pick(/archer/));
+          mk("P2", { q: 2, r: -3 }, pick(/nereid.*rogue|brineblade/)); mk("P2", { q: 1, r: -1 }, pick(/daemon/));
+          render();
+        })()`);
+      } catch (e) { console.warn(e); }
+    }, { once: true });
+  }
+</script>
+</body>
+</html>

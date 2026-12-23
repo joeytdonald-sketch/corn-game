@@ -29,7 +29,9 @@
         overflow-y: auto !important; overscroll-behavior: contain;
         padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(216, 180, 93, .55) transparent;
       }
-      #actionFeed .feed-line { display: block !important; font-size: 12.5px; line-height: 1.35; padding-top: 3px; padding-bottom: 3px; }
+      /* v0.180.5: wrap long lines instead of cutting them off with "…" (playtest: you could miss what happened). */
+      #actionFeed .feed-line { display: block !important; font-size: 12.5px; line-height: 1.35; padding-top: 3px; padding-bottom: 3px;
+        white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; }
       #actionFeed .feed-line.turn { margin-top: 6px; }
       #actionFeed .feed-line.turn:first-child { margin-top: 0; }
       /* The older rail layout fixed the panel at a few lines high and clipped the rest. */

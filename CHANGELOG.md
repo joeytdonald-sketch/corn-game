@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.5 — Action feed wraps, no stray Victory screen in Harvest Run, tile style test
+
+- The action feed wraps long lines instead of cutting them off with "…" (playtest: you could miss
+  what happened). Screen baseline updated for the taller feed.
+- Harvest Run fights no longer show the match's Victory screen (the run has its own reward
+  screen), and any Victory screen closes when a new game begins (playtest: it was still up when
+  the next co-op fight started, and you had to press Back to the board).
+- 2D tile style test: `?tilestyle=soft|crisp|framed|flat` (or localStorage `cornTileStyle`).
+  Soft, the current look, stays the default. tests/tile-styles.html and docs/tile-styles/ show all four.
+
 ## v0.180.4 — Snappier online play, shared Mana Wells, Seraphine heals herself
 
 - Online: after a move you can keep playing at once. Board clicks used to be blocked until the

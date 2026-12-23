@@ -277,12 +277,20 @@
   }
 
   function update() {
-    if (typeof state === "undefined" || !state?.winner) { if (!state?.winner) shownFor = ""; return; }
+    if (typeof state === "undefined" || !state?.winner) {
+      // v0.180.5: a new game (a co-op Harvest Run's next fight arrives by snapshot) clears an old screen.
+      shownFor = "";
+      document.getElementById("vicScreen")?.remove();
+      return;
+    }
+    // Harvest Run fights end on the run's own reward screen (playtest: the match's Victory screen
+    // was still up when the next co-op fight began).
+    if (state.matchSetup?.harvestRun) return;
     const key = `${state.matchSetup?.createdAt || ""}|${state.winner}`;
     if (key === shownFor) return;
     shownFor = key;
-    // Let the final blow land first.
-    setTimeout(() => { if (state?.winner) show(state.winner); }, 900);
+    // Let the final blow land first; skip it if a new game began meanwhile.
+    setTimeout(() => { if (state?.winner && `${state.matchSetup?.createdAt || ""}|${state.winner}` === key) show(state.winner); }, 900);
   }
 
   if (typeof render === "function" && !render.__vicWrapped) {

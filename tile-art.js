@@ -54,6 +54,11 @@
     sand: "saturate(.78) contrast(.92)",
   };
   const MODE = (new URLSearchParams(location.search).get("tilemode") || "c").toLowerCase();
+  // v0.180.5 tile style test (?tilestyle= or localStorage cornTileStyle): "soft" is the v0.171 look
+  // (blended edges); "crisp" keeps the paintings with hard hex edges and stronger colour; "framed"
+  // gives every hex its own whole painting; "flat" is clear colour with a terrain symbol.
+  const STYLE = (Q.get("tilestyle") || localStorage.getItem("cornTileStyle") || "soft").toLowerCase();
+  const SOFT = STYLE === "soft";
   const TSIZE = () => HEX_SIZE * (MODE === "a" ? 2.2 : 4.4);
   // Option C palette: clear, distinct colour per terrain; texture supplies detail only.
   const PALETTE = { plains: "#c9a54a", forest: "#4e8a3c", water: "#3b8ab5", flood: "#4f8a8c", mountain: "#9a9488", sand: "#d8b77a" };
@@ -72,6 +77,39 @@
       p.appendChild(el("image", { href, x: 0, y: 0, width: sz, height: sz, preserveAspectRatio: "xMidYMid slice", style: `filter:${tone}` }));
       defs.appendChild(p);
     }
+  }
+  // Flat style: one clear symbol per terrain, kept upright when the board turns.
+  function symbol(k, c, h) {
+    const s0 = HEX_SIZE, g = el("g", { transform: upRot(c), "pointer-events": "none" });
+    const x = c.x, y = c.y, ink = "#2b1f10";
+    const path = (d, attrs) => g.appendChild(el("path", Object.assign({ d, fill: "none", stroke: ink, "stroke-width": s0 * 0.07, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-opacity": "0.55" }, attrs || {})));
+    if (k === "forest") {
+      for (const [dx, dy, sc] of [[-0.3, 0.12, 0.85], [0.3, 0.12, 0.85], [0, -0.08, 1.05]]) {
+        const bx = x + dx * s0, by = y + dy * s0 + 0.3 * s0 * sc, w = 0.24 * s0 * sc, ht = 0.6 * s0 * sc;
+        g.appendChild(el("polygon", { points: `${bx - w},${by} ${bx},${by - ht} ${bx + w},${by}`, fill: "#244d1d", stroke: "#173512", "stroke-width": s0 * 0.03 }));
+        g.appendChild(el("line", { x1: bx, y1: by, x2: bx, y2: by + 0.1 * s0, stroke: "#4a2e14", "stroke-width": s0 * 0.06 }));
+      }
+    } else if (k === "mountain") {
+      const p = (bx, base, w, ht) => {
+        g.appendChild(el("polygon", { points: `${bx - w},${base} ${bx},${base - ht} ${bx + w},${base}`, fill: "#6d665a", stroke: "#3a342b", "stroke-width": s0 * 0.03 }));
+        g.appendChild(el("polygon", { points: `${bx - w * 0.32},${base - ht * 0.68} ${bx},${base - ht} ${bx + w * 0.32},${base - ht * 0.68}`, fill: "#f4f1ea" }));
+      };
+      p(x - 0.25 * s0, y + 0.38 * s0, 0.36 * s0, 0.6 * s0); p(x + 0.18 * s0, y + 0.38 * s0, 0.44 * s0, 0.82 * s0);
+    } else if (k === "water" || k === "flood") {
+      const wave = (yy) => path(`M${x - 0.45 * s0},${yy} q${0.11 * s0},${-0.13 * s0} ${0.225 * s0},0 t${0.225 * s0},0 t${0.225 * s0},0 t${0.225 * s0},0`, { stroke: "#e8f6ff", "stroke-opacity": "0.85" });
+      wave(y - 0.15 * s0); wave(y + 0.15 * s0);
+      if (k === "flood") for (const dx of [-0.3, 0, 0.3]) path(`M${x + dx * s0},${y + 0.45 * s0} l0,${-0.18 * s0}`, { stroke: "#d8b84a", "stroke-opacity": "0.9" });
+    } else if (k === "sand") {
+      path(`M${x - 0.45 * s0},${y + 0.1 * s0} q${0.22 * s0},${-0.22 * s0} ${0.45 * s0},0 q${0.22 * s0},${-0.18 * s0} ${0.45 * s0},0`);
+      path(`M${x - 0.3 * s0},${y + 0.32 * s0} q${0.3 * s0},${-0.2 * s0} ${0.6 * s0},0`);
+    } else {
+      for (const dx of [-0.22, 0, 0.22]) {
+        const bx = x + dx * s0, by = y + 0.3 * s0;
+        path(`M${bx},${by} l0,${-0.48 * s0}`, { stroke: "#7a5a1c", "stroke-opacity": "0.6", "stroke-width": s0 * 0.04 });
+        g.appendChild(el("ellipse", { cx: bx, cy: by - 0.5 * s0, rx: 0.05 * s0, ry: 0.13 * s0, fill: "#8a6418", "fill-opacity": "0.6" }));
+      }
+    }
+    return g;
   }
   function hexPoly(c, extra) { return el("polygon", Object.assign({ points: corners(c).map((p) => `${p.x},${p.y}`).join(" ") }, extra || {})); }
   function upRot(c) {
@@ -110,8 +148,13 @@
         try { const fb = state.floodBaseTerrain?.[`${q},${r}`]; if (fb && PALETTE[keyOf(fb)] && keyOf(fb) !== "water") b = keyOf(fb); } catch {}
         drawKey = b;
       }
-      if (MODE === "c") fills.appendChild(hexPoly(c, { fill: PALETTE[drawKey] }));
-      fills.appendChild(hexPoly(c, { fill: `url(#ttp_${drawKey})`, style: MODE === "c" ? "mix-blend-mode:luminosity;opacity:.72" : "" }));
+      if (STYLE === "framed") {
+        fills.appendChild(el("image", { href: urlFor(keyOf(t), h), x: c.x - HEX_SIZE * 1.02, y: c.y - HEX_SIZE * 1.02, width: HEX_SIZE * 2.04, height: HEX_SIZE * 2.04, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${v055ClipIdForHex(h)})`, style: "filter:saturate(1.15) contrast(1.1)" }));
+      } else {
+        if (MODE === "c") fills.appendChild(hexPoly(c, { fill: PALETTE[drawKey] }));
+        if (STYLE !== "flat") fills.appendChild(hexPoly(c, { fill: `url(#ttp_${drawKey})`, style: MODE === "c" ? `mix-blend-mode:luminosity;opacity:${STYLE === "crisp" ? .42 : .72}` : "" }));
+      }
+      if (STYLE === "flat") fills.appendChild(symbol(keyOf(t), c, h));
       if (flooded) {
         fills.appendChild(hexPoly(c, { fill: "#5fb8e0", "fill-opacity": "0.62" }));
         fills.appendChild(hexPoly(c, { fill: "#8fd3ee", "fill-opacity": "0.25", style: "mix-blend-mode:screen" }));
@@ -126,6 +169,11 @@
       }
       const clipId = v055ClipIdForHex(h);
       const cs = corners(c);
+      if (!SOFT) {
+        // Hard edges: a dark outline with a light inner bevel, no blending into neighbours.
+        marks.appendChild(hexPoly(c, { fill: "none", stroke: "#1d150b", "stroke-opacity": "0.7", "stroke-width": HEX_SIZE * 0.06 }));
+        marks.appendChild(hexPoly(c, { fill: "none", stroke: "#fff6dc", "stroke-opacity": "0.28", "stroke-width": HEX_SIZE * 0.03, transform: `translate(${c.x} ${c.y}) scale(.92) translate(${-c.x} ${-c.y})` }));
+      }
       DIRECTIONS.forEach((d, i) => {
         const n = { q: q + d.q, r: r + d.r };
         if (typeof isPlayableCell === "function" && !isPlayableCell(n)) return;
@@ -144,11 +192,12 @@
         const p1 = cs[a], p2 = [cs[(a + 1) % 6], cs[(a + 5) % 6]].sort((u, v) => Math.hypot(u.x - mid.x, u.y - mid.y) - Math.hypot(v.x - mid.x, v.y - mid.y))[0];
         m.appendChild(el("polygon", { points: `${c.x},${c.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`, fill: `url(#${gid})` }));
         defs.appendChild(g); defs.appendChild(m);
+        if (!SOFT) return;
         if (MODE === "c") blend.appendChild(hexPoly(c, { fill: PALETTE[keyOf(nt)], mask: `url(#${mid_})`, opacity: ".45" }));
         else blend.appendChild(hexPoly(c, { fill: `url(#ttp_${keyOf(nt)})`, mask: `url(#${mid_})` }));
       });
       if (inHeart(h)) marks.appendChild(hexPoly(c, { fill: "#d2475f", "fill-opacity": "0.26", style: "mix-blend-mode:normal" }));
-      if (MODE === "c" && (keyOf(t) === "mountain" || keyOf(t) === "forest")) {
+      if (MODE === "c" && (STYLE === "soft" || STYLE === "crisp") && (keyOf(t) === "mountain" || keyOf(t) === "forest")) {
         const gid2 = `tt_r_${keyOf(t)}`;
         if (!defs.querySelector(`#${gid2}`)) {
           const rg = el("radialGradient", { id: gid2, cx: "0.38", cy: "0.34", r: "0.75" });
@@ -332,7 +381,7 @@
   const buildTiles = v055EnsureSyncedTileArt;
   let tileCache = null;
   function tileSignature(og) {
-    let sig = `${MODE}|${HEX_SIZE}|${og?.getAttribute("transform") || ""}|`;
+    let sig = `${MODE}|${STYLE}|${HEX_SIZE}|${og?.getAttribute("transform") || ""}|`;
     const campKeys = new Set(camps().map((c0) => `${c0.q},${c0.r}`));
     let floods = null;
     try { floods = state?.floodBaseTerrain || null; } catch {}
@@ -370,7 +419,7 @@
   };
   window.CornTileCache = { clear: () => { tileCache = null; } };
   const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
-  window.CornTilesTest = { tex3d, refresh, mode: MODE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
+  window.CornTilesTest = { tex3d, refresh, mode: MODE, style: STYLE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
   const st = document.createElement("style");
   st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;animation:none!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important} body.tiles-test .mana-well-marker-v061{display:none!important} body.tiles-test .tt-wground{filter:drop-shadow(0 0 7px rgba(165,123,255,.85))} body.tiles-test .tt-rune{filter:drop-shadow(0 0 3px #b48cff);animation:tt-wpulse 2.2s ease-in-out infinite}";
   document.head.appendChild(st);
