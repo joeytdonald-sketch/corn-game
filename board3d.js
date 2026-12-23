@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.181.1";
+  const VERSION = "0.181.2";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -565,8 +565,9 @@
     for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3; if (x * Math.sin(th) - z * Math.cos(th) > a) return false; }
     return true;
   }
-  function makeTablet(Ro, cells) {
-    const grp = new THREE.Group();
+  // v0.181.2: the tablet's carved face (runes, emblems, band) is plain canvas work, shared with
+  // the 2D board (tile-art.js draws the same tablet under the flat tiles).
+  function tabletFace(Ro) {
     const S2 = 2048, px = S2 / (2 * Ro);
     const { cv, g } = stoneCanvas(S2, 7, "#868a8f", { cracks: 22, lichen: 40 });
     const P = (x, y) => [(x / (2 * Ro) + 0.5) * S2, (0.5 - y / (2 * Ro)) * S2];
@@ -625,6 +626,12 @@
     // grime collects against the lip
     const [cx0, cy0] = P(0, 0), rg = g.createRadialGradient(cx0, cy0, (lipIn - 0.5) * px, cx0, cy0, lipIn * px * 1.08);
     rg.addColorStop(0, "rgba(20,22,24,0)"); rg.addColorStop(1, "rgba(20,22,24,.35)"); g.fillStyle = rg; g.fillRect(0, 0, S2, S2);
+    return { cv, lipIn, r0, r1 };
+  }
+  function makeTablet(Ro, cells) {
+    const grp = new THREE.Group();
+    const { cv, lipIn, r0 } = tabletFace(Ro);
+    const hexPt = (rad, th) => [rad * Math.sin(th), rad * Math.cos(th)];
     const topMap = new THREE.CanvasTexture(cv); topMap.colorSpace = THREE.SRGBColorSpace; topMap.anisotropy = 8;
     topMap.repeat.set(1 / (2 * Ro), 1 / (2 * Ro)); topMap.offset.set(0.5, 0.5);
     const bump = new THREE.CanvasTexture(cv); bump.repeat.copy(topMap.repeat); bump.offset.copy(topMap.offset);
@@ -1900,5 +1907,5 @@
   // Tests: setClock(seconds) freezes time, drawAt(seconds) draws that moment; setClock(null) resumes.
   function setClock(t) { testClock = t; }
   function drawAt(t) { testClock = t; draw(); }
-  window.CornBoard3D = { version: VERSION, setEnabled, get enabled() { return enabled; }, get figures() { return figures; }, get dying() { return dying; }, sync, screenOf, setClock, drawAt, get view() { return view; }, placeCamera: () => placeCamera(), get scene() { return scene; }, get envGroup() { return envGroup; } };
+  window.CornBoard3D = { tabletFace, stoneCanvas, version: VERSION, setEnabled, get enabled() { return enabled; }, get figures() { return figures; }, get dying() { return dying; }, sync, screenOf, setClock, drawAt, get view() { return view; }, placeCamera: () => placeCamera(), get scene() { return scene; }, get envGroup() { return envGroup; } };
 })();

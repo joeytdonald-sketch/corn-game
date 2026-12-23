@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.181.2 — The stone tablet comes to the 2D board
+
+The 2D board now sits on the same stone tablet as the 3D board: the carved band of runes with the
+six faction emblems, a lip of laid stone with corner stones, and plain stone hexes carrying the
+grid out to the band (a shade darker than the field, so the playable tiles stand out). It fits
+every board size, 2 to 6 players. The tablet's carved face is drawn by the same code in both
+views (board3d.js tabletFace), built once per board shape.
+
 ## v0.181.1 — Online moves are about 6 times smaller
 
 Every online move sends the whole game state. Measured in a real match: 21.7 KB at turn 7 and

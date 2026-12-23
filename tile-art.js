@@ -419,6 +419,84 @@
     tileCache = sig ? { sig, art: svg.querySelector("#v055SyncedTileArt"), defs: svg.querySelector("#v055SyncedTileClipDefs") } : null;
     return result;
   };
+  // ---- v0.181.2: the 3D board's stone tablet, under the flat 2D board ---------------------------
+  // The same carved face (rune band, six faction emblems, lichen and cracks, from board3d.js), a
+  // lip of laid stone, and plain stone hexes carrying the grid out to the band, sliced off there.
+  // Built once per board shape; it never changes during a match.
+  let tablet = null;
+  function ensureTablet(og) {
+    const face = window.CornBoard3D?.tabletFace, stoneCv = window.CornBoard3D?.stoneCanvas;
+    if (!face || !stoneCv || !og) return;
+    let cells;
+    try { cells = allCells(); } catch { return; }
+    if (!cells?.length) return;
+    const C = axialToPixel({ q: 0, r: 0 }), U = HEX_SIZE;
+    const world = (h) => { const p = axialToPixel(h); return { x: (p.x - C.x) / U, z: (p.y - C.y) / U }; };
+    const boardR = Math.max(...cells.map((h) => { const w = world(h); return Math.hypot(w.x, w.z); })) + 0.95;
+    const Ro = boardR + 1.35;
+    const key = `${cells.length}|${Ro.toFixed(3)}|${U}|${C.x},${C.y}`;
+    if (!tablet || tablet.key !== key) {
+      const { cv, lipIn, r0 } = face(Ro);
+      const g = el("g", { id: "stoneTabletV181", "pointer-events": "none" });
+      const defs = el("defs", {});
+      // a big hexagon, pointy at the top, centred on the board (radius in hex units)
+      const bigHex = (rad) => Array.from({ length: 6 }, (_, k) => { const th = k * Math.PI / 3; return `${C.x + rad * Math.sin(th) * U},${C.y - rad * Math.cos(th) * U}`; }).join(" ");
+      defs.appendChild(el("clipPath", { id: "stTabClip" })).appendChild(el("polygon", { points: bigHex(lipIn + 0.02) }));
+      defs.appendChild(el("clipPath", { id: "stBandClip" })).appendChild(el("polygon", { points: bigHex(r0 - 0.03) }));
+      const blocks = stoneCv(512, 5, "#7d8187", { cracks: 6, lichen: 18 }).cv;
+      const pat = el("pattern", { id: "stBlockPat", patternUnits: "userSpaceOnUse", width: U * 6, height: U * 6 });
+      pat.appendChild(el("image", { href: blocks.toDataURL("image/jpeg", 0.82), width: U * 6, height: U * 6 }));
+      defs.appendChild(pat);
+      const big = stoneCv(1024, 19, "#8b8f95", { cracks: 26, lichen: 36 }).cv;
+      const pat2 = el("pattern", { id: "stHexPat", patternUnits: "userSpaceOnUse", width: U * 9, height: U * 9 });
+      pat2.appendChild(el("image", { href: big.toDataURL("image/jpeg", 0.82), width: U * 9, height: U * 9 }));
+      defs.appendChild(pat2);
+      g.appendChild(defs);
+      // the lip, with a shadow under it, then the carved face inside it
+      g.appendChild(el("polygon", { points: bigHex(Ro + 0.12), fill: "rgba(0,0,0,.45)", style: "filter:blur(6px)" }));
+      g.appendChild(el("polygon", { points: bigHex(Ro), fill: "url(#stBlockPat)", stroke: "#2c2e31", "stroke-width": 3 }));
+      g.appendChild(el("polygon", { points: bigHex(Ro), fill: "#c4c9d1", "fill-opacity": ".18" }));
+      for (let k = 0; k < 6; k++) { // joints between the lip's blocks and the corner stones
+        const th = k * Math.PI / 3, th2 = (k + 1) * Math.PI / 3;
+        const n = Math.max(3, Math.round((Ro * 1.0) / 1.3));
+        for (let i = 1; i < n; i++) {
+          const t = i / n, ix = (rad) => [Math.sin(th) * rad * (1 - t) + Math.sin(th2) * rad * t, Math.cos(th) * rad * (1 - t) + Math.cos(th2) * rad * t];
+          const [ax, ay] = ix(Ro), [bx, by] = ix(lipIn);
+          g.appendChild(el("line", { x1: C.x + ax * U, y1: C.y - ay * U, x2: C.x + bx * U, y2: C.y - by * U, stroke: "rgba(25,26,28,.7)", "stroke-width": 2 }));
+        }
+        const cx = C.x + Math.sin(th) * (Ro + lipIn) / 2 * U, cy = C.y - Math.cos(th) * (Ro + lipIn) / 2 * U, rr = (Ro - lipIn) * 0.62 * U;
+        g.appendChild(el("polygon", { points: Array.from({ length: 6 }, (_, j) => { const a = j * Math.PI / 3 + Math.PI / 6; return `${cx + Math.cos(a) * rr},${cy + Math.sin(a) * rr}`; }).join(" "), fill: "url(#stBlockPat)", stroke: "#2c2e31", "stroke-width": 2.5 }));
+      }
+      g.appendChild(el("image", { href: cv.toDataURL("image/jpeg", 0.86), x: C.x - Ro * U, y: C.y - Ro * U, width: 2 * Ro * U, height: 2 * Ro * U, "clip-path": "url(#stTabClip)", preserveAspectRatio: "none", style: "filter:brightness(.92) contrast(1.05)" }));
+      g.appendChild(el("polygon", { points: bigHex(lipIn + 0.02), fill: "none", stroke: "rgba(20,21,23,.55)", "stroke-width": 5 }));
+      // stone hexes out to the band (as in 3D: anything reaching into the field is laid, then cut)
+      const have = new Set(cells.map((h) => `${h.q},${h.r}`));
+      const inside = (x, z, R) => { const a2 = R * Math.cos(Math.PI / 6); for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3; if (x * Math.sin(th) - z * Math.cos(th) > a2) return false; } return true; };
+      const stones = el("g", { "clip-path": "url(#stBandClip)" });
+      let sd = 23; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++) {
+        if (have.has(`${q},${r}`)) continue;
+        const w = world({ q, r });
+        if (!inside(w.x, -w.z, r0 + 1.0)) continue;
+        const c = axialToPixel({ q, r });
+        const tf = `translate(${c.x} ${c.y}) scale(.955) translate(${-c.x} ${-c.y})`;
+        // a shade darker than the field, so the playable tiles stand out
+        const v = Math.round(38 + rnd() * 22);
+        stones.appendChild(hexPoly(c, { fill: "url(#stHexPat)", transform: tf }));
+        stones.appendChild(hexPoly(c, { fill: `rgb(${v},${v + 1},${v + 4})`, "fill-opacity": (0.38 + rnd() * 0.12).toFixed(2), stroke: "#1f2022", "stroke-width": 2.4, transform: tf }));
+        stones.appendChild(hexPoly(c, { fill: "none", stroke: "rgba(235,238,242,.22)", "stroke-width": 1.6, transform: `translate(${c.x} ${c.y}) scale(.86) translate(${-c.x} ${-c.y})` }));
+      }
+      g.appendChild(stones);
+      tablet = { key, node: g };
+    }
+    if (tablet.node.parentNode !== og || og.firstChild !== tablet.node) og.insertBefore(tablet.node, og.firstChild);
+  }
+  const ensureTiles = v055EnsureSyncedTileArt;
+  v055EnsureSyncedTileArt = function () {
+    const result = ensureTiles.apply(this, arguments);
+    try { if (typeof svg !== "undefined" && svg) ensureTablet(svg.querySelector("#boardOrientationGroupV053") || svg); } catch (error) { console.warn("Stone tablet:", error); }
+    return result;
+  };
   window.CornTileCache = { clear: () => { tileCache = null; } };
   const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
   window.CornTilesTest = { tex3d, refresh, mode: MODE, style: STYLE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
