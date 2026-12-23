@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.169.1 — Look before you pick in Harvest Run
+
+- In a Harvest Run, tapping a card in the starting draft, a card reward or the Merchant no
+  longer takes it straight away. The card lights up and opens in a preview: art, stats, its
+  text, every keyword explained, and how many you already have. Press **Add to deck** (or
+  **Buy for N Kernels**), or tap the card again; **Back** or Esc puts it down. Enter confirms.
+- On wide screens the preview sits on the right; on narrow screens it slides up from the bottom
+  (a fuller phone pass comes later).
+
 ## v0.169.0 — Co-op Harvest Run
 
 Play a Harvest Run with a friend online. In Harvest Run, open **Play with a friend**: one
