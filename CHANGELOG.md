@@ -17,6 +17,20 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.0: Saga Finishers play out on the board
+
+"Give the saga cards effects on the board that give visual clarity." After a Finisher's spell close-up, its effect now plays out on the board itself, in the 2D board and the 3D view, so everyone can see what happened and where:
+
+- **Legion's March:** golden shields lock into a formation line and chevrons light the way. The line marches hex by hex, with a stamp of dust and a shake at each step, while the real tokens wait faded until their shield arrives. Then every enemy it hit flashes.
+- **The World Tree Awakens:** great roots run out to the farthest Forests and every Forest glows as the wave passes. A tree then bursts up on its tile, trunk, boughs and a crown of leaves, and **stays standing there** for as long as the World Tree lives.
+- **Call of the Old God:** every water tile darkens and ripples, the nearest first. A vast shadow with tentacles rises beneath the god's tile, its eyes open, then it breaks the surface in a great burst of water.
+- **The Burning Pact:** each Elder flares as a line of fire runs from one to the next, tracing the shape. Then every tile inside ignites, the centre first.
+- **Heaven's Wrath:** the sky darkens over the board and flickers. Lightning strikes the first enemy, then leaps from enemy to enemy down the chain.
+- **The Desert Reclaims (Duneborn):** a wave of sand rolls out from the Leader over every Sand tile. Each enemy on the sand is dragged down into a sinkhole, and an enemy Leader is blasted with sand.
+
+Movement animation off, or the system's reduced-motion setting, skips the effects; the World Tree still stands on its tile. The other four Saga spells, and Duneborn's Great Sandstorm, come next. tests/saga-harness.js stages each Finisher on a local board for checking.
+
 ## v0.185.5: Karzul's flaming fist
 
 - **Karzul: a flaming fist, then the pyres.** A fist of fire flies from him and slams into the target's portrait, where the damage lands. The fist stays there as a charred, burning brand with lava in its seams. Flames lick off it, cracks of light spread from it, and it glows hotter and throbs faster for about two thirds of a second. Then it bursts, and great pyres of flame erupt from the ground under the target, his painted magma among them.
