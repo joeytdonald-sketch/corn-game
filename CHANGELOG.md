@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.176.1 — Cache fix for battle close-ups
+
+- New version number so browsers fetch the battle close-up script at a fresh address: during the
+  v0.176.0 rollout the CDN briefly cached a "not found" for it.
+
 ## v0.176.0 — Battle close-ups
 
 - **Attacks now get a short close-up, in the style of turn-based tactics games.** When an attack
