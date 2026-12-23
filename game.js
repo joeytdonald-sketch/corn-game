@@ -1269,8 +1269,32 @@ function previewForSpellSource(source, card) {
   return cache;
 }
 
+// v0.178: the painted ground (tile art, its clip paths and the tile-language ground, thousands of
+// SVG nodes, cached by their own layers) stays in place between redraws instead of being thrown
+// away and put back each time, which made the browser restyle and lay all of it out again.
+// v0.178: the v0.74–v0.76 layout classes were added to <body> on every redraw and removed again by
+// the v0.77 shell straight after, which made the browser restyle the whole page twice per redraw.
+// Once the v0.77 shell is in charge they are no longer added.
+function v178AddOldLayoutClass(...names) {
+  if (document.body.classList.contains("cg77-layout-reset")) return;
+  document.body.classList.add(...names);
+}
+function v178ClearBoardKeepingGround() {
+  const KEEP = ["v055SyncedTileArt", "tlGround"];
+  const group = svg.querySelector("#boardOrientationGroupV053");
+  const defs = svg.querySelector(":scope > defs");
+  for (const node of Array.from(svg.childNodes)) {
+    if (node === group || node === defs) continue;
+    node.remove();
+  }
+  if (defs) for (const node of Array.from(defs.childNodes)) { if (node.id !== "v055SyncedTileClipDefs") node.remove(); }
+  if (group) {
+    for (const node of Array.from(group.childNodes)) { if (!KEEP.includes(node.id)) node.remove(); }
+    svg.__v178FreshRoot = true; // the next v053ApplyBoardOrientation moves the new pieces into the group
+  }
+}
 function renderBoard() {
-  svg.innerHTML = "";
+  v178ClearBoardKeepingGround();
   if (typeof v047InstallUiTilePatterns === "function") v047InstallUiTilePatterns();
   const cells = allCells();
 
@@ -7063,7 +7087,16 @@ function v053ApplyBoardOrientation() {
     });
     for (const child of children) group.appendChild(child);
     svg.appendChild(group);
+  } else if (svg.__v178FreshRoot) {
+    // v0.178: the group (holding the kept ground) survived the redraw; gather the new pieces into it,
+    // as the code above did when the group was new.
+    for (const child of Array.from(svg.childNodes)) {
+      if (child.nodeType !== 1 || child === group) continue;
+      if ((child.tagName || "").toLowerCase() === "defs") continue;
+      group.appendChild(child);
+    }
   }
+  svg.__v178FreshRoot = false;
 
   if (v053BoardOrientation === "sideways") {
     group.setAttribute("transform", "rotate(90 520 570)");
@@ -11128,7 +11161,8 @@ function v069UpdateThreatPanel() {
     btn.classList.toggle("on", v069ThreatPreviewEnabled);
     btn.textContent = v069ThreatPreviewEnabled ? "Threat Preview: On" : "Threat Preview: Off";
   }
-  if (!panel) return;
+  // v0.178: the board overlay bar retired this panel (always hidden); don't work out every tile's threats for it.
+  if (!panel || panel.classList.contains("bo-retired")) return;
   const perspective = v069ThreatPerspectivePlayer();
   const enemy = v069ThreatEnemyPlayer();
   const cells = allCells();
@@ -12680,8 +12714,15 @@ function v074EnsureDetails(id, summary, open = false) {
   return d;
 }
 
+// v0.178: once the v0.77 shell holds the layout, the v0.74–v0.76 rail builders only moved every rail
+// section and the hand into their old containers for v0.77 to move them straight back, on every redraw
+// (about 800 elements re-parented twice, each restyled). They now run only until the shell exists.
+function v178ShellOwnsLayout() {
+  return document.body.classList.contains("cg77-layout-reset") && !!document.getElementById("cg77Rail") && !!document.getElementById("cg77Hand");
+}
 function v074EnsureRightRail() {
-  document.body.classList.add("v074-right-rail");
+  if (v178ShellOwnsLayout()) return document.querySelector(".side-panel");
+  v178AddOldLayoutClass("v074-right-rail");
   const rail = document.querySelector(".side-panel");
   if (!rail) return null;
   rail.classList.add("v074-command-rail");
@@ -12915,7 +12956,7 @@ exportMatchLog = v074ExportMatchLog;
 
 (function v074Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
-  document.body.classList.add("v074-right-rail");
+  v178AddOldLayoutClass("v074-right-rail");
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
@@ -12946,7 +12987,8 @@ const V075_CANVA_COMMAND_RAIL = {
 };
 
 function v075EnsureRailStructure() {
-  document.body.classList.add("v075-canva-rail");
+  if (v178ShellOwnsLayout()) return document.querySelector(".side-panel");
+  v178AddOldLayoutClass("v075-canva-rail");
   const rail = document.querySelector(".side-panel");
   if (!rail) return null;
   rail.classList.add("v075-command-rail");
@@ -13155,7 +13197,7 @@ exportMatchLog = v075ExportMatchLog;
 
 (function v075Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
-  document.body.classList.add("v075-canva-rail");
+  v178AddOldLayoutClass("v075-canva-rail");
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
@@ -13184,7 +13226,8 @@ const V076_CANVA_LAYOUT_LOCK = {
 };
 
 function v076EnsureLayoutLock() {
-  document.body.classList.add("v076-layout-lock", "v075-canva-rail");
+  if (v178ShellOwnsLayout()) return document.querySelector(".side-panel");
+  v178AddOldLayoutClass("v076-layout-lock", "v075-canva-rail");
   const rail = document.querySelector(".side-panel");
   if (!rail) return null;
   rail.classList.add("v076-command-rail");
@@ -13362,7 +13405,7 @@ exportMatchLog = v076ExportMatchLog;
 
 (function v076Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
-  document.body.classList.add("v076-layout-lock");
+  v178AddOldLayoutClass("v076-layout-lock");
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
@@ -16664,9 +16707,13 @@ function v092RenderCardOnlyPreview() {
   }
 
   const encoded = encodeURIComponent(JSON.stringify(candidates));
-  el.innerHTML = `<div class="cg92-card-only-preview">
+  const html = `<div class="cg92-card-only-preview">
     <img src="${candidates[0]}" alt="${escapeHtml(info.label || "card")} full card" data-cg92-candidates="${encoded}" data-cg92-index="0" onerror="v092SwapPreviewImage(this)" />
   </div>`;
+  // v0.178: this runs up to 7 times a redraw; rebuild the picture only when it is a different card.
+  if (el.__v178Html === html && el.querySelector(".cg92-card-only-preview img")) return;
+  el.__v178Html = html;
+  el.innerHTML = html;
 }
 
 function v092OverrideLegacyPreviewRenderers() {
@@ -17414,7 +17461,7 @@ function v097UpdateThreatPanelNoSpell() {
     btn.textContent = v069ThreatPreviewEnabled ? "Threat Preview: On" : "Threat Preview: Off";
     btn.setAttribute("aria-pressed", String(v069ThreatPreviewEnabled));
   }
-  if (!panel) return;
+  if (!panel || panel.classList.contains("bo-retired")) return; // v0.178: retired panel, see v069UpdateThreatPanel
 
   const perspective = typeof v069ThreatPerspectivePlayer === "function" ? v069ThreatPerspectivePlayer() : state.activePlayer;
   const enemy = typeof v069ThreatEnemyPlayer === "function" ? v069ThreatEnemyPlayer() : (state.activePlayer === "P1" ? "P2" : "P1");

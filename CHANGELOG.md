@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.178.0 — Leaner redraws
+
+A redraw now takes about 26 ms, down from 41 ms in v0.177.0 and 29 ms in v0.177.1 (measured on a fast Mac). Nothing should look or play differently.
+
+- **The Command Rail and hand stay put.** On every redraw, the old v0.74–v0.76 layout code moved every rail section and the hand panel into its old containers, and the v0.77 layout moved them straight back: about 800 elements re-parented twice per redraw. The old code now runs only until the current layout exists.
+- **The painted ground stays in the board.** The painted tiles and their clip paths, and the stone ground, are kept between redraws instead of being thrown away and put back.
+- **No work for hidden panels.** The retired threat panel no longer works out every tile's threats (four times per redraw) for a panel that is always hidden. The card preview is only rebuilt when it shows a different card (it was rebuilt up to seven times per redraw).
+- **Fewer page-wide restyles.** Old layout classes are no longer added to the page and removed again on each redraw.
+
 ## v0.177.1 — Faster redraws
 
 Every action redraws the board. On a fast Mac a redraw took about 41 ms; it now takes about 29 ms.
