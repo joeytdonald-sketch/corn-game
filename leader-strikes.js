@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.184.0";
+  const VERSION = "0.184.1";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -665,16 +665,114 @@
     } }
   };
 
+  // ---- B side of the A/B: painted effects (Midjourney, on black, blended with "screen") ----------
+  // Same timing, charge-up, shockwaves, shake and sound as the drawn moves; only the effect art changes.
+  // The black of each painting is keyed out on load (keyOut below).
+  // kind: travel (flies from striker to target), fall (drops from above), rise (erupts from the ground),
+  // burst (blooms on the target). size is the sprite's width in panel heights; gain lifts dark paintings.
+  const PAINT = {
+    humanum_darius: { kind: "burst", size: 1.7, col: "rgba(255,214,110,A)", spin: -.25 },
+    humanum_seraphine: { kind: "fall", size: 1.0, col: "rgba(255,236,160,A)" },
+    nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)" },
+    nereid_ondine: { kind: "travel", size: 1.0, col: "rgba(95,208,230,A)", spin: 9 },
+    elphin_nyxa: { kind: "burst", size: 1.5, col: "rgba(184,107,255,A)" },
+    elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2 },
+    sylph_zephyra: { kind: "burst", size: 1.6, col: "rgba(220,205,255,A)", spin: .4 },
+    sylph_voltaris: { kind: "fall", size: 1.0, col: "rgba(200,180,255,A)" },
+    daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
+    daemon_karzul: { kind: "rise", size: 1.15, col: "rgba(255,130,40,A)" },
+    dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
+    dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3 }
+  };
+  const sprites = {};
+  // The paintings are glow on black. Once loaded, black becomes see-through (alpha = brightest channel,
+  // colour divided back out) so the effect sits over the close-up like light, not a dark box.
+  function keyOut(im, gain = 1) {
+    const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+    const g = cv.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+    try {
+      const d = g.getImageData(0, 0, cv.width, cv.height), p = d.data;
+      for (let i = 0; i < p.length; i += 4) {
+        const m = Math.max(p[i], p[i + 1], p[i + 2]), a = Math.max(0, Math.min(255, (m - 14) * 1.12 * gain));
+        if (a <= 0) { p[i + 3] = 0; continue; }
+        const f = 255 / m; p[i] = Math.min(255, p[i] * f); p[i + 1] = Math.min(255, p[i + 1] * f); p[i + 2] = Math.min(255, p[i + 2] * f); p[i + 3] = a;
+      }
+      g.putImageData(d, 0, 0);
+    } catch {}
+    return cv;
+  }
+  const spriteOf = (id) => {
+    if (!PAINT[id]) return null;
+    if (!sprites[id]) {
+      const im = new Image(), s = { ready: false, cv: null };
+      im.onload = () => { s.cv = keyOut(im, PAINT[id].gain); s.ready = true; };
+      im.src = `assets/art/fx/strikes/${id}.webp`; sprites[id] = s;
+    }
+    return sprites[id];
+  };
+  const artMode = () => { try { return new URLSearchParams(location.search).get("strikeart") || localStorage.getItem("cornStrikeArt") || "drawn"; } catch { return "drawn"; } };
+  function playPainted(layer, id, S, T, U, dir, k, hits) {
+    const P = PAINT[id], im = sprites[id].cv, H = hits[0][0];
+    const W0 = im.width, H0 = im.height, w = U * P.size, h = w * H0 / W0;
+    const last = hits[hits.length - 1][0];
+    run(layer, last + 1000, k, (g, t) => {
+      charge(g, t, S.x + dir * U * .2, S.y - U * .2, U, P.col, Math.max(0, H - 320), H - 120, 1.2);
+      let x = T.x, y = T.y, sc = 1, a = 1, rot = 0, clipTop = 0, clipBottom = 1;
+      if (P.kind === "travel") {
+        const f = seg(t, H - 300, H);
+        if (t < H - 300) return;
+        x = lerp(S.x + dir * U * .2, T.x, easeIn(f)); y = lerp(S.y, T.y, f);
+        sc = t < H ? lerp(.55, 1, f) : 1 + .3 * easeOut(seg(t, H, last + 500));
+        a = 1 - seg(t, last + 150, last + 700);
+        rot = (P.spin || 0) * (t - H + 300) / 1000;
+      } else if (P.kind === "fall") {
+        y = T.y + U * .45 - h / 2; clipBottom = easeIn(seg(t, H - 110, H));
+        a = 1 - seg(t, last + 200, last + 800);
+        for (const [ms] of hits) if (t > ms) a = Math.min(1, a + .6 * (1 - seg(t, ms, ms + 140)));
+        if (t < H - 110) return;
+      } else if (P.kind === "rise") {
+        y = T.y + U * .6 - h / 2; clipTop = 1 - easeOut(seg(t, H - 90, H + 60));
+        sc = 1 + .05 * Math.sin(t / 40);
+        a = 1 - seg(t, last + 300, last + 900);
+        if (t < H - 90) return;
+      } else {
+        const f = seg(t, H - 70, H + 140);
+        if (t < H - 70) return;
+        sc = lerp(.35, 1.05, easeOut(f)) + .2 * seg(t, H + 140, last + 800);
+        a = 1 - seg(t, last + 250, last + 850);
+        rot = (P.spin || 0) * seg(t, H - 70, last + 800);
+      }
+      if (a <= 0) return;
+      g.save(); g.translate(x, y); g.rotate(rot * (dir > 0 ? 1 : -1)); g.scale(sc * (dir > 0 ? 1 : -1), sc);
+      g.globalCompositeOperation = "source-over"; g.globalAlpha = a;
+      const sy = h * clipTop, sh = h * (clipBottom - clipTop);
+      if (sh > 1) g.drawImage(im, 0, H0 * clipTop, W0, H0 * (clipBottom - clipTop), -w / 2, -h / 2 + sy, w, sh);
+      // each blow brightens the painting for a beat
+      for (const [ms] of hits) { const p = seg(t, ms, ms + 160); if (p > 0 && p < 1 && sh > 1) { g.globalCompositeOperation = "lighter"; g.globalAlpha = .45 * (1 - p) * a; g.drawImage(im, 0, H0 * clipTop, W0, H0 * (clipBottom - clipTop), -w / 2, -h / 2 + sy, w, sh); } }
+      g.restore();
+      for (const [ms, pw] of hits) if (pw >= .8) impact(g, t, ms, T.x, T.y, U, [P.col, "#ffffff", "#ffffff"], .8 * pw);
+      flash(g, t, H, "#ffffff", .25);
+    });
+  }
+  if (artMode() === "painted") Object.keys(PAINT).forEach(spriteOf);
+
   window.CornLeaderStrikes = {
     version: VERSION,
     has: (id) => !!MOVES[id],
+    // A/B: "drawn" (canvas shapes) or "painted" (Midjourney art); also ?strikeart= in the address.
+    art: artMode,
+    setArt(mode) { try { localStorage.setItem("cornStrikeArt", mode); } catch {} if (mode === "painted") Object.keys(PAINT).forEach(spriteOf); },
     // Plays the move; returns ms (at speed k) until the first blow lands.
     play(layer, id, S, T, k = 1) {
       const m = MOVES[id];
       if (!m || !layer) return 0;
       const U = Math.min(innerHeight * .56, 470);
       const dir = T.x >= S.x ? 1 : -1;
-      try { m.play(layer, S, T, U, dir, k); } catch (e) { console.warn("Leader strike:", e); }
+      const im = artMode() === "painted" ? spriteOf(id) : null;
+      try {
+        if (im && im.ready && im.cv) playPainted(layer, id, S, T, U, dir, k, m.hits);
+        else m.play(layer, S, T, U, dir, k);
+      } catch (e) { console.warn("Leader strike:", e); }
       const snd = window.CornSoundMotion;
       snd?.play?.(`ls_${id}_start`, 0, 1);
       for (const [ms, power] of m.hits) {

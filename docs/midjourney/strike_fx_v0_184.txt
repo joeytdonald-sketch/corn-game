@@ -1,0 +1,21 @@
+# v0.184 painted strike effects for the A/B against the drawn (canvas) ones.
+# Each is a glowing effect alone on pure black; the game blends with "screen" so the black vanishes.
+FXSTYLE = Painterly dark-fantasy game visual effect, a single glowing magical effect isolated in the centre on a pure solid black background, luminous, high contrast, dramatic, no people, no figures, no characters, no ground, no scenery.
+NO = --no text, lettering, frame, border, watermark, logo, signature, person, figure, character, face, landscape
+
+humanum_darius | 1:1 | a huge sweeping crescent arc of blazing golden light left by a sword slash, trailing gold sparks and embers
+humanum_seraphine | 2:3 | a pillar of holy white and gold light falling from above, radiant halo rings and drifting golden motes
+nereid_leader | 3:2 | a towering crashing ocean wave of glowing turquoise water and white foam surging to the right, a golden trident thrusting out of the spray
+nereid_ondine | 1:1 | a spinning crescent blade made of swirling glowing seawater with a razor edge, droplets flung off its rim
+elphin_nyxa | 1:1 | an exploding cloud of glowing purple and acid-green poison gas with bubbling venom droplets, an arrow at its heart
+elphin_oakheart | 1:1 | a cluster of giant thorned roots and vines bursting upward out of cracked earth, glowing green light in the cracks
+sylph_zephyra | 1:1 | a storm of countless white wind slashes crossing in every direction with swirling feathers, a great X of wind at the centre
+sylph_voltaris | 2:3 | a massive forked violet-white lightning bolt striking straight down, branching, crackling sparks at the bottom
+daemon_malgrith | 1:1 | a roaring fireball explosion of orange and yellow flame with a rolling cloud of fire and flying embers
+daemon_karzul | 2:3 | a magma geyser erupting up from a glowing cracked molten fissure, lava drops flying and smoke rising
+dune_sehkara | 3:2 | three golden-scaled hydra serpent heads lunging to the right with fanged jaws wide open and glowing green eyes, swirling sand
+dune_yusef | 1:1 | a radiant golden sun disc ringed by glowing ancient glyphs, swirling golden sand and turquoise light rays
+
+# Picks (job/index). Captured at the image's own aspect; Sehkara mirrored to face right.
+# darius b8eb2de0/2, seraphine d7becdef/3, thalassa 905869d0/1, ondine 78e162fb/3, nyxa e162cb87/1, oakheart a5eb36e4/2,
+# zephyra 8224f93f/1, voltaris 34eea39b/1, malgrith be3a97e2/3, karzul c29ab1bd/1, sehkara a58d6355/2, yusef ba99ceb5/2

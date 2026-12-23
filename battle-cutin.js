@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.184.0";
+  const VERSION = "0.184.1";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -75,7 +75,7 @@
   const poseOf = (u, kind) => { const id = leaderIdOf(u); if (!POSED.has(id)) return ""; const v = REDONE[`${id}_${kind}`]; return `assets/art/leaders/poses/${id}_${kind}.webp${v ? `?v=${v}` : ""}`; };
   // v0.183 test: a wind-up frame (weapon drawn back) shown for a beat before the attack pose, so the
   // strike reads as a movement. Darius only for now; other Leaders strike straight away.
-  const WINDUP = new Set(["humanum_darius", "humanum_seraphine", "nereid_leader", "nereid_ondine", "elphin_nyxa", "sylph_zephyra", "sylph_voltaris", "daemon_malgrith", "dune_sehkara"]);
+  const WINDUP = POSED; // v0.184: all 12 Leaders have a wind-up frame
   const windupOf = (u) => { const id = leaderIdOf(u); return WINDUP.has(id) ? `assets/art/leaders/poses/${id}_windup.webp` : ""; };
   const preload = (u) => { for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src; };
   // v0.184: Leaders with their own move (leader-strikes.js) play it instead of the strokes below.

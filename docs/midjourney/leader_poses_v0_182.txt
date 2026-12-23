@@ -60,3 +60,9 @@ dune_sehkara_windup | Sehkara, Mother of Hydras, regal desert matriarch in gold-
 # Picked: seraphine 83d3d7c8/0, thalassa 1306c4ad/1, ondine 3d2315d2/2, nyxa windup 3a5a94e4/2, nyxa attack 39887787/1,
 # zephyra 89e52e9a/0 (flipped), voltaris f7e6097a/3 (flipped), malgrith 070691cb/0, sehkara 50203afa/0.
 # Oakheart e608f323: none used (the picks held a bow or showed his back).
+
+# v0.184 wind-ups, round 2 (after Karzul's and Yusef's moves were approved), plus an Oakheart retry.
+daemon_karzul_windup | Karzul the Molten King, massive daemon king with a crown and shoulders of liquid magma, rearing back with one huge molten fist raised high overhead, about to slam it into the ground, magma dripping and glowing cracks across his body
+dune_yusef_windup | Yusef the Sand Seer, lean grey-bearded desert seer in pale robes and a turquoise-beaded headwrap, one hand raised high as sand spirals up around him into glowing golden glyphs, a sun disc kindling above his palm, eyes bright gold
+elphin_oakheart_windup (retry) | Oakheart the Elder, an ancient walking oak giant with a bearded bark face, three-quarter front view, empty-handed with no weapons, both branch-arms raised and root-fingers splayed, roots tearing up out of the ground around his feet glowing green
+# Picked: karzul windup dff259f1/1, yusef windup 7b5a4e37/2, oakheart windup fc4a8f3f/1 (empty-handed).

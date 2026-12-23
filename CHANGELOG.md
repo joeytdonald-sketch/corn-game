@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.184.1: Leader strikes A/B (drawn vs painted) and the last three wind-ups
+
+- All 12 Leaders now wind up before they strike: new Midjourney wind-up frames for Karzul (molten fist raised), Yusef (sand spiralling into glyphs) and Oakheart (empty-handed, roots tearing up; the old pick held a bow).
+- Painted strike effects: 12 Midjourney effect paintings (golden crescent, falling holy pillar, wave and trident, water blade, poison cloud, thorned roots, wind X, lightning, fireball, magma geyser, three hydra heads, glyph sun). They keep each move's timing, charge-up, shockwaves, screen shake and sound; only the effect art changes. Black is keyed out when they load, so they sit on the close-up like light.
+- Drawn stays the default. To see the painted ones: add `?strikeart=painted` to the address, or `CornLeaderStrikes.setArt("painted")` in the console.
+- `tests/strikes.html`: A/B page. Play each Leader drawn (A), painted (B) or one after the other, or all 12 in a row, with sound.
+
 ## v0.184.0: Leader strikes
 
 - **Every Leader has their own move in the battle close-ups** (new `leader-strikes.js`, drawn on a canvas over the close-up, scaled to the close-up speed setting):
