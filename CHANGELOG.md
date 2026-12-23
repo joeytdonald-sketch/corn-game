@@ -16,6 +16,7 @@ changes; the last number goes up for fixes only.
 
 - New version number so browsers fetch the battle close-up script at a fresh address: during the
   v0.176.0 rollout the CDN briefly cached a "not found" for it.
+- The server now marks "not found" answers as not cacheable, so this can't happen on later deploys.
 
 ## v0.176.0 — Battle close-ups
 

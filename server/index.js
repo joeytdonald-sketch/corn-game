@@ -305,7 +305,8 @@ function createStaticHandler(rootDir) {
       createReadStream(filePath).on("error", () => response.destroy()).pipe(response);
     } catch (error) {
       const status = error instanceof ProtocolError ? 400 : 404;
-      response.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
+      // no-store: a CDN must never keep a "not found" (it can happen for a moment mid-deploy).
+      response.writeHead(status, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
       response.end(status === 400 ? "Bad request\n" : "Not found\n");
     }
   };
