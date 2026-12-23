@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.176.1";
+  const VERSION = "0.177.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1918,6 +1918,9 @@
     #hrOverlay .hr-card .hr-c-text { font-size: 13.5px; }
     #hrOverlay .hr-card .hr-c-price { margin-top: 8px; font-weight: 700; color: #f6d77a; }
     #hrOverlay .hr-card.hr-selected { border-color: #f6d77a; box-shadow: 0 0 0 3px rgba(246,215,122,.45), 0 8px 24px #000a; transform: translateY(-3px); }
+    #hrOverlay .hr-chip.hr-selected, #hrOverlay .hr-opt button.hr-selected { outline: 3px solid #f6d77a; outline-offset: 2px; box-shadow: 0 0 18px rgba(246,215,122,.5); }
+    #hrOverlay .hr-oath-take { display: flex; justify-content: center; margin-top: 14px; }
+    #hrOverlay .hr-oath-take button { padding: 10px 26px; font-weight: 700; }
     #hrOverlay .hr-preview { position: fixed; right: 18px; top: 18px; bottom: 18px; width: 320px; z-index: 2; display: flex; flex-direction: column;
       border: 1px solid #c99a3c; border-radius: 12px; background: #1d150b; box-shadow: 0 12px 40px #000c; overflow: hidden; }
     #hrOverlay .hr-preview img { width: 100%; height: 210px; object-fit: cover; display: block; background: #000; flex: none; }
@@ -2122,6 +2125,16 @@
     const d = btn.dataset;
     if (d.hrDraft) return { key: `draft:${d.hrDraft}`, id: d.hrDraft, kind: "draft", value: d.hrDraft };
     if (d.hrReward) return { key: `reward:${d.hrReward}`, id: d.hrReward, kind: "reward", value: d.hrReward };
+    // v0.177: picking a card from your deck (remove, Mill, copy) and the card for an Enchant also
+    // preview first: they can't be undone.
+    if (d.hrPick !== undefined && run?.picking) {
+      const i = Number(d.hrPick), id = run.deck[i];
+      return id ? { key: `pick:${i}`, id, kind: "pick", value: i, mode: run.picking.mode, price: run.picking.price, ench: run.ench[i] } : null;
+    }
+    if (d.hrEnchantCard !== undefined && run?.enchanting?.chosen) {
+      const i = Number(d.hrEnchantCard), id = run.deck[i];
+      return id ? { key: `ench:${i}`, id, kind: "enchant", value: i, key2: run.enchanting.chosen } : null;
+    }
     if (d.hrBuy?.startsWith("card:")) {
       const i = Number(d.hrBuy.slice(5));
       const item = run?.shop?.cards?.[i];
@@ -2137,7 +2150,13 @@
     const stats = c.type === "Unit" ? `<div class="hr-pv-stats"><span><b>${esc(c.attack)}</b> Attack</span><span><b>${esc(c.health)}</b> Health</span><span><b>${esc(c.move ?? 1)}</b> Move</span>${(c.range || 1) > 1 ? `<span><b>${esc(c.range)}</b> Range</span>` : ""}</div>` : "";
     const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]).map(kwLine).join("");
     const have = copies(run.deck, p.id);
-    const label = p.kind === "buy" ? `Buy for ${p.price} Kernels` : "Add to deck";
+    const label = p.kind === "buy" ? `Buy for ${p.price} Kernels`
+      : p.kind === "enchant" ? `Enchant it: ${enchantName(p.key2)}`
+      : p.kind === "pick" ? ({ remove: p.price ? `Remove it for ${p.price} Kernels` : "Remove it from your deck", transform: "Mill it", copy: "Copy it" }[p.mode] || "Choose it")
+      : "Add to deck";
+    const pickNote = p.kind === "enchant" ? `<div class="hr-ench">✦ ${esc(enchantName(p.key2))}: ${esc(enchantText(p.key2))}</div>`
+      : p.kind === "pick" && p.mode === "transform" ? `<div class="hr-pv-have">Mill swaps it for a random ${esc(run.faction)} card costing ${Math.min(7, costOf(p.id) + 1)}.</div>`
+      : p.kind === "pick" && p.ench ? `<div class="hr-ench">✦ ${esc(enchantName(p.ench))}: ${esc(enchantText(p.ench))}</div>` : "";
     return `<section class="hr-preview" aria-label="Selected card">
       ${art ? `<img src="${esc(art)}" alt="">` : ""}
       <div class="hr-pv-body">
@@ -2147,6 +2166,7 @@
         <div class="hr-pv-text">${esc(c.text || "")}</div>
         ${kws ? `<ul class="hr-pv-kws">${kws}</ul>` : ""}
         ${c.flavour ? `<div class="hr-pv-flavour">“${esc(c.flavour)}”</div>` : ""}
+        ${pickNote}
         <div class="hr-pv-have">${have ? `You have ${have} in your deck${have >= MAX_COPIES ? " (the most you can have)" : ""}.` : "Not in your deck yet."} Your deck: ${run.deck.length} cards.</div>
       </div>
       <div class="hr-pv-actions"><button type="button" class="hr-pv-confirm">${esc(label)}</button><button type="button" class="ghost hr-pv-back">Back</button></div>
@@ -2157,7 +2177,7 @@
     if (!p) return;
     pick = p;
     const el = ensureOverlay();
-    el.querySelectorAll(".hr-card.hr-selected").forEach((b) => b.classList.remove("hr-selected"));
+    el.querySelectorAll(".hr-selected").forEach((b) => b.classList.remove("hr-selected"));
     btn.classList.add("hr-selected");
     el.querySelector(".hr-preview")?.remove();
     el.insertAdjacentHTML("beforeend", previewHtml(p));
@@ -2168,7 +2188,7 @@
     pick = null;
     const el = overlay;
     if (!el) return;
-    el.querySelectorAll(".hr-card.hr-selected").forEach((b) => b.classList.remove("hr-selected"));
+    el.querySelectorAll(".hr-selected").forEach((b) => b.classList.remove("hr-selected"));
     el.querySelector(".hr-preview")?.remove();
     el.classList.remove("hr-pv-open");
   }
@@ -2179,6 +2199,8 @@
     if (p.kind === "draft") return draftPick(p.value);
     if (p.kind === "reward") { run.shownUnlocks = [...(run.newUnlocks || [])]; return claimReward(p.value); }
     if (p.kind === "buy") return buy("card", p.value);
+    if (p.kind === "pick") return pickCard(p.value);
+    if (p.kind === "enchant") return applyEnchant(p.value);
   }
   document.addEventListener("keydown", (e) => {
     if (!pick || !overlay || overlay.hidden) return;
@@ -2733,7 +2755,7 @@
     if (d.hrStory) return storyStep(d.hrStory);
     if (t.classList.contains("hr-pv-confirm")) return confirmPick();
     if (t.classList.contains("hr-pv-back")) return clearPick();
-    if (t.classList.contains("hr-card")) {
+    if (t.classList.contains("hr-card") || t.classList.contains("hr-chip")) {
       const p = pickOf(t);
       if (p) { if (pick?.key === p.key) confirmPick(); else selectPick(t); return; }
     }
@@ -2750,7 +2772,16 @@
     if (d.hrPick !== undefined) return pickCard(Number(d.hrPick));
     if (d.hrEnch) { run.enchanting.chosen = d.hrEnch; save(); return view(); }
     if (d.hrEnchantCard !== undefined) return applyEnchant(Number(d.hrEnchantCard));
-    if (d.hrOath) return takeOath(d.hrOath);
+    if (d.hrOathTake) return takeOath(d.hrOathTake);
+    if (d.hrOath) {
+      // v0.177: an Oath lasts the whole run, so the first click picks it and a second confirms.
+      const box = t.closest(".hr-opt");
+      box?.querySelectorAll(".hr-selected").forEach((b) => b.classList.remove("hr-selected"));
+      t.classList.add("hr-selected");
+      box?.parentElement?.querySelector(".hr-oath-take")?.remove();
+      box?.insertAdjacentHTML("afterend", `<div class="hr-oath-take"><button type="button" data-hr-oath-take="${esc(d.hrOath)}">Take ${esc(OATHS[d.hrOath]?.name || "this Oath")}</button></div>`);
+      return;
+    }
     if (d.hrBuy) { const [kind, i] = d.hrBuy.split(":"); return buy(kind, Number(i)); }
     if (d.hrCamp === "rest") { heal(run.maxHp * ((heat() >= 2 ? 0.2 : 0.3) + (hasOath("hearth") ? 0.15 : 0))); return afterStop(); }
     if (d.hrCamp === "enchant") { startEnchant(3); save(); return view(); }

@@ -13,7 +13,7 @@
 //   for ordinary buttons, gold for main actions, ember for End Turn and red for
 //   dangerous ones.
 (function () {
-  const VERSION = "0.176.1";
+  const VERSION = "0.177.0";
   window.CORN_GAME_VERSION = VERSION;
   const TITLE = `The Corn Game v${VERSION}`;
 
@@ -162,4 +162,26 @@
   setInterval(check, 400);
   for (const ev of ["click", "keydown"]) document.addEventListener(ev, () => { setTimeout(check, 0); setTimeout(check, 120); }, true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
+})();
+
+// v0.177.0: open Command Rail sections (Turn Actions, Tile Tools, Reference, Card Preview) float over
+// the rail from the bottom, but the Action Feed sat above them (z-index 40), so their middle couldn't be
+// clicked: "Back to room" and "Close room" were under it. Open sections now sit above the feed.
+// "Back to room" also showed mid-match (where it can't do anything); it now stays hidden until the end.
+(function () {
+  if (document.getElementById("cgRailOpenFix")) return;
+  const s = document.createElement("style");
+  s.id = "cgRailOpenFix";
+  s.textContent = `
+    html body.cg77-layout-reset #cg77Rail #turnActionsRailV074[open],
+    html body.cg77-layout-reset #cg77Rail .cg77-turn-actions[open],
+    html body.cg77-layout-reset #cg77Rail #tileToolsRailV074[open],
+    html body.cg77-layout-reset #cg77Rail #referenceRailV074[open],
+    html body.cg77-layout-reset #cg77Rail .cg77-card-preview[open],
+    html body.cg77-layout-reset #cg77Rail .showcase-panel[open] { z-index: 45 !important; }
+    /* "Back to room" is hidden until the match is over, but the rail's display:block rule showed it anyway. */
+    html body.cg77-layout-reset #cg77Rail #turnActionsRailV074 > [hidden],
+    html body.cg77-layout-reset #cg77Rail .cg77-turn-actions > [hidden] { display: none !important; }
+  `;
+  (document.head || document.documentElement).appendChild(s);
 })();

@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.177.0 — Spell close-ups, preview-and-confirm picks, room buttons fix
+
+- **Spell close-ups.** When a spell is cast, the caster's painting comes in on the left, the spell's card art flips up in the middle with its name, cost and text, and the targets come in on the right (up to four). A beam in the caster's faction colour lands on them and shows what happened: damage numbers and Health drain, "+N" healing, kills, new keywords and statuses, Attack and max Health gained. A spell on the land (fire, flood, sandstorm) sweeps its colour across instead.
+  - Big spells always play: any spell costing 5 Mana or more, and any spell that kills a Unit or damages a Leader. Smaller spells follow the Battle close-ups choice ("All attacks" shows them all, "My attacks…" shows yours).
+  - Settings → Board → **Spell close-ups** turns them on or off, separately from battle close-ups. A spell that picks a second target ("Heal (2) twice") plays one close-up, not two.
+- **Fix: "Back to room" and "End game & close room" in the Command Rail couldn't be clicked.** The open Turn Actions panel sat under the Action Feed, which caught the clicks. Open rail sections now sit on top. "Back to room" also no longer shows mid-match, where it did nothing.
+- **Foresight: preview, then confirm.** Clicking a card now shows it large with its full text and keywords (and in the Card Preview); "Take this card" (or a second click, or Enter) takes it. Before, the first click took it.
+- **Harvest Run: preview, then confirm, for picks you can't undo.** Removing a card (camp or Merchant), Mill, copying a card, and choosing which card gets an Enchant now preview the card with the result spelled out ("Remove it for 75 Kernels", "Enchant it: Shieldbearer") before anything happens. Oaths take a second click to confirm.
+- Also ships the server fix from after v0.176.1: missing files are sent with "don't cache", so a CDN never keeps a 404 from mid-deploy.
+
 ## v0.176.1 — Cache fix for battle close-ups
 
 - New version number so browsers fetch the battle close-up script at a fresh address: during the

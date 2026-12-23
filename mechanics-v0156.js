@@ -308,6 +308,7 @@
     log(`${f.seat} takes a card with Foresight; ${top.length} go${top.length === 1 ? "es" : ""} to the bottom.`);
   }
   function localSeat() { return window.CornOnline?.session?.active ? window.CornOnline.session.assignedPlayer : null; }
+  let fsSel = null, fsKey = "";
   function drawForesight() {
     let box = document.getElementById("foresightV156");
     const f = state?.foresightV156;
@@ -319,22 +320,63 @@
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-label", "Foresight");
       document.body.appendChild(box);
-      box.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-pick]");
-        if (!b) return;
-        pickForesight(Number(b.dataset.pick));
+      // v0.177: the first click shows the card large (and in the Card Preview); "Take this card" confirms.
+      const take = (i) => {
+        fsSel = null;
+        pickForesight(i);
         try { window.CornOnline?.commitNow?.("foresight"); } catch {}
         render();
+      };
+      box.addEventListener("click", (e) => {
+        const t = e.target.closest("[data-take]");
+        if (t) return take(Number(t.dataset.take));
+        if (e.target.closest("[data-unpick]")) { fsSel = null; return drawForesight(); }
+        const b = e.target.closest("[data-pick]");
+        if (!b) return;
+        const i = Number(b.dataset.pick);
+        if (fsSel === i) return take(i); // a second click on the same card takes it too
+        fsSel = i;
+        const live = state.foresightV156;
+        const id = live && state.players[live.seat].deck[i];
+        try { if (id) window.CornActionFeed?.showCard?.(id, { label: "Foresight" }); } catch {}
+        drawForesight();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (box.hidden || fsSel == null) return;
+        if (e.key === "Enter") { e.preventDefault(); take(fsSel); }
+        else if (e.key === "Escape") { e.preventDefault(); fsSel = null; drawForesight(); }
       });
     }
+    const key = `${f.seat}|${f.from}|${state.turnNumber}|${state.players[f.seat].deck.slice(0, f.n).join(",")}`;
+    if (fsKey !== key) { fsKey = key; fsSel = null; }
     const top = state.players[f.seat].deck.slice(0, f.n);
     box.hidden = false;
-    box.innerHTML = `<div class="fs-card"><h2>${esc(f.from)} — Foresight (${f.n})</h2><p>Take one card into your hand. The others go to the bottom of your deck.</p>
-      <div class="fs-row">${top.map((id, i) => {
+    const sel = fsSel != null && top[fsSel] ? fsSel : null;
+    const big = (id) => {
+      const c = db[id] || { name: id };
+      let art = "";
+      try { art = window.CornArtLookup?.painting?.(id, c) || ""; } catch {}
+      art = art || c.artOnlySrc || c.thumbnailSrc || "";
+      const stats = c.type === "Unit" ? `<div class="fs-stats"><span><b>${esc(c.attack)}</b> Attack</span><span><b>${esc(c.health)}</b> Health</span><span><b>${esc(c.move ?? 1)}</b> Move</span>${(c.range || 1) > 1 ? `<span><b>${esc(c.range)}</b> Range</span>` : ""}</div>` : "";
+      const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]);
+      const kwText = kws.map((k) => {
+        let tip = "";
+        try { tip = typeof v062KeywordText === "function" ? v062KeywordText(k) : ""; } catch {}
+        if (tip === "Keyword / ability.") tip = "";
+        return tip ? `<li><b>${esc(k.replace(/([a-z])([A-Z])/g, "$1 $2"))}</b> ${esc(tip)}</li>` : "";
+      }).join("");
+      return `<section class="fs-pv">${art ? `<img src="${esc(art)}" alt="">` : ""}<div class="fs-pv-body">
+        <h3><span class="fs-cost">${esc(c.cost ?? "")}</span>${esc(c.name)}</h3><div class="fs-type">${esc(c.faction || "")} ${esc(c.type || "")}</div>
+        ${stats}<p class="fs-text">${esc(c.text || "")}</p>${kwText ? `<ul>${kwText}</ul>` : ""}${c.flavour ? `<p class="fs-flav">“${esc(c.flavour)}”</p>` : ""}
+        <div class="fs-actions"><button type="button" class="fs-take" data-take="${sel}">Take this card</button><button type="button" class="fs-back" data-unpick>Back</button></div></div></section>`;
+    };
+    box.innerHTML = `<div class="fs-card${sel != null ? " fs-open" : ""}"><h2>${esc(f.from)} — Foresight (${f.n})</h2><p>${sel != null ? "Take this card into your hand, or pick another to compare." : "Click a card to read it, then take one into your hand."} The others go to the bottom of your deck.</p>
+      <div class="fs-main"><div class="fs-row">${top.map((id, i) => {
         const c = db[id] || { name: id };
         const art = c.vanity?.thumbnail?.src || c.thumbnailSrc || c.artOnlySrc || "";
-        return `<button type="button" data-pick="${i}"><span class="fs-cost">${esc(c.cost ?? "")}</span>${art ? `<img src="${esc(art)}" alt="">` : ""}<b>${esc(c.name)}</b><small>${esc(c.text || "")}</small></button>`;
-      }).join("")}</div></div>`;
+        return `<button type="button" data-pick="${i}" class="${i === sel ? "fs-sel" : ""}"><span class="fs-cost">${esc(c.cost ?? "")}</span>${art ? `<img src="${esc(art)}" alt="">` : ""}<b>${esc(c.name)}</b><small>${esc(c.text || "")}</small></button>`;
+      }).join("")}</div>${sel != null ? big(top[sel]) : ""}</div></div>`;
+    box.querySelector(".fs-take")?.focus({ preventScroll: true });
   }
   const esc = (v) => (typeof escapeHtml === "function" ? escapeHtml(String(v ?? "")) : String(v ?? ""));
   // Never leave a choice hanging when the turn ends.
@@ -484,6 +526,24 @@
     #foresightV156 img { width: 100%; height: 96px; object-fit: cover; border-radius: 6px; }
     #foresightV156 .fs-cost { position: absolute; top: 6px; left: 6px; background: #1f4f8a; border-radius: 50%; width: 22px; height: 22px; display: grid; place-items: center; font-weight: 700; }
     #foresightV156 small { color: #bfae86; font-size: 11px; }
+    #foresightV156 .fs-card.fs-open { max-width: min(96vw, 1060px); }
+    #foresightV156 .fs-main { display: flex; gap: 16px; align-items: flex-start; }
+    #foresightV156 .fs-open .fs-row { flex: 1; align-content: flex-start; }
+    #foresightV156 .fs-row button.fs-sel { border-color: #f6d77a; outline: 3px solid #f6d77a; outline-offset: 1px; box-shadow: 0 0 18px rgba(246,215,122,.45); }
+    #foresightV156 .fs-pv { width: 300px; flex: none; background: #120d07; border: 1px solid #f2c14e; border-radius: 10px; overflow: hidden; max-height: 78vh; display: flex; flex-direction: column; }
+    #foresightV156 .fs-pv img { width: 100%; height: 190px; object-fit: cover; border-radius: 0; flex: none; }
+    #foresightV156 .fs-pv-body { padding: 10px 12px 12px; overflow: auto; }
+    #foresightV156 .fs-pv h3 { margin: 0; font: 700 18px Georgia, serif; display: flex; align-items: center; gap: 8px; }
+    #foresightV156 .fs-pv h3 .fs-cost { position: static; flex: none; }
+    #foresightV156 .fs-type { color: #d8c08a; font-size: 12px; margin: 2px 0 6px; }
+    #foresightV156 .fs-stats { display: flex; gap: 10px; font-size: 12px; color: #d8c08a; margin-bottom: 6px; } #foresightV156 .fs-stats b { color: #fff; font-size: 15px; }
+    #foresightV156 .fs-text { margin: 0 0 6px; color: #f1e6cc; font-size: 14px; line-height: 1.4; }
+    #foresightV156 .fs-pv ul { margin: 0 0 6px; padding-left: 16px; font-size: 12px; color: #d8c8a4; } #foresightV156 .fs-pv li b { color: #f6d77a; }
+    #foresightV156 .fs-flav { font-style: italic; color: #a8977a; font-size: 12px; }
+    #foresightV156 .fs-actions { display: flex; gap: 8px; margin-top: 8px; }
+    #foresightV156 .fs-take { flex: 1; padding: 9px 12px; border-radius: 8px; border: 0; font-weight: 700; cursor: pointer; background: linear-gradient(#f3d27a, #c99a3a) !important; color: #1b1308 !important; text-shadow: none !important; }
+    #foresightV156 .fs-back { padding: 9px 12px; border-radius: 8px; cursor: pointer; background: transparent !important; color: #f1e6cc !important; border: 1px solid #6b5a36; }
+    @media (max-width: 760px) { #foresightV156 .fs-main { flex-direction: column; } #foresightV156 .fs-pv { width: 100%; } }
   `;
   document.head.appendChild(style);
 

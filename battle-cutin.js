@@ -9,11 +9,21 @@
 // the same for local play, the bot and online moves. Click, or press Space or Escape, to skip.
 // Settings → Board → Battle close-ups: All attacks / My attacks and my Leader / Kills and Leaders / Off.
 // It stays off when movement animation is off, and never plays under a full-screen menu.
+//
+// v0.177: spells get close-ups too. The caster's painting comes in on the left, the spell's card art
+// flips up in the middle with its text, and the targets come in on the right (up to four, smaller
+// when there are several). A beam in the caster's colour lands on them: damage, healing, kills, new
+// keywords and statuses, Attack gained and Units summoned all show. Spells costing 5 or more, and any
+// spell that kills or hits a Leader, always play; others follow the Battle close-ups choice.
+// Settings → Board → Spell close-ups turns them on or off on their own (stored in cornSpellCutins).
 (function () {
   "use strict";
 
-  const VERSION = "0.176.0";
+  const VERSION = "0.177.0";
   const KEY = "cornCutins";
+  const SPELL_KEY = "cornSpellCutins";
+  const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
+  const spellsOn = () => localStorage.getItem(SPELL_KEY) !== "off";
   const MODES = [["all", "All attacks"], ["mine", "My attacks and my Leader"], ["big", "Kills and Leader hits"], ["off", "Off"]];
   const known = new Map();
   let lastLogLength = 0, firstFrame = true, layer = null, queue = [], playing = null;
@@ -108,6 +118,45 @@
       @keyframes bci-bit { from { transform: translate(0,0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
       @keyframes bci-ko { 0% { filter: none; clip-path: inset(0 0 0 0); } 35% { filter: grayscale(1) brightness(.7) sepia(.4); clip-path: inset(0 0 0 0); }
         100% { filter: grayscale(1) brightness(.25); clip-path: inset(0 0 100% 0); opacity: .2; } }
+      /* v0.177 spell close-ups */
+      #bciLayer.spell .bci-a { left: 4vw; width: min(27vw, 340px); }
+      #bciLayer .bci-card { position: absolute; left: 50%; top: 50%; width: min(24vw, 300px); z-index: 3; transform: translate(-50%, -50%);
+        animation: bci-flip calc(var(--t1) * 1.6) cubic-bezier(.2,.8,.3,1) both; animation-delay: calc(var(--t1) * .6); }
+      #bciLayer .bci-card .bci-art { height: min(32vh, 290px); border-radius: 10px; overflow: hidden; border: 3px solid var(--col);
+        box-shadow: 0 0 0 2px rgba(0,0,0,.8), 0 0 46px var(--glow), 0 14px 34px rgba(0,0,0,.7); background: #120c07; }
+      #bciLayer .bci-card .bci-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #bciLayer .bci-card h3 { margin: 10px 0 2px; font: 700 21px/1.15 Georgia, serif; color: #f6e6bd; text-align: center; text-shadow: 0 2px 4px #000; }
+      #bciLayer .bci-card h3 i { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 8px; border-radius: 50%; font: 800 13px/1 system-ui, sans-serif;
+        font-style: normal; color: #1a1208; background: radial-gradient(circle at 35% 30%, #fff1b8, #d9a93e 60%, #8a6420); vertical-align: 2px; }
+      #bciLayer .bci-card p { margin: 0; font: 14px/1.4 Georgia, serif; color: #e8dcc0; text-align: center; text-shadow: 0 1px 3px #000;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      #bciLayer .bci-card small { display: block; text-align: center; margin-top: 2px; font: 700 11px/1.3 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--col); }
+      #bciLayer .bci-tg { position: absolute; right: 4vw; top: 50%; width: min(27vw, 340px); height: min(56vh, 470px); transform: translateY(-50%);
+        display: flex; flex-direction: column; gap: 10px; animation: bci-in-r var(--t1) cubic-bezier(.15,.85,.3,1) both; }
+      #bciLayer .bci-tg .bci-side { position: relative; top: auto; right: auto; left: auto; width: 100%; height: auto; flex: 1; transform: none; animation: none; min-height: 0; }
+      #bciLayer .bci-tg.n2 .bci-name, #bciLayer .bci-tg.n3 .bci-name, #bciLayer .bci-tg.n4 .bci-name { font-size: 15px; bottom: 24px; }
+      #bciLayer .bci-tg.n3 .bci-name small, #bciLayer .bci-tg.n4 .bci-name small { display: none; }
+      #bciLayer .bci-tg.n3 .bci-hpn, #bciLayer .bci-tg.n4 .bci-hpn { bottom: 20px; font-size: 12px; }
+      #bciLayer .bci-tg.n3 .bci-hp, #bciLayer .bci-tg.n4 .bci-hp { bottom: 8px; height: 7px; }
+      #bciLayer .bci-tg .hit { animation: bci-hit2 .38s ease-out both; }
+      #bciLayer .bci-tnum { position: absolute; left: 50%; top: 34%; z-index: 4; transform: translate(-50%,-50%); font: 900 44px/1 Georgia, serif; color: #ff5a3c; white-space: nowrap;
+        paint-order: stroke; -webkit-text-stroke: 5px rgba(20,6,2,.95); animation: bci-num calc(var(--t1) * 2.6) cubic-bezier(.2,.8,.3,1) both; }
+      #bciLayer .bci-tnum.heal { color: #7dff8a; -webkit-text-stroke-color: rgba(4,30,8,.95); }
+      #bciLayer .bci-tnum.ko { color: #ffd36a; font-size: 30px; letter-spacing: .06em; top: 58%; }
+      #bciLayer .bci-tg.n3 .bci-tnum, #bciLayer .bci-tg.n4 .bci-tnum { font-size: 30px; top: 40%; }
+      #bciLayer .bci-chips { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 4; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+      #bciLayer .bci-chips b { font: 700 12px/1 system-ui, sans-serif; padding: 5px 9px; border-radius: 999px; color: #1a1208; background: linear-gradient(#fff1b8, #d9a93e);
+        box-shadow: 0 2px 8px rgba(0,0,0,.6); animation: bci-chip .45s cubic-bezier(.2,.8,.3,1.4) both; }
+      #bciLayer .bci-chips b.bad { color: #fff; background: linear-gradient(#b0503a, #6e2416); }
+      #bciLayer .bci-beam { position: absolute; z-index: 2; left: 50%; right: 10vw; top: 50%; height: 16px; margin-top: -8px; border-radius: 8px; transform-origin: left center;
+        background: linear-gradient(90deg, rgba(255,255,255,0), var(--col) 30%, #fff 70%, var(--col)); box-shadow: 0 0 30px var(--glow); animation: bci-beam calc(var(--t1) * 1.5) ease-out both; }
+      #bciLayer .bci-sweep { position: absolute; inset: 0; z-index: 2; background: linear-gradient(100deg, rgba(0,0,0,0) 30%, var(--glow) 50%, rgba(0,0,0,0) 70%);
+        animation: bci-sweep calc(var(--t1) * 2.2) ease-in-out both; }
+      @keyframes bci-flip { from { opacity: 0; transform: translate(-50%, -38%) perspective(900px) rotateY(85deg) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) perspective(900px) rotateY(0) scale(1); } }
+      @keyframes bci-beam { 0% { transform: scaleX(0); opacity: 1; } 55% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+      @keyframes bci-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+      @keyframes bci-chip { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: scale(1); } }
+      @keyframes bci-hit2 { 0%,100% { transform: none; } 20% { transform: translateX(14px) rotate(1deg); } 45% { transform: translateX(-9px); } 70% { transform: translateX(4px); } }
     `;
     document.head.appendChild(s);
   }
@@ -154,7 +203,76 @@
 
   function wait(ms) { return new Promise((r) => { playing.timers.push(setTimeout(r, ms)); }); }
 
+  // ---- spells -------------------------------------------------------------------------------
+  const KW = (k) => String(k).replace(/([a-z])([A-Z])/g, "$1 $2").replace(/V\d+$/, "").trim();
+  function chipsOf(t) {
+    const out = [];
+    if (t.summoned) out.push(["Summoned", ""]);
+    if (t.atk) out.push([`${t.atk > 0 ? "+" : ""}${t.atk} Attack`, t.atk < 0 ? "bad" : ""]);
+    if (t.maxHp > 0) out.push([`+${t.maxHp} max Health`, ""]);
+    for (const k of t.kw) out.push([KW(k), ""]);
+    for (const k of t.st) out.push([KW(k), /stun|poison|burn|root|slow|frozen|freeze|silence|weak|curse|mark|taunted|doom|bleed/i.test(k) ? "bad" : ""]);
+    return out.slice(0, 4);
+  }
+  async function playSpell(ev) {
+    const el = ensureLayer();
+    const k = speed() * (ev.quick ? 0.75 : 1);
+    const T = (ms) => Math.round(ms * k);
+    const fx = fxOf(ev.caster);
+    const card = ev.card || {};
+    const n = Math.min(4, ev.targets.length);
+    el.className = "on spell";
+    el.style.setProperty("--t1", `${T(340)}ms`);
+    el.style.setProperty("--t2", `${T(420)}ms`);
+    const shown = ev.targets.slice(0, 4);
+    const tgHtml = n ? `<div class="bci-tg n${n}" style="--col:${fx.col};--glow:${fx.glow}">${shown.map((t) => side(t.u, "", t.hpBefore, t.hpAfter)).join("")}</div>` : "";
+    let art = "";
+    try { art = window.CornArtLookup?.painting?.(card.id || ev.cardId, card) || ""; } catch {}
+    el.innerHTML = `<div class="bci-dim"></div><div class="bci-band"></div>
+      ${side(ev.caster, "bci-a", ev.casterHp, ev.casterHp)}
+      <div class="bci-card" style="--col:${fx.col};--glow:${fx.glow}">
+        <div class="bci-art"><img src="${esc(art)}" alt=""></div>
+        <h3><i>${esc(card.cost ?? "")}</i>${esc(card.name || ev.name)}</h3>
+        <small>${esc(card.faction || factionOf(ev.caster))} spell${ev.targets.length > 4 ? ` · ${ev.targets.length} targets` : ""}</small>
+        <p>${esc(card.text || "")}</p>
+      </div>${tgHtml}
+      <div class="bci-skip">Click to skip</div>`;
+    await wait(T(380 + 560));
+    if (n) {
+      const beam = document.createElement("div"); beam.className = "bci-beam"; beam.style.setProperty("--col", fx.col); beam.style.setProperty("--glow", fx.glow); el.appendChild(beam);
+      await wait(T(260));
+      const panels = [...el.querySelectorAll(".bci-tg .bci-side")];
+      const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", "80%"); el.appendChild(flash);
+      el.appendChild(burst("80%", fx, 22 + n * 6));
+      shown.forEach((t, i) => {
+        const p = panels[i]; if (!p) return;
+        if (t.dmg > 0) { p.classList.remove("hit"); void p.offsetWidth; p.classList.add("hit"); }
+        const bar = p.querySelector(".bci-hp i"); if (bar) bar.style.width = p.dataset.to;
+        const lbl = p.querySelector(".bci-hpn"); if (lbl) lbl.textContent = lbl.textContent.replace(/^-?\d+/, String(Math.max(0, t.hpAfter)));
+        const num = t.dmg > 0 ? `-${t.dmg}` : t.heal > 0 ? `+${t.heal}` : "";
+        if (num) { const d = document.createElement("div"); d.className = `bci-tnum${t.heal > 0 && !t.dmg ? " heal" : ""}`; d.textContent = num; p.appendChild(d); }
+        const chips = chipsOf(t);
+        if (chips.length) { const c = document.createElement("div"); c.className = "bci-chips"; c.innerHTML = chips.map(([txt, cls]) => `<b class="${cls}">${esc(txt)}</b>`).join(""); p.appendChild(c); }
+      });
+      if (shown.some((t) => t.died)) {
+        await wait(T(420));
+        shown.forEach((t, i) => { if (!t.died || !panels[i]) return; panels[i].classList.add("ko"); const d = document.createElement("div"); d.className = "bci-tnum ko"; d.textContent = "Defeated"; panels[i].appendChild(d); });
+        el.appendChild(burst("80%", FX.Daemons, 24));
+        await wait(T(760));
+      } else await wait(T(900));
+    } else {
+      // A spell on the land (terrain, a trap, a ward): a wash of its colour sweeps across.
+      const sw = document.createElement("div"); sw.className = "bci-sweep"; sw.style.setProperty("--glow", fx.glow); el.appendChild(sw);
+      el.appendChild(burst("50%", fx, 30));
+      await wait(T(1100));
+    }
+    await wait(T(260));
+    el.classList.add("out");
+    await wait(T(340));
+  }
+
   async function play(ev) {
+    if (ev.kind === "spell") return playSpell(ev);
     const el = ensureLayer();
     const k = speed() * (ev.quick ? 0.7 : 1);
     const T = (ms) => Math.round(ms * k);
@@ -230,6 +348,36 @@
     return true;
   }
 
+  function wantedSpell(ev) {
+    if (!spellsOn()) return false;
+    const big = (Number(ev.card?.cost) || 0) >= BIG_SPELL || ev.targets.some((t) => t.died || (t.u.type === "Leader" && t.dmg > 0));
+    if (big) return true;
+    const m = mode(), me = mySeat();
+    if (m === "all") return true;
+    if (m === "mine") return !me || ev.caster.owner === me || ev.targets.some((t) => t.u.owner === me && t.u.type === "Leader" && t.dmg > 0);
+    return false;
+  }
+
+  function snap(u) {
+    return {
+      hp: Number(u.health) || 0, pos: { ...u.pos }, alive: !!u.alive, atk: Number(u.attack) || 0, max: Number(u.maxHealth) || 0,
+      kw: { ...(u.keywords || {}) }, st: Object.keys(u.statuses || {}).filter((k) => u.statuses[k])
+    };
+  }
+  function changeOf(u, b) {
+    const hpAfter = u.alive ? Math.max(0, Number(u.health) || 0) : 0;
+    if (!b) return { u, summoned: true, hpBefore: hpAfter, hpAfter, dmg: 0, heal: 0, died: false, atk: 0, maxHp: 0, kw: [], st: [] };
+    const kwNow = u.keywords || {};
+    const kw = Object.keys(kwNow).filter((k) => kwNow[k] && (!b.kw[k] || (typeof kwNow[k] === "number" && kwNow[k] > (Number(b.kw[k]) || 0))));
+    const st = Object.keys(u.statuses || {}).filter((k) => u.statuses[k] && !b.st.includes(k));
+    const t = {
+      u, summoned: false, hpBefore: b.hp, hpAfter, dmg: Math.max(0, b.hp - hpAfter), heal: Math.max(0, hpAfter - b.hp),
+      died: b.alive && !u.alive, atk: (Number(u.attack) || 0) - b.atk, maxHp: (Number(u.maxHealth) || 0) - b.max, kw, st
+    };
+    t.any = t.dmg || t.heal || t.died || t.atk || t.maxHp > 0 || kw.length || st.length;
+    return t;
+  }
+
   function update() {
     if (typeof state === "undefined" || !Array.isArray(state?.units) || window.CORN_TRIAL_RUN) return;
     const log = state.log || [];
@@ -238,12 +386,14 @@
     lastLogLength = log.length;
     if (reset) known.clear();
     const before = new Map(known);
-    for (const u of state.units) known.set(u.id, { hp: Number(u.health) || 0, pos: { ...u.pos }, alive: !!u.alive });
+    for (const u of state.units) known.set(u.id, snap(u));
     if (reset) { firstFrame = false; return; }
-    if (!motionOn() || mode() === "off" || document.body.classList.contains("cg-menu-up") || state.winner) return;
+    const attacksOn = mode() !== "off";
+    if (!motionOn() || (!attacksOn && !spellsOn()) || document.body.classList.contains("cg-menu-up")) return;
 
     const used = new Set();
-    for (const line of lines) {
+    const touched = new Set(); // units an attack this frame accounts for
+    for (const line of attacksOn && !state.winner ? lines : []) {
       const m = /^(.+?) attacks (.+?)\.$/.exec(String(line));
       if (!m) continue;
       // "Reactive X attacks Y." is a reactive attack by X, unless a card is itself named "Reactive X".
@@ -261,7 +411,7 @@
       }
       if (!best) continue;
       const { a, d } = best;
-      used.add(d.id);
+      used.add(d.id); touched.add(d.id); touched.add(a.id);
       const ba = before.get(a.id), bd = before.get(d.id);
       const aAfter = a.alive ? Math.max(0, Number(a.health) || 0) : 0, dAfter = d.alive ? Math.max(0, Number(d.health) || 0) : 0;
       const ev = {
@@ -273,6 +423,47 @@
       ev.quick = !!me && a.owner !== me;
       if (wanted(ev)) queue.push(ev);
     }
+
+    // Spells: "P1 casts X from Y for N Mana." and "X resolves on Z." lines, plus what changed.
+    const casts = [];
+    for (const line of spellsOn() ? lines : []) {
+      let m = /^(P\d) casts (.+?) from (.+?) for (\d+) Mana\./.exec(String(line));
+      if (m) { casts.push({ seat: m[1], name: m[2], from: m[3], named: [] }); continue; }
+      m = /^(.+?) resolves on (.+?)\.$/.exec(String(line));
+      if (m) {
+        // A second or later target of a spell cast earlier ("Heal (2) twice") gets no second close-up.
+        const c = casts.find((x) => x.name === m[1]);
+        if (c) c.named.push(m[2]);
+      }
+    }
+    casts.forEach((c, i) => {
+      const card = Object.values(window.CARD_DB || {}).find((x) => x.name === c.name && x.type === "Spell") || null;
+      const caster = state.units.find((u) => u.name === c.from && u.owner === c.seat) || state.units.find((u) => u.owner === c.seat && u.type === "Leader");
+      if (!caster) return;
+      // Everything that changed goes to the last spell of the frame (frames almost always hold one).
+      let targets = [];
+      if (i === casts.length - 1) {
+        for (const u of state.units) {
+          if (touched.has(u.id)) continue;
+          const b = before.get(u.id);
+          if (!b && !u.alive) continue;
+          if (!b && (u.owner !== c.seat || u.type === "Leader")) continue;
+          if (b && !b.alive) continue;
+          const t = changeOf(u, b);
+          if (t.summoned || t.any) targets.push(t);
+        }
+      }
+      for (const name of c.named) {
+        if (targets.some((t) => t.u.name === name)) continue;
+        const u = state.units.find((x) => x.name === name && before.has(x.id));
+        if (u) targets.push(changeOf(u, before.get(u.id)));
+      }
+      targets.sort((a, b) => (b.died - a.died) || (b.dmg - a.dmg) || ((b.u.type === "Leader") - (a.u.type === "Leader")));
+      const ev = { kind: "spell", name: c.name, card, cardId: card?.id, caster, casterHp: Math.max(0, Number(caster.health) || 0), targets };
+      const me = mySeat();
+      ev.quick = !!me && caster.owner !== me;
+      if (wantedSpell(ev)) queue.push(ev);
+    });
     if (queue.length > 6) queue = queue.slice(-6);
     pump();
   }
@@ -288,5 +479,5 @@
     render.__bciWrapped = true;
   }
 
-  window.CornCutins = { version: VERSION, MODES, KEY, mode, update, skip, play: (ev) => { queue.push(ev); pump(); } };
+  window.CornCutins = { version: VERSION, MODES, KEY, SPELL_KEY, BIG_SPELL, mode, spellsOn, update, skip, play: (ev) => { queue.push(ev); pump(); } };
 })();
