@@ -23,6 +23,9 @@
     Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"]
   };
 
+  // Legendary frames carry an enamel line inside the metal band (Humanum royal blue, so its gold Legendary
+  // reads apart from gold Fabled), a crest medallion with the faction emblem and a gem in each corner.
+  const ENAMEL = { Humanum: "#2b55b8", Nereids: "#0f5f7a", Elphin: "#2f6a1f", Daemons: "#7a1a0c", Sylphs: "#4a3aa0", Duneborn: "#8a3a16" };
   // Where card elements are and how to read their card id.
   const handId = (el) => {
     const i = Number(el.dataset.handIndex);
@@ -46,7 +49,11 @@
     const trim = document.createElement("span");
     trim.className = "rar-trim";
     trim.setAttribute("aria-hidden", "true");
-    trim.innerHTML = `<i class="rar-gem" title="${NAMES[tier]}"></i>`;
+    if (tier === "legendary") {
+      el.style.setProperty("--ren", ENAMEL[f] || ENAMEL.Humanum);
+      trim.innerHTML = `<i class="rar-medal" title="${NAMES[tier]}">${window.CornEmblem?.svg?.(f) || ""}</i>` +
+        ["tl", "tr", "bl", "br"].map((k) => `<i class="rar-cg ${k}"></i>`).join("");
+    } else trim.innerHTML = `<i class="rar-gem" title="${NAMES[tier]}"></i>`;
     el.appendChild(trim);
   }
   let queued = false;
@@ -82,12 +89,19 @@
     .rar-legendary { box-shadow: 0 0 10px color-mix(in srgb, var(--rc) 55%, transparent) !important; }
     .rar-legendary > .rar-trim { --bw: 3px; --b: var(--rm0); --ring: linear-gradient(135deg, var(--rm0), #c8952e 22%, var(--rm1) 45%, #ffe08a 60%, var(--rm2) 80%, var(--rm0));
       --gem: radial-gradient(circle at 35% 35%, #fff, var(--rc) 50%, var(--rm2)); --gemrim: var(--rm2); }
-    .rar-legendary > .rar-trim::after { background: ${br(18, 3)}; }
-    .rar-legendary > .rar-trim .rar-gem { width: 11px; height: 11px; box-shadow: 0 0 0 2px var(--gemrim), 0 0 8px var(--rc); }
+    .rar-legendary > .rar-trim::after { inset: var(--bw); border-radius: inherit; background: none;
+      box-shadow: inset 0 0 0 1.5px var(--ren), inset 0 0 0 2.5px var(--rm0), inset 0 0 6px color-mix(in srgb, var(--rc) 40%, transparent); }
+    .rar-medal { position: absolute; top: -3px; left: 50%; width: 20px; height: 20px; transform: translateX(-50%); border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--ren) 70%, #fff 10%), var(--ren) 60%, #000 140%);
+      box-shadow: 0 0 0 2px var(--rm1), 0 0 0 3px var(--rm2), 0 0 8px var(--rc), 0 1px 3px rgba(0,0,0,.8); display: grid; place-items: center; }
+    .rar-medal .cg-emb { width: 13px; height: 13px; filter: drop-shadow(0 0 2px var(--rc)); }
+    .rar-cg { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--rc) 55%, var(--rm2));
+      box-shadow: 0 0 0 1.5px var(--rm1), 0 0 5px var(--rc); }
+    .rar-cg.tl { top: 2px; left: 2px; } .rar-cg.tr { top: 2px; right: 2px; } .rar-cg.bl { bottom: 2px; left: 2px; } .rar-cg.br { bottom: 2px; right: 2px; }
     /* In the hand the cards already have a type border, so the band sits over it and is a little heavier. */
     #hand .traditional-card > .rar-trim { z-index: 9; }
     #hand .rar-renowned > .rar-trim { --bw: 2.5px; } #hand .rar-fabled > .rar-trim { --bw: 3px; } #hand .rar-legendary > .rar-trim { --bw: 3.5px; }
-    #hand .rar-gem { top: 1px; width: 11px; height: 11px; } #hand .rar-legendary > .rar-trim .rar-gem { width: 13px; height: 13px; }
+    #hand .rar-gem { top: 1px; width: 11px; height: 11px; } #hand .rar-medal { top: -1px; width: 22px; height: 22px; } #hand .rar-medal .cg-emb { width: 14px; height: 14px; }
     /* Harvest Run's big preview: a slightly heavier band. */
     .hr-preview.rar-fabled > .rar-trim, .hr-preview.rar-legendary > .rar-trim { --bw: 3.5px; }
     .rar-label { font: 600 10.5px system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; }
