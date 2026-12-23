@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.181.1 — Online moves are about 6 times smaller
+
+Every online move sends the whole game state. Measured in a real match: 21.7 KB at turn 7 and
+30 KB by turn 13, and half of it was the action log sent twice (the visible log is just the last
+120 lines of the full log).
+- The visible log is no longer sent; each screen rebuilds it from the full log.
+- The server now compresses WebSocket messages (permessage-deflate; browsers agree to it on their
+  own). Together: 3.5 KB at turn 7, 4.4 KB at turn 13, and less still between moves that share
+  most of their state.
+- Server tests: the test clients now send the game version, as a real screen does. Two tests
+  failed when the server finished reading its version before a test's first message.
+
 ## v0.181.0 — Harvest Run: base decks, faction Patrons, a fairer Witch, sharper Skirmishes
 
 - **Base deck.** Every run starts with a fixed 8-card base deck from your Leader's own deck (cheap,

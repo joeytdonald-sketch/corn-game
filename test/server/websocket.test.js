@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -8,6 +9,9 @@ import { createServer } from "../../server/index.js";
 import { ACTION_PROTOCOL, SNAPSHOT_PROTOCOL } from "../../server/room-manager.js";
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+// The server turns away a screen on another version when it creates or joins a room, so the test
+// clients say they are on the version index.html names (as a real screen does).
+const GAME_VERSION = readFileSync(path.join(ROOT_DIR, "index.html"), "utf8").match(/<title>The Corn Game v([0-9.]+)/)?.[1];
 
 function makeSnapshot({ activePlayer = "P1", turnNumber = 1, marker = "initial", seatCount = 2 } = {}) {
   const players = {};
@@ -74,7 +78,7 @@ async function openClient(url) {
   return {
     socket,
     send(message) {
-      socket.send(JSON.stringify(message));
+      socket.send(JSON.stringify({ version: GAME_VERSION, ...message }));
     },
     next(typeOrPredicate, timeoutMs = 2000) {
       const predicate = typeof typeOrPredicate === "function"

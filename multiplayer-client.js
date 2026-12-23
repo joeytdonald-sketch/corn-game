@@ -148,6 +148,15 @@
     };
   }
 
+  // v0.181.1: the visible log is just the last 120 lines of fullLog, so it isn't sent; the
+  // receiver rebuilds it. It was half of every move once a match got going.
+  const VISIBLE_LOG = 120;
+  function wireState(source) {
+    if (!source || typeof source !== "object") return source;
+    const out = { ...source };
+    if (Array.isArray(out.fullLog)) delete out.log;
+    return out;
+  }
   function buildSnapshot(reason) {
     return {
       protocol: SNAPSHOT_PROTOCOL,
@@ -155,7 +164,7 @@
       reason: reason || "state-change",
       createdAt: new Date().toISOString(),
       revision: online.revision,
-      state: safeClone(state),
+      state: safeClone(wireState(state)),
       interaction: captureInteraction()
     };
   }
@@ -190,6 +199,7 @@
       state = safeClone(snapshot.state);
       if (!state.floodBaseTerrain) state.floodBaseTerrain = {};
       if (!state.reactiveMemory) state.reactiveMemory = {};
+      if (!state.log && Array.isArray(state.fullLog)) state.log = state.fullLog.slice(-VISIBLE_LOG);
       if (!state.log) state.log = [];
       if (!state.fullLog) state.fullLog = safeClone(state.log);
       if (state.matchSetup && typeof v025CurrentMatchConfig !== "undefined") {
@@ -215,7 +225,7 @@
 
   function stateSignature() {
     try {
-      return JSON.stringify(state);
+      return JSON.stringify(wireState(state));
     } catch (error) {
       console.warn("Unable to compare online state", error);
       return "";

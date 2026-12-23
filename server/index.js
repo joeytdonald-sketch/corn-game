@@ -328,7 +328,13 @@ export function createServer(options = {}) {
       .filter(Boolean)
   );
   const httpServer = createHttpServer(createStaticHandler(rootDir));
-  const webSocketServer = new WebSocketServer({ noServer: true, maxPayload: 768 * 1024 });
+  const webSocketServer = new WebSocketServer({
+    noServer: true,
+    maxPayload: 768 * 1024,
+    // v0.181.1: compress messages (browsers agree to it on their own). A move's game state is
+    // repetitive JSON, and consecutive moves share most of it, so it shrinks several times over.
+    perMessageDeflate: { threshold: 512, zlibDeflateOptions: { level: 6 } }
+  });
 
   const broadcastRoom = (roomCode, message, except = null) => {
     for (const connection of roomManager.connections(roomCode)) {
