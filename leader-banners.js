@@ -217,8 +217,11 @@
     const img = portraitUrl(leader);
     call.style.setProperty("--seat", SEAT_COLORS[seat] || "#888");
     call.classList.toggle("mine", personal && mine);
+    const callFaction = leader?.faction || state.players?.[seat]?.faction || "";
+    call.dataset.faction = callFaction;
+    const callEmb = window.CornEmblem?.svg(callFaction) || "";
     call.innerHTML = `${img ? `<div class="lbt-portrait"><img src="${esc(img)}" alt="" onerror="this.parentNode.remove()"></div>` : ""}
-      <div><div class="lbt-big">${esc(big)}</div><div class="lbt-sub">${esc(sub)}</div></div>`;
+      <div><div class="lbt-big">${esc(big)}</div><div class="lbt-sub">${callEmb ? `<span class="lbt-emb">${callEmb}</span>` : ""}${esc(sub)}</div></div>`;
     const rect = document.getElementById("boardSvg")?.getBoundingClientRect();
     call.style.left = `${Math.round(rect ? rect.left + rect.width / 2 : innerWidth / 2)}px`;
     call.style.top = `${Math.round(rect ? rect.top + rect.height * 0.42 : innerHeight / 2)}px`;

@@ -382,3 +382,5 @@ hr_standard_duneborn,e2bfd924-1b7b-4cc5-854d-dda31bcab5da,1,v0.164 War Standard
 ui_stone_light,ee2531bd-764c-40a8-a615-766328652b6d,0,v0.172 stone UI: light stone texture (--tile)
 ui_stone_dark,9767e3fd-4ead-40da-9aff-fc58a68ee925,0,v0.172 stone UI: dark stone texture (--tile)
 ui_plaque,78aebf08-174f-4b5f-b624-fc7de8ca5104,0,v0.172 stone UI: carved plaque for End Turn and banners
+ui_cardback,eb9ea309-103d-4584-b197-65d34806b4d5,1,v0.173 card back (deck pile)
+ui_grave,92004004-9970-4389-a5ef-29f5f918d760,1,v0.173 empty graveyard niche

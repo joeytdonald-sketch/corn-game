@@ -82,7 +82,7 @@
       <div class="op-list"><button type="button" data-op-random="1" title="A random opponent, picked when the match starts">
           <span class="op-dice">🎲</span><b>Random</b><small>Surprise me</small></button>${list().map((id) => {
         const l = LEADER_DB[id];
-        return `<button type="button" data-op="${esc(id)}" title="${esc(l.name)} (${esc(l.faction)}). ${esc(STYLE_NOTE[OPPONENTS[id].style])}">
+        return `<button type="button" data-op="${esc(id)}" data-faction="${esc(l.faction)}" title="${esc(l.name)} (${esc(l.faction)}). ${esc(STYLE_NOTE[OPPONENTS[id].style])}">
           <img src="${esc(portrait(id))}" alt="" loading="lazy"><b>${esc(l.name.split(",")[0])}</b><small>${esc(l.faction)} · ${esc(OPPONENTS[id].style[0].toUpperCase() + OPPONENTS[id].style.slice(1))}</small></button>`;
       }).join("")}</div>
       <p class="op-note"></p>`;

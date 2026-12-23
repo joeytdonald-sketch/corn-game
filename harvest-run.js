@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.172.0";
+  const VERSION = "0.173.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1850,7 +1850,20 @@
     el.hidden = false;
     const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
     el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
+    placeHud(el);
   }
+
+  // v0.173: on wide screens the box sits just under the enemy Leader's banner (top right) instead of
+  // over it; narrow screens keep the centred strip from the stylesheet.
+  function placeHud(el) {
+    if (innerWidth <= 900) { el.style.top = el.style.right = ""; return; }
+    const banners = [...document.querySelectorAll("#leaderBanners .lb-banner.right, .lb-col.lb-right .lb-banner")];
+    const r = banners.map((b) => b.getBoundingClientRect()).filter((x) => x.height).sort((a, b) => b.bottom - a.bottom)[0];
+    if (!r) { el.style.top = el.style.right = ""; return; }
+    el.style.top = `${Math.round(r.bottom + 10)}px`;
+    el.style.right = `${Math.max(8, Math.round(innerWidth - r.right))}px`;
+  }
+  addEventListener("resize", () => { const el = $("hrHud"); if (el && !el.hidden) placeHud(el); });
 
   // ---- overlay UI ----------------------------------------------------------------------------------
   const style = document.createElement("style");
@@ -2076,7 +2089,7 @@
       <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${stats}${saga}</div>
       <div class="hr-c-text">${esc(c.text || "")}</div>${enchLine}${extra}</div></button>`;
   }
-  // v0.172.0: look before you pick. Tapping a card in the draft, a card reward or the Merchant
+  // v0.173.0: look before you pick. Tapping a card in the draft, a card reward or the Merchant
   // shows it in full in a preview; "Add to deck" (or tapping it again) takes it.
   let pick = null; // { key, id, kind, value }
   const KW_NAMES = { FirstStrike: "First Strike", AuraShield: "Aura: Shield", SlayerHeal: "Slayer: Heal" };

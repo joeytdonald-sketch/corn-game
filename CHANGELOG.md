@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.173.0 — Stone UI, part two
+
+Two more Midjourney pieces in `assets/ui/`: a card back (carved slate, a gold ear of corn in a hexagon)
+and an empty graveyard niche (a carved recess with a withered corn stalk).
+
+- **Card back** on your deck pile, in place of the striped "CORN DECK" placeholder.
+- **Empty graveyard** is a carved stone niche instead of a dashed box.
+- **"Your turn" call** sits on the slate plaque, with the faction emblem and a portrait ring in the
+  faction's metal.
+- **Versus Bot / Start Match:** stone panels, the opponent picker in a stone frame with faction-metal rings
+  on each portrait, stone buttons, and Start Match as a slate plaque.
+- **Victory screen:** Rematch is a slate plaque; the other buttons are stone.
+- **Small controls:** the Round box, Log and full-screen buttons, and the Overlay buttons are stone.
+- **End Turn glow** on your turn is now clearly visible (a slow gold pulse; steady if reduced motion is on).
+- **Harvest Run fight box** sits under the enemy Leader's banner instead of covering it, in a stone frame.
+
 ## v0.172.0 — Stone UI
 
 The look of the 3D stone tablet carried into the menus and the match screen, with new Midjourney art

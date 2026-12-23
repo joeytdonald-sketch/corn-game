@@ -6345,12 +6345,12 @@ function v050PileSlot(kind, player) {
   const count = pile.length;
   const label = kind === "deck" ? "Deck" : "Graveyard";
   if (kind === "deck") {
-    return `<button type="button" class="pile-slot deck-slot" data-pile-kind="deck" title="Inspect deck count"><div class="pile-label"><span>Deck</span><span class="pile-count">${count}</span></div><div class="deck-back">CORN<br/>DECK</div></button>`;
+    return `<button type="button" class="pile-slot deck-slot" data-pile-kind="deck" title="Inspect deck count"><div class="pile-label"><span>Deck</span><span class="pile-count">${count}</span></div><div class="deck-back" role="img" aria-label="Deck (card back)"></div></button>`;
   }
   const topId = pile[pile.length - 1];
   const topCard = topId ? CARD_DB[topId] : null;
   const img = topCard ? v050CardImageSrc(topCard) : "";
-  return `<button type="button" class="pile-slot graveyard-slot" data-pile-kind="graveyard" title="Inspect graveyard"><div class="pile-label"><span>Graveyard</span><span class="pile-count">${count}</span></div>${img ? `<img class="grave-top-card" src="${img}" alt="${escapeHtml(topCard.name)}" />` : `<div class="grave-empty">Empty<br/>Graveyard</div>`}</button>`;
+  return `<button type="button" class="pile-slot graveyard-slot" data-pile-kind="graveyard" title="Inspect graveyard"><div class="pile-label"><span>Graveyard</span><span class="pile-count">${count}</span></div>${img ? `<img class="grave-top-card" src="${img}" alt="${escapeHtml(topCard.name)}" />` : `<div class="grave-empty" role="img" aria-label="Empty graveyard"><span>Empty</span></div>`}</button>`;
 }
 function v050RenderHandCard(cardId, idx) {
   const card = CARD_DB[cardId];
