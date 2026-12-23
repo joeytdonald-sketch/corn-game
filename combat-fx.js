@@ -182,8 +182,12 @@
   function attacksIn(lines) {
     const out = [];
     for (const line of lines) {
-      const m = /^(?:Reactive )?(.+?) attacks (.+?)\.$/.exec(String(line));
-      if (m) out.push({ attacker: m[1], target: m[2] });
+      const m = /^(.+?) attacks (.+?)\.$/.exec(String(line));
+      if (!m) continue;
+      // "Reactive X attacks Y." is a reactive attack by X, unless a card is itself named "Reactive X".
+      let who = m[1];
+      if (who.startsWith("Reactive ") && !state.units.some((u) => u.name === who)) who = who.slice(9);
+      out.push({ attacker: who, target: m[2] });
     }
     return out;
   }

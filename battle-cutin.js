@@ -18,7 +18,7 @@
   const known = new Map();
   let lastLogLength = 0, firstFrame = true, layer = null, queue = [], playing = null;
 
-  const mode = () => { const m = localStorage.getItem(KEY); return MODES.some(([k]) => k === m) ? m : "all"; };
+  const mode = () => { const m = localStorage.getItem(KEY); return MODES.some(([k]) => k === m) ? m : "big"; }; // default: kills and Leader hits
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(-a.q - a.r + b.q + b.r)) / 2;
   const speed = () => Math.max(0.3, Number(window.CornSoundMotion?.settings?.speed) || 1);
@@ -244,9 +244,12 @@
 
     const used = new Set();
     for (const line of lines) {
-      const m = /^(?:Reactive )?(.+?) attacks (.+?)\.$/.exec(String(line));
+      const m = /^(.+?) attacks (.+?)\.$/.exec(String(line));
       if (!m) continue;
-      const attackers = state.units.filter((u) => u.name === m[1] && before.has(u.id));
+      // "Reactive X attacks Y." is a reactive attack by X, unless a card is itself named "Reactive X".
+      let who = m[1];
+      if (who.startsWith("Reactive ") && !state.units.some((u) => u.name === who)) who = who.slice(9);
+      const attackers = state.units.filter((u) => u.name === who && before.has(u.id));
       const defenders = state.units.filter((u) => u.name === m[2] && before.has(u.id) && !used.has(u.id));
       let best = null;
       for (const a of attackers) for (const d of defenders) {

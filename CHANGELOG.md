@@ -23,8 +23,10 @@ changes; the last number goes up for fixes only.
 - It takes about two seconds and follows Settings → Animation speed. Click, or press Space or Escape,
   to skip it and anything queued behind it. Against the bot or online, the other side's attacks play
   faster.
-- **Settings → Board → Battle close-ups:** All attacks, My attacks and my Leader, Kills and Leader
-  hits, or Off. Close-ups never play when Movement animation is off, or under a full-screen menu.
+- **Settings → Board → Battle close-ups:** Kills and Leader hits (the default, so the big moments
+  stand out and turns stay quick), All attacks, My attacks and my Leader, or Off. Close-ups never play when Movement animation is off, or under a full-screen menu.
+- Fix: the hit effects and close-ups now recognise attacks by Reactive Sentinel, whose name begins
+  with the word the log uses for reactive attacks.
 - Built from the card paintings, so it covers every card. 3D animations for Leaders only may follow.
 
 ## v0.175.0 — Faction story for the whole Harvest Run, and a faction ending
