@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.174.0";
+  const VERSION = "0.175.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1959,6 +1959,8 @@
     #hrOverlay .hr-hero { height: 190px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: flex-end; padding: 14px 18px;
       background: linear-gradient(transparent 40%, rgba(0,0,0,.75)), var(--hr-bg) center 40% / cover no-repeat; border: 1px solid #6b5426; }
     #hrOverlay .hr-bossthumb { float: right; width: 74px; height: 111px; object-fit: cover; border-radius: 6px; border: 1px solid #8a6d33; margin: 0 0 8px 12px; }
+    #hrOverlay .hr-epilogue { font: 17px/1.55 Georgia, serif; color: #f3e7c9; margin: 4px 0 14px; }
+    #hrOverlay .hr-epi-sub { color: #f6d77a; margin: 6px 0 4px; }
     #hrOverlay .hr-story { position: fixed; inset: 0; display: grid; grid-template-rows: 1fr auto; background: #0c0905; }
     #hrOverlay .hr-story-art { position: relative; background: var(--hr-bg) center / cover no-repeat; animation: hrKen 14s ease-out both; min-height: 0; }
     #hrOverlay .hr-story-art.portrait { background: radial-gradient(ellipse, rgba(0,0,0,.2), rgba(0,0,0,.85)), var(--hr-bg) center / cover no-repeat; animation: none; }
@@ -2514,7 +2516,10 @@
       <button type="button" data-hr-go="daily">Play today's run</button></div></div>`;
   }
   function viewEnd(won) {
-    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
+    // v0.175: a won run opens with the faction's own epilogue (its art, title and ending).
+    const ep = won ? FACTION_STORY[factionOf(run)]?.end : null;
+    const epilogue = ep ? `<p class="hr-epilogue">${esc(ep.text(shortName(run.leader)))}</p>` : "";
+    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${ep ? storyArt(ep.art) : SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${ep ? esc(ep.title) : won ? "The harvest is in!" : "The run is over"}</h2>${epilogue}${ep ? `<h3 class="hr-epi-sub">The harvest is in!</h3>` : ""}
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
       ${run.coop?.note ? `<p><b>${esc(run.coop.note)}</b></p>` : ""}
@@ -2557,6 +2562,57 @@
     Duneborn: { art: "hr_open_duneborn", title: "Corn in the Dunes",
       text: (who) => `The desert has never had a harvest. This year the dunes grew corn: neat rows of it, overnight, marching out of the sand toward the old caravan roads. The sand remembers every footprint, and these lead east, into the fields. ${who} turns the caravan to follow them.` }
   };
+  // v0.175: each faction's thread continues through the run. "mid" is the act between the first and
+  // the last (Act 2 of 3); "last" is the final act (Act 2 of 2, Act 3 of 3); "end" is the epilogue
+  // on the won screen. Bosses aren't named here: their order changes from run to run.
+  const FACTION_STORY = {
+    Humanum: {
+      mid: { art: "hr_act2_humanum", title: "The Straw Legion",
+        text: (who) => `Deeper in, ${who} finds the lost cohort's camp: tents pitched in perfect lines, fires still warm, a sentry at every post. Every helm is stuffed with straw. Someone out here is drilling the corn, teaching it to march, and the wagon tracks lead on.` },
+      last: { art: "hr_act3_humanum", title: "The Standard in the Storm",
+        text: (who) => `Under the storm the Empire's own eagle flies among five other torn banners, one trophy among six. Whoever holds this field has been gathering armies, not grain. ${who} means to bring the eagle home.` },
+      end: { art: "hr_end_humanum", title: "The Wagons Roll Home",
+        text: (who) => `The masks fall into the furrows and the straw soldiers fall still. By the next morning the grain wagons are rolling home along the old road, full, with the eagle at their head. The Empire will remember who brought them back: ${who}.` } },
+    Nereids: {
+      mid: { art: "hr_act2_nereids", title: "The Bells Beneath",
+        text: (who) => `Further in, water lies in hollows where no lake should be, and under it are the streets of villages drowned a hundred years ago. The bells ring from below. The tide isn't being pulled inland, ${who} realises. It is being drunk.` },
+      last: { art: "hr_act3_nereids", title: "The Dry Heart",
+        text: (who) => `At the heart of the fields the earth is cracked and dry. Every river that ran inland has gone up into the storm overhead, heavy as a held breath. ${who} means to make it let go.` },
+      end: { art: "hr_end_nereids", title: "The Tide Returns",
+        text: (who) => `When the Harvest Mother falls, the storm breaks and the rain comes down for a day and a night. By morning every river runs the right way, the drowned bells are quiet, and the sea comes in on time. ${who} walks home along the riverbank.` } },
+    Elphin: {
+      mid: { art: "hr_act2_elphin", title: "Rings in the Field",
+        text: (who) => `The deeper fields are planted in rings, like the rings of an old tree, and the seeds in the furrows are half acorn and half kernel. Whatever sows the corn learned it from the wood. ${who} understands: it is growing a forest of its own.` },
+      last: { art: "hr_act3_elphin", title: "The Last Grove",
+        text: (who) => `In the eye of the storm stands a single tree woven entirely of corn, its roots running out under every field. Its leaves whisper in the voice of the oldest tree in the wood. ${who} has come to cut the root.` },
+      end: { art: "hr_end_elphin", title: "Green Again",
+        text: (who) => `With the Harvest Mother gone, the tree of corn withers to chaff and blows away. In the wood, the oldest tree sheds its husks and opens one new green leaf. The forest will be slow to forgive the fields, but ${who} has given it the chance.` } },
+    Daemons: {
+      mid: { art: "hr_act2_daemons", title: "Ashes in the Rows",
+        text: (who) => `Ash drifts through the deeper fields like snow, and the scarecrows here are burned black. Every fire in these rows was lit with an offering meant for the pyre. Something is feeding on the burning, and ${who} can feel it getting stronger.` },
+      last: { art: "hr_act3_daemons", title: "The Hungry Storm",
+        text: (who) => `The storm over the heart of the harvest glows red from inside. Every stolen offering of the autumn burns in it at once: enough fire to raise something that should stay buried. ${who} walks into it.` },
+      end: { art: "hr_end_daemons", title: "The Pyre Answers",
+        text: (who) => `The Harvest Mother falls and every stolen flame comes home at once. The pyre on the black hill flares so high it lights the whole harvest country. The offerings are paid. The priests will say it was always meant to end this way, and ${who} does not correct them.` } },
+    Sylphs: {
+      mid: { art: "hr_act2_sylphs", title: "Caged Winds",
+        text: (who) => `Deeper in, the windmills turn with no wind, and now ${who} knows why: the winds are trapped inside them, beating at the sails. Every mill is a cage. The first one breaks open, and for the first time in weeks there is a breeze.` },
+      last: { art: "hr_act3_sylphs", title: "Into the Eye",
+        text: (who) => `The storm is the Sylphs' own, stolen and wound tight around the heart of the fields, and every gale that was taken is waiting inside it. ${who} flies straight into the eye.` },
+      end: { art: "hr_end_sylphs", title: "The Wind Comes Home",
+        text: (who) => `When the Harvest Mother falls, the storm comes apart and every stolen wind goes howling home to the peaks. Feathers lift again. Across the harvest country the corn bows all at once, in a wind that is finally free, and ${who} rides it home.` } },
+    Duneborn: {
+      mid: { art: "hr_act2_duneborn", title: "Sand Under the Soil",
+        text: (who) => `The tracks go deeper into the fields and stop in the middle of a row, as if whoever made them sank. ${who} digs, and finds sand under the soil: a desert buried under the harvest. The fields are drinking the dunes.` },
+      last: { art: "hr_act3_duneborn", title: "The Buried Sun",
+        text: (who) => `At the heart of the harvest the ground is sand again, heaped into a dune taller than the storm, and something under it is warm. ${who} has crossed a thousand dunes. This one has a heart.` },
+      end: { art: "hr_end_duneborn", title: "The Sand Remembers",
+        text: (who) => `The Harvest Mother falls, and the corn in the desert dries to gold and blows away on the hot wind. The dunes are only dunes again. The caravans will tell this story for a hundred years, and the sand will remember every footprint ${who} left in it.` } }
+  };
+  const ACT_TIP = { 2: "The road splits more often from here, and Elites guard the best of it.", 3: "Spend your Kernels: there is nothing to save them for after this." };
+  const storyArt = (id) => SCENE(id).replace(".png", `.webp?v=${VERSION}`);
+  function shortName(id) { return (LEADER_DB[id]?.name || "Your Leader").split(",")[0].trim(); }
+  function factionOf(r) { return LEADER_DB[r.leader]?.faction || r.faction; }
   function bossSlide(boss, title) {
     const b = BOSSES[boss];
     return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
@@ -2569,13 +2625,16 @@
       const a = ACT_STORY[st.act] || ACT_STORY[3];
       const last = st.act === run.acts;
       const story = last ? ACT_STORY[3] : a;
-      const slides = [{ art: story.art, title: `Act ${st.act}: ${story.title}`, text: story.text }];
+      const fs = FACTION_STORY[factionOf(run)]?.[last ? "last" : "mid"];
+      const slides = [fs
+        ? { art: storyArt(fs.art), title: `Act ${st.act}: ${fs.title}`, text: fs.text(shortName(run.leader)), tip: ACT_TIP[last ? 3 : 2] }
+        : { art: story.art, title: `Act ${st.act}: ${story.title}`, text: story.text }];
       slides.push(bossSlide(bosses[st.act - 1], `${last ? "At the end of it all" : "At the end of this act"}: ${BOSSES[bosses[st.act - 1]].name}`));
       if (run.oaths.length) slides[slides.length - 1].note = `Your Oaths: ${run.oaths.map((k) => OATHS[k].name).join(", ")}.`;
       return slides;
     }
     const L = LEADER_DB[run.leader];
-    const opening = FACTION_OPENINGS[L?.faction || run.faction];
+    const opening = FACTION_OPENINGS[factionOf(run)];
     // Short name in the sentence ("Thalassa follows the water", not "Thalassa, Tide-Sovereign follows ...").
     const who = (L?.name || "Your Leader").split(",")[0].trim();
     const slides = [

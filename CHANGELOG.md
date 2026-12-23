@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.175.0 — Faction story for the whole Harvest Run, and a faction ending
+
+- **Each faction's story now runs through every act.** The Act 2 and final-act slides follow on from
+  your faction's opening instead of the shared text, each with new Midjourney art:
+  - Humanum: The Straw Legion, then The Standard in the Storm
+  - Nereids: The Bells Beneath, then The Dry Heart
+  - Elphin: Rings in the Field, then The Last Grove
+  - Daemons: Ashes in the Rows, then The Hungry Storm
+  - Sylphs: Caged Winds, then Into the Eye
+  - Duneborn: Sand Under the Soil, then The Buried Sun
+  The text names your Leader. The boss slide after each still comes as before.
+- **Winning a run shows your faction's own ending.** The won screen opens with the faction's
+  epilogue art, title and a short ending (The Wagons Roll Home, The Tide Returns, Green Again, The
+  Pyre Answers, The Wind Comes Home, The Sand Remembers), then your score, unlocks and code as before.
+  A lost run is unchanged.
+
 ## v0.174.0 — Faction openings for Harvest Run, and the board sleeps under menus
 
 - **Every faction starts its Harvest Run with its own story.** The first slide now gives your
