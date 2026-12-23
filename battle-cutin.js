@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.182.0";
+  const VERSION = "0.182.1";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -67,9 +67,8 @@
   // The 12 Leaders in use each have two painted poses (assets/art/leaders/poses/<id>_attack|cast),
   // facing right. A Leader's panel opens on their usual painting and switches to the pose as they
   // strike or cast (mirrored when they stand on the right), and their own effect lands on the target.
-  // (Voltaris, Sehkara and Yusef join when their poses are painted; their signatures already play.)
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
-    "daemon_malgrith", "daemon_karzul", "sylph_zephyra"]);
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
   const poseOf = (u, kind) => { const id = leaderIdOf(u); return POSED.has(id) ? `assets/art/leaders/poses/${id}_${kind}.webp` : ""; };
   // Each signature is a few strokes drawn on a 200 x 200 box over the target.

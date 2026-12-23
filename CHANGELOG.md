@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.182.1 — The last three Leader poses
+
+Voltaris, Sehkara and Yusef now have their attack and cast poses too (Midjourney), so all 12 Leaders
+in use switch to a painted pose when they strike or cast in the battle close-ups.
+
 ## v0.182.0 — Leader poses in the battle close-ups
 
 Leaders now act in their close-ups. Each Leader in use gets a painted attack pose and cast pose
