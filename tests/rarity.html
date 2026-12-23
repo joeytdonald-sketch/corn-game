@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game: card rarities and living Leader cards (test)</title>
+<style>
+  :root { --gold: #f0d182; }
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 24px; background: #120e08; color: #eadfbf; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #f6dc97; }
+  h2 { font-size: 15px; margin: 28px 0 2px; color: var(--gold); letter-spacing: .04em; }
+  p.note { margin: 0 0 12px; color: #bfae86; max-width: 940px; }
+  .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .cap { text-align: center; font: 600 11px system-ui; letter-spacing: .12em; text-transform: uppercase; margin-top: 8px; color: #bfae86; }
+  .controls { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin: 6px 0 14px; padding: 8px 12px; background: #1c150b; border: 1px solid #4a3a1c; border-radius: 10px; width: fit-content; }
+  .controls label { display: flex; gap: 6px; align-items: center; }
+  select, button { background: #2c2110; color: #f3e2b0; border: 1px solid #8a6a2c; border-radius: 6px; padding: 3px 8px; font: inherit; cursor: pointer; }
+
+  /* ---------- the card ---------- */
+  .card { --w: 210px; position: relative; width: var(--w); aspect-ratio: 7 / 10; border-radius: 14px; overflow: hidden; background: #1c160d;
+    box-shadow: 0 10px 24px rgba(0,0,0,.55); transition: transform .25s ease-out; isolation: isolate; }
+  .card.big { --w: 236px; }
+  .card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+  .card .layers { position: absolute; inset: 0; }
+  .card .layers img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 24%; opacity: 0;
+    transition: opacity var(--fade, 1000ms) ease-in-out; will-change: opacity, transform; }
+  .card .layers img.on { opacity: 1; }
+  .card .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 38%, transparent 55%, rgba(8,5,2,.55) 100%); }
+  .card .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; font: 700 15px Georgia, serif; color: #fbeec4;
+    background: linear-gradient(transparent, rgba(10,7,3,.94) 55%); text-shadow: 0 1px 2px #000; z-index: 3; }
+  .card .name small { display: block; font: 600 10.5px system-ui; letter-spacing: .12em; text-transform: uppercase; color: var(--c, #e7c76a); }
+  .card .fx, .card .sheen, .card canvas { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 4; }
+  /* rarity gem, top centre */
+  .card .gem { position: absolute; top: 7px; left: 50%; width: 13px; height: 13px; transform: translateX(-50%) rotate(45deg); z-index: 5;
+    border: 1px solid rgba(0,0,0,.6); box-shadow: 0 0 6px rgba(0,0,0,.7); }
+  /* pose pips, top right (Leaders) */
+  .card .pips { position: absolute; top: 9px; right: 10px; display: flex; gap: 4px; z-index: 5; }
+  .card .pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,240,200,.28); transition: background .4s, box-shadow .4s; }
+  .card .pips i.on { background: var(--c); box-shadow: 0 0 6px var(--c); }
+  body.nopips .pips { display: none; }
+
+  /* Common: plain bronze. */
+  .common::before { border: 3px solid #7a5f33; box-shadow: inset 0 0 0 1px rgba(0,0,0,.5); }
+  .common .gem { background: linear-gradient(135deg, #b08850, #5e4422); }
+
+  /* Renowned: brushed silver, an occasional light sweep. */
+  .renowned::before { border: 3px solid transparent; background: linear-gradient(135deg, #f4f6fa, #8c95a3 30%, #e6e9ef 50%, #79818e 72%, #dfe3ea) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .renowned .gem { background: linear-gradient(135deg, #ffffff, #9aa3b2); }
+  .renowned .sheen { background: linear-gradient(115deg, transparent 40%, rgba(240,246,255,.42) 48%, transparent 56%); background-size: 260% 100%;
+    mix-blend-mode: screen; animation: sweep 6s ease-in-out infinite; }
+
+  /* Fabled: gold, foil sheen, living art (breathe + motes). */
+  .fabled::before { border: 4px solid transparent; background: linear-gradient(135deg, #fff0b8, #b98a2c 25%, #ffe08a 50%, #8a6119 75%, #f7d77a) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  .fabled .gem { background: linear-gradient(135deg, #fff3c0, #c8952e); box-shadow: 0 0 8px #f0c860; }
+  .fabled .art { animation: breathe 9s ease-in-out infinite alternate; transform-origin: 50% 30%; }
+  .fabled .sheen { background: linear-gradient(115deg, transparent 38%, rgba(255,248,210,.55) 48%, transparent 58%); background-size: 260% 100%; mix-blend-mode: screen; animation: sweep 4.6s ease-in-out infinite; }
+  .fabled .fx { background: linear-gradient(135deg, rgba(255,0,120,.09), rgba(255,220,0,.07), rgba(0,255,180,.09), rgba(80,120,255,.09), rgba(255,0,120,.09));
+    background-size: 300% 300%; mix-blend-mode: color-dodge; animation: foil 8s linear infinite; }
+
+  /* Legendary: a turning gold frame lit in the faction colour, a glow that breathes, everything Fabled has. */
+  .legendary::before { border: 6px solid transparent; background: conic-gradient(from var(--ang, 0deg), var(--c), #fff6d0, #c8952e, var(--c), #3b2a10, #ffe08a, var(--c)) border-box;
+    -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: spin 6s linear infinite; }
+  .legendary::after { content: ""; position: absolute; inset: 6px; border-radius: 9px; border: 1.5px solid var(--c); box-shadow: inset 0 0 22px var(--c), 0 0 8px var(--c); opacity: .5; animation: pulse 2.8s ease-in-out infinite; pointer-events: none; z-index: 4; }
+  .legendary { box-shadow: 0 10px 24px rgba(0,0,0,.55), 0 0 18px color-mix(in srgb, var(--c) 45%, transparent); }
+  .legendary .gem { width: 16px; height: 16px; top: 6px; background: linear-gradient(135deg, #fff, var(--c)); box-shadow: 0 0 12px var(--c), 0 0 3px #fff; }
+  .legendary .name { border-top: 1px solid color-mix(in srgb, var(--c) 60%, transparent); background: linear-gradient(transparent, color-mix(in srgb, var(--c) 14%, rgba(10,7,3,.94)) 55%); }
+  .legendary .art { animation: breathe 9s ease-in-out infinite alternate; transform-origin: 50% 30%; }
+  .legendary .sheen { background: linear-gradient(115deg, transparent 40%, rgba(255,250,220,.5) 48%, transparent 56%); background-size: 260% 100%; mix-blend-mode: screen; animation: sweep 5.4s ease-in-out infinite; }
+
+  @keyframes sweep { 0%, 55% { background-position: 120% 0; } 85%, 100% { background-position: -40% 0; } }
+  @keyframes foil { to { background-position: 300% 300%; } }
+  @keyframes breathe { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+  @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+  @keyframes spin { to { --ang: 360deg; } }
+  @keyframes pulse { 50% { opacity: .95; } }
+  @media (prefers-reduced-motion: reduce) { .card *, .card, .card::before, .card::after { animation: none !important; } }
+</style>
+</head>
+<body>
+  <h1>Card rarities and living Leader cards: test</h1>
+  <p class="note">The four rarities step up in border and effect: Common bronze, Renowned silver with a light sweep, Fabled gold
+    with foil and living art, Legendary a turning gold frame lit in the faction colour. Leaders are all Legendary and play
+    through their poses: portrait, wind-up, strike, cast. Hover a Fabled or Legendary card and it tilts toward you. Everything
+    is drawn by the browser from art the game already has, and it all stops for players who turn motion off.</p>
+
+  <h2>One card, four rarities</h2>
+  <div class="row" id="same"></div>
+
+  <h2>A spread (placeholder rarities: Sagas and 6+ cost are Fabled, Leaders are Legendary)</h2>
+  <div class="row" id="spread"></div>
+
+  <h2>Living Leader cards (Legendary)</h2>
+  <div class="controls">
+    <label>Pace <select id="pace"><option value="1.35">Calm</option><option value="1" selected>Normal</option><option value=".7">Lively</option></select></label>
+    <label>Plays <select id="when"><option value="always" selected>All the time</option><option value="hover">Only on hover</option></select></label>
+    <label><input type="checkbox" id="pips" checked> Pose dots</label>
+    <button id="sync">Line them up</button>
+  </div>
+  <div class="row" id="leaders"></div>
+
+<script>
+const A = "../assets/art/";
+const FAC = {
+  Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
+  Sylphs: { c: "#a9c8ff", mote: "spark" }, Daemons: { c: "#ff6a3a", mote: "ember" }, Duneborn: { c: "#e8b864", mote: "sand" }
+};
+const LEADERS = [
+  ["humanum_darius", "Emperor Darius", "Humanum"], ["humanum_seraphine", "Seraphine, High Priestess", "Humanum"],
+  ["nereid_leader", "Thalassa, Tide-Sovereign", "Nereids"], ["nereid_ondine", "Ondine, Voice of the Deep", "Nereids"],
+  ["elphin_nyxa", "Nyx'a, Venomweaver", "Elphin"], ["elphin_oakheart", "Oakheart the Elder", "Elphin"],
+  ["sylph_zephyra", "Zephyra, the Gale Queen", "Sylphs"], ["sylph_voltaris", "Voltaris, Storm Herald", "Sylphs"],
+  ["daemon_malgrith", "Malgrith, the Pyre Priest", "Daemons"], ["daemon_karzul", "Karzul, the Molten King", "Daemons"],
+  ["dune_sehkara", "Sehkara, Mother of Hydras", "Duneborn"], ["dune_yusef", "Yusef, Sand Seer", "Duneborn"]
+];
+const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
+const pose = (id, k) => `${A}leaders/poses/${id}_${k}.webp${REDONE[`${id}_${k}`] ? `?v=${REDONE[`${id}_${k}`]}` : ""}`;
+
+function card({ rarity, name, kind, art, faction, big }) {
+  const f = FAC[faction] || FAC.Humanum;
+  const living = rarity === "fabled" || rarity === "legendary";
+  return `<div class="card ${rarity}${big ? " big" : ""}" style="--c:${f.c}" data-mote="${f.mote}">
+    ${art}${rarity === "fabled" ? '<div class="fx"></div>' : ""}${rarity !== "common" ? '<div class="sheen"></div>' : ""}${living ? "<canvas></canvas>" : ""}
+    <div class="gem" title="${rarity}"></div><div class="name"><small>${kind}</small>${name}</div></div>`;
+}
+const img = (src) => `<img class="art" src="${src}" alt="">`;
+const label = (html, text) => `<div>${html}<div class="cap">${text}</div></div>`;
+
+// One card, four rarities
+document.getElementById("same").innerHTML = ["common", "renowned", "fabled", "legendary"].map((r) =>
+  label(card({ rarity: r, name: "Paladin", kind: "Humanum Unit · 3", art: img(A + "humanum/humanum_paladin.webp"), faction: "Humanum" }), r)).join("");
+
+// A spread
+const SPREAD = [
+  ["common", "Militia", "Humanum Unit · 1", "humanum/humanum_militia.webp", "Humanum"],
+  ["renowned", "Crossbowman", "Humanum Unit · 2", "humanum/humanum_crossbowman.webp", "Humanum"],
+  ["fabled", "Grand Paladin", "Humanum Unit · 7", "humanum/humanum_grand_paladin.webp", "Humanum"],
+  ["fabled", "The Burning Pact", "Daemons Saga · 6", "daemons/daemon_the_burning_pact.webp", "Daemons"],
+  ["fabled", "The World Tree Awakens", "Elphin Saga · 10", "elphin/elphin_the_world_tree_awakens.webp", "Elphin"],
+  ["legendary", "Karzul, the Molten King", "Daemons Leader", "leaders/daemon_karzul.webp", "Daemons"]
+];
+document.getElementById("spread").innerHTML = SPREAD.map(([r, n, k, a, f]) => label(card({ rarity: r, name: n, kind: k, art: img(A + a), faction: f }), r)).join("");
+
+// Living Leaders: four stacked layers; one shows at a time, crossfading, each with its own slow move.
+const STAGES = [
+  // [layer, hold ms, drift keyframes] — the portrait rests, the wind-up draws back, the strike pushes in, the cast rises.
+  ["base", 3200, [{ transform: "scale(1.03)" }, { transform: "scale(1.08) translate(-1%, -1%)" }]],
+  ["windup", 1500, [{ transform: "scale(1.06) translate(0, 0)" }, { transform: "scale(1.04) translate(2.2%, .5%)" }]],
+  ["attack", 1900, [{ transform: "scale(1.04) translate(2%, 0)" }, { transform: "scale(1.13) translate(-3%, -.5%)" }]],
+  ["cast", 2100, [{ transform: "scale(1.05) translate(0, 1.5%)" }, { transform: "scale(1.1) translate(0, -2%)" }]]
+];
+document.getElementById("leaders").innerHTML = LEADERS.map(([id, n, f]) => {
+  const layers = `<div class="layers">${STAGES.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${k === "base" ? `${A}leaders/${id}.webp` : pose(id, k)}" alt="">`).join("")}<div class="vig"></div></div>
+    <div class="pips">${STAGES.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>`;
+  return card({ rarity: "legendary", name: n, kind: `${f} Leader`, art: layers, faction: f, big: true });
+}).join("");
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let pace = 1, when = "always";
+const cyclers = [...document.querySelectorAll("#leaders .card")].map((el, n) => ({
+  el, imgs: [...el.querySelectorAll(".layers img")], pips: [...el.querySelectorAll(".pips i")],
+  stage: 0, next: performance.now() + 600 + n * 700, visible: true, hover: false, anim: null
+}));
+function show(c, i) {
+  const [, , drift] = STAGES[i];
+  c.imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+  c.pips.forEach((p, j) => p.classList.toggle("on", j === i));
+  if (!reduce) {
+    c.anim?.cancel?.();
+    const hold = STAGES[i][1] * pace;
+    c.anim = c.imgs[i].animate(drift, { duration: hold + 1100 * pace, easing: i === 2 ? "cubic-bezier(.2,.7,.2,1)" : "ease-in-out", fill: "forwards" });
+  }
+  c.stage = i;
+}
+function tick(now) {
+  for (const c of cyclers) {
+    const playing = !reduce && c.visible && (when === "always" || c.hover);
+    if (!playing) {
+      if (when === "hover" && !c.hover && c.stage !== 0) show(c, 0);
+      c.next = now + 400; continue;
+    }
+    if (now >= c.next) { const i = (c.stage + 1) % STAGES.length; show(c, i); c.next = now + STAGES[i][1] * pace; }
+  }
+  requestAnimationFrame(tick);
+}
+cyclers.forEach((c) => show(c, 0));
+requestAnimationFrame(tick);
+// Pause cards that are off screen.
+const io = new IntersectionObserver((es) => es.forEach((e) => { const c = cyclers.find((x) => x.el === e.target); if (c) c.visible = e.isIntersecting; }));
+cyclers.forEach((c) => { io.observe(c.el); c.el.addEventListener("pointerenter", () => { c.hover = true; if (when === "hover") c.next = 0; }); c.el.addEventListener("pointerleave", () => { c.hover = false; }); });
+
+document.getElementById("pace").onchange = (e) => { pace = Number(e.target.value); document.documentElement.style.setProperty("--fade", `${Math.round(1000 * pace)}ms`); };
+document.getElementById("when").onchange = (e) => { when = e.target.value; const t = performance.now(); cyclers.forEach((c) => { show(c, 0); c.next = t + 400; }); };
+document.getElementById("pips").onchange = (e) => document.body.classList.toggle("nopips", !e.target.checked);
+document.getElementById("sync").onclick = () => { const t = performance.now(); cyclers.forEach((c) => { show(c, 0); c.next = t + 600; }); };
+
+// Faction motes on Fabled and Legendary cards.
+const motes = [...document.querySelectorAll(".card canvas")].map((cv) => {
+  const card = cv.parentElement, kind = card.dataset.mote, col = getComputedStyle(card).getPropertyValue("--c").trim();
+  const W = card.clientWidth, H = card.clientHeight; cv.width = W; cv.height = H;
+  const n = kind === "bubble" ? 14 : kind === "sand" ? 30 : 22;
+  const ps = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .25 + Math.random() * .6, r: 1 + Math.random() * (kind === "bubble" ? 3 : 1.8), p: Math.random() * 6.28 }));
+  return { g: cv.getContext("2d"), ps, kind, col, W, H, card };
+});
+function moteFrame(t) {
+  for (const m of motes) {
+    const { g, W, H } = m; g.clearRect(0, 0, W, H);
+    for (const p of m.ps) {
+      if (m.kind === "sand") { p.x += p.v * 1.2; p.y += Math.sin(t / 700 + p.p) * .25; if (p.x > W + 6) { p.x = -6; p.y = Math.random() * H; } }
+      else { p.y -= p.v * (m.kind === "leaf" ? .6 : 1); p.x += Math.sin(t / 900 + p.p) * (m.kind === "leaf" ? .5 : .2); if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; } }
+      const a = Math.min(1, (H - p.y) / 80) * Math.min(1, p.y / 60) * (.55 + .45 * Math.sin(t / 400 + p.p));
+      g.globalAlpha = Math.max(0, a);
+      if (m.kind === "bubble") { g.strokeStyle = m.col; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.stroke(); }
+      else if (m.kind === "leaf") { g.fillStyle = m.col; g.save(); g.translate(p.x, p.y); g.rotate(t / 700 + p.p); g.fillRect(-p.r * 1.6, -p.r * .6, p.r * 3.2, p.r * 1.2); g.restore(); }
+      else { g.fillStyle = m.kind === "ember" ? (p.p > 3 ? "#ffb347" : m.col) : m.col; g.shadowColor = m.col; g.shadowBlur = 6; g.beginPath(); g.arc(p.x, p.y, m.kind === "sand" ? p.r * .7 : p.r, 0, 6.28); g.fill(); g.shadowBlur = 0; }
+    }
+  }
+  if (!reduce) requestAnimationFrame(moteFrame);
+}
+requestAnimationFrame(moteFrame);
+
+// Tilt toward the pointer (Fabled and Legendary).
+for (const el of document.querySelectorAll(".card.fabled, .card.legendary")) {
+  el.addEventListener("pointermove", (e) => {
+    if (reduce) return;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    el.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) scale(1.03)`;
+  });
+  el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+}
+</script>
+</body>
+</html>
