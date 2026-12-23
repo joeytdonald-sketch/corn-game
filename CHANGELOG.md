@@ -12,6 +12,23 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.172.0 — Stone UI
+
+The look of the 3D stone tablet carried into the menus and the match screen, with new Midjourney art
+(a pale and a dark tiling stone, and a carved slate plaque with a gold inlay, in `assets/ui/`).
+
+- **Main menu:** the six faction buttons are carved stone medallions with each faction's emblem (the
+  same marks as on the 3D tablet), ringed in the faction's metal. The mode cards have a carved stone rim
+  and the links at the bottom are stone buttons.
+- **My Decks:** the official decks are grouped by faction under an emblem header, each deck in its
+  faction's colour with a ringed Leader portrait. Stone buttons throughout.
+- **In a match:** End Turn, Mulligan and the 3D buttons are carved slate plaques; End Turn glows on your
+  turn. The 3D buttons sit beside End Turn instead of floating on the board. Leader portraits are ringed
+  in their faction's metal with the faction emblem by the name, the Leader banners are stone, and the
+  card preview has a carved rim.
+- **Quieter board:** water and flood tiles show a small "−1" instead of "−1 AP" until you select a unit;
+  then the full label comes back.
+
 ## v0.171.1 — Bolder Mana Wells, solid stone edges
 
 - **Mana Wells (2D)** are bigger and easier to spot: a taller stone well with standing stones

@@ -147,7 +147,7 @@
   function tile(deck, official) {
     const leaderId = deck.leader || "";
     const art = leaderId ? portrait(leaderId) : "";
-    return `<div class="dk-tile">
+    return `<div class="dk-tile" data-faction="${esc(deck.faction || "")}">
       <div class="dk-portrait">${art ? `<img loading="lazy" src="${esc(art)}" alt="">` : ""}</div>
       <div class="dk-tile-body">
         <b>${esc(deck.name)}</b>
@@ -165,6 +165,18 @@
     </div>`;
   }
 
+  // v0.172: official decks grouped by faction, each under its carved emblem.
+  const FACTION_ORDER = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
+  function officialByFaction(official) {
+    const known = FACTION_ORDER.filter((f) => official.some((d) => d.faction === f));
+    const rest = official.filter((d) => !FACTION_ORDER.includes(d.faction));
+    const emb = (f) => window.CornEmblem?.svg(f, { carved: true }) || "";
+    return `<div class="dk-facs">${known.map((f) => {
+      const list = official.filter((d) => d.faction === f);
+      return `<section class="dk-fac" data-faction="${esc(f)}"><header class="dk-fac-head"><span class="dk-fac-emb">${emb(f)}</span><b>${esc(f)}</b><small>${list.length} deck${list.length === 1 ? "" : "s"}</small></header>${list.map((d) => tile(d, true)).join("")}</section>`;
+    }).join("")}</div>${rest.length ? `<div class="dk-grid">${rest.map((d) => tile(d, true)).join("")}</div>` : ""}`;
+  }
+
   function drawHome() {
     const mine = myDecks();
     const official = playable().map((id) => window.DECK_DB[officialId(id)]).filter(Boolean);
@@ -179,7 +191,7 @@
         <h3>Your decks</h3>
         ${mine.length ? `<div class="dk-grid">${mine.map((d) => tile(d, false)).join("")}</div>` : `<p class="dk-empty">No decks yet. Start a new one, or copy an official deck below and change it.</p>`}
         <h3>Official Leader decks</h3>
-        <div class="dk-grid">${official.map((d) => tile(d, true)).join("")}</div>
+        ${officialByFaction(official)}
       </div>`;
   }
 

@@ -87,6 +87,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/phone-layout.js",
   "/tile-art.js",
   "/board3d.js",
+  "/ui-stone.js",
   "/vendor/three.module.min.js",
   "/vendor/three-LICENSE.txt",
   "/tools.html",

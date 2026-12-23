@@ -284,12 +284,14 @@
     const [short, ...rest] = String(name).split(/,\s*/);
     const title = out ? "Knocked out" : rest.join(", ") || `${state.players?.[seat]?.faction || ""} Leader`;
     const img = portraitUrl(leader);
-    return `<div class="${cls}" data-seat="${seat}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
+    const faction = leader?.faction || state.players?.[seat]?.faction || "";
+    const emb = window.CornEmblem?.svg(faction) || "";
+    return `<div class="${cls}" data-seat="${seat}" data-faction="${esc(faction)}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
         title="${esc(name)}: ${hp}/${max} Health. Reduce a Leader to 0 Health to win.">
       ${active ? turnTag(seat) : ""}
       <div class="lb-portrait"><span class="lb-initial">${esc(short.charAt(0))}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<span class="lb-seat">${seat}</span></div>
       <div class="lb-body">
-        <div class="lb-name">${esc(short)}</div>
+        <div class="lb-name">${emb ? `<span class="lb-emb">${emb}</span>` : ""}${esc(short)}</div>
         <div class="lb-title">${esc(title)}</div>
         <div class="lb-hp-row"><span class="lb-hp-num">${hp}<small>/${max}</small></span><div class="lb-bar ${band}" style="--seg:${(100 / Math.min(max, 30)).toFixed(3)}%"><i style="width:${pct.toFixed(1)}%"></i><b></b></div></div>
         ${out || !table ? "" : standHtml(seat, table)}

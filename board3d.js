@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.171.1";
+  const VERSION = "0.172.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1816,20 +1816,32 @@
     b.addEventListener("click", () => setEnabled(!enabled));
     const parent = svg.parentElement;
     if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
-    parent.appendChild(b);
     const v = document.createElement("button");
     v.type = "button"; v.id = "b3dView"; v.hidden = true;
     v.addEventListener("click", () => setSideOn(!sideOn()));
-    parent.appendChild(v);
+    const row = document.createElement("span"); row.id = "b3dRow";
+    row.append(b, v);
+    parent.appendChild(row);
     refreshButton();
     placeButton();
     new ResizeObserver(placeButton).observe(svg);
     addEventListener("resize", placeButton);
   }
-  // Bottom-left corner of the board itself, above anything that slides over the board's box.
+  // v0.172: on the wide layout the buttons sit in the End Turn dock; elsewhere they keep to the
+  // bottom-left corner of the board itself, above anything that slides over the board's box.
+  function dockButtons() {
+    const row = document.getElementById("b3dRow"), dock = document.getElementById("boardActionDockV084");
+    if (!row) return false;
+    const wide = document.body.classList.contains("bf-wide") && dock;
+    if (wide && row.parentElement !== dock) dock.appendChild(row);
+    if (!wide && row.parentElement === dock) document.getElementById("boardSvg")?.parentElement.appendChild(row);
+    row.classList.toggle("docked", !!wide);
+    return !!wide;
+  }
   function placeButton() {
     const b = document.getElementById("b3dToggle"), svg = document.getElementById("boardSvg");
     if (!b || !svg) return;
+    if (dockButtons()) { b.style.left = b.style.top = ""; const v0 = document.getElementById("b3dView"); if (v0) v0.style.left = v0.style.top = ""; return; }
     const parent = b.parentElement;
     const a = svg.getBoundingClientRect(), p = parent.getBoundingClientRect();
     let bottom = a.bottom;
@@ -1843,6 +1855,9 @@
   }
   // The Settings panel: one more checkbox under the look settings.
   new MutationObserver(() => {
+    const row = document.getElementById("b3dRow");
+    if (row && document.body.classList.contains("bf-wide") !== row.classList.contains("docked")) placeButton();
+    else if (row?.classList.contains("docked") && row.parentElement?.id !== "boardActionDockV084") placeButton();
     const anchor = document.querySelector('input[data-st="largeText"]')?.closest("label");
     if (anchor && !document.querySelector('input[data-st="board3d"]')) {
       anchor.insertAdjacentHTML("afterend", `<label><input type="checkbox" data-st="board3d" ${enabled ? "checked" : ""}> 3D board (test): the board on a stone tablet, with painted standees. Drag to turn the board, scroll to zoom.</label>`);
@@ -1860,6 +1875,8 @@
       background: rgba(27,19,10,.82); color: #f6d77a; border: 1px solid #8a6a2c; cursor: pointer; }
     #b3dView[hidden] { display: none; }
     #b3dToggle:hover, #b3dView:hover { background: rgba(60,42,18,.92); }
+    #b3dRow.docked { display: flex; flex-direction: column; gap: 4px; align-self: center; }
+    #b3dRow.docked #b3dToggle, #b3dRow.docked #b3dView { position: static; white-space: nowrap; }
   `;
   document.head.appendChild(style);
 

@@ -764,18 +764,22 @@
 
   // ---- badges --------------------------------------------------------------------------------
 
+  // v0.172: movement-cost badges ("−1 AP") shrink to a small "−1" until a unit is selected,
+  // so a board full of water stays calm; the full label comes back when it matters.
+  function unitSelected() { try { return typeof selectedUnit === "function" && !!selectedUnit(); } catch { return false; } }
   function drawBadge(layer, h, angle, spec) {
+    if ((spec.cls === "water" || spec.cls === "flood") && /AP/.test(spec.label) && !unitSelected()) spec = { ...spec, label: spec.label.replace(/\s*AP$/, ""), compact: true };
     const c = axialToPixel(h);
     const off = screenVec(0, HEX_SIZE * 0.62, angle);
     const x = c.x + off.x;
     const y = c.y + off.y;
-    const g = el("g", { class: `tl-badge ${spec.cls}`, transform: `rotate(${(-angle).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})` }, layer);
+    const g = el("g", { class: `tl-badge ${spec.cls}${spec.compact ? " compact" : ""}`, transform: `rotate(${(-angle).toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)})` }, layer);
     const glyphW = spec.glyph ? 9 : 0;
     const pipsW = spec.pips ? spec.pips.total * 6 + 2 : 0;
-    const width = Math.max(22, spec.label.length * 5.4 + 12 + glyphW + pipsW);
+    const width = spec.compact ? 18 : Math.max(22, spec.label.length * 5.4 + 12 + glyphW + pipsW);
     const left = x - width / 2;
     el("rect", { x: left, y: y - 6.5, width, height: 13, rx: 6.5 }, g);
-    let cursor = left + 7;
+    let cursor = spec.compact ? x - spec.label.length * 2.7 : left + 7;
     if (spec.glyph) { P(g, spec.glyph, { class: "tl-glyph", transform: `translate(${(cursor + 2).toFixed(2)} ${(y + 0.6).toFixed(2)}) scale(.95)` }); cursor += glyphW; }
     const textW = spec.label.length * 5.4;
     el("text", { x: cursor + textW / 2, y: y + 0.3 }, g).textContent = spec.label;
