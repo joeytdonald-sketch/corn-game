@@ -20,6 +20,11 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.3: the Old God's Abyssal Reach strike plays on the board
+
+"Old God needs an attack animation for the he can attack any enemy on water." When the Old God attacks, its eyes glow and a dark current runs through the water from the god to its target, so it's clear who is striking from across the board. The water under the target darkens and boils, a great tentacle with suckers rises out of it, curls and slams down with a shake and a burst of spray, then sinks back. If the target isn't on water, the tentacle lashes out from beside the god instead.
+
 ## v0.186.2: effects that repeat each turn now play on the board
 
 "If they have recurring effects they should have animation for clarity."

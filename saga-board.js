@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.2";
+  const VERSION = "0.186.3";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -656,6 +656,76 @@
         }
       };
     },
+    // The Old God strikes (Abyssal Reach): its eyes glow, the water under the target darkens and boils,
+    // a great tentacle rises out of it and slams down, then sinks back. Off the water, it lashes out from the god.
+    abyss(ev) {
+      const god = ev.units.find((u) => u.id === ev.source), foe = ev.units.find((u) => u.id === ev.target);
+      if (!god || !foe) return null;
+      const R = hexR(foe.pos), RISE = 380, SLAM = 760, wet = !!ev.wet;
+      const drops = Array.from({ length: 90 }, () => { const a = -Math.PI / 2 + rnd(-1.4, 1.4), sp = rnd(.8, 3); return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: rnd(.04, .1), life: rnd(500, 900) }; });
+      const bubbles = Array.from({ length: 14 }, () => ({ x: rnd(-.6, .6), y: rnd(-.3, .3), dl: rnd(0, 300), s: rnd(.05, .11) }));
+      const side = Math.random() < .5 ? -1 : 1;
+      return {
+        dur: SLAM + 1000,
+        sounds: [[0, "heartbeat", 1], [RISE - 120, "splash", .9], [SLAM, "thud", 1.4], [SLAM, "splash", 1.3]],
+        shakes: [[SLAM, 1.3]],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 350, this.dur);
+          const c = at(god.pos), e = at(foe.pos); if (!c || !e) return;
+          // the god's eyes flare
+          const glow = seg(t, 0, 200) * (1 - seg(t, SLAM + 200, SLAM + 700));
+          g.globalCompositeOperation = "lighter";
+          for (const sx of [-1, 1]) radial(g, c.x + sx * R * .35, c.y - R * .35, R * .6, [[0, `rgba(150,255,245,${glow})`], [.4, `rgba(80,230,230,${.6 * glow})`], [1, "rgba(60,200,220,0)"]]);
+          g.globalCompositeOperation = "source-over";
+          // a dark current runs from the god to the target before the strike, so it is clear who struck
+          const run = seg(t, 60, RISE);
+          if (run > 0 && t < SLAM + 300) {
+            const trailA = 1 - seg(t, SLAM, SLAM + 300);
+            for (let i = 0; i < 18; i++) { const f = i / 17; if (f > run) break; const x = lerp(c.x, e.x, f) + Math.sin(f * 9 + t / 120) * R * .18, y = lerp(c.y, e.y, f) + Math.cos(f * 7 + t / 140) * R * .12;
+              stamp(g, "rgba(4,24,40,A)", x, y, R * .42, .55 * trailA); stamp(g, "rgba(120,230,240,A)", x, y, R * .12, .5 * trailA * (1 - Math.abs(f - run) * 2)); }
+          }
+          g.globalCompositeOperation = "lighter";
+          g.globalCompositeOperation = "source-over";
+          // base of the tentacle: under the target if it stands on water, else beside the god
+          const base = wet ? { x: e.x + side * R * .55, y: e.y + R * .35 } : { x: c.x + side * R * .3, y: c.y + R * .3 };
+          if (wet) {
+            const dk = seg(t, 0, 300) * (1 - seg(t, SLAM + 400, SLAM + 1000));
+            radial(g, base.x, base.y, R * 1.2, [[0, `rgba(2,14,26,${.75 * dk})`], [1, "rgba(2,14,26,0)"]]);
+            for (const b of bubbles) { const q = ((t - b.dl) / 380) % 1; if (t < b.dl || t > SLAM + 200) continue; stamp(g, "rgba(200,240,255,A)", base.x + b.x * R, base.y + b.y * R - q * R * .3, R * b.s, (1 - q) * .8); }
+            for (let k = 0; k < 2; k++) { const q = clamp(seg(t, 80 + k * 120, 600 + k * 120)); if (q > 0 && q < 1) ring(g, base.x, base.y, R * (.3 + .8 * q), R * .05 * (1 - q), "#bfeaff", 1 - q, .45); }
+          }
+          // the tentacle: rises and curls, then slams onto the target, then sinks back
+          const up = easeOut(seg(t, RISE - 150, SLAM - 120)), slam = seg(t, SLAM - 120, SLAM), sink = seg(t, SLAM + 250, SLAM + 800);
+          const H = R * (wet ? 3.3 : 2) * up * (1 - sink);
+          if (H > 1) {
+            const hi = { x: base.x + side * R * .8, y: base.y - H }, hit = { x: e.x, y: e.y - R * .15 };
+            const tip = { x: lerp(hi.x, hit.x, slam * (1 - sink)), y: lerp(hi.y, hit.y, slam * (1 - sink)) + sink * R * .8 };
+            const ctrl = { x: base.x - side * R * .7 * (1 - slam * .6), y: base.y - H * (.9 - slam * .3) };
+            const N = 22, pts = [];
+            for (let i = 0; i <= N; i++) { const f = i / N, w = Math.sin(t / 90 + f * 5) * R * .05 * (1 - slam);
+              pts.push({ x: (1 - f) ** 2 * base.x + 2 * (1 - f) * f * ctrl.x + f * f * tip.x + w, y: (1 - f) ** 2 * base.y + 2 * (1 - f) * f * ctrl.y + f * f * tip.y }); }
+            g.lineCap = "round"; g.globalAlpha = fade;
+            for (let i = 0; i < N; i++) { const f = i / N, wdt = R * (.6 * (1 - f) + .07);
+              g.strokeStyle = "#0b2a33"; g.lineWidth = wdt + R * .06; g.beginPath(); g.moveTo(pts[i].x, pts[i].y); g.lineTo(pts[i + 1].x, pts[i + 1].y); g.stroke();
+              g.strokeStyle = f < .5 ? "#1f5a63" : "#2c727a"; g.lineWidth = wdt; g.stroke(); }
+            // suckers along the inside of the curl
+            g.fillStyle = "#c8a9b8";
+            for (let i = 3; i < N - 2; i += 2) { const f = i / N, a = Math.atan2(pts[i + 1].y - pts[i].y, pts[i + 1].x - pts[i].x) + side * Math.PI / 2, rr = R * .11 * (1 - f) + R * .03;
+              g.beginPath(); g.arc(pts[i].x + Math.cos(a) * R * .14 * (1 - f), pts[i].y + Math.sin(a) * R * .14 * (1 - f), rr * .55, 0, TAU); g.fill(); }
+            g.globalAlpha = 1;
+          }
+          // the slam: a burst of water and a dark flash on the target
+          const age = t - SLAM;
+          if (age > 0) {
+            const q = clamp(age / 600);
+            g.globalCompositeOperation = "lighter"; radial(g, e.x, e.y, R * (.5 + .9 * easeOut(q)), [[0, `rgba(190,250,255,${.8 * (1 - q)})`], [1, "rgba(60,160,200,0)"]]); g.globalCompositeOperation = "source-over";
+            ring(g, e.x, e.y + R * .2, R * (.4 + 1.3 * easeOut(q)), R * .1 * (1 - q), "#e6fbff", (1 - q) * fade, .45);
+            for (const d of drops) { if (age > d.life) continue; const f = age / d.life; stamp(g, "rgba(220,245,255,A)", e.x + d.vx * R * f, e.y + (d.vy * f + 2.5 * f * f) * R, R * d.r * 2, (1 - f) * fade); }
+          }
+        }
+      };
+    },
+
     // The Old God wakes from its Slumber: the water around it stills, two great eyes open, a ring of spray.
     wake(ev) {
       const god = ev.units.find((u) => u.id === ev.source && u.alive);
@@ -720,6 +790,13 @@
       }
       const tf = /^(.+?)'s Tideflow floods \((-?\d+),(-?\d+)\)\./.exec(String(line));
       if (tf) { const src = state.units.find((u) => u.alive && u.name === tf[1] && u.keywords?.Tideflow); if (src) queue.push({ kind: "tideflow", source: src.id, units: snapUnits(), tile: { q: Number(tf[2]), r: Number(tf[3]) } }); continue; }
+      const ak = /^(?:Reactive )?(.+?) attacks (.+?)\.$/.exec(String(line));
+      if (ak) {
+        const src = state.units.find((u) => u.cardId === "nereid_the_old_god" && u.name === ak[1] && u.pos);
+        const tgt = src && state.units.find((u) => u.name === ak[2] && u.pos && u.owner !== src.owner && (u.alive || before.get(u.id)?.alive));
+        if (src && tgt) { const k = `${tgt.pos.q},${tgt.pos.r}`, tr = state.terrain?.[k]; queue.push({ kind: "abyss", source: src.id, target: tgt.id, wet: tr === "Water" || tr === "Flood", units: snapUnits() }); }
+        continue;
+      }
       const wk = /^(.+?) wakes from its Slumber\./.exec(String(line));
       if (wk) { const src = state.units.find((u) => u.alive && u.name === wk[1] && u.cardId === "nereid_the_old_god"); if (src) queue.push({ kind: "wake", source: src.id, units: snapUnits() }); continue; }
       const m = /^(P\d) casts (.+?) from (.+?) for (\d+) Mana\./.exec(String(line));

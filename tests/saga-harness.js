@@ -47,6 +47,14 @@
       state.activePlayer = "P2";
       return () => startTurn("P1");
     },
+    abyss() {
+      const state = scene(), G = { q: -1, r: 1 }, F = { q: 3, r: -2 };
+      cover("Water", .06, F);
+      const god = unit("P1", G, { card: "nereid_the_old_god" }); god.statuses = {}; god.remainingAP = god.move; god.attacksMade = 0;
+      const foe = unit("P2", F, { name: "Raider", health: 30 });
+      state.activePlayer = "P1";
+      return () => attackUnit(god, foe);
+    },
     wake() {
       const state = scene(), G = { q: 0, r: 0 };
       cover("Water", .15, G);
@@ -106,7 +114,7 @@
     document.getElementById("lbTurnCall")?.remove();
     const go = STAGES[kind]();
     // cast from that faction's own Leader (the match may have started with any Leader)
-    const own = { rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef" }[kind];
+    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef" }[kind];
     const L = lead("P1");
     const def = window.LEADER_DB?.[own];
     if (own && L && L.cardId !== own && def) { const n = v025LeaderUnit(own, "P1", L.pos); const { id, pos } = L; for (const k of Object.keys(L)) delete L[k]; Object.assign(L, n, { id, pos }); delete L.arrivedV015812; L.remainingAP = L.move; }
@@ -124,7 +132,7 @@ window.__sagaDemo = () => {
   const box = document.createElement("div"); box.id = "sagaDemo";
   box.style.cssText = "position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(20,16,12,.92);border:1px solid #a8864a;border-radius:10px;font:600 13px Georgia,serif;color:#f0d28c";
   box.innerHTML = "<div style='margin-bottom:2px'>Play a Finisher</div>";
-  for (const [kind, label] of [["rootspread", "World Tree: Rootspread (each turn)"], ["wake", "Old God wakes (after Slumber)"], ["tideflow", "Deluge Priestess: Tideflow (each turn)"], ["legion", "Legion's March"], ["tree", "The World Tree Awakens"], ["god", "Call of the Old God"], ["pact", "The Burning Pact"], ["wrath", "Heaven's Wrath"], ["desert", "The Desert Reclaims"]]) {
+  for (const [kind, label] of [["rootspread", "World Tree: Rootspread (each turn)"], ["wake", "Old God wakes (after Slumber)"], ["abyss", "Old God attacks (Abyssal Reach)"], ["tideflow", "Deluge Priestess: Tideflow (each turn)"], ["legion", "Legion's March"], ["tree", "The World Tree Awakens"], ["god", "Call of the Old God"], ["pact", "The Burning Pact"], ["wrath", "Heaven's Wrath"], ["desert", "The Desert Reclaims"]]) {
     const b = document.createElement("button"); b.textContent = label;
     b.style.cssText = "text-align:left;padding:7px 10px;border-radius:7px;border:1px solid #6a5430;background:#2b2216;color:#f3e6c4;font:inherit;cursor:pointer";
     b.onclick = async () => { if (window.CornCutins?.busy?.() || window.CornSagaBoard?.busy?.()) return; document.getElementById("lbTurnCall")?.remove(); await __sagaStage(kind, true); document.getElementById("lbTurnCall")?.remove(); };
