@@ -224,7 +224,7 @@
     const leaderPanel = `
       <section class="dk-panel dk-leader" data-tab="leader">
         <div class="dk-leader-row">
-          <img class="dk-leader-art" src="${esc(portrait(edit.leader))}" alt="">
+          <button type="button" class="dk-leader-btn" data-leader-view title="See ${esc(leader.name || "your Leader")} in the card panel, with their strike"><img class="dk-leader-art" src="${esc(portrait(edit.leader))}" alt=""><span class="dk-leader-eye">View</span></button>
           <div class="dk-leader-info">
             <label>Deck name <input id="dkName" type="text" maxlength="40" value="${esc(edit.name)}"></label>
             <label>Leader <select id="dkLeader">${playable().map((id) => `<option value="${esc(id)}"${id === edit.leader ? " selected" : ""}>${esc(leaderOf(id).name)} (${esc(leaderOf(id).faction)})</option>`).join("")}</select></label>
@@ -433,7 +433,39 @@
     box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
     box.querySelector("[data-pv-close]").focus();
   }
+  // v0.184.3: your Leader in the card panel, as a living Legendary card, with a button to watch their strike.
+  const LEADER_FOCUS = "@leader";
+  // Each Leader strikes a rival from another faction.
+  const RIVAL = { Humanum: "daemon_karzul", Daemons: "humanum_darius", Nereids: "dune_sehkara", Duneborn: "nereid_leader", Elphin: "sylph_voltaris", Sylphs: "elphin_oakheart" };
+  function leaderViewHtml() {
+    const id = edit.leader, ld = leaderOf(id), LC = window.CornLivingCard;
+    // The full painting (not the square portrait), so the card shows the whole figure.
+    const full = window.CornArtLookup?.missing?.(`assets/art/leaders/${id}.png`) ? portrait(id) : `assets/art/leaders/${id}.webp`;
+    const cardHtml = LC ? LC.leader(id, full) : `<img class="dk-leader-art" src="${esc(portrait(id))}" alt="">`;
+    const canStrike = !!(window.CornCutins && LC?.posed(id));
+    return `<div class="dk-lc">${cardHtml}</div>
+      ${canStrike ? `<button type="button" class="dk-primary dk-lc-strike" data-leader-strike="${esc(id)}">▶ Watch the strike <small>(sound on)</small></button>
+      <p class="dk-lc-note">The card plays through their poses: portrait, wind-up, strike, cast.</p>` : ""}
+      <p class="dk-leader-text">${esc(ld.text || "")}</p>`;
+  }
+  let striking = false;
+  function watchStrike(id) {
+    const CC = window.CornCutins;
+    if (!CC || striking) return;
+    const ld = leaderOf(id), rivalId = RIVAL[ld.faction] || "daemon_karzul", rv = leaderOf(rivalId);
+    const unit = (lid, l, owner) => ({ id: `dk_${owner}_${lid}`, type: "Leader", cardId: lid, leaderId: lid, name: l.name || lid, faction: l.faction, owner, maxHealth: 14, health: 14 });
+    // Sound on for this one strike, then the player's own setting is put back.
+    const S = window.CornSoundMotion?.settings, keep = S ? { muted: S.muted, volume: S.volume } : null;
+    if (S) { S.muted = false; if (!(S.volume > 0.2)) S.volume = 0.7; window.CornSoundMotion.apply?.(); }
+    striking = true;
+    CC.play({ a: unit(id, ld, "P1"), d: unit(rivalId, rv, "P2"), aBefore: 14, aAfter: 14, dBefore: 14, dAfter: 10, dLost: 4, aLost: 0, dDied: false, aDied: false });
+    setTimeout(() => {
+      striking = false;
+      if (S && keep) { S.muted = keep.muted; S.volume = keep.volume; window.CornSoundMotion.apply?.(); }
+    }, 5200);
+  }
   function cardViewHtml() {
+    if (focusId === LEADER_FOCUS && edit) return leaderViewHtml();
     const c = db[focusId];
     if (!c || !edit) return `<p class="dk-empty">Point at a card, or press its <b>i</b>, to see it here in full: its art, all of its text and what every rule on it means.</p>`;
     const main = edit.cardIds.filter((x) => x === focusId).length;
@@ -452,7 +484,7 @@
     return !!(cv && cv.offsetParent);
   }
   function showInView(id) {
-    if (!db[id]) return false;
+    if (!db[id] && id !== LEADER_FOCUS) return false;
     if (!cardViewShown()) return false;
     if (focusId === id) return true;
     focusId = id;
@@ -494,6 +526,20 @@
     if (t.dataset.cost) { filters.cost = t.dataset.cost; draw(); return; }
     if (t.dataset.addto) { addTo = t.dataset.addto; draw(); return; }
     if (t.dataset.fold) { panels[t.dataset.fold] = !panels[t.dataset.fold]; savePanels(); hideHover(); draw(); return; }
+    if (t.dataset.leaderView != null) {
+      hideHover();
+      if (showInView(LEADER_FOCUS)) { const cv = root.querySelector("#dkCardView"); cv.classList.remove("dk-pulse"); void cv.offsetWidth; cv.classList.add("dk-pulse"); return; }
+      // Card panel folded or on a phone: open it in the preview box instead.
+      let box = root.querySelector("#dkPreviewModal");
+      if (!box) { box = document.createElement("div"); box.id = "dkPreviewModal"; root.appendChild(box); }
+      box.innerHTML = `<div class="pv-shade" data-pv-close-shade></div><div class="pv-modal" role="dialog" aria-label="${esc(leaderOf(edit.leader).name)}">${leaderViewHtml()}
+        <div class="pv-actions"><button type="button" data-pv-close class="ghost">Close</button></div></div>`;
+      box.hidden = false;
+      box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
+      box.querySelector("[data-pv-close]").focus();
+      return;
+    }
+    if (t.dataset.leaderStrike) { watchStrike(t.dataset.leaderStrike); return; }
     if (t.dataset.preview) {
       if (showInView(t.dataset.preview)) { const cv = root.querySelector("#dkCardView"); cv.classList.remove("dk-pulse"); void cv.offsetWidth; cv.classList.add("dk-pulse"); return; }
       openPreview(t.dataset.preview); return;
@@ -675,6 +721,16 @@
     .dk-leader { grid-column: 1 / -1; }
     .dk-leader-row { display: flex; gap: 12px; align-items: flex-start; }
     .dk-leader-art { width: 84px; height: 84px; object-fit: cover; border-radius: 8px; flex: none; }
+    .dk-leader-btn { position: relative; padding: 0 !important; border: 0 !important; background: none !important; border-radius: 8px; cursor: pointer; flex: none; line-height: 0; }
+    .dk-leader-btn:hover .dk-leader-art, .dk-leader-btn:focus-visible .dk-leader-art { outline: 2px solid #f0d182; outline-offset: 1px; }
+    .dk-leader-eye { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 2px 0; border-radius: 5px; background: rgba(12,9,4,.78); color: #f6dc97; font: 600 10.5px/1.3 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .dk-lc { padding: 4px 6px 2px; }
+    .dk-lc-strike { margin: 2px 6px 0; padding: 8px 10px !important; font-size: 14px !important; }
+    .dk-lc-strike small { opacity: .75; font-size: 11px; margin-left: 4px; }
+    .dk-lc-note { margin: 0 6px; font-size: 12px; color: #bfae86; }
+    #dkPreviewModal .dk-lc { width: min(78vw, 300px); margin: 0 auto; }
+    /* The battle close-up plays over the deckbuilder when a Leader's strike is watched from here. */
+    body:has(#decksScreenV154:not([hidden])) #bciLayer { z-index: 9600; }
     .dk-leader-info { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; flex: 1; }
     .dk-leader-info label { display: flex; gap: 6px; align-items: center; }
     .dk-leader-text { margin: 0; flex-basis: 100%; color: #d8c08a; font-size: 13px; }

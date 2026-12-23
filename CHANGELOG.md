@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.184.3 — Your Leader as a living card in the deckbuilder
+
+- In the deckbuilder, click your Leader's portrait (marked View) to show them in the card panel as a Legendary card: the faction's own frame (metal, ornaments, emblem medallion, runes, a light running round it), faction motes, a tilt toward the pointer, and the card plays through their poses (portrait, wind-up, strike, cast) with a slow crossfade.
+- Under the card, "Watch the strike" plays the Leader's strike close-up against a rival Leader, with sound on for that one strike (your sound setting is put back afterwards).
+- On a phone, or with the card panel hidden, the card opens in the preview box instead.
+- New living-card.js holds the rarity frames from the test page, ready for card rarities later. Cards stop moving for players whose system asks for reduced motion.
+- Test page (tests/rarity.html): faction-specific Fabled and Legendary frames for all six factions.
+
 ## v0.184.2: painted Leader strikes by default
 
 - After the A/B, the Midjourney-painted strike effects are now what every Leader uses. The drawn ones stay as the fallback for the moment before the art has loaded, and `?strikeart=drawn` still shows them.
