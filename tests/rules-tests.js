@@ -989,6 +989,19 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  test("v0.180.7", "Mana Wells start on Plains (Water is cleared once, later Floods stay)", (g) => {
+    const state = scene();
+    const w = W.v061ManaWells()[0];
+    const k = `${w.q},${w.r}`;
+    state.wellGroundV180 = null;
+    state.terrain[k] = "Water";
+    W.v061EnsureManaWellTerrain();
+    g.eq(W.terrainAt(w.pos), "Plains", "Water under a Well at the start becomes Plains");
+    state.terrain[k] = "Flood";
+    W.v061EnsureManaWellTerrain();
+    g.eq(W.terrainAt(w.pos), "Flood", "a Flood later in the match stays");
+  });
+
   test("v0.180.5", "Holyfire fires when Grace overheals a full-Health Unit (Slayer kill)", (g) => {
     const state = scene();
     const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader");

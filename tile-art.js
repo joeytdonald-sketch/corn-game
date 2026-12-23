@@ -57,7 +57,9 @@
   // v0.180.5 tile style test (?tilestyle= or localStorage cornTileStyle): "soft" is the v0.171 look
   // (blended edges); "crisp" keeps the paintings with hard hex edges and stronger colour; "framed"
   // gives every hex its own whole painting; "flat" is clear colour with a terrain symbol.
-  const STYLE = (Q.get("tilestyle") || localStorage.getItem("cornTileStyle") || "soft").toLowerCase();
+  // v0.180.7: crisp is the default (playtest pick), with the original raised tiles: the tile-language
+  // walls, trees and mountains stand on it again.
+  const STYLE = (Q.get("tilestyle") || localStorage.getItem("cornTileStyle") || "crisp").toLowerCase();
   const SOFT = STYLE === "soft";
   const TSIZE = () => HEX_SIZE * (MODE === "a" ? 2.2 : 4.4);
   // Option C palette: clear, distinct colour per terrain; texture supplies detail only.
@@ -197,7 +199,7 @@
         else blend.appendChild(hexPoly(c, { fill: `url(#ttp_${keyOf(nt)})`, mask: `url(#${mid_})` }));
       });
       if (inHeart(h)) marks.appendChild(hexPoly(c, { fill: "#d2475f", "fill-opacity": "0.26", style: "mix-blend-mode:normal" }));
-      if (MODE === "c" && (STYLE === "soft" || STYLE === "crisp") && (keyOf(t) === "mountain" || keyOf(t) === "forest")) {
+      if (MODE === "c" && STYLE === "soft" && (keyOf(t) === "mountain" || keyOf(t) === "forest")) {
         const gid2 = `tt_r_${keyOf(t)}`;
         if (!defs.querySelector(`#${gid2}`)) {
           const rg = el("radialGradient", { id: gid2, cx: "0.38", cy: "0.34", r: "0.75" });
@@ -422,6 +424,8 @@
   window.CornTilesTest = { tex3d, refresh, mode: MODE, style: STYLE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
   const st = document.createElement("style");
   st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;animation:none!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important} body.tiles-test .mana-well-marker-v061{display:none!important} body.tiles-test .tt-wground{filter:drop-shadow(0 0 7px rgba(165,123,255,.85))} body.tiles-test .tt-rune{filter:drop-shadow(0 0 3px #b48cff);animation:tt-wpulse 2.2s ease-in-out infinite}";
+  // Crisp: the original heights (walls between levels, standing trees and mountains) over the paintings.
+  st.textContent += " body.tiles-test.tt-style-crisp #tlGround .tl-stand{display:inline!important}";
   document.head.appendChild(st);
-  document.body.classList.add("tiles-test");
+  document.body.classList.add("tiles-test", `tt-style-${STYLE}`);
 })();

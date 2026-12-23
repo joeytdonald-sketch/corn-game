@@ -6735,6 +6735,17 @@ if (v062PreviousResetGame) {
 // Mana Wells are objective overlays, not terrain replacements. Only prevent Mountain setup from blocking them.
 v061EnsureManaWellTerrain = function() {
   if (!state || !state.terrain) return;
+  // v0.180.7: when a match starts, every Mana Well sits on Plains (playtest: Water spawned under
+  // them). Done once per match: later effects (a Nereid Flood) may still change the tile.
+  const setupKey = `${state.matchSetup?.createdAt || ""}|${typeof boardRadius === "function" ? boardRadius() : ""}`;
+  if (state.wellGroundV180 !== setupKey) {
+    state.wellGroundV180 = setupKey;
+    for (const w of v061ManaWells()) {
+      const k = key(w.q, w.r);
+      if (state.terrain[k] && state.terrain[k] !== Terrain.PLAINS) delete state.terrain[k];
+      if (state.floodBaseTerrain) delete state.floodBaseTerrain[k];
+    }
+  }
   for (const w of v061ManaWells()) {
     const k = key(w.q, w.r);
     if (state.terrain[k] === Terrain.MOUNTAIN) {

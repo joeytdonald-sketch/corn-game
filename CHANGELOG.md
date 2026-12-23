@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.7 — Crisp tiles with heights, Mana Wells on Plains, Strain online
+
+- 2D board: Crisp is the new default tile look: paintings with hard hex edges and stronger colour,
+  plus the original heights again (walls between levels, standing trees, raised mountains). The
+  soft v0.171 look is still there with `?tilestyle=soft`.
+- Mana Wells always start on Plains: Water, Forest, Sand or Mountain under one is cleared when the
+  match starts (playtest: Water spawned under a Well). A Flood later in the match still counts.
+- Online: the card option bar (Strain, Empower, Recycle…) syncs itself, so a click there no longer
+  starts a second, clashing sync that undid the toggle (playtest: "clicking Strain does not work").
+- New rules test (122); screen baseline updated for the new tiles.
+
 ## v0.180.6 — Holyfire fires on a Grace overheal
 
 With Seraphine's Grace, healing a full-Health Unit counts as healing (it overheals for +1/+1), but
