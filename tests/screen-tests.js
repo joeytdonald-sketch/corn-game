@@ -43,6 +43,8 @@
           W.localStorage.setItem("cornSoundMotionV1", JSON.stringify({ muted: true, volume: 0, motion: false }));
           W.localStorage.setItem("cornCutins", "off");
           W.localStorage.setItem("cornSpellCutins", "off");
+          W.localStorage.setItem("cornBoard3d", "off");      // 2D board (the 3D test view is a saved setting)
+          W.localStorage.setItem("cornBoard3dView", "side");
         } catch {}
         await wait(1200);
         resolve();

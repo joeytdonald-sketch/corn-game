@@ -1,7 +1,6 @@
 const HEX_SIZE = 36;
 const ORIGIN = { x: 520, y: 570 };
 const BOARD_RADIUS = 5;
-const BOARD_SIDE_LENGTH = BOARD_RADIUS + 1;
 // v0.159: the board's radius can depend on the table size (6-player uses a bigger board);
 // multiseat.js replaces this. Always ask boardRadius(), not BOARD_RADIUS.
 function boardRadius() { return BOARD_RADIUS; }
@@ -172,7 +171,6 @@ function allies(owner) { return state.units.filter(u => u.alive && u.owner === o
 // own "your Units" effects still only touch your own Units.
 function teamOf(seat, teams = (typeof state !== "undefined" && state ? state.teams : null)) { return (teams && teams[seat]) || seat; }
 function isFoe(a, b, teams) { return a !== b && teamOf(a, teams) !== teamOf(b, teams); }
-function isTeammate(a, b, teams) { return a !== b && !isFoe(a, b, teams); }
 function enemies(owner) { return state.units.filter(u => u.alive && isFoe(u.owner, owner)); }
 function isSilenced(unit) { return !!(unit && (unit.statuses.Silence || unit.statuses.Nullify)); }
 function rawKeywordValue(unit, name) { return unit && unit.keywords ? (unit.keywords[name] || 0) : 0; }
@@ -2355,7 +2353,6 @@ addCreatorCardToHand = function() {
   bootRender();
 };
 
-const v016BaseFilteredLibraryCards = filteredLibraryCards;
 filteredLibraryCards = function() {
   const cards = safeCardEntries()
     .map(([id, card]) => card)
@@ -3093,7 +3090,6 @@ function v026RenderDeckBuilder() {
   list.querySelectorAll("[data-deck-remove]").forEach(btn => btn.addEventListener("click", () => v026RemoveCardFromWorkingDeck(btn.dataset.deckRemove, p)));
   list.querySelectorAll("[data-deck-add]").forEach(btn => btn.addEventListener("click", () => v026AddCardToWorkingDeck(btn.dataset.deckAdd, p)));
 }
-const v026PreviousRenderCardLibrary = renderCardLibrary;
 renderCardLibrary = function() {
   populateLibraryFilters();
   const el = $("cardLibrary");
@@ -3212,7 +3208,6 @@ function v026InitialiseDeckBuilder() {
   renderCardLibrary();
   setMessage("v0.36 Deck Builder is ready. Choose or build decks, then start a seeded match.");
 }
-const v026PreviousExportCardDb = exportCardDb;
 exportCardDb = function() {
   const artBytes = embeddedArtBytesInCardDb();
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
@@ -3353,7 +3348,6 @@ renderInspector = function() {
     inspectorEl.innerHTML += v027MatchSummaryHtml();
   }
 };
-const v027PreviousRenderDeckSummary = renderDeckSummary;
 renderDeckSummary = function() {
   if (!deckSummaryEl || !state) return;
   const lines = ["P1", "P2"].map(pid => {
@@ -3425,7 +3419,6 @@ exportMatchLog = function() {
 
 
 // ---- v0.36 Targeting diagnostics and export binding fix ----
-const V028_VERSION = "v0.36";
 
 function v028TargetLabel(card) {
   const t = card?.target || firstSpellEffect(card).target || "enemy";
@@ -3470,36 +3463,14 @@ function v028ExportCardDb() {
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
   downloadText("corn_game_cards_export_v0_28.json", JSON.stringify(window.CARD_DB, null, 2));
 }
-function v028ExportMatchLog() {
-  const payload = {
-    version: V028_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    summary: {
-      phaseModel: "Start → Action → End",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_28.json", JSON.stringify(payload, null, 2));
-}
 exportCardDb = v028ExportCardDb;
-exportMatchLog = v028ExportMatchLog;
 
 function v028RebindExportButtons() {
   const oldMatch = document.getElementById("exportMatchBtn");
   if (oldMatch) {
     const replacement = oldMatch.cloneNode(true);
     oldMatch.parentNode.replaceChild(replacement, oldMatch);
-    replacement.addEventListener("click", v028ExportMatchLog);
+    replacement.addEventListener("click", () => exportMatchLog());
   }
   const oldDb = document.getElementById("exportDbBtn");
   if (oldDb) {
@@ -3517,7 +3488,6 @@ v028Initialise();
 
 
 // ---- v0.36 Status Effect Refinement ----
-const V029_VERSION = "v0.36";
 STATUS_RULES.CloakSuppressed = "Cloak is suppressed; this Unit/Leader can be targeted while suppression lasts.";
 STATUS_RULES.Cleanse = "Removes negative statuses; can suppress Cloak when applied to a Cloaked target.";
 
@@ -3624,36 +3594,13 @@ function v029ExportCardDb() {
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
   downloadText("corn_game_cards_export_v0_29.json", JSON.stringify(window.CARD_DB, null, 2));
 }
-function v029ExportMatchLog() {
-  const payload = {
-    version: V029_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    summary: {
-      phaseModel: "Start → Action → End",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null,
-      statusRules: "Cleanse/Purge can target Cloaked Units/Leaders and suppress Cloak for the effect duration."
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_29.json", JSON.stringify(payload, null, 2));
-}
 exportCardDb = v029ExportCardDb;
-exportMatchLog = v029ExportMatchLog;
 function v029RebindExportButtons() {
   const oldMatch = document.getElementById("exportMatchBtn");
   if (oldMatch) {
     const replacement = oldMatch.cloneNode(true);
     oldMatch.parentNode.replaceChild(replacement, oldMatch);
-    replacement.addEventListener("click", v029ExportMatchLog);
+    replacement.addEventListener("click", () => exportMatchLog());
   }
   const oldDb = document.getElementById("exportDbBtn");
   if (oldDb) {
@@ -3766,36 +3713,13 @@ function v030ExportCardDb() {
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
   downloadText("corn_game_cards_export_v0_31.json", JSON.stringify(window.CARD_DB, null, 2));
 }
-function v030ExportMatchLog() {
-  const payload = {
-    version: V030_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    summary: {
-      phaseModel: "Start → Action → End",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null,
-      statusRules: `${v030BypassNames()} can target Cloaked Units/Leaders. Riptide Lure is Pull (1), Range 2.`
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_31.json", JSON.stringify(payload, null, 2));
-}
 exportCardDb = v030ExportCardDb;
-exportMatchLog = v030ExportMatchLog;
 function v030RebindExportButtons() {
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const replacement = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(replacement, matchBtn);
-    replacement.addEventListener("click", v030ExportMatchLog);
+    replacement.addEventListener("click", () => exportMatchLog());
   }
   const dbBtn = document.getElementById("exportDbBtn");
   if (dbBtn) {
@@ -3813,7 +3737,6 @@ v030Initialise();
 
 
 // ---- v0.36 Human Playtest UI Clarity ----
-const V036_VERSION = "v0.36";
 
 function v031El(id) { return document.getElementById(id); }
 function v031ShortenAction(line) {
@@ -3951,41 +3874,18 @@ render = function() {
   v031RenderSelectedShowcase();
   return result;
 };
-function v031ExportMatchLog() {
-  const payload = {
-    version: V036_VERSION,
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: terrainCounts(),
-    summary: {
-      phaseModel: "Start → Action → End",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null,
-      uiPass: "Human playtest clarity: action feed, collapsible panels, selected-card showcase. Core rules unchanged."
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_31.json", JSON.stringify(payload, null, 2));
-}
 function v031ExportCardDb() {
   const artBytes = embeddedArtBytesInCardDb();
   if (artBytes > 2200000) setMessage("Exporting Card DB with large embedded art. Keep this JSON as backup; browser local save may be unreliable with many images.");
   downloadText("corn_game_cards_export_v0_31.json", JSON.stringify(window.CARD_DB, null, 2));
 }
-exportMatchLog = v031ExportMatchLog;
 exportCardDb = v031ExportCardDb;
 function v031RebindExports() {
   const match = v031El("exportMatchBtn");
   if (match) {
     const replacement = match.cloneNode(true);
     match.parentNode.replaceChild(replacement, match);
-    replacement.addEventListener("click", v031ExportMatchLog);
+    replacement.addEventListener("click", () => exportMatchLog());
   }
   const db = v031El("exportDbBtn");
   if (db) {
@@ -4043,29 +3943,6 @@ if (typeof startConfiguredMatch === "function") {
   };
 }
 
-function v035ExportMatchLog() {
-  const payload = {
-    version: "v0.36",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      layout: "Playtest layout compression: compact match strip, collapsed terrain after start, developer tools drawer, scrollable hand.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_35.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v035ExportMatchLog;
 
 function v035ExportCardDb() {
   const artBytes = typeof embeddedArtBytesInCardDb === "function" ? embeddedArtBytesInCardDb() : 0;
@@ -4079,7 +3956,7 @@ function v035RebindExportButtons() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v035ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   const dbBtn = document.getElementById("exportDbBtn");
   if (dbBtn) {
@@ -4170,29 +4047,6 @@ if (typeof v026ReadSetupConfig === "function") {
   };
 }
 
-function v036ExportMatchLog() {
-  const payload = {
-    version: "v0.36",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      starterPlaytestPack: "Humanum, Nereids, and prototype Elphin locked starter decks. Recommended primary setup: Balanced / corn-v036-alpha / no starting Flood / hand 5 / mana 1.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_36.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v036ExportMatchLog;
 
 (function v036Init() {
   document.title = "The Corn Game — Web Prototype v0.36";
@@ -4206,65 +4060,13 @@ exportMatchLog = v036ExportMatchLog;
   if (exportMatchBtn) {
     const clone = exportMatchBtn.cloneNode(true);
     exportMatchBtn.parentNode.replaceChild(clone, exportMatchBtn);
-    clone.addEventListener("click", v036ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.36 starter playtest pack ready: Humanum, Nereids, and prototype Elphin starters.");
 })();
 
 
 // ---- v0.44 Starter Deck Maturity Pass ----
-function v038DeckCurve(deckId) {
-  const deck = window.DECK_DB?.[deckId];
-  const out = {};
-  if (!deck) return out;
-  for (const cid of deck.cardIds || []) {
-    const c = window.CARD_DB?.[cid];
-    const k = String(c?.cost ?? "unknown");
-    out[k] = (out[k] || 0) + 1;
-  }
-  return out;
-}
-function v038DeckRoleSummary(deckId) {
-  const deck = window.DECK_DB?.[deckId];
-  if (!deck) return {};
-  const unique = Array.from(new Set(deck.cardIds || []));
-  return {
-    cardCount: (deck.cardIds || []).length,
-    uniqueCount: unique.length,
-    curve: v038DeckCurve(deckId),
-    units: unique.filter(cid => window.CARD_DB?.[cid]?.type === "Unit").length,
-    spells: unique.filter(cid => window.CARD_DB?.[cid]?.type === "Spell").length,
-    artifacts: unique.filter(cid => window.CARD_DB?.[cid]?.type === "Artifact").length
-  };
-}
-function v038ExportMatchLog() {
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    },
-    summary: {
-      phaseModel: "Start → Action → End",
-      starterDeckMaturityPass: "Broader unique-card starter decks across the mana curve; rules engine intentionally unchanged.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_38.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v038ExportMatchLog;
 
 (function v038Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -4272,7 +4074,7 @@ exportMatchLog = v038ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v038ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.44 Starter Deck Maturity Pass ready: broader curves, more unique cards, no rules rewrite.");
 })();
@@ -4534,35 +4336,6 @@ if (typeof renderAll === "function") {
   };
 }
 
-function v039ExportMatchLog() {
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: v039ComputeAnalytics(),
-    summary: {
-      phaseModel: "Start → Action → End",
-      analyticsPass: "Card plays, movement/attack counts, damage, kills, current stranded hand cards, and deck-use signals.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_39.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v039ExportMatchLog;
 
 (function v039Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -4570,7 +4343,7 @@ exportMatchLog = v039ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v039ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v039RenderMatchAnalytics();
   setMessage("v0.44 Match Analytics ready: play a match and export the log for balance evidence.");
@@ -4581,19 +4354,6 @@ exportMatchLog = v039ExportMatchLog;
 const V040_ART_DEPARTMENT_VERSION = "art_v0_01";
 const V040_ART_DEPARTMENT_TEMPLATE = "standard_card_template_v1";
 
-function v040ApprovedArtCards() {
-  return Object.values(window.CARD_DB || {})
-    .filter(c => c?.artDepartment?.version === V040_ART_DEPARTMENT_VERSION)
-    .map(c => ({
-      id: c.id,
-      name: c.name,
-      faction: c.faction,
-      type: c.type,
-      cardRender: c.vanity?.cardRender?.src || null,
-      artOnly: c.vanity?.art?.src || null,
-      template: c.artDepartment?.template || null
-    }));
-}
 
 if (typeof v031ShowcaseArt === "function") {
   const v040PreviousShowcaseArt = v031ShowcaseArt;
@@ -4607,41 +4367,6 @@ if (typeof v031ShowcaseArt === "function") {
   };
 }
 
-function v040ExportMatchLog() {
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      version: V040_ART_DEPARTMENT_VERSION,
-      template: V040_ART_DEPARTMENT_TEMPLATE,
-      approvedCardCount: v040ApprovedArtCards().length,
-      approvedCards: v040ApprovedArtCards()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      artImport: "Approved Art Department full-card renders imported and displayed uncropped in selected-card panel.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_40.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v040ExportMatchLog;
 
 (function v040Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -4649,25 +4374,13 @@ exportMatchLog = v040ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v040ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.44 Art Department Import ready: approved full-card renders for Legionnaire, Call the Flood, and Sylvan Archer.");
 })();
 
 
 // ---- v0.44 Faction Identity + Iconography Import ----
-const V041_ART_PACKS = {
-  factionIdentity: {
-    version: "art_v0_02",
-    name: "Faction Identity Pack",
-    path: "assets/art_department/art_v0_02"
-  },
-  iconography: {
-    version: "art_v0_03",
-    name: "Corn Game Art Department — Iconography Pack",
-    path: "assets/art_department/art_v0_03"
-  }
-};
 
 const V041_ICON_MAP = {
   "mana": "assets/art_department/art_v0_03/icons/stats/png/mana.png",
@@ -4709,23 +4422,6 @@ const V041_FACTION_ICON_MAP = {
   "Humanum": "assets/art_department/art_v0_03/icons/factions/png/humanum_emblem.png",
   "Nereids": "assets/art_department/art_v0_03/icons/factions/png/nereids_emblem.png",
   "Elphin": "assets/art_department/art_v0_03/icons/factions/png/elphin_emblem.png"
-};
-const V041_FACTION_IDENTITY_ASSETS = {
-  Humanum: {
-    emblemFull: "assets/art_department/art_v0_02/emblems/humanum/humanum_emblem_full.png",
-    emblemMedallion: "assets/art_department/art_v0_02/emblems/humanum/humanum_emblem_medallion.png",
-    identitySheet: "assets/art_department/art_v0_02/style_sheets/humanum_faction_identity_sheet_v0_02.png"
-  },
-  Nereids: {
-    emblemFull: "assets/art_department/art_v0_02/emblems/nereids/nereids_emblem_full.png",
-    emblemMedallion: "assets/art_department/art_v0_02/emblems/nereids/nereids_emblem_medallion.png",
-    identitySheet: "assets/art_department/art_v0_02/style_sheets/nereids_faction_identity_sheet_v0_02.png"
-  },
-  Elphin: {
-    emblemFull: "assets/art_department/art_v0_02/emblems/elphin/elphin_emblem_full.png",
-    emblemMedallion: "assets/art_department/art_v0_02/emblems/elphin/elphin_emblem_medallion.png",
-    identitySheet: "assets/art_department/art_v0_02/style_sheets/elphin_faction_identity_sheet_v0_02.png"
-  }
 };
 
 function v041Icon(id, alt, className = "cg-icon") {
@@ -4882,55 +4578,6 @@ if (typeof v031RenderSelectedShowcase === "function") {
   };
 }
 
-function v041ArtDepartmentMetadata() {
-  const previousCards = typeof v040ApprovedArtCards === "function" ? v040ApprovedArtCards() : [];
-  return {
-    versions: ["art_v0_01", V041_ART_PACKS.factionIdentity.version, V041_ART_PACKS.iconography.version],
-    template: "standard_card_template_v1",
-    factionIdentity: {
-      version: V041_ART_PACKS.factionIdentity.version,
-      approvedAssetCount: 19,
-      factions: Object.keys(V041_FACTION_IDENTITY_ASSETS)
-    },
-    iconography: {
-      version: V041_ART_PACKS.iconography.version,
-      approvedIconCount: Object.keys(V041_ICON_MAP).length,
-      categories: ["stats", "keywords", "terrain", "factions"]
-    },
-    approvedCardRenders: previousCards
-  };
-}
-
-function v041ExportMatchLog() {
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: v041ArtDepartmentMetadata(),
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      identityIconographyImport: "Faction identity pack and iconography pack imported; selected-card panel uses stat, keyword, status, faction, and terrain icons.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_41.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v041ExportMatchLog;
 
 (function v041Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -4938,7 +4585,7 @@ exportMatchLog = v041ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v041ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v041RenderTerrainIconKey();
   setMessage("v0.44 Identity + Iconography Import ready: faction emblems, stat icons, keyword icons, and terrain icon key imported.");
@@ -4955,91 +4602,7 @@ if (typeof renderAll === "function") {
 
 
 // ---- v0.44 Humanum Full Card Render Import ----
-const V042_HUMANUM_RENDER_IMPORT = {
-  versions: ["art_v0_05", "art_v0_06"],
-  template: "standard_card_template_v1",
-  cardIds: [
-  "humanum_aegis",
-  "humanum_bastion_knight",
-  "humanum_cataphract",
-  "humanum_divine_blessing",
-  "humanum_excalibur",
-  "humanum_holy_light",
-  "humanum_legionnaire",
-  "humanum_longbowman",
-  "humanum_null_edict",
-  "humanum_paladin",
-  "humanum_pinning_shot",
-  "humanum_royal_commander",
-  "humanum_shield_bearer",
-  "humanum_vanguard_squire",
-  "humanum_war_engineer"
-]
-};
 
-function v042HumanumRenderCards() {
-  return V042_HUMANUM_RENDER_IMPORT.cardIds.map(id => {
-    const c = window.CARD_DB?.[id];
-    return {
-      id,
-      name: c?.name || id,
-      faction: c?.faction || "Humanum",
-      type: c?.type || null,
-      cardRender: c?.vanity?.cardRender?.src || null,
-      artOnly: c?.vanity?.art?.src || null,
-      thumbnail: c?.vanity?.thumbnail?.src || null,
-      batch: c?.artDepartment?.humanumRenderImport?.version || null
-    };
-  });
-}
-
-function v042ArtDepartmentMetadata() {
-  const base = typeof v041ArtDepartmentMetadata === "function" ? v041ArtDepartmentMetadata() : { versions: ["art_v0_01", "art_v0_02", "art_v0_03"] };
-  const versions = Array.from(new Set([...(base.versions || []), ...V042_HUMANUM_RENDER_IMPORT.versions]));
-  return {
-    ...base,
-    versions,
-    humanumFullCardRenderImport: {
-      importedIn: "v0.44",
-      versions: V042_HUMANUM_RENDER_IMPORT.versions,
-      template: V042_HUMANUM_RENDER_IMPORT.template,
-      approvedCardCount: V042_HUMANUM_RENDER_IMPORT.cardIds.length,
-      approvedCards: v042HumanumRenderCards(),
-      note: "Approved full-card renders imported for 15 Humanum cards. v0.38-only Humanum additions remain on fallback/prototype art until their Art Department renders arrive."
-    }
-  };
-}
-
-function v042ExportMatchLog() {
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: v042ArtDepartmentMetadata(),
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      humanumArtImport: "Approved Humanum full-card renders from art_v0_05 and art_v0_06 imported.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_42.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v042ExportMatchLog;
 
 (function v042Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -5047,80 +4610,13 @@ exportMatchLog = v042ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v042ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.44 Humanum render import ready: approved full-card renders imported for 15 Humanum cards.");
 })();
 
 
 // ---- v0.44 Complete Approved Card Art Import ----
-const V043_COMPLETE_ART_IMPORT = {
-  "version": "art_v0_12",
-  "versionsMerged": [],
-  "template": "standard_card_template_v1",
-  "approvedAssetCount": 53,
-  "cardIds": [
-    "humanum_legionnaire",
-    "humanum_shield_bearer",
-    "humanum_longbowman",
-    "humanum_war_engineer",
-    "humanum_divine_blessing",
-    "humanum_pinning_shot",
-    "humanum_vanguard_squire",
-    "humanum_holy_light",
-    "humanum_paladin",
-    "humanum_royal_commander",
-    "humanum_cataphract",
-    "humanum_bastion_knight",
-    "humanum_aegis",
-    "humanum_excalibur",
-    "humanum_null_edict",
-    "nereid_water_sprite",
-    "nereid_reef_scout",
-    "nereid_stalker",
-    "nereid_sentinel",
-    "nereid_tidecaller",
-    "nereid_tidal_bolt",
-    "nereid_cleansing_tide",
-    "nereid_riptide_lure",
-    "nereid_call_flood",
-    "nereid_tideguard",
-    "nereid_siren_silence",
-    "nereid_siren_song",
-    "nereid_echoing_wave",
-    "nereid_water_wraith",
-    "nereid_wavewalker",
-    "nereid_crashing_surge",
-    "nereid_tide_hexer",
-    "nereid_void_current",
-    "elphin_thorn_scout",
-    "elphin_canopy_runner",
-    "elphin_sylvan_archer",
-    "elphin_venomblade",
-    "elphin_binding_roots",
-    "elphin_thicket_grasp",
-    "elphin_verdant_mending",
-    "elphin_moonlit_veil",
-    "elphin_grove_cleanse",
-    "elphin_briar_warden",
-    "elphin_moonbow_adept",
-    "elphin_grove_healer",
-    "elphin_thorn_volley",
-    "elphin_forest_ambush",
-    "elphin_starbloom_mystic",
-    "elphin_ancient_treant",
-    "humanum_darius",
-    "nereid_leader",
-    "elphin_faelan",
-    "building_encampment"
-  ],
-  "byFaction": {
-    "Humanum": 16,
-    "Nereids": 19,
-    "Elphin": 17,
-    "Neutral": 1
-  }
-};
 window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, {
   "building_encampment": {
     "name": "Encampment",
@@ -5133,23 +4629,7 @@ window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, {
     "thumbnailSrc": "assets/art_department/art_v0_12/thumbnails/buildings/building_encampment.png"
   }
 });
-function v043AssetEntry(id) {
-  return (window.CARD_DB && window.CARD_DB[id]) || (window.LEADER_DB && window.LEADER_DB[id]) || (window.BUILDING_ART_DB && window.BUILDING_ART_DB[id]) || null;
-}
-function v043CompleteApprovedCards() {
-  return V043_COMPLETE_ART_IMPORT.cardIds.map(id => { const c = v043AssetEntry(id); return { id, name: c?.name || id, faction: c?.faction || c?.watermark || null, type: c?.type || (id.startsWith("building_") ? "Building" : null), cardRender: c?.vanity?.cardRender?.src || c?.cardRenderSrc || null, artOnly: c?.vanity?.art?.src || c?.artOnlySrc || null, thumbnail: c?.vanity?.thumbnail?.src || c?.thumbnailSrc || null }; });
-}
-function v043ArtDepartmentMetadata() {
-  const base = typeof v041ArtDepartmentMetadata === "function" ? v041ArtDepartmentMetadata() : { versions: ["art_v0_01", "art_v0_02", "art_v0_03"] };
-  const versions = Array.from(new Set([...(base.versions || []), V043_COMPLETE_ART_IMPORT.version]));
-  return { ...base, versions, completeApprovedImport: { importedIn: "v0.44", version: V043_COMPLETE_ART_IMPORT.version, versionsMerged: V043_COMPLETE_ART_IMPORT.versionsMerged, template: V043_COMPLETE_ART_IMPORT.template, approvedAssets: V043_COMPLETE_ART_IMPORT.approvedAssetCount, byFaction: V043_COMPLETE_ART_IMPORT.byFaction, approvedCards: v043CompleteApprovedCards() } };
-}
-function v043ExportMatchLog() {
-  const payload = { version: "v0.44", turnNumber: state.turnNumber, activePlayer: state.activePlayer, winner: state.winner, artDepartment: v043ArtDepartmentMetadata(), matchSetup: state.matchSetup || v025CurrentMatchConfig || null, players: state.players, units: state.units, buildings: state.buildings, terrain: state.terrain, terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null, deckMaturity: typeof v038DeckRoleSummary === "function" ? { humanum_starter: v038DeckRoleSummary("humanum_starter"), nereids_starter: v038DeckRoleSummary("nereids_starter"), elphin_starter: v038DeckRoleSummary("elphin_starter") } : null, matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null, summary: { phaseModel: "Start → Action → End", completeArtImport: "Consolidated approved full-card render bundle imported from art_v0_12.", p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null, p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null }, log: state.log };
-  downloadText("corn_game_match_log_v0_43.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v043ExportMatchLog;
-(function v043Init() { const matchBtn = document.getElementById("exportMatchBtn"); document.title = "The Corn Game — Web Prototype v0.59"; if (matchBtn) { const clone = matchBtn.cloneNode(true); matchBtn.parentNode.replaceChild(clone, matchBtn); clone.addEventListener("click", v043ExportMatchLog); } setMessage("v0.44 Complete Approved Card Art Import ready: consolidated approved renders imported for Humanum, Nereids, Elphin, leaders, and Encampment."); })();
+(function v043Init() { const matchBtn = document.getElementById("exportMatchBtn"); document.title = "The Corn Game — Web Prototype v0.59"; if (matchBtn) { const clone = matchBtn.cloneNode(true); matchBtn.parentNode.replaceChild(clone, matchBtn); clone.addEventListener("click", () => exportMatchLog()); } setMessage("v0.44 Complete Approved Card Art Import ready: consolidated approved renders imported for Humanum, Nereids, Elphin, leaders, and Encampment."); })();
 
 
 // ---- v0.44 Asset Manifest Refactor ----
@@ -5200,652 +4680,13 @@ function v044LoadRuntimeArtManifest() {
     })
     .catch(() => {});
 }
-function v044RuntimeArtMetadata() {
-  const manifest = window.ART_MANIFEST || {
-    version: "art_runtime_v0_44",
-    sourcePackage: "art_v0_12",
-    counts: { approvedAssets: 53, copiedRuntimeFiles: 159 },
-    assets: {
-  "humanum_legionnaire": {
-    "name": "Legionnaire",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_legionnaire.png",
-    "art": "assets/art/humanum/humanum_legionnaire.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_legionnaire.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_shield_bearer": {
-    "name": "Shield Bearer",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_shield_bearer.png",
-    "art": "assets/art/humanum/humanum_shield_bearer.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_shield_bearer.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_longbowman": {
-    "name": "Longbowman",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_longbowman.png",
-    "art": "assets/art/humanum/humanum_longbowman.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_longbowman.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_war_engineer": {
-    "name": "War Engineer",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_war_engineer.png",
-    "art": "assets/art/humanum/humanum_war_engineer.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_war_engineer.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_divine_blessing": {
-    "name": "Divine Blessing",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_divine_blessing.png",
-    "art": "assets/art/humanum/humanum_divine_blessing.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_divine_blessing.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_pinning_shot": {
-    "name": "Pinning Shot",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_pinning_shot.png",
-    "art": "assets/art/humanum/humanum_pinning_shot.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_pinning_shot.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_vanguard_squire": {
-    "name": "Vanguard Squire",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_vanguard_squire.png",
-    "art": "assets/art/humanum/humanum_vanguard_squire.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_vanguard_squire.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_holy_light": {
-    "name": "Holy Light",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_holy_light.png",
-    "art": "assets/art/humanum/humanum_holy_light.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_holy_light.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_paladin": {
-    "name": "Paladin",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_paladin.png",
-    "art": "assets/art/humanum/humanum_paladin.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_paladin.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_royal_commander": {
-    "name": "Royal Commander",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_royal_commander.png",
-    "art": "assets/art/humanum/humanum_royal_commander.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_royal_commander.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_cataphract": {
-    "name": "Armoured Cataphract",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_cataphract.png",
-    "art": "assets/art/humanum/humanum_cataphract.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_cataphract.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_bastion_knight": {
-    "name": "Bastion Knight",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_bastion_knight.png",
-    "art": "assets/art/humanum/humanum_bastion_knight.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_bastion_knight.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_aegis": {
-    "name": "Aegis",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_aegis.png",
-    "art": "assets/art/humanum/humanum_aegis.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_aegis.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_excalibur": {
-    "name": "Excalibur",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_excalibur.png",
-    "art": "assets/art/humanum/humanum_excalibur.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_excalibur.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_null_edict": {
-    "name": "Null Edict",
-    "faction": "Humanum",
-    "type": null,
-    "cardRender": "assets/cards/humanum/humanum_null_edict.png",
-    "art": "assets/art/humanum/humanum_null_edict.png",
-    "thumbnail": "assets/thumbnails/humanum/humanum_null_edict.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_water_sprite": {
-    "name": "Water Sprite",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_water_sprite.png",
-    "art": "assets/art/nereids/nereid_water_sprite.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_water_sprite.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_reef_scout": {
-    "name": "Reef Scout",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_reef_scout.png",
-    "art": "assets/art/nereids/nereid_reef_scout.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_reef_scout.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_stalker": {
-    "name": "Daggerfin Stalker",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_stalker.png",
-    "art": "assets/art/nereids/nereid_stalker.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_stalker.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_sentinel": {
-    "name": "Reactive Sentinel",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_sentinel.png",
-    "art": "assets/art/nereids/nereid_sentinel.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_sentinel.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_tidecaller": {
-    "name": "Tidecaller",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_tidecaller.png",
-    "art": "assets/art/nereids/nereid_tidecaller.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_tidecaller.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_tidal_bolt": {
-    "name": "Tidal Bolt",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_tidal_bolt.png",
-    "art": "assets/art/nereids/nereid_tidal_bolt.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_tidal_bolt.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_cleansing_tide": {
-    "name": "Cleansing Tide",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_cleansing_tide.png",
-    "art": "assets/art/nereids/nereid_cleansing_tide.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_cleansing_tide.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_riptide_lure": {
-    "name": "Riptide Lure",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_riptide_lure.png",
-    "art": "assets/art/nereids/nereid_riptide_lure.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_riptide_lure.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_call_flood": {
-    "name": "Call the Flood",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_call_flood.png",
-    "art": "assets/art/nereids/nereid_call_flood.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_call_flood.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_tideguard": {
-    "name": "Tideguard Taunter",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_tideguard.png",
-    "art": "assets/art/nereids/nereid_tideguard.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_tideguard.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_siren_silence": {
-    "name": "Siren of Silence",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_siren_silence.png",
-    "art": "assets/art/nereids/nereid_siren_silence.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_siren_silence.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_siren_song": {
-    "name": "Siren Song",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_siren_song.png",
-    "art": "assets/art/nereids/nereid_siren_song.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_siren_song.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_echoing_wave": {
-    "name": "Echoing Wave",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_echoing_wave.png",
-    "art": "assets/art/nereids/nereid_echoing_wave.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_echoing_wave.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_water_wraith": {
-    "name": "Water Wraith",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_water_wraith.png",
-    "art": "assets/art/nereids/nereid_water_wraith.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_water_wraith.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_wavewalker": {
-    "name": "Wavewalker",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_wavewalker.png",
-    "art": "assets/art/nereids/nereid_wavewalker.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_wavewalker.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_crashing_surge": {
-    "name": "Crashing Surge",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_crashing_surge.png",
-    "art": "assets/art/nereids/nereid_crashing_surge.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_crashing_surge.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_tide_hexer": {
-    "name": "Tide Hexer",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_tide_hexer.png",
-    "art": "assets/art/nereids/nereid_tide_hexer.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_tide_hexer.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_void_current": {
-    "name": "Void Current",
-    "faction": "Nereids",
-    "type": null,
-    "cardRender": "assets/cards/nereids/nereid_void_current.png",
-    "art": "assets/art/nereids/nereid_void_current.png",
-    "thumbnail": "assets/thumbnails/nereids/nereid_void_current.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_thorn_scout": {
-    "name": "Thorn Scout",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_thorn_scout.png",
-    "art": "assets/art/elphin/elphin_thorn_scout.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_thorn_scout.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_canopy_runner": {
-    "name": "Canopy Runner",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_canopy_runner.png",
-    "art": "assets/art/elphin/elphin_canopy_runner.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_canopy_runner.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_sylvan_archer": {
-    "name": "Sylvan Archer",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_sylvan_archer.png",
-    "art": "assets/art/elphin/elphin_sylvan_archer.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_sylvan_archer.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_venomblade": {
-    "name": "Venomblade",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_venomblade.png",
-    "art": "assets/art/elphin/elphin_venomblade.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_venomblade.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_binding_roots": {
-    "name": "Binding Roots",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_binding_roots.png",
-    "art": "assets/art/elphin/elphin_binding_roots.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_binding_roots.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_thicket_grasp": {
-    "name": "Thicket Grasp",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_thicket_grasp.png",
-    "art": "assets/art/elphin/elphin_thicket_grasp.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_thicket_grasp.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_verdant_mending": {
-    "name": "Verdant Mending",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_verdant_mending.png",
-    "art": "assets/art/elphin/elphin_verdant_mending.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_verdant_mending.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_moonlit_veil": {
-    "name": "Moonlit Veil",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_moonlit_veil.png",
-    "art": "assets/art/elphin/elphin_moonlit_veil.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_moonlit_veil.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_grove_cleanse": {
-    "name": "Grove Cleanse",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_grove_cleanse.png",
-    "art": "assets/art/elphin/elphin_grove_cleanse.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_grove_cleanse.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_briar_warden": {
-    "name": "Briar Warden",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_briar_warden.png",
-    "art": "assets/art/elphin/elphin_briar_warden.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_briar_warden.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_moonbow_adept": {
-    "name": "Moonbow Adept",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_moonbow_adept.png",
-    "art": "assets/art/elphin/elphin_moonbow_adept.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_moonbow_adept.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_grove_healer": {
-    "name": "Grove Healer",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_grove_healer.png",
-    "art": "assets/art/elphin/elphin_grove_healer.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_grove_healer.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_thorn_volley": {
-    "name": "Thorn Volley",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_thorn_volley.png",
-    "art": "assets/art/elphin/elphin_thorn_volley.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_thorn_volley.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_forest_ambush": {
-    "name": "Forest Ambush",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_forest_ambush.png",
-    "art": "assets/art/elphin/elphin_forest_ambush.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_forest_ambush.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_starbloom_mystic": {
-    "name": "Starbloom Mystic",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_starbloom_mystic.png",
-    "art": "assets/art/elphin/elphin_starbloom_mystic.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_starbloom_mystic.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_ancient_treant": {
-    "name": "Ancient Treant",
-    "faction": "Elphin",
-    "type": null,
-    "cardRender": "assets/cards/elphin/elphin_ancient_treant.png",
-    "art": "assets/art/elphin/elphin_ancient_treant.png",
-    "thumbnail": "assets/thumbnails/elphin/elphin_ancient_treant.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "humanum_darius": {
-    "name": "Emperor Darius",
-    "faction": "Humanum",
-    "type": "Leader",
-    "cardRender": "assets/cards/leaders/humanum_darius.png",
-    "art": "assets/art/leaders/humanum_darius.png",
-    "thumbnail": "assets/thumbnails/leaders/humanum_darius.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "nereid_leader": {
-    "name": "Thalassa, Tide-Sovereign",
-    "faction": "Nereids",
-    "type": "Leader",
-    "cardRender": "assets/cards/leaders/nereid_leader.png",
-    "art": "assets/art/leaders/nereid_leader.png",
-    "thumbnail": "assets/thumbnails/leaders/nereid_leader.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "elphin_faelan": {
-    "name": "Faelan Thornpiercer",
-    "faction": "Elphin",
-    "type": "Leader",
-    "cardRender": "assets/cards/leaders/elphin_faelan.png",
-    "art": "assets/art/leaders/elphin_faelan.png",
-    "thumbnail": "assets/thumbnails/leaders/elphin_faelan.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  },
-  "building_encampment": {
-    "name": "Encampment",
-    "faction": "Neutral",
-    "type": "Building",
-    "cardRender": "assets/cards/buildings/building_encampment.png",
-    "art": "assets/art/buildings/building_encampment.png",
-    "thumbnail": "assets/thumbnails/buildings/building_encampment.png",
-    "status": "approved",
-    "sourcePackage": "art_v0_12",
-    "template": "standard_card_template_v1"
-  }
-}
-  };
-  return {
-    version: manifest.version,
-    sourcePackage: manifest.sourcePackage,
-    template: manifest.template || "standard_card_template_v1",
-    counts: manifest.counts || {},
-    folders: {
-      cardRenders: "assets/cards/",
-      artCrops: "assets/art/",
-      thumbnails: "assets/thumbnails/",
-      archive: "assets/art_department/art_v0_12/"
-    },
-    approvedAssets: Object.keys(manifest.assets || {}).length
-  };
-}
-function v044ExportMatchLog() {
-  const baseArt = typeof v043ArtDepartmentMetadata === "function" ? v043ArtDepartmentMetadata() : {};
-  const payload = {
-    version: "v0.44",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      ...baseArt,
-      runtimeManifest: v044RuntimeArtMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      assetManifestRefactor: "Approved art is exposed through assets/art_manifest.json and clean runtime folders.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v044ExportMatchLog;
 (function v044Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v044ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v044LoadRuntimeArtManifest();
   setMessage("v0.44 Asset Manifest Refactor ready: approved art now has a clean runtime manifest and folder layer.");
@@ -5890,74 +4731,14 @@ const V045_MODERNISED_ART_IMPORT = {
   }
 };
 
-function v045RuntimeArtMetadata() {
-  const manifest = window.ART_MANIFEST || {
-    version: "art_runtime_v0_45",
-    sourcePackage: "art_v0_17",
-    counts: { approvedAssets: V045_MODERNISED_ART_IMPORT.approvedAssetCount, copiedRuntimeFiles: V045_MODERNISED_ART_IMPORT.copiedRuntimeFiles },
-    modernisationTracker: V045_MODERNISED_ART_IMPORT.modernisationTracker
-  };
-  return {
-    version: manifest.version || "art_runtime_v0_45",
-    sourcePackage: manifest.sourcePackage || "art_v0_17",
-    template: manifest.template || "standard_card_template_v1",
-    counts: manifest.counts || {},
-    modernisationTracker: manifest.modernisationTracker || V045_MODERNISED_ART_IMPORT.modernisationTracker || {},
-    folders: {
-      cardRenders: "assets/cards/",
-      artCrops: "assets/art/",
-      thumbnails: "assets/thumbnails/"
-    },
-    approvedAssets: manifest.assets ? Object.keys(manifest.assets).length : V045_MODERNISED_ART_IMPORT.approvedAssetCount
-  };
-}
 window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, V045_MODERNISED_ART_IMPORT.buildingAssets || {});
-function v045ExportMatchLog() {
-  const baseArt = typeof v043ArtDepartmentMetadata === "function" ? v043ArtDepartmentMetadata() : {};
-  const payload = {
-    version: "v0.45",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      ...baseArt,
-      runtimeManifest: v045RuntimeArtMetadata(),
-      modernisedArtImport: {
-        importedIn: "v0.45",
-        sourcePackage: "art_v0_17",
-        replacesRuntimeSourcePackage: "art_v0_12"
-      }
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      modernisedArtRuntimeImport: "Approved runtime art updated from art_v0_12 to art_v0_17.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v045ExportMatchLog;
 (function v045Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v045ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.45 Modernised Art Runtime Import ready: runtime art now uses art_v0_17.");
 })();
@@ -6018,97 +4799,20 @@ const V046_PREMIUM_LEADER_IMPORT = {
   }
 };
 
-function v046RuntimeArtMetadata() {
-  const manifest = window.ART_MANIFEST || {
-    version: "art_runtime_v0_46",
-    sourcePackage: "art_v0_19",
-    counts: {
-      approvedAssets: V046_PREMIUM_LEADER_IMPORT.approvedAssetCount,
-      copiedRuntimeFiles: V046_PREMIUM_LEADER_IMPORT.copiedRuntimeFiles,
-      premiumLeaderReplacements: V046_PREMIUM_LEADER_IMPORT.premiumLeaderReplacements
-    },
-    leaderRename: V046_PREMIUM_LEADER_IMPORT.leaderRename,
-    premiumLeaderImport: V046_PREMIUM_LEADER_IMPORT.premiumLeaderImport,
-    modernisationTracker: V046_PREMIUM_LEADER_IMPORT.modernisationTracker,
-    premiumLeaderTracker: V046_PREMIUM_LEADER_IMPORT.premiumLeaderTracker
-  };
-  return {
-    version: manifest.version || "art_runtime_v0_46",
-    sourcePackage: manifest.sourcePackage || "art_v0_19",
-    template: manifest.template || "standard_card_template_v1",
-    counts: manifest.counts || {},
-    leaderRename: manifest.leaderRename || V046_PREMIUM_LEADER_IMPORT.leaderRename,
-    premiumLeaderImport: manifest.premiumLeaderImport || V046_PREMIUM_LEADER_IMPORT.premiumLeaderImport,
-    modernisationTracker: manifest.modernisationTracker || V046_PREMIUM_LEADER_IMPORT.modernisationTracker || {},
-    premiumLeaderTracker: manifest.premiumLeaderTracker || V046_PREMIUM_LEADER_IMPORT.premiumLeaderTracker || {},
-    folders: { cardRenders: "assets/cards/", artCrops: "assets/art/", thumbnails: "assets/thumbnails/" },
-    approvedAssets: manifest.assets ? Object.keys(manifest.assets).length : V046_PREMIUM_LEADER_IMPORT.approvedAssetCount
-  };
-}
 window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, V046_PREMIUM_LEADER_IMPORT.buildingAssets || {});
-function v046ExportMatchLog() {
-  const baseArt = typeof v043ArtDepartmentMetadata === "function" ? v043ArtDepartmentMetadata() : {};
-  const payload = {
-    version: "v0.46",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      ...baseArt,
-      runtimeManifest: v046RuntimeArtMetadata(),
-      premiumLeaderRuntimeImport: {
-        importedIn: "v0.46",
-        sourcePackage: "art_v0_19",
-        handlesAssetType: "premium_leader_replacement",
-        renamedLeader: V046_PREMIUM_LEADER_IMPORT.leaderRename
-      }
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      premiumLeaderRuntimeImport: "Premium leader replacements imported from art_v0_19; Nereids leader renamed to Thalassa, Tide-Sovereign.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v046ExportMatchLog;
 (function v046Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v046ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.46 Premium Leader Runtime Import ready: premium leaders imported and Nereids leader renamed to Thalassa, Tide-Sovereign.");
 })();
 
 
 // ---- v0.47 UI Reskin Foundation ----
-const V047_UI_SKIN_IMPORT = {
-  runtimeVersion: "ui_runtime_v0_47",
-  sourcePackage: "ui_v0_01",
-  packageName: "corn_game_ui_skin_v0_01",
-  assetRoot: "assets/ui_skin/ui_v0_01/",
-  css: "assets/ui_skin/ui_v0_01/ui/ui_skin.css",
-  runtimeCss: "assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css",
-  visualOnly: true,
-  preserves: ["v0.46 rules and data", "art_manifest.json", "current card/leader runtime art", "gameplay logic", "deck lists", "card IDs", "rules text"]
-};
 function v047InstallUiTilePatterns() {
   if (!svg) return;
   const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
@@ -6137,54 +4841,6 @@ function v047InstallUiTilePatterns() {
   });
   svg.appendChild(defs);
 }
-function v047UiSkinMetadata() {
-  return {
-    ...V047_UI_SKIN_IMPORT,
-    folders: {
-      backgrounds: "assets/ui_skin/ui_v0_01/ui/background/",
-      panels: "assets/ui_skin/ui_v0_01/ui/panels/",
-      buttons: "assets/ui_skin/ui_v0_01/ui/buttons/",
-      board: "assets/ui_skin/ui_v0_01/ui/board/",
-      frames: "assets/ui_skin/ui_v0_01/ui/frames/",
-      factionAccents: "assets/ui_skin/ui_v0_01/ui/faction_accents/",
-      icons: "assets/ui_skin/ui_v0_01/ui/icons/"
-    }
-  };
-}
-function v047ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : (typeof v045RuntimeArtMetadata === "function" ? v045RuntimeArtMetadata() : null);
-  const payload = {
-    version: "v0.47",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin: v047UiSkinMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      uiReskinFoundation: "Visual-only UI skin layer imported from ui_v0_01; gameplay logic preserved.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v047ExportMatchLog;
 (function v047Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   document.body?.classList?.add("corn-skin", "ui-reskin-v047");
@@ -6192,7 +4848,7 @@ exportMatchLog = v047ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v047ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.47 UI Reskin Foundation ready: visual skin imported; gameplay unchanged.");
 })();
@@ -6274,42 +4930,6 @@ if (typeof v031ShowcaseArt === "function") {
   };
 }
 
-function v049TerrainClarityMetadata() {
-  return { ...V049_TERRAIN_CLARITY_PATCH, installedPatterns: ["cgClearTilePlains", "cgClearTileForest", "cgClearTileWater", "cgClearTileFlood", "cgClearTileMountain"] };
-}
-function v049ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const payload = {
-    version: "v0.49",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: { runtimeManifest: baseArt, uiSkin, terrainClarityPatch: v049TerrainClarityMetadata() },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      terrainClarityPatch: "v0.47 frontskin preserved; terrain clarity applied as a separate board-only CSS/JS patch.",
-      leaderCardDisplayFix: "Selected-card panel uses contain-mode full-card render display for leaders.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v049ExportMatchLog;
 (function v049Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   document.body.classList.add("terrain-clarity-v049");
@@ -6317,24 +4937,13 @@ exportMatchLog = v049ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v049ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.49 ready: v0.47 frontskin restored, terrain clarity preserved as a patch, and leader full-card display uses contain mode.");
 })();
 
 
 // ---- v0.50 Traditional Hand + Deck / Graveyard Slots ----
-const V050_HAND_ZONE_UI = {
-  version: "v0.50",
-  css: "assets/ui_skin/ui_v0_01/hand_zones_v0_50.css",
-  gameplayChange: false,
-  features: [
-    "Active hand rendered as image cards",
-    "Deck slot with count",
-    "Graveyard slot with count and top-card preview",
-    "Click deck or graveyard slot to inspect pile information"
-  ]
-};
 
 function v050CardImageSrc(card) {
   return card?.vanity?.thumbnail?.src || card?.vanity?.cardRender?.src || card?.vanity?.art?.src || "";
@@ -6413,54 +5022,6 @@ renderHand = function() {
     btn.addEventListener("click", () => v050PilePreview(btn.dataset.pileKind));
   });
 };
-function v050HandZoneMetadata() {
-  return {
-    ...V050_HAND_ZONE_UI,
-    layout: {
-      deckSlot: "left of active hand",
-      hand: "image-card row with horizontal scroll",
-      graveyardSlot: "right of active hand with top-card preview"
-    }
-  };
-}
-function v050ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const payload = {
-    version: "v0.50",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi: v050HandZoneMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      handZoneUi: "Active hand now displays as traditional image cards with deck and graveyard slots.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v050ExportMatchLog;
 (function v050Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   document.body.classList.add("hand-zones-v050");
@@ -6468,24 +5029,13 @@ exportMatchLog = v050ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v050ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.50 ready: active hand now shows traditional image cards with deck and graveyard slots.");
 })();
 
 
 // ---- v0.51 Layout Reflow: Hand Below Board + Right Controls ----
-const V051_LAYOUT_REFLOW = {
-  version: "v0.51",
-  css: "assets/ui_skin/ui_v0_01/layout_reflow_v0_51.css",
-  gameplayChange: false,
-  changes: [
-    "Active Hand moved below the board",
-    "Action Feed moved to the right side",
-    "End Turn / Expend / Absorb / Quickstart / More Actions moved to the right side",
-    "Terrain Interface moved into Developer Tools"
-  ]
-};
 
 function v051MoveAfter(target, anchor) {
   if (!target || !anchor || !anchor.parentNode) return;
@@ -6555,61 +5105,6 @@ function v051ApplyLayoutReflow() {
   if (leftStack && !leftStack.children.length) leftStack.remove();
 }
 
-function v051LayoutMetadata() {
-  return {
-    ...V051_LAYOUT_REFLOW,
-    rightSideItems: [
-      "Action Feed",
-      "End Turn",
-      "Expend / Construct",
-      "Absorb Selected",
-      "Quickstart",
-      "More Actions / Dev"
-    ],
-    developerToolsItems: ["Terrain Interface"]
-  };
-}
-
-function v051ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const payload = {
-    version: "v0.51",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow: v051LayoutMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      layoutReflow: "Active hand below board; action feed and core actions on right; terrain controls in Developer Tools.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v051ExportMatchLog;
 
 (function v051Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -6618,7 +5113,7 @@ exportMatchLog = v051ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v051ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (typeof render === "function") render();
   setMessage("v0.51 ready: active hand is below the board; action feed and turn controls are on the right; terrain tools are in Developer Tools.");
@@ -6626,20 +5121,6 @@ exportMatchLog = v051ExportMatchLog;
 
 
 // ---- v0.52 Playability UI Polish ----
-const V052_PLAYABILITY_UI = {
-  version: "v0.52",
-  css: "assets/ui_skin/ui_v0_01/playability_polish_v0_52.css",
-  gameplayChange: false,
-  features: [
-    "Current action banner above board",
-    "Board zoom controls with Closer default",
-    "Hand hover preview in selected-card panel",
-    "Cleaner right command panel",
-    "Improved deck/graveyard inspection",
-    "Developer tools drawer refinement",
-    "First-play onboarding overlay"
-  ]
-};
 
 let v052BoardZoomMode = "closer";
 
@@ -6900,58 +5381,6 @@ function v052ShowFirstPlayOverlay() {
   overlay.querySelector("#firstPlayDontShowBtn")?.addEventListener("click", () => close(true));
 }
 
-function v052PlayabilityMetadata() {
-  return {
-    ...V052_PLAYABILITY_UI,
-    defaultBoardZoom: "closer",
-    boardViewBox: v052BoardViewBox("closer"),
-    normalPlayRightPanel: ["Action Feed", "End Turn", "Expend / Construct", "Absorb Selected", "Quickstart", "More Actions / Dev"],
-    developerDrawer: ["Terrain Interface", "Exports", "Deck builder", "Card creator", "Full logs"]
-  };
-}
-
-function v052ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const payload = {
-    version: "v0.52",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi: v052PlayabilityMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      playabilityUi: "Current-action banner, hand hover preview, right command panel cleanup, dev drawer, first-play overlay, and default board zoom.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v052ExportMatchLog;
 
 const v052PreviousRender = render;
 render = function() {
@@ -6976,7 +5405,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v052ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (typeof render === "function") render();
   setTimeout(v052ShowFirstPlayOverlay, 120);
@@ -6985,14 +5414,6 @@ render = function() {
 
 
 // ---- v0.53 Board Orientation Toggle ----
-const V053_BOARD_ORIENTATION = {
-  version: "v0.53",
-  css: "assets/ui_skin/ui_v0_01/board_orientation_v0_53.css",
-  gameplayChange: false,
-  defaultOrientation: "sideways",
-  orientations: ["vertical", "sideways"],
-  approach: "SVG board content is visually rotated; game coordinates, targeting, legal moves, and rules are unchanged. Text labels are counter-rotated to remain readable."
-};
 
 let v053BoardOrientation = "sideways";
 
@@ -7008,7 +5429,6 @@ function v053ViewBoxFor(mode = v052BoardZoomMode || "closer", orientation = v053
   return "130 78 780 985";
 }
 
-const v053OriginalV052SetBoardZoom = typeof v052SetBoardZoom === "function" ? v052SetBoardZoom : null;
 if (typeof v052SetBoardZoom === "function") {
   v052SetBoardZoom = function(mode) {
     v052BoardZoomMode = mode;
@@ -7115,59 +5535,6 @@ function v053UpdateOrientationControls() {
   if (svg) svg.setAttribute("viewBox", v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation));
 }
 
-function v053OrientationMetadata() {
-  return {
-    ...V053_BOARD_ORIENTATION,
-    activeOrientation: v053BoardOrientation,
-    activeZoom: v052BoardZoomMode || "closer",
-    activeViewBox: v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation)
-  };
-}
-
-function v053ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const payload = {
-    version: "v0.53",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation: v053OrientationMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      boardOrientation: "Vertical/Sideways visual board orientation toggle. Gameplay coordinates and rules are unchanged.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v053ExportMatchLog;
 
 const v053PreviousRender = render;
 render = function() {
@@ -7185,7 +5552,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v053ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (typeof render === "function") render();
   v053SetBoardOrientation("sideways");
@@ -7194,21 +5561,6 @@ render = function() {
 
 
 // ---- v0.54 Art Department UI Skin v0.02 Additive Import ----
-const V054_UI_SKIN_V002 = {
-  version: "v0.54",
-  sourcePackage: "corn_game_ui_skin_v0_02",
-  sourceVersion: "ui_v0_02",
-  runtimeManifest: "assets/ui_manifest_v0_54_additive.json",
-  sourceCss: "assets/ui_skin/ui_v0_02/ui/css/corn_game_ui_skin_v0_02.css",
-  runtimeBridgeCss: "assets/ui_skin/ui_v0_02/ui/css/ui_v0_02_runtime_bridge_v0_54.css",
-  gameplayChange: false,
-  importPolicy: {
-    safeAdditiveImported: ["ui/background", "ui/board", "ui/faction_accents", "ui/icons", "ui/overlays", "ui/css"],
-    referenceOnlyNotAutoImported: ["ui/panels", "ui/buttons", "ui/frames"],
-    preserves: ["v0.47 frontskin", "v0.46 rules/data", "art_manifest.json", "current card/leader runtime art", "card IDs", "rules text", "deck lists", "gameplay logic"]
-  },
-  selectedCardRule: "Use full runtime card images with object-fit: contain; do not use art-only leader crops for selected-card full preview."
-};
 
 function v054InstallUiV002TilePatterns() {
   if (!svg) return;
@@ -7250,61 +5602,6 @@ function v054ApplyUiV002Classes() {
   });
 }
 
-function v054UiSkinV002Metadata() {
-  return {
-    ...V054_UI_SKIN_V002,
-    activeClasses: ["corn-ui-v002", "cg-v002-tabletop", "cg-v002-board-surface"],
-    activeTilePatterns: ["cgClearTilePlains", "cgClearTileForest", "cgClearTileWater", "cgClearTileFlood", "cgClearTileMountain"],
-    note: "Reference-only panel/button/frame assets were not activated or imported into the active runtime asset tree."
-  };
-}
-
-function v054ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const boardOrientation = typeof v053OrientationMetadata === "function" ? v053OrientationMetadata() : null;
-  const payload = {
-    version: "v0.54",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation,
-      uiSkinV002AdditiveImport: v054UiSkinV002Metadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      uiSkinV002AdditiveImport: "Art Department v0.02 safe additive folders imported. v0.47 frontskin and gameplay logic preserved.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v054ExportMatchLog;
 
 const v054PreviousRender = render;
 render = function() {
@@ -7320,7 +5617,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v054ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (typeof render === "function") render();
   setMessage("v0.54 ready: Art Department UI Skin v0.02 imported as a safe additive layer. Rules, decks, IDs, gameplay, and v0.47 frontskin preserved.");
@@ -7328,13 +5625,6 @@ render = function() {
 
 
 // ---- v0.55 Synced Tile Art Patch ----
-const V055_TILE_SYNC_PATCH = {
-  version: "v0.55",
-  css: "assets/ui_skin/ui_v0_02/ui/css/tile_sync_v0_55.css",
-  gameplayChange: false,
-  issue: "v0.54 used global SVG patterns, so tile art could drift or look out of sync with individual hexes, especially in Sideways board view.",
-  fix: "Render one clipped terrain image per hex inside the board orientation group; keep original hex polygons as clickable outline/hit areas."
-};
 
 function v055TileImageForTerrain(t) {
   const base = BOARD_TERRAIN_ART_ROOT;
@@ -7409,64 +5699,6 @@ function v055EnsureSyncedTileArt() {
   if (typeof v053ApplyBoardOrientation === "function") v053ApplyBoardOrientation();
 }
 
-function v055TileSyncMetadata() {
-  return {
-    ...V055_TILE_SYNC_PATCH,
-    activeLayer: "v055SyncedTileArt",
-    artSource: BOARD_TERRAIN_ART_ROOT + "tile_terrain_*.png",
-    hexImageMode: "one clipped image per rendered hex",
-    clickableLayer: "original .hex polygons preserved above tile art"
-  };
-}
-
-function v055ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const boardOrientation = typeof v053OrientationMetadata === "function" ? v053OrientationMetadata() : null;
-  const uiSkinV002 = typeof v054UiSkinV002Metadata === "function" ? v054UiSkinV002Metadata() : null;
-  const payload = {
-    version: "v0.55",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation,
-      uiSkinV002AdditiveImport: uiSkinV002,
-      tileSyncPatch: v055TileSyncMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      tileSyncPatch: "Terrain art now renders as one clipped image per hex, aligned to the board and orientation group.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v055ExportMatchLog;
 
 const v055PreviousRender = render;
 render = function() {
@@ -7482,7 +5714,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v055ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (typeof render === "function") render();
   setMessage("v0.55 ready: tile art is synced per hex and rotates with the board. Gameplay polygons remain unchanged.");
@@ -7491,69 +5723,7 @@ render = function() {
 
 // ---- v0.57 Tile Visual Rollback ----
 // This build intentionally starts from v0.55 and does not activate the v0.56 Option C tile/badge import.
-const V057_TILE_VISUAL_ROLLBACK = {
-  version: "v0.57",
-  sourceBaseline: "v0.55",
-  rolledBack: "v0.56 Option C active tile/badge import",
-  reason: "Option C was visually clunky in runtime play; v0.55 synced tile visuals were clearer.",
-  gameplayChange: false,
-  preserved: ["v0.55 synced per-hex tile art", "v0.53 board orientation toggle", "v0.52 playability polish", "v0.47 frontskin", "v0.46 premium leader art"]
-};
 
-function v057TileVisualRollbackMetadata() {
-  return V057_TILE_VISUAL_ROLLBACK;
-}
-
-function v057ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const boardOrientation = typeof v053OrientationMetadata === "function" ? v053OrientationMetadata() : null;
-  const uiSkinV002 = typeof v054UiSkinV002Metadata === "function" ? v054UiSkinV002Metadata() : null;
-  const tileSyncPatch = typeof v055TileSyncMetadata === "function" ? v055TileSyncMetadata() : null;
-  const payload = {
-    version: "v0.57",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation,
-      uiSkinV002AdditiveImport: uiSkinV002,
-      tileSyncPatch,
-      tileVisualRollback: v057TileVisualRollbackMetadata()
-    },
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      tileVisualRollback: "v0.56 Option C active tile/badge import removed; v0.55 synced tile visuals restored.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v057ExportMatchLog;
 
 (function v057Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
@@ -7561,7 +5731,7 @@ exportMatchLog = v057ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v057ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.57 ready: Option C active tile visuals rolled back; v0.55 synced tile visuals restored.");
 })();
@@ -8010,68 +6180,6 @@ if (typeof showNewMatchSetup === "function") {
   };
 }
 
-function v058PlaytestBotMetadata() {
-  return {
-    ...V058_PLAYTEST_BOT,
-    enabled: v058BotEnabled(),
-    paused: v058BotState.paused,
-    takeover: v058BotState.takeover,
-    matchSetup: state?.matchSetup?.opponentMode || "local"
-  };
-}
-
-function v058ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const boardOrientation = typeof v053OrientationMetadata === "function" ? v053OrientationMetadata() : null;
-  const uiSkinV002 = typeof v054UiSkinV002Metadata === "function" ? v054UiSkinV002Metadata() : null;
-  const tileSyncPatch = typeof v055TileSyncMetadata === "function" ? v055TileSyncMetadata() : null;
-  const tileVisualRollback = typeof v057TileVisualRollbackMetadata === "function" ? v057TileVisualRollbackMetadata() : null;
-  const payload = {
-    version: "v0.58",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation,
-      uiSkinV002AdditiveImport: uiSkinV002,
-      tileSyncPatch,
-      tileVisualRollback
-    },
-    playtestBot: v058PlaytestBotMetadata(),
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      playtestBot: "v0.58 adds optional P2 Playtest Bot Alpha in setup. Bot uses runtime legal-action functions and logs each step to Action Feed.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v058ExportMatchLog;
 
 const v058PreviousRender = render;
 render = function() {
@@ -8091,7 +6199,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v058ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v058UpdateBotPanel();
   setMessage("v0.58 ready: choose Local Human or Human vs Bot in setup. Bot controls P2 and logs step-by-step actions.");
@@ -8099,12 +6207,6 @@ render = function() {
 
 
 // ---- v0.59 Bot Setup Checkbox Fix ----
-const V059_BOT_SETUP_CHECKBOX_FIX = {
-  version: "v0.59",
-  fix: "Bot setup control is now a static visible checkbox in the setup Rules box instead of a dynamically inserted dropdown.",
-  reason: "v0.58 inserted the opponent control dynamically; on some loads it was not visible to the player and it did not match the requested checkbox interaction.",
-  gameplayChange: false
-};
 
 function v059BotCheckboxChecked() {
   return !!document.getElementById("setupBotOpponent")?.checked;
@@ -8163,68 +6265,6 @@ if (typeof startConfiguredMatch === "function") {
   };
 }
 
-function v059BotSetupCheckboxMetadata() {
-  return {
-    ...V059_BOT_SETUP_CHECKBOX_FIX,
-    checkboxPresent: !!document.getElementById("setupBotOpponent"),
-    checked: v059BotCheckboxChecked()
-  };
-}
-
-function v059ExportMatchLog() {
-  const baseArt = typeof v046RuntimeArtMetadata === "function" ? v046RuntimeArtMetadata() : null;
-  const uiSkin = typeof v047UiSkinMetadata === "function" ? v047UiSkinMetadata() : null;
-  const terrainPatch = typeof v049TerrainClarityMetadata === "function" ? v049TerrainClarityMetadata() : null;
-  const handZoneUi = typeof v050HandZoneMetadata === "function" ? v050HandZoneMetadata() : null;
-  const layoutReflow = typeof v051LayoutMetadata === "function" ? v051LayoutMetadata() : null;
-  const playabilityUi = typeof v052PlayabilityMetadata === "function" ? v052PlayabilityMetadata() : null;
-  const boardOrientation = typeof v053OrientationMetadata === "function" ? v053OrientationMetadata() : null;
-  const uiSkinV002 = typeof v054UiSkinV002Metadata === "function" ? v054UiSkinV002Metadata() : null;
-  const tileSyncPatch = typeof v055TileSyncMetadata === "function" ? v055TileSyncMetadata() : null;
-  const tileVisualRollback = typeof v057TileVisualRollbackMetadata === "function" ? v057TileVisualRollbackMetadata() : null;
-  const playtestBot = typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null;
-  const payload = {
-    version: "v0.59",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artDepartment: {
-      runtimeManifest: baseArt,
-      uiSkin,
-      terrainClarityPatch: terrainPatch,
-      handZoneUi,
-      layoutReflow,
-      playabilityUi,
-      boardOrientation,
-      uiSkinV002AdditiveImport: uiSkinV002,
-      tileSyncPatch,
-      tileVisualRollback
-    },
-    playtestBot,
-    botSetupCheckboxFix: v059BotSetupCheckboxMetadata(),
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    summary: {
-      phaseModel: "Start → Action → End",
-      botSetupCheckboxFix: "Bot setup is controlled by a visible checkbox in the setup Rules box. Checked means P2 bot.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    log: state.log
-  };
-  downloadText("corn_game_match_log_v0_59.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v059ExportMatchLog;
 
 const v059PreviousRender = render;
 render = function() {
@@ -8240,20 +6280,12 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v059ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.59 ready: bot opponent is now a visible setup checkbox. Tick it to make P2 the bot.");
 })();
 
 // ---- v0.60 Bot Survival Patch ----
-const V060_BOT_SURVIVAL_PATCH = {
-  version: "v0.60",
-  purpose: "Low-hanging-fruit bot improvement: stop obvious P2 leader suicide and make bot survival playtesting less distorted.",
-  gameplayChange: false,
-  rulesChange: false,
-  deckChange: false,
-  balanceChange: false
-};
 
 function v060UnitMaxStepThreat(unit) {
   if (!unit || !unit.alive || unit.statuses?.Stun) return 0;
@@ -8359,21 +6391,11 @@ function v060TryPlayDefensiveCard() {
   return false;
 }
 
-function v060BotSurvivalMetadata() { return { ...V060_BOT_SURVIVAL_PATCH, active: true, threatMap: "simple projected enemy move + attack range danger score", leaderPolicy: "defensive by default; attacks only for lethal, kill-confirm, or low-danger pressure" }; }
-
-const v060PreviousExportMatchLog = exportMatchLog;
-function v060ExportMatchLog() {
-  try {
-    const payload = { version: "v0.60", turnNumber: state.turnNumber, activePlayer: state.activePlayer, winner: state.winner, playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null, botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null, botSurvivalPatch: v060BotSurvivalMetadata(), matchSetup: state.matchSetup || v025CurrentMatchConfig || null, players: state.players, units: state.units, buildings: state.buildings, terrain: state.terrain, terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null, matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null, log: state.log };
-    downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-  } catch (e) { v060PreviousExportMatchLog(); }
-}
-exportMatchLog = v060ExportMatchLog;
 
 (function v060Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
   const matchBtn = document.getElementById("exportMatchBtn");
-  if (matchBtn) { const clone = matchBtn.cloneNode(true); matchBtn.parentNode.replaceChild(clone, matchBtn); clone.addEventListener("click", v060ExportMatchLog); }
+  if (matchBtn) { const clone = matchBtn.cloneNode(true); matchBtn.parentNode.replaceChild(clone, matchBtn); clone.addEventListener("click", () => exportMatchLog()); }
   setMessage("v0.60 ready: bot survival patch active. Bot leader avoids obvious suicide and retreats when pressured.");
 })();
 
@@ -8599,47 +6621,6 @@ if (typeof v058TryMove === "function") {
   };
 }
 
-function v061ManaWellsMetadata() {
-  return {
-    ...V061_MANA_WELLS,
-    active: true,
-    summary: typeof state !== "undefined" && state ? v061ManaWellSummary() : []
-  };
-}
-
-const v061PreviousExportMatchLog = exportMatchLog;
-function v061ExportMatchLog() {
-  try {
-    const payload = {
-      version: "v0.61",
-      turnNumber: state.turnNumber,
-      activePlayer: state.activePlayer,
-      winner: state.winner,
-      manaWells: v061ManaWellsMetadata(),
-      playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-      botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-      botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-      matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-      players: state.players,
-      units: state.units,
-      buildings: state.buildings,
-      terrain: state.terrain,
-      terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-      matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-      summary: {
-        phaseModel: "Start → Action → End",
-        manaWells: "Two fixed side objectives at (-4,0) and (4,0) (v0.143). Occupying Unit/Leader grants +1 current Mana at start of controller's turn.",
-        p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-        p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-      },
-      log: state.log
-    };
-    downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-  } catch (e) {
-    v061PreviousExportMatchLog();
-  }
-}
-exportMatchLog = v061ExportMatchLog;
 
 const v061PreviousRender = render;
 render = function() {
@@ -8659,7 +6640,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v061ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("Mana Wells active on the left and right flanks. Occupy one at start of turn for +1 Mana.");
@@ -8688,7 +6669,6 @@ const V062_PLAYTEST_CLARITY = {
 };
 
 let v062InspectedEnemyId = null;
-let v062OriginalLog = log;
 let v062BotWarnings = [];
 
 function v062EnsureFullLog() {
@@ -9024,40 +7004,6 @@ v039RenderMatchAnalytics = function() {
     ${warn.length ? `<div class="analytics-warning">${escapeHtml(warn.join(' | '))}</div>` : ''}`;
 };
 
-function v062ExportMatchLog() {
-  v062EnsureFullLog();
-  const payload = {
-    version: 'v0.62',
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    playtestClarity: V062_PLAYTEST_CLARITY,
-    manaWells: typeof v061ManaWellsMetadata === 'function' ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === 'function' ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === 'function' ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === 'function' ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === 'function' ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === 'function' ? { humanum_starter: v038DeckRoleSummary('humanum_starter'), nereids_starter: v038DeckRoleSummary('nereids_starter'), elphin_starter: v038DeckRoleSummary('elphin_starter') } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === 'function' ? v039ComputeAnalytics() : null,
-    botWarnings: state.botWarnings || [],
-    summary: {
-      phaseModel: 'Start → Action → End',
-      playtestClarity: 'Compact hand, ready AP markers, combat forecast, full-history analytics, win export prompt, Mana Well terrain overlay fix, bot heal-waste fix.',
-      p1Leader: typeof v027LeaderHealthText === 'function' ? v027LeaderHealthText('P1') : null,
-      p2Leader: typeof v027LeaderHealthText === 'function' ? v027LeaderHealthText('P2') : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText('corn_game_match_log_v0_105.json', JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v062ExportMatchLog;
 
 const v062PreviousRender = render;
 render = function() {
@@ -9078,7 +7024,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener('click', v062ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v062EnsureBoardEndTurn();
   bootRender();
@@ -9087,16 +7033,6 @@ render = function() {
 
 
 // ---- v0.63 Leader Health Bar Patch ----
-const V063_LEADER_HEALTH_BARS = {
-  version: "v0.63",
-  purpose: "Make the victory condition clear and constant: reduce the opposing Leader to 0 Health.",
-  gameplayChange: false,
-  rulesChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  balanceChange: false,
-  note: "This patch does not change Nereid leader Cloak or bot logic; it improves always-visible leader state."
-};
 
 function v063Clamp(n, lo, hi) {
   return Math.max(lo, Math.min(hi, n));
@@ -9222,67 +7158,6 @@ function v063UpdateLeaderHealthBars() {
   }
 }
 
-function v063LeaderHealthMetadata() {
-  const p1 = v063Leader("P1");
-  const p2 = v063Leader("P2");
-  return {
-    ...V063_LEADER_HEALTH_BARS,
-    p1: p1 ? {
-      name: p1.name,
-      health: Math.max(0, p1.health || 0),
-      maxHealth: p1.maxHealth || 1,
-      alive: !!p1.alive,
-      keywords: v063KeywordNames(p1),
-      statuses: v063StatusNames(p1)
-    } : null,
-    p2: p2 ? {
-      name: p2.name,
-      health: Math.max(0, p2.health || 0),
-      maxHealth: p2.maxHealth || 1,
-      alive: !!p2.alive,
-      keywords: v063KeywordNames(p2),
-      statuses: v063StatusNames(p2)
-    } : null
-  };
-}
-
-function v063ExportMatchLog() {
-  const payload = {
-    version: "v0.63",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    leaderHealthBars: v063LeaderHealthMetadata(),
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v062ComputeAnalytics === "function" ? v062ComputeAnalytics() : (typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null),
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      leaderHealthBars: "Persistent P1/P2 Leader health bars show the victory condition at all times.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v063ExportMatchLog;
 
 const v063PreviousRender = render;
 render = function() {
@@ -9300,7 +7175,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v063ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
 
   setMessage("v0.63 ready: persistent leader health bars show the victory condition at all times.");
@@ -9308,15 +7183,6 @@ render = function() {
 
 
 // ---- v0.64 Pinned Leader Health Bar Fix ----
-const V064_PINNED_LEADER_HEALTH_BARS = {
-  version: "v0.64",
-  purpose: "Fix v0.63 placement ambiguity by making Leader health bars a static pinned section directly below the top header.",
-  gameplayChange: false,
-  rulesChange: false,
-  deckChange: false,
-  balanceChange: false,
-  note: "v0.63 bars could appear below the match-flow row and be missed. v0.64 keeps them visible at the top of the app."
-};
 
 function v064EnsureLeaderHealthBars() {
   let panel = document.getElementById("leaderHealthBarsV064");
@@ -9359,51 +7225,6 @@ function v064UpdateLeaderHealthBars() {
   }
 }
 
-function v064LeaderHealthMetadata() {
-  return {
-    ...V064_PINNED_LEADER_HEALTH_BARS,
-    priorPatch: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null
-  };
-}
-
-function v064ExportMatchLog() {
-  const payload = {
-    version: "v0.64",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    pinnedLeaderHealthBars: v064LeaderHealthMetadata(),
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v062ComputeAnalytics === "function" ? v062ComputeAnalytics() : (typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null),
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      pinnedLeaderHealthBars: "Leader health bars are pinned directly below the top header.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v064ExportMatchLog;
 
 const v064PreviousRender = render;
 render = function() {
@@ -9421,7 +7242,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v064ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
 
   setMessage("v0.64 ready: Leader health bars are pinned directly under the top header.");
@@ -9496,7 +7317,6 @@ function v065HasSpellveil(unit) {
   return !!unit && hasKeyword(unit, "Spellveil");
 }
 
-const v065PreviousLegalSpellTargets = legalSpellTargets;
 var legalSpellTargets = function(cardId, owner, source) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Spell" || !source || spellTargetsTiles(card)) return [];
@@ -9803,64 +7623,6 @@ if (v065PreviousComputeAnalytics) {
   };
 }
 
-function v065ThalassaSpellveilMetadata() {
-  const leader = state && state.units ? state.units.find(u => v065IsThalassa(u)) : null;
-  return {
-    ...V065_THALASSA_SPELLVEIL_TEST,
-    activeLeader: leader ? {
-      name: leader.name,
-      health: Math.max(0, leader.health || 0),
-      maxHealth: leader.maxHealth || 12,
-      alive: !!leader.alive,
-      keywords: Object.keys(leader.keywords || {}).filter(k => leader.keywords[k]),
-      statuses: Object.keys(leader.statuses || {}).filter(k => leader.statuses[k]),
-      terrain: terrainAt(leader.pos),
-      pos: { ...leader.pos }
-    } : null
-  };
-}
-
-function v065ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.65",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    thalassaSpellveilTest: v065ThalassaSpellveilMetadata(),
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      thalassaSpellveilTest: "Thalassa now has Spellveil, Tide-Sovereign healing on Water/Flood, and Expend — Call the Tide.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v065ExportMatchLog;
 
 const v065PreviousRender = render;
 render = function() {
@@ -9896,7 +7658,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v065ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
 
   bootRender();
@@ -9905,21 +7667,6 @@ render = function() {
 
 
 // ---- v0.66 Setup Deck Upload Patch ----
-const V066_SETUP_DECK_UPLOAD = {
-  version: "v0.66",
-  purpose: "Allow players to upload custom deck JSON directly at match setup so balance changes can be tested without patching the runtime.",
-  gameplayChange: false,
-  rulesChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  balanceChange: "No built-in decks changed; uploaded decks can be used for balance tests.",
-  acceptedFormats: [
-    "Deck export JSON with cardIds array",
-    "Deck export JSON with cards array",
-    "Plain JSON array of card IDs",
-    "Array of {id/cardId, count/copies/qty} objects"
-  ]
-};
 
 let v066UploadedDecks = {};
 
@@ -10209,71 +7956,6 @@ if (typeof startConfiguredMatch === "function") {
   };
 }
 
-function v066SetupDeckUploadMetadata() {
-  const p1Deck = state?.players?.P1?.deckId || document.getElementById("setupP1Deck")?.value || null;
-  const p2Deck = state?.players?.P2?.deckId || document.getElementById("setupP2Deck")?.value || null;
-  return {
-    ...V066_SETUP_DECK_UPLOAD,
-    uploadedDeckCount: Object.keys(v066UploadedDecks || {}).length,
-    selected: {
-      P1: v066DeckUploadMeta(p1Deck),
-      P2: v066DeckUploadMeta(p2Deck)
-    },
-    uploadedDecks: Object.fromEntries(Object.entries(v066UploadedDecks || {}).map(([id, d]) => [id, {
-      id,
-      name: d.name,
-      faction: d.faction,
-      cardCount: (d.cardIds || []).length,
-      targetSize: d.targetSize || V026_DECK_TARGET,
-      sourceFile: d.sourceFile,
-      importedAt: d.importedAt,
-      warnings: d.uploadWarnings || []
-    }]))
-  };
-}
-
-function v066ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.66",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    setupDeckUpload: v066SetupDeckUploadMetadata(),
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    deckMaturity: typeof v038DeckRoleSummary === "function" ? {
-      humanum_starter: v038DeckRoleSummary("humanum_starter"),
-      nereids_starter: v038DeckRoleSummary("nereids_starter"),
-      elphin_starter: v038DeckRoleSummary("elphin_starter")
-    } : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      setupDeckUpload: "Custom deck JSON can be uploaded and selected directly from match setup.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v066ExportMatchLog;
 
 const v066PreviousRender = render;
 render = function() {
@@ -10295,7 +7977,7 @@ render = function() {
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v066ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
 
   setMessage("v0.66 ready: upload custom deck JSON directly in match setup for P1 or P2.");
@@ -10303,26 +7985,6 @@ render = function() {
 
 
 // ---- v0.67 Unit Token Visuals & Front-End Skin Restore ----
-const V067_UNIT_TOKENS_AND_SKIN_RESTORE = {
-  version: "v0.67",
-  purpose: "Restore the previous front-end skin assets and replace plain unit circles with faction-distinct portrait tokens.",
-  gameplayChange: false,
-  rulesChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  visualChange: true,
-  restoredSkinPackages: [
-    "assets/ui_skin/ui_v0_01/ui/",
-    "assets/ui_skin/ui_v0_01/ui_runtime_v0_47.css",
-    "assets/ui_skin/ui_v0_01/terrain_clarity_v0_49.css",
-    "assets/ui_skin/ui_v0_01/hand_zones_v0_50.css",
-    "assets/ui_skin/ui_v0_01/layout_reflow_v0_51.css",
-    "assets/ui_skin/ui_v0_01/playability_polish_v0_52.css",
-    "assets/ui_skin/ui_v0_01/board_orientation_v0_53.css",
-    "assets/ui_skin/ui_v0_02/"
-  ],
-  unitTokenModel: "Portrait token by card art + faction border + leader/role glyph + compact HP/AP display."
-};
 
 function v067FactionSlugForUnit(unit) {
   const card = (unit?.cardId && ((window.CARD_DB && CARD_DB[unit.cardId]) || (window.LEADER_DB && LEADER_DB[unit.cardId]))) || {};
@@ -10521,59 +8183,6 @@ renderBoard = function() {
   return result;
 };
 
-function v067VisualPatchMetadata() {
-  return {
-    ...V067_UNIT_TOKENS_AND_SKIN_RESTORE,
-    activeTokens: state?.units ? state.units.filter(u => u.alive).map(u => ({
-      id: u.id,
-      name: u.name,
-      owner: u.owner,
-      cardId: u.cardId || null,
-      faction: v067FactionSlugForUnit(u),
-      role: v067RoleForUnit(u),
-      artPath: v067ArtPathForUnit(u)
-    })) : []
-  };
-}
-
-function v067ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.67",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    visualPatch: v067VisualPatchMetadata(),
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      visualPatch: "v0.67 restores front-end skin files and adds faction-distinct portrait unit tokens.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v067ExportMatchLog;
 
 (function v067Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -10582,7 +8191,7 @@ exportMatchLog = v067ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v067ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.67 ready: previous front-end skin restored and faction-distinct portrait unit tokens enabled.");
@@ -10590,17 +8199,6 @@ exportMatchLog = v067ExportMatchLog;
 
 
 // ---- v0.68 Tile Readability & Layering Patch ----
-const V068_TILE_READABILITY_LAYERING = {
-  version: "v0.68",
-  purpose: "Future-proof the board by introducing a tile registry, inactive future tiles, layered tile language, and a tile inspector.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  normalMatchTerrainChange: false,
-  nextPatchInView: "v0.69 — Tile Threat Preview"
-};
 
 const V068_TILE_REGISTRY = {
   Plains: { id: "Plains", className: "plains", icon: "⋮", layer: "base", active: true, rulesText: "Default terrain. No special movement rule.", futureHook: "Baseline board readability." },
@@ -10808,61 +8406,6 @@ renderBoard = function() {
   return result;
 };
 
-function v068TileRegistryMetadata() {
-  return {
-    ...V068_TILE_READABILITY_LAYERING,
-    registeredTiles: Object.values(V068_TILE_REGISTRY).map(def => ({
-      id: def.id,
-      layer: def.layer,
-      active: !!def.active,
-      rulesText: def.rulesText,
-      futureHook: def.futureHook
-    })),
-    normalMatchActiveTiles: Object.values(V068_TILE_REGISTRY).filter(def => def.active).map(def => def.id),
-    previewInactiveTiles: Object.values(V068_TILE_REGISTRY).filter(def => !def.active).map(def => def.id),
-    desolateHook: "If a future card or dev test creates Desolate terrain, floodTile and Call the Tide will not overwrite it."
-  };
-}
-
-function v068ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.68",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    tileRegistry: v068TileRegistryMetadata(),
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      tilePatch: "v0.68 adds tile registry, inactive future tiles, and a tile inspector. Normal match active terrain unchanged.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v068ExportMatchLog;
 
 (function v068Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -10873,7 +8416,7 @@ exportMatchLog = v068ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v068ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.68 ready: tile registry, inactive future tiles, tile inspector, and Tile Gallery added. v0.69 threat preview remains in view.");
@@ -10881,22 +8424,6 @@ exportMatchLog = v068ExportMatchLog;
 
 
 // ---- v0.69 Tile Threat Preview Patch ----
-const V069_TILE_THREAT_PREVIEW = {
-  version: "v0.69",
-  purpose: "Show enemy attack danger, enemy move+attack danger, Reactive danger, and spell-source danger directly on tiles and in the Tile Inspector.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  previewTypes: [
-    "Enemy attack range",
-    "Enemy move + attack range",
-    "Reactive danger",
-    "Enemy spell-source danger"
-  ],
-  dependsOn: "v0.68 tile registry and Tile Inspector"
-};
 
 let v069ThreatPreviewEnabled = true;
 let v069ThreatPreviewPerspective = null;
@@ -11202,66 +8729,6 @@ render = function() {
   return result;
 };
 
-function v069ThreatPreviewMetadata() {
-  return {
-    ...V069_TILE_THREAT_PREVIEW,
-    enabled: v069ThreatPreviewEnabled,
-    perspective: v069ThreatPerspectivePlayer(),
-    enemy: v069ThreatEnemyPlayer(),
-    flaggedTiles: (() => {
-      const out = { attack: 0, moveAttack: 0, reactive: 0, spell: 0 };
-      for (const h of allCells()) {
-        const d = v069ThreatSummaryForCell(h);
-        if (d.attack.length) out.attack++;
-        if (d.moveAttack.length) out.moveAttack++;
-        if (d.reactive.length) out.reactive++;
-        if (d.spell.length) out.spell++;
-      }
-      return out;
-    })()
-  };
-}
-
-function v069ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.69",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    threatPreview: v069ThreatPreviewMetadata(),
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      threatPreview: "v0.69 shows enemy attack, move+attack, Reactive, and spell-source danger on tiles.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v069ExportMatchLog;
 
 (function v069Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -11272,7 +8739,7 @@ exportMatchLog = v069ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v069ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.69 ready: Tile Threat Preview shows attack, move+attack, Reactive, and spell-source danger.");
@@ -11280,23 +8747,6 @@ exportMatchLog = v069ExportMatchLog;
 
 
 // ---- v0.70 Card Art Import Sanity Patch ----
-const V070_CARD_ART_SANITY = {
-  version: "v0.70",
-  purpose: "Prevent card-in-card rendering by enforcing separate asset layers for embedded art and full-card renders.",
-  sourcePackage: "corn_game_art_assets_complete_v0_65",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  visualChange: true,
-  policy: {
-    embeddedArtSlots: "Use sanitized assets/art only.",
-    fullCardView: "Use assets/cards only.",
-    thumbnails: "Generated from sanitized art; uploaded thumbnails are not used.",
-    problemPrevented: "Full-card render embedded inside runtime card frame."
-  }
-};
 
 function v070FolderForCard(cardId, card = null) {
   const c = card || (window.CARD_DB && CARD_DB[cardId]) || (window.LEADER_DB && LEADER_DB[cardId]) || {};
@@ -11373,60 +8823,6 @@ if (typeof v067ArtPathForUnit === "function") {
   };
 }
 
-function v070CardArtSanityMetadata() {
-  return {
-    ...V070_CARD_ART_SANITY,
-    auditFile: "audit/card_art_sanitation_audit_v0_70.json",
-    artDepartmentRequirements: "docs/art_department_asset_layer_requirements_v0_70.md",
-    samplePolicyCheck: {
-      handCardImageSource: "v050CardImageSrc → generated sanitized thumbnail / sanitized art",
-      unitTokenSource: "v067ArtPathForUnit → sanitized art",
-      fullCardRenderSource: "v070FullCardRenderSrc → assets/cards only"
-    }
-  };
-}
-
-function v070ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.70",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    cardArtSanity: v070CardArtSanityMetadata(),
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      cardArtSanity: "v0.70 enforces sanitized art in embedded UI slots and full-card renders only in full-card views.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v070ExportMatchLog;
 
 (function v070Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -11436,7 +8832,7 @@ exportMatchLog = v070ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v070ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   const panel = document.getElementById("threatPreviewPanelV069") || document.querySelector(".right-panel") || document.body;
   if (panel && !document.getElementById("cardArtSanityNoteV070")) {
@@ -11452,22 +8848,6 @@ exportMatchLog = v070ExportMatchLog;
 
 
 // ---- v0.71 Bot Leader Guard Patch ----
-const V071_BOT_LEADER_GUARD = {
-  version: "v0.71",
-  purpose: "Make the bot respect leader death as the primary win condition: retreat intelligently, avoid retreat oscillation, and use units to block/flank/trade into a leader breach.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  botChange: true,
-  observationsFromLog: [
-    "Bot developed units well.",
-    "Bot failed when the enemy leader pushed through to Thalassa.",
-    "Thalassa retreated from (4,-6) to (4,-7), then back to (4,-6).",
-    "Bot killed a unit but did not block or flank Darius before he killed the leader."
-  ]
-};
 
 const v071BotGuardMemory = {
   turnKey: null,
@@ -11845,59 +9225,6 @@ v058RunBotStep = function() {
   }
 };
 
-function v071BotLeaderGuardMetadata() {
-  return {
-    ...V071_BOT_LEADER_GUARD,
-    activePlayer: state?.activePlayer,
-    emergencyNow: state ? v071LeaderEmergency(state.activePlayer) : false,
-    breachLevel: state ? v071LeaderBreachLevel(state.activePlayer) : 0,
-    uploadedMatchObservation: "audit/match_log_observation_v0_71.json",
-    artUpdatePackageSummary: "audit/art_update_package_summary_v0_71.json"
-  };
-}
-
-function v071ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.71",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    botLeaderGuard: v071BotLeaderGuardMetadata(),
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      botLeaderGuard: "v0.71 makes the bot protect its Leader when the enemy Leader breaches the backline.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v071ExportMatchLog;
 
 (function v071Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -11914,7 +9241,7 @@ exportMatchLog = v071ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v071ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.71 ready: bot leader guard, emergency blocking, flanking, and anti-oscillation retreat logic active.");
@@ -11922,26 +9249,6 @@ exportMatchLog = v071ExportMatchLog;
 
 
 // ---- v0.72 Playability HUD & Card Art Fix Patch ----
-const V072_PLAYABILITY_HUD = {
-  version: "v0.72",
-  purpose: "Fix spell/artifact art lookup and make the turn/combat UI teach action readiness, inspection, combat math, and leader-kill victory.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  artFix: "Hand card image resolver now receives cardId explicitly, so Spells and Artifacts resolve like Units.",
-  coreUXChanges: [
-    "Friendly pieces with AP/actions left pulse.",
-    "Spent friendly pieces dim.",
-    "Large board-area End Turn button added.",
-    "Left panel shows friendly selected piece.",
-    "Right panel shows enemy inspected target.",
-    "Combat forecast shows damage, retaliation, and lethal/win warning.",
-    "Win helper explains: kill the enemy Leader."
-  ]
-};
 
 let v072LastFriendlyInspectId = null;
 let v072LastEnemyInspectId = null;
@@ -12270,62 +9577,6 @@ render = function() {
   return result;
 };
 
-function v072PlayabilityHudMetadata() {
-  return {
-    ...V072_PLAYABILITY_HUD,
-    activePlayer: state?.activePlayer,
-    readyFriendlyPieces: state?.units ? state.units.filter(u => v072UnitCanStillAct(u)).map(u => ({ id: u.id, name: u.name, ap: u.remainingAP, move: u.move })) : [],
-    artResolver: {
-      units: "v067ArtPathForUnit → v072EmbeddedArtSrc(cardId)",
-      handCards: "v050RenderHandCard(cardId) → v072CardImageSrc(cardId, card)",
-      compactImages: "v050CardImageSrc accepts cardId or card object"
-    }
-  };
-}
-
-function v072ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.72",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    playabilityHud: v072PlayabilityHudMetadata(),
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      playabilityHud: "v0.72 adds AP-ready highlights, inspection panels, board End Turn, art fix, combat forecast, and win helper.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v072ExportMatchLog;
 
 (function v072Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -12335,7 +9586,7 @@ exportMatchLog = v072ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v072ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.72 ready: spell/artifact art lookup fixed, AP-ready piece highlights, board End Turn, inspection panels, combat forecast, and win helper enabled.");
@@ -12343,18 +9594,6 @@ exportMatchLog = v072ExportMatchLog;
 
 
 // ---- v0.73 UI Declutter & Bot Recovery Patch ----
-const V073_UI_DECLUTTER_BOT_RECOVERY = {
-  version: "v0.73",
-  purpose: "Reduce HUD clutter, make tile tools minimisable, clarify bot mode, recover inactive bot turns, and harden Spell/Artifact art fallback.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  botUxChange: true,
-  artFix: "Card image tags share the runtime thumbnail URL and fall back to sanitized art."
-};
 
 let v073TileInspectorOpen = false;
 let v073ThreatPanelOpen = false;
@@ -12622,63 +9861,6 @@ render = function() {
   return result;
 };
 
-function v073DeclutterMetadata() {
-  return {
-    ...V073_UI_DECLUTTER_BOT_RECOVERY,
-    botModeActive: v073BotModeActive(),
-    activePlayer: state?.activePlayer,
-    tileInspectorOpen: v073TileInspectorOpen,
-    threatPanelOpen: v073ThreatPanelOpen,
-    friendlyPanelOpen: v073FriendlyPanelOpen,
-    enemyPanelOpen: v073EnemyPanelOpen,
-    botPanelOpen: v073BotPanelOpen
-  };
-}
-
-function v073ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.73",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    uiDeclutterBotRecovery: v073DeclutterMetadata(),
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      uiDeclutterBotRecovery: "v0.73 collapses noisy HUD panels by default and adds bot mode recovery controls.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v073ExportMatchLog;
 
 (function v073Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -12687,7 +9869,7 @@ exportMatchLog = v073ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v073ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v073StartBotWatchdog();
   bootRender();
@@ -12696,19 +9878,6 @@ exportMatchLog = v073ExportMatchLog;
 
 
 // ---- v0.74 Right Rail Layout & UI Declutter Patch ----
-const V074_RIGHT_RAIL_LAYOUT = {
-  version: "v0.74",
-  purpose: "Move secondary UI into a themed right command rail with labelled dropdowns, keep the board clean, and add slight opacity to board overlays.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  layoutPrinciple: "Top = leader/victory state, centre = board, bottom = hand, right rail = command/reference/tools.",
-  defaultOpenSections: ["Card Preview", "Turn Actions", "Combat Forecast"],
-  collapsedByDefault: ["Tile / Threat Tools", "Reference", "Developer Tools", "Full Action Feed"]
-};
 
 function v074EnsureDetails(id, summary, open = false) {
   let d = document.getElementById(id);
@@ -12909,60 +10078,6 @@ render = function() {
   return result;
 };
 
-function v074RightRailMetadata() {
-  return {
-    ...V074_RIGHT_RAIL_LAYOUT,
-    railPresent: !!document.querySelector(".v074-command-rail"),
-    handDockPresent: !!document.getElementById("handDockV074"),
-    boardOverlaysOpacity: "Board overlay panels use reduced opacity with hover/focus emphasis.",
-    commandRailSections: ["Card Preview", "Turn Actions", "Combat Forecast", "Action Feed", "Tile / Threat Tools", "Reference", "Developer Tools"]
-  };
-}
-
-function v074ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.74",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    rightRailLayout: v074RightRailMetadata(),
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      rightRailLayout: "v0.74 moves secondary UI into a themed right command rail and reduces opacity for board overlays.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v074ExportMatchLog;
 
 (function v074Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -12971,7 +10086,7 @@ exportMatchLog = v074ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v074ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v074EnsureRightRail();
   v074ApplyOverlayOpacity();
@@ -12983,18 +10098,6 @@ exportMatchLog = v074ExportMatchLog;
 
 
 // ---- v0.75 Canva Command Rail Layout Patch ----
-const V075_CANVA_COMMAND_RAIL = {
-  version: "v0.75",
-  purpose: "Follow the Canva layout more closely: keep board/hand intact, place the command rail in the blank right space, avoid whole-rail scrolling, and make board overlays translucent.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  keyCorrectionFromV074: "v0.74 behaved like a scrolling side panel and affected the play surface. v0.75 uses a fixed compact rail in the right blank space and keeps the board/hand left.",
-  commandRailOrder: ["Card Preview", "Action Feed", "Turn Actions", "Combat Forecast", "Tile / Threat Tools", "Reference", "Developer Tools"]
-};
 
 function v075EnsureRailStructure() {
   if (v178ShellOwnsLayout()) return document.querySelector(".side-panel");
@@ -13148,62 +10251,6 @@ render = function() {
   return result;
 };
 
-function v075CanvaRailMetadata() {
-  return {
-    ...V075_CANVA_COMMAND_RAIL,
-    railPresent: !!document.querySelector(".v075-command-rail"),
-    handDockPresent: !!document.getElementById("handDockV074"),
-    wholeRailScroll: false,
-    boardImpact: "Board and hand remain on the left play surface; rail is fixed in the right blank space.",
-    overlayOpacity: "Friendly/enemy inspection panels are semi-transparent over the board and sharpen on hover."
-  };
-}
-
-function v075ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.75",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    canvaCommandRail: v075CanvaRailMetadata(),
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      canvaCommandRail: "v0.75 follows the Canva mockup by placing a compact command rail in the blank right space and avoiding whole-rail scroll.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v075ExportMatchLog;
 
 (function v075Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -13212,7 +10259,7 @@ exportMatchLog = v075ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v075ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v075EnsureRailStructure();
   v075TrimActionFeedToLatest();
@@ -13223,17 +10270,6 @@ exportMatchLog = v075ExportMatchLog;
 
 
 // ---- v0.76 Canva Layout Lock Patch ----
-const V076_CANVA_LAYOUT_LOCK = {
-  version: "v0.76",
-  purpose: "Correct the command rail to match the Canva screenshot literally: top leader bars, centre board, bottom hand, and fixed compact rail in the right blank space.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  correction: "Previous attempts treated the Canva mockup as a general concept. This patch locks the screen composition to the mockup."
-};
 
 function v076EnsureLayoutLock() {
   if (v178ShellOwnsLayout()) return document.querySelector(".side-panel");
@@ -13345,18 +10381,6 @@ function v076TrimRailContent() {
   }
 }
 
-function v076LayoutLockMetadata() {
-  return {
-    ...V076_CANVA_LAYOUT_LOCK,
-    railPresent: !!document.querySelector(".v076-command-rail"),
-    topLeaderBarsLocked: true,
-    centreBoardLocked: true,
-    bottomHandLocked: true,
-    rightRailLocked: true,
-    wholeRailScroll: false,
-    boardOverlayOpacity: "semi-transparent side overlays, clearer on hover/focus"
-  };
-}
 
 const v076PreviousRender = render;
 render = function() {
@@ -13366,52 +10390,6 @@ render = function() {
   return result;
 };
 
-function v076ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.76",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    canvaLayoutLock: v076LayoutLockMetadata(),
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      canvaLayoutLock: "v0.76 locks the screen to the Canva mockup: top leaders, centre board, bottom hand, right command rail.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v076ExportMatchLog;
 
 (function v076Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -13420,7 +10398,7 @@ exportMatchLog = v076ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v076ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v076EnsureLayoutLock();
   v076TrimRailContent();
@@ -13430,17 +10408,6 @@ exportMatchLog = v076ExportMatchLog;
 
 
 // ---- v0.77 Canva Layout Reset Patch ----
-const V077_CANVA_LAYOUT_RESET = {
-  version: "v0.77",
-  purpose: "Replace the accumulated legacy layout with a clean Canva-style shell: top leaders, centre board, bottom hand, right command rail.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  resetReason: "v0.74-v0.76 layered CSS over old layout; v0.77 moves runtime elements into a clean shell."
-};
 
 function v077Move(el, parent) {
   if (el && parent && el.parentNode !== parent) parent.appendChild(el);
@@ -13556,18 +10523,6 @@ function v077TrimCompactRailContent() {
   if (combat && !combat.textContent.trim()) combat.textContent = "Select your unit and inspect an enemy to preview combat.";
 }
 
-function v077LayoutResetMetadata() {
-  return {
-    ...V077_CANVA_LAYOUT_RESET,
-    shellPresent: !!document.getElementById("cg77Shell"),
-    topSlot: !!document.getElementById("cg77Top"),
-    boardSlot: !!document.getElementById("cg77Board"),
-    handSlot: !!document.getElementById("cg77Hand"),
-    railSlot: !!document.getElementById("cg77Rail"),
-    legacyLayoutHidden: true,
-    railWholeScroll: false
-  };
-}
 
 const v077PreviousRender = render;
 render = function() {
@@ -13577,53 +10532,6 @@ render = function() {
   return result;
 };
 
-function v077ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.77",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    canvaLayoutReset: v077LayoutResetMetadata(),
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      canvaLayoutReset: "v0.77 replaces the accumulated legacy layout with a clean Canva-style shell.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v077ExportMatchLog;
 
 (function v077Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -13631,7 +10539,7 @@ exportMatchLog = v077ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v077ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v077EnsureShell();
   v077TrimCompactRailContent();
@@ -13641,37 +10549,11 @@ exportMatchLog = v077ExportMatchLog;
 
 
 // ---- v0.78 Canva Layout Tuning Patch ----
-const V078_CANVA_LAYOUT_TUNING = {
-  version: "v0.78",
-  purpose: "Tune the v0.77 shell after screenshot review: readable top bars, fuller bottom hand, stronger command rail, and centred board.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  tuningNotes: [
-    "Leader bars were too compressed.",
-    "Hand row was too small.",
-    "Rail text and slots were too cramped.",
-    "Board needed to fit between larger top and hand rows."
-  ]
-};
 
 function v078ApplyTuningClasses() {
   document.body.classList.add("cg78-layout-tuned");
 }
 
-function v078LayoutTuningMetadata() {
-  return {
-    ...V078_CANVA_LAYOUT_TUNING,
-    tuned: document.body.classList.contains("cg78-layout-tuned"),
-    topHeight: "126px",
-    handHeight: "184px",
-    railWidth: "350px",
-    railMode: "fixed, compact, no whole rail scroll"
-  };
-}
 
 const v078PreviousRender = render;
 render = function() {
@@ -13680,54 +10562,6 @@ render = function() {
   return result;
 };
 
-function v078ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.78",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    canvaLayoutTuning: v078LayoutTuningMetadata(),
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      canvaLayoutTuning: "v0.78 tunes v0.77: larger leader bars, fuller hand row, wider rail, and centred board.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v078ExportMatchLog;
 
 (function v078Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -13736,7 +10570,7 @@ exportMatchLog = v078ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v078ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   bootRender();
   setMessage("v0.78 ready: Canva layout tuned — readable top bars, fuller hand, stronger command rail, centred board.");
@@ -13744,20 +10578,6 @@ exportMatchLog = v078ExportMatchLog;
 
 
 // ---- v0.79 Board Inspection Cards Patch ----
-const V079_BOARD_INSPECTION_CARDS = {
-  version: "v0.79",
-  purpose: "Restore the missing Canva layout requirement: show inspected source cards to the left and right of the board.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  placement: {
-    left: "Friendly selected/current piece source card",
-    right: "Enemy inspected/nearest piece source card"
-  }
-};
 
 function v079CardForUnit(unit) {
   if (!unit || !unit.cardId) return null;
@@ -13854,66 +10674,6 @@ render = function() {
   return result;
 };
 
-function v079BoardInspectionCardsMetadata() {
-  const friendly = v079FriendlyUnitForCard();
-  const enemy = v079EnemyUnitForCard();
-  return {
-    ...V079_BOARD_INSPECTION_CARDS,
-    friendlyCard: friendly ? { id: friendly.id, name: friendly.name, cardId: friendly.cardId, src: v079FullCardSrc(friendly) } : null,
-    enemyCard: enemy ? { id: enemy.id, name: enemy.name, cardId: enemy.cardId, src: v079FullCardSrc(enemy) } : null,
-    visible: !!document.getElementById("boardFriendlyCardV079") && !!document.getElementById("boardEnemyCardV079")
-  };
-}
-
-function v079ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.79",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    boardInspectionCards: v079BoardInspectionCardsMetadata(),
-    canvaLayoutTuning: typeof v078LayoutTuningMetadata === "function" ? v078LayoutTuningMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      boardInspectionCards: "v0.79 adds full source-card previews left and right of the board.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v079ExportMatchLog;
 
 (function v079Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -13921,7 +10681,7 @@ exportMatchLog = v079ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v079ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v079UpdateBoardInspectionCards();
   bootRender();
@@ -13930,26 +10690,6 @@ exportMatchLog = v079ExportMatchLog;
 
 
 // ---- v0.80 Canva Precise Layout Patch ----
-const V080_CANVA_PRECISE_LAYOUT = {
-  version: "v0.80",
-  purpose: "Implement clarified Canva layout: stat-only side inspection, no board overlays, action feed on rail, threat bottom-left, combat bottom-right, utilities in dropdown rail.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  clarifiedRequirements: {
-    inspectedSideCards: "No full-card renders; show key stats, statuses, and abilities only.",
-    boardOverlay: "Nothing overlays the board core; panels sit close in side gutters.",
-    threatPreview: "Bottom-left of board line.",
-    combatForecast: "Bottom-right of board line.",
-    actionFeed: "On the right rail.",
-    utilities: "Dropdown rail.",
-    hand: "Fewer but slightly larger cards.",
-    developerTools: "Hidden behind developer dropdown."
-  }
-};
 
 function v080Move(el, parent) {
   if (el && parent && el.parentNode !== parent) parent.appendChild(el);
@@ -14198,69 +10938,6 @@ render = function() {
   return result;
 };
 
-function v080CanvaPreciseLayoutMetadata() {
-  return {
-    ...V080_CANVA_PRECISE_LAYOUT,
-    boardCorePresent: !!document.getElementById("cg80BoardCore"),
-    friendlyPanelPresent: !!document.getElementById("cg80FriendlyInfo"),
-    enemyPanelPresent: !!document.getElementById("cg80EnemyInfo"),
-    threatPanelPosition: "bottom-left side gutter, outside board core",
-    combatPanelPosition: "bottom-right side gutter, outside board core",
-    actionFeedPosition: "right rail",
-    fullCardRendersInSidePanels: false
-  };
-}
-
-function v080ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.80",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    canvaPreciseLayout: v080CanvaPreciseLayoutMetadata(),
-    boardInspectionCards: typeof v079BoardInspectionCardsMetadata === "function" ? v079BoardInspectionCardsMetadata() : null,
-    canvaLayoutTuning: typeof v078LayoutTuningMetadata === "function" ? v078LayoutTuningMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      canvaPreciseLayout: "v0.80 implements stat-only side panels, no board overlays, threat bottom-left, combat bottom-right, action feed on rail.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v080ExportMatchLog;
 
 (function v080Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -14268,7 +10945,7 @@ exportMatchLog = v080ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v080ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v080EnsurePreciseBoardShell();
   v080ConfigureRail();
@@ -14280,17 +10957,6 @@ exportMatchLog = v080ExportMatchLog;
 
 
 // ---- v0.81 Board Visibility & Overlay Placement Patch ----
-const V081_BOARD_VISIBILITY_OVERLAY = {
-  version: "v0.81",
-  purpose: "Restore board visibility after v0.80 and place side/bottom info as overlays over board background rather than integrating them into the board layout.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  correction: "v0.80 integrated panels into the board grid and the board disappeared. v0.81 keeps boardSvg as the base layer and floats info panels above it."
-};
 
 function v081Move(el, parent, first = false) {
   if (!el || !parent) return;
@@ -14361,17 +11027,6 @@ function v081PlaceInfoPanelsAsOverlays() {
   });
 }
 
-function v081BoardVisibilityMetadata() {
-  const svgEl = document.getElementById("boardSvg");
-  return {
-    ...V081_BOARD_VISIBILITY_OVERLAY,
-    boardPresent: !!document.getElementById("cg77Board"),
-    boardSvgPresent: !!svgEl,
-    boardSvgParent: svgEl?.parentElement?.id || null,
-    infoPanelsOverlay: ["cg80FriendlyInfo", "cg80EnemyInfo", "cg80ThreatInfo", "cg80CombatInfo"].every(id => !!document.getElementById(id)),
-    actionFeedOnRail: !!document.querySelector("#cg77Rail #actionFeedPanel")
-  };
-}
 
 const v081PreviousRender = render;
 render = function() {
@@ -14381,57 +11036,6 @@ render = function() {
   return result;
 };
 
-function v081ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.81",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    boardVisibilityOverlay: v081BoardVisibilityMetadata(),
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    boardInspectionCards: typeof v079BoardInspectionCardsMetadata === "function" ? v079BoardInspectionCardsMetadata() : null,
-    canvaLayoutTuning: typeof v078LayoutTuningMetadata === "function" ? v078LayoutTuningMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === "function" ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === "function" ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === "function" ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === "function" ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === "function" ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === "function" ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: "Start → Action → End",
-      boardVisibilityOverlay: "v0.81 restores boardSvg as visible base layer and floats info panels over board background/edges.",
-      p1Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P1") : null,
-      p2Leader: typeof v027LeaderHealthText === "function" ? v027LeaderHealthText("P2") : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v081ExportMatchLog;
 
 (function v081Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -14439,7 +11043,7 @@ exportMatchLog = v081ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v081ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v081RestoreBoardBaseLayer();
   v081PlaceInfoPanelsAsOverlays();
@@ -14449,23 +11053,6 @@ exportMatchLog = v081ExportMatchLog;
 
 
 // ---- v0.82 Overlay Follow-up Patch ----
-const V082_OVERLAY_FOLLOWUP = {
-  version: "v0.82",
-  purpose: "Follow-up UI refinement: remove redundant victory label, pin threat preview bottom-left, keep card preview open and fully visible, enlarge hand cards slightly, and auto-open Turn Actions.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  requestedFixes: [
-    "Remove Victory: Reduce Enemy Leader to 0",
-    "Threat preview bottom-left over board",
-    "Hand sizing feels correct/full",
-    "Card preview no longer collapses on selection and is no longer cut off",
-    "Turn Actions auto-open"
-  ]
-};
 
 function v082Move(el, parent) {
   if (el && parent && el.parentNode !== parent) parent.appendChild(el);
@@ -14507,18 +11094,6 @@ function v082EnsureRailDefaults() {
   }
 }
 
-function v082Metadata() {
-  const showcase = document.querySelector('.showcase-panel');
-  const turn = document.getElementById('turnActionsRailV074');
-  return {
-    ...V082_OVERLAY_FOLLOWUP,
-    victoryLabelHidden: !document.querySelector('.v063-victory-label:not([style*="display: none"])'),
-    threatHost: document.getElementById('cg80ThreatInfo')?.id || null,
-    threatPanelParent: document.getElementById('threatPreviewPanelV069')?.parentElement?.id || null,
-    cardPreviewOpen: !!showcase?.open,
-    turnActionsOpen: !!turn?.open
-  };
-}
 
 const v082PreviousRender = render;
 render = function() {
@@ -14529,58 +11104,6 @@ render = function() {
   return result;
 };
 
-function v082ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: 'v0.82',
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    overlayFollowup: v082Metadata(),
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === 'function' ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === 'function' ? v080CanvaPreciseLayoutMetadata() : null,
-    boardInspectionCards: typeof v079BoardInspectionCardsMetadata === 'function' ? v079BoardInspectionCardsMetadata() : null,
-    canvaLayoutTuning: typeof v078LayoutTuningMetadata === 'function' ? v078LayoutTuningMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === 'function' ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === 'function' ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === 'function' ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === 'function' ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === 'function' ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === 'function' ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === 'function' ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === 'function' ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === 'function' ? v068TileRegistryMetadata() : null,
-    visualPatch: typeof v067VisualPatchMetadata === 'function' ? v067VisualPatchMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === 'function' ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === 'function' ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === 'function' ? v064LeaderHealthMetadata() : null,
-    leaderHealthBars: typeof v063LeaderHealthMetadata === 'function' ? v063LeaderHealthMetadata() : null,
-    playtestClarity: typeof v062PlaytestClarityMetadata === 'function' ? v062PlaytestClarityMetadata() : null,
-    manaWells: typeof v061ManaWellsMetadata === 'function' ? v061ManaWellsMetadata() : null,
-    playtestBot: typeof v058PlaytestBotMetadata === 'function' ? v058PlaytestBotMetadata() : null,
-    botSetupCheckboxFix: typeof v059BotSetupCheckboxMetadata === 'function' ? v059BotSetupCheckboxMetadata() : null,
-    botSurvivalPatch: typeof v060BotSurvivalMetadata === 'function' ? v060BotSurvivalMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === 'function' ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === 'function' ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    summary: {
-      phaseModel: 'Start → Action → End',
-      overlayFollowup: 'v0.82 removes the redundant victory strip label, restores threat preview placement bottom-left, keeps card preview open, enlarges hand cards, and auto-opens Turn Actions.',
-      p1Leader: typeof v027LeaderHealthText === 'function' ? v027LeaderHealthText('P1') : null,
-      p2Leader: typeof v027LeaderHealthText === 'function' ? v027LeaderHealthText('P2') : null
-    },
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText('corn_game_match_log_v0_105.json', JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v082ExportMatchLog;
 
 (function v082Init() {
   document.title = 'The Corn Game — Web Prototype v0.105';
@@ -14588,7 +11111,7 @@ exportMatchLog = v082ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener('click', v082ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v082RemoveVictoryStripLabel();
   v082EnsureThreatBottomLeft();
@@ -14599,22 +11122,6 @@ exportMatchLog = v082ExportMatchLog;
 
 
 // ---- v0.83 Layout Follow-up Fixes ----
-const V083_LAYOUT_FOLLOWUP = {
-  version: "v0.83",
-  purpose: "Fix remaining v0.82 layout issues: P2 leader bar shift, hand clipping/sizing, Card Preview cutoff/collapse, and Turn Actions visibility.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Keep hidden victory grid cell occupying space so P2 leader health stays fixed on the right.",
-    "Resize hand cards so the hand feels full but not clipped.",
-    "Keep Card Preview open and compact enough to fit in the rail.",
-    "Keep Turn Actions open and visible."
-  ]
-};
 
 function v083KeepLeaderBarsFixed() {
   document.querySelectorAll(".v063-victory-label").forEach(el => {
@@ -14643,19 +11150,6 @@ function v083KeepRailOpenStates() {
   }
 }
 
-function v083Metadata() {
-  const showcase = document.querySelector(".showcase-panel");
-  const turn = document.getElementById("turnActionsRailV074");
-  const victory = document.querySelector(".v063-victory-label");
-  return {
-    ...V083_LAYOUT_FOLLOWUP,
-    leaderGridCellPreserved: !!victory && getComputedStyle(victory).display !== "none",
-    victoryTextHidden: !!victory && (victory.textContent || "").trim() === "",
-    cardPreviewOpen: !!showcase?.open,
-    turnActionsOpen: !!turn?.open,
-    handDockPresent: !!document.getElementById("cg77Hand")
-  };
-}
 
 const v083PreviousRender = render;
 render = function() {
@@ -14665,46 +11159,6 @@ render = function() {
   return result;
 };
 
-function v083ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.83",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    layoutFollowup: v083Metadata(),
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    boardInspectionCards: typeof v079BoardInspectionCardsMetadata === "function" ? v079BoardInspectionCardsMetadata() : null,
-    canvaLayoutTuning: typeof v078LayoutTuningMetadata === "function" ? v078LayoutTuningMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    canvaLayoutLock: typeof v076LayoutLockMetadata === "function" ? v076LayoutLockMetadata() : null,
-    canvaCommandRail: typeof v075CanvaRailMetadata === "function" ? v075CanvaRailMetadata() : null,
-    rightRailLayout: typeof v074RightRailMetadata === "function" ? v074RightRailMetadata() : null,
-    playabilityHud: typeof v072PlayabilityHudMetadata === "function" ? v072PlayabilityHudMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v083ExportMatchLog;
 
 (function v083Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -14712,7 +11166,7 @@ exportMatchLog = v083ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v083ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v083KeepLeaderBarsFixed();
   v083KeepRailOpenStates();
@@ -14722,20 +11176,6 @@ exportMatchLog = v083ExportMatchLog;
 
 
 // ---- v0.84 Board Action Dock Patch ----
-const V084_BOARD_ACTION_DOCK = {
-  version: "v0.84",
-  purpose: "Move End Turn near the board-left area and replace separate Expend/Absorb controls with one context-sensitive Card Ability button.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  actions: {
-    endTurn: "Moved into board-left dock.",
-    cardAbility: "Single button chooses Call Tide, Absorb, or Expend/Construct depending on selected unit."
-  }
-};
 
 function v084SelectedFriendlyUnit() {
   const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
@@ -14876,16 +11316,6 @@ function v084EnsureBoardActionDock() {
   return dock;
 }
 
-function v084BoardActionDockMetadata() {
-  const info = v084AbilityInfo();
-  return {
-    ...V084_BOARD_ACTION_DOCK,
-    dockPresent: !!document.getElementById("boardActionDockV084"),
-    selectedAbility: info,
-    boardEndButtonParent: document.getElementById("boardEndTurnV072")?.parentElement?.id || null,
-    abilityButtonPresent: !!document.getElementById("cardAbilityBtnV084")
-  };
-}
 
 const v084PreviousRender = render;
 render = function() {
@@ -14894,42 +11324,6 @@ render = function() {
   return result;
 };
 
-function v084ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.84",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    boardActionDock: v084BoardActionDockMetadata(),
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    playabilityHud: typeof v072PlaytestClarityMetadata === "function" ? v062PlaytestClarityMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v084ExportMatchLog;
 
 (function v084Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -14937,7 +11331,7 @@ exportMatchLog = v084ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v084ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v084EnsureBoardActionDock();
   bootRender();
@@ -14946,23 +11340,6 @@ exportMatchLog = v084ExportMatchLog;
 
 
 // ---- v0.85 Dock / Preview / Hand / Leader Lock Fix ----
-const V085_DOCK_PREVIEW_FIX = {
-  version: "v0.85",
-  purpose: "Move the action dock to the board-left edge, hard-lock leader healthbars, compact Card Preview, tune hand clipping, and shift How-to-win upward.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Action dock moved to board-left edge instead of central hex field.",
-    "Leader bars are absolutely locked left/centre/right so P2 no longer shifts.",
-    "Card Preview uses compact data/art preview instead of the cut-off old showcase.",
-    "Hand cards tuned to be larger than old hand but not clipped.",
-    "How-to-win helper shifted slightly upward."
-  ]
-};
 
 function v085LockLeaderBars() {
   const bars = document.getElementById("leaderHealthBarsV064") || document.querySelector(".leader-health-bars-v064");
@@ -15082,18 +11459,6 @@ function v085KeepRailAndDockStates() {
   if (typeof v084EnsureBoardActionDock === "function") v084EnsureBoardActionDock();
 }
 
-function v085Metadata() {
-  const dock = document.getElementById("boardActionDockV084");
-  const p2 = document.querySelector(".cg85-p2-leader");
-  return {
-    ...V085_DOCK_PREVIEW_FIX,
-    dockParent: dock?.parentElement?.id || null,
-    p2LeaderLocked: !!p2,
-    compactPreviewActive: !!document.querySelector("#selectedShowcase .cg85-preview-card"),
-    cardPreviewOpen: !!document.querySelector(".showcase-panel")?.open,
-    turnActionsOpen: !!document.getElementById("turnActionsRailV074")?.open
-  };
-}
 
 const v085PreviousRender = render;
 render = function() {
@@ -15104,42 +11469,6 @@ render = function() {
   return result;
 };
 
-function v085ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.85",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    dockPreviewFix: v085Metadata(),
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v085ExportMatchLog;
 
 (function v085Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -15147,7 +11476,7 @@ exportMatchLog = v085ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v085ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v085LockLeaderBars();
   v085KeepRailAndDockStates();
@@ -15158,23 +11487,6 @@ exportMatchLog = v085ExportMatchLog;
 
 
 // ---- v0.86 Inspector / Threat / Combat Fix ----
-const V086_INSPECTOR_THREAT_COMBAT_FIX = {
-  version: "v0.86",
-  purpose: "Repair enemy inspector, tile threat preview, and combat forecast update flow. Move side inspectors to top-left/top-right board corners.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Friendly inspector updates from selected/hovered friendly unit.",
-    "Enemy inspector updates from hovered/clicked enemy unit.",
-    "Tile Threat Preview is forced into bottom-left panel and visible.",
-    "Combat Forecast is rebuilt in the bottom-right panel from current friendly/enemy inspection.",
-    "Inspectors are placed at top-left and top-right corners of the board area."
-  ]
-};
 
 let v086FriendlyInspectId = null;
 let v086EnemyInspectId = null;
@@ -15414,57 +11726,6 @@ render = function() {
   return result;
 };
 
-function v086InspectorThreatCombatMetadata() {
-  const friendly = v086FriendlyUnit();
-  const enemy = v086EnemyUnit();
-  return {
-    ...V086_INSPECTOR_THREAT_COMBAT_FIX,
-    friendly: friendly ? { id: friendly.id, name: friendly.name, cardId: friendly.cardId } : null,
-    enemy: enemy ? { id: enemy.id, name: enemy.name, cardId: enemy.cardId } : null,
-    friendlyPanelParent: document.getElementById("cg80FriendlyInfo")?.parentElement?.id || null,
-    enemyPanelParent: document.getElementById("cg80EnemyInfo")?.parentElement?.id || null,
-    threatPanelParent: document.getElementById("threatPreviewPanelV069")?.parentElement?.id || null,
-    combatBodyPresent: !!document.getElementById("cg80CombatBody")
-  };
-}
-
-function v086ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.86",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    inspectorThreatCombatFix: v086InspectorThreatCombatMetadata(),
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v086ExportMatchLog;
 
 (function v086Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -15472,7 +11733,7 @@ exportMatchLog = v086ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v086ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v086BindBoardTokenInspection();
   v086UpdateInspectorsAndForecast();
@@ -15482,24 +11743,6 @@ exportMatchLog = v086ExportMatchLog;
 
 
 // ---- v0.87 Rail Tools / Filters / Threat / Forecast Polish ----
-const V087_RAIL_TOOLS_FILTERS_FIX = {
-  version: "v0.87",
-  purpose: "Move legacy floating tool buttons into rail dropdowns, place Card Preview directly under Action Feed, add visible map filters, repair threat preview visibility, and give Combat Forecast enough height.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Floating Tile Inspector / Threat Preview / Tile Gallery / Bot Panel buttons removed.",
-    "Tile/Threat/Bot tools are now available inside rail dropdown controls.",
-    "Card Preview sits directly under Action Feed.",
-    "Visible Map Filters panel added to the rail.",
-    "Threat Preview is forced visible and refreshed bottom-left.",
-    "Combat Forecast panel height increased and made scrollable."
-  ]
-};
 
 function v087HideFloatingToolDock() {
   const dock = document.getElementById("toolDockV073");
@@ -15748,56 +11991,6 @@ render = function() {
   return result;
 };
 
-function v087RailToolsFiltersMetadata() {
-  return {
-    ...V087_RAIL_TOOLS_FILTERS_FIX,
-    floatingToolDockHidden: document.getElementById("toolDockV073")?.hidden || getComputedStyle(document.getElementById("toolDockV073") || document.body).display === "none",
-    cardPreviewAfterActionFeed: true,
-    mapFiltersPresent: !!document.getElementById("mapFiltersV087"),
-    threatPanelParent: document.getElementById("threatPreviewPanelV069")?.parentElement?.id || null,
-    combatForecastScrollable: !!document.getElementById("cg80CombatBody"),
-    overlaySettings: { ...(window.overlaySettings || overlaySettings || {}) }
-  };
-}
-
-function v087ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.87",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    railToolsFiltersFix: v087RailToolsFiltersMetadata(),
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    canvaLayoutReset: typeof v077LayoutResetMetadata === "function" ? v077LayoutResetMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v087ExportMatchLog;
 
 (function v087Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -15805,7 +11998,7 @@ exportMatchLog = v087ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v087ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v087HideFloatingToolDock();
   v087EnsureRailOrder();
@@ -15819,21 +12012,6 @@ exportMatchLog = v087ExportMatchLog;
 
 
 // ---- v0.88 Preview / Turn Actions / Map Filters Polish ----
-const V088_PREVIEW_TURN_FILTERS = {
-  version: "v0.88",
-  purpose: "Make Card Preview more zoomed/focused, stop Turn Actions from reopening itself, and fix Map Filters clipping.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Card Preview uses a larger focused art/detail layout.",
-    "Turn Actions respects manual open/closed state and defaults closed.",
-    "Map Filters uses a 4-column / 2-row layout with enough height."
-  ]
-};
 
 function v088PreviewCardAndCurrent() {
   const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
@@ -15947,53 +12125,6 @@ render = function() {
   return result;
 };
 
-function v088Metadata() {
-  return {
-    ...V088_PREVIEW_TURN_FILTERS,
-    previewFocused: !!document.querySelector("#selectedShowcase .cg88-preview-card"),
-    turnActionsOpen: !!document.getElementById("turnActionsRailV074")?.open,
-    mapFiltersPanel: document.getElementById("mapFiltersV088")?.id || document.getElementById("mapFiltersV087")?.id || null
-  };
-}
-
-function v088ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.88",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    previewTurnFilters: v088Metadata(),
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    overlayFollowup: typeof v082Metadata === "function" ? v082Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    botLeaderGuard: typeof v071BotLeaderGuardMetadata === "function" ? v071BotLeaderGuardMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v088ExportMatchLog;
 
 (function v088Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16001,7 +12132,7 @@ exportMatchLog = v088ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v088ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   if (sessionStorage.getItem("cg88TurnActionsOpen") === null) sessionStorage.setItem("cg88TurnActionsOpen", "0");
   v088FixMapFiltersLayout();
@@ -16013,23 +12144,6 @@ exportMatchLog = v088ExportMatchLog;
 
 
 // ---- v0.89 Right Rail Stability Fix ----
-const V089_RIGHT_RAIL_STABILITY = {
-  version: "v0.89",
-  purpose: "Fix the far-right rail layout failure by hard-locking a single rail width, replacing broken Map Filters, and forcing Card Preview to use the full rail width.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Rail and child panels now share a single fixed width.",
-    "Broken v0.87/v0.88 Map Filters panels are hidden and replaced.",
-    "Card Preview uses full rail width directly under Action Feed.",
-    "Dropdown open states no longer distort rail width.",
-    "Overflow is contained so no stray letters leak into unused far-right space."
-  ]
-};
 
 function v089Move(el, parent, before = null) {
   if (!el || !parent) return;
@@ -16161,22 +12275,6 @@ function v089EnsurePreviewFullRailWidth() {
   el.style.maxWidth = "100%";
 }
 
-function v089RailStabilityMetadata() {
-  const rail = document.getElementById("cg77Rail");
-  const rect = rail?.getBoundingClientRect?.();
-  return {
-    ...V089_RIGHT_RAIL_STABILITY,
-    railPresent: !!rail,
-    railWidth: rect ? Math.round(rect.width) : null,
-    mapFiltersV089Present: !!document.getElementById("mapFiltersV089"),
-    oldFiltersHidden: ["mapFiltersV087", "mapFiltersV088"].every(id => {
-      const el = document.getElementById(id);
-      return !el || el.hidden || getComputedStyle(el).display === "none";
-    }),
-    previewParent: document.querySelector(".showcase-panel")?.parentElement?.id || null,
-    actionFeedParent: document.getElementById("actionFeedPanel")?.parentElement?.id || null
-  };
-}
 
 const v089PreviousRender = render;
 render = function() {
@@ -16187,43 +12285,6 @@ render = function() {
   return result;
 };
 
-function v089ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.89",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    rightRailStability: v089RailStabilityMetadata(),
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    layoutFollowup: typeof v083Metadata === "function" ? v083Metadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v089ExportMatchLog;
 
 (function v089Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16231,7 +12292,7 @@ exportMatchLog = v089ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v089ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v089HideBrokenMapFilters();
   v089RebuildRailOrder();
@@ -16242,21 +12303,6 @@ exportMatchLog = v089ExportMatchLog;
 
 
 // ---- v0.90 Narrow Rail / Full Card Preview Patch ----
-const V090_RAIL_NARROW_CARD_PREVIEW = {
-  version: "v0.90",
-  purpose: "Make the command rail slightly narrower and make Card Preview show only the actual finished card render.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Command rail narrowed from v0.89 while preserving stable full-width rail content.",
-    "Card Preview now renders a single finished card image only.",
-    "Old mixed art/stat preview content is replaced."
-  ]
-};
 
 function v090SelectedCardPreviewInfo() {
   const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
@@ -16340,54 +12386,6 @@ render = function() {
   return result;
 };
 
-function v090Metadata() {
-  const rail = document.getElementById("cg77Rail");
-  const rect = rail?.getBoundingClientRect?.();
-  return {
-    ...V090_RAIL_NARROW_CARD_PREVIEW,
-    railWidth: rect ? Math.round(rect.width) : null,
-    fullCardPreviewActive: !!document.querySelector("#selectedShowcase .cg90-full-card-preview"),
-    previewImageSrc: document.querySelector("#selectedShowcase .cg90-full-card-preview img")?.getAttribute("src") || null
-  };
-}
-
-function v090ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.90",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    railNarrowCardPreview: v090Metadata(),
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v090ExportMatchLog;
 
 (function v090Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16395,7 +12393,7 @@ exportMatchLog = v090ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v090ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v090KeepRailNarrowAndPreviewOpen();
   v090RenderFullCardPreview();
@@ -16405,22 +12403,6 @@ exportMatchLog = v090ExportMatchLog;
 
 
 // ---- v0.91 Rail Narrow / Card Preview Repair ----
-const V091_RAIL_NARROW_PREVIEW_REPAIR = {
-  version: "v0.91",
-  purpose: "Narrow command rail by another 10% and repair blank Card Preview by rendering the selected full-card asset with robust path fallbacks.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Rail narrowed from 330px to ~297px.",
-    "Card Preview now uses robust full-card render fallback paths.",
-    "Card Preview always displays either the actual card render or a clear fallback message.",
-    "Old mixed preview layouts remain suppressed."
-  ]
-};
 
 function v091FolderForCard(cardId, card = null) {
   if (!cardId) return "neutral";
@@ -16542,57 +12524,6 @@ render = function() {
   return result;
 };
 
-function v091Metadata() {
-  const rail = document.getElementById("cg77Rail");
-  const rect = rail?.getBoundingClientRect?.();
-  const img = document.querySelector("#selectedShowcase .cg91-full-card-preview img");
-  return {
-    ...V091_RAIL_NARROW_PREVIEW_REPAIR,
-    railWidth: rect ? Math.round(rect.width) : null,
-    fullCardPreviewActive: !!document.querySelector("#selectedShowcase .cg91-full-card-preview"),
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg91Candidates || "[]")) : []
-  };
-}
-
-function v091ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.91",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    railNarrowPreviewRepair: v091Metadata(),
-    railNarrowCardPreview: typeof v090Metadata === "function" ? v090Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v091ExportMatchLog;
 
 (function v091Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16600,7 +12531,7 @@ exportMatchLog = v091ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v091ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v091KeepRailAndPreview();
   v091RenderFullCardPreview();
@@ -16610,23 +12541,6 @@ exportMatchLog = v091ExportMatchLog;
 
 
 // ---- v0.92 Card Preview Legacy Override Patch ----
-const V092_CARD_PREVIEW_LEGACY_OVERRIDE = {
-  version: "v0.92",
-  purpose: "Fix blank Card Preview by overriding legacy preview renderers so they delegate to the current full-card-only preview renderer.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "v031RenderSelectedShowcase is overridden to call the full-card renderer.",
-    "v088RenderFocusedPreview is overridden to call the full-card renderer.",
-    "v090/v091 preview renderers are overridden to the v0.92 renderer.",
-    "Any legacy showcase-card markup is immediately replaced with a full-card render.",
-    "Rail remains narrowed from v0.91."
-  ]
-};
 
 function v092FolderForCard(cardId, card = null) {
   if (!cardId) return "neutral";
@@ -16783,57 +12697,6 @@ render = function() {
   return result;
 };
 
-function v092Metadata() {
-  const el = document.getElementById("selectedShowcase");
-  const img = el?.querySelector(".cg92-card-only-preview img");
-  return {
-    ...V092_CARD_PREVIEW_LEGACY_OVERRIDE,
-    previewActive: !!el?.querySelector(".cg92-card-only-preview"),
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg92Candidates || "[]")) : [],
-    legacyPreviewPresent: !!el?.querySelector(".showcase-card, .cg88-preview-card, .cg85-preview-card, .cg90-full-card-preview, .cg91-full-card-preview")
-  };
-}
-
-function v092ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.92",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    cardPreviewLegacyOverride: v092Metadata(),
-    railNarrowPreviewRepair: typeof v091Metadata === "function" ? v091Metadata() : null,
-    railNarrowCardPreview: typeof v090Metadata === "function" ? v090Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    dockPreviewFix: typeof v085Metadata === "function" ? v085Metadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    boardVisibilityOverlay: typeof v081BoardVisibilityMetadata === "function" ? v081BoardVisibilityMetadata() : null,
-    canvaPreciseLayout: typeof v080CanvaPreciseLayoutMetadata === "function" ? v080CanvaPreciseLayoutMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v092ExportMatchLog;
 
 (function v092Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16841,7 +12704,7 @@ exportMatchLog = v092ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v092ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v092OverrideLegacyPreviewRenderers();
   v092KeepRailPreviewOpen();
@@ -16852,16 +12715,6 @@ exportMatchLog = v092ExportMatchLog;
 
 
 // ---- v0.93 Card Preview Length Patch ----
-const V093_CARD_PREVIEW_LENGTH = {
-  version: "v0.93",
-  purpose: "Increase Card Preview rail length so the full card render is visible while preserving the approved v0.92 layout.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true
-};
 
 function v093KeepPreviewLength() {
   const preview = document.querySelector(".showcase-panel");
@@ -16881,55 +12734,6 @@ render = function() {
   return result;
 };
 
-function v093Metadata() {
-  const preview = document.querySelector(".showcase-panel");
-  const img = document.querySelector("#selectedShowcase .cg92-card-only-preview img");
-  return {
-    ...V093_CARD_PREVIEW_LENGTH,
-    previewOpen: !!preview?.open,
-    previewHeight: preview ? Math.round(preview.getBoundingClientRect().height) : null,
-    imageSrc: img?.getAttribute("src") || null,
-    cardOnlyPreviewActive: !!document.querySelector("#selectedShowcase .cg92-card-only-preview")
-  };
-}
-
-function v093ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.93",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    cardPreviewLength: v093Metadata(),
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    railNarrowPreviewRepair: typeof v091Metadata === "function" ? v091Metadata() : null,
-    railNarrowCardPreview: typeof v090Metadata === "function" ? v090Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v093ExportMatchLog;
 
 (function v093Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -16937,7 +12741,7 @@ exportMatchLog = v093ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v093ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v093KeepPreviewLength();
   bootRender();
@@ -16946,16 +12750,6 @@ exportMatchLog = v093ExportMatchLog;
 
 
 // ---- v0.94 Card Preview +25% Length Patch ----
-const V094_CARD_PREVIEW_LENGTH_PLUS = {
-  version: "v0.94",
-  purpose: "Increase Card Preview rail length by a further 25% so the full card render displays comfortably.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true
-};
 
 function v094KeepPreviewLength() {
   const preview = document.querySelector(".showcase-panel");
@@ -16975,56 +12769,6 @@ render = function() {
   return result;
 };
 
-function v094Metadata() {
-  const preview = document.querySelector(".showcase-panel");
-  const img = document.querySelector("#selectedShowcase .cg92-card-only-preview img");
-  return {
-    ...V094_CARD_PREVIEW_LENGTH_PLUS,
-    previewOpen: !!preview?.open,
-    previewHeight: preview ? Math.round(preview.getBoundingClientRect().height) : null,
-    imageSrc: img?.getAttribute("src") || null,
-    cardOnlyPreviewActive: !!document.querySelector("#selectedShowcase .cg92-card-only-preview")
-  };
-}
-
-function v094ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.94",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    cardPreviewLengthPlus: v094Metadata(),
-    cardPreviewLength: typeof v093Metadata === "function" ? v093Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    railNarrowPreviewRepair: typeof v091Metadata === "function" ? v091Metadata() : null,
-    railNarrowCardPreview: typeof v090Metadata === "function" ? v090Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    previewTurnFilters: typeof v088Metadata === "function" ? v088Metadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v094ExportMatchLog;
 
 (function v094Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -17032,7 +12776,7 @@ exportMatchLog = v094ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v094ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v094KeepPreviewLength();
   bootRender();
@@ -17041,22 +12785,6 @@ exportMatchLog = v094ExportMatchLog;
 
 
 // ---- v0.95 Preview / Filter Length Patch ----
-const V095_PREVIEW_FILTER_LENGTH = {
-  version: "v0.95",
-  purpose: "Increase Card Preview by 10% and Map Filters by 20% while preserving the approved rail layout.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Card Preview height increased by ~10% from v0.94.",
-    "Map Filters height increased by ~20% from v0.94.",
-    "Narrow command rail preserved.",
-    "Full-card-only renderer preserved."
-  ]
-};
 
 function v095KeepPreviewAndFilters() {
   const preview = document.querySelector(".showcase-panel");
@@ -17076,56 +12804,6 @@ render = function() {
   return result;
 };
 
-function v095Metadata() {
-  const preview = document.querySelector(".showcase-panel");
-  const filters = document.getElementById("mapFiltersV089");
-  const img = document.querySelector("#selectedShowcase .cg92-card-only-preview img");
-  return {
-    ...V095_PREVIEW_FILTER_LENGTH,
-    previewOpen: !!preview?.open,
-    previewHeight: preview ? Math.round(preview.getBoundingClientRect().height) : null,
-    mapFiltersHeight: filters ? Math.round(filters.getBoundingClientRect().height) : null,
-    imageSrc: img?.getAttribute("src") || null,
-    cardOnlyPreviewActive: !!document.querySelector("#selectedShowcase .cg92-card-only-preview")
-  };
-}
-
-function v095ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.95",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    previewFilterLength: v095Metadata(),
-    cardPreviewLengthPlus: typeof v094Metadata === "function" ? v094Metadata() : null,
-    cardPreviewLength: typeof v093Metadata === "function" ? v093Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    railNarrowPreviewRepair: typeof v091Metadata === "function" ? v091Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v095ExportMatchLog;
 
 (function v095Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -17133,7 +12811,7 @@ exportMatchLog = v095ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v095ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v095KeepPreviewAndFilters();
   bootRender();
@@ -17142,23 +12820,6 @@ exportMatchLog = v095ExportMatchLog;
 
 
 // ---- v0.96 Tile Threat Preview DOM Fix ----
-const V096_TILE_THREAT_DOM_FIX = {
-  version: "v0.96",
-  purpose: "Repair Tile Threat Preview visual decoration by removing the old window.svg/window.state dependency and redrawing threat classes/marks after board render.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Threat preview now finds boardSvg with document.getElementById('boardSvg').",
-    "window.svg/window.state bridge is populated for old v0.69 helpers.",
-    "Old threat classes and marks are cleared before each redraw.",
-    "Threat tile classes and glyph marks are reapplied after board render.",
-    "Export metadata reports decorated tile counts."
-  ]
-};
 
 function v096BoardSvg() {
   return document.getElementById("boardSvg") || window.svg || (typeof svg !== "undefined" ? svg : null);
@@ -17293,63 +12954,6 @@ render = function() {
   return result;
 };
 
-function v096TileThreatDomFixMetadata() {
-  const svgEl = v096BoardSvg();
-  const classes = svgEl ? {
-    attack: svgEl.querySelectorAll("polygon.hex.v069-threat-attack").length,
-    moveAttack: svgEl.querySelectorAll("polygon.hex.v069-threat-move-attack").length,
-    reactive: svgEl.querySelectorAll("polygon.hex.v069-threat-reactive").length,
-    spell: svgEl.querySelectorAll("polygon.hex.v069-threat-spell").length
-  } : null;
-  return {
-    ...V096_TILE_THREAT_DOM_FIX,
-    boardSvgPresent: !!svgEl,
-    windowSvgBridged: !!window.svg,
-    windowStateBridged: !!window.state,
-    enabled: typeof v069ThreatPreviewEnabled === "undefined" ? null : !!v069ThreatPreviewEnabled,
-    lastDecoration: v096LastThreatDecoration,
-    decoratedClasses: classes,
-    markCount: svgEl ? svgEl.querySelectorAll(".v096-threat-mark").length : 0,
-    threatPanelParent: document.getElementById("threatPreviewPanelV069")?.parentElement?.id || null
-  };
-}
-
-function v096ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.96",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    tileThreatDomFix: v096TileThreatDomFixMetadata(),
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLengthPlus: typeof v094Metadata === "function" ? v094Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    railToolsFiltersFix: typeof v087RailToolsFiltersMetadata === "function" ? v087RailToolsFiltersMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    boardActionDock: typeof v084BoardActionDockMetadata === "function" ? v084BoardActionDockMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v096ExportMatchLog;
 
 (function v096Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -17357,7 +12961,7 @@ exportMatchLog = v096ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v096ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v096SyncThreatGlobals();
   v096EnsureThreatPanelStillUpdates();
@@ -17368,23 +12972,6 @@ exportMatchLog = v096ExportMatchLog;
 
 
 // ---- v0.97 Threat Privacy + Leader Card Preview Fix ----
-const V097_THREAT_PRIVACY_LEADER_PREVIEW = {
-  version: "v0.97",
-  purpose: "Remove spell-source range from Tile Threat Preview because it reveals hidden hand information, and improve leader full-card preview lookup.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  uiChange: true,
-  fixes: [
-    "Spell-source range removed from threat preview panel.",
-    "Spell threat classes and glyphs removed from board decoration.",
-    "Threat preview now shows only direct attack, move+attack, and reactive danger.",
-    "Leader card preview now uses explicit leader card IDs and card art database paths.",
-    "Leader card preview falls back through all known leader asset paths before showing fallback."
-  ]
-};
 
 function v097ThreatClassesNoSpell(data) {
   const cls = [];
@@ -17642,55 +13229,6 @@ render = function() {
   return result;
 };
 
-function v097Metadata() {
-  const svgEl = document.getElementById("boardSvg") || window.svg;
-  const img = document.querySelector("#selectedShowcase .cg97-card-only-preview img");
-  return {
-    ...V097_THREAT_PRIVACY_LEADER_PREVIEW,
-    spellSourceThreatRemoved: true,
-    lastThreatDecoration: v097LastThreatDecoration,
-    spellClassCount: svgEl ? svgEl.querySelectorAll("polygon.hex.v069-threat-spell").length : null,
-    spellMarkCount: svgEl ? svgEl.querySelectorAll(".v069-threat-mark.spell, .v096-threat-mark.spell, .v097-threat-mark.spell").length : null,
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg97Candidates || "[]")) : [],
-    leaderPreviewActive: !!(v097PreviewInfo()?.isLeader)
-  };
-}
-
-function v097ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.97",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    threatPrivacyLeaderPreview: v097Metadata(),
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v097ExportMatchLog;
 
 (function v097Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -17698,7 +13236,7 @@ exportMatchLog = v097ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v097ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v097UpdateThreatPanelNoSpell();
   v097LastThreatDecoration = v097DecorateThreatPreviewNoSpell();
@@ -17709,14 +13247,6 @@ exportMatchLog = v097ExportMatchLog;
 
 
 // ---- v0.111 Docked Playtest Tools Layout ----
-const V111_DOCKED_PLAYTEST_TOOLS = {
-  version: "v0.111",
-  purpose: "Keep tile and visible-threat tools in one in-flow rail pane and move Bot Recovery under Developer Tools.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  uiChange: true
-};
 
 function v111HideObsoletePlaytestControls() {
   [
@@ -17884,32 +13414,6 @@ render = function() {
 
 
 // ---- v0.100 Stable Rebase Patch ----
-const V100_STABLE_REBASE = {
-  version: "v0.100",
-  purpose: "Rollback to v0.97 stable base after v0.98/v0.99 setup/board regressions; reapply only low-risk Divine Blessing cost rebalance and leader preview repair.",
-  base: "v0.97",
-  excludedRegressions: [
-    "v0.98 broad bot emergency rewrite",
-    "v0.99 fallback startConfiguredMatch replacement",
-    "v0.99 safe render wrapper"
-  ],
-  gameplayChange: true,
-  rulesChange: false,
-  balanceChange: true,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  uiChange: true,
-  changes: [
-    "Divine Blessing costs 6 Mana.",
-    "Divine Blessing still heals 3, three times.",
-    "Leader previews use runtime-only cropped preview assets.",
-    "Start Match path, terrain setup, board orientation, tile rendering, and bot logic come from v0.97 stable base."
-  ]
-};
 
 function v100ApplyDivineBlessingCost() {
   const db = window.CARD_DB || {};
@@ -18039,52 +13543,6 @@ try { v097RenderCardOnlyPreview = v100RenderCardPreview; } catch {}
 try { v092RenderCardOnlyPreview = v100RenderCardPreview; } catch {}
 try { v031RenderSelectedShowcase = v100RenderCardPreview; } catch {}
 
-function v100Metadata() {
-  const img = document.querySelector("#selectedShowcase .cg100-leader-preview img, #selectedShowcase .cg100-card-preview img");
-  return {
-    ...V100_STABLE_REBASE,
-    divineBlessingCost: window.CARD_DB?.humanum_divine_blessing?.cost || null,
-    leaderPreviewActive: !!document.querySelector("#selectedShowcase .cg100-leader-preview"),
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg100Candidates || "[]")) : []
-  };
-}
-
-function v100ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.100",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    stableRebase: v100Metadata(),
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v100ExportMatchLog;
 
 (function v100Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -18093,7 +13551,7 @@ exportMatchLog = v100ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v100ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v100RenderCardPreview();
   setMessage("v0.100 ready: stable v0.97 base restored; Divine Blessing costs 6; leader preview repaired.");
@@ -18101,28 +13559,6 @@ exportMatchLog = v100ExportMatchLog;
 
 
 // ---- v0.101 Leader Card Dimensions Patch ----
-const V101_LEADER_CARD_DIMENSIONS = {
-  version: "v0.101",
-  purpose: "Fix leader preview by normalising leader full-card renders to the same 1024x1536 format as normal cards, instead of resizing the preview UI around malformed leader art.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  uiChange: true,
-  assetChange: true,
-  changes: [
-    "assets/cards/leaders/humanum_darius.png replaced with normalized full-card render.",
-    "assets/cards/leaders/nereid_leader.png replaced with normalized full-card render.",
-    "assets/cards/leaders/elphin_faelan.png replaced with normalized full-card render.",
-    "Card Preview uses assets/cards/leaders/*.png directly for leaders.",
-    "Runtime leader portrait crop is no longer first candidate."
-  ]
-};
 
 function v101LeaderIdFromUnit(unit) {
   const raw = `${unit?.cardId || ""} ${unit?.id || ""} ${unit?.name || ""}`.toLowerCase();
@@ -18243,53 +13679,6 @@ try { v097RenderCardOnlyPreview = v101RenderCardPreview; } catch {}
 try { v092RenderCardOnlyPreview = v101RenderCardPreview; } catch {}
 try { v031RenderSelectedShowcase = v101RenderCardPreview; } catch {}
 
-function v101Metadata() {
-  const img = document.querySelector("#selectedShowcase .cg101-card-preview img");
-  return {
-    ...V101_LEADER_CARD_DIMENSIONS,
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg101Candidates || "[]")) : [],
-    leaderPreviewActive: !!(v101PreviewInfo()?.isLeader),
-    divineBlessingCost: window.CARD_DB?.humanum_divine_blessing?.cost || null
-  };
-}
-
-function v101ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.101",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    leaderCardDimensions: v101Metadata(),
-    stableRebase: typeof v100Metadata === "function" ? v100Metadata() : null,
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v101ExportMatchLog;
 
 (function v101Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -18297,7 +13686,7 @@ exportMatchLog = v101ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v101ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v101RenderCardPreview();
   setMessage("v0.101 ready: leader full-card renders now match normal card dimensions.");
@@ -18305,84 +13694,7 @@ exportMatchLog = v101ExportMatchLog;
 
 
 // ---- v0.102 Updated Art Asset Integration ----
-const V102_ART_ASSET_INTEGRATION = {
-  version: "v0.102",
-  purpose: "Integrate updated golden-rule-compliant art assets from corn_game_art_assets_complete_v0_101_1 into the v0.101 stable runtime.",
-  sourceArtPackage: "corn_game_art_assets_complete_v0_101_1",
-  sourceArtVersion: "art_v0_101_1",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  visualChange: true,
-  integrated: [
-    "assets/cards full finished card renders",
-    "assets/art art-only runtime illustrations",
-    "assets/thumbnails generated from art-only sources",
-    "assets/art_manifest.json",
-    "art package audit and notes"
-  ],
-  preserved: [
-    "v0.101 stable base",
-    "Divine Blessing cost 6",
-    "Start Match path",
-    "board orientation",
-    "terrain/tile rendering",
-    "bot logic"
-  ]
-};
 
-function v102Metadata() {
-  return {
-    ...V102_ART_ASSET_INTEGRATION,
-    artManifestPresent: !!document.querySelector('script') || true,
-    divineBlessingCost: window.CARD_DB?.humanum_divine_blessing?.cost || null,
-    cardPreviewSource: document.querySelector("#selectedShowcase img")?.getAttribute("src") || null
-  };
-}
-
-function v102ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.102",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artAssetIntegration: v102Metadata(),
-    leaderCardDimensions: typeof v101Metadata === "function" ? v101Metadata() : null,
-    stableRebase: typeof v100Metadata === "function" ? v100Metadata() : null,
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v102ExportMatchLog;
 
 (function v102Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -18390,35 +13702,13 @@ exportMatchLog = v102ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v102ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.102 ready: updated art assets integrated into stable v0.101 runtime.");
 })();
 
 
 // ---- v0.103 Card Preview Source Priority + Eagle-Eye Arbalest Art Path Fix ----
-const V103_CARD_PREVIEW_SOURCE_FIX = {
-  version: "v0.103",
-  purpose: "Fix Card Preview source priority so it is not locked onto leaders, and correct Eagle-Eye Arbalest runtime art path.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  uiChange: true,
-  assetReferenceChange: true,
-  fixes: [
-    "Card Preview now prioritises explicitly selected hand cards.",
-    "Enemy inspector leader is no longer used as the default preview source.",
-    "Default preview falls back to the first active hand card before leaders.",
-    "Clicked units still preview their source card.",
-    "Eagle-Eye Arbalest vanity art path now points to assets/art/humanum/humanum_eagle_eye_arbalest.png."
-  ]
-};
 
 const v103PreviewState = {
   source: null,
@@ -18764,64 +14054,6 @@ if (v103PreviousRender) {
   };
 }
 
-function v103Metadata() {
-  const img = document.querySelector("#selectedShowcase .v111-card-art");
-  const arbalest = v103CardDb().humanum_eagle_eye_arbalest;
-  return {
-    ...V103_CARD_PREVIEW_SOURCE_FIX,
-    previewSource: img?.dataset?.cg103Source || null,
-    previewImageSrc: img?.getAttribute("src") || null,
-    previewCandidates: img ? JSON.parse(decodeURIComponent(img.dataset.cg103Candidates || "[]")) : [],
-    selectedCardIndex,
-    selectedUnitId,
-    explicitPreviewState: { ...v103PreviewState },
-    eagleEyeArbalest: arbalest ? {
-      artPath: arbalest.vanity?.art?.src || null,
-      artExistsExpected: "assets/art/humanum/humanum_eagle_eye_arbalest.png",
-      fullCardExpected: "assets/cards/humanum/humanum_eagle_eye_arbalest.png",
-      thumbnailExpected: "assets/thumbnails/humanum/humanum_eagle_eye_arbalest.png"
-    } : null
-  };
-}
-
-function v103ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.103",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    cardPreviewSourceFix: v103Metadata(),
-    artAssetIntegration: typeof v102Metadata === "function" ? v102Metadata() : null,
-    leaderCardDimensions: typeof v101Metadata === "function" ? v101Metadata() : null,
-    stableRebase: typeof v100Metadata === "function" ? v100Metadata() : null,
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v103ExportMatchLog;
 
 (function v103Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -18830,7 +14062,7 @@ exportMatchLog = v103ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v103ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   v103RenderCardPreview();
   setMessage("v0.103 ready: Card Preview source priority fixed and Eagle-Eye Arbalest art path corrected.");
@@ -18838,22 +14070,6 @@ exportMatchLog = v103ExportMatchLog;
 
 
 // ---- v0.104 Art Link Audit / Runtime Asset Normalisation ----
-const V104_ART_LINK_AUDIT = {
-  version: "v0.104",
-  purpose: "Verify and normalise all cards/leaders/building support entries to valid updated art assets.",
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  uiChange: false,
-  artLinkChange: true,
-  sourcePackage: "corn_game_art_assets_complete_v0_101_1"
-};
 
 function v104FolderForAssetId(id, card = null) {
   if (card?.type === "Leader" || id === "humanum_darius" || id === "nereid_leader" || id === "elphin_faelan") return "leaders";
@@ -18920,25 +14136,6 @@ function v104NormalizeRuntimeAssetLinks() {
   return normalized;
 }
 
-function v104ArtLinkMetadata() {
-  const cards = Object.values(window.CARD_DB || {});
-  const leaders = Object.values(window.LEADER_DB || {}).filter(l => ["humanum_darius", "nereid_leader", "elphin_faelan"].includes(l.id));
-  const building = window.BUILDING_ART_DB?.building_encampment;
-  return {
-    ...V104_ART_LINK_AUDIT,
-    cardCount: cards.length,
-    leaderCount: leaders.length,
-    supportBuildingCount: building ? 1 : 0,
-    allRuntimeLinksNormalised: cards.every(c => !!c.vanity?.cardRender?.src && !!c.vanity?.art?.src && !!c.vanity?.thumbnail?.src) &&
-      leaders.every(l => !!l.vanity?.cardRender?.src && !!l.vanity?.art?.src && !!l.vanity?.thumbnail?.src) &&
-      !!building?.runtimeAssetLinksV104,
-    sample: {
-      eagleEyeArbalest: window.CARD_DB?.humanum_eagle_eye_arbalest?.vanity || null,
-      divineBlessingCost: window.CARD_DB?.humanum_divine_blessing?.cost || null,
-      thalassaLeader: window.LEADER_DB?.nereid_leader?.vanity || null
-    }
-  };
-}
 
 const v104PreviousRender = render;
 render = function() {
@@ -18947,45 +14144,6 @@ render = function() {
   return result;
 };
 
-function v104ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.104",
-    turnNumber: state.turnNumber,
-    activePlayer: state.activePlayer,
-    winner: state.winner,
-    artLinkAudit: v104ArtLinkMetadata(),
-    cardPreviewSourceFix: typeof v103Metadata === "function" ? v103Metadata() : null,
-    artIntegration: typeof v102Metadata === "function" ? v102Metadata() : null,
-    leaderCardDimensions: typeof v101Metadata === "function" ? v101Metadata() : null,
-    stableRebase: typeof v100Metadata === "function" ? v100Metadata() : null,
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players,
-    units: state.units,
-    buildings: state.buildings,
-    terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [],
-    visibleLog: state.log,
-    fullLog: state.fullLog || state.log,
-    log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v104ExportMatchLog;
 
 (function v104Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
@@ -18994,84 +14152,20 @@ exportMatchLog = v104ExportMatchLog;
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v104ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.104 ready: all runtime card art links verified and normalised.");
 })();
 
 
 // ---- v0.105 Unique Art Implementation Metadata ----
-const V105_UNIQUE_ART_IMPLEMENTATION = {
-  version: "v0.105",
-  purpose: "Implement audited Art Department unique replacement art package.",
-  sourceArtPackage: "corn_game_art_department_unique_art_v0_105_complete(1).zip",
-  assetChange: true,
-  gameplayChange: false,
-  rulesChange: false,
-  balanceChange: false,
-  deckChange: false,
-  cardIdChange: false,
-  movementChange: false,
-  targetingChange: false,
-  terrainChange: false,
-  botChange: false,
-  updatedCards: [
-    "humanum_field_chaplain", "humanum_oathkeeper", "humanum_eagle_eye_arbalest", "humanum_rallying_standard", "humanum_sunlance_volley",
-    "nereid_floodblade", "nereid_brineblade_rogue", "nereid_undertow_adept", "nereid_mist_veil", "nereid_drowning_grip", "nereid_shoal_skirmisher", "nereid_wavewalker",
-    "elphin_rootling_guard", "elphin_duskleaf_ranger", "elphin_wildwood_sentinel", "elphin_thornsnare", "elphin_moonwell_ward", "elphin_thorn_scout"
-  ],
-  layersUpdated: ["assets/art", "assets/cards", "assets/thumbnails"],
-  auditFiles: ["audit/unique_art_implementation_summary_v0_105.json", "audit/unique_art_implementation_rows_v0_105.csv", "docs/unique_art_implementation_v0_105.html"]
-};
-function v105Metadata() {
-  return {
-    ...V105_UNIQUE_ART_IMPLEMENTATION,
-    divineBlessingCost: window.CARD_DB?.humanum_divine_blessing?.cost || null,
-    sampleLinks: {
-      eagleEyeArbalest: window.CARD_DB?.humanum_eagle_eye_arbalest?.vanity || null,
-      wavewalker: window.CARD_DB?.nereid_wavewalker?.vanity || null,
-      thornScout: window.CARD_DB?.elphin_thorn_scout?.vanity || null
-    }
-  };
-}
-function v105ExportMatchLog() {
-  v062EnsureFullLog?.();
-  const payload = {
-    version: "v0.105", turnNumber: state.turnNumber, activePlayer: state.activePlayer, winner: state.winner,
-    uniqueArtImplementation: v105Metadata(),
-    artLinkAudit: typeof v104ArtLinkMetadata === "function" ? v104ArtLinkMetadata() : null,
-    cardPreviewSourceFix: typeof v103Metadata === "function" ? v103Metadata() : null,
-    artIntegration: typeof v102Metadata === "function" ? v102Metadata() : null,
-    leaderCardDimensions: typeof v101Metadata === "function" ? v101Metadata() : null,
-    stableRebase: typeof v100Metadata === "function" ? v100Metadata() : null,
-    threatPrivacyLeaderPreview: typeof v097Metadata === "function" ? v097Metadata() : null,
-    tileThreatDomFix: typeof v096TileThreatDomFixMetadata === "function" ? v096TileThreatDomFixMetadata() : null,
-    previewFilterLength: typeof v095Metadata === "function" ? v095Metadata() : null,
-    cardPreviewLegacyOverride: typeof v092Metadata === "function" ? v092Metadata() : null,
-    rightRailStability: typeof v089RailStabilityMetadata === "function" ? v089RailStabilityMetadata() : null,
-    inspectorThreatCombatFix: typeof v086InspectorThreatCombatMetadata === "function" ? v086InspectorThreatCombatMetadata() : null,
-    cardArtSanity: typeof v070CardArtSanityMetadata === "function" ? v070CardArtSanityMetadata() : null,
-    threatPreview: typeof v069ThreatPreviewMetadata === "function" ? v069ThreatPreviewMetadata() : null,
-    tileRegistry: typeof v068TileRegistryMetadata === "function" ? v068TileRegistryMetadata() : null,
-    setupDeckUpload: typeof v066SetupDeckUploadMetadata === "function" ? v066SetupDeckUploadMetadata() : null,
-    thalassaSpellveilTest: typeof v065ThalassaSpellveilMetadata === "function" ? v065ThalassaSpellveilMetadata() : null,
-    pinnedLeaderHealthBars: typeof v064LeaderHealthMetadata === "function" ? v064LeaderHealthMetadata() : null,
-    matchSetup: state.matchSetup || v025CurrentMatchConfig || null,
-    players: state.players, units: state.units, buildings: state.buildings, terrain: state.terrain,
-    terrainCounts: typeof terrainCounts === "function" ? terrainCounts() : null,
-    matchAnalytics: typeof v039ComputeAnalytics === "function" ? v039ComputeAnalytics() : null,
-    botWarnings: window.v062BotWarnings || [], visibleLog: state.log, fullLog: state.fullLog || state.log, log: state.fullLog || state.log
-  };
-  downloadText("corn_game_match_log_v0_105.json", JSON.stringify(payload, null, 2));
-}
-exportMatchLog = v105ExportMatchLog;
 (function v105Init() {
   document.title = "The Corn Game — Web Prototype v0.105";
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
     const clone = matchBtn.cloneNode(true);
     matchBtn.parentNode.replaceChild(clone, matchBtn);
-    clone.addEventListener("click", v105ExportMatchLog);
+    clone.addEventListener("click", () => exportMatchLog());
   }
   setMessage("v0.105 ready: audited unique art package implemented.");
 })();
@@ -19300,7 +14394,9 @@ function v110WrapExportMatchLog() {
   if (!previousExport) return;
   exportMatchLog = function() {
     v110RecordPrepAction("EXPORT_MATCH_LOG", { source: "existing-export-button" });
-    return previousExport.apply(this, arguments);
+    // v0.179.1: the old per-version export chain is gone; the match-log export
+    // (match-log.js) is the complete one.
+    return (window.CornMatchLog?.export || previousExport).apply(this, arguments);
   };
   const matchBtn = document.getElementById("exportMatchBtn");
   if (matchBtn) {
