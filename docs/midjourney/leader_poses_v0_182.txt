@@ -44,3 +44,19 @@ dune_yusef_cast | Yusef the Sand Seer, lean grey-bearded desert seer in pale rob
 # three-quarter front view, "never seen from behind", with "back view" in --no.
 # v0.183 test: Darius wind-up frame (sword drawn back over the shoulder, weight on the back foot):
 # job e00fbe68/1, saved as humanum_darius_windup.
+
+# v0.184 wind-up frames (shown for a beat before the attack pose; each sets up that Leader's own move).
+# Same STYLE, --v 7, --oref the Leader's card art, --ow 120. Karzul and Yusef wait until their moves are chosen.
+humanum_seraphine_windup | Seraphine, serene high priestess in white and gold vestments, lifting her sun-disc staff high overhead with both hands, light gathering in the disc, about to bring it down towards the right
+nereid_leader_windup | Thalassa the Tide-Sovereign, sea-queen with a coral crown and a full breastplate of teal scale and coral armour, a fish tail, drawing her golden trident back past her shoulder, body coiled to thrust to the right, water swirling around the prongs
+nereid_ondine_windup | Ondine, Nereid sea-sorceress with hair flowing like currents, in scale and pearl armour, arm drawn back across her body as seawater gathers into a curved crescent blade in her hand, about to fling it to the right
+elphin_nyxa_windup | Nyx'a the Venomweaver, elven poisoner in dark green leather and leaf armour, drawing a dark longbow to full draw aimed to the right, a glowing purple-tipped arrow on the string
+elphin_nyxa_attack (v0.184 redo) | Nyx'a the Venomweaver, elven poisoner in dark green leather and leaf armour, the moment after loosing an arrow from her dark longbow to the right, string still quivering, a purple trail streaking away
+elphin_oakheart_windup | Oakheart the Elder, an ancient walking oak with a bearded bark face, three-quarter front view, crouching and driving his root-fingers into the earth, roots stirring and glowing green at his feet
+sylph_zephyra_windup | Zephyra the Gale Queen, regal Sylph queen with great white wings and a silver circlet, wings flared, arm cocked back as a spiral of wind and feathers gathers around her hand
+sylph_voltaris_windup | Voltaris the Storm Herald, tall Sylph with dark storm-grey wings and glowing gold eyes, lifting his staff skyward, sparks crackling up its length, storm clouds gathering above
+daemon_malgrith_windup | Malgrith the Pyre Priest, gaunt robed daemon priest with coal eyes and ash-grey robes, pulling his chained burning censer back behind him, its flames swelling, embers swirling
+dune_sehkara_windup | Sehkara, Mother of Hydras, regal desert matriarch in gold-scaled robes and a bronze serpent crown, her sand-gold hydra heads rearing back with jaws open, coiled to strike to the right
+# Picked: seraphine 83d3d7c8/0, thalassa 1306c4ad/1, ondine 3d2315d2/2, nyxa windup 3a5a94e4/2, nyxa attack 39887787/1,
+# zephyra 89e52e9a/0 (flipped), voltaris f7e6097a/3 (flipped), malgrith 070691cb/0, sehkara 50203afa/0.
+# Oakheart e608f323: none used (the picks held a bow or showed his back).

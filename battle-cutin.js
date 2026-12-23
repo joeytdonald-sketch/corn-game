@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.183.0";
+  const VERSION = "0.184.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -70,12 +70,17 @@
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
-  const poseOf = (u, kind) => { const id = leaderIdOf(u); return POSED.has(id) ? `assets/art/leaders/poses/${id}_${kind}.webp` : ""; };
+  // Poses repainted after release get a query so the Cloudflare art cache (7 days) serves the new one.
+  const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
+  const poseOf = (u, kind) => { const id = leaderIdOf(u); if (!POSED.has(id)) return ""; const v = REDONE[`${id}_${kind}`]; return `assets/art/leaders/poses/${id}_${kind}.webp${v ? `?v=${v}` : ""}`; };
   // v0.183 test: a wind-up frame (weapon drawn back) shown for a beat before the attack pose, so the
   // strike reads as a movement. Darius only for now; other Leaders strike straight away.
-  const WINDUP = new Set(["humanum_darius"]);
+  const WINDUP = new Set(["humanum_darius", "humanum_seraphine", "nereid_leader", "nereid_ondine", "elphin_nyxa", "sylph_zephyra", "sylph_voltaris", "daemon_malgrith", "dune_sehkara"]);
   const windupOf = (u) => { const id = leaderIdOf(u); return WINDUP.has(id) ? `assets/art/leaders/poses/${id}_windup.webp` : ""; };
   const preload = (u) => { for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src; };
+  // v0.184: Leaders with their own move (leader-strikes.js) play it instead of the strokes below.
+  const strikeOf = (u) => { const id = leaderIdOf(u); return id && window.CornLeaderStrikes?.has(id) ? id : ""; };
+  const centre = (box) => { const r = (box?.querySelector(".bci-frame") || box)?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * .45 } : { x: innerWidth / 2, y: innerHeight / 2 }; };
   // Each signature is a few strokes drawn on a 200 x 200 box over the target.
   const SIG = {
     humanum_darius: ["#ffd75a", ["M24 34 Q118 52 176 172", "M40 30 Q130 60 170 150"]],
@@ -296,13 +301,17 @@
       <div class="bci-skip">Click to skip</div>`;
     await wait(T(380 + 560));
     strikePose(el.querySelector(".bci-a"), ev.caster, "cast");
+    const own = strikeOf(ev.caster);
     if (n) {
-      const beam = document.createElement("div"); beam.className = "bci-beam"; beam.style.setProperty("--col", fx.col); beam.style.setProperty("--glow", fx.glow); el.appendChild(beam);
-      await wait(T(260));
+      if (own) await wait(window.CornLeaderStrikes.play(el, own, centre(el.querySelector(".bci-a")), centre(el.querySelector(".bci-tg")), k));
+      else {
+        const beam = document.createElement("div"); beam.className = "bci-beam"; beam.style.setProperty("--col", fx.col); beam.style.setProperty("--glow", fx.glow); el.appendChild(beam);
+        await wait(T(260));
+      }
       const panels = [...el.querySelectorAll(".bci-tg .bci-side")];
       const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", "80%"); el.appendChild(flash);
       el.appendChild(burst("80%", fx, 22 + n * 6));
-      { const sig = signature(ev.caster, "80%", false); if (sig) el.appendChild(sig); }
+      if (!own) { const sig = signature(ev.caster, "80%", false); if (sig) el.appendChild(sig); }
       shown.forEach((t, i) => {
         const p = panels[i]; if (!p) return;
         if (t.dmg > 0) { p.classList.remove("hit"); void p.offsetWidth; p.classList.add("hit"); }
@@ -322,6 +331,7 @@
     } else {
       // A spell on the land (terrain, a trap, a ward): a wash of its colour sweeps across.
       const sw = document.createElement("div"); sw.className = "bci-sweep"; sw.style.setProperty("--glow", fx.glow); el.appendChild(sw);
+      // (no Leader move here: with no target it would cover the spell card)
       el.appendChild(burst("50%", fx, 30));
       { const sig = signature(ev.caster, "50%", false); if (sig) el.appendChild(sig); }
       await wait(T(1100));
@@ -349,11 +359,14 @@
       const striker = from === A ? ev.a : ev.d;
       if (windupOf(striker)) { strikePose(from, striker, "windup"); from.classList.add("windup"); await wait(T(230)); from.classList.remove("windup"); }
       strikePose(from, striker, "attack");
+      // v0.184: a Leader with their own move plays it; the blow lands when the move says so.
+      const own = strikeOf(striker);
+      const lead = own ? window.CornLeaderStrikes.play(el, own, centre(from), centre(to), k) : 0;
       from.classList.add(from === A ? "lunge-r" : "lunge-l");
-      await wait(T(300));
+      await wait(own ? Math.max(T(200), lead) : T(300));
       const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", toX); el.appendChild(flash);
       el.appendChild(burst(toX, fx, dmg > 0 ? 26 + Math.min(4, dmg) * 6 : 10));
-      const sig = signature(from === A ? ev.a : ev.d, toX, from !== A); if (sig) el.appendChild(sig);
+      if (!own) { const sig = signature(striker, toX, from !== A); if (sig) el.appendChild(sig); }
       to.classList.remove("hit"); void to.offsetWidth; to.classList.add("hit");
       const num = document.createElement("div");
       num.className = `bci-num${dmg > 0 ? "" : " zero"}`;

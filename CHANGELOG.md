@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.184.0: Leader strikes
+
+- **Every Leader has their own move in the battle close-ups** (new `leader-strikes.js`, drawn on a canvas over the close-up, scaled to the close-up speed setting):
+  - Darius: a great golden arc cut with trailing sparks.
+  - Seraphine: light gathers at her staff, a beam lances to the target, a sunburst blooms.
+  - Thalassa: the trident drives forward, tines strike, water bursts out.
+  - Ondine: a crescent blade of water flies across and slices the target.
+  - Nyx'a: an arrow streaks across and the wound bubbles with purple poison.
+  - Oakheart: roots crawl along the ground to the other portrait, then thorned vines stab up through it.
+  - Zephyra: "a thousand cuts": the wind slashes the target over and over.
+  - Voltaris: his staff crackles, the sky darkens, lightning strikes the target three times.
+  - Malgrith: a tide of flame creeps across, swirls in, and explodes.
+  - Sehkara: a sand-gold serpent lunges out, jaws wide, and bites.
+  - Karzul and Yusef keep their strokes until their moves are chosen.
+- The damage number and flash now wait for the move to land (the arrow to arrive, the roots to reach the target).
+- Moves play on counter-attacks (mirrored) and on spells with targets; a spell with no target keeps its colour sweep so the card stays readable.
+- Wind-up frames (Midjourney) for Seraphine, Thalassa, Ondine, Nyx'a, Zephyra, Voltaris, Malgrith and Sehkara, shown for a beat before the strike (Darius had his in v0.183). Oakheart's came out holding a bow, so he has none yet.
+- Nyx'a's attack pose redone with her longbow to match her arrow.
+- Repainted poses get a version query so the 7-day art cache serves the new picture.
+
 ## v0.183.0 — A bolder bot, a fairer Heartland, and a run-playing test
 
 - **The bot presses an attack.** It counted Health the same on both sides, so an even trade scored
