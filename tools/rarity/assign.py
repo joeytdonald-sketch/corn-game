@@ -1,8 +1,10 @@
 import json, os, csv, sys
 c = json.load(open(sys.argv[1]))
-LEG = {"Legion's March","Judgement of Dawn","Excalibur","Grand Paladin",
- "Call of the Old God","Ancient Kraken","Leviathan of the Deep",
- "The World Tree Awakens","Wrath of the Wildwood","Elder Ironbark","Heart of the World Tree",
+# Starter-deck cards are capped at Renowned (user, 2026-12-23): new players get them free and untradeable,
+# so packs keep the chase cards. Legendary refills: Saint of the Last Vigil, Royal Execution, Reef Colossus, Widow Queen.
+LEG = {"Legion's March","Saint of the Last Vigil","Royal Execution","Grand Paladin",
+ "Call of the Old God","Ancient Kraken","Reef Colossus",
+ "The World Tree Awakens","Widow Queen","Elder Ironbark","Heart of the World Tree",
  "The Burning Pact","Conflagration","Pit Fiend","Elder of the Pyre",
  "Heaven's Wrath","Storm Front","Storm Titan","Thunderbird Matriarch",
  "The Desert Reclaims","Great Sandstorm","Elder Sand Wyrm","Hydra Tyrant"}
@@ -10,13 +12,15 @@ FOLD = {"Humanum":"humanum","Nereids":"nereids","Elphin":"elphin","Daemons":"dae
 out = []
 for f in ["Humanum","Nereids","Elphin","Daemons","Sylphs","Duneborn","Neutral"]:
     xs = sorted([x for x in c if x['f']==f], key=lambda x: -x['score'])
-    rest = [x for x in xs if x['name'] not in LEG]
+    nf, nr = round(.16 * len(xs)), round(.30 * len(xs))
+    top = [x for x in xs if x['name'] not in LEG and not x['starter']][:nf]
+    rest = [x for x in xs if x['name'] not in LEG and x not in top]
     for x in xs:
+        assert not (x['name'] in LEG and x['starter']), x['name']
         if x['name'] in LEG: r = "legendary"
+        elif x in top: r = "fabled"
         else:
-            i = rest.index(x)
-            nf, nr = round(.16 * len(xs)), round(.30 * len(xs))
-            r = "fabled" if i < nf else "renowned" if i < nf + nr else "common"
+            r = "renowned" if rest.index(x) < nr else "common"
         if f == "Neutral": r = "common"
         why = []
         if x['saga']: why.append("Saga")

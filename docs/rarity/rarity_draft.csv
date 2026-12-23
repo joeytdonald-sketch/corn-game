@@ -9,13 +9,13 @@ Daemons,fabled,Elder of Ash,Unit,5,,4,10.25,daemon_elder_of_ash,Elder Demon. Fla
 Daemons,fabled,Magma Titan,Unit,8,,3,10.18,daemon_magma_titan,Flameborn. Armour (1). Kindle. Move 1. Recycle (1).
 Daemons,fabled,Elder of Brimstone,Unit,6,,4,10.07,daemon_elder_of_brimstone,Elder Demon. Hellgate: may be played on any empty tile ringed by Flame. Flameborn.
 Daemons,fabled,Elder of Cinders,Unit,5,,4,9.05,daemon_elder_of_cinders,Elder Demon. Kindle: sets its tile aflame when played. Flameborn: heals in Flame.
-Daemons,fabled,Infernal Martyr,Unit,4,yes,1,8.14,daemon_infernal_martyr,"Last Wish: deal 2 damage to each enemy next to it, and set its tile and every tile next to it aflame."
-Daemons,fabled,Rain of Cinders,Spell,5,yes,3,7.98,daemon_rain_of_cinders,Deal 2 damage to target enemy and each enemy next to it. Set their tiles aflame.
 Daemons,fabled,Elder of Embers,Unit,5,,4,7.52,daemon_elder_of_embers,Elder Demon. Ignite. Move 3.
 Daemons,fabled,Obsidian Golem,Unit,6,,2,7.37,daemon_obsidian_golem,Flameborn. Armour (2). Move 1.
+Daemons,fabled,Doom Harbinger,Unit,5,,2,6.46,daemon_doom_harbinger,Last Wish: deal 3 damage to each enemy next to it.
+Daemons,fabled,Inferno Drake,Unit,5,,2,6.28,daemon_inferno_drake,Ignite. Flameborn. Move 3.
+Daemons,renowned,Infernal Martyr,Unit,4,yes,1,8.14,daemon_infernal_martyr,"Last Wish: deal 2 damage to each enemy next to it, and set its tile and every tile next to it aflame."
+Daemons,renowned,Rain of Cinders,Spell,5,yes,3,7.98,daemon_rain_of_cinders,Deal 2 damage to target enemy and each enemy next to it. Set their tiles aflame.
 Daemons,renowned,Abyssal Pyrelord,Unit,6,yes,1,7.1,daemon_abyssal_pyrelord,Flameborn. Ignite.
-Daemons,renowned,Doom Harbinger,Unit,5,,2,6.46,daemon_doom_harbinger,Last Wish: deal 3 damage to each enemy next to it.
-Daemons,renowned,Inferno Drake,Unit,5,,2,6.28,daemon_inferno_drake,Ignite. Flameborn. Move 3.
 Daemons,renowned,Molten Warden,Unit,5,yes,1,6.19,daemon_molten_warden,Armour (1). Flameborn.
 Daemons,renowned,Swarm of Embers,Spell,3,,1,5.98,daemon_swarm_of_embers,Deal 1 damage to target enemy and each enemy next to it. Set their tiles aflame.
 Daemons,renowned,Imp Matron,Unit,4,,3,5.97,daemon_imp_matron,Taunt. Last Wish: deal 1 damage to each enemy next to it.
@@ -75,8 +75,8 @@ Duneborn,fabled,Tomb Keeper,Unit,5,,1,8.21,dune_tomb_keeper,"Taunt. Deathsand: w
 Duneborn,fabled,Hydra Queen's Clutch,Spell,4,,1,7.58,dune_hydra_queens_clutch,"Target your Leader. 2 Hydra Hatchlings hatch on empty tiles next to it, or 3 if your Leader stands on Sand."
 Duneborn,fabled,Wind-Carved Sentinel,Unit,4,,1,6.74,dune_wind_carved_sentinel,"Erode. Windworn: on Sand, it takes 1 less damage from everything. Sandbound."
 Duneborn,fabled,Drought,Spell,4,,1,6.69,dune_drought,Range 3. Each Water and Flood tile within 2 of target tile becomes Sand. Each enemy on one of those tiles takes 2 damage.
-Duneborn,fabled,Burrowing Wyrm,Unit,5,yes,1,6.61,dune_burrowing_wyrm,Burrow. Erode. Sandbound.
-Duneborn,renowned,Quicksand Lurker,Unit,4,,1,6.59,dune_quicksand_lurker,Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.
+Duneborn,fabled,Quicksand Lurker,Unit,4,,1,6.59,dune_quicksand_lurker,Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.
+Duneborn,renowned,Burrowing Wyrm,Unit,5,yes,1,6.61,dune_burrowing_wyrm,Burrow. Erode. Sandbound.
 Duneborn,renowned,Oasis Lost,Spell,3,yes,1,6.53,dune_oasis_lost,"Deal 3 damage to target enemy. If it stands on Water or Flood, deal 5 instead and that tile becomes Sand."
 Duneborn,renowned,Glasswright,Unit,3,,1,6.46,dune_glasswright,"Glassmaker: when played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. Sandbound."
 Duneborn,renowned,Sandstalker,Unit,2,,1,6.45,dune_sandstalker,"Burrow. Reburrow: when its attack destroys a Unit, it sinks back under the Sand at once. Sandbound."
@@ -123,23 +123,23 @@ Duneborn,common,Salt Flats Nomad,Unit,1,,1,2.09,dune_salt_flats_nomad,Move 3. No
 Duneborn,common,Dune Skitter,Unit,1,yes,2,2.08,dune_skitter,Erode. Sandbound.
 Duneborn,common,Desertify,Spell,1,yes,2,2.04,dune_desertify,Range 2. Target tile becomes Sand. Draw a card.
 Elphin,legendary,The World Tree Awakens,Spell,10,,4,20.93,elphin_the_world_tree_awakens,"Saga. Finisher. Needs 30% of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible. Recycle (1)."
-Elphin,legendary,Wrath of the Wildwood,Spell,6,yes,3,16.42,elphin_wrath_of_the_wildwood,Saga. Deal 2 damage and Root (1) to target enemy and each enemy next to it.
 Elphin,legendary,Elder Ironbark,Unit,7,,3,11.19,elphin_elder_ironbark,Taunt. Armour (2). Strain: you may pay 2 less; then start your next turn with 2 less Mana. Recycle (1).
 Elphin,legendary,Heart of the World Tree,Unit,7,,2,11.02,elphin_heart_of_the_world_tree,Taunt. Armour (1). Verdant (2). Overgrowth. Move 1. Recycle (1).
-Elphin,fabled,Heartwood Colossus,Unit,6,yes,1,8.41,elphin_heartwood_colossus,Armour (1). Forestwalk.
-Elphin,fabled,Widow Queen,Unit,6,,1,8.41,elphin_widow_queen,Ranged (2). Poison (2).
+Elphin,legendary,Widow Queen,Unit,6,,1,8.41,elphin_widow_queen,Ranged (2). Poison (2).
 Elphin,fabled,Huntmaster of the Wilds,Unit,5,,2,8.18,elphin_huntmaster,Ranged (2). Forestwalk. Cloak (1). Move 3.
 Elphin,fabled,Plague Bloom,Spell,5,,1,8.07,elphin_plague_bloom,"Deal 1 damage and Poison (1) to target enemy and each enemy next to it: 1 damage at the start of each of their owner's turns, for 2 turns."
-Elphin,fabled,Ancient Treant,Unit,5,yes,1,7.3,elphin_ancient_treant,Taunt. Armour (1).
 Elphin,fabled,Deathbloom,Spell,4,,1,6.87,elphin_deathbloom,"Target an enemy Unit. Deal 2 damage. If it is Poisoned, destroy it instead."
 Elphin,fabled,Bramble Hulk,Unit,5,,1,6.74,elphin_bramble_hulk,Taunt. Thorns (1). Verdant (2).
 Elphin,fabled,Starfall Archer,Unit,6,,2,6.59,elphin_starfall_archer,Ranged (3).
 Elphin,fabled,Nightblade Huntress,Unit,5,,2,6.43,elphin_nightblade_huntress,Forestwalk. First Strike. Move 3.
 Elphin,fabled,Deathcap Lurker,Unit,5,,1,6.19,elphin_deathcap_lurker,Poison (2). Cloak (1).
+Elphin,fabled,Ironroot Sentinel,Unit,4,,2,5.67,elphin_ironroot_sentinel,Taunt. Forestwalk. Seedfall.
+Elphin,fabled,Entangling Grove,Spell,4,,1,5.53,elphin_entangling_grove,Deal 1 damage and Root (1) to target enemy and each enemy next to it.
+Elphin,fabled,Strike from the Leaves,Spell,3,,2,5.49,elphin_strike_from_the_leaves,"Deal 1 damage, or 4 if the target is in or next to Forest."
+Elphin,renowned,Wrath of the Wildwood,Spell,6,yes,3,16.42,elphin_wrath_of_the_wildwood,Saga. Deal 2 damage and Root (1) to target enemy and each enemy next to it.
+Elphin,renowned,Heartwood Colossus,Unit,6,yes,1,8.41,elphin_heartwood_colossus,Armour (1). Forestwalk.
+Elphin,renowned,Ancient Treant,Unit,5,yes,1,7.3,elphin_ancient_treant,Taunt. Armour (1).
 Elphin,renowned,Wildwood Sentinel,Unit,4,yes,2,5.72,elphin_wildwood_sentinel,Taunt. Armour (1). Forestwalk.
-Elphin,renowned,Ironroot Sentinel,Unit,4,,2,5.67,elphin_ironroot_sentinel,Taunt. Forestwalk. Seedfall.
-Elphin,renowned,Entangling Grove,Spell,4,,1,5.53,elphin_entangling_grove,Deal 1 damage and Root (1) to target enemy and each enemy next to it.
-Elphin,renowned,Strike from the Leaves,Spell,3,,2,5.49,elphin_strike_from_the_leaves,"Deal 1 damage, or 4 if the target is in or next to Forest."
 Elphin,renowned,Mistwalker,Unit,2,,2,5.34,elphin_mistwalker,Forestwalk. Cloak (1). Move 3. Rootgate: may be played on any empty Forest tile within 2 of your Units.
 Elphin,renowned,Sporemother,Unit,4,,2,5.3,elphin_sporemother,Poison (1). Sporeburst (2).
 Elphin,renowned,Moonlit Volley,Spell,4,,1,5.24,elphin_moonlit_volley,Deal 1 damage to target enemy and each enemy next to it.
@@ -185,25 +185,25 @@ Elphin,common,Thorn Scout,Unit,1,yes,1,1.59,elphin_thorn_scout,Forestwalk.
 Elphin,common,Leafshot Novice,Unit,1,,1,1.59,elphin_leafshot_novice,Ranged (2).
 Elphin,common,Nettle Sprite,Unit,1,,1,1.59,elphin_nettle_sprite,Poison (1).
 Humanum,legendary,Legion's March,Spell,6,,4,20.53,humanum_legions_march,"Saga. Finisher. Target an allied Unit in a group of 4 or more of your Units standing together, and choose a direction. The group forms a line through it and marches up to 3 hexes that way as one, ignoring terrain. Enemy Units in its path are pushed back ahead of it, 1 hex per step, and dealt 1 damage (once each). The line stops at an enemy that can't be pushed. The line gains Armour (1) until your next turn; its Units keep their AP and attacks."
-Humanum,legendary,Judgement of Dawn,Spell,6,yes,0,16.13,humanum_judgement_of_dawn,Saga. Deal 2 damage to target enemy and each enemy next to it.
-Humanum,legendary,Excalibur,Artifact,10,yes,0,13.76,humanum_excalibur,"Equipped Unit gains Cleave, Pierce (1), and First Strike. Recycle (1)."
 Humanum,legendary,Grand Paladin,Unit,7,,3,11.78,humanum_grand_paladin,Shield. Cleave. First Strike. Strain: you may pay 2 less; then start your next turn with 2 less Mana. Recycle (1).
+Humanum,legendary,Royal Execution,Spell,5,,2,8.84,humanum_royal_execution,"Target an enemy Unit. Deal 3 damage. If it is next to 2 or more of your Units (your Leader counts), destroy it instead."
+Humanum,legendary,Saint of the Last Vigil,Unit,6,,1,8.5,humanum_saint_of_the_vigil,Slayer: Heal (2). Mend (2).
 Humanum,fabled,Templar of the Dawn,Unit,5,,1,9.67,humanum_templar,"Shield. Slayer: Heal (2). Holyfire: when healed, deals that much damage to an enemy within 2 that you choose."
-Humanum,fabled,Royal Execution,Spell,5,,2,8.84,humanum_royal_execution,"Target an enemy Unit. Deal 3 damage. If it is next to 2 or more of your Units (your Leader counts), destroy it instead."
-Humanum,fabled,Saint of the Last Vigil,Unit,6,,1,8.5,humanum_saint_of_the_vigil,Slayer: Heal (2). Mend (2).
-Humanum,fabled,Lionheart Champion,Unit,6,yes,2,8.23,humanum_lionheart_champion,Shield. Cleave.
 Humanum,fabled,Standard of the Dawn,Artifact,4,,1,7.73,humanum_standard_of_dawn,Equipped Unit gains +1 Health and Aura (1): allied Units gain Shield.
 Humanum,fabled,Rain of Steel,Spell,5,,1,7.44,humanum_rain_of_steel,Deal 2 damage to target enemy and each enemy next to it.
-Humanum,fabled,Royal Commander,Unit,4,yes,2,6.94,humanum_royal_commander,Aura (1): allied Units gain Shield. Armour (1).
-Humanum,fabled,Bastion Knight,Unit,5,yes,1,6.63,humanum_bastion_knight,Shield. Taunt. Armour (1).
 Humanum,fabled,Hymn of Renewal,Spell,4,,1,6.58,humanum_hymn_of_renewal,Heal (3) target allied Unit and each of your Units next to it.
 Humanum,fabled,Hail of Arrows,Spell,4,,1,6.44,humanum_hail_of_arrows,Deal 1 damage to target enemy and each enemy next to it.
 Humanum,fabled,Siege Ballista,Unit,5,,2,6.39,humanum_ballista,Ranged (2). Pierce (1). Move 1.
-Humanum,renowned,Knight-Commander,Unit,4,,2,6.32,humanum_knight_commander,Shield. Warcry (1).
-Humanum,renowned,Destrier Lancer,Unit,5,,2,6.32,humanum_destrier_lancer,Haste. First Strike. Move 3.
-Humanum,renowned,Muster the Levy,Spell,2,,1,6.24,humanum_muster_the_levy,Two Militia (1/2) appear next to target allied Unit. The game places them on the first empty tiles around it; you don't choose the tiles.
-Humanum,renowned,Iron Centurion,Unit,5,,1,6.12,humanum_iron_centurion,Shield. Warcry (1).
-Humanum,renowned,Tower Warden,Unit,5,,1,6.1,humanum_tower_warden,Taunt. Armour (1).
+Humanum,fabled,Knight-Commander,Unit,4,,2,6.32,humanum_knight_commander,Shield. Warcry (1).
+Humanum,fabled,Destrier Lancer,Unit,5,,2,6.32,humanum_destrier_lancer,Haste. First Strike. Move 3.
+Humanum,fabled,Muster the Levy,Spell,2,,1,6.24,humanum_muster_the_levy,Two Militia (1/2) appear next to target allied Unit. The game places them on the first empty tiles around it; you don't choose the tiles.
+Humanum,fabled,Iron Centurion,Unit,5,,1,6.12,humanum_iron_centurion,Shield. Warcry (1).
+Humanum,fabled,Tower Warden,Unit,5,,1,6.1,humanum_tower_warden,Taunt. Armour (1).
+Humanum,renowned,Judgement of Dawn,Spell,6,yes,0,16.13,humanum_judgement_of_dawn,Saga. Deal 2 damage to target enemy and each enemy next to it.
+Humanum,renowned,Excalibur,Artifact,10,yes,0,13.76,humanum_excalibur,"Equipped Unit gains Cleave, Pierce (1), and First Strike. Recycle (1)."
+Humanum,renowned,Lionheart Champion,Unit,6,yes,2,8.23,humanum_lionheart_champion,Shield. Cleave.
+Humanum,renowned,Royal Commander,Unit,4,yes,2,6.94,humanum_royal_commander,Aura (1): allied Units gain Shield. Armour (1).
+Humanum,renowned,Bastion Knight,Unit,5,yes,1,6.63,humanum_bastion_knight,Shield. Taunt. Armour (1).
 Humanum,renowned,Royal Plate,Artifact,4,,1,6.0,humanum_royal_plate,Equipped Unit gains +2 Health and Armour (1).
 Humanum,renowned,Shieldmaster,Unit,3,,1,5.95,humanum_shieldmaster,"Taunt. Rally: when played, an adjacent ally may give up its AP this turn. If one does, Shieldmaster gains Armour (2)."
 Humanum,renowned,Paladin,Unit,3,yes,1,5.94,humanum_paladin,"Slayer: Heal (2). Holyfire: when healed, deals that much damage to an enemy within 2 that you choose."
@@ -255,11 +255,9 @@ Humanum,common,Shieldwall Recruit,Unit,1,,1,1.51,humanum_shieldwall_recruit,Shie
 Humanum,common,Purifying Light,Spell,1,,1,1.4,humanum_purifying_light,Cleanse. Heal (1).
 Nereids,legendary,Call of the Old God,Spell,10,,4,22.17,nereid_call_of_the_old_god,"Saga. Finisher. Needs half the board to be Water or Flood. Summon the Old God on an empty tile within 2 of target ally, on water if possible. Recycle (1)."
 Nereids,legendary,Ancient Kraken,Unit,7,,2,11.32,nereid_ancient_kraken,Waterwalk. Tidemend (2). Strain: you may pay 2 less; then start your next turn with 2 less Mana. Recycle (1).
-Nereids,legendary,Leviathan of the Deep,Unit,6,yes,2,8.43,nereid_leviathan,Waterwalk. Tidemend (2).
-Nereids,fabled,Reef Colossus,Unit,6,,4,8.94,nereid_reef_colossus,Waterwalk. Taunt. Tidemend (2).
+Nereids,legendary,Reef Colossus,Unit,6,,4,8.94,nereid_reef_colossus,Waterwalk. Taunt. Tidemend (2).
 Nereids,fabled,Call of the Deep,Spell,5,,1,7.58,nereid_call_of_the_deep,Heal (4). Target allied Unit gains +1 Attack and Tidemend (1).
 Nereids,fabled,Maelstrom Caller,Unit,5,,1,7.24,nereid_maelstrom_caller,Waterwalk. Ranged (2). Reactive. Drag.
-Nereids,fabled,Maelstrom,Spell,5,yes,3,7.09,nereid_maelstrom,Deal 2 damage and Stun (1) to target enemy and each enemy next to it. Flood the target's tile.
 Nereids,fabled,Drag Under,Spell,4,,2,7.07,nereid_drag_under,"Target an enemy Unit. Deal 3 damage. If it is on Water or Flood, destroy it instead."
 Nereids,fabled,The Sea Remembers,Spell,5,,4,6.91,nereid_the_sea_remembers,Flood the 8 tiles next to Water or Flood that are nearest target ally (not Mountains).
 Nereids,fabled,Abyssal Assassin,Unit,5,,1,6.85,nereid_abyssal_assassin,Waterwalk. Poison (2). Submerge (1).
@@ -267,8 +265,10 @@ Nereids,fabled,Rising Tide,Spell,4,,4,6.82,nereid_rising_tide,Range 3. Flood tar
 Nereids,fabled,Wreck Siren,Unit,4,,2,6.47,nereid_wreck_siren,Waterwalk. Ranged (2). Poison (1). Submerge (1).
 Nereids,fabled,Tidebreaker,Unit,5,,1,6.17,nereid_tidebreaker,Waterwalk. Floodwalk.
 Nereids,fabled,Tidal Lancer,Unit,4,,1,5.94,nereid_tidal_lancer,Waterwalk. Floodwalk. Tidebound. Move 3.
-Nereids,renowned,Deluge Priestess,Unit,3,,4,5.94,nereid_deluge_priestess,"Waterwalk. Wellspring. Tideflow: at the start of your turn, Flood a tile next to her."
-Nereids,renowned,Brine Serpent,Unit,4,,2,5.83,nereid_brine_serpent,Waterwalk. Tidebound. Tidemend (1).
+Nereids,fabled,Deluge Priestess,Unit,3,,4,5.94,nereid_deluge_priestess,"Waterwalk. Wellspring. Tideflow: at the start of your turn, Flood a tile next to her."
+Nereids,fabled,Brine Serpent,Unit,4,,2,5.83,nereid_brine_serpent,Waterwalk. Tidebound. Tidemend (1).
+Nereids,renowned,Leviathan of the Deep,Unit,6,yes,2,8.43,nereid_leviathan,Waterwalk. Tidemend (2).
+Nereids,renowned,Maelstrom,Spell,5,yes,3,7.09,nereid_maelstrom,Deal 2 damage and Stun (1) to target enemy and each enemy next to it. Flood the target's tile.
 Nereids,renowned,Current Warden,Unit,4,,1,5.65,nereid_current_warden,Waterwalk. Reactive. Taunt.
 Nereids,renowned,Siren of Silence,Unit,3,,2,5.39,nereid_siren_silence,Waterwalk. Ranged (2).
 Nereids,renowned,Water Wraith,Unit,4,yes,4,5.32,nereid_water_wraith,Waterwalk. Absorb: 3 damage.
@@ -329,12 +329,12 @@ Sylphs,legendary,Thunderbird Matriarch,Unit,6,,1,8.5,sylph_thunderbird_matriarch
 Sylphs,fabled,Thunderpeak Colossus,Unit,5,,3,8.58,sylph_thunderpeak_colossus,Flying. Armour (1). Perch. Cragcall. Move 1.
 Sylphs,fabled,Eye of the Storm,Spell,5,,2,7.44,sylph_eye_of_the_storm,Deal 2 damage to target enemy and each enemy next to it.
 Sylphs,fabled,Hurricane Djinn,Unit,6,,3,7.26,sylph_hurricane_djinn,Flying. Gust (2). Move 3.
-Sylphs,fabled,Great Roc,Unit,6,yes,2,7.26,sylph_great_roc,Flying. Gust (2). Move 3.
 Sylphs,fabled,Second Wind,Spell,4,,1,6.76,sylph_second_wind,Return the most expensive Unit that costs 4 or less from your graveyard to play on an empty tile next to target allied Unit.
 Sylphs,fabled,Eyrie Sniper,Unit,5,,2,6.63,sylph_eyrie_sniper,Ranged (3). Flying. Perch.
 Sylphs,fabled,Galeforce,Spell,4,,1,6.62,sylph_galeforce,Blow target enemy and each enemy next to it 1 tile straight away from the caster. A blow for each that hits something.
 Sylphs,fabled,Peak Warden,Unit,4,,2,6.31,sylph_peak_warden,Flying. Taunt. Armour (1). Perch. Move 1.
-Sylphs,renowned,Skyfall,Spell,4,,1,6.24,sylph_skyfall,"Target an enemy Unit. Deal 4 damage, then blow it 1 tile straight away (a blow if it hits something)."
+Sylphs,fabled,Skyfall,Spell,4,,1,6.24,sylph_skyfall,"Target an enemy Unit. Deal 4 damage, then blow it 1 tile straight away (a blow if it hits something)."
+Sylphs,renowned,Great Roc,Unit,6,yes,2,7.26,sylph_great_roc,Flying. Gust (2). Move 3.
 Sylphs,renowned,Cyclone Elemental,Unit,5,,1,6.12,sylph_cyclone_elemental,Reactive. Gust (2).
 Sylphs,renowned,Swooping Harrier,Unit,4,,3,5.92,sylph_swooping_harrier,Flying. First Strike. Gust (1). Move 3.
 Sylphs,renowned,Tempest Mage,Unit,4,yes,1,5.85,sylph_tempest_mage,Ranged (2). Static (1). Conduit (1).
