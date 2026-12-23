@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.177.0";
+  const VERSION = "0.182.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -63,6 +63,47 @@
   };
   const fxOf = (u) => FX[factionOf(u)] || FX.Humanum;
 
+  // ---- v0.182: Leader poses and signature strikes ------------------------------------------------
+  // The 12 Leaders in use each have two painted poses (assets/art/leaders/poses/<id>_attack|cast),
+  // facing right. A Leader's panel opens on their usual painting and switches to the pose as they
+  // strike or cast (mirrored when they stand on the right), and their own effect lands on the target.
+  // (Voltaris, Sehkara and Yusef join when their poses are painted; their signatures already play.)
+  const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra"]);
+  const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
+  const poseOf = (u, kind) => { const id = leaderIdOf(u); return POSED.has(id) ? `assets/art/leaders/poses/${id}_${kind}.webp` : ""; };
+  // Each signature is a few strokes drawn on a 200 x 200 box over the target.
+  const SIG = {
+    humanum_darius: ["#ffd75a", ["M24 34 Q118 52 176 172", "M40 30 Q130 60 170 150"]],
+    humanum_seraphine: ["#fff0b0", Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `M${100 + Math.cos(a) * 26} ${100 + Math.sin(a) * 26} L${(100 + Math.cos(a) * 92).toFixed(1)} ${(100 + Math.sin(a) * 92).toFixed(1)}`; }).concat(["M100 62 A38 38 0 1 1 99.9 62"])],
+    elphin_oakheart: ["#8fe070", 14, ["M30 200 L44 150 L36 110 L52 60", "M80 200 L92 140 L80 96 L98 40", "M130 200 L118 150 L132 100 L120 50", "M172 200 L160 160 L170 120 L156 80"]],
+    elphin_nyxa: ["#7dff6a", ["M36 36 L164 164", "M164 36 L36 164", "M60 30 Q100 110 140 30"]],
+    nereid_leader: ["#7fe3ff", ["M6 160 C50 60 130 30 192 92 C150 70 118 100 132 140", "M10 180 C70 120 140 120 196 160"]],
+    nereid_ondine: ["#5fd0e6", ["M100 100 m0 -8 a8 8 0 1 1 -1 0 m1 -20 a28 28 0 1 1 -1 0 m1 -22 a50 50 0 1 1 -1 0 m1 -24 a74 74 0 1 1 -1 0"]],
+    daemon_malgrith: ["#ff8a2a", ["M14 168 Q100 -10 186 168", "M40 170 Q100 40 160 170"]],
+    daemon_karzul: ["#ff5a1a", Array.from({ length: 7 }, (_, i) => { const a = Math.PI * (1.1 + i * 0.13); return `M100 190 Q${(100 + Math.cos(a) * 60).toFixed(1)} ${(190 + Math.sin(a) * 110).toFixed(1)} ${(100 + Math.cos(a) * 120).toFixed(1)} ${(190 + Math.sin(a) * 150).toFixed(1)}`; }), 18],
+    sylph_zephyra: ["#ece4ff", ["M4 70 C60 40 120 100 196 60", "M4 110 C60 80 120 140 196 100", "M4 150 C60 120 120 180 196 140"]],
+    sylph_voltaris: ["#e2d4ff", ["M118 0 L84 76 L122 86 L70 200", "M150 10 L130 60 L152 66 L124 130"]],
+    dune_sehkara: ["#f0c060", ["M10 40 Q110 40 150 90", "M10 100 Q110 100 160 110", "M10 160 Q110 160 150 130"]],
+    dune_yusef: ["#ffd27a", ["M100 20 A80 80 0 1 1 99.9 20", "M100 30 L160 135 L40 135 Z", "M100 170 L40 65 L160 65 Z"]]
+  };
+  function signature(u, x, mirror) {
+    const sig0 = SIG[leaderIdOf(u)];
+    if (!sig0) return null;
+    const paths = sig0.find(Array.isArray), width = sig0.find((v) => typeof v === "number") || 9, sig = [sig0[0], paths];
+    const el = document.createElement("div");
+    el.className = "bci-sig";
+    el.style.left = x; el.style.setProperty("--col", sig[0]); el.style.setProperty("--w", width);
+    el.innerHTML = `<svg viewBox="0 0 200 200" style="${mirror ? "transform:scaleX(-1)" : ""}">${sig[1].map((d, i) => `<path pathLength="1" d="${d}" style="animation-delay:${i * 40}ms"/><path class="core" pathLength="1" d="${d}" style="animation-delay:${i * 40}ms"/>`).join("")}</svg>`;
+    return el;
+  }
+  function strikePose(panel, u, kind) {
+    const src = poseOf(u, kind), img = panel?.querySelector(".bci-pose");
+    if (!src || !img) return;
+    img.src = src;
+    panel.classList.add("posed");
+  }
+
   function installStyles() {
     if (document.getElementById("bciStyles")) return;
     const s = document.createElement("style");
@@ -80,6 +121,16 @@
       #bciLayer .bci-frame { position: absolute; inset: 0; border-radius: 10px; overflow: hidden; background: #120c07;
         border: 3px solid var(--col); box-shadow: 0 0 0 2px rgba(0,0,0,.8), 0 0 38px var(--glow), 0 18px 40px rgba(0,0,0,.7); }
       #bciLayer .bci-frame img { width: 100%; height: 100%; object-fit: cover; object-position: center 22%; display: block; }
+      #bciLayer .bci-frame img.bci-pose { position: absolute; inset: 0; opacity: 0; object-position: center 18%; transition: opacity .12s ease-out; }
+      #bciLayer .bci-d .bci-frame img.bci-pose { transform: scaleX(-1); }
+      #bciLayer .posed .bci-frame img.bci-pose { opacity: 1; }
+      #bciLayer .bci-sig { position: absolute; z-index: 6; top: 50%; width: min(30vw, 380px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
+      #bciLayer .bci-sig svg { width: 100%; height: 100%; overflow: visible; }
+      #bciLayer .bci-sig path { fill: none; stroke: var(--col); stroke-width: var(--w, 9); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+        filter: drop-shadow(0 0 10px var(--col)); animation: bci-draw .3s cubic-bezier(.3,.7,.3,1) forwards, bci-sigout .5s ease-in .55s forwards; }
+      #bciLayer .bci-sig path.core { stroke: #fff; stroke-width: 3; filter: none; }
+      @keyframes bci-draw { to { stroke-dashoffset: 0; } }
+      @keyframes bci-sigout { to { opacity: 0; stroke-width: 1; } }
       #bciLayer .bci-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(8,5,2,.92)); }
       #bciLayer .bci-name { position: absolute; left: 14px; right: 70px; bottom: 34px; z-index: 2; font: 700 22px/1.1 Georgia, serif; color: #f6e6bd; text-shadow: 0 2px 4px #000; }
       #bciLayer .bci-name small { display: block; font: 600 12px/1.4 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--col); }
@@ -181,7 +232,7 @@
     const from = Math.max(0, Math.min(100, 100 * hpBefore / max)), to = Math.max(0, Math.min(100, 100 * hpAfter / max));
     const kind = u.type === "Leader" ? `${esc(factionOf(u))} Leader` : esc(factionOf(u));
     return `<div class="bci-side ${cls}" style="--col:${fx.col};--glow:${fx.glow}" data-to="${to}%">
-      <div class="bci-frame"><img src="${esc(artOf(u))}" alt=""></div>
+      <div class="bci-frame"><img src="${esc(artOf(u))}" alt="">${poseOf(u, "attack") ? `<img class="bci-pose" alt="">` : ""}</div>
       <div class="bci-name"><small>${kind}</small>${esc(u.name)}</div>
       <div class="bci-hp" style="--from:${from}%"><i></i></div><div class="bci-hpn">${Math.max(0, hpBefore)} / ${max}</div>
     </div>`;
@@ -238,12 +289,14 @@
       </div>${tgHtml}
       <div class="bci-skip">Click to skip</div>`;
     await wait(T(380 + 560));
+    strikePose(el.querySelector(".bci-a"), ev.caster, "cast");
     if (n) {
       const beam = document.createElement("div"); beam.className = "bci-beam"; beam.style.setProperty("--col", fx.col); beam.style.setProperty("--glow", fx.glow); el.appendChild(beam);
       await wait(T(260));
       const panels = [...el.querySelectorAll(".bci-tg .bci-side")];
       const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", "80%"); el.appendChild(flash);
       el.appendChild(burst("80%", fx, 22 + n * 6));
+      { const sig = signature(ev.caster, "80%", false); if (sig) el.appendChild(sig); }
       shown.forEach((t, i) => {
         const p = panels[i]; if (!p) return;
         if (t.dmg > 0) { p.classList.remove("hit"); void p.offsetWidth; p.classList.add("hit"); }
@@ -264,6 +317,7 @@
       // A spell on the land (terrain, a trap, a ward): a wash of its colour sweeps across.
       const sw = document.createElement("div"); sw.className = "bci-sweep"; sw.style.setProperty("--glow", fx.glow); el.appendChild(sw);
       el.appendChild(burst("50%", fx, 30));
+      { const sig = signature(ev.caster, "50%", false); if (sig) el.appendChild(sig); }
       await wait(T(1100));
     }
     await wait(T(260));
@@ -285,10 +339,12 @@
     const A = el.querySelector(".bci-a"), D = el.querySelector(".bci-d");
     const hit = async (from, to, toX, dmg, died, fx) => {
       from.classList.remove("lunge-r", "lunge-l", "hit"); void from.offsetWidth;
+      strikePose(from, from === A ? ev.a : ev.d, "attack");
       from.classList.add(from === A ? "lunge-r" : "lunge-l");
       await wait(T(300));
       const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", toX); el.appendChild(flash);
       el.appendChild(burst(toX, fx, dmg > 0 ? 26 + Math.min(4, dmg) * 6 : 10));
+      const sig = signature(from === A ? ev.a : ev.d, toX, from !== A); if (sig) el.appendChild(sig);
       to.classList.remove("hit"); void to.offsetWidth; to.classList.add("hit");
       const num = document.createElement("div");
       num.className = `bci-num${dmg > 0 ? "" : " zero"}`;

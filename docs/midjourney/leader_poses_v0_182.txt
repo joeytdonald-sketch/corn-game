@@ -1,0 +1,40 @@
+# v0.182 Leader poses for the battle close-ups: an attack pose and a cast pose for each of the
+# 12 Leaders in use. Each prompt uses the Leader's own painting as the character reference
+# (--oref https://corngame.dev/assets/art/leaders/<id>.png). Facing right: the attacker's panel is on
+# the left; the game mirrors the picture when the Leader is on the right.
+# Save as assets/art/leaders/poses/<id>_attack.png and <id>_cast.png.
+
+STYLE = Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, dynamic action pose, the figure seen from the side and turned to face the right of the frame, mid-motion, head and upper body large and clear in the upper middle of the frame, simple dark atmospheric background, fully clothed and armoured. --ar 4:5 --ow 120 --no text, lettering, frame, border, watermark, logo, signature
+
+humanum_darius_attack | Emperor Darius, bearded Roman-style emperor in a blue cloak and gilded steel cuirass with a laurel crown, swinging his broad golden-hilted sword in a great overhead arc towards the right, gold sparks trailing the blade
+humanum_darius_cast | Emperor Darius, bearded Roman-style emperor in a blue cloak and gilded steel cuirass with a laurel crown, raising his open hand forward to the right, a golden winged-wheat sigil of light blazing from his palm, sword lowered at his side
+humanum_seraphine_attack | Seraphine, serene high priestess in white and gold vestments, thrusting her sun-disc staff forward to the right, a lance of holy light bursting from the disc
+humanum_seraphine_cast | Seraphine, serene high priestess in white and gold vestments, both hands raised, a radiant sun-disc of healing light opening above her palms, soft gold motes
+elphin_oakheart_attack | Oakheart the Elder, an ancient walking oak with a bearded bark face, swinging a massive branch-arm down towards the right, splinters and leaves flying
+elphin_oakheart_cast | Oakheart the Elder, an ancient walking oak with a bearded bark face, roots erupting from the ground in front of him to the right, green light in the bark cracks, arms spread
+elphin_nyxa_attack | Nyx'a the Venomweaver, elven poisoner in dark green leather and leaf armour, lunging to the right with two curved daggers dripping glowing green venom
+elphin_nyxa_cast | Nyx'a the Venomweaver, elven poisoner in dark green leather and leaf armour, casting glowing green threads of venom from her outstretched fingers towards the right, a spider web of light
+nereid_leader_attack | Thalassa the Tide-Sovereign, sea-queen with a coral crown and a full breastplate of teal scale and coral armour, a fish tail, driving her golden trident forward to the right, a surge of seawater following the strike
+nereid_leader_cast | Thalassa the Tide-Sovereign, sea-queen with a coral crown and a full breastplate of teal scale and coral armour, a fish tail, raising one arm as a towering wave rises behind her and curls towards the right
+nereid_ondine_attack | Ondine, Nereid sea-sorceress with hair flowing like currents, in scale and pearl armour, flinging a whip of churning water towards the right
+nereid_ondine_cast | Ondine, Nereid sea-sorceress with hair flowing like currents, in scale and pearl armour, both hands pulling a whirling undertow of water in front of her
+daemon_malgrith_attack | Malgrith the Pyre Priest, gaunt robed daemon priest with coal eyes and ash-grey robes, swinging a chained burning censer towards the right, an arc of fire and embers
+daemon_malgrith_cast | Malgrith the Pyre Priest, gaunt robed daemon priest with coal eyes and ash-grey robes, holding up a burning censer, a pillar of flame rising from it, his face lit from below
+daemon_karzul_attack | Karzul the Molten King, massive daemon king with a crown and shoulders of liquid magma, smashing a molten fist forward to the right, magma splashing
+daemon_karzul_cast | Karzul the Molten King, massive daemon king with a crown and shoulders of liquid magma, roaring with arms raised as magma erupts around him
+sylph_zephyra_attack | Zephyra the Gale Queen, regal Sylph queen with great white wings and a silver circlet, robes streaming, slashing a blade of wind towards the right with her arm
+sylph_zephyra_cast | Zephyra the Gale Queen, regal Sylph queen with great white wings and a silver circlet, one hand raised as a spiralling gale of feathers and wind obeys her
+sylph_voltaris_attack | Voltaris the Storm Herald, tall Sylph with dark storm-grey wings and glowing gold eyes, thrusting his staff forward to the right as a bolt of lightning leaps from it
+sylph_voltaris_cast | Voltaris the Storm Herald, tall Sylph with dark storm-grey wings and glowing gold eyes, staff raised high calling lightning down from storm clouds
+dune_sehkara_attack | Sehkara, Mother of Hydras, regal desert matriarch in gold-scaled robes and a bronze serpent crown, three sand-gold hydra heads striking forward to the right beside her
+dune_sehkara_cast | Sehkara, Mother of Hydras, regal desert matriarch in gold-scaled robes and a bronze serpent crown, arms raised as a whirl of golden sand rises and hydra heads coil above her
+dune_yusef_attack | Yusef the Sand Seer, lean grey-bearded desert seer in pale robes and a turquoise-beaded headwrap, sweeping his bronze sun-disc staff to the right, a blast of sand
+dune_yusef_cast | Yusef the Sand Seer, lean grey-bearded desert seer in pale robes and a turquoise-beaded headwrap, raised hand with sand swirling into floating glowing glyphs, eyes bright gold
+
+# Picked (Midjourney v7, job id / image index), captured at 640x800:
+# darius attack 0b007a74/1, cast d02a8204/1; seraphine attack 87b26d28/1 (signature cropped), cast 9d0b781c/0
+# oakheart attack 38ccf1df/0, cast 7fd64fc3/1; nyxa attack 9815887a/1, cast 11e5372a/1
+# thalassa attack 61479dee/1, cast 6fa64c7a/3; ondine attack 22fb6ea5/3, cast 3aac8417/1
+# malgrith attack 4754eb72/2, cast 43c28c23/1; karzul attack d5158004/2 (signature cropped), cast 93639549/0 (flipped)
+# zephyra attack 5555ea3c/1, cast 53cffc5d/1
+# Not made yet (out of Fast hours): Voltaris, Sehkara, Yusef.

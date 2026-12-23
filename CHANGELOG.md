@@ -12,6 +12,19 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.182.0 — Leader poses in the battle close-ups
+
+Leaders now act in their close-ups. Each Leader in use gets a painted attack pose and cast pose
+(Midjourney, using their own painting as the character reference): the panel opens on their usual
+painting and switches to the pose as they strike or cast, mirrored when they stand on the right.
+Each Leader also has a signature strike drawn over the target: Darius's gold sword arc,
+Seraphine's sunburst, Oakheart's roots, Nyx'a's venom slashes, Thalassa's wave, Ondine's
+whirlpool, Malgrith's fire arc, Karzul's magma burst, Zephyra's gale, Voltaris's lightning,
+Sehkara's hydra strikes and Yusef's sand glyphs.
+
+9 of 12 Leaders have their poses so far; Voltaris, Sehkara and Yusef have their strikes and will get
+poses once more Midjourney time is available.
+
 ## v0.181.3 — A sunken field and ancient stones
 
 - The 2D field now sits sunk into the stone tablet: the stone around it has a dark cut edge and a
