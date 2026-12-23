@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.3";
+  const VERSION = "0.186.4";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2033,7 +2033,7 @@
     #hrOverlay .hr-chip.hr-selected, #hrOverlay .hr-opt button.hr-selected { outline: 3px solid #f6d77a; outline-offset: 2px; box-shadow: 0 0 18px rgba(246,215,122,.5); }
     #hrOverlay .hr-oath-take { display: flex; justify-content: center; margin-top: 14px; }
     #hrOverlay .hr-oath-take button { padding: 10px 26px; font-weight: 700; }
-    #hrOverlay .hr-preview { position: fixed; right: 18px; top: 18px; bottom: 18px; width: 320px; z-index: 2; display: flex; flex-direction: column;
+    #hrOverlay .hr-preview { position: fixed; right: 18px; top: 18px; bottom: 18px; width: 320px; z-index: 31; display: flex; flex-direction: column;
       border: 1px solid #c99a3c; border-radius: 12px; background: #1d150b; box-shadow: 0 12px 40px #000c; overflow: hidden; }
     #hrOverlay .hr-preview img { width: 100%; height: 210px; object-fit: cover; display: block; background: #000; flex: none; }
     #hrOverlay .hr-pv-body { padding: 10px 14px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 7px; }
@@ -2048,6 +2048,17 @@
     #hrOverlay .hr-pv-have { font-size: 12.5px; opacity: .85; }
     #hrOverlay .hr-pv-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #4a3a1c; flex: none; }
     #hrOverlay .hr-pv-confirm { flex: 1; font-size: 15px; }
+    #hrOverlay .hr-dv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    #hrOverlay .hr-dv-row h3 { margin-right: auto; }
+    #hrOverlay .hr-deckview { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 18px; background: rgba(10,8,5,.94); }
+    #hrOverlay.hr-pv-open .hr-deckview { right: 350px; }
+    @media (max-width: 999px) { #hrOverlay.hr-pv-open .hr-deckview { right: 0; } }
+    #hrOverlay .hr-dv-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1100px; margin: 0 auto 12px; }
+    #hrOverlay .hr-dv-head h3 { margin: 0; }
+    #hrOverlay .hr-dv-head .hr-dv-close { margin-left: auto; }
+    #hrOverlay .hr-dv-cards { max-width: 1100px; margin: 0 auto; }
+    #hrOverlay .hr-dv-cards .hr-card { position: relative; }
+    #hrOverlay .hr-dv-count { position: absolute; top: 6px; left: 6px; background: #f6d77a; color: #2a1d08; font: 700 13px system-ui; border-radius: 10px; padding: 1px 7px; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
     @media (min-width: 1000px) { #hrOverlay.hr-pv-open .hr-wrap { margin-right: 350px; } }
     @media (max-width: 999px) {
       #hrOverlay .hr-preview { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 64vh; }
@@ -2238,6 +2249,7 @@
     const d = btn.dataset;
     if (d.hrDraft) return { key: `draft:${d.hrDraft}`, id: d.hrDraft, kind: "draft", value: d.hrDraft };
     if (d.hrReward) return { key: `reward:${d.hrReward}`, id: d.hrReward, kind: "reward", value: d.hrReward };
+    if (d.hrView !== undefined && run) { const i = Number(d.hrView), id = run.deck[i]; return id ? { key: `view:${i}`, id, kind: "view", value: i, ench: run.ench[i] } : null; }
     // v0.177: picking a card from your deck (remove, Mill, copy) and the card for an Enchant also
     // preview first: they can't be undone.
     if (d.hrPick !== undefined && run?.picking) {
@@ -2270,7 +2282,7 @@
       : "Add to deck";
     const pickNote = p.kind === "enchant" ? `<div class="hr-ench">✦ ${esc(enchantName(p.key2))}: ${esc(enchantText(p.key2))}</div>`
       : p.kind === "pick" && p.mode === "transform" ? `<div class="hr-pv-have">Mill swaps it for a random ${esc(run.faction)} card costing ${Math.min(7, costOf(p.id) + 1)}.</div>`
-      : p.kind === "pick" && p.ench ? `<div class="hr-ench">✦ ${esc(enchantName(p.ench))}: ${esc(enchantText(p.ench))}</div>` : "";
+      : (p.kind === "pick" || p.kind === "view") && p.ench ? `<div class="hr-ench">✦ ${esc(enchantName(p.ench))}: ${esc(enchantText(p.ench))}</div>` : "";
     return `<section class="hr-preview" data-rar-card="${esc(p.id)}" aria-label="Selected card">
       ${art ? `<img src="${esc(art)}" alt="">` : ""}
       <div class="hr-pv-body">
@@ -2283,7 +2295,7 @@
         ${pickNote}
         <div class="hr-pv-have">${have ? `You have ${have} in your deck${have >= MAX_COPIES ? " (the most you can have)" : ""}.` : "Not in your deck yet."} Your deck: ${run.deck.length} cards.</div>
       </div>
-      <div class="hr-pv-actions"><button type="button" class="hr-pv-confirm">${esc(label)}</button><button type="button" class="ghost hr-pv-back">Back</button></div>
+      <div class="hr-pv-actions">${p.kind === "view" ? `<button type="button" class="ghost hr-pv-back" style="flex:1">Close</button>` : `<button type="button" class="hr-pv-confirm">${esc(label)}</button><button type="button" class="ghost hr-pv-back">Back</button>`}</div>
     </section>`;
   }
   function selectPick(btn) {
@@ -2296,7 +2308,7 @@
     el.querySelector(".hr-preview")?.remove();
     el.insertAdjacentHTML("beforeend", previewHtml(p));
     el.classList.add("hr-pv-open");
-    el.querySelector(".hr-pv-confirm")?.focus({ preventScroll: true });
+    (el.querySelector(".hr-pv-confirm") || el.querySelector(".hr-pv-back"))?.focus({ preventScroll: true });
   }
   function clearPick() {
     pick = null;
@@ -2310,6 +2322,7 @@
     const p = pick;
     clearPick();
     if (!p || !run) return;
+    if (p.kind === "view") return;
     if (p.kind === "draft") return draftPick(p.value);
     if (p.kind === "reward") { run.shownUnlocks = [...(run.newUnlocks || [])]; return claimReward(p.value); }
     if (p.kind === "buy") return buy("card", p.value);
@@ -2317,6 +2330,7 @@
     if (p.kind === "enchant") return applyEnchant(p.value);
   }
   document.addEventListener("keydown", (e) => {
+    if (!pick && e.key === "Escape" && overlay && !overlay.hidden && overlay.querySelector(".hr-deckview")) { e.preventDefault(); closeDeckView(); return; }
     if (!pick || !overlay || overlay.hidden) return;
     if (e.key === "Escape") { e.preventDefault(); clearPick(); }
     else if (e.key === "Enter" && !e.target.closest?.(".hr-pv-back")) { e.preventDefault(); confirmPick(); }
@@ -2337,9 +2351,26 @@
       const c = CARD_DB[g.id];
       const label = `${esc(c?.cost ?? "")} · ${esc(c?.name || g.id)}${g.ench ? ` <span class="hr-ench">✦ ${esc(enchantName(g.ench))}</span>` : ""}${g.idx.length > 1 ? ` ×${g.idx.length}` : ""}`;
       const title = esc(`${c?.text || ""}${g.ench ? ` ✦ ${enchantName(g.ench)}: ${enchantText(g.ench)}` : ""}`);
-      return clickable ? `<button type="button" class="hr-chip" title="${title}" data-hr-pick="${g.idx[0]}">${label}</button>` : `<span class="hr-chip" title="${title}">${label}</span>`;
+      return clickable ? `<button type="button" class="hr-chip" title="${title}" data-hr-pick="${g.idx[0]}">${label}</button>` : `<button type="button" class="hr-chip" title="${title}" data-hr-view="${g.idx[0]}">${label}</button>`;
     }).join("")}</div>`;
   }
+  // v0.186.4: "View deck": the whole deck as cards (copies grouped); click one for the full preview.
+  function deckViewHtml() {
+    const groups = new Map();
+    run.deck.forEach((id, i) => { const k = `${id}|${run.ench[i] || ""}`; if (!groups.has(k)) groups.set(k, { id, ench: run.ench[i], idx: [] }); groups.get(k).idx.push(i); });
+    const sorted = [...groups.values()].sort((a, b) => costOf(a.id) - costOf(b.id) || String(CARD_DB[a.id]?.name).localeCompare(CARD_DB[b.id]?.name));
+    const units = run.deck.filter((id) => CARD_DB[id]?.type === "Unit").length;
+    return `<div class="hr-deckview" role="dialog" aria-label="Your deck">
+      <div class="hr-dv-head"><h3>Your deck: ${run.deck.length} cards</h3><span class="hr-sub">${units} Units · ${run.deck.length - units} Spells and others</span><button type="button" class="ghost hr-dv-close">Close</button></div>
+      <div class="hr-cards hr-dv-cards">${sorted.map((g) => cardHtml(g.id, `data-hr-view="${g.idx[0]}"`, g.idx.length > 1 ? `<span class="hr-dv-count">×${g.idx.length}</span>` : "", g.ench)).join("")}</div>
+    </div>`;
+  }
+  function openDeckView() {
+    const el = ensureOverlay();
+    el.querySelector(".hr-deckview")?.remove();
+    el.insertAdjacentHTML("beforeend", deckViewHtml());
+  }
+  function closeDeckView() { clearPick(); overlay?.querySelector(".hr-deckview")?.remove(); }
   function statusBar() {
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
@@ -2419,7 +2450,7 @@
     return `<div class="hr-wrap">${statusBar()}<h2>Starting draft</h2>
       <p class="hr-sub">Pick ${run.draft.pick + 1} of ${DRAFT_PICKS}. You start with a ${BASE_DECK}-card base deck; these picks go on top. Cards come from ${esc(LEADER_DB[run.leader]?.name)}'s deck${run.draft.pick < 6 ? "; the first six picks cost 3 or less" : ""}. Tap a card to look at it, then add it.</p>
       <div class="hr-cards">${run.draft.offer.map((id) => cardHtml(id, `data-hr-draft="${esc(id)}"`)).join("")}</div>
-      ${run.deck.length ? `<h3>Your deck so far</h3>${deckChips(false)}` : ""}
+      ${run.deck.length ? `<div class="hr-dv-row"><h3>Your deck so far (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div><p class="hr-sub" style="margin:0 0 6px">Click a card to see it in full.</p>${deckChips(false)}` : ""}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
   const ICON = { fight: "⚔", elite: "☠", camp: "🔥", event: "?", boss: "♛", merchant: "⚖" };
@@ -2537,7 +2568,7 @@
       <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
       <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost${run.coop?.votes?.[ME()] && run.coop.votes[ME()].row === p.row && run.coop.votes[ME()].col === p.col ? " hr-voted" : ""}" data-hr-stop="${p.row},${p.col}" ${run.coop?.going ? "disabled" : ""}>${esc(stopLabel(rows[p.row][p.col]))}${tag(p)}</button>`).join("")}</div>
-      <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
+      <div class="hr-dv-row"><h3>Your deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
       ${run.coop ? "" : codeHtml()}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
@@ -2875,6 +2906,9 @@
     if (d.hrStory) return storyStep(d.hrStory);
     if (t.classList.contains("hr-pv-confirm")) return confirmPick();
     if (t.classList.contains("hr-pv-back")) return clearPick();
+    if (t.classList.contains("hr-dv-open")) return openDeckView();
+    if (t.classList.contains("hr-dv-close")) return closeDeckView();
+    if (d.hrView !== undefined) { const p = pickOf(t); if (p) { if (pick?.key === p.key) clearPick(); else selectPick(t); } return; }
     if (t.classList.contains("hr-card") || t.classList.contains("hr-chip")) {
       const p = pickOf(t);
       if (p) { if (pick?.key === p.key) confirmPick(); else selectPick(t); return; }

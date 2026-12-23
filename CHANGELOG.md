@@ -21,6 +21,15 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.4: Harvest Run: see your deck while you draft
+
+"The draft, your deck so far, you should be able to click on it to see what your deck already has."
+
+- In the starting draft, each card under "Your deck so far" can now be clicked. It opens in the card preview with its art, stats, keywords explained and how many copies you have. The preview only has a Close button, so nothing changes by accident.
+- A new **View deck** button opens your whole deck as cards with art, cheapest first, with a ×2 badge on copies and a count of Units and Spells. Click any card for the full preview. It's on the draft and on the run's map screen.
+- Escape closes the preview, then the deck view.
+
 ## v0.186.3: the Old God's Abyssal Reach strike plays on the board
 
 "Old God needs an attack animation for the he can attack any enemy on water." When the Old God attacks, its eyes glow and a dark current runs through the water from the god to its target, so it's clear who is striking from across the board. The water under the target darkens and boils, a great tentacle with suckers rises out of it, curls and slams down with a shake and a burst of spray, then sinks back. If the target isn't on water, the tentacle lashes out from beside the god instead.
