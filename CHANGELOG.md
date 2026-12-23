@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.185.0 — Card rarities
+
+- Every card now has a rarity: Common, Renowned, Fabled or Legendary (data/rarity.js, from the draft in docs/rarity). Rarity is how rare a card is to find; it changes nothing in play. 23 Legendary, 60 Fabled, 113 Renowned, 180 Common. Cards in a starter deck are at most Renowned.
+- Cards show their rarity everywhere they appear: in the hand, the deckbuilder grid and Harvest Run's draft, rewards and preview. Renowned has a silver band with corner brackets, Fabled a gold one, Legendary the faction's own metal with a faction glow, each with a gem at the top. These frames are still, so a full hand costs nothing extra to draw.
+- The card panel in the deckbuilder shows the card in its full rarity frame; Fabled and Legendary cards there are living (sheen, faction motes, a tilt toward the pointer).
+- The deckbuilder has a rarity filter next to the type and role filters, and card previews name the rarity.
+- tests/rarity-draft.html is the review page for the draft: click a card to move it up a tier, Shift-click to move it down, then copy the changes.
+
 ## v0.184.3 — Your Leader as a living card in the deckbuilder
 
 - In the deckbuilder, click your Leader's portrait (marked View) to show them in the card panel as a Legendary card: the faction's own frame (metal, ornaments, emblem medallion, runes, a light running round it), faction motes, a tilt toward the pointer, and the card plays through their poses (portrait, wind-up, strike, cast) with a slow crossfade.

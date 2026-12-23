@@ -5,7 +5,7 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.184.3";
+  const VERSION = "0.185.0";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
@@ -194,7 +194,7 @@
     const living = rarity === "fabled" || rarity === "legendary";
     return `<div class="lc-card ${rarity}" style="--c:${f.c}" data-mote="${f.mote}"${living ? " data-lc-live" : ""}>
       ${art}${rarity === "fabled" ? '<div class="fx"></div>' : ""}${rarity !== "common" ? '<div class="sheen"></div>' : ""}${living ? "<canvas></canvas>" : ""}
-      ${frameSVG(rarity, faction)}<div class="name"><small>${esc(kind)}</small>${esc(name)}</div></div>`;
+      ${frameSVG(rarity, faction)}${name || kind ? `<div class="name"><small>${esc(kind)}</small>${esc(name)}</div>` : ""}</div>`;
   }
   function leader(id, painting) {
     const ld = window.LEADER_DB?.[id] || {};

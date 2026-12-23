@@ -100,7 +100,7 @@
   let root = null;
   let view = "home";
   let edit = null; // { id, name, leader, cardIds, official }
-  let filters = { cost: "all", type: "all", role: "all", text: "" };
+  let filters = { cost: "all", type: "all", role: "all", rarity: "all", text: "" };
   let tab = "cards";
   let addTo = "main"; // v0.157: where a card click goes: "main" or "side"
   // v0.158.3: a card panel on the left shows one card in full (art, all its text, every rule
@@ -217,6 +217,7 @@
       if (filters.cost !== "all" && (filters.cost === "7" ? cost < 7 : cost !== Number(filters.cost))) return false;
       if (filters.type !== "all" && c.type !== filters.type) return false;
       if (filters.role !== "all" && !ROLES[filters.role].test(c)) return false;
+      if (filters.rarity !== "all" && window.CornRarity?.of(c.id) !== filters.rarity) return false;
       if (filters.text && !`${c.name} ${c.text}`.toLowerCase().includes(filters.text.toLowerCase())) return false;
       return true;
     });
@@ -239,6 +240,7 @@
           <div class="dk-chips">${["all", "0", "1", "2", "3", "4", "5", "6", "7"].map((v) => `<button type="button" data-cost="${v}" class="${filters.cost === v ? "on" : ""}">${v === "all" ? "All" : v === "7" ? "7+" : v}</button>`).join("")}</div>
           <select id="dkType"><option value="all">All types</option>${["Unit", "Spell", "Artifact"].map((t) => `<option${filters.type === t ? " selected" : ""}>${t}</option>`).join("")}</select>
           <select id="dkRole"><option value="all">All roles</option>${Object.entries(ROLES).map(([k, r]) => `<option value="${k}"${filters.role === k ? " selected" : ""}>${r.label}</option>`).join("")}</select>
+          ${window.CornRarity ? `<select id="dkRarity" title="Rarity: how rare a card is to find. It changes nothing in play."><option value="all">All rarities</option>${window.CornRarity.TIERS.map((t) => `<option value="${t}"${filters.rarity === t ? " selected" : ""}>${window.CornRarity.NAMES[t]}</option>`).join("")}</select>` : ""}
           <input id="dkSearch" type="search" placeholder="Search name or text" value="${esc(filters.text)}">
           <span class="dk-addto">Add to <button type="button" data-addto="main" class="${addTo === "main" ? "on" : ""}">Main</button><button type="button" data-addto="side" class="${addTo === "side" ? "on" : ""}">Sideboard ${side.length}/${D.SIDE_MAX}</button></span>
         </div>
@@ -400,11 +402,15 @@
       ? `<span class="pv-stat">⚔ ${esc(c.attack)}</span><span class="pv-stat">♥ ${esc(c.health)}</span><span class="pv-stat">Move ${esc(c.move ?? 2)}</span>${(c.range || 1) > 1 ? `<span class="pv-stat">Range ${esc(c.range)}</span>` : ""}`
       : "";
     const kw = keywordRows(c);
+    // v0.185.0: the art sits in the card's rarity frame; Fabled and Legendary ones are living (living-card.js).
+    const R = window.CornRarity, LC = window.CornLivingCard, tier = R ? R.of(c.id) : "common";
+    const art = bigArt(c) ? `<img class="art" src="${esc(bigArt(c))}" alt="">` : "";
+    const framed = LC ? LC.card({ rarity: tier, art, faction: c.faction }) : art;
     return `<div class="pv-card">
-      <div class="pv-art">${bigArt(c) ? `<img src="${esc(bigArt(c))}" alt="">` : ""}<span class="pv-cost">${esc(c.cost)}</span></div>
+      <div class="pv-art${LC ? " pv-art-lc" : ""}">${framed}<span class="pv-cost">${esc(c.cost)}</span></div>
       <div class="pv-body">
         <div class="pv-name">${esc(c.name)}</div>
-        <div class="pv-type">${esc(c.faction)} ${esc(c.type)}${isDraw(c) ? " · Draw" : ""}</div>
+        <div class="pv-type">${esc(c.faction)} ${esc(c.type)}${isDraw(c) ? " · Draw" : ""}${R ? ` · <span class="rar-label ${tier}">${esc(R.NAMES[tier])}</span>` : ""}</div>
         ${stats ? `<div class="pv-stats">${stats}</div>` : ""}
         <div class="pv-text">${esc(c.text || "")}</div>
         ${kw ? `<ul class="pv-kw">${kw}</ul>` : ""}
@@ -610,6 +616,7 @@
     const t = event.target;
     if (t.id === "dkType") filters.type = t.value;
     else if (t.id === "dkRole") filters.role = t.value;
+    else if (t.id === "dkRarity") filters.rarity = t.value;
     else if (t.id === "dkName") { edit.name = t.value; return; }
     else if (t.id === "dkLeader") {
       const next = leaderOf(t.value);
@@ -759,6 +766,9 @@
     #dkPreviewModal .pv-modal { position: relative; width: min(92vw, 360px); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
     .pv-card { background: #1b150c; border: 2px solid #c9a24a; border-radius: 12px; overflow: hidden; color: #f1e6cc; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
     .pv-art { position: relative; aspect-ratio: 2 / 2.1; background: #120e08; }
+    .pv-art.pv-art-lc { aspect-ratio: auto !important; background: none; padding: 4px 4px 0; }
+    .pv-art-lc .lc-card .art { object-position: center 22% !important; }
+    .pv-art-lc .pv-cost { z-index: 8; top: 12px !important; left: 12px !important; }
     .pv-art img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; }
     .pv-cost { position: absolute; top: 8px; left: 8px; background: #1f4f8a; border: 2px solid #9cc3f0; border-radius: 50%; width: 34px; height: 34px; display: grid; place-items: center; font-weight: 800; font-size: 18px; }
     .pv-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; }

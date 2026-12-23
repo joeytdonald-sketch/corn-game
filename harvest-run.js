@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.184.3";
+  const VERSION = "0.185.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2218,7 +2218,7 @@
     const stats = c.type === "Unit" ? ` · ${c.attack}/${c.health}${c.range > 1 ? ` · Range ${c.range}` : ""}` : "";
     const saga = isSaga(c) ? " · Saga" : "";
     const enchLine = ench ? `<div class="hr-ench">✦ ${esc(enchantName(ench))}: ${esc(enchantText(ench))}</div>` : "";
-    return `<button type="button" class="hr-card" ${attrs}>
+    return `<button type="button" class="hr-card" data-rar-card="${esc(id)}" ${attrs}>
       ${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ""}
       <div class="hr-c-body"><div class="hr-c-name"><span>${esc(c.name)}</span><span class="hr-c-cost">${esc(c.cost ?? 0)}</span></div>
       <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${stats}${saga}</div>
@@ -2271,11 +2271,11 @@
     const pickNote = p.kind === "enchant" ? `<div class="hr-ench">✦ ${esc(enchantName(p.key2))}: ${esc(enchantText(p.key2))}</div>`
       : p.kind === "pick" && p.mode === "transform" ? `<div class="hr-pv-have">Mill swaps it for a random ${esc(run.faction)} card costing ${Math.min(7, costOf(p.id) + 1)}.</div>`
       : p.kind === "pick" && p.ench ? `<div class="hr-ench">✦ ${esc(enchantName(p.ench))}: ${esc(enchantText(p.ench))}</div>` : "";
-    return `<section class="hr-preview" aria-label="Selected card">
+    return `<section class="hr-preview" data-rar-card="${esc(p.id)}" aria-label="Selected card">
       ${art ? `<img src="${esc(art)}" alt="">` : ""}
       <div class="hr-pv-body">
         <div class="hr-c-name"><span>${esc(c.name)}</span><span class="hr-c-cost">${esc(c.cost ?? 0)}</span></div>
-        <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${isSaga(c) ? " · Saga" : ""}</div>
+        <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${isSaga(c) ? " · Saga" : ""}${window.CornRarity ? ` · <span class="rar-label ${window.CornRarity.of(p.id)}">${esc(window.CornRarity.name(p.id))}</span>` : ""}</div>
         ${stats}
         <div class="hr-pv-text">${esc(c.text || "")}</div>
         ${kws ? `<ul class="hr-pv-kws">${kws}</ul>` : ""}
