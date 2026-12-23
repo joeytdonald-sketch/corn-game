@@ -826,10 +826,13 @@ function msFitBoardView() {
   const bandScale = Math.min(bandW / W, bandFreeH / H);
   // Six Leader cards only fit down the sides.
   const band = msSeatCount() < 6 && bandScale > sideScale * 1.04;
-  window.msBannerLayout = { mode: band ? "band" : "side", bandH };
-  const scale = band ? bandScale : sideScale;
+  // v0.168.1: an upright phone shows no Leader banners (the seat strip above the board has
+  // each Leader's Health), so the board gets the whole width.
+  const bare = document.documentElement.classList.contains("pl-portrait");
+  window.msBannerLayout = { mode: bare ? "none" : band ? "band" : "side", bandH };
+  const scale = bare ? Math.min((availW - 10) / W, (usableH - 10) / H) : band ? bandScale : sideScale;
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-  const freeCx = band ? availW / 2 : gutter + sideW / 2, freeCy = usableH / 2;
+  const freeCx = bare || band ? availW / 2 : gutter + sideW / 2, freeCy = usableH / 2;
   const next = [cx - freeCx / scale, cy - freeCy / scale, svgRect.width / scale, svgRect.height / scale].map(Math.round).join(" ");
   if (board.getAttribute("viewBox") !== next) board.setAttribute("viewBox", next);
   msBoardFitted = true;

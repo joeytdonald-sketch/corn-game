@@ -12,6 +12,28 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.168.1 — More room on phones
+
+**Phone held upright** (after "Play anyway", and narrow browser windows):
+- The top bar is gone. The Leader banners on the board already show both Leaders; the two
+  Leader cards in the bar had been squeezed into slivers at the screen edges.
+- The board is sized to the screen height as well as its width, so the board, End Turn and
+  the whole hand fit on one screen, on short phones (667px) too.
+- The hand's header is one row. A small ◐ button opens the overlay choices (Auto, Danger,
+  Unit, Both, Off, Layers). The deck and graveyard are slim tiles, so about three cards show at once.
+- The tiny combat-forecast box under the board is hidden. Full screen sits beside End Turn
+  instead of on top of the opponent's banner.
+- Picking a card no longer scrolls the page down to the card preview, taking the board off screen.
+- With 3 or more players, the seat strip is one scrolling line above the board. The large
+  Leader cards that covered the board are hidden (the strip shows each Leader's Health),
+  and the board fills the width.
+
+**Phone held sideways:**
+- Compact Leader banners in the board's corners, and a slimmer side panel.
+- A tap on the lowered hand raises it, and that tap does nothing else (it used to open the
+  Mana or deck pop-up). Picking a card, or tapping outside the hand, lowers it again, so the
+  whole board is free to choose where the card goes. "Keep hand up" still keeps it raised.
+
 ## v0.168.0 — Co-op: 2 v 2
 
 - **Teams.** With 4 players, Match Setup has a new **Teams** choice: *2 v 2: Players 1 & 2 vs

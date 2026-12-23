@@ -363,7 +363,7 @@
     const bandMode = multi && window.msBannerLayout?.mode === "band";
     node.classList.toggle("lb-band", bandMode);
     // v0.166 phones: on a narrow board the two banners shrink to the board's empty top corners.
-    const compact = !multi && rect.width < 600;
+    const compact = !multi && (rect.width < 600 || document.documentElement.classList.contains("cg-phone")); // v0.168.1: phones held sideways too
     node.classList.toggle("lb-compact", compact);
     const width = bandMode ? Math.round(Math.max(190, Math.min(230, rect.width * 0.28)))
       : multi ? (window.msBannerWidth?.(rect) || 128) : compact ? Math.round(Math.min(150, rect.width * 0.36)) : Math.max(220, Math.min(310, rect.width * 0.26));

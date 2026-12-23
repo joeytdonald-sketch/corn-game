@@ -84,6 +84,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/replay.js",
   "/puzzles.js",
   "/spectate.js",
+  "/phone-layout.js",
   "/tools.html",
   "/boot-done.js",
   "/deck_upload_template_v0_66.json",

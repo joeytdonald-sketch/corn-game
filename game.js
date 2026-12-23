@@ -18629,7 +18629,7 @@ if (v103PreviousSelectCard) {
     if (panel) panel.open = true;
 
     if (spellProgress?.paid && selectedCardIndex === index) {
-      panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (!document.documentElement.classList.contains("cg-phone")) panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
       return;
     }
 
@@ -18649,7 +18649,8 @@ if (v103PreviousSelectCard) {
     } else {
       v103PreviousSelectCard(index);
     }
-    panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // v0.168.1: not on phones, where the preview is far below and the board would scroll away.
+    if (!document.documentElement.classList.contains("cg-phone")) panel?.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
 }
 
