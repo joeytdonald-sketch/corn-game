@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.180.8";
+  const VERSION = "0.180.9";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -814,7 +814,14 @@
     const regionId = stop.region || here?.region || "fields";
     const region = REGIONS[regionId] || REGIONS.fields;
     const sizes = { heartland: 4, boss: 12 + 2 * act };
-    const p2Deck = enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0) + (coop ? 4 : 0), r);
+    // v0.180.9 skirmish: a plain Rout fight is a short brawl, like a roguelike's hallway fight. The
+    // warband is on the board from the start and closes in at once; it has no Units to call in
+    // (a few Spells only), so killing what you see wins. It should chip your Leader, not drag on
+    // (playtest: early co-op Rout fights took ages).
+    const skirmish = kind === "fight" && objective === "rout";
+    const p2Deck = skirmish
+      ? enemyDeck(enemy, act, 2 + act, r).filter((id) => CARD_DB[id]?.type === "Spell")
+      : enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0) + (coop ? 4 : 0), r);
     DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: fightDeck(), drafted: true, harvestRun: true };
     const mate = coop ? run.coop.mateLoadout : null;
     if (mate) {
@@ -824,12 +831,14 @@
     DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? BOSSES[stop.boss]?.name : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
     const extra = heat() >= 1 ? 1 : 0;
     const hr = {
-      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId,
+      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
       standardHealth: Math.round((5 + 2 * act + (kind === "elite" ? 3 : 0) + (heat() >= 3 ? 3 : 0)) * (coop ? 1.5 : 1)),
-      preplaced: (kind === "boss" ? 2 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0) + (stop.ambush ? 1 : 0) + extra) + (coop && objective !== "heartland" ? 2 : 0),
+      preplaced: skirmish
+        ? 3 + (act - 1) + (stop.ambush ? 1 : 0) + extra + (coop ? 1 : 0)
+        : (kind === "boss" ? 2 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0) + (stop.ambush ? 1 : 0) + extra) + (coop && objective !== "heartland" ? 2 : 0),
       seed: tag, hpAtStart: run.hp
     };
     // Co-op: one tougher enemy against both players. Each partner brings their own Leader,
@@ -956,8 +965,12 @@
     }
     const cap = 2 + hr.act;
     const unitIds = enemyUnitIds(hr.enemy, cap);
-    const cells = enemyHalfCells(r);
+    // A skirmish warband waits mid-board, a turn or two from your zone, so the fight starts at once.
+    const cells = hr.skirmish
+      ? shuffle(mainBoardCells().filter((h) => h.r <= 1 && h.r >= -1), r)
+      : enemyHalfCells(r);
     for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
+    state.hrForcesReady = true;
     if (hr.kind === "elite") {
       const top = factionCards(hr.enemy).filter((c) => c.type === "Unit").sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
       const champion = spawnEnemy(pickOne(top, r).id, cells);
@@ -987,7 +1000,7 @@
       for (const u of [shrine, nest]) if (u) { u.rlTarget = true; u.maxHealth = u.health = 6 + 2 * (hr.act - 1); }
     }
     const goal = goalText(hr, true);
-    log(`Harvest Run — Act ${hr.act}, ${hr.kind}. ${goal}`);
+    log(`Harvest Run — Act ${hr.act}, ${hr.kind}. ${goal.replace(/<[^>]+>/g, "")}`);
     if (hr.objective === "boss") log(`${BOSSES[hr.boss]?.name}: ${BOSSES[hr.boss]?.twist}`);
     setMessage(goal.replace(/<[^>]+>/g, ""));
   }
@@ -1230,6 +1243,7 @@
     if (!hr) return;
     if (hr.objective === "hunt") { const q = findUnit("rlQuarry"); if (q && !q.alive) winFight("The Quarry is brought down. Victory!"); }
     if (hr.objective === "escort") { const c = findUnit("rlCaravan"); if (c && !c.alive) loseFight("The Caravan is destroyed. The fight is lost."); }
+    if (hr.skirmish && state.hrForcesReady && !enemyUnits().length) winFight("The warband is cut down. Victory!");
     if (hr.objective === "breach") { const t = state.units.filter((u) => u.rlTarget); if (t.length && t.every((u) => !u.alive)) winFight("The Shrine and the Nest are destroyed. Victory!"); }
   }
   // A War Standard outside Rout can't be harmed.
@@ -1850,7 +1864,8 @@
   function goalText(hr, start) {
     const taken = Math.min(hr.turns, Number(state.players.P1.turnsTaken) || 0);
     switch (hr.objective) {
-      case "rout": return `<b>Rout:</b> destroy the War Standard (${leaderOf("P2")?.health ?? 0} Health) or every enemy Unit (${enemyUnits().length} left).`;
+      case "rout": if (hr.skirmish) return `<b>Skirmish:</b> cut down the warband (${enemyUnits().length} left). No reinforcements are coming.`;
+        return `<b>Rout:</b> destroy the War Standard (${leaderOf("P2")?.health ?? 0} Health) or every enemy Unit (${enemyUnits().length} left).`;
       case "heartland": return `<b>Hold the Heartland:</b> survive to the end of turn ${hr.turns}${start ? "" : ` (now ${taken})`}. Resolve <b>${hr.resolve}</b>: each enemy Unit in the Heartland at the end of an enemy turn costs 1.`;
       case "seize": return `<b>Seize:</b> end 2 of your turns in a row with one of your Units on the centre tile, within ${hr.turns} turns${start ? "" : ` (now ${taken}, held ${hr.held}/2)`}.`;
       case "hunt": { const q = findUnit("rlQuarry"); return `<b>Hunt:</b> kill ${esc(q?.name || "the Quarry")}${q ? ` (${q.health} Health)` : ""} within ${hr.turns} turns${start ? "" : ` (now ${taken})`}. It flees from your Units.`; }

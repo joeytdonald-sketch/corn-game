@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.9 — Harvest Run: Rout fights are quick skirmishes
+
+Plain Rout fights were long (playtest: early co-op fights "took ages"): the enemy kept calling in
+Units from a 10–14 card deck, so "every enemy Unit" never ran out, and its War Standard sat at the
+far end of the board. Now a plain Rout fight is a Skirmish, like a roguelike's hallway fight:
+- The warband is on the board from the start: 3 Units (+1 per act after the first, +1 for an
+  ambush, +1 in co-op), placed mid-board, 4–5 tiles from your zone, so it closes in at once.
+- It calls in no more Units (a few Spells only). Cut down every Unit and the fight ends straight
+  away. Destroying the War Standard still wins too.
+- Elite fights and the other objectives are unchanged.
+- The fight's opening log line no longer shows raw <b> tags.
+
 ## v0.180.8 — Bot attack arrows off by default, with a toggle
 
 The bot's red dashed attack arrows are now off by default. An "Arrows" button on the board's

@@ -1622,7 +1622,7 @@
     g.eq(std.attack, 0, "Standard: 0 Attack");
     g.eq(std.move, 0, "Standard: 0 Move");
     g.eq(std.health, 7, "Standard Health 5 + 2 per act");
-    g.eq(state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length, 2, "2 enemy Units start on the board");
+    g.eq(state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length, 3, "3 enemy Units start on the board (v0.180.9 skirmish)");
     backToHotseat();
     g.eq(W.boardRadius(), 5, "normal match is back to radius 5");
     g.eq(W.mainBoardCells().length, 91, "91 main tiles again");
