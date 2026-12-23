@@ -12,6 +12,21 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.176.0 — Battle close-ups
+
+- **Attacks now get a short close-up, in the style of turn-based tactics games.** When an attack
+  lands, the screen dims, the attacker's painting slides in from the left and the defender's from the
+  right, the attacker lunges, and the hit lands with the attacker's faction effect: gold sparks for
+  Humanum, spray for Nereids, leaves for Elphin, embers for Daemons, feathers for Sylphs, sand for
+  Duneborn. The damage pops up and the defender's Health drains. A counter-attack plays back the other
+  way, and a kill burns the loser's painting away. A blocked hit shows "Blocked".
+- It takes about two seconds and follows Settings → Animation speed. Click, or press Space or Escape,
+  to skip it and anything queued behind it. Against the bot or online, the other side's attacks play
+  faster.
+- **Settings → Board → Battle close-ups:** All attacks, My attacks and my Leader, Kills and Leader
+  hits, or Off. Close-ups never play when Movement animation is off, or under a full-screen menu.
+- Built from the card paintings, so it covers every card. 3D animations for Leaders only may follow.
+
 ## v0.175.0 — Faction story for the whole Harvest Run, and a faction ending
 
 - **Each faction's story now runs through every act.** The Act 2 and final-act slides follow on from

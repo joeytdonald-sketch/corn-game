@@ -54,6 +54,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/sound-motion.js",
   "/action-feed.js",
   "/combat-fx.js",
+  "/battle-cutin.js",
   "/new-tiles.js",
   "/action-cues.js",
   "/mulligan.js",
