@@ -1003,6 +1003,29 @@
     connect({ type: "JOIN_ROOM", roomCode: code, clientId: online.clientId });
   }
 
+  // v0.186.4: co-op Harvest Run "Rejoin room": the run saves the room code and this browser's
+  // seat id, so a closed tab (which loses sessionStorage) can still take its seat back. If the
+  // server restarted and lost the room, the lobby path below reopens it with the same code.
+  function rejoinRoom(opts) {
+    const code = normalizeRoomCode(opts && opts.roomCode);
+    const clientId = opts && opts.clientId;
+    if (code.length !== 4 || !clientId) return false;
+    if (online.reconnectTimer) window.clearTimeout(online.reconnectTimer);
+    online.reconnectTimer = null;
+    online.clientId = clientId;
+    sessionStorage.setItem(CLIENT_KEY, clientId);
+    online.roomCode = code;
+    online.active = true;
+    online.roomStarted = false;
+    online.restoreTried = false;
+    if (opts.seat) online.assignedPlayer = opts.seat;
+    if (opts.seatCount) online.seatCount = opts.seatCount;
+    if (Array.isArray(opts.botSeats)) online.botSeats = opts.botSeats.slice();
+    if (byId("v111RoomCodeInput")) byId("v111RoomCodeInput").value = code;
+    connect({ type: "JOIN_ROOM", roomCode: code, clientId: clientId });
+    return true;
+  }
+
   function leaveRoom() {
     online.intentionalClose = true;
     resetBotController(false);
@@ -1708,6 +1731,7 @@
     canRunBotTurn: canRunBotTurn,
     createRoom: createRoom,
     joinRoom: joinRoom,
+    rejoinRoom: rejoinRoom,
     leaveRoom: leaveRoom,
     closeRoom: closeRoom,
     resetLobby: resetLobby,

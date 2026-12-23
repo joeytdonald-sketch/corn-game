@@ -333,6 +333,9 @@
     return r;
   }
   function save() {
+    // v0.186.4: remember this browser's seat in the co-op room, for Rejoin room.
+    const s = run?.coop && net();
+    if (s?.connected && s.clientId && s.roomCode && s.roomCode === run.coop.room) run.coop.client = s.clientId;
     try {
       if (run) localStorage.setItem(STORE, JSON.stringify(run));
       else localStorage.removeItem(STORE);
@@ -1650,6 +1653,55 @@
   let lobby = null; // { role: "host" | "guest", code, mate, hostInfo, error }
   const net = () => window.CornOnline?.session || null;
   const rawSend = (msg) => !!window.CornOnline?.sendRun?.(msg);
+  // v0.186.4: Rejoin room. A dropped connection reconnects by itself while the tab stays open;
+  // after the tab was closed (or the room was lost) this takes the seat back from the saved run.
+  let rejoinTimer = null;
+  const coopOnline = () => !!(net()?.active && net()?.connected && net()?.roomCode === run?.coop?.room);
+  function coopRejoin() {
+    if (!run?.coop?.room || rejoinTimer) return;
+    const ok = !!window.CornOnline?.rejoinRoom?.({ roomCode: run.coop.room, clientId: run.coop.client || net()?.clientId, seat: ME(), seatCount: 3, botSeats: ["P2"] });
+    run.coop.rejoinErr = ok ? "" : "Online play isn't available on this page.";
+    if (!ok) { view(); return; }
+    let ticks = 0;
+    rejoinTimer = setInterval(() => {
+      ticks += 1;
+      const s = net();
+      const done = coopOnline() && s.assignedPlayer;
+      if (!done && s?.active && ticks < 24) return;
+      clearInterval(rejoinTimer);
+      rejoinTimer = null;
+      if (!run?.coop) return;
+      if (done) {
+        run.coop.rejoinErr = "";
+        save();
+        coopStatus(true);
+        if (run.screen === "fightwait") { if (run.coop.host) coopTryLaunch(); else if (run.coop.pendingKey) coopSendLoadout(); }
+        if (run.coop.host) coopTryResolve();
+      } else {
+        run.coop.rejoinErr = /closed/i.test(s?.notice || "") ? "That room was closed, so this run can't go on."
+          : `Couldn't rejoin room ${run.coop.room}${s?.notice ? `: ${s.notice}` : "."}`;
+      }
+      if (run.screen !== "fight") view();
+    }, 500);
+    if (run.screen !== "fight") view();
+  }
+  // Redraw the partner line (and the fight wait screen) when the connection comes or goes.
+  let lastOnline = null;
+  setInterval(() => {
+    if (!run?.coop || !overlay || overlay.hidden) { lastOnline = null; return; }
+    const now = `${coopOnline()}|${!!net()?.active}|${!!rejoinTimer}`;
+    if (now === lastOnline) return;
+    const first = lastOnline === null;
+    lastOnline = now;
+    if (first) return;
+    if (run.screen === "fightwait") view(); else refreshMateChip();
+  }, 2000);
+  function rejoinHtml() {
+    if (!run?.coop?.room || coopOnline()) return "";
+    const err = run.coop.rejoinErr ? `<p class="hr-sub" style="color:#f2a46a">${esc(run.coop.rejoinErr)}</p>` : "";
+    return `<div class="hr-rejoin"><p>You're not connected to your partner's room <code class="hr-roomcode">${esc(run.coop.room)}</code>.</p>
+      <div class="hr-row"><button type="button" data-hr-go="coop-rejoin" ${rejoinTimer ? "disabled" : ""}>${rejoinTimer ? "Rejoining…" : `Rejoin room ${esc(run.coop.room)}`}</button></div>${err}</div>`;
+  }
   function coopSend(msg) { return rawSend({ ...msg, id: run?.coop?.id || null }); }
   function myInfo() { return { faction: setupState.faction, leader: setupState.leader, name: LEADER_DB[setupState.leader]?.name || "" }; }
   function sharedSettings() { return { radius: setupState.radius, acts: setupState.acts, perAct: setupState.perAct, level: setupState.level }; }
@@ -1692,7 +1744,7 @@
   function coopHostStart() {
     if (!lobby?.mate || !setupState.leader) return;
     const id = `coop-${Math.random().toString(36).slice(2, 8)}`;
-    newRun({ ...setupState, heat: 0, bonus: null, coop: { seat: "P1", host: true, id, room: lobby.code, mateName: lobby.mate.name } });
+    newRun({ ...setupState, heat: 0, bonus: null, coop: { seat: "P1", host: true, id, room: lobby.code, client: net()?.clientId || "", mateName: lobby.mate.name } });
     run.coop.mate = { leader: lobby.mate.leader, faction: lobby.mate.faction, screen: "story" };
     coopStartMsg = { t: "start", opts: { seed: run.seed, radius: run.radius, acts: run.acts, perAct: run.perAct, level: run.level }, map: run.map };
     coopSend(coopStartMsg);
@@ -1704,7 +1756,7 @@
   function coopGuestStart(msg) {
     if (!setupState.leader) return;
     const s = net();
-    newRun({ ...setupState, ...msg.opts, heat: 0, bonus: null, coop: { seat: s?.assignedPlayer || "P3", host: false, id: msg.id, room: s?.roomCode || lobby?.code || "", mateName: lobby?.hostInfo?.name || "" } });
+    newRun({ ...setupState, ...msg.opts, heat: 0, bonus: null, coop: { seat: s?.assignedPlayer || "P3", host: false, id: msg.id, room: s?.roomCode || lobby?.code || "", client: s?.clientId || "", mateName: lobby?.hostInfo?.name || "" } });
     run.map = msg.map;
     if (lobby?.hostInfo) run.coop.mate = { leader: lobby.hostInfo.leader, faction: lobby.hostInfo.faction, screen: "story" };
     lobby = null;
@@ -1782,7 +1834,7 @@
     if (!run?.coop) return "";
     const m = run.coop.mate;
     const online = net()?.active && net()?.connected;
-    return `<span class="hr-mate">Partner: <b>${esc(mateName())}</b>${m?.hp != null ? ` · Health <b>${m.hp}/${m.maxHp}</b>` : ""}${m ? ` · <i>${esc(SCREEN_TEXT[m.screen] || m.screen || "")}</i>` : " · <i>joining…</i>"}${online ? "" : ` · <i class="hr-off">you're offline: reconnecting…</i>`}</span>`;
+    return `<span class="hr-mate">Partner: <b>${esc(mateName())}</b>${m?.hp != null ? ` · Health <b>${m.hp}/${m.maxHp}</b>` : ""}${m ? ` · <i>${esc(SCREEN_TEXT[m.screen] || m.screen || "")}</i>` : " · <i>joining…</i>"}${online ? "" : net()?.active || rejoinTimer ? ` · <i class="hr-off">you're offline: reconnecting…</i>` : ` · <i class="hr-off">you're offline</i> <button type="button" class="hr-rejoin-btn" data-hr-go="coop-rejoin">Rejoin room</button>`}</span>`;
   }
 
   // The route: both vote; the host settles it.
@@ -1946,8 +1998,7 @@
     const stop = run.coop?.pendingStop;
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel" style="max-width:640px"><h2>To battle!</h2>
       <p>${stop ? esc(stopLabel(stop)) : "The next fight"}.</p>
-      <p>${!net()?.active ? "You're not connected to your partner's room. If the room was closed, this run can't go on: abandon it to start another."
-        : run.coop?.host ? `Waiting for ${esc(mateName())}'s deck, then the board is set up…` : "The host is setting up the board…"}</p>
+      ${!coopOnline() ? rejoinHtml() : `<p>${run.coop?.host ? `Waiting for ${esc(mateName())}'s deck, then the board is set up…` : "The host is setting up the board…"}</p>`}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div></div>`;
   }
 
@@ -2048,6 +2099,8 @@
     #hrOverlay .hr-pv-have { font-size: 12.5px; opacity: .85; }
     #hrOverlay .hr-pv-actions { display: flex; gap: 8px; padding: 10px 14px 14px; border-top: 1px solid #4a3a1c; flex: none; }
     #hrOverlay .hr-pv-confirm { flex: 1; font-size: 15px; }
+    #hrOverlay .hr-rejoin { margin: 8px 0; }
+    #hrOverlay .hr-rejoin-btn { padding: 2px 9px; font-size: 12.5px; margin-left: 4px; }
     #hrOverlay .hr-dv-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     #hrOverlay .hr-dv-row h3 { margin-right: auto; }
     #hrOverlay .hr-deckview { position: fixed; inset: 0; z-index: 30; overflow: auto; padding: 18px; background: rgba(10,8,5,.94); }
@@ -2953,6 +3006,7 @@
     if (go === "coop-host") return lobbyHost();
     if (go === "coop-join") return lobbyJoin();
     if (go === "coop-leave") return lobbyLeave();
+    if (go === "coop-rejoin") return coopRejoin();
     if (go === "coop-begin") return coopHostStart();
     if (go === "begin") {
       if (!setupState.leader) return;
@@ -2988,6 +3042,8 @@
     // v0.180: a co-op fight needs its room; without one (closed or not connected) the old board
     // is a dead end, so show the run's waiting screen, which can go to the menu or abandon.
     if (run?.coop && run.screen === "fight" && !net()?.active) { run.screen = "fightwait"; save(); }
+    // v0.186.4: coming back to a co-op run with no connection: rejoin its room straight away.
+    if (run?.coop?.room && !net()?.active && !["over", "won"].includes(run.screen)) setTimeout(coopRejoin, 0);
     if (run && run.screen === "fight" && fightCfg()) { try { showSetupScreen(false); } catch {} hideOverlay(); return; }
     showOverlay();
     view();

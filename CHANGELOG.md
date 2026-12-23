@@ -22,13 +22,19 @@ changes; the last number goes up for fixes only.
 
 
 
-## v0.186.4: Harvest Run: see your deck while you draft
+## v0.186.4: Harvest Run: see your deck while you draft; Rejoin room for co-op runs
 
 "The draft, your deck so far, you should be able to click on it to see what your deck already has."
 
 - In the starting draft, each card under "Your deck so far" can now be clicked. It opens in the card preview with its art, stats, keywords explained and how many copies you have. The preview only has a Close button, so nothing changes by accident.
 - A new **View deck** button opens your whole deck as cards with art, cheapest first, with a ×2 badge on copies and a count of Units and Spells. Click any card for the full preview. It's on the draft and on the run's map screen.
 - Escape closes the preview, then the deck view.
+
+"Is there a reconnect button for Harvest Run?" Solo runs already save after every stop (Resume Harvest Run). Co-op runs could reconnect only while the same tab stayed open:
+
+- A co-op run now saves its room code and this browser's seat in the room. Coming back to the run after closing the tab (Resume Harvest Run) rejoins the room straight away, in your old seat.
+- When you're not connected, the partner line shows **Rejoin room**, and the "To battle!" waiting screen shows **Rejoin room ABCD** in place of the old dead end. If it can't get back in, it says why (for example, the room was closed).
+- If the server restarted while you were away, rejoining reopens the room with the same code.
 
 ## v0.186.3: the Old God's Abyssal Reach strike plays on the board
 
