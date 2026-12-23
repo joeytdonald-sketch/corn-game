@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.168.2";
+  const VERSION = "0.169.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -138,14 +138,14 @@
   const enchantName = (key) => (key === "faction" ? FACTION_ENCHANT[run?.faction]?.name : ENCHANTS[key]?.name) || key;
   const enchantText = (key) => (key === "faction" ? FACTION_ENCHANT[run?.faction]?.text : ENCHANTS[key]?.text) || "";
   const enchantFits = (key, id) => !!CARD_DB[id] && !CARD_DB[id].curse && ENCHANTS[key].fits(CARD_DB[id], run.faction);
-  function enchantedId(base, key) {
-    const id = `${base}__hr_${key}${key === "faction" ? `_${run.faction}` : ""}`;
+  function enchantedId(base, key, faction = run.faction) {
+    const id = `${base}__hr_${key}${key === "faction" ? `_${faction}` : ""}`;
     if (CARD_DB[id]) return id;
     const src = CARD_DB[base];
     if (!src) return base;
     const copy = JSON.parse(JSON.stringify(src));
-    Object.assign(copy, { id, cardId: id, forgedFrom: base, hrEnchant: key, hrFaction: run.faction, name: `${src.name} ✦` });
-    ENCHANTS[key].bake?.(copy, run.faction);
+    Object.assign(copy, { id, cardId: id, forgedFrom: base, hrEnchant: key, hrFaction: faction, name: `${src.name} ✦` });
+    ENCHANTS[key].bake?.(copy, faction);
     copy.text = `${src.text || ""} ✦ ${enchantName(key)}: ${enchantText(key)}`.trim();
     CARD_DB[id] = copy;
     return id;
@@ -314,6 +314,11 @@
     } catch {}
     syncEntryButton();
   }
+  // v0.169 co-op: the host plays P1, the partner P3, the enemy is always P2.
+  const ME = () => run?.coop?.seat || "P1";
+  const MATE = () => (ME() === "P1" ? "P3" : "P1");
+  const sameTeam = (a, b) => (typeof teamOf === "function" ? teamOf(a) === teamOf(b) : a === b);
+  const isCoopFight = () => !!fightCfg()?.coop;
   const rand = (tag) => rng(`${run.seed}|${tag}`);
   const stopTag = (extra) => `${run.act}|${run.pos?.row}|${run.pos?.col}|${extra}`;
   const leaderMaxHealth = (leaderId) => Number(LEADER_DB[leaderId]?.health ?? 12);
@@ -331,7 +336,8 @@
       reward: null, event: null, fight: null, shop: null, enchanting: null, picking: null, oathOffer: null,
       stats: {}, history: [], daily: opts.daily || null,
       pool: opts.daily || opts.shared ? [] : unlockedNow(),
-      bonus: !opts.daily && !opts.shared && opts.bonus && unlocked(opts.bonus) ? opts.bonus : null
+      bonus: !opts.daily && !opts.shared && !opts.coop && opts.bonus && unlocked(opts.bonus) ? opts.bonus : null,
+      coop: opts.coop ? { votes: {}, fightNo: 0, mate: null, ...opts.coop } : null
     });
     if (run.bonus === "purse") run.kernels += 30;
     if (run.bonus === "seasoned") { run.maxHp += 2; run.hp += 2; }
@@ -417,7 +423,7 @@
       if (type === "elite") stop.objective = r() < 0.6 ? "rout" : "breach";
       else stop.objective = row === 0 ? "rout" : weighted([["rout", 40], ["heartland", 15], ["seize", 15], ["hunt", 10], ["escort", 10], ["breach", 10]], r);
     }
-    if (type === "event") stop.event = pickOne(Object.keys(EVENTS), r);
+    if (type === "event") stop.event = pickOne(Object.keys(EVENTS).filter((k) => !run.coop || k !== "ambush"), r);
     return stop;
   }
   const actRows = () => run.map[run.act - 1];
@@ -517,6 +523,7 @@
     run.screen = "reward";
   }
   function claimReward(id) {
+    if (!run || run.screen !== "reward") return;
     if (id && run.reward?.offer?.includes(id)) { addCard(id); run.stats.cardsAdded += 1; }
     afterStop();
   }
@@ -794,6 +801,8 @@
     }
   }
   function startFight(stop) {
+    if (run.coop && !coopLaunching) return coopRequestFight(stop);
+    const coop = !!run.coop;
     const act = run.act;
     const kind = stop.type === "boss" ? "boss" : stop.type === "elite" ? "elite" : "fight";
     const tag = `fight|${act}|${run.pos?.row}|${run.pos?.col}|${stop.ambush ? "ambush" : ""}`;
@@ -805,8 +814,13 @@
     const regionId = stop.region || here?.region || "fields";
     const region = REGIONS[regionId] || REGIONS.fields;
     const sizes = { heartland: 4, boss: 12 + 2 * act };
-    const p2Deck = enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0), r);
+    const p2Deck = enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0) + (coop ? 4 : 0), r);
     DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: fightDeck(), drafted: true, harvestRun: true };
+    const mate = coop ? run.coop.mateLoadout : null;
+    if (mate) {
+      const ids = mate.cards.map(([id, ench]) => (ench ? enchantedId(id, ench, mate.faction) : id)).filter((id) => CARD_DB[id]);
+      DECK_DB.__run_P3 = { id: "__run_P3", name: "Partner's Harvest Run deck", faction: mate.faction, targetSize: ids.length, cardIds: ids, drafted: true, harvestRun: true };
+    }
     DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? BOSSES[stop.boss]?.name : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
     const extra = heat() >= 1 ? 1 : 0;
     const hr = {
@@ -814,10 +828,13 @@
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
-      standardHealth: 5 + 2 * act + (kind === "elite" ? 3 : 0) + (heat() >= 3 ? 3 : 0),
-      preplaced: kind === "boss" ? 2 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0) + (stop.ambush ? 1 : 0) + extra,
+      standardHealth: Math.round((5 + 2 * act + (kind === "elite" ? 3 : 0) + (heat() >= 3 ? 3 : 0)) * (coop ? 1.5 : 1)),
+      preplaced: (kind === "boss" ? 2 : objective === "heartland" ? 0 : 2 + (act - 1) + (kind === "elite" ? 1 : 0) + (stop.ambush ? 1 : 0) + extra) + (coop && objective !== "heartland" ? 2 : 0),
       seed: tag, hpAtStart: run.hp
     };
+    // Co-op: one tougher enemy against both players. Each partner brings their own Leader,
+    // deck, Health and Oaths.
+    if (coop && mate) hr.coop = { id: run.coop.id, fight: run.coop.fightNo, mates: { [MATE()]: { hp: mate.hp, maxHp: mate.maxHp, oaths: mate.oaths || [], faction: mate.faction, leader: mate.leader } } };
     run.fight = { stop: { ...stop }, hr };
     run.screen = "fight";
     save();
@@ -830,6 +847,7 @@
       opponentMode: "bot", botControls: "P2", botSeats: ["P2"], botProfile: "Harvest Run",
       seatCount: 2, harvestRun: hr
     };
+    if (hr.coop) Object.assign(cfg, { seatCount: 3, coopLayout: true, p3Faction: mate.faction, p3Leader: mate.leader, p3Deck: "__run_P3" });
     const box = $("setupBotOpponent");
     const was = box ? box.checked : null;
     if (box) box.checked = true;
@@ -841,17 +859,19 @@
       if (box && was !== null) box.checked = was;
     }
     if (!state?.matchSetup?.harvestRun) { showOverlay(); run.screen = "map"; save(); view(); return; }
+    if (hr.coop) state.harvestCoop = { id: hr.coop.id, fight: hr.coop.fight };
     setUpForces();
     fitCamera();
     try { render(); } catch {}
     hud();
+    if (hr.coop) coopCommitFight();
   }
 
   // The fight's extra rules, all keyed on the match's own setup.
   const fightCfg = () => (typeof state !== "undefined" && state?.matchSetup?.harvestRun) || null;
   function leaderOf(owner) { return state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader") || null; }
   function enemyUnits() { return state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader"); }
-  function myUnits(withLeader) { return state.units.filter((u) => u.alive && u.owner === "P1" && (withLeader || u.type !== "Leader")); }
+  function myUnits(withLeader) { return state.units.filter((u) => u.alive && u.owner !== "P2" && sameTeam(u.owner, "P1") && (withLeader || u.type !== "Leader")); }
   const findUnit = (flag) => state.units.find((u) => u[flag]) || null;
   function freeCell(h) {
     return isPlayableCell(h) && !unitAt(h) && !buildingAt(h) && isPassableTerrain(terrainAt(h)) && terrainAt(h) !== Terrain.WATER;
@@ -875,32 +895,40 @@
     return shuffle(mainBoardCells().filter((h) => h.r <= -Math.max(1, Math.floor(R / 2))), r);
   }
   function bossScaled(base) {
-    return base + (heat() >= 3 ? 4 : 0);
+    return Math.round((base + (heat() >= 3 ? 4 : 0)) * (isCoopFight() ? 1.5 : 1));
   }
   function setUpForces() {
     const hr = fightCfg();
     if (!hr) return;
     const r = rng(`${hr.seed}|forces`);
-    const me = leaderOf("P1");
-    if (me) {
-      me.maxHealth = run.maxHp;
-      me.health = Math.max(1, Math.min(run.hp, run.maxHp));
-      if (hasOath("reach")) me.range = (Number(me.range) || 1) + 1;
-      if (hasOath("swift")) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
-      if (hasOath("might")) me.attack = (Number(me.attack) || 0) + 1;
-      if (hasOath("bulwark")) me.keywords = { ...(me.keywords || {}), Armour: (Number(me.keywords?.Armour) || 0) + 1 };
+    // Each player's Leader: run Health and Oaths (the host's own run, the partner's from their loadout).
+    const sides = [{ seat: "P1", hp: run.hp, maxHp: run.maxHp, oaths: run.oaths }];
+    for (const [seat, m] of Object.entries(hr.coop?.mates || {})) sides.push({ seat, hp: m.hp, maxHp: m.maxHp, oaths: m.oaths || [] });
+    for (const side of sides) {
+      const oath = (k) => side.oaths.includes(k);
+      const me = leaderOf(side.seat);
+      if (me) {
+        me.maxHealth = side.maxHp;
+        me.health = Math.max(1, Math.min(side.hp, side.maxHp));
+        if (oath("reach")) me.range = (Number(me.range) || 1) + 1;
+        if (oath("swift")) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
+        if (oath("might")) me.attack = (Number(me.attack) || 0) + 1;
+        if (oath("bulwark")) me.keywords = { ...(me.keywords || {}), Armour: (Number(me.keywords?.Armour) || 0) + 1 };
+      }
+      const pl = state.players[side.seat];
+      if (!pl) continue;
+      if (oath("plenty")) { pl.manaMax += 1; pl.manaCurrent += 1; }
+      if (oath("foresight")) drawCard(side.seat);
+      // Rooted cards start in the opening hand (a non-Rooted card goes back under the deck for each).
+      const rooted = pl.deck.filter((id) => CARD_DB[id]?.hrEnchant === "rooted");
+      for (const id of rooted) {
+        pl.deck.splice(pl.deck.indexOf(id), 1);
+        const back = pl.hand.findIndex((h) => CARD_DB[h]?.hrEnchant !== "rooted");
+        if (back >= 0) pl.deck.push(pl.hand.splice(back, 1)[0]);
+        pl.hand.push(id);
+      }
     }
-    const p1 = state.players.P1;
-    if (hasOath("plenty")) { p1.manaMax += 1; p1.manaCurrent += 1; }
-    if (hasOath("foresight")) drawCard("P1");
-    // Rooted cards start in the opening hand (a non-Rooted card goes back under the deck for each).
-    const rooted = p1.deck.filter((id) => CARD_DB[id]?.hrEnchant === "rooted");
-    for (const id of rooted) {
-      p1.deck.splice(p1.deck.indexOf(id), 1);
-      const back = p1.hand.findIndex((h) => CARD_DB[h]?.hrEnchant !== "rooted");
-      if (back >= 0) p1.deck.push(p1.hand.splice(back, 1)[0]);
-      p1.hand.push(id);
-    }
+    if (hr.coop && state.players.P2) { state.players.P2.manaMax += 1; log("Co-op: the enemy starts with 1 more Mana."); }
     topUpTerrain(REGIONS[hr.region]?.top, r);
     const std = leaderOf("P2");
     if (std && hr.objective !== "boss") {
@@ -981,7 +1009,7 @@
   function spawnWave() {
     const hr = fightCfg();
     const turns = Number(state.players.P2.turnsTaken) || 1;
-    const count = (turns % 2 === 1 ? 2 : 1) + (hr.act - 1);
+    const count = (turns % 2 === 1 ? 2 : 1) + (hr.act - 1) + (hr.coop ? 1 : 0);
     const r = rng(`${hr.seed}|wave|${turns}`);
     const ids = enemyUnitIds(hr.enemy, 2 + hr.act);
     const tip = v025TipCell("P2");
@@ -1018,7 +1046,7 @@
   function checkSeize() {
     const hr = fightCfg();
     const holder = unitAt(CENTRE);
-    if (holder && holder.owner === "P1") {
+    if (holder && holder.owner !== "P2" && sameTeam(holder.owner, "P1")) {
       hr.held += 1;
       log(`You hold the centre (${hr.held}/2).`);
       if (hr.held >= 2) winFight("The centre is yours. Victory!");
@@ -1221,7 +1249,7 @@
       unit.cardId = card.forgedFrom;
       if (card.hrEnchant === "faction" && !trial()) factionEntry(card.hrFaction, unit);
     }
-    if (owner === "P1" && !trial() && hasOath("vanguard") && !state.rlVanguard && !card?.token && card?.id !== "hr_caravan") {
+    if (owner === ME() && !trial() && hasOath("vanguard") && !state.rlVanguard && !card?.token && card?.id !== "hr_caravan") {
       state.rlVanguard = true;
       unit.maxHealth += 1;
       unit.health += 1;
@@ -1235,26 +1263,26 @@
     if (faction === "Duneborn" && t !== Terrain.SAND && t !== Terrain.MOUNTAIN) { state.terrain[key(h.q, h.r)] = Terrain.SAND; if (state.flames) delete state.flames[key(h.q, h.r)]; log(`Sandborn: (${h.q},${h.r}) turns to Sand.`); }
     if (faction === "Nereids" && ![Terrain.SAND, Terrain.MOUNTAIN, Terrain.WATER, Terrain.FLOOD].includes(t)) { flood(h); log(`Tideborn: (${h.q},${h.r}) floods.`); }
     if (faction === "Elphin" && t === Terrain.PLAINS) { state.terrain[key(h.q, h.r)] = Terrain.FOREST; log(`Rootborn: Forest grows at (${h.q},${h.r}).`); }
-    if (faction === "Daemons") { const me = leaderOf("P1"); if (me) dealDamage(null, me, 1, "Bloodpact"); }
+    if (faction === "Daemons") { const me = leaderOf(unit.owner); if (me) dealDamage(null, me, 1, "Bloodpact"); }
   }
   // Echo and Kindred trigger as the card leaves your hand.
   const baseRemove = removeCardFromHand;
   removeCardFromHand = function () {
     const seat = typeof state !== "undefined" ? state?.activePlayer : null;
     const cardId = baseRemove.apply(this, arguments);
-    if (!cardId || trial() || seat !== "P1" || !fightCfg()) return cardId;
+    if (!cardId || trial() || seat !== ME() || !fightCfg()) return cardId;
     const card = CARD_DB[cardId];
     if (card?.hrEnchant === "echo") {
       state.rlEchoed = state.rlEchoed || {};
       if (!state.rlEchoed[cardId]) {
         state.rlEchoed[cardId] = true;
-        state.players.P1.hand.push(card.forgedFrom);
+        state.players[seat].hand.push(card.forgedFrom);
         log(`Echo: a copy of ${CARD_DB[card.forgedFrom]?.name} returns to your hand.`);
       }
     }
     if (card?.hrEnchant === "kindred") {
       const kin = myUnits(false).some((u) => u.hrFrom !== cardId && CARD_DB[u.cardId]?.faction === run.faction);
-      if (kin) { drawCard("P1"); log("Kindred: you draw a card."); }
+      if (kin) { drawCard(seat); log("Kindred: you draw a card."); }
     }
     return cardId;
   };
@@ -1283,9 +1311,10 @@
     msZoneCells = function (owner, n) {
       const cells = baseZoneCells.apply(this, arguments);
       const R = fightRadius();
-      if (!R || (n ?? msSeatCount()) !== 2) return cells;
+      const coopLayout = (n ?? msSeatCount()) === 3 && typeof msCoopLayout === "function" && msCoopLayout();
+      if (!R || ((n ?? msSeatCount()) !== 2 && !coopLayout)) return cells;
       const d = 5 - R;
-      return cells.map((h) => (owner === "P1" ? { q: h.q + d, r: h.r - d } : owner === "P2" ? { q: h.q - d, r: h.r + d } : h));
+      return cells.map((h) => (owner === "P1" || (coopLayout && owner === "P3") ? { q: h.q + d, r: h.r - d } : owner === "P2" ? { q: h.q - d, r: h.r + d } : h));
     };
   }
   function clearZoneCache() {
@@ -1348,8 +1377,10 @@
       checkTargets();
       markObjectives();
       hud();
-      if (state.winner && !state.rlHandled && run?.screen === "fight") {
-        state.rlHandled = true;
+      if (hr.coop) coopOnRender(hr);
+      const coopKey = hr.coop ? `${hr.coop.id}|${hr.coop.fight}` : null;
+      if (state.winner && run?.screen === "fight" && (coopKey ? coopHandled !== coopKey : !state.rlHandled)) {
+        if (coopKey) coopHandled = coopKey; else state.rlHandled = true;
         setTimeout(finishFight, 1600);
       }
     }
@@ -1365,11 +1396,14 @@
     const hr = fightCfg();
     if (!run || run.screen !== "fight" || !hr) return;
     if (window.CornPlanner) window.CornPlanner.seatOverride = null;
-    const me = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
-    const won = state.winner === "P1" && me && me.alive;
+    const me = state.units.find((u) => u.owner === ME() && u.type === "Leader");
+    // Co-op: the fight is won if your side won it, even if your Leader fell; a fallen Leader
+    // comes back at a quarter of its Health. Both Leaders falling loses the fight.
+    const won = hr.coop ? !!state.winner && sameTeam(state.winner, ME()) : state.winner === "P1" && me && me.alive;
     run.fight = null;
     if (!won) { endRun(false); return; }
-    run.hp = Math.max(1, Math.min(run.maxHp, me.health));
+    run.revived = !!hr.coop && !(me && me.alive);
+    run.hp = run.revived ? Math.max(1, Math.ceil(run.maxHp / 4)) : Math.max(1, Math.min(run.maxHp, me.health));
     run.stats.fights += 1;
     if (hr.kind === "elite") run.stats.elites += 1;
     {
@@ -1487,6 +1521,308 @@
     try { bootRender(); } catch {}
   }
 
+  // ---- co-op Harvest Run (v0.169) ------------------------------------------------------------------
+  // Two players, each with their own Leader, deck, card picks, Kernels and shop, travel one map.
+  // Both vote on each stop; different picks are settled by a coin flip between the two. Fights
+  // are 3-seat online matches on the 2-player board: P1 (the host) and P3 (the partner) share
+  // the bottom zone against one tougher enemy (P2, played by the host's bot). A Leader that
+  // falls comes back after a won fight; both falling in the same fight ends the run.
+  let coopLaunching = false;
+  let coopHandled = null;
+  let coopStartMsg = null;
+  let coopGoTimer = null;
+  let lobby = null; // { role: "host" | "guest", code, mate, hostInfo, error }
+  const net = () => window.CornOnline?.session || null;
+  const rawSend = (msg) => !!window.CornOnline?.sendRun?.(msg);
+  function coopSend(msg) { return rawSend({ ...msg, id: run?.coop?.id || null }); }
+  function myInfo() { return { faction: setupState.faction, leader: setupState.leader, name: LEADER_DB[setupState.leader]?.name || "" }; }
+  function sharedSettings() { return { radius: setupState.radius, acts: setupState.acts, perAct: setupState.perAct, level: setupState.level }; }
+  const SCREEN_TEXT = { story: "reading the story", draft: "drafting", map: "on the map", reward: "choosing a reward", camp: "at the Camp", event: "at an event",
+    pick: "choosing a card", enchant: "Enchanting", oath: "choosing an Oath", shop: "at the Merchant", fightwait: "ready to fight", fight: "fighting", over: "out of the run", won: "done" };
+  const mateName = () => LEADER_DB[run?.coop?.mate?.leader]?.name || run?.coop?.mateName || "your partner";
+
+  function lobbyHost() {
+    if (!setupState.leader) return;
+    if (!window.CornOnline?.createRoom) { alert("Online play isn't available on this page."); return; }
+    if (net()?.active) window.CornOnline.leaveRoom();
+    lobby = { role: "host", code: "", mate: null, error: "" };
+    window.CornOnline.createRoom({ seatCount: 3, botSeats: ["P2"] });
+    view();
+  }
+  function lobbyJoin() {
+    const code = String(document.getElementById("hrCoopCode")?.value || "").toUpperCase().replace(/[^A-Z2-9]/g, "").slice(0, 4);
+    if (code.length !== 4) { lobby = { role: null, error: "Enter your friend's four-letter room code." }; view(); return; }
+    if (!window.CornOnline?.joinRoom) { alert("Online play isn't available on this page."); return; }
+    if (net()?.active) window.CornOnline.leaveRoom();
+    lobby = { role: "guest", code: "", wanted: code, hostInfo: null, error: "" };
+    window.CornOnline.joinRoom(code);
+    view();
+  }
+  function lobbyLeave() {
+    if (net()?.active) window.CornOnline.leaveRoom();
+    lobby = null;
+    view();
+  }
+  function coopHostStart() {
+    if (!lobby?.mate || !setupState.leader) return;
+    const id = `coop-${Math.random().toString(36).slice(2, 8)}`;
+    newRun({ ...setupState, heat: 0, bonus: null, coop: { seat: "P1", host: true, id, room: lobby.code, mateName: lobby.mate.name } });
+    run.coop.mate = { leader: lobby.mate.leader, faction: lobby.mate.faction, screen: "story" };
+    coopStartMsg = { t: "start", opts: { seed: run.seed, radius: run.radius, acts: run.acts, perAct: run.perAct, level: run.level }, map: run.map };
+    coopSend(coopStartMsg);
+    run.coop.startedAt = Date.now();
+    lobby = null;
+    save();
+    view();
+  }
+  function coopGuestStart(msg) {
+    if (!setupState.leader) return;
+    const s = net();
+    newRun({ ...setupState, ...msg.opts, heat: 0, bonus: null, coop: { seat: s?.assignedPlayer || "P3", host: false, id: msg.id, room: s?.roomCode || lobby?.code || "", mateName: lobby?.hostInfo?.name || "" } });
+    run.map = msg.map;
+    if (lobby?.hostInfo) run.coop.mate = { leader: lobby.hostInfo.leader, faction: lobby.hostInfo.faction, screen: "story" };
+    lobby = null;
+    save();
+    coopStatus(true);
+    view();
+  }
+  function coopStatus(force) {
+    if (!run?.coop) return;
+    const st = { screen: run.screen, hp: run.hp, maxHp: run.maxHp, leader: run.leader, faction: run.faction, deck: run.deck.length, kernels: run.kernels, act: run.act, pos: run.pos };
+    const sig = JSON.stringify(st);
+    const now = Date.now();
+    if (!force && sig === coopStatus.sig && now - (coopStatus.at || 0) < 5000) return;
+    coopStatus.sig = sig;
+    coopStatus.at = now;
+    coopSend({ t: "status", s: st });
+  }
+  function onCoopMessage(player, msg) {
+    if (!msg || typeof msg.t !== "string") return;
+    if (msg.t === "hello" && lobby?.role === "host" && !run) {
+      const mate = { faction: msg.faction, leader: msg.leader, name: msg.name, seat: player };
+      if (JSON.stringify(mate) !== JSON.stringify(lobby.mate)) { lobby.mate = mate; lobby.sentAt = 0; view(); }
+      return;
+    }
+    if (msg.t === "lobby" && lobby?.role === "guest" && !run) {
+      const sig = JSON.stringify(msg);
+      if (lobby.hostSig !== sig) { lobby.hostSig = sig; lobby.hostInfo = msg; view(); }
+      return;
+    }
+    if (msg.t === "start" && lobby?.role === "guest" && !run) { coopGuestStart(msg); return; }
+    if (!run?.coop || msg.id !== run.coop.id) return;
+    switch (msg.t) {
+      case "status": {
+        const sig = JSON.stringify(msg.s);
+        if (sig === run.coop.mateSig) break;
+        run.coop.mateSig = sig;
+        run.coop.mate = msg.s;
+        coopStartMsg = null; // the partner is in the run
+        if (["map", "fightwait"].includes(run.screen)) view();
+        else refreshMateChip();
+        if (run.coop.host) coopTryResolve();
+        break;
+      }
+      case "vote":
+        run.coop.votes[MATE()] = { act: msg.act, row: msg.row, col: msg.col };
+        save();
+        if (run.screen === "map") view();
+        if (run.coop.host) coopTryResolve();
+        break;
+      case "go":
+        if (!run.coop.host) coopGo(msg);
+        break;
+      case "loadout":
+        if (run.coop.host) { run.coop.mateLoadout = msg.loadout; run.coop.mateKey = msg.key; coopTryLaunch(); }
+        break;
+      case "fight":
+        if (!run.coop.host) {
+          for (const [id, ench] of msg.cards || []) enchantedId(id, ench, msg.faction);
+          run.coop.fightNo = msg.n;
+          save();
+        }
+        break;
+      case "abandon":
+        if (["over", "won"].includes(run.screen)) break;
+        run.coop.note = `${mateName()}'s player left the run, so it ends here.`;
+        endRun(false);
+        break;
+    }
+  }
+  function refreshMateChip() {
+    const el = overlay?.querySelector(".hr-mate");
+    if (el) el.outerHTML = mateChip();
+  }
+  function mateChip() {
+    if (!run?.coop) return "";
+    const m = run.coop.mate;
+    const online = net()?.active && net()?.connected;
+    return `<span class="hr-mate">Partner: <b>${esc(mateName())}</b>${m?.hp != null ? ` · Health <b>${m.hp}/${m.maxHp}</b>` : ""}${m ? ` · <i>${esc(SCREEN_TEXT[m.screen] || m.screen || "")}</i>` : " · <i>joining…</i>"}${online ? "" : ` · <i class="hr-off">you're offline: reconnecting…</i>`}</span>`;
+  }
+
+  // The route: both vote; the host settles it.
+  function coopVote(row, col) {
+    if (run.coop.going || run.screen !== "map") return;
+    if (!reachable().some((p) => p.row === row && p.col === col)) return;
+    run.coop.votes[ME()] = { act: run.act, row, col };
+    coopSend({ t: "vote", act: run.act, row, col });
+    save();
+    view();
+    if (run.coop.host) coopTryResolve();
+  }
+  function coopTryResolve() {
+    if (!run?.coop?.host || run.screen !== "map" || run.coop.going) return;
+    const mine = run.coop.votes[ME()], theirs = run.coop.votes[MATE()];
+    if (!mine || !theirs || mine.act !== run.act || theirs.act !== run.act) return;
+    const mate = run.coop.mate;
+    if (!mate || mate.screen !== "map" || mate.act !== run.act || JSON.stringify(mate.pos || null) !== JSON.stringify(run.pos || null)) return;
+    const ok = (v) => reachable().some((p) => p.row === v.row && p.col === v.col);
+    if (!ok(mine) || !ok(theirs)) return;
+    const same = mine.row === theirs.row && mine.col === theirs.col;
+    const pick = same ? mine : Math.random() < 0.5 ? mine : theirs;
+    const msg = { t: "go", act: run.act, row: pick.row, col: pick.col, flip: !same, votes: { [ME()]: mine, [MATE()]: theirs } };
+    coopSend(msg);
+    coopGo(msg);
+  }
+  function coopGo(msg) {
+    if (!run?.coop || msg.act !== run.act) return;
+    run.coop.votes = {};
+    run.coop.going = { row: msg.row, col: msg.col, flip: msg.flip, votes: msg.votes };
+    save();
+    view();
+    coopScheduleGo();
+  }
+  function coopScheduleGo() {
+    if (coopGoTimer || !run?.coop?.going) return;
+    coopGoTimer = setTimeout(() => {
+      coopGoTimer = null;
+      const g = run?.coop?.going;
+      if (!g) return;
+      run.coop.going = null;
+      enterStop(g.row, g.col);
+    }, run.coop.going.flip ? 2600 : 1400);
+  }
+
+  // A fight: the partner sends their Leader and deck; the host builds the board and commits it.
+  const coopStopKey = () => `${run.act}|${run.pos?.row}|${run.pos?.col}`;
+  function coopRequestFight(stop) {
+    run.coop.pendingStop = { ...stop };
+    run.coop.pendingKey = coopStopKey();
+    run.screen = "fightwait";
+    save();
+    view();
+    if (run.coop.host) coopTryLaunch();
+    else coopSendLoadout();
+  }
+  function coopSendLoadout() {
+    coopSendLoadout.at = Date.now();
+    coopSend({ t: "loadout", key: run.coop.pendingKey, loadout: {
+      faction: run.faction, leader: run.leader, hp: run.hp, maxHp: run.maxHp, oaths: [...run.oaths],
+      cards: run.deck.map((id, i) => [id, run.ench[i] || null])
+    } });
+  }
+  function coopTryLaunch() {
+    if (!run?.coop?.host || run.screen !== "fightwait" || !run.coop.pendingStop) return;
+    if (!run.coop.mateLoadout || run.coop.mateKey !== run.coop.pendingKey) return;
+    const s = net();
+    if (!s?.active || !s.connected || s.pendingAction) return;
+    run.coop.fightNo = (run.coop.fightNo || 0) + 1;
+    const stop = run.coop.pendingStop;
+    coopSend({ t: "fight", n: run.coop.fightNo, faction: run.faction, cards: run.deck.map((id, i) => (run.ench[i] ? [id, run.ench[i]] : null)).filter(Boolean) });
+    coopLaunching = true;
+    const build = () => startFight(stop);
+    try { window.CornOnline?.withoutAutoCommit ? window.CornOnline.withoutAutoCommit(build) : build(); } finally { coopLaunching = false; }
+    run.coop.pendingStop = null;
+    run.coop.mateLoadout = null;
+    save();
+  }
+  function coopCommitFight() {
+    try { window.CornOnline?.commitAs?.("coop-fight"); } catch (error) { console.error(error); }
+  }
+  // On every redraw of a co-op fight: the partner's screen joins the fight when it arrives.
+  function coopOnRender(hr) {
+    if (!run?.coop || hr.coop.id !== run.coop.id) return;
+    // Reloaded after this fight ended but before it was settled: settle it now.
+    if (run.screen === "fightwait" && !run.coop.pendingStop && state.winner && hr.coop.fight === run.coop.fightNo) {
+      run.screen = "fight";
+      save();
+      return;
+    }
+    if (run.screen === "fightwait" && !state.winner && hr.coop.fight >= (run.coop.fightNo || 0)) {
+      run.coop.fightNo = hr.coop.fight;
+      run.fight = { stop: run.coop.pendingStop || {}, hr: { ...hr } };
+      run.coop.pendingStop = null;
+      run.screen = "fight";
+      save();
+      hideOverlay();
+      try { showSetupScreen(false); } catch {}
+    }
+  }
+  function coopTick() {
+    const s = net();
+    if (lobby && !run) {
+      const code = s?.active ? s.roomCode || "" : "";
+      const changed = code !== lobby.code;
+      lobby.code = code;
+      if (s?.active && s.assignedPlayer) {
+        const info = lobby.role === "host" ? { t: "lobby", settings: sharedSettings(), ...myInfo() } : { t: "hello", ...myInfo() };
+        const sig = JSON.stringify(info);
+        const now = Date.now();
+        if (sig !== lobby.lastSent || now - (lobby.sentAt || 0) > 3000) { lobby.lastSent = sig; lobby.sentAt = now; rawSend(info); }
+      }
+      if (changed) view();
+      return;
+    }
+    if (!run?.coop || ["over", "won"].includes(run.screen)) return;
+    // After a reload, a co-op run comes straight back (the partner is waiting on it).
+    if (!coopTick.opened) {
+      coopTick.opened = true;
+      if (!(run.screen === "fight" && fightCfg())) { try { openRun(); } catch (error) { console.warn(error); } }
+    }
+    // A finished fight is normally picked up on the next redraw; a screen in the background
+    // may not redraw, so check here too.
+    const hr = fightCfg();
+    if (hr?.coop && state.winner && run.screen === "fight" && hr.coop.id === run.coop.id && coopHandled !== `${hr.coop.id}|${hr.coop.fight}`) {
+      coopHandled = `${hr.coop.id}|${hr.coop.fight}`;
+      setTimeout(finishFight, 1600);
+    }
+    if (hr?.coop && run.screen === "fightwait") coopOnRender(hr);
+    coopStatus(false);
+    if (coopStartMsg && run.coop.host && Date.now() - (run.coop.startedAt || 0) > 2500) { run.coop.startedAt = Date.now(); coopSend(coopStartMsg); }
+    if (run.coop.host) { coopTryResolve(); coopTryLaunch(); }
+    else if (run.screen === "fightwait" && Date.now() - (coopSendLoadout.at || 0) > 4000) coopSendLoadout();
+    if (run.coop.going) coopScheduleGo();
+  }
+  setInterval(coopTick, 800);
+  function coopSetupHtml() {
+    const rules = `<p class="hr-sub">Two players, one map. Each of you has your own Leader, deck, card picks, Kernels and Merchant. You both vote on every stop (if you pick different ones, a coin flip decides). In fights you share the bottom zone against one tougher enemy. If your Leader falls, your partner can still win the fight and you're revived; the run ends only if you both fall.</p>`;
+    if (!lobby || !lobby.role) {
+      return `<details class="hr-history hr-coop" ${lobby?.error ? "open" : ""}><summary>Play with a friend (online co-op)</summary>${rules}
+        <div class="hr-row"><button type="button" data-hr-go="coop-host" ${setupState.leader ? "" : "disabled"}>Host a co-op run</button>
+        <span class="hr-sub" style="margin:0">or join one:</span><input type="text" id="hrCoopCode" maxlength="4" placeholder="Room code" spellcheck="false" autocomplete="off" style="width:110px;text-transform:uppercase"><button type="button" class="ghost" data-hr-go="coop-join">Join</button></div>
+        ${lobby?.error ? `<p class="hr-sub" style="color:#ffb3a0">${esc(lobby.error)}</p>` : ""}</details>`;
+    }
+    if (lobby.role === "host") {
+      const m = lobby.mate;
+      return `<div class="hr-panel hr-coop"><h3 style="margin-top:0">Co-op run</h3>
+        <p>${lobby.code ? `Room code <code class="hr-roomcode">${esc(lobby.code)}</code> <button type="button" class="ghost" data-hr-copy="${esc(lobby.code)}">Copy</button> Send it to your friend: they choose <b>Play with a friend</b> in Harvest Run and enter it.` : "Opening a room…"}</p>
+        <p>${m ? `Partner ready: <b>${esc(m.name || "?")}</b> (${esc(m.faction || "")}).` : "Waiting for your partner to join…"} You choose the board, length and difficulty above.</p>
+        <div class="hr-row"><button type="button" data-hr-go="coop-begin" ${m && setupState.leader ? "" : "disabled"}>Begin the co-op run</button><button type="button" class="ghost" data-hr-go="coop-leave">Leave the room</button></div>${rules}</div>`;
+    }
+    const h = lobby.hostInfo;
+    const st = h?.settings;
+    return `<div class="hr-panel hr-coop"><h3 style="margin-top:0">Co-op run</h3>
+      <p>${lobby.code ? `Joined room <code class="hr-roomcode">${esc(lobby.code)}</code>.` : `Joining room ${esc(lobby.wanted || "")}…`} ${h ? `Your partner leads <b>${esc(h.name || "?")}</b> (${esc(h.faction || "")}).` : ""}</p>
+      ${st ? `<p>The host's settings: ${esc(SIZES[st.radius] || "")} board · ${plural(st.acts, "act")} · ${st.perAct} stops per act · ${esc(LEVELS[st.level] || "")} bot.</p>` : ""}
+      <p>Pick your faction and Leader above. <b>The host begins the run</b> when you're both ready.</p>
+      <div class="hr-row"><button type="button" class="ghost" data-hr-go="coop-leave">Leave the room</button></div>${rules}</div>`;
+  }
+  function viewFightWait() {
+    const stop = run.coop?.pendingStop;
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel" style="max-width:640px"><h2>To battle!</h2>
+      <p>${stop ? esc(stopLabel(stop)) : "The next fight"}.</p>
+      <p>${run.coop?.host ? `Waiting for ${esc(mateName())}'s deck, then the board is set up…` : "The host is setting up the board…"}</p></div></div>`;
+  }
+
   // ---- in-fight HUD ---------------------------------------------------------------------------------
   function goalText(hr, start) {
     const taken = Math.min(hr.turns, Number(state.players.P1.turnsTaken) || 0);
@@ -1513,7 +1849,7 @@
     }
     el.hidden = false;
     const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
-    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div><button type="button" data-hr-abandon>Abandon fight</button>`;
+    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
   }
 
   // ---- overlay UI ----------------------------------------------------------------------------------
@@ -1640,6 +1976,17 @@
     #hrOverlay .hr-col-card b { display: block; padding: 5px 7px 0; font-size: 12px; line-height: 1.25; }
     #hrOverlay .hr-col-card small { display: block; padding: 0 7px 6px; opacity: .65; }
     #hrOverlay .hr-col-card.unseen { opacity: .55; border-style: dashed; }
+    #hrOverlay .hr-mate { padding: 2px 10px; border-radius: 12px; background: rgba(88,194,125,.16); border: 1px solid rgba(88,194,125,.5); }
+    #hrOverlay .hr-mate .hr-off { color: #ffb3a0; }
+    #hrOverlay .hr-roomcode { font: 700 22px/1 ui-monospace, monospace; letter-spacing: 4px; padding: 4px 12px; border-radius: 8px; background: rgba(0,0,0,.45); color: #f6d77a; user-select: all; }
+    #hrOverlay .hr-coop { margin-top: 14px; }
+    #hrOverlay .hr-vote { margin: 0 0 12px; padding: 8px 12px; border-radius: 8px; border: 1px solid #6b5426; background: rgba(0,0,0,.4); }
+    #hrOverlay .hr-vote.go { border-color: #f6d77a; background: rgba(90,70,20,.55); }
+    #hrOverlay .hr-map .node.voted-me > circle:first-of-type { stroke: #5ca8ff; stroke-width: 5; }
+    #hrOverlay .hr-map .node.voted-mate > circle:first-of-type { stroke: #58c27d; stroke-width: 5; stroke-dasharray: 6 4; }
+    #hrOverlay .hr-map .node.voted-me.voted-mate > circle:first-of-type { stroke: #f6d77a; stroke-dasharray: none; }
+    #hrOverlay .hr-map .node.going > circle:first-of-type { stroke: #f6d77a; stroke-width: 7; }
+    #hrOverlay button.hr-voted { border-color: #5ca8ff; box-shadow: 0 0 0 2px rgba(92,168,255,.4); }
     #hrOverlay .hr-code { margin: 14px 0 0; font-size: 13.5px; } #hrOverlay .hr-code code { padding: 2px 8px; border-radius: 6px; background: rgba(0,0,0,.4); color: #f6d77a; user-select: all; }
     #hrOverlay .hr-code button { padding: 3px 10px; margin-left: 4px; }
     #hrOverlay #hrCodeInput { flex: 1; min-width: 220px; padding: 8px 10px; border-radius: 8px; border: 1px solid #8a6d33; background: rgba(0,0,0,.35); color: #f3e7c9; font: 14px ui-monospace, monospace; }
@@ -1731,7 +2078,7 @@
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
       <span>Deck <b>${run.deck.length}</b></span><span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
-      <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}</div>`;
+      <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
   // Setup screen state (not saved until the run starts).
@@ -1770,17 +2117,19 @@
     // About 70% of stops are fights; a fight is ~4 / 5 / 6.5 minutes by board size, plus the Boss.
     const perFight = s.radius === 3 ? 4 : s.radius === 4 ? 5 : 6.5;
     const minutes = Math.round(s.acts * ((s.perAct * 0.7 + 1.5) * perFight + 2));
+    const guest = lobby?.role === "guest";
+    const inLobby = !!lobby?.role;
     return `<div class="hr-wrap"><div class="hr-hero" style="--hr-bg:url('${SCENE("hr_scene_title")}')"><h2>Harvest Run</h2></div>
       <p class="hr-sub">A run of short fights against the bot. Draft a small deck, choose your path, earn Kernels, Enchant your cards and keep your Leader alive: wounds carry from fight to fight. Every run ends against the Harvest Mother.</p>
       <div class="hr-setup">
         <label>Faction<select data-hr-set="faction">${FACTIONS.map((f) => `<option ${f === s.faction ? "selected" : ""}>${f}</option>`).join("")}</select></label>
-        <label>Difficulty<select data-hr-set="level">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === s.level ? "selected" : ""}>${v}</option>`).join("")}</select></label>
+        ${guest ? "" : `<label>Difficulty<select data-hr-set="level">${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}" ${k === s.level ? "selected" : ""}>${v}</option>`).join("")}</select></label>
         <label>Board size <output>${SIZES[s.radius]} (radius ${s.radius})</output><input type="range" min="3" max="5" step="1" value="${s.radius}" data-hr-set="radius"></label>
         <label>Run length <output>${plural(s.acts, "act")}</output><input type="range" min="1" max="3" step="1" value="${s.acts}" data-hr-set="acts"></label>
         <label>Stops per act <output>${s.perAct} before the Camp and Boss</output><input type="range" min="4" max="6" step="1" value="${s.perAct}" data-hr-set="perAct"></label>
-        ${profile.heat ? `<label>Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
-        ${UNLOCKS.some((u) => u.kind === "Starting bonus" && u.need(profile)) ? `<label>Starting bonus<select data-hr-set="bonus"><option value="">None</option>${UNLOCKS.filter((u) => u.kind === "Starting bonus" && u.need(profile)).map((u) => `<option value="${u.id}" ${s.bonus === u.id ? "selected" : ""}>${esc(u.name)}: ${esc(u.text)}</option>`).join("")}</select></label>` : ""}
-        <label>Estimated length <output>about ${minutes} minutes</output></label>
+        ${profile.heat && !inLobby ? `<label>Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
+        ${!inLobby && UNLOCKS.some((u) => u.kind === "Starting bonus" && u.need(profile)) ? `<label>Starting bonus<select data-hr-set="bonus"><option value="">None</option>${UNLOCKS.filter((u) => u.kind === "Starting bonus" && u.need(profile)).map((u) => `<option value="${u.id}" ${s.bonus === u.id ? "selected" : ""}>${esc(u.name)}: ${esc(u.text)}</option>`).join("")}</select></label>` : ""}
+        <label>Estimated length <output>about ${minutes} minutes</output></label>`}
       </div>
       <h3>Leader</h3>
       <div class="hr-leaders">${leaders.map((l) => {
@@ -1788,8 +2137,9 @@
         try { art = window.CornArtLookup?.painting(l.id, l) || ""; } catch {}
         return `<button type="button" class="hr-leader ${l.id === s.leader ? "on" : ""}" data-hr-leader="${esc(l.id)}">${art ? `<img src="${esc(art)}" alt="">` : ""}${esc(l.name)}<br><small>Health ${esc(l.health ?? 12)}</small></button>`;
       }).join("")}</div>
-      <div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
-      ${dailyHtml()}
+      ${inLobby ? `<div style="margin-top:20px">${coopSetupHtml()}</div>` : `<div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
+      ${coopSetupHtml()}
+      ${dailyHtml()}`}
       <div class="hr-row" style="justify-content:center;margin-top:14px"><button type="button" class="ghost" data-hr-col="${esc(setupState.faction)}">Card collection: ${collectionCount().seen} of ${collectionCount().total} seen</button></div>
       <details class="hr-history"><summary>Play a friend's run</summary><p class="hr-sub">Enter the run code from their map or end screen.</p>
         <div class="hr-row"><input type="text" id="hrCodeInput" placeholder="e.g. 7kq2zd.dune_sehkara.2540.n" spellcheck="false" autocomplete="off"><button type="button" data-hr-go="code">Play this run</button></div><p class="hr-sub" id="hrCodeError" hidden>That code doesn't look right.</p></details>
@@ -1840,6 +2190,18 @@
     }
     return poly.map((p) => p.map((v) => Math.round(v)).join(",")).join(" ");
   }
+  function coopMapLine(rows) {
+    const c = run.coop;
+    const name = (v) => (v ? esc(stopLabel(rows[v.row]?.[v.col] || {})) : "");
+    if (c.going) {
+      const g = c.going, mine = g.votes?.[ME()], theirs = g.votes?.[MATE()];
+      return `<div class="hr-vote go">${g.flip ? `You picked <b>${name(mine)}</b>, ${esc(mateName())} picked <b>${name(theirs)}</b>. A coin flip sends you to <b>${name(g)}</b>.` : `You both picked <b>${name(g)}</b>.`} Setting off…</div>`;
+    }
+    const mine = c.votes?.[ME()], theirs = c.votes?.[MATE()];
+    const m = c.mate;
+    const mateText = theirs ? `${esc(mateName())} votes <b>${name(theirs)}</b>.` : m && m.screen !== "map" ? `${esc(mateName())} is ${esc(SCREEN_TEXT[m.screen] || m.screen)}; their vote comes when they're back on the map.` : `${esc(mateName())} is still choosing.`;
+    return `<div class="hr-vote">${mine ? `Your vote: <b>${name(mine)}</b> (tap another stop to change it).` : "Tap a stop to vote for it."} ${mateText}</div>`;
+  }
   function viewMap() {
     const rows = actRows();
     const W = 640, rowH = 74, H = rows.length * rowH + 30;
@@ -1881,7 +2243,9 @@
       const a = pos(i, j);
       const here = run.pos && run.pos.row === i && run.pos.col === j;
       const past = run.pos && i <= run.pos.row && !here;
-      const cls = `node ${isOpen(i, j) ? "open" : ""} ${here ? "here" : ""} ${past ? "past" : ""}`;
+      const v = run.coop ? (run.coop.going ? run.coop.going.votes || {} : run.coop.votes || {}) : {};
+      const at = (x) => x && x.row === i && x.col === j;
+      const cls = `node ${isOpen(i, j) ? "open" : ""} ${here ? "here" : ""} ${past ? "past" : ""} ${at(v[ME()]) ? "voted-me" : ""} ${at(v[MATE()]) ? "voted-mate" : ""} ${run.coop?.going && at(run.coop.going) ? "going" : ""}`;
       const r = s.type === "boss" ? 26 : 20;
       const short = OBJECTIVES[s.objective]?.short;
       nodes += `<g class="${cls}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}</title>
@@ -1892,14 +2256,22 @@
         ${s.type === "boss" ? `<text x="${a.x}" y="${a.y - r - 8}" text-anchor="middle" font-size="13" fill="#f6d77a" style="pointer-events:none">${esc(BOSSES[s.boss]?.name || "")}</text>` : ""}</g>`;
     }));
     const boss = rows[rows.length - 1][0];
+    const coopLine = run.coop ? coopMapLine(rows) : "";
+    const tag = (p) => {
+      if (!run.coop) return "";
+      const v = run.coop.votes || {};
+      const at = (x) => x && x.row === p.row && x.col === p.col;
+      return `${at(v[ME()]) ? " · ✓ you" : ""}${at(v[MATE()]) ? ` · ✓ ${esc(mateName())}` : ""}`;
+    };
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
-      <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">Choose your next stop (the glowing ones). Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
+      <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">${run.coop ? "Vote for your next stop (the glowing ones)." : "Choose your next stop (the glowing ones)."} Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
+      ${coopLine}
       <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${land}${lines}${nodes}</svg>
       <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
       <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
-      <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost" data-hr-stop="${p.row},${p.col}">${esc(stopLabel(rows[p.row][p.col]))}</button>`).join("")}</div>
+      <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost${run.coop?.votes?.[ME()] && run.coop.votes[ME()].row === p.row && run.coop.votes[ME()].col === p.col ? " hr-voted" : ""}" data-hr-stop="${p.row},${p.col}" ${run.coop?.going ? "disabled" : ""}>${esc(stopLabel(rows[p.row][p.col]))}${tag(p)}</button>`).join("")}</div>
       <h3>Your deck (${run.deck.length})</h3>${deckChips(false)}
-      ${codeHtml()}
+      ${run.coop ? "" : codeHtml()}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
   }
   function viewReward() {
@@ -1907,6 +2279,7 @@
     const head = { fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
     const bits = [];
     if (rw.kernels) bits.push(`+${rw.kernels} Kernels.`);
+    if (run.revived && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>Your Leader fell, but your partner won the fight:</b> you're back on your feet.`);
     if (rw.kind === "boss") bits.push("Your Leader heals some of its wounds.");
     if (rw.note) bits.push(esc(rw.note));
     bits.push(`Health ${run.hp}/${run.maxHp}.`);
@@ -2015,11 +2388,12 @@
     return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${won ? "The harvest is in!" : "The run is over"}</h2>
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
+      ${run.coop?.note ? `<p><b>${esc(run.coop.note)}</b></p>` : ""}
       ${scoreHtml(won)}
       ${newUnlocksHtml()}
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
-      ${codeHtml()}
+      ${run.coop ? "" : codeHtml()}
       <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Main menu</button></div></div></div>`;
@@ -2108,10 +2482,12 @@
     el.style.setProperty("--hr-act-bg", `url("assets/harvest/${bg}.webp")`);
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
-    const views = { story: viewStory, draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
+    const views = { fightwait: viewFightWait, story: viewStory, draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
     if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
     if (screen === "over" || screen === "won") { el.innerHTML = viewEnd(screen === "won"); return; }
     if (screen === "fight") {
+      // Co-op: the fight lives in the online room; wait for it to come back.
+      if (!fightCfg() && run.coop) { run.screen = "fightwait"; save(); view(); return; }
       // A fight in progress can't be restored after a reload: replay it from its start.
       if (!fightCfg()) {
         run.hp = run.fight?.hr?.hpAtStart ?? run.hp;
@@ -2144,7 +2520,7 @@
     }
     if (d.hrStory) return storyStep(d.hrStory);
     if (d.hrDraft) return draftPick(d.hrDraft);
-    if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return enterStop(i, j); }
+    if (d.hrStop) { const [i, j] = d.hrStop.split(",").map(Number); return run.coop ? coopVote(i, j) : enterStop(i, j); }
     if (d.hrReward !== undefined) { run.shownUnlocks = [...(run.newUnlocks || [])]; return claimReward(d.hrReward || null); }
     if (d.hrEvent !== undefined) {
       const o = EVENTS[run.event.id].options()[Number(d.hrEvent)];
@@ -2162,6 +2538,10 @@
     if (d.hrCamp === "enchant") { startEnchant(3); save(); return view(); }
     if (d.hrCamp === "trim") { startPicking("remove"); save(); return view(); }
     const go = d.hrGo;
+    if (go === "coop-host") return lobbyHost();
+    if (go === "coop-join") return lobbyJoin();
+    if (go === "coop-leave") return lobbyLeave();
+    if (go === "coop-begin") return coopHostStart();
     if (go === "begin") {
       if (!setupState.leader) return;
       newRun({ ...setupState });
@@ -2177,9 +2557,11 @@
     if (go === "close") { hideOverlay(); window.CornTitle?.show(); return; }
     if (go === "map") { afterStop(); return; }
     if (go === "abandon") {
-      if (!confirm("Abandon this run? It can't be resumed.")) return;
+      if (!confirm(run?.coop ? "Abandon this run? It ends the run for your partner too." : "Abandon this run? It can't be resumed.")) return;
+      if (run?.coop) { coopSend({ t: "abandon" }); if (net()?.active) window.CornOnline.leaveRoom(); }
       run = null; save(); view(); return;
     }
+    if (run?.coop && (go === "new" || go === "finish") && net()?.active) window.CornOnline.leaveRoom();
     if (go === "new") { run = null; save(); view(); return; }
     if (go === "finish") { run = null; save(); hideOverlay(); if (window.CornTitle) window.CornTitle.show(); else try { showSetupScreen(true); } catch {} return; }
   }
@@ -2217,6 +2599,7 @@
     open: openRun,
     newRun: (opts) => { newRun({ ...setupState, ...opts }); view(); return run; },
     draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
+    onCoopMessage, get lobby() { return lobby; },
     finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, runCode, parseCode, REGIONS,
     EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
   };

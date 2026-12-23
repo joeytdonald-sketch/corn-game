@@ -590,7 +590,12 @@ export class RoomManager {
         && isPlainObject(nextState.seriesV157) && isPlainObject(currentState.seriesV157)
         && nextState.seriesV157.id === currentState.seriesV157.id
         && Number(nextState.seriesV157.game) === Number(currentState.seriesV157.game) + 1;
-      if (!nextSeriesGame) this.assertCanSkipDisconnectedPlayer(room, action, nextState);
+      // v0.169: after a co-op Harvest Run fight ends, the host starts the run's next fight.
+      const nextCoopFight = !!currentState.winner && assignedPlayer === "P1" && !nextState.winner
+        && isPlainObject(nextState.harvestCoop) && isPlainObject(currentState.harvestCoop)
+        && nextState.harvestCoop.id === currentState.harvestCoop.id
+        && Number(nextState.harvestCoop.fight) === Number(currentState.harvestCoop.fight) + 1;
+      if (!nextSeriesGame && !nextCoopFight) this.assertCanSkipDisconnectedPlayer(room, action, nextState);
     }
 
     const canonicalSnapshot = resolveHiddenCards(action.payload.snapshot, room.snapshot, {

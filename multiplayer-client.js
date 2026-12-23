@@ -7,7 +7,7 @@
   const CLIENT_KEY = "corn-game-v0.111-client-id";
   const SERVER_KEY = "corn-game-v0.111-server-url";
   // v0.149.3: Resync in the turn box and card links in the Action Feed work off-turn too.
-  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn, #handPinBtn, #smControls, #fullscreenBtn, #bfRailToggle, #referenceRailV074, #cgRotatePrompt, #hand .pile-slot, #cgPileModal, #backToRoomBtn, .mp-hand-mana, #mpForecastPop";
+  const ONLINE_CONTROL_SELECTOR = "#v111SetupOnline, #v111OnlinePanel, #v111TopStatus, #firstPlayOverlay, #v112SkipTurnFloat, #boardOverlayBar, #boardOverlayLayers, #bfSide .bs-resync, #bfSide .bs-export, #actionFeed .af-card, #vicScreen, #seriesPanelV157, #sideboardV157, #closeRoomBtn, #handPinBtn, #smControls, #fullscreenBtn, #bfRailToggle, #referenceRailV074, #cgRotatePrompt, #hand .pile-slot, #cgPileModal, #backToRoomBtn, .mp-hand-mana, #mpForecastPop, #hrOverlay";
   const DEV_CONTROL_SELECTOR = [
     "#drawBtn",
     "#addManaBtn",
@@ -513,7 +513,7 @@
   }
 
   function observePotentialMutation(event) {
-    if (!online.active || online.applyingRemote || isOnlineControl(event.target)) return;
+    if (!online.active || online.applyingRemote || online.suppressAutoCommit || isOnlineControl(event.target)) return;
     if (shouldBlockInput(event.target)) {
       event.preventDefault();
       event.stopImmediatePropagation();
@@ -845,6 +845,12 @@
           clearRoomSession();
         }
         break;
+      case "RUN_MSG":
+        // v0.169 co-op Harvest Run: messages between the players' run screens.
+        if (window.CornHarvestRun && typeof window.CornHarvestRun.onCoopMessage === "function") {
+          try { window.CornHarvestRun.onCoopMessage(message.player, message.msg); } catch (error) { console.error("Co-op run message failed", error); }
+        }
+        break;
       case "PONG":
         break;
       default:
@@ -924,7 +930,16 @@
     });
   }
 
-  function createRoom() {
+  function createRoom(options) {
+    // v0.169: co-op Harvest Run opens its own room (3 seats, the enemy bot in P2).
+    if (options && Number.isInteger(options.seatCount)) {
+      online.clientId = makeClientId();
+      online.coop = false;
+      const command = { type: "CREATE_ROOM", clientId: online.clientId, seatCount: options.seatCount };
+      if (Array.isArray(options.botSeats) && options.botSeats.length) command.botSeats = options.botSeats.slice();
+      connect(command);
+      return;
+    }
     online.clientId = makeClientId();
     const seatSelect = byId("v111RoomSeatCount");
     // v0.168: "Co-op" is a 4-seat room with bots in seats 3 and 4, played as 2 v 2.
@@ -943,8 +958,8 @@
     connect(command);
   }
 
-  function joinRoom() {
-    const code = normalizeRoomCode(byId("v111RoomCodeInput") && byId("v111RoomCodeInput").value);
+  function joinRoom(roomCode) {
+    const code = normalizeRoomCode(typeof roomCode === "string" ? roomCode : byId("v111RoomCodeInput") && byId("v111RoomCodeInput").value);
     if (code.length !== 4) {
       setNotice("Enter the four-letter room code.", "error");
       return;
@@ -1672,6 +1687,18 @@
     commitSeries: function () { commitState("series-next", online.assignedPlayer); },
     // v0.165: the turn timer ran out on this player's own turn (match-screens.js ended it).
     commitTimedOut: function () { commitState("turn-timer", online.assignedPlayer); },
+    // v0.169 co-op Harvest Run: the host commits the next fight; run messages go to the partner.
+    commitAs: function (reason) { commitState(reason || "coop-fight", online.assignedPlayer); },
+    // Builds a new match without the automatic commit (setup code fires change events on the
+    // way); the caller commits once at the end.
+    withoutAutoCommit: function (fn) {
+      online.suppressAutoCommit = true;
+      try { return fn(); } finally { online.suppressAutoCommit = false; }
+    },
+    sendRun: function (msg) {
+      if (!online.active || !online.roomCode || !socketIsOpen()) return false;
+      try { send({ type: "RUN_MSG", roomCode: online.roomCode, msg: msg }); return true; } catch (error) { return false; }
+    },
     // Whose screen this is: online, the assigned seat; against the bot, the
     // human seat; in pass-and-play, whoever is active (personal: false).
     turnView: function () {

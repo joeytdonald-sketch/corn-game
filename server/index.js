@@ -642,6 +642,22 @@ export function createServer(options = {}) {
           broadcastRoom(membership.roomCode, { type: "EMOTE", player: membership.assignedPlayer, emote }, socket);
           break;
         }
+        case "RUN_MSG": {
+          // v0.169 co-op Harvest Run: between fights the two players' screens trade small run
+          // messages (votes on the route, the run's map, each player's Leader and Health).
+          const membership = requireSocketMembership(socket, message.roomCode);
+          const msg = message.msg;
+          if (!msg || typeof msg !== "object" || Array.isArray(msg) || typeof msg.t !== "string" || !/^[a-z_]{1,24}$/.test(msg.t)) {
+            throw new ProtocolError("INVALID_RUN_MSG", "Run messages need a short type.");
+          }
+          if (JSON.stringify(msg).length > 256 * 1024) throw new ProtocolError("RUN_MSG_TOO_LARGE", "Run message too large.");
+          const now = Date.now();
+          socket.__runMsgs = (socket.__runMsgs || []).filter((at) => now - at < 10000);
+          if (socket.__runMsgs.length >= 60) throw new ProtocolError("RUN_MSG_RATE", "Too many run messages; slow down.");
+          socket.__runMsgs.push(now);
+          broadcastRoom(membership.roomCode, { type: "RUN_MSG", player: membership.assignedPlayer, msg }, socket);
+          break;
+        }
         case "SPECTATE":
           handleSpectate(socket, message);
           break;

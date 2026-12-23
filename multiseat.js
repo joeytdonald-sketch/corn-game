@@ -63,6 +63,14 @@ const MS_COOP_TEAMS = { P1: "A", P2: "A", P3: "B", P4: "B" };
 // While a match is being built, the new state is not assigned yet, so the
 // seat count comes from here instead of state.seatCount.
 let msPendingSeatCount = null;
+// v0.169 co-op Harvest Run: 3 seats on the 2-player board. P1 and P3 (the two players) share
+// the bottom zone and face the same way; P2 (the enemy) keeps the top zone. Turns: P1 → P3 → P2.
+let msPendingCoopLayout = null;
+function msCoopLayout() {
+  if (msPendingCoopLayout != null) return msPendingCoopLayout;
+  return typeof state !== "undefined" && !!state?.coopLayout;
+}
+const MS_COOP_LAYOUT_TEAMS = { P1: "A", P3: "A", P2: "B" };
 
 function msClampSeatCount(value) {
   const n = Number(value);
@@ -101,6 +109,11 @@ const msOriginalP2ZoneCells = p2ZoneCells;
 const msZoneKeyCache = {};
 
 function msZoneCells(owner, n = msSeatCount()) {
+  if (n === 3 && msCoopLayout()) {
+    if (owner === "P1" || owner === "P3") return msOriginalP1ZoneCells();
+    if (owner === "P2") return msOriginalP2ZoneCells();
+    return [];
+  }
   if (n === 2) {
     if (owner === "P1") return msOriginalP1ZoneCells();
     if (owner === "P2") return msOriginalP2ZoneCells();
@@ -113,7 +126,7 @@ function msZoneCells(owner, n = msSeatCount()) {
   return msOriginalP1ZoneCells().map(h => msRotateHex({ q: h.q, r: h.r + grow }, steps));
 }
 function msZoneKeys(owner, n = msSeatCount()) {
-  const cacheKey = `${n}:${owner}`;
+  const cacheKey = `${n}${n === 3 && msCoopLayout() ? "c" : ""}:${owner}`;
   if (!msZoneKeyCache[cacheKey]) msZoneKeyCache[cacheKey] = new Set(msZoneCells(owner, n).map(h => key(h.q, h.r)));
   return msZoneKeyCache[cacheKey];
 }
@@ -122,6 +135,7 @@ function msZoneOwnerAt(h, n = msSeatCount()) {
   return msSeats(n).find(seat => msZoneKeys(seat, n).has(k)) || null;
 }
 function msFacing(owner, n = msSeatCount()) {
+  if (n === 3 && msCoopLayout()) return owner === "P2" ? 3 : 0;
   const steps = MS_ROTATIONS[n]?.[owner];
   // DIRECTIONS index i rotates to i - 1 for each 60° step of the zone rotation.
   return steps == null ? 0 : (6 - steps) % 6;
@@ -170,7 +184,7 @@ makeUnitFromCard = function(card, owner, pos) {
 const msPreviousManaWells = v061ManaWells;
 v061ManaWells = function() {
   const n = msSeatCount();
-  if (n === 2) return msPreviousManaWells();
+  if (n === 2 || msCoopLayout()) return msPreviousManaWells();
   return MS_WELLS[n].map(w => ({ ...w, pos: { q: w.q, r: w.r } }));
 };
 function msWellListText() {
@@ -181,8 +195,12 @@ function msWellListText() {
 
 function msIsEliminated(seat) { return !!state?.eliminated?.[seat]; }
 function msAliveSeats() { return msSeats().filter(seat => !msIsEliminated(seat)); }
+function msTurnOrder() {
+  const order = Array.isArray(state?.seatOrder) ? state.seatOrder.filter(seat => msIsSeat(seat)) : [];
+  return order.length === msSeatCount() ? order : msSeats();
+}
 function msNextSeat(from = state.activePlayer) {
-  const order = msSeats();
+  const order = msTurnOrder();
   const start = order.indexOf(from);
   for (let step = 1; step <= order.length; step++) {
     const seat = order[(start + step) % order.length];
@@ -202,7 +220,7 @@ inactivePlayerId = function() {
 const msPreviousEndTurn = endTurn;
 endTurn = function() {
   if (!msIsMulti() || !state) return msPreviousEndTurn.apply(this, arguments);
-  const order = msSeats();
+  const order = msTurnOrder();
   const before = state.activePlayer;
   const roundBefore = state.turnNumber;
   const result = msPreviousEndTurn.apply(this, arguments);
@@ -428,8 +446,10 @@ function msEnsureConnectivity() {
 
 function msSetUpExtraSeats(cfg, n) {
   state.seatCount = n;
-  state.teams = n === 4 && cfg.teams ? { ...MS_COOP_TEAMS } : null;
-  state.seatOrder = msSeats(n);
+  const coop = n === 3 && !!cfg.coopLayout;
+  state.coopLayout = coop || undefined;
+  state.teams = coop ? { ...MS_COOP_LAYOUT_TEAMS } : n === 4 && cfg.teams ? { ...MS_COOP_TEAMS } : null;
+  state.seatOrder = coop ? ["P1", "P3", "P2"] : msSeats(n);
   state.eliminated = {};
   state.damageLedger = [];
   const p2Leader = state.units.find(u => u.owner === "P2" && u.type === "Leader");
@@ -456,7 +476,13 @@ function msSetUpExtraSeats(cfg, n) {
       discard: [],
       graveyard: []
     };
-    const leader = v025LeaderUnit(leaderId, seat, v025TipCell(seat));
+    // Co-op: the partner's Leader starts beside P1's, on the nearest free tile of the shared zone.
+    const tip = v025TipCell(seat);
+    const start = coop
+      ? msZoneCells(seat, n).filter(h => !state.units.some(u => u.alive && u.pos && u.pos.q === h.q && u.pos.r === h.r))
+        .sort((a, b) => distance(a, tip) - distance(b, tip))[0] || tip
+      : tip;
+    const leader = v025LeaderUnit(leaderId, seat, start);
     leader.facing = msFacing(seat, n);
     state.units.push(leader);
     log(`${seat}: ${faction} (${LEADER_DB[leaderId]?.name || leaderId}) joins the match.`);
@@ -464,7 +490,7 @@ function msSetUpExtraSeats(cfg, n) {
   // v0.150.6: more players means more damage coming at each Leader, so Leaders get
   // a third more Health in 3-player and half again in 4-player.
   // v0.159: and double Health with six players.
-  const toughness = { 3: 4 / 3, 4: 1.5, 6: 2 }[n] || 1;
+  const toughness = coop ? 1 : { 3: 4 / 3, 4: 1.5, 6: 2 }[n] || 1;
   for (const leader of state.units.filter(u => u.type === "Leader" && !u.msToughened)) {
     leader.maxHealth = Math.round(leader.maxHealth * toughness);
     leader.health = leader.maxHealth;
@@ -476,7 +502,8 @@ function msSetUpExtraSeats(cfg, n) {
   state.manaWells = v061ManaWellSummary();
   msRewriteRecentLog(/^Mana Wells fixed at .*$/, `Mana Wells fixed at ${msWellListText()}; setup terrain kept them passable.`);
   msRewriteRecentLog(/^Mana Wells active: .*$/, `Mana Wells active: ${msWellListText()}. Occupy at start of turn for +1 Mana each.`);
-  if (state.teams) log(`2 v 2: P1 and P2 (Team A) against P3 and P4 (Team B). Turn order: ${state.seatOrder.join(" → ")}. Teammates can't hurt each other. A fallen Leader is out, but their partner fights on; the last team standing wins.`);
+  if (coop) log(`Co-op: P1 and P3 fight together against P2. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader is out, but their partner fights on.`);
+  else if (state.teams) log(`2 v 2: P1 and P2 (Team A) against P3 and P4 (Team B). Turn order: ${state.seatOrder.join(" → ")}. Teammates can't hurt each other. A fallen Leader is out, but their partner fights on; the last team standing wins.`);
   else log(`${n}-player free-for-all. Turn order: ${state.seatOrder.join(" → ")}. A fallen Leader eliminates that player; the last Leader standing wins.`);
   if (cfg.botSeats.length) {
     state.matchSetup.botProfile = "Playtest Bot Alpha";
@@ -500,12 +527,15 @@ startConfiguredMatch = function(config, options = {}) {
   cfg.botControls = null;
   cfg.botProfile = null;
   msPendingSeatCount = n;
+  msPendingCoopLayout = n === 3 && !!cfg.coopLayout;
+  for (const k of Object.keys(msZoneKeyCache)) delete msZoneKeyCache[k];
   let result;
   try {
     result = msPreviousStartConfiguredMatch.call(this, cfg, options);
     if (state) msSetUpExtraSeats(cfg, n);
   } finally {
     msPendingSeatCount = null;
+    msPendingCoopLayout = null;
   }
   render();
   return result;

@@ -1836,6 +1836,31 @@
     } finally { corners = null; }
   });
 
+  // ---- v0.169 co-op Harvest Run layout: 3 seats on the 2-player board ------------------------------
+  test("v0.169 co-op run", "Shared zone: P1 and P3 share the bottom zone and face the same way; turns go P1 → P3 → P2", (g) => {
+    const base = W.readSetupConfig();
+    try {
+      W.startConfiguredMatch({ ...base, seatCount: 3, botSeats: [], coopLayout: true, p3Faction: "Nereids" });
+      const state = G("state");
+      g.eq(JSON.stringify(state.seatOrder), JSON.stringify(["P1", "P3", "P2"]), "turn order");
+      g.eq(JSON.stringify(state.teams), JSON.stringify({ P1: "A", P3: "A", P2: "B" }), "P1 and P3 are one team");
+      g.ok(!W.isFoe("P1", "P3") && W.isFoe("P3", "P2"), "the partner is never an enemy");
+      const keys = (s) => JSON.stringify(W.msZoneCells(s).map((h) => `${h.q},${h.r}`).sort());
+      g.eq(keys("P3"), keys("P1"), "P3's zone is P1's zone");
+      const L = (s) => state.units.find((u) => u.owner === s && u.type === "Leader");
+      g.ok(L("P1") && L("P3") && `${L("P1").pos.q},${L("P1").pos.r}` !== `${L("P3").pos.q},${L("P3").pos.r}`, "the two Leaders start on different tiles");
+      g.ok(W.isPlayerZone(L("P3").pos, "P3"), "P3's Leader starts in the shared zone");
+      g.eq(L("P3").facing, L("P1").facing, "both face the same way");
+      g.ok(!L("P1").msToughened || L("P1").msToughened === 1, "no extra Leader Health on this board");
+      g.eq(W.v061ManaWells().length, 2, "the usual two Mana Wells");
+      state.activePlayer = "P1";
+      g.eq(W.msNextSeat("P1"), "P3", "after P1 comes P3");
+      g.eq(W.msNextSeat("P3"), "P2", "after P3 comes the enemy");
+      W.startConfiguredMatch({ ...base, seatCount: 2, botSeats: [] });
+      g.ok(!G("state").coopLayout && !G("state").teams, "a 2-player match afterwards is back to normal");
+    } finally { corners = null; }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

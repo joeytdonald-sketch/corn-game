@@ -12,6 +12,29 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.169.0 — Co-op Harvest Run
+
+Play a Harvest Run with a friend online. In Harvest Run, open **Play with a friend**: one
+player hosts and gets a four-letter room code, the other enters it.
+
+- **Your own run, one map.** Each player has their own Leader, starting draft, deck, card
+  rewards, Kernels, Merchant, Enchants and Oaths. The host picks the board size, run length
+  and difficulty. Heat and starting bonuses are off in co-op.
+- **Route by vote.** On the map, both players tap the stop they want (you can change your vote).
+  The same pick: you go there. Different picks: a coin flip between the two decides, and both
+  screens say what each of you picked. If your partner is still in a shop or choosing a card,
+  the map says so and waits.
+- **Fights: both of you against one tougher enemy.** You share the bottom zone and take turns
+  P1 → P3 → enemy. The enemy has half as much Health again on its War Standard and Bosses,
+  2 more Units at the start, 1 more Unit per Heartland wave, a bigger deck and 1 more Mana.
+- **Revive.** If your Leader falls, your partner fights on. Win the fight and you come back at
+  a quarter of your Health. The run ends only if both Leaders fall in the same fight (or an
+  objective is lost, as in solo runs).
+- Co-op maps leave out the Ambush event (it starts a fight from one player's screen).
+- A reload mid-run brings the run straight back, and a reload mid-fight rejoins the fight.
+- Server: run messages between the two players, and the host may start the run's next fight
+  once the last one is over.
+
 ## v0.168.2 — Look before you pick (draft)
 
 - In a draft, tapping a card no longer adds it straight away. It is highlighted and shown in
