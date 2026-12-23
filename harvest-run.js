@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.180.0";
+  const VERSION = "0.180.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1318,20 +1318,14 @@
       const flip = (list) => (p1Side ? list : list.map((h) => ({ q: -h.q, r: -h.r })));
       // v0.173.1: keep each zone on the board's centre line (screen x = 0 means q + r/2 = 0).
       // On an odd radius (3) the 3/2/1 triangle slides straight in: two rows in per two rings
-      // smaller, half as many columns across. On an even radius (4, 6) the edge-side rows sit half
-      // a hex off the centre line, so no 3-wide row can be centred: the zone becomes the 7-hex
-      // cluster around the centre-line hex two rows off the edge, Leader in the middle (last).
-      if (R % 2 === 1) {
-        const dr = R - 5, dq = (5 - R) / 2;
-        return flip(msOriginalP1ZoneCells().map((h) => ({ q: h.q + dq, r: h.r + dr })));
-      }
-      const cr = R + 2, cq = -cr / 2;
-      return flip([
-        { q: cq, r: cr - 1 }, { q: cq + 1, r: cr - 1 },
-        { q: cq - 1, r: cr }, { q: cq + 1, r: cr },
-        { q: cq - 1, r: cr + 1 }, { q: cq, r: cr + 1 },
-        { q: cq, r: cr }
-      ]);
+      // smaller, half as many columns across. On an even radius the edge-side rows sit half a hex
+      // off the centre line, so the triangle sits half a hex to one side.
+      // v0.180.1: even radii (4, 6) use the usual 3/2/1 triangle too, half a hex off the centre
+      // line (playtest: the 7-hex cluster touched the board with only 2 tiles, which bottlenecked
+      // Units coming in, worst in co-op with two Leaders sharing it). The enemy's zone is its
+      // mirror through the centre, so the two sides stay even.
+      const dr = R - 5, dq = Math.ceil((5 - R) / 2);
+      return flip(msOriginalP1ZoneCells().map((h) => ({ q: h.q + dq, r: h.r + dr })));
     };
   }
   function clearZoneCache() {

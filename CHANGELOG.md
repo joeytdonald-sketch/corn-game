@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.1 — Triangle start zones on Medium Harvest Run boards
+
+On Medium (radius 4) Harvest Run boards the start zone is the usual 3/2/1 triangle again, half a
+hex off the centre line, not the 7-hex cluster from v0.173.1. The cluster touched the board with
+only 2 tiles, which bottlenecked Units coming in (playtest, worst in co-op with two Leaders in it);
+the triangle touches it with 3. The enemy's zone is its mirror through the centre. Small and Large
+boards are unchanged.
+
 ## v0.180.0 — Keyword help in every card viewer, co-op run fixes, faster redraws
 
 **Keyword help wherever you look at a card.** Harvest Run's draft, rewards, Merchant and deck picks,
