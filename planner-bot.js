@@ -733,7 +733,34 @@
   // Settings → "Show the bot's likely attacks" turns it off.
   const INTENT_KEY = "cornBotIntents";
   const NS = "http://www.w3.org/2000/svg";
-  const intentsOn = () => localStorage.getItem(INTENT_KEY) !== "off";
+  // v0.180.8: off by default (playtest); the "Arrows" button on the board's overlay bar or
+  // Settings turns them on.
+  const intentsOn = () => localStorage.getItem(INTENT_KEY) === "on";
+  function toggleButton() {
+    const bar = document.getElementById("boardOverlayBar");
+    if (!bar) return;
+    let b = bar.querySelector("#biToggle");
+    if (!b) {
+      b = document.createElement("button");
+      b.type = "button";
+      b.id = "biToggle";
+      b.className = "bi-toggle";
+      b.title = "Show the bot's likely attacks: red arrows from each bot Unit to the Unit of yours it would most like to hit next turn";
+      b.addEventListener("click", (e) => {
+        e.preventDefault();
+        localStorage.setItem(INTENT_KEY, intentsOn() ? "off" : "on");
+        try { render(); } catch {}
+      });
+      const anchor = bar.querySelector(".bo-layers-btn");
+      bar.insertBefore(b, anchor ? anchor.nextSibling : null);
+    }
+    const bots = typeof v058BotSeats === "function" ? v058BotSeats() || [] : [];
+    b.hidden = !bots.length;
+    const on = intentsOn();
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", String(on));
+    b.textContent = on ? "Arrows ✓" : "Arrows";
+  }
   function intents() {
     const bots = typeof v058BotSeats === "function" ? v058BotSeats() || [] : [];
     if (!bots.length || bots.includes(state.activePlayer) || state.winner || state.matchSetup?.puzzle) return [];
@@ -807,7 +834,7 @@
     const prevRender = render;
     render = function () {
       const out = prevRender.apply(this, arguments);
-      try { drawIntents(); } catch (error) { console.warn("Bot intents:", error); }
+      try { drawIntents(); toggleButton(); } catch (error) { console.warn("Bot intents:", error); }
       return out;
     };
     render.__intents = true;
@@ -816,6 +843,7 @@
   intentStyle.textContent = `
     #botIntentsV167 .bi-line { fill: none; stroke: #ff5a45; stroke-width: 4; stroke-dasharray: 10 6; opacity: .9; filter: drop-shadow(0 0 3px rgba(0,0,0,.8)); animation: biDash 1.2s linear infinite; }
     @keyframes biDash { to { stroke-dashoffset: -32; } }
+    #boardOverlayBar .bi-toggle.on { color: #ffd2c8; border-color: #ff5a45; box-shadow: inset 0 0 0 1px rgba(255,90,69,.5); }
     #botIntentsV167 .bi-tag rect { fill: rgba(30,8,4,.92); stroke: #ff5a45; stroke-width: 2; }
     #botIntentsV167 .bi-tag text { fill: #ffd9d2; font: 800 14px system-ui, sans-serif; }
     #botIntentsV167 .bi-tag.kills rect { fill: #9b1d10; stroke: #ffb3a6; }

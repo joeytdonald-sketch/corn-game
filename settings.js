@@ -187,7 +187,7 @@
         <label>Battle close-ups <select data-st="cutins">${(window.CornCutins?.MODES || []).map(([v, l]) => `<option value="${v}" ${window.CornCutins.mode() === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label><input type="checkbox" data-st="spellCutins" ${window.CornCutins?.spellsOn?.() === false ? "" : "checked"}> Spell close-ups (spells costing 5 or more, kills and Leader hits always show)</label>
         <label><input type="checkbox" data-st="warn" ${warnOn ? "checked" : ""}> Remind me before ending a turn with Mana or attacks left</label>
-        <label><input type="checkbox" data-st="intents" ${localStorage.getItem("cornBotIntents") === "off" ? "" : "checked"}> Show the bot's likely attacks on your turn (red arrows)</label>
+        <label><input type="checkbox" data-st="intents" ${localStorage.getItem("cornBotIntents") === "on" ? "checked" : ""}> Show the bot's likely attacks on your turn (red arrows)</label>
         <label><input type="checkbox" data-st="tips" ${localStorage.getItem("cornHintsOff") === "1" ? "" : "checked"}> Show tips the first time something new comes up</label>
         <h3>Easier to read</h3>
         <label><input type="checkbox" data-st="symbols" ${settings.symbols ? "checked" : ""}> Terrain symbols, so tiles don't rely on colour (♣ Forest, ≈ Water, ≋ Flood, ▲ Mountain, ∴ Sand)</label>

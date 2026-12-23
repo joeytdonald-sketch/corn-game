@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.8 — Bot attack arrows off by default, with a toggle
+
+The bot's red dashed attack arrows are now off by default. An "Arrows" button on the board's
+overlay bar (shown in games with a bot) turns them on and off; Settings has the same switch.
+
 ## v0.180.7 — Crisp tiles with heights, Mana Wells on Plains, Strain online
 
 - 2D board: Crisp is the new default tile look: paintings with hard hex edges and stronger colour,
