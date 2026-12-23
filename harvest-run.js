@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.179.0";
+  const VERSION = "0.180.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1575,6 +1575,16 @@
     window.CornOnline.joinRoom(code);
     view();
   }
+  // v0.180: "Close room" (by either player) ends a co-op run: the run lives in the room.
+  // Both players go back to the main menu.
+  window.addEventListener("corn:room-closed", () => {
+    if (!run?.coop) return;
+    run = null;
+    lobby = null;
+    save();
+    try { hideOverlay(); } catch {}
+    try { window.CornTitle?.show(); } catch {}
+  });
   function lobbyLeave() {
     if (net()?.active) window.CornOnline.leaveRoom();
     lobby = null;
@@ -1837,7 +1847,9 @@
     const stop = run.coop?.pendingStop;
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel" style="max-width:640px"><h2>To battle!</h2>
       <p>${stop ? esc(stopLabel(stop)) : "The next fight"}.</p>
-      <p>${run.coop?.host ? `Waiting for ${esc(mateName())}'s deck, then the board is set up…` : "The host is setting up the board…"}</p></div></div>`;
+      <p>${!net()?.active ? "You're not connected to your partner's room. If the room was closed, this run can't go on: abandon it to start another."
+        : run.coop?.host ? `Waiting for ${esc(mateName())}'s deck, then the board is set up…` : "The host is setting up the board…"}</p>
+      <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="close">Main menu</button><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div></div>`;
   }
 
   // ---- in-fight HUD ---------------------------------------------------------------------------------
@@ -2148,7 +2160,8 @@
     let art = "";
     try { art = window.CornArtLookup?.painting(p.id, c) || c.artOnlySrc || ""; } catch {}
     const stats = c.type === "Unit" ? `<div class="hr-pv-stats"><span><b>${esc(c.attack)}</b> Attack</span><span><b>${esc(c.health)}</b> Health</span><span><b>${esc(c.move ?? 1)}</b> Move</span>${(c.range || 1) > 1 ? `<span><b>${esc(c.range)}</b> Range</span>` : ""}</div>` : "";
-    const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]).map(kwLine).join("");
+    // v0.180: the shared keyword inspector (keywords the card carries and those its text names).
+    const kws = window.CornTileLanguage?.keywordRows ? window.CornTileLanguage.keywordRows(c) : Object.keys(c.keywords || {}).filter((k) => c.keywords[k]).map(kwLine).join("");
     const have = copies(run.deck, p.id);
     const label = p.kind === "buy" ? `Buy for ${p.price} Kernels`
       : p.kind === "enchant" ? `Enchant it: ${enchantName(p.key2)}`
@@ -2822,6 +2835,9 @@
   }
   function openRun(opts) {
     if (opts?.faction && FACTIONS.includes(opts.faction) && !run) setupState.faction = opts.faction;
+    // v0.180: a co-op fight needs its room; without one (closed or not connected) the old board
+    // is a dead end, so show the run's waiting screen, which can go to the menu or abandon.
+    if (run?.coop && run.screen === "fight" && !net()?.active) { run.screen = "fightwait"; save(); }
     if (run && run.screen === "fight" && fightCfg()) { try { showSetupScreen(false); } catch {} hideOverlay(); return; }
     showOverlay();
     view();

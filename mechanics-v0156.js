@@ -359,7 +359,7 @@
       art = art || c.artOnlySrc || c.thumbnailSrc || "";
       const stats = c.type === "Unit" ? `<div class="fs-stats"><span><b>${esc(c.attack)}</b> Attack</span><span><b>${esc(c.health)}</b> Health</span><span><b>${esc(c.move ?? 1)}</b> Move</span>${(c.range || 1) > 1 ? `<span><b>${esc(c.range)}</b> Range</span>` : ""}</div>` : "";
       const kws = Object.keys(c.keywords || {}).filter((k) => c.keywords[k]);
-      const kwText = kws.map((k) => {
+      const kwText = window.CornTileLanguage?.keywordRows ? window.CornTileLanguage.keywordRows(c) : kws.map((k) => {
         let tip = "";
         try { tip = typeof v062KeywordText === "function" ? v062KeywordText(k) : ""; } catch {}
         if (tip === "Keyword / ability.") tip = "";

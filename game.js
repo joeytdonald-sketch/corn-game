@@ -5487,7 +5487,9 @@ function v053CounterRotateText(group) {
     const x = Number(el.getAttribute("x"));
     const y = Number(el.getAttribute("y"));
     if (Number.isFinite(x) && Number.isFinite(y)) {
-      el.setAttribute("transform", `rotate(-90 ${x} ${y})`);
+      // v0.179.1: only write when it changes (this runs several times per redraw).
+      const t = `rotate(-90 ${x} ${y})`;
+      if (el.getAttribute("transform") !== t) el.setAttribute("transform", t);
     }
   });
 }
@@ -5507,20 +5509,28 @@ function v053ApplyBoardOrientation() {
     });
     for (const child of children) group.appendChild(child);
     svg.appendChild(group);
-  } else if (svg.__v178FreshRoot) {
+    svg.__v179Gathered = false;
+  }
+  // v0.179.1: this runs after each layer that draws on the board (about six times
+  // per redraw). The labels it turns upright are drawn with the base board, so
+  // only re-check them when new pieces arrived (or the group is new).
+  let gathered = !svg.__v179Gathered;
+  if (svg.__v178FreshRoot) {
     // v0.178: the group (holding the kept ground) survived the redraw; gather the new pieces into it,
     // as the code above did when the group was new.
     for (const child of Array.from(svg.childNodes)) {
       if (child.nodeType !== 1 || child === group) continue;
       if ((child.tagName || "").toLowerCase() === "defs") continue;
       group.appendChild(child);
+      gathered = true;
     }
   }
   svg.__v178FreshRoot = false;
+  svg.__v179Gathered = true;
 
   if (v053BoardOrientation === "sideways") {
-    group.setAttribute("transform", "rotate(90 520 570)");
-    v053CounterRotateText(group);
+    if (group.getAttribute("transform") !== "rotate(90 520 570)") { group.setAttribute("transform", "rotate(90 520 570)"); gathered = true; }
+    if (gathered) v053CounterRotateText(group);
   } else {
     group.removeAttribute("transform");
     group.querySelectorAll("text[transform]").forEach(el => el.removeAttribute("transform"));

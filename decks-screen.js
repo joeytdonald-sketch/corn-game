@@ -353,6 +353,7 @@
   // v0.158.2: the card's own keywords plus every term its text names (Finisher, Forest,
   // Recycle...), with the keyword's number in place of X.
   function keywordRows(c) {
+    if (window.CornTileLanguage?.keywordRows) return window.CornTileLanguage.keywordRows(c); // v0.180: shared
     const TL = window.CornTileLanguage;
     const norm = (k) => String(k).toLowerCase().replace(/[^a-z]/g, "");
     const rows = new Map();

@@ -114,11 +114,16 @@
     for (let n = walk.nextNode(); n; n = walk.nextNode()) { const t = norm(n.nodeValue); if (t) parts.push(t); }
     return parts.sort().join(" ");
   }
+  // Short-lived overlays (shown for a couple of seconds after an event): whether
+  // the snapshot catches them depends on image-loading time, so they are skipped.
+  const TRANSIENT = new Set(["lbTurnCall"]);
+  const TRANSIENT_SEL = "#lbTurnCall";
   function snapshot() {
     const d = W.document;
     const out = { ids: {}, board: {}, body: [...d.body.classList].sort().join(" "), rail: "" };
     const board = d.getElementById("boardSvg");
     for (const el of d.querySelectorAll("[id]")) {
+      if (TRANSIENT.has(el.id) || el.closest(TRANSIENT_SEL)) continue;
       if (board && board.contains(el) && el !== board) continue;
       if (el.closest("svg") && el.closest("svg") !== board) continue;
       if (!visible(el)) continue;

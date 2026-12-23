@@ -192,7 +192,29 @@
     return String(card.text || "").replace(/\s+/g, " ").trim();
   }
 
-  function fitCardHeight(row) {
+  // v0.179.1: measuring here forced a full page layout in the middle of every
+  // redraw. The fitted height only changes when the window or layout does, so a
+  // redraw reuses the last height at once and re-measures on the next frame.
+  let fittedHeight = 0;
+  let fitQueued = false;
+  function applyCardHeight(row, height) {
+    const value = `${height}px`;
+    if (row.style.getPropertyValue("--vp-card-h") !== value) row.style.setProperty("--vp-card-h", value);
+    row.classList.toggle("vp-compact", height < 128);
+  }
+  function scheduleFit(row) {
+    if (fittedHeight) applyCardHeight(row, fittedHeight);
+    else measureCardHeight(row);
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => {
+      fitQueued = false;
+      const current = byId("hand")?.querySelector(".traditional-hand");
+      if (current) measureCardHeight(current);
+    });
+  }
+
+  function measureCardHeight(row) {
     const rowTop = row.getBoundingClientRect().top;
     // Fit inside every ancestor that clips (the panel, its <details>, the
     // hand zone) and the window: the page doesn't scroll, and at some sizes
@@ -213,8 +235,8 @@
     }
     const available = Math.floor(limit - rowTop - 8);
     const height = Math.max(82, Math.min(196, available));
-    row.style.setProperty("--vp-card-h", `${height}px`);
-    row.classList.toggle("vp-compact", height < 128);
+    fittedHeight = height;
+    applyCardHeight(row, height);
   }
 
   function decorateHand() {
@@ -224,7 +246,7 @@
     const row = hand.querySelector(".traditional-hand");
     if (row) {
       row.classList.add("vp-row");
-      fitCardHeight(row);
+      scheduleFit(row);
     }
     const player = state?.players?.[state.activePlayer];
     for (const button of hand.querySelectorAll(".v062-hand-card[data-hand-index]")) {
@@ -364,7 +386,7 @@
     });
     window.addEventListener("resize", () => {
       const row = document.querySelector("#hand .traditional-hand");
-      if (row) fitCardHeight(row);
+      if (row) measureCardHeight(row);
     });
     document.addEventListener("toggle", (event) => {
       if (event.target.contains?.(byId("hand"))) decorateHand();

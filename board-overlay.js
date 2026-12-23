@@ -281,7 +281,10 @@ function boLegendHtml(mode) {
 function boRenderBar() {
   const bar = boEnsureBar();
   if (!bar) return;
-  const inMatch = !!window.state?.players && !document.getElementById("setupScreen")?.offsetParent;
+  // v0.179.1: the setup screen is shown/hidden with its "hidden" class; reading
+  // offsetParent here forced a full page layout in the middle of every redraw.
+  const setup = document.getElementById("setupScreen");
+  const inMatch = !!window.state?.players && !(setup && !setup.classList.contains("hidden"));
   bar.hidden = !inMatch;
   if (!inMatch) {
     boSetLayersOpen(false);

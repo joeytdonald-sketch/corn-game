@@ -794,8 +794,19 @@
     try { return window.CornSoundMotion?.settings?.motion === false; } catch { return false; }
   }
 
+  // v0.179.1: during a redraw new layers sit at the SVG root until the board
+  // orientation step moves them into the (kept) rotated group. Reading the angle
+  // there gave 0, then the follow-up pass read 90: the ground cache missed both
+  // times and ~1,700 ground elements were rebuilt twice per redraw. Use the
+  // angle of the group the layer is about to join.
+  function intendedAngle(board, layer) {
+    const group = board.querySelector("#boardOrientationGroupV053");
+    if (group && layer.parentNode === board && board.__v178FreshRoot) return readBoardAngle(group);
+    return readBoardAngle(layer.parentNode);
+  }
+
   function drawAll(board, layer) {
-    const angle = readBoardAngle(layer.parentNode);
+    const angle = intendedAngle(board, layer);
     layer.replaceChildren();
     layer.classList.toggle("tl-still", motionOff());
     const occupied = new Set((state.units || []).filter((u) => u.alive).map((u) => key(u.pos)));
@@ -854,7 +865,7 @@
     renderBoard = function () {
       const result = previous.apply(this, arguments);
       decorate();
-      refreshPanel();
+      schedulePanel();
       return result;
     };
     renderBoard.__tlWrapped = true;
@@ -865,6 +876,15 @@
   let pinned = null;
 
   function pointerHex(event) {
+    // v0.180: a click passed on from the 3D board (or any click on a tile or Unit) names its
+    // tile; the pointer's position only matches the 2D board, which the 3D view covers.
+    const t = event.target;
+    const hexEl = t?.closest?.("polygon.hex[data-q]");
+    if (hexEl) return { q: Number(hexEl.dataset.q), r: Number(hexEl.dataset.r) };
+    const unitId = t?.closest?.("[data-v067-unit-id]")?.dataset.v067UnitId;
+    const unit = unitId && typeof state !== "undefined" ? state?.units?.find((u) => u.id === unitId) : null;
+    if (unit?.pos) return { q: unit.pos.q, r: unit.pos.r };
+    if (document.body.classList.contains("b3d-on")) return null;
     const board = document.getElementById("boardSvg");
     const group = board?.querySelector("#boardOrientationGroupV053") || board;
     const ctm = group?.getScreenCTM?.();
@@ -953,6 +973,16 @@
 
   let lastHtml = "";
   let lastTurnKey = "";
+  // v0.179.1: the board redraw refreshes the panel on the next frame (once,
+  // however many redraws ask): it measures the board, and doing that mid-redraw
+  // forced an extra page layout each time.
+  let panelQueued = false;
+  function schedulePanel() {
+    if (panelQueued) return;
+    panelQueued = true;
+    requestAnimationFrame(() => { panelQueued = false; refreshPanel(); });
+  }
+
   function refreshPanel() {
     try {
       const board = document.getElementById("boardSvg");
@@ -1068,6 +1098,32 @@
     return out;
   }
   function pretty(name) { return name.replace(/([a-z])([A-Z])/g, "$1 $2"); }
+  // v0.180: the keyword inspector every card viewer shows (Deckbuilding, Harvest Run, Draft,
+  // Foresight, the Deck/Graveyard window): one <li> per keyword the card carries, then one per
+  // keyword or term its rules text names, each with its rule. Returns "" when there are none.
+  function keywordRows(card) {
+    const c = card || {};
+    const rows = new Map();
+    const add = (key, label, text, value) => {
+      if (!text || text === "Keyword / ability." || rows.has(norm(key))) return;
+      const n = Number(value);
+      const usesX = /\bX\b/.test(text);
+      const shown = n > 0 && usesX ? text.replace(/\bX\b/g, String(n)) : text;
+      rows.set(norm(key), `<li><b>${esc(label)}${n > 1 || (n > 0 && usesX) ? ` (${n})` : ""}:</b> ${esc(shown)}</li>`);
+    };
+    for (const k of Object.keys(c.keywords || {}).filter((k) => c.keywords[k])) {
+      const label = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
+      add(k, label, ruleFor(k), c.keywords[k]);
+    }
+    let terms = [];
+    try { terms = termsIn(c.text); } catch {}
+    for (const t of terms) {
+      const safe = t.label.replace(/[.*+?^$()|[\]\\{}]/g, "\\$&");
+      const m = new RegExp(safe + ":?\\s*\\((\\d+)\\)").exec(c.text || "");
+      add(t.name, t.label, t.text, m ? m[1] : (c.keywords || {})[t.name]);
+    }
+    return [...rows.values()].join("");
+  }
 
   // A chip-like element: short text that is a keyword, optionally with a value.
   function keywordOf(node) {
@@ -1134,7 +1190,9 @@
   }
 
   // Underline keyword names inside rules text so they can be hovered.
-  const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#dkCardView .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability"];
+  const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#dkCardView .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability",
+    // v0.180: every card viewer's rules text gets hoverable keywords too.
+    "#hrOverlay .hr-pv-text", "#hrOverlay .hr-c-text", "#draftOverlay .dr-text", ".dk-text", ".fs-text", ".pm-d-text"];
   let wordPattern = null;
   function pattern() {
     if (wordPattern) return wordPattern;
@@ -1199,12 +1257,12 @@
     const previousRender = render;
     render = function () {
       const result = previousRender.apply(this, arguments);
-      refreshPanel();
+      schedulePanel();
       return result;
     };
     render.__tlWrapped = true;
   }
 
   try { bakeTextures(); } catch (error) { console.warn("Tile textures:", error); }
-  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS, termsIn, ruleFor };
+  window.CornTileLanguage = { version: VERSION, redraw: decorate, tileHtml, refreshPanel, defineTile, defineEffect, tiles: TILES, effects: EFFECTS, termsIn, ruleFor, keywordRows };
 })();

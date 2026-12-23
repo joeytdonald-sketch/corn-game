@@ -347,6 +347,9 @@
     return window.KEYWORD_DB?.[k]?.text || (typeof STATUS_RULES === "object" ? STATUS_RULES?.[k] : "") || "";
   }
   function abilitiesHtml(card) {
+    // v0.180: the shared keyword inspector (keywords the card carries and those its text names).
+    const shared = window.CornTileLanguage?.keywordRows?.(card);
+    if (shared != null) return shared ? `<ul class="dr-abilities">${shared}</ul>` : "";
     const rows = Object.keys(card.keywords || {}).filter((k) => card.keywords[k]).map((k) => {
       const t = kwText(k);
       return t ? `<li><b>${esc(kwName(k))}:</b> ${esc(t)}</li>` : "";

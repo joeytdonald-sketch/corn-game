@@ -417,11 +417,23 @@
   // v0.151: the hand slides up without a re-render, so check it on a short timer too.
   setInterval(() => { try { const node = document.getElementById("leaderBanners"); if (node && node.style.display !== "none") place(node); } catch {} }, 250);
 
+  let placeQueued = false;
+  function schedulePlace(node) {
+    if (placeQueued) return;
+    placeQueued = true;
+    requestAnimationFrame(() => { placeQueued = false; try { place(node); } catch {} });
+  }
+
   function update() {
     try {
       installStyles();
       const node = root();
-      const visible = place(node);
+      // v0.179.1: while the banners are showing, a redraw doesn't measure the page
+      // (that forced a full layout mid-redraw); they are placed on the next frame.
+      const setup = document.getElementById("setupScreen");
+      const quick = node.style.display !== "none" && globalThis.state?.units?.length && !(setup && !setup.classList.contains("hidden"));
+      const visible = quick ? true : place(node);
+      if (quick) schedulePlace(node);
       announceTurn(visible);
       if (!visible) return;
       const html = { left: "", right: "" };

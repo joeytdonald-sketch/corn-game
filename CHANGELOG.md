@@ -12,6 +12,35 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.0 — Keyword help in every card viewer, co-op run fixes, faster redraws
+
+**Keyword help wherever you look at a card.** Harvest Run's draft, rewards, Merchant and deck picks,
+Draft mode, Foresight and the Deck/Graveyard window now list every keyword on the card with its
+rule, including keywords the text only names (Breaker Wave's Push, Thunderclap's Stun, Arc Bolt's
+Chain). Keyword words in their rules text are underlined and show their rule on hover, as in a match.
+Deckbuilding already did this; all viewers now share one helper (`CornTileLanguage.keywordRows`).
+
+**Co-op Harvest Run.**
+- "Close room" in a co-op run ends the run for both players and returns both to the main menu
+  (before, the run stayed stuck on a dead board, even after a reload).
+- A co-op run with no room behind it opens the "To battle!" screen, which now has Main menu and
+  Abandon run buttons, not the old board.
+- On the 3D board, clicking a tile or Unit (on or off your turn) shows the right tile in the tile
+  panel. It was worked out from the hidden 2D board, so it showed the wrong tile or none.
+
+**Faster redraws** (screen tests 335 → 297 ms in total; a bot turn 478 → 438 ms of redraws):
+- The tile-language ground was rebuilt twice per redraw (its cache missed on the board angle);
+  it is now kept, cutting about 3,600 SVG elements created per redraw.
+- Nothing measures the page in the middle of a redraw any more: the hand card height, the Leader
+  banners and the tile panel are placed on the next frame, and the overlay bar checks the setup
+  screen's class instead of its layout.
+- Labels on a sideways board are turned upright once per redraw, not after every board layer.
+- Screen tests skip the timed turn banner, which they caught or missed depending on load time.
+
+**Removed** (in the commit before this release): the old chain of 70 per-version match-log
+exporters and code only they used, about 4,900 lines of `game.js`. The export buttons use the
+match-log export.
+
 ## v0.179.0 — Screen tests, and the board stops moving house
 
 A redraw now takes about 16–17 ms, down from 23–24 ms in v0.178.0 (measured by the new screen tests on a fast Mac). Nothing should look or play differently: the new screen tests check that across 12 scenes.

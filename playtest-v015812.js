@@ -203,6 +203,8 @@
       #cgPileModal .pm-d-kws { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
       #cgPileModal .pm-d-kws span { font-size: 11px; padding: 1px 7px; border-radius: 9px; background: rgba(240,209,130,.14); border: 1px solid rgba(240,209,130,.25); }
       #cgPileModal .pm-d-text { font-size: 13px; line-height: 1.45; white-space: pre-wrap; }
+      #cgPileModal .pm-d-kwlist { margin: 6px 0 0; padding: 7px 9px; list-style: none; font-size: 12px; line-height: 1.4; background: rgba(255,255,255,.05); border-radius: 7px; display: flex; flex-direction: column; gap: 4px; }
+      #cgPileModal .pm-d-kwlist b { color: #f6d77a; }
       #cgPileModal .pm-d-flav { margin-top: 8px; font-size: 12px; font-style: italic; color: #bfae86; }
       #cgPileModal .pm-card.pm-on { border-color: #f0d182; background: rgba(240,209,130,.16); }
       @media (max-width: 700px) { #cgPileModal .pm-body { flex-direction: column-reverse; } #cgPileModal .pm-detail { width: auto; border-left: 0; border-top: 1px solid rgba(214,190,140,.3); max-height: 46vh; } #cgPileModal .pm-detail img { width: 40%; float: left; margin-right: 10px; } }
@@ -230,7 +232,10 @@
     return `<div class="pm-detail">${big ? `<img src="${esc(big)}" alt="">` : ""}<h4>${esc(card.name || id)}</h4><div class="pm-d-type">${esc(type)}</div>` +
       (stats.length ? `<div class="pm-d-stats">${stats.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join("")}</div>` : "") +
       (kws ? `<div class="pm-d-kws">${kws}</div>` : "") +
-      `<div class="pm-d-text">${esc(card.text || "")}</div>${card.flavour ? `<div class="pm-d-flav">${esc(card.flavour)}</div>` : ""}</div>`;
+      `<div class="pm-d-text">${esc(card.text || "")}</div>` +
+      // v0.180: the shared keyword inspector.
+      ((() => { const rows = window.CornTileLanguage?.keywordRows?.(card); return rows ? `<ul class="pm-d-kwlist">${rows}</ul>` : ""; })()) +
+      `${card.flavour ? `<div class="pm-d-flav">${esc(card.flavour)}</div>` : ""}</div>`;
   }
   function showDetail(id) {
     const modal = document.getElementById("cgPileModal");

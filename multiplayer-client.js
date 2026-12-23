@@ -252,7 +252,11 @@
   // v0.150.5: end the game and close the room for every player.
   function closeRoom() {
     if (!online.active || !online.roomCode) return;
-    const ok = window.confirm("End this game and close room " + online.roomCode + " for everyone?\n\nEvery player is sent back to local play, and the room can't be rejoined.");
+    // v0.180: in a co-op Harvest Run the run lives in the room, so closing it ends the run.
+    const coopRun = !!(window.CornHarvestRun && window.CornHarvestRun.run && window.CornHarvestRun.run.coop);
+    const ok = window.confirm(coopRun
+      ? "End this co-op Harvest Run and close room " + online.roomCode + "?\n\nThe run ends for both of you and you go back to the main menu."
+      : "End this game and close room " + online.roomCode + " for everyone?\n\nEvery player is sent back to local play, and the room can't be rejoined.");
     if (!ok) return;
     if (socketIsOpen()) {
       try { send({ type: "CLOSE_ROOM", roomCode: online.roomCode, clientId: online.clientId }); return; } catch {}
@@ -388,6 +392,8 @@
     const mine = message.by && message.by === online.assignedPlayer;
     online.roomCode = ""; // nothing left on the server to leave
     leaveRoom();
+    // v0.180: let other parts of the game react (a co-op Harvest Run ends and goes to the menu).
+    try { window.dispatchEvent(new CustomEvent("corn:room-closed", { detail: { code: code, by: message.by, mine: mine } })); } catch (e) {}
     setNotice((mine ? "You closed room " : message.by + " closed room ") + code + ". The game has ended; local play is ready.", "offline");
     if (!mine) window.alert?.(message.by + " ended the game and closed room " + code + ".");
   }
