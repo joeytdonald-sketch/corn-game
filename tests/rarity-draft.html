@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Corn Game: rarity draft (for review)</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 0; background: #120e08; color: #eadfbf; }
+  header { position: sticky; top: 0; z-index: 20; background: #1a140b; border-bottom: 1px solid #4a3a1c; padding: 10px 18px; }
+  h1 { font-size: 18px; margin: 0 0 2px; color: #f6dc97; }
+  p.note { margin: 0 0 8px; color: #bfae86; max-width: 1100px; font-size: 13px; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, select { background: #2c2110; color: #f3e2b0; border: 1px solid #8a6a2c; border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; }
+  button.on { background: #6b4c12; color: #fff3c8; }
+  .counts { margin-left: auto; font-size: 13px; color: #d9c58e; }
+  main { padding: 6px 18px 40px; }
+  h2 { font-size: 15px; margin: 20px 0 8px; color: #f0d182; letter-spacing: .04em; }
+  h2 small { color: #a8966c; font-weight: 400; letter-spacing: 0; margin-left: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; }
+  .tile { cursor: pointer; position: relative; }
+  .tile .lc-card { border-radius: 10px; }
+  .tile .lc-card .name { font-size: 12px; padding: 18px 13% 9%; }
+  .tile .lc-card.common .name, .tile .lc-card.renowned .name { padding: 18px 10px 10px; }
+  .tile .lc-card .name small { font-size: 8.5px; }
+  .tile .meta { font-size: 11px; color: #a8966c; margin-top: 4px; display: flex; justify-content: space-between; gap: 4px; }
+  .tile .meta b { color: #e6cf8c; font-weight: 600; }
+  .tile.changed::after { content: "changed"; position: absolute; top: 6px; left: 6px; z-index: 30; background: #d9572b; color: #fff; font: 600 9.5px system-ui; padding: 1px 5px; border-radius: 4px; }
+  .tile .st { color: #9fd38a; }
+  #tip { position: fixed; z-index: 40; max-width: 280px; background: #1d160c; border: 1px solid #8a6a2c; border-radius: 8px; padding: 8px 10px; font-size: 12.5px; pointer-events: none; box-shadow: 0 6px 20px #000; }
+  #tip b { color: #f6dc97; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rarity draft: all 376 playable cards</h1>
+  <p class="note">My draft, for you to change. <b>Legendary</b>: the two Sagas, the 7-Mana Strain titan and one centrepiece per faction (4 each, Nereids 3).
+    <b>Fabled</b>: the next 16% by weight (cost, how much the card does, one-of-a-kind effects). <b>Renowned</b>: the next 30%. <b>Common</b>: the rest, about half.
+    Rarity changes nothing in play. <b>Click a card to move it up a tier</b> (Shift-click moves it down). Your changes are kept in this browser; "Copy my changes" gives me the list.
+    A green ● means the card is in a starter deck.</p>
+  <div class="bar">
+    <span id="facs"></span>
+    <select id="sort"><option value="score">Sort: weight</option><option value="cost">Sort: cost</option><option value="name">Sort: name</option></select>
+    <button id="copy">Copy my changes</button>
+    <button id="reset">Undo all changes</button>
+    <span class="counts" id="counts"></span>
+  </div>
+</header>
+<main id="main"></main>
+<div id="tip" hidden></div>
+<script src="../living-card.js"></script>
+<script>
+const TIERS = ["common", "renowned", "fabled", "legendary"];
+const LABEL = { common: "Common", renowned: "Renowned", fabled: "Fabled", legendary: "Legendary" };
+const KEY = "cornRarityDraftEdits";
+let cards = [], edits = {}, fac = "Humanum", sortBy = "score";
+try { edits = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch {}
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+const tierOf = (c) => edits[c.id] || c.rarity;
+
+function draw() {
+  const list = cards.filter((c) => c.faction === fac);
+  const sorter = { score: (a, b) => b.score - a.score, cost: (a, b) => a.cost - b.cost || a.name.localeCompare(b.name), name: (a, b) => a.name.localeCompare(b.name) }[sortBy];
+  document.getElementById("main").innerHTML = [...TIERS].reverse().map((t) => {
+    const xs = list.filter((c) => tierOf(c) === t).sort(sorter);
+    return `<h2>${LABEL[t]} <small>${xs.length} cards · ${Math.round(100 * xs.length / list.length)}%</small></h2>
+      <div class="grid">${xs.map((c) => `<div class="tile${edits[c.id] && edits[c.id] !== c.rarity ? " changed" : ""}" data-id="${esc(c.id)}">
+        ${window.CornLivingCard.card({ rarity: t, name: c.name, kind: `${c.type} · ${c.cost}`, faction: c.faction === "Neutral" ? "Humanum" : c.faction,
+          art: c.art ? `<img class="art" src="../${esc(c.art)}" alt="" loading="lazy">` : "" })}
+        <div class="meta"><span>${c.starter ? '<span class="st">●</span> ' : ""}${c.leaderDecks ? `in ${c.leaderDecks} Leader deck${c.leaderDecks > 1 ? "s" : ""}` : "no Leader deck"}</span><b>${c.score}</b></div></div>`).join("")}</div>`;
+  }).join("");
+  const all = TIERS.map((t) => `${LABEL[t]} ${cards.filter((c) => tierOf(c) === t).length}`).join(" · ");
+  const n = Object.keys(edits).filter((id) => cards.find((c) => c.id === id)?.rarity !== edits[id]).length;
+  document.getElementById("counts").textContent = `All factions: ${all} · ${n} changed`;
+}
+function facButtons() {
+  const fs = [...new Set(cards.map((c) => c.faction))];
+  document.getElementById("facs").innerHTML = fs.map((f) => `<button data-f="${f}" class="${f === fac ? "on" : ""}">${f}</button>`).join(" ");
+}
+document.addEventListener("click", (e) => {
+  const fb = e.target.closest("[data-f]");
+  if (fb) { fac = fb.dataset.f; facButtons(); draw(); scrollTo(0, 0); return; }
+  const tile = e.target.closest(".tile");
+  if (!tile) return;
+  const c = cards.find((x) => x.id === tile.dataset.id), i = TIERS.indexOf(tierOf(c));
+  const next = TIERS[Math.max(0, Math.min(3, i + (e.shiftKey ? -1 : 1)))];
+  if (next === c.rarity) delete edits[c.id]; else edits[c.id] = next;
+  localStorage.setItem(KEY, JSON.stringify(edits));
+  draw();
+});
+document.getElementById("sort").onchange = (e) => { sortBy = e.target.value; draw(); };
+document.getElementById("reset").onclick = () => { if (confirm("Undo all your changes to the draft?")) { edits = {}; localStorage.removeItem(KEY); draw(); } };
+document.getElementById("copy").onclick = async () => {
+  const lines = Object.entries(edits).map(([id, t]) => { const c = cards.find((x) => x.id === id); return c && c.rarity !== t ? `${c.name} (${c.faction}): ${LABEL[c.rarity]} → ${LABEL[t]}` : ""; }).filter(Boolean);
+  const text = lines.length ? lines.join("\n") : "No changes.";
+  try { await navigator.clipboard.writeText(text); alert(`Copied ${lines.length} change(s). Paste them to Claude.`); } catch { prompt("Copy this:", text); }
+};
+const tip = document.getElementById("tip");
+document.addEventListener("pointermove", (e) => {
+  const tile = e.target.closest?.(".tile");
+  if (!tile) { tip.hidden = true; return; }
+  const c = cards.find((x) => x.id === tile.dataset.id);
+  tip.innerHTML = `<b>${esc(c.name)}</b> · ${esc(c.type)} · ${c.cost} Mana<br>${esc(c.text)}${c.why ? `<br><i>${esc(c.why)}</i>` : ""}`;
+  tip.hidden = false;
+  tip.style.left = `${Math.min(e.clientX + 14, innerWidth - 300)}px`; tip.style.top = `${Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8)}px`;
+});
+fetch("../docs/rarity/rarity_draft.json").then((r) => r.json()).then((d) => { cards = d; facButtons(); draw(); });
+</script>
+</body>
+</html>
