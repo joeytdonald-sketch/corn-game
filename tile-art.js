@@ -1,0 +1,320 @@
+// v0.171.0 — painted board tiles (2D and 3D).
+//
+// Each terrain has a clear palette colour with a painting laid over it for detail (four
+// variants per terrain, picked per hex), soft blends where terrain changes, embers and flames
+// on burning tiles, light-blue water on flooded tiles, a raised purple Mana Well with a
+// floating gem, and an encampment picture on buildings. The 3D board bakes the same look into
+// its textures (window.CornTilesTest). Looks only: no rule reads anything here.
+// ?tilemode=a|b|c picks the older test looks; ?demo=1 adds sample sand patches and camps.
+(function () {
+  const ROOT = "assets/tiles/";
+  const KEY = { Plains: "plains", Forest: "forest", Water: "water", Flood: "flood", Mountain: "mountain", Sand: "sand" };
+  const NS = "http://www.w3.org/2000/svg";
+  const hash = (q, r) => { let x = (q * 73856093) ^ (r * 19349663); x = (x ^ (x >>> 13)) * 1274126177; return Math.abs(x ^ (x >>> 16)); };
+  const keyOf = (t) => KEY[t] || "plains";
+  const urlFor = (key, h) => `${ROOT}tile_${key}_${hash(h.q, h.r) % 4}.webp`;
+  const isWell = (h) => { try { return typeof v061IsManaWell === "function" && v061IsManaWell(h); } catch { return false; } };
+  const inHeart = (h) => { try { return !!window.CornLeaderPresence?.inHeartland?.(h); } catch { return false; } };
+
+  // Demo content for the test: a few sand patches and two encampments.
+  const Q = new URLSearchParams(location.search);
+  const DEMO = Q.get("demo") === "1"; // sample sand and camps, for screenshots only
+  const key2 = (h) => `${h.q},${h.r}`;
+  const dist = (a, b) => (Math.abs(a.q - b.q) + Math.abs(a.r - b.r) + Math.abs(a.q + a.r - b.q - b.r)) / 2;
+  const SAND_SEEDS = [{ q: 3, r: 1 }, { q: -3, r: -1 }, { q: 5, r: -6 }, { q: -5, r: 6 }];
+  const CAMP_AT = [{ q: -2, r: 5 }, { q: 2, r: -5 }];
+  if (DEMO && typeof terrainAt === "function") {
+    const base = terrainAt;
+    terrainAt = function (h) {
+      const t = base.apply(this, arguments);
+      if (h && t === "Plains" && SAND_SEEDS.some((s0) => dist(h, s0) <= 1)) return "Sand";
+      return t;
+    };
+  }
+  const camps = () => {
+    try { const b = state?.buildings; if (b && Object.keys(b).length) return Object.values(b).map((x) => x.pos).filter(Boolean); } catch {}
+    if (!DEMO) return [];
+    return CAMP_AT.map((c0) => {
+      const ring = [c0, ...DIRECTIONS.map((d) => ({ q: c0.q + d.q, r: c0.r + d.r })), ...DIRECTIONS.map((d) => ({ q: c0.q + 2 * d.q, r: c0.r + 2 * d.r }))];
+      return ring.find((h) => { try { return isPlayableCell(h) && terrainAt(h) === "Plains" && !isWell(h); } catch { return false; } }) || c0;
+    });
+  };
+  function corners(c) {
+    const pts = [];
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 180 * (60 * i - 30); pts.push({ x: c.x + HEX_SIZE * Math.cos(a), y: c.y + HEX_SIZE * Math.sin(a) }); }
+    return pts;
+  }
+  const TONE = {
+    plains: "saturate(.85) contrast(.95) brightness(1.08)",
+    forest: "saturate(.8) contrast(.92) brightness(1.05)",
+    water: "hue-rotate(-12deg) saturate(.55) contrast(.9) brightness(.82)",
+    flood: "saturate(.7) contrast(.9) brightness(.92)",
+    mountain: "saturate(.75) contrast(.92)",
+    sand: "saturate(.78) contrast(.92)",
+  };
+  const MODE = (new URLSearchParams(location.search).get("tilemode") || "c").toLowerCase();
+  const TSIZE = () => HEX_SIZE * (MODE === "a" ? 2.2 : 4.4);
+  // Option C palette: clear, distinct colour per terrain; texture supplies detail only.
+  const PALETTE = { plains: "#c9a54a", forest: "#4e8a3c", water: "#3b8ab5", flood: "#4f8a8c", mountain: "#9a9488", sand: "#d8b77a" };
+  const seedVariant = (k) => hash(k.length * 7, k.charCodeAt(0)) % 4;
+  function ensurePatterns(defs) {
+    for (const k of Object.values(KEY)) {
+      const id = `ttp_${k}`;
+      if (defs.querySelector(`#${id}`)) continue;
+      const T = TSIZE();
+      const p = MODE === "a"
+        ? el("pattern", { id, patternUnits: "objectBoundingBox", patternContentUnits: "objectBoundingBox", width: 1, height: 1 })
+        : el("pattern", { id, patternUnits: "userSpaceOnUse", width: T, height: T });
+      const sz = MODE === "a" ? 1 : T;
+      const tone = MODE === "c" ? "contrast(.85) brightness(1.15) saturate(1.05)" : (TONE[k] || "none");
+      const href = `${ROOT}tile_${k}_${seedVariant(k)}.webp`;
+      p.appendChild(el("image", { href, x: 0, y: 0, width: sz, height: sz, preserveAspectRatio: "xMidYMid slice", style: `filter:${tone}` }));
+      defs.appendChild(p);
+    }
+  }
+  function hexPoly(c, extra) { return el("polygon", Object.assign({ points: corners(c).map((p) => `${p.x},${p.y}`).join(" ") }, extra || {})); }
+  function upRot(c) {
+    const g = document.querySelector("#boardOrientationGroupV053");
+    const m = /rotate\(\s*(-?[\d.]+)/.exec(g?.getAttribute("transform") || "");
+    const a = m ? parseFloat(m[1]) : 0;
+    return a ? `rotate(${-a} ${c.x} ${c.y})` : "";
+  }
+  function el(tag, attrs) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; }
+  function tileImage(href, c, clipId, extra) {
+    return el("image", Object.assign({ href, x: c.x - HEX_SIZE * 1.1, y: c.y - HEX_SIZE * 1.1, width: HEX_SIZE * 2.2, height: HEX_SIZE * 2.2, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${clipId})` }, extra || {}));
+  }
+
+  v055TileImageForTerrain = function (t) { return `${ROOT}tile_${keyOf(t)}_0.webp`; };
+  const base = v055EnsureSyncedTileArt;
+  v055EnsureSyncedTileArt = function () {
+    base.apply(this, arguments);
+    const art = svg.querySelector("#v055SyncedTileArt");
+    const defs = svg.querySelector("#v055SyncedTileClipDefs");
+    if (!art || !defs) return;
+    ensurePatterns(defs);
+    const fills = el("g", { id: "tileTestFills", style: "isolation:isolate" });
+    const blend = el("g", { id: "tileTestBlend" });
+    const marks = el("g", { id: "tileTestMarks" });
+    for (const img of art.querySelectorAll("image[data-hex]")) {
+      const [q, r] = img.getAttribute("data-hex").split(",").map(Number);
+      const h = { q, r };
+      const t = terrainAt(h);
+      img.style.setProperty("display", "none", "important");
+      const c = axialToPixel(h);
+      // Flood: the land it drowned, under painted shallow water.
+      let drawKey = keyOf(t);
+      const flooded = MODE === "c" && drawKey === "flood";
+      if (flooded) {
+        let b = "plains";
+        try { const fb = state.floodBaseTerrain?.[`${q},${r}`]; if (fb && PALETTE[keyOf(fb)] && keyOf(fb) !== "water") b = keyOf(fb); } catch {}
+        drawKey = b;
+      }
+      if (MODE === "c") fills.appendChild(hexPoly(c, { fill: PALETTE[drawKey] }));
+      fills.appendChild(hexPoly(c, { fill: `url(#ttp_${drawKey})`, style: MODE === "c" ? "mix-blend-mode:luminosity;opacity:.72" : "" }));
+      if (flooded) {
+        fills.appendChild(hexPoly(c, { fill: "#5fb8e0", "fill-opacity": "0.62" }));
+        fills.appendChild(hexPoly(c, { fill: "#8fd3ee", "fill-opacity": "0.25", style: "mix-blend-mode:screen" }));
+        fills.appendChild(hexPoly(c, { fill: "url(#ttp_water)", style: "mix-blend-mode:overlay;opacity:.45" }));
+        fills.appendChild(hexPoly(c, { fill: "none", stroke: "#bfe9f2", "stroke-width": HEX_SIZE * 0.06, "stroke-opacity": "0.55", transform: `translate(${c.x} ${c.y}) scale(.86) translate(${-c.x} ${-c.y})` }));
+        const k = HEX_SIZE;
+        for (let i = 0; i < 9; i++) {
+          const a = i * 2.4 + q, rr2 = (0.35 + ((i * 37 + q * 11 + r * 7) % 10) / 20) * k;
+          const x = c.x + Math.cos(a) * rr2, y = c.y + Math.sin(a) * rr2;
+          fills.appendChild(el("line", { x1: x, y1: y, x2: x + k * 0.03, y2: y - k * 0.16, stroke: "#cdb56a", "stroke-width": k * 0.025, "stroke-linecap": "round", opacity: "0.85", transform: upRot({ x, y }) }));
+        }
+      }
+      const clipId = v055ClipIdForHex(h);
+      const cs = corners(c);
+      DIRECTIONS.forEach((d, i) => {
+        const n = { q: q + d.q, r: r + d.r };
+        if (typeof isPlayableCell === "function" && !isPlayableCell(n)) return;
+        const nt = terrainAt(n);
+        if (!nt || keyOf(nt) === keyOf(t)) return;
+        const nc = axialToPixel(n);
+        const mid = { x: (c.x + nc.x) / 2, y: (c.y + nc.y) / 2 };
+        const to = { x: mid.x + (c.x - mid.x) * 0.62, y: mid.y + (c.y - mid.y) * 0.62 };
+        const gid = `tt_g_${q}_${r}_${i}`.replace(/-/g, "m"), mid_ = `tt_m_${q}_${r}_${i}`.replace(/-/g, "m");
+        const g = el("linearGradient", { id: gid, gradientUnits: "userSpaceOnUse", x1: mid.x, y1: mid.y, x2: to.x, y2: to.y });
+        g.appendChild(el("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": "1" }));
+        g.appendChild(el("stop", { offset: "0.55", "stop-color": "#fff", "stop-opacity": "0.5" }));
+        g.appendChild(el("stop", { offset: "1", "stop-color": "#fff", "stop-opacity": "0" }));
+        const m = el("mask", { id: mid_, maskUnits: "userSpaceOnUse", x: c.x - 2 * HEX_SIZE, y: c.y - 2 * HEX_SIZE, width: 4 * HEX_SIZE, height: 4 * HEX_SIZE });
+        const a = cs.reduce((best, p, k) => (Math.hypot(p.x - mid.x, p.y - mid.y) < Math.hypot(cs[best].x - mid.x, cs[best].y - mid.y) ? k : best), 0);
+        const p1 = cs[a], p2 = [cs[(a + 1) % 6], cs[(a + 5) % 6]].sort((u, v) => Math.hypot(u.x - mid.x, u.y - mid.y) - Math.hypot(v.x - mid.x, v.y - mid.y))[0];
+        m.appendChild(el("polygon", { points: `${c.x},${c.y} ${p1.x},${p1.y} ${p2.x},${p2.y}`, fill: `url(#${gid})` }));
+        defs.appendChild(g); defs.appendChild(m);
+        if (MODE === "c") blend.appendChild(hexPoly(c, { fill: PALETTE[keyOf(nt)], mask: `url(#${mid_})`, opacity: ".45" }));
+        else blend.appendChild(hexPoly(c, { fill: `url(#ttp_${keyOf(nt)})`, mask: `url(#${mid_})` }));
+      });
+      if (inHeart(h)) marks.appendChild(hexPoly(c, { fill: "#d2475f", "fill-opacity": "0.26", style: "mix-blend-mode:normal" }));
+      if (MODE === "c" && (keyOf(t) === "mountain" || keyOf(t) === "forest")) {
+        const gid2 = `tt_r_${keyOf(t)}`;
+        if (!defs.querySelector(`#${gid2}`)) {
+          const rg = el("radialGradient", { id: gid2, cx: "0.38", cy: "0.34", r: "0.75" });
+          const mtn = keyOf(t) === "mountain";
+          rg.appendChild(el("stop", { offset: "0", "stop-color": mtn ? "#ffffff" : "#e8f5c8", "stop-opacity": mtn ? "0.55" : "0.18" }));
+          rg.appendChild(el("stop", { offset: "0.45", "stop-color": "#ffffff", "stop-opacity": "0" }));
+          rg.appendChild(el("stop", { offset: "1", "stop-color": "#000000", "stop-opacity": mtn ? "0.4" : "0.15" }));
+          defs.appendChild(rg);
+        }
+        fills.appendChild(hexPoly(c, { fill: `url(#${gid2})` }));
+        const k = HEX_SIZE, rr = (n) => (hash(q * 7 + n, r * 13 - n) % 1000) / 1000;
+        if (keyOf(t) === "mountain") {
+          // Two or three painted peaks: lit left face, shaded right face, snow cap.
+          const peaks = [[-0.28, 0.42, 0.78, 0.5], [0.3, 0.46, 0.62, 0.42], [0.02, 0.5, 0.95, 0.56]];
+          const mg = el("g", { transform: upRot(c) }); fills.appendChild(mg);
+          const order = rr(1) < 0.5 ? [0, 1, 2] : [1, 0, 2];
+          for (const i of order) {
+            const [px, by, ph, pw] = peaks[i];
+            const bx = c.x + (px + (rr(i + 3) - 0.5) * 0.12) * k, base = c.y + by * k, top = { x: bx + (rr(i + 5) - 0.5) * 0.1 * k, y: base - ph * k };
+            const L = { x: bx - pw * k, y: base }, R = { x: bx + pw * k, y: base }, M = { x: bx + 0.05 * k, y: base };
+            mg.appendChild(el("polygon", { points: `${L.x},${L.y} ${top.x},${top.y} ${R.x},${R.y}`, fill: "url(#ttp_mountain)" }));
+            mg.appendChild(el("polygon", { points: `${L.x},${L.y} ${top.x},${top.y} ${R.x},${R.y}`, fill: "#bdb6aa", "fill-opacity": "0.55", style: "mix-blend-mode:multiply" }));
+            mg.appendChild(el("polygon", { points: `${top.x},${top.y} ${R.x},${R.y} ${M.x},${M.y}`, fill: "#2c2822", "fill-opacity": "0.42" }));
+            const sl = 0.3;
+            const s1 = { x: top.x + (L.x - top.x) * sl, y: top.y + (L.y - top.y) * sl }, s2 = { x: top.x + (R.x - top.x) * sl, y: top.y + (R.y - top.y) * sl };
+            const mid = { x: top.x + (M.x - top.x) * (sl * 1.25), y: top.y + (M.y - top.y) * (sl * 1.25) };
+            mg.appendChild(el("polygon", { points: `${s1.x},${s1.y} ${top.x},${top.y} ${s2.x},${s2.y} ${mid.x + 0.06 * k},${mid.y - 0.02 * k} ${mid.x - 0.05 * k},${mid.y + 0.04 * k}`, fill: "#f6f4ee", "fill-opacity": "0.92" }));
+            mg.appendChild(el("polygon", { points: `${L.x},${L.y} ${top.x},${top.y} ${R.x},${R.y}`, fill: "none", stroke: "#2a241c", "stroke-opacity": "0.45", "stroke-width": k * 0.025, "stroke-linejoin": "round" }));
+          }
+        } else {
+          // Treetops: clusters of painted canopies with a soft shadow.
+          if (!defs.querySelector("#tt_canopy")) {
+            const cg = el("radialGradient", { id: "tt_canopy", cx: "0.38", cy: "0.35", r: "0.7" });
+            cg.appendChild(el("stop", { offset: "0", "stop-color": "#b3dc86" }));
+            cg.appendChild(el("stop", { offset: "0.55", "stop-color": "#62a04a" }));
+            cg.appendChild(el("stop", { offset: "1", "stop-color": "#356a2c" }));
+            defs.appendChild(cg);
+          }
+          const n = 7;
+          for (let i = 0; i < n; i++) {
+            const a = i * 2.39996 + rr(i) * 0.8, rad = 0.12 + 0.52 * Math.sqrt((i + 0.5) / n);
+            const x = c.x + Math.cos(a) * rad * k, y = c.y + Math.sin(a) * rad * k, R = (0.2 + rr(i + 9) * 0.08) * k;
+            fills.appendChild(el("circle", { cx: x + R * 0.25, cy: y + R * 0.3, r: R, fill: "#10200c", "fill-opacity": "0.28" }));
+            fills.appendChild(el("circle", { cx: x, cy: y, r: R, fill: "url(#tt_canopy)" }));
+            fills.appendChild(el("circle", { cx: x, cy: y, r: R, fill: "url(#ttp_forest)", "fill-opacity": "0.45", style: "mix-blend-mode:overlay" }));
+          }
+        }
+      }
+      let aflame = false;
+      try { aflame = !!window.CornDaemons?.isAflame?.(h); } catch {}
+      if (MODE === "c" && aflame) {
+        if (!defs.querySelector("#tt_ember")) {
+          const eg = el("radialGradient", { id: "tt_ember" });
+          eg.appendChild(el("stop", { offset: "0", "stop-color": "#2a140a", "stop-opacity": "0.9" }));
+          eg.appendChild(el("stop", { offset: "0.7", "stop-color": "#3a1a0a", "stop-opacity": "0.75" }));
+          eg.appendChild(el("stop", { offset: "1", "stop-color": "#ff6a1a", "stop-opacity": "0.55" }));
+          const fg = el("linearGradient", { id: "tt_flame", x1: "0", y1: "1", x2: "0", y2: "0" });
+          fg.appendChild(el("stop", { offset: "0", "stop-color": "#fff3b0" }));
+          fg.appendChild(el("stop", { offset: "0.35", "stop-color": "#ffb02e" }));
+          fg.appendChild(el("stop", { offset: "0.75", "stop-color": "#f0521a" }));
+          fg.appendChild(el("stop", { offset: "1", "stop-color": "#b81e08", "stop-opacity": "0" }));
+          defs.appendChild(eg); defs.appendChild(fg);
+        }
+        marks.appendChild(hexPoly(c, { fill: "url(#tt_ember)" }));
+        const k = HEX_SIZE, fgp = el("g", { transform: upRot(c), class: "tt-fire" });
+        // glowing cracks
+        for (let i = 0; i < 5; i++) {
+          const a = i * 1.3 + q * 0.7, x0 = c.x + Math.cos(a) * k * 0.2, y0 = c.y + Math.sin(a) * k * 0.2;
+          fgp.appendChild(el("polyline", { points: `${x0},${y0} ${x0 + Math.cos(a) * k * 0.25},${y0 + Math.sin(a + 0.6) * k * 0.2} ${x0 + Math.cos(a - 0.4) * k * 0.5},${y0 + Math.sin(a) * k * 0.45}`, fill: "none", stroke: "#ff8a2a", "stroke-width": k * 0.03, opacity: "0.8" }));
+        }
+        const spots = [[-0.35, 0.25, 0.9], [0.05, 0.05, 1.25], [0.38, 0.3, 0.8], [-0.1, 0.45, 0.7], [0.28, -0.25, 0.65]];
+        spots.forEach(([dx, dy, sc], i) => {
+          const bx = c.x + dx * k, by = c.y + dy * k, wd = 0.17 * k * sc, ht = 0.6 * k * sc;
+          const d = `M${bx - wd},${by} C${bx - wd * 1.1},${by - ht * 0.45} ${bx - wd * 0.1},${by - ht * 0.7} ${bx - wd * 0.1},${by - ht} C${bx + wd * 0.4},${by - ht * 0.62} ${bx + wd * 1.15},${by - ht * 0.42} ${bx + wd},${by} Z`;
+          fgp.appendChild(el("path", { d, fill: "url(#tt_flame)", class: `tt-fl tt-fl${i % 3}`, style: `transform-origin:${bx}px ${by}px` }));
+        });
+        marks.appendChild(fgp);
+      }
+      if (camps().some((p0) => p0.q === q && p0.r === r)) {
+        const cid = `tt_c_${q}_${r}`.replace(/-/g, "m"), mk = `tt_cm_${q}_${r}`.replace(/-/g, "m");
+        const rg = el("radialGradient", { id: mk + "g" });
+        rg.appendChild(el("stop", { offset: "0.5", "stop-color": "#fff", "stop-opacity": "1" }));
+        rg.appendChild(el("stop", { offset: "0.64", "stop-color": "#fff", "stop-opacity": "0" }));
+        const m = el("mask", { id: mk, maskUnits: "userSpaceOnUse", x: c.x - 2 * HEX_SIZE, y: c.y - 2 * HEX_SIZE, width: 4 * HEX_SIZE, height: 4 * HEX_SIZE });
+        m.appendChild(el("circle", { cx: c.x, cy: c.y, r: HEX_SIZE * 1.35, fill: `url(#${mk}g)` }));
+        const cp = el("clipPath", { id: cid, clipPathUnits: "userSpaceOnUse" }); cp.appendChild(hexPoly(c));
+        defs.appendChild(rg); defs.appendChild(m); defs.appendChild(cp);
+        const gimg = el("g", { "clip-path": `url(#${cid})` });
+        const gr2 = el("g", { transform: upRot(c) }); gimg.appendChild(gr2);
+        gr2.appendChild(el("image", { href: `${ROOT}tile_encampment_2.webp`, x: c.x - HEX_SIZE * 1.35, y: c.y - HEX_SIZE * 1.42, width: HEX_SIZE * 2.7, height: HEX_SIZE * 2.7, mask: `url(#${mk})` }));
+        marks.appendChild(gimg);
+      }
+      if (isWell(h)) {
+        // The purple Mana Well, drawn with depth: a stone well, a glowing pool, a floating gem.
+        let holder = null;
+        try { const w = v061ManaWellAt(h); holder = w ? v061ManaWellController(w) : null; } catch {}
+        const SEAT = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
+        const rim = holder ? SEAT[holder] || "#f2c94c" : "#f2c94c";
+        if (!defs.querySelector("#tt_wg")) {
+          const mk = (tag, id, attrs, stops) => { const g = el(tag, Object.assign({ id }, attrs)); stops.forEach(([o, c2, op]) => g.appendChild(el("stop", { offset: o, "stop-color": c2, "stop-opacity": op ?? 1 }))); defs.appendChild(g); };
+          mk("radialGradient", "tt_wg", { cx: "50%", cy: "50%", r: "62%" }, [["0", "#fff3b0"], ["0.2", "#a688ff"], ["0.6", "#3f2380"], ["1", "#1b0f38"]]);
+          mk("linearGradient", "tt_wstone", { x1: "0", y1: "0", x2: "0", y2: "1" }, [["0", "#e6dcc4"], ["1", "#8a7d66"]]);
+          mk("linearGradient", "tt_wside", { x1: "0", y1: "0", x2: "1", y2: "0" }, [["0", "#4d4436"], ["0.35", "#8f826b"], ["0.7", "#6a5f4d"], ["1", "#3b3329"]]);
+          mk("radialGradient", "tt_wpool", { cx: "45%", cy: "40%", r: "60%" }, [["0", "#f6ecff"], ["0.3", "#c2a0ff"], ["0.75", "#6a3fd0"], ["1", "#2a1460"]]);
+          mk("linearGradient", "tt_wbeam", { x1: "0", y1: "1", x2: "0", y2: "0" }, [["0", "#d8c2ff", "0.75"], ["1", "#d8c2ff", "0"]]);
+        }
+        const k = HEX_SIZE;
+        marks.appendChild(hexPoly(c, { fill: "url(#tt_wg)" }));
+        marks.appendChild(el("polygon", { points: corners(c).map((p) => `${c.x + (p.x - c.x) * 0.78},${c.y + (p.y - c.y) * 0.78}`).join(" "), fill: "none", stroke: "#f2c94c", "stroke-width": 1.2, "stroke-opacity": 0.6, "stroke-dasharray": "3 3" }));
+        const g = el("g", { transform: upRot(c), class: "tt-well" });
+        const cx = c.x, cy = c.y + 0.2 * k, rx = 0.5 * k, ry = 0.2 * k, hgt = 0.17 * k;
+        g.appendChild(el("ellipse", { cx: cx + 0.06 * k, cy: cy + hgt + 0.06 * k, rx: rx * 1.1, ry: ry * 1.1, fill: "#000", "fill-opacity": "0.4" }));
+        g.appendChild(el("path", { d: `M${cx - rx},${cy} L${cx - rx},${cy + hgt} A${rx},${ry} 0 0 0 ${cx + rx},${cy + hgt} L${cx + rx},${cy} Z`, fill: "url(#tt_wside)" }));
+        for (let i = 1; i < 6; i++) { const x = cx - rx + (2 * rx * i) / 6; const yb = cy + hgt + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)); g.appendChild(el("line", { x1: x, y1: cy + ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)), x2: x, y2: yb, stroke: "#2e271e", "stroke-opacity": "0.5", "stroke-width": 0.8 })); }
+        g.appendChild(el("path", { d: `M${cx - rx},${cy + hgt * 0.5} A${rx},${ry} 0 0 0 ${cx + rx},${cy + hgt * 0.5}`, fill: "none", stroke: "#2e271e", "stroke-opacity": "0.45", "stroke-width": 0.8 }));
+        g.appendChild(el("ellipse", { cx, cy, rx, ry, fill: "url(#tt_wstone)", stroke: "#4a4033", "stroke-width": 0.8 }));
+        g.appendChild(el("ellipse", { cx, cy: cy + 0.01 * k, rx: rx * 0.78, ry: ry * 0.72, fill: "url(#tt_wpool)", class: "tt-pool" }));
+        g.appendChild(el("path", { d: `M${cx - rx * 0.5},${cy} L${cx - 0.07 * k},${cy - 0.8 * k} L${cx + 0.07 * k},${cy - 0.8 * k} L${cx + rx * 0.5},${cy} Z`, fill: "url(#tt_wbeam)", style: "mix-blend-mode:screen", class: "tt-beam" }));
+        const gy = cy - 0.55 * k;
+        const gem = el("g", { class: "tt-gem" });
+        gem.appendChild(el("ellipse", { cx, cy: cy + 0.01 * k, rx: 0.12 * k, ry: 0.04 * k, fill: "#1b0f38", "fill-opacity": "0.45" }));
+        const T = { x: cx, y: gy - 0.24 * k }, R = { x: cx + 0.14 * k, y: gy - 0.06 * k }, B = { x: cx, y: gy + 0.22 * k }, L = { x: cx - 0.14 * k, y: gy - 0.06 * k }, M = { x: cx + 0.02 * k, y: gy - 0.06 * k };
+        const tri = (a2, b2, c2, f) => gem.appendChild(el("polygon", { points: `${a2.x},${a2.y} ${b2.x},${b2.y} ${c2.x},${c2.y}`, fill: f }));
+        tri(T, L, M, "#d9f7ff"); tri(T, M, R, "#8fe4ff"); tri(L, B, M, "#5cc8f0"); tri(M, B, R, "#2f8fc4");
+        gem.appendChild(el("polygon", { points: `${T.x},${T.y} ${R.x},${R.y} ${B.x},${B.y} ${L.x},${L.y}`, fill: "none", stroke: "#fff6c8", "stroke-width": 1.2 }));
+        g.appendChild(gem);
+        marks.appendChild(g);
+        marks.appendChild(hexPoly(c, { fill: "none", stroke: rim, "stroke-width": 3.2, class: holder ? "tt-wrim held" : "tt-wrim" }));
+      }
+    }
+    art.appendChild(fills);
+    art.appendChild(blend);
+    art.appendChild(marks);
+  };
+  // 3D: bake option-C textures (palette + painted luminosity) on a canvas, world-aligned per hex.
+  const baked = {}, clones = {};
+  function bake(THREE, k) {
+    if (baked[k]) return baked[k];
+    const cv = document.createElement("canvas"); cv.width = cv.height = 1024;
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 4;
+    const img = new Image();
+    img.onload = () => {
+      const g = cv.getContext("2d");
+      g.fillStyle = PALETTE[k] || "#888"; g.fillRect(0, 0, 1024, 1024);
+      g.globalCompositeOperation = "luminosity"; g.globalAlpha = 0.85; g.filter = "contrast(.8)";
+      g.drawImage(img, 0, 0, 1024, 1024);
+      tex.needsUpdate = true;
+      for (const c of clones[k] || []) c.needsUpdate = true;
+    };
+    img.src = `${ROOT}tile_${k}_${seedVariant(k)}.webp`;
+    clones[k] = [];
+    return (baked[k] = tex);
+  }
+  function tex3d(THREE, k, w) {
+    if (MODE !== "c" || !PALETTE[k]) return null;
+    const b = bake(THREE, k), T = 4.4, R = 0.99;
+    const t = b.clone(); clones[k].push(t);
+    t.repeat.set((2 * R) / T, (2 * R) / T);
+    t.offset.set((w.x - R) / T, (-w.z - R) / T);
+    t.needsUpdate = true;
+    return t;
+  }
+  const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
+  window.CornTilesTest = { tex3d, refresh, mode: MODE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
+  const st = document.createElement("style");
+  st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important}";
+  document.head.appendChild(st);
+  document.body.classList.add("tiles-test");
+})();

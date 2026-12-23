@@ -12,6 +12,24 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.171.0 — Painted board tiles and the 3D stone board
+
+**New board look (2D).**
+- Every terrain has a clear colour with a painting laid over it, in four variants picked per
+  tile, and soft blends where terrain changes. Forests, water and plains are brighter.
+- Burning tiles glow with embers and flickering flames. Flooded tiles are light blue with reeds.
+- Mana Wells are back to the commanding purple tile with a gold rim, now with a raised stone
+  well, a glowing pool, a beam of light and a floating gem.
+
+**3D board (test).** Off by default: Settings → "3D board (test)" or the button at the
+bottom-left of the board. The rules are the same.
+- The board sits on an old stone tablet: stone hexes carry the grid out to a carved band of
+  runes with the six faction emblems, inside a lip of laid stone blocks, in a cornfield.
+- Corn, forests, mountains, floodwater and fire in 3D, and a stone Mana Well with a purple pool.
+- Side-on view with your Leader on the left, so the board fills the screen; the **View** button
+  switches to the view from behind your Leader.
+- Units show as painted standees. 3D figures are on hold.
+
 ## v0.169.1 — Look before you pick in Harvest Run
 
 - In a Harvest Run, tapping a card in the starting draft, a card reward or the Merchant no
