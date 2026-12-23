@@ -12,6 +12,11 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.10 — Harvest Run: skirmishes on the Small board
+
+A Skirmish (plain Rout fight) is always fought on the Small board (radius 3), whatever board size
+the run uses, so the warband is in reach from the first turn. Other fights keep the run's size.
+
 ## v0.180.9 — Harvest Run: Rout fights are quick skirmishes
 
 Plain Rout fights were long (playtest: early co-op fights "took ages"): the enemy kept calling in

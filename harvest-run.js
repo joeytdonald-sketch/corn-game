@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.180.9";
+  const VERSION = "0.180.10";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -831,7 +831,7 @@
     DECK_DB.__run_P2 = { id: "__run_P2", name: kind === "boss" ? BOSSES[stop.boss]?.name : `${enemy} warband`, faction: enemy, targetSize: p2Deck.length, cardIds: p2Deck, drafted: true, harvestRun: true };
     const extra = heat() >= 1 ? 1 : 0;
     const hr = {
-      version: VERSION, kind, objective, act, enemy, radius: run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
+      version: VERSION, kind, objective, act, enemy, radius: skirmish ? 3 : run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
@@ -965,6 +965,7 @@
     }
     const cap = 2 + hr.act;
     const unitIds = enemyUnitIds(hr.enemy, cap);
+    // v0.180.10: a skirmish is always fought on the Small board (radius 3), whatever the run's size.
     // A skirmish warband waits mid-board, a turn or two from your zone, so the fight starts at once.
     const cells = hr.skirmish
       ? shuffle(mainBoardCells().filter((h) => h.r <= 1 && h.r >= -1), r)
