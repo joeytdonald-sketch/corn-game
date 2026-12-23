@@ -308,6 +308,7 @@
   }
   function handleLobbyReset(message) {
     online.pendingAction = null;
+    online.queuedCommit = null;
     online.canonicalSnapshot = null;
     online.roomStarted = false;
     document.getElementById("vicScreen")?.remove();
@@ -414,7 +415,10 @@
       return;
     }
     if (online.pendingAction) {
-      restoreCanonical("Please wait for the previous action to synchronize.");
+      // v0.180.4: a move made while the last one is still on its way to the server waits its turn
+      // and goes as soon as that one is confirmed (it used to be undone, and board clicks were
+      // blocked until the server answered: playtest "lag on unit selection and move").
+      online.queuedCommit = { reason: reason, priorActivePlayer: priorActivePlayer, options: options };
       return;
     }
     const initialHostCommit = !online.roomStarted
@@ -461,6 +465,7 @@
 
   function restoreCanonical(message) {
     online.pendingAction = null;
+    online.queuedCommit = null;
     if (online.canonicalSnapshot) {
       try {
         applySnapshot(online.canonicalSnapshot, message || "Restored the server state.");
@@ -512,7 +517,7 @@
       return online.assignedPlayer !== "P1";
     }
     if (!isBroadGameInput(target)) return false;
-    if (online.pendingAction || !online.connected) return true;
+    if (!online.connected) return true;
     if (!online.roomStarted) return true;
     if (state && state.activePlayer !== online.assignedPlayer) return true;
     return false;
@@ -657,6 +662,7 @@
     online.reconnectAttempt = 0;
     online.restoreTried = false;
     online.pendingAction = null;
+    online.queuedCommit = null;
     online.noticeState = "connected";
     online.notice = online.botSeats.length === online.seatCount - 1
       ? "Room " + online.roomCode + " is ready with " + online.botSeats.length + " bots."
@@ -702,13 +708,24 @@
       // The server hides other players' cards (and may reshuffle a fresh deal),
       // so its copy can differ from what was sent: keep the local state only if
       // it is exactly what the server stored for this seat.
-      const localMatches = stateSignature() === snapshotStateSignature(message.snapshot);
+      const serverSignature = snapshotStateSignature(message.snapshot);
+      const queued = online.queuedCommit;
+      online.queuedCommit = null;
+      const sentMatches = serverSignature === online.pendingAction.localSignature;
       online.pendingAction = null;
+      online.queuedCommit = null;
+      if (queued && sentMatches) {
+        // The server stored what was sent; the moves made since then go next.
+        online.notice = "Action synchronized. Revision " + online.revision + ".";
+        commitState(queued.reason, queued.priorActivePlayer, queued.options);
+        return;
+      }
       // Already drawn when the move was made; only redraw if the server's copy differs.
-      if (!localMatches) applySnapshot(message.snapshot, "Server state reconciled.");
+      if (stateSignature() !== serverSignature) applySnapshot(message.snapshot, "Server state reconciled.");
       online.notice = "Action synchronized. Revision " + online.revision + ".";
     } else {
       online.pendingAction = null;
+      online.queuedCommit = null;
       applySnapshot(message.snapshot, "Opponent action received. Revision " + online.revision + ".");
       online.notice = "Room synchronized. Revision " + online.revision + ".";
     }
@@ -800,6 +817,7 @@
           && online.canonicalSnapshot && online.revision >= 1 && online.assignedPlayer && socketIsOpen()) {
           online.restoreTried = true;
           online.pendingAction = null;
+          online.queuedCommit = null;
           try {
             send({
               type: "RESTORE_ROOM",
@@ -1008,6 +1026,7 @@
     online.allSeatsReady = false;
     lockSeatCount(null);
     online.pendingAction = null;
+    online.queuedCommit = null;
     online.canonicalSnapshot = null;
     online.revision = 0;
     online.roomStarted = false;

@@ -164,7 +164,9 @@
     const card = cardFor(unit) || {};
     const atk = typeof attackValue === "function" ? attackValue(unit) : unit.attack;
     const viewer = viewerSeat();
-    const relation = unit.owner === viewer ? "Yours" : "Enemy";
+    // v0.180.4: a co-op or 2 v 2 teammate's Unit is an Ally, not an Enemy.
+    const relation = unit.owner === viewer ? "Yours"
+      : (typeof isFoe === "function" && !isFoe(unit.owner, viewer)) ? "Ally" : "Enemy";
     const hurt = unit.health < unit.maxHealth ? " hurt" : "";
     const kws = keywordsOf(unit);
     const sts = statusesOf(unit);

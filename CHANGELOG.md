@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.4 — Snappier online play, shared Mana Wells, Seraphine heals herself
+
+- Online: after a move you can keep playing at once. Board clicks used to be blocked until the
+  server confirmed the last move (about 0.2 s or more from Europe), so selecting the next Unit or
+  moving again was dropped; a quick second move was even undone. Moves made meanwhile now wait in
+  line and go as soon as the server confirms (playtest: "lag on unit selection and move").
+- Co-op and 2 v 2: a Mana Well held by an ally gives every player on that team +1 Mana.
+- Seraphine's Benediction now counts her too: she heals herself when she is one of the two most
+  hurt within 2.
+- The hover card calls a teammate's Unit "Ally", not "Enemy".
+- New rules tests (120).
+
 ## v0.180.3 — Threat arrows only flag Units the enemy can really reach
 
 The bot's red dashed attack arrows (and the Danger overlay, which reads the same threat data)

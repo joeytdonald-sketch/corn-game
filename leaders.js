@@ -109,7 +109,7 @@
     ({ id, faction, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const NEW_LEADERS = [
     L("humanum_seraphine", "Humanum", "healing", "Seraphine, High Priestess", 2, 11, 2, 1, { Benediction: 2 },
-      "Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her. Grace: any healing you do gives the Unit Shield, and healing past full Health gives +1 Attack and +1 Health (once a turn per Unit). Eclipse (10 Mana, once): her healing Spells can target enemies, dealing double.", "Her prayers are answered before they are finished."),
+      "Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her, herself included. Grace: any healing you do gives the Unit Shield, and healing past full Health gives +1 Attack and +1 Health (once a turn per Unit). Eclipse (10 Mana, once): her healing Spells can target enemies, dealing double.", "Her prayers are answered before they are finished."),
     L("humanum_corwin", "Humanum", "archery", "Marshal Corwin", 2, 11, 2, 2, { Ranged: 2, VolleyCommand: 1 },
       "Ranged (2). Volley Command: your Ranged (2) Units that cost 3 or less enter play with Ranged (3).", "Loose on my mark. My mark is now."),
     L("humanum_aldreth", "Humanum", "knights", "Queen Aldreth, Forgemother", 2, 12, 2, 1, { Armour: 1, Forgemother: 2 },
@@ -145,7 +145,7 @@
   }
 
   const KEYWORDS = {
-    Benediction: "At the start of your turn, heal X to your two most damaged Units within 2 of this Leader. Each Unit healed this way gains Shield.",
+    Benediction: "At the start of your turn, heal X to your two most damaged Units within 2 of this Leader, the Leader included. Each Unit healed this way gains Shield.",
     VolleyCommand: "Your Ranged (2) Units that cost 3 or less enter play with Ranged (3).",
     Forgemother: "Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP.",
     Undertow: "An enemy your spell Pushes or Pulls takes 1 damage.",
@@ -179,7 +179,8 @@
     const lead = leaderWith(owner, "Benediction");
     if (!lead) return;
     const hurt = state.units
-      .filter((u) => u.alive && u.owner === owner && u !== lead && u.health < u.maxHealth && distance(u.pos, lead.pos) <= 2)
+      // v0.180.4: she counts too (playtest: "she should heal herself if she meets requirements").
+      .filter((u) => u.alive && u.owner === owner && u.health < u.maxHealth && distance(u.pos, lead.pos) <= 2)
       .sort((a, b) => (b.maxHealth - b.health) - (a.maxHealth - a.health) || a.id.localeCompare(b.id))
       .slice(0, 2);
     for (const unit of hurt) {
@@ -437,6 +438,7 @@
     ARCHETYPES,
     leaders: NEW_LEADERS.map((l) => l.id),
     leadersFor: (faction) => Object.values(LEADER_DB).filter((l) => l.faction === faction).map((l) => l.id),
-    archetypeOf: (id) => CARD_DB[id]?.archetype || LEADER_DB[id]?.archetype || "core"
+    archetypeOf: (id) => CARD_DB[id]?.archetype || LEADER_DB[id]?.archetype || "core",
+    benediction
   };
 })();

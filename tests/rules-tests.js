@@ -989,6 +989,31 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  test("v0.180.4", "Benediction heals Seraphine herself when she is among the most hurt", (g) => {
+    const state = scene();
+    const sera = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    sera.keywords = Object.assign({}, sera.keywords, { Benediction: 2 });
+    sera.health = sera.maxHealth - 4;
+    const ally = unit("P1", W.neighbors(sera.pos).find((h) => W.isPlayableCell(h) && !W.unitAt(h)));
+    ally.health = ally.maxHealth - 1;
+    const before = sera.health;
+    W.CornLeaders.benediction("P1");
+    g.eq(sera.health, before + 2, "Seraphine heals 2");
+    g.eq(ally.health, ally.maxHealth, "and her hurt ally too");
+  });
+
+  test("v0.180.4", "Mana Wells: an ally on a Well gives every player on that team +1 Mana", (g) => {
+    const state = scene();
+    const well = W.v061ManaWells()[0].pos;
+    unit("P1", well);
+    state.teams = { P1: "A", P3: "A", P2: "B" };
+    g.eq(W.v061ManaWellsControlledBy("P1").length, 1, "the holder gets it");
+    g.eq(W.v061ManaWellsControlledBy("P3").length, 1, "so does its ally");
+    g.eq(W.v061ManaWellsControlledBy("P2").length, 0, "not the enemy");
+    state.teams = null;
+    g.eq(W.v061ManaWellsControlledBy("P3").length, 0, "free-for-all: only the holder");
+  });
+
   test("v0.180.3", "Threat preview: a Unit keeps 1 AP to attack, so Move 2 reaches 1 step + its range", (g) => {
     const state = scene();
     const foe = unit("P2", C, { move: 2, range: 1 });

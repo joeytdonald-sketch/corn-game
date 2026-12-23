@@ -6420,7 +6420,7 @@ const V061_MANA_WELLS = {
   cardIdChange: false,
   balanceChange: "Mana economy objective added; card/deck numbers unchanged.",
   timing: "At the start of your turn, after normal Mana refill, gain +1 current Mana for each Mana Well you control.",
-  controlRule: "A Unit or Leader occupying a Mana Well controls it. Buildings do not control Mana Wells.",
+  controlRule: "A Unit or Leader occupying a Mana Well controls it, for its whole team in co-op and 2 v 2. Buildings do not control Mana Wells.",
   coordinates: [
     // v0.143: moved out from (-2,0)/(2,0) to the flanks (playtest: too close to the middle).
     // Still 6 hexes from each player's deploy zone, so neither side is favoured.
@@ -6437,7 +6437,11 @@ function v061ManaWellController(well) {
   return u && u.alive ? u.owner : null;
 }
 function v061ManaWellsControlledBy(playerId) {
-  return v061ManaWells().filter(w => v061ManaWellController(w) === playerId);
+  // v0.180.4: in co-op and 2 v 2, a Well held by an ally counts for every player on that team.
+  return v061ManaWells().filter(w => {
+    const holder = v061ManaWellController(w);
+    return !!holder && (holder === playerId || teamOf(holder) === teamOf(playerId));
+  });
 }
 function v061ManaWellSummary() {
   return v061ManaWells().map(w => ({
