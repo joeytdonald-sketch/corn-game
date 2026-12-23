@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.185.4";
+  const VERSION = "0.185.5";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -588,48 +588,97 @@
 
     // Karzul: he slams his fist down, a molten crack races along the ground to the target,
     // and magma geysers burst up beneath it.
-    daemon_karzul: { hits: [[130, .7], [580, 1.8]], play(layer, S, T, U, dir, k) {
-      const gy = S.y + U * .6, x0 = S.x + dir * U * .1;
-      const crack = [];
-      for (let i = 0; i <= 30; i++) { const f = i / 30; crack.push({ x: lerp(x0, T.x, f), y: gy + (i % 2 ? 1 : -1) * rnd(3, U * .035) }); }
-      const forks = Array.from({ length: 10 }, () => ({ f: rnd(.1, .95), dx: dir * rnd(.03, .1) * U, dy: rnd(-1, 1) * U * .07 }));
-      const geysers = [-.36, -.18, 0, .18, .36].map((o) => ({ x: T.x + o * U, h: U * (o === 0 ? 1.35 : rnd(.7, 1)), w: U * (o === 0 ? .13 : .085), at: 560 + Math.abs(o) * 260 }));
-      const drops = [];
-      for (const q of geysers) drops.push(...burstOf(26, { x: q.x, y: gy - q.h * .9, at: q.at + 130, angle: -Math.PI / 2, spread: 1.3, speed: [150, 460], life: [500, 1000], size: [3, 7], col: ["#fff1a0", "#ffb030", "#ff5a10", "#c02a08"] }));
-      const rocks = burstOf(40, { x: x0, y: gy, at: 120, angle: -Math.PI / 2, spread: 1.2, speed: [180, 460], life: [400, 800], size: [3, 7], col: ["#3a2a22", "#5a3a2a", "#ff7a20"] });
-      run(layer, 1750, k, (g, t) => {
-        charge(g, t, x0, gy - U * .3, U, "rgba(255,120,30,A)", 0, 120, 1.2);
-        const sl = seg(t, 110, 480);
-        if (sl > 0 && sl < 1) { g.save(); g.translate(x0, gy); g.scale(1, .3); ring(g, 0, 0, U * .7 * easeOut(sl), 14 * (1 - sl), "#ff8a2a", 1 - sl); ring(g, 0, 0, U * .45 * easeOut(sl), 6, "#fff0a0", 1 - sl); g.restore(); }
-        flash(g, t, 120, "#ff9a40", .25);
-        const grow = easeOut(seg(t, 130, 560)), cool = 1 - seg(t, 1300, 1750);
-        const n = Math.max(1, Math.round(grow * (crack.length - 1)));
-        g.lineJoin = "miter"; g.lineCap = "round";
-        if (grow > 0 && cool > 0) {
-          g.globalAlpha = cool;
-          g.strokeStyle = "#1a0d08"; g.lineWidth = 16; poly(g, crack.slice(0, n + 1)); g.stroke();
-          glow(g, "#ff6a10", 24); g.strokeStyle = "#ff9a30"; g.lineWidth = 7; poly(g, crack.slice(0, n + 1)); g.stroke();
-          g.strokeStyle = "#fff0a0"; g.lineWidth = 2.5; poly(g, crack.slice(0, n + 1)); g.stroke(); g.shadowBlur = 0;
-          for (const fk of forks) { if (fk.f > grow) continue; const p = crack[Math.round(fk.f * (crack.length - 1))]; g.strokeStyle = "#ff7a20"; g.lineWidth = 3; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x + fk.dx, p.y + fk.dy); g.stroke(); }
-          if (grow < 1) radial(g, crack[n].x, crack[n].y, U * .15, [[0, "rgba(255,220,120,.95)"], [1, "rgba(255,80,10,0)"]]);
-          g.globalAlpha = 1;
+    // v0.185.5 Karzul, "a flaming fist, then after a moment it explodes in big flame pyres": a fist of fire
+    // flies from him and slams into the target's portrait, where it stays burning, a fist-shaped brand glowing
+    // hotter and hotter with cracks of light spreading from it; then it bursts and great pyres of flame erupt
+    // from the ground under the target (his painted magma geysers among them).
+    daemon_karzul: { hits: [[300, 1.2], [960, 1.8, "boom"]], play(layer, S, T, U, dir, k) {
+      const from = { x: S.x + dir * U * .25, y: S.y - U * .05 }, hit = { x: T.x - dir * U * .02, y: T.y - U * .04 };
+      const F = U * .24, gy = T.y + U * .6, BOOM = 960;
+      const pyreArt = sprites.daemon_karzul?.ready ? sprites.daemon_karzul.cv : null;
+      const FIRE = ["#fff1a0", "#ffd060", "#ffb030", "#ff7a20", "#ff4a10"];
+      // the fist, seen knuckles-on: four fingers curled, the thumb across them
+      const fist = (g, x, y, sc, heat, flip) => {
+        g.save(); g.translate(x, y); g.scale(sc * flip, sc);
+        const body = new Path2D(), seams = new Path2D();
+        for (let i = 0; i < 4; i++) { const fx = -F * .62 + i * F * .42, top = -F * (.55 - (i === 1 || i === 2 ? .06 : 0)); body.roundRect(fx - F * .21, top, F * .42, F * .64, F * .18); if (i) { seams.moveTo(fx - F * .21, top + F * .1); seams.lineTo(fx - F * .21, F * .1); } }
+        body.roundRect(-F * .8, -F * .1, F * 1.6, F * .92, F * .26);
+        const thumb = new Path2D(); thumb.roundRect(-F * .8, F * .12, F * 1.08, F * .3, F * .15);
+        // a glowing aura, then the charred fist with lava in its seams
+        g.globalCompositeOperation = "lighter"; g.shadowColor = "#ff5a10"; g.shadowBlur = 40 * heat; g.fillStyle = `rgba(255,120,30,${.55 * heat})`; g.fill(body); g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
+        const gr = g.createLinearGradient(0, -F * .6, 0, F * .8); gr.addColorStop(0, "#5a1a08"); gr.addColorStop(.6, "#2a0a04"); gr.addColorStop(1, "#140402");
+        g.fillStyle = gr; g.fill(body); g.fill(thumb);
+        g.globalCompositeOperation = "lighter"; glow(g, "#ff7a20", 12);
+        g.strokeStyle = `rgba(255,150,40,${heat})`; g.lineWidth = 4; g.stroke(body); g.stroke(thumb);
+        g.strokeStyle = `rgba(255,220,120,${heat})`; g.lineWidth = 3; g.stroke(seams);
+        g.strokeStyle = `rgba(255,240,180,${.8 * heat})`; g.lineWidth = 1.5; g.stroke(body);
+        g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
+        g.restore();
+      };
+      const flames = Array.from({ length: 320 }, () => ({ at: rnd(0, 1500), x: rnd(-.9, .9), y: rnd(-.6, .7), vy: rnd(-340, -150), vx: rnd(-40, 40), life: rnd(250, 520), r: rnd(6, 16), col: FIRE[Math.floor(Math.random() * FIRE.length)] }));
+      const cracks = Array.from({ length: 10 }, (_, i) => { let a = i * TAU / 10 + rnd(-.25, .25), x = 0, y = 0; const pts = [{ x, y }]; for (let j = 0; j < 5; j++) { a += rnd(-.5, .5); const r = U * rnd(.04, .07); x += Math.cos(a) * r; y += Math.sin(a) * r; pts.push({ x, y }); } return pts; });
+      const pyres = [-.42, -.24, -.08, .08, .24, .42].map((o, i) => ({ x: T.x + o * U, h: U * (Math.abs(o) < .1 ? rnd(1.2, 1.45) : rnd(.75, 1.05)), w: U * (Math.abs(o) < .1 ? .12 : .085), at: BOOM + 20 + Math.abs(o) * 220 + i * 6 }));
+      for (const q of pyres) q.fire = Array.from({ length: 90 }, () => ({ born: q.at + rnd(-20, 700), life: rnd(380, 620), reach: rnd(.7, 1.05), dx: rnd(-.6, .6), r: rnd(.55, 1), ph: rnd(0, TAU) }));
+      const embers = burstOf(220, { x: hit.x, y: hit.y, jitter: U * .1, at: BOOM, stagger: 300, angle: -Math.PI / 2, spread: Math.PI * .85, speed: [250, 900], life: [600, 1300], size: [2, 5.5], col: FIRE });
+      const slamBits = burstOf(70, { x: hit.x, y: hit.y, at: 300, speed: [200, 650], life: [250, 550], size: [2, 5], col: FIRE });
+      run(layer, BOOM + 1500, k, (g, t) => {
+        const flip = dir > 0 ? 1 : -1;
+        charge(g, t, from.x, from.y, U, "rgba(255,120,30,A)", 0, 180, 1.3);
+        // the punch: the fist flies, swelling as it comes, with a trail of fire
+        const fly = seg(t, 150, 300);
+        if (fly > 0 && fly < 1) {
+          const e = easeIn(fly), x = lerp(from.x, hit.x, e), y = lerp(from.y, hit.y, e);
+          g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+          g.strokeStyle = "rgba(255,110,20,.55)"; g.lineWidth = F * 1.2; g.beginPath(); g.moveTo(lerp(from.x, x, .3), lerp(from.y, y, .3)); g.lineTo(x, y); g.stroke();
+          g.strokeStyle = "rgba(255,230,140,.7)"; g.lineWidth = F * .4; g.stroke();
+          g.globalCompositeOperation = "source-over";
+          fist(g, x, y, lerp(.55, 1.15, e), 1, flip);
+        }
+        // the brand: the fist stays in the portrait, burning hotter until it bursts
+        if (t >= 300 && t < BOOM + 60) {
+          const age = t - 300, build = seg(t, 380, BOOM), jolt = 1 + .2 * Math.exp(-age / 70);
+          const throb = 1 + .04 * Math.sin(t / (60 - 35 * build)) + .06 * build;
+          // cracks of light spreading from it
+          g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+          for (const c of cracks) { const n = Math.max(1, Math.floor(seg(t, 420, BOOM - 80) * (c.length - 1))); if (t < 420) break; glow(g, "#ff6a10", 14); g.strokeStyle = `rgba(255,${150 + 90 * build | 0},60,${.5 + .5 * build})`; g.lineWidth = 3 + 3 * build; g.beginPath(); g.moveTo(hit.x, hit.y); for (let j = 1; j <= n; j++) g.lineTo(hit.x + c[j].x, hit.y + c[j].y); g.stroke(); }
+          g.shadowBlur = 0;
+          radial(g, hit.x, hit.y, U * (.25 + .25 * build), [[0, `rgba(255,220,120,${.35 + .45 * build})`], [1, "rgba(255,80,10,0)"]]);
+          g.globalCompositeOperation = "source-over";
+          fist(g, hit.x, hit.y, 1.15 * jolt * throb, 1, flip);
+          if (build > .6) { g.globalCompositeOperation = "lighter"; g.globalAlpha = (build - .6) * 2.2 * (.6 + .4 * Math.sin(t / 25)); fist(g, hit.x, hit.y, 1.15 * throb, 1, flip); g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; }
+          // flames licking up off it
+          g.globalCompositeOperation = "lighter";
+          for (const q of flames) {
+            const a2 = t - 300 - q.at * (BOOM - 300) / 1500; if (a2 < 0 || a2 > q.life) continue;
+            const s = a2 / 1000, f = 1 - a2 / q.life;
+            flame(g, hit.x + q.x * F + q.vx * s, hit.y + q.y * F + q.vy * s + q.r, q.r * (.5 + .5 * f) * (1 + build * .5), 1 - f, f * .8);
+          }
+          g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+        }
+        impact(g, t, 300, hit.x, hit.y, U, ["rgba(255,130,40,A)", "#ff8a2a", "#fff0a0"], 1.1);
+        flash(g, t, 300, "#ffb060", .3, 110);
+        g.globalCompositeOperation = "lighter"; drawParts(g, t, slamBits, { gravity: 500, shrink: true }); g.globalCompositeOperation = "source-over";
+        // the explosion and the pyres
+        flash(g, t, BOOM, "#ffd090", .6, 180);
+        impact(g, t, BOOM, hit.x, hit.y, U, ["rgba(255,150,50,A)", "#ff8a2a", "#fff0a0"], 1.7);
+        if (pyreArt && t > BOOM - 40) {
+          const im = pyreArt, w = U * 1.8, h = w * im.height / im.width, reveal = easeOut(seg(t, BOOM - 40, BOOM + 160)), a = 1 - seg(t, BOOM + 700, BOOM + 1300);
+          if (a > 0 && reveal > 0) { g.save(); g.globalAlpha = a; const sh = h * reveal; g.drawImage(im, 0, im.height * (1 - reveal), im.width, im.height * reveal, T.x - w / 2, gy - sh, w, sh); g.restore(); }
         }
         g.globalCompositeOperation = "lighter";
-        for (const q of geysers) {
-          const up = easeOut(seg(t, q.at, q.at + 150)) * (1 - easeIn(seg(t, q.at + 520, q.at + 900)));
-          if (up <= 0) continue;
-          const top = gy - q.h * up, wob = Math.sin(t / 40 + q.x) * q.w * .12;
-          const gr = g.createLinearGradient(0, gy, 0, top);
-          gr.addColorStop(0, "rgba(160,30,5,.9)"); gr.addColorStop(.5, "rgba(255,110,20,.9)"); gr.addColorStop(1, "rgba(255,230,130,.95)");
-          g.fillStyle = gr;
-          g.beginPath(); g.moveTo(q.x - q.w, gy); g.quadraticCurveTo(q.x - q.w * .5 + wob, gy - q.h * up * .5, q.x - q.w * .35, top); g.quadraticCurveTo(q.x, top - q.w * .6, q.x + q.w * .35, top); g.quadraticCurveTo(q.x + q.w * .5 - wob, gy - q.h * up * .5, q.x + q.w, gy); g.closePath(); g.fill();
-          radial(g, q.x, top, q.w * 1.8, [[0, `rgba(255,240,170,${.85 * up})`], [1, "rgba(255,90,10,0)"]]);
+        for (const q of pyres) {
+          const up = easeOut(seg(t, q.at, q.at + 170)) * (1 - easeIn(seg(t, q.at + 650, q.at + 1050)));
+          if (up > 0) radial(g, q.x, gy - q.h * .15, q.w * 2.6, [[0, `rgba(255,200,90,${.55 * up})`], [1, "rgba(255,70,10,0)"]]);
+          for (const f of q.fire) {
+            const age = t - f.born; if (age < 0 || age > f.life) continue;
+            const p = age / f.life, y = gy - q.h * p * f.reach, x = q.x + f.dx * q.w * (1 - p * .7) + Math.sin(age / 60 + f.ph) * q.w * .25 * p;
+            const r = q.w * f.r * 1.3 * (1 - p * .6);
+            flame(g, x, y + r * 1.6, r, p, (p < .15 ? p / .15 : 1) * (1 - p) * .95);
+          }
+          g.globalAlpha = 1;
         }
+        drawParts(g, t, embers, { gravity: 700, shrink: true });
         g.globalCompositeOperation = "source-over";
-        impact(g, t, 580, T.x, T.y, U, ["rgba(255,130,40,A)", "#ff8a2a", "#fff0a0"], 1.5);
-        flash(g, t, 580, "#ffb060", .5, 150);
-        g.globalCompositeOperation = "lighter"; drawParts(g, t, drops, { gravity: 1000, shrink: true }); g.globalCompositeOperation = "source-over";
-        drawParts(g, t, rocks, { gravity: 1100 });
       });
     } },
 
@@ -772,6 +821,23 @@
     } }
   };
 
+  // Soft teardrop flames, drawn once per colour and stamped (much cheaper than a gradient per particle).
+  const flameSprites = {};
+  function flameSprite(col) {
+    if (flameSprites[col]) return flameSprites[col];
+    const c = document.createElement("canvas"); c.width = 64; c.height = 128; const g = c.getContext("2d");
+    g.translate(32, 84); g.scale(1, 2.2);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, 30); gr.addColorStop(0, col.replace("A", "1")); gr.addColorStop(.45, col.replace("A", ".55")); gr.addColorStop(1, col.replace("A", "0"));
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.fill();
+    return (flameSprites[col] = c);
+  }
+  const FLAME_COLS = ["rgba(255,248,200,A)", "rgba(255,170,50,A)", "rgba(235,70,12,A)"];
+  // a flame tongue at x,y (its base), r its width, p its age 0→1 (white-hot young, red old)
+  function flame(g, x, y, r, p, a = 1) {
+    const im = flameSprite(FLAME_COLS[p < .3 ? 0 : p < .62 ? 1 : 2]);
+    g.globalAlpha = a; g.drawImage(im, x - r, y - r * 2.6, r * 2, r * 4);
+  }
+
   // ---- Painted effects (Midjourney art on black): the default since v0.184.2, picked in an A/B over the drawn ones ----
   // Same timing, charge-up, shockwaves, shake and sound as the drawn moves; only the effect art changes.
   // The black of each painting is keyed out on load (keyOut below).
@@ -787,7 +853,7 @@
     sylph_zephyra: { kind: "burst", size: 1.6, col: "rgba(220,205,255,A)", spin: .4 },
     sylph_voltaris: { kind: "fall", size: 1.0, col: "rgba(200,180,255,A)" },
     daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
-    daemon_karzul: { kind: "rise", size: 1.15, col: "rgba(255,130,40,A)" },
+    daemon_karzul: { kind: "own", size: 1.15, col: "rgba(255,130,40,A)" }, // his painted geysers rise inside his own move as the pyres
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
     dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX }
   };

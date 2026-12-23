@@ -16,6 +16,12 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.185.5: Karzul's flaming fist
+
+- **Karzul: a flaming fist, then the pyres.** A fist of fire flies from him and slams into the target's portrait, where the damage lands. The fist stays there as a charred, burning brand with lava in its seams. Flames lick off it, cracks of light spread from it, and it glows hotter and throbs faster for about two thirds of a second. Then it bursts, and great pyres of flame erupt from the ground under the target, his painted magma among them.
+- **New sound:** fire roars and whooshes in, then a heavy punch. The brand sizzles and crackles louder as it builds, then his eruption sound plays.
+
 ## v0.185.4: Oakheart's roots crawl, Seraphine chants, Darius leaves a cut
 
 - **Oakheart: the roots crawl first.** Before his painted vines burst up, gnarled roots tear along the ground from him to the target. They crack the earth and throw up dirt as they go, and the ground swells under the target just before the vines. New crawl sound: a deep rumble of earth, creaking wood and crackling dirt. His vine-burst sound is unchanged.

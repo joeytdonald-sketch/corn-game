@@ -274,8 +274,11 @@
     ls_sylph_voltaris_hit: (t, v) => { crack(t, v); crackles(t, v, 10, 0.15, 0.25); if (v > 1) boom(t + 0.03, v * 0.8, 60, 1.0); },
     ls_daemon_malgrith_start: (t, v) => { noise(t, { dur: 0.7, filter: "lowpass", freq: 250, to: 1200, gain: 0.45 * v, attack: 0.5 }); crackles(t, v, 18, 0.6, 0.16); },
     ls_daemon_malgrith_hit: (t, v) => { if (v < 0.8) return; boom(t, v, 70, 1.1); noise(t, { dur: 1.2, filter: "lowpass", freq: 1800, to: 200, gain: 0.5 * v, attack: 0.005 }); crackles(t + 0.1, v, 24, 0.9, 0.18); },
-    ls_daemon_karzul_start: (t, v) => { noise(t + 0.15, { dur: 0.45, filter: "lowpass", freq: 120, to: 400, gain: 0.45 * v, attack: 0.2 }); crackles(t + 0.15, v, 16, 0.42, 0.14); },
-    ls_daemon_karzul_hit: (t, v) => { boom(t, v, v < 1 ? 70 : 55, v < 1 ? 0.5 : 1.2); noise(t, { dur: 1.0, filter: "lowpass", freq: 900, to: 150, gain: 0.45 * v }); if (v >= 1) { noise(t + 0.1, { dur: 1.0, filter: "highpass", freq: 3000, to: 6000, gain: 0.12 * v, attack: 0.2 }); crackles(t, v, 20, 0.8, 0.2); } },
+    // v0.185.5 "a flaming fist, then it explodes in pyres": fire roars up round his fist and it whooshes in; a
+    // heavy punch lands; the brand sizzles and crackles, hissing louder as it builds; then the old eruption (boom).
+    ls_daemon_karzul_start: (t, v) => { noise(t, { dur: 0.35, filter: "lowpass", freq: 200, to: 900, gain: 0.4 * v, attack: 0.2 }); noise(t + 0.15, { dur: 0.16, freq: 600, to: 2500, q: 1.5, gain: 0.3 * v, attack: 0.12 }); crackles(t, v, 8, 0.3, 0.1); },
+    ls_daemon_karzul_hit: (t, v) => { tone(t, { freq: 110, to: 38, dur: 0.3, gain: 0.7 * v, attack: 0.002 }); noise(t, { dur: 0.15, filter: "lowpass", freq: 1500, to: 200, gain: 0.55 * v, attack: 0.002 }); noise(t + 0.05, { dur: 0.62, filter: "bandpass", freq: 900, to: 2600, q: 0.8, gain: 0.16 * v, attack: 0.5 }); crackles(t + 0.08, v, 20, 0.56, 0.12); },
+    ls_daemon_karzul_boom: (t, v) => { boom(t, v, v < 1 ? 70 : 55, v < 1 ? 0.5 : 1.2); noise(t, { dur: 1.0, filter: "lowpass", freq: 900, to: 150, gain: 0.45 * v }); if (v >= 1) { noise(t + 0.1, { dur: 1.0, filter: "highpass", freq: 3000, to: 6000, gain: 0.12 * v, attack: 0.2 }); crackles(t, v, 20, 0.8, 0.2); } },
     // v0.185.1 "snakes should hiss more": each hydra head hisses as it rears (three heads, each a little
     // apart in pitch), a sharp hiss right before every bite, and a long angry hiss to finish.
     ls_dune_sehkara_start: (t, v) => { hiss(t, v * 1.1, 0.75, 5200); hiss(t + 0.1, v, 0.6, 3900); hiss(t + 0.2, v * 0.9, 0.5, 6400); },
