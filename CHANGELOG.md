@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.184.2: painted Leader strikes by default
+
+- After the A/B, the Midjourney-painted strike effects are now what every Leader uses. The drawn ones stay as the fallback for the moment before the art has loaded, and `?strikeart=drawn` still shows them.
+
 ## v0.184.1: Leader strikes A/B (drawn vs painted) and the last three wind-ups
 
 - All 12 Leaders now wind up before they strike: new Midjourney wind-up frames for Karzul (molten fist raised), Yusef (sand spiralling into glyphs) and Oakheart (empty-handed, roots tearing up; the old pick held a bow).

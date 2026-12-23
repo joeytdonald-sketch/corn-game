@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.184.1";
+  const VERSION = "0.184.2";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -665,7 +665,7 @@
     } }
   };
 
-  // ---- B side of the A/B: painted effects (Midjourney, on black, blended with "screen") ----------
+  // ---- Painted effects (Midjourney art on black): the default since v0.184.2, picked in an A/B over the drawn ones ----
   // Same timing, charge-up, shockwaves, shake and sound as the drawn moves; only the effect art changes.
   // The black of each painting is keyed out on load (keyOut below).
   // kind: travel (flies from striker to target), fall (drops from above), rise (erupts from the ground),
@@ -710,7 +710,7 @@
     }
     return sprites[id];
   };
-  const artMode = () => { try { return new URLSearchParams(location.search).get("strikeart") || localStorage.getItem("cornStrikeArt") || "drawn"; } catch { return "drawn"; } };
+  const artMode = () => { try { return new URLSearchParams(location.search).get("strikeart") || localStorage.getItem("cornStrikeArt") || "painted"; } catch { return "painted"; } };
   function playPainted(layer, id, S, T, U, dir, k, hits) {
     const P = PAINT[id], im = sprites[id].cv, H = hits[0][0];
     const W0 = im.width, H0 = im.height, w = U * P.size, h = w * H0 / W0;
@@ -759,7 +759,7 @@
   window.CornLeaderStrikes = {
     version: VERSION,
     has: (id) => !!MOVES[id],
-    // A/B: "drawn" (canvas shapes) or "painted" (Midjourney art); also ?strikeart= in the address.
+    // "painted" (Midjourney art, the default) or "drawn" (canvas shapes, also the fallback while the art loads); ?strikeart= in the address.
     art: artMode,
     setArt(mode) { try { localStorage.setItem("cornStrikeArt", mode); } catch {} if (mode === "painted") Object.keys(PAINT).forEach(spriteOf); },
     // Plays the move; returns ms (at speed k) until the first blow lands.
