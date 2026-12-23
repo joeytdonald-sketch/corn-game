@@ -25,7 +25,10 @@ changes; the last number goes up for fixes only.
   - Voltaris: his staff crackles, the sky darkens, lightning strikes the target three times.
   - Malgrith: a tide of flame creeps across, swirls in, and explodes.
   - Sehkara: a sand-gold serpent lunges out, jaws wide, and bites.
-  - Karzul and Yusef keep their strokes until their moves are chosen.
+  - Karzul: he slams his fist down, a molten crack races to the target, and magma geysers erupt under it.
+  - Yusef: a sandstorm and glowing glyphs circle the target, then collapse into a sun-disc blast from the sky.
+- Moves hit hard: each charges up before release, lands with a shockwave burst, and shakes the screen on every blow (no shake with reduced motion). Sehkara strikes with three hydra heads in turn; Thalassa drives a great golden trident behind a rolling wave; Darius cuts a golden X.
+- Each Leader's move has its own synthesized sound: a charge-up, then an impact on each blow (sword clang, thunder, splash, explosion, bite...).
 - The damage number and flash now wait for the move to land (the arrow to arrive, the roots to reach the target).
 - Moves play on counter-attacks (mirrored) and on spells with targets; a spell with no target keeps its colour sweep so the card stays readable.
 - Wind-up frames (Midjourney) for Seraphine, Thalassa, Ondine, Nyx'a, Zephyra, Voltaris, Malgrith and Sehkara, shown for a beat before the strike (Darius had his in v0.183). Oakheart's came out holding a bow, so he has none yet.

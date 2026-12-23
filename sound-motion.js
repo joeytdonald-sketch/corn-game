@@ -223,7 +223,39 @@
     lose: (t) => { [392, 311, 262].forEach((f, i) => tone(t + i * 0.22, { freq: f, dur: i === 2 ? 0.9 : 0.35, type: "triangle", gain: 0.18 })); }
   };
 
-  Object.assign(SOUNDS, SPELL_SOUNDS);
+  // v0.184: Leader strikes in the battle close-ups. ls_<id>_start plays as the move begins (its
+  // charge-up and travel); ls_<id>_hit plays on each blow, louder for a bigger one.
+  const boom = (t, v, f = 85, dur = 0.6) => { tone(t, { freq: f, to: 30, dur, type: "sine", gain: 0.6 * v, attack: 0.003 }); noise(t, { dur: dur * 0.7, filter: "lowpass", freq: 520, to: 120, gain: 0.45 * v }); };
+  const crack = (t, v) => { noise(t, { dur: 0.07, filter: "highpass", freq: 2200, gain: 0.55 * v, attack: 0.001 }); noise(t + 0.02, { dur: 0.9, filter: "lowpass", freq: 700, to: 90, gain: 0.45 * v, attack: 0.02 }); };
+  const ring = (t, v, fs, dur = 0.7, g = 0.1) => fs.forEach((f) => tone(t, { freq: f, dur, type: "triangle", gain: g * v, attack: 0.002 }));
+  const rise = (t, v, from, to, dur, g = 0.08) => { tone(t, { freq: from, to, dur, type: "sawtooth", gain: g * v, attack: dur * 0.8 }); noise(t, { dur, freq: from * 4, to: to * 6, q: 3, gain: 0.12 * v, attack: dur * 0.8 }); };
+  const LEADER_SOUNDS = {
+    ls_humanum_darius_start: (t, v) => { rise(t, v, 300, 900, 0.18, 0.05); noise(t + 0.17, { dur: 0.22, freq: 5000, to: 1200, q: 2, gain: 0.32 * v, attack: 0.02 }); },
+    ls_humanum_darius_hit: (t, v) => { ring(t, v, [1870, 2490, 3320], 0.6, 0.09); noise(t, { dur: 0.06, filter: "highpass", freq: 3000, gain: 0.4 * v }); boom(t, v * 0.9, 110, 0.45); },
+    ls_humanum_seraphine_start: (t, v) => { voice(t, { freq: 440, dur: 0.6, gain: 0.07 * v, attack: 0.3 }); voice(t, { freq: 554, dur: 0.6, gain: 0.05 * v, attack: 0.3 }); rise(t + 0.25, v, 600, 2400, 0.15, 0.04); },
+    ls_humanum_seraphine_hit: (t, v) => { ring(t, v, [523, 659, 784, 1047], 1.2, 0.08); boom(t, v * 0.8, 90, 0.5); noise(t, { dur: 0.8, filter: "highpass", freq: 4000, gain: 0.08 * v, attack: 0.05 }); },
+    ls_nereid_leader_start: (t, v) => { noise(t, { dur: 0.45, filter: "lowpass", freq: 300, to: 1500, gain: 0.35 * v, attack: 0.25 }); noise(t + 0.1, { dur: 0.25, freq: 900, to: 2500, q: 1.5, gain: 0.2 * v, attack: 0.15 }); },
+    ls_nereid_leader_hit: (t, v) => { boom(t, v, 75, 0.55); noise(t, { dur: 0.7, freq: 600, to: 2400, q: 0.7, gain: 0.45 * v, attack: 0.01 }); noise(t + 0.15, { dur: 0.6, filter: "highpass", freq: 2500, to: 5000, gain: 0.15 * v, attack: 0.05 }); },
+    ls_nereid_ondine_start: (t, v) => { noise(t, { dur: 0.3, freq: 500, to: 2000, q: 1.2, gain: 0.25 * v, attack: 0.15 }); },
+    ls_nereid_ondine_hit: (t, v) => { noise(t, { dur: 0.18, freq: 4200, to: 900, q: 2.5, gain: 0.4 * v, attack: 0.004 }); noise(t + 0.03, { dur: 0.4, freq: 800, to: 2200, q: 0.8, gain: 0.3 * v }); tone(t, { freq: 140, to: 60, dur: 0.2, gain: 0.35 * v }); },
+    ls_elphin_nyxa_start: (t, v) => { tone(t + 0.12, { freq: 196, to: 150, dur: 0.22, type: "triangle", gain: 0.3 * v, attack: 0.002 }); noise(t + 0.15, { dur: 0.2, freq: 4200, to: 1800, q: 6, gain: 0.18 * v, attack: 0.05 }); },
+    ls_elphin_nyxa_hit: (t, v) => { tone(t, { freq: 170, to: 55, dur: 0.14, gain: 0.45 * v }); noise(t, { dur: 0.25, filter: "lowpass", freq: 1200, to: 300, gain: 0.4 * v }); for (let i = 0; i < 9; i++) tone(t + 0.12 + i * rand(0.05, 0.1), { freq: rand(350, 900), to: rand(900, 1500), dur: 0.06, type: "sine", gain: 0.08 * v }); noise(t + 0.05, { dur: 1.0, freq: 300, q: 4, gain: 0.08 * v, attack: 0.2 }); },
+    ls_elphin_oakheart_start: (t, v) => { noise(t, { dur: 0.7, filter: "lowpass", freq: 160, to: 420, gain: 0.5 * v, attack: 0.3 }); for (let i = 0; i < 6; i++) tone(t + i * 0.1, { freq: rand(70, 140), to: rand(50, 90), dur: 0.12, type: "sawtooth", gain: 0.05 * v }); },
+    ls_elphin_oakheart_hit: (t, v) => { if (v < 0.6) { noise(t, { dur: 0.25, filter: "lowpass", freq: 300, gain: 0.3 * v }); return; } boom(t, v, 65, 0.8); crackles(t, v, 14, 0.3, 0.3); noise(t, { dur: 0.3, freq: 1500, to: 400, q: 1, gain: 0.3 * v }); },
+    ls_sylph_zephyra_start: (t, v) => { noise(t, { dur: 1.1, freq: 500, to: 1400, q: 3, gain: 0.18 * v, attack: 0.3 }); noise(t + 0.1, { dur: 1.0, freq: 900, to: 600, q: 5, gain: 0.1 * v, attack: 0.2 }); for (let i = 0; i < 14; i++) noise(t + 0.2 + i * 0.05, { dur: 0.06, freq: rand(2500, 6000), to: 900, q: 2, gain: 0.16 * v, attack: 0.005 }); },
+    ls_sylph_zephyra_hit: (t, v) => { noise(t, { dur: 0.2, freq: 6000, to: 700, q: 2, gain: 0.35 * v, attack: 0.003 }); if (v > 1) { boom(t, v * 0.7, 100, 0.4); ring(t, v, [2100, 2800], 0.4, 0.05); } },
+    ls_sylph_voltaris_start: (t, v) => { crackles(t, v, 30, 0.32, 0.18); rise(t, v, 120, 520, 0.3, 0.06); noise(t, { dur: 0.35, filter: "lowpass", freq: 100, to: 300, gain: 0.3 * v, attack: 0.25 }); },
+    ls_sylph_voltaris_hit: (t, v) => { crack(t, v); crackles(t, v, 10, 0.15, 0.25); if (v > 1) boom(t + 0.03, v * 0.8, 60, 1.0); },
+    ls_daemon_malgrith_start: (t, v) => { noise(t, { dur: 0.7, filter: "lowpass", freq: 250, to: 1200, gain: 0.45 * v, attack: 0.5 }); crackles(t, v, 18, 0.6, 0.16); },
+    ls_daemon_malgrith_hit: (t, v) => { if (v < 0.8) return; boom(t, v, 70, 1.1); noise(t, { dur: 1.2, filter: "lowpass", freq: 1800, to: 200, gain: 0.5 * v, attack: 0.005 }); crackles(t + 0.1, v, 24, 0.9, 0.18); },
+    ls_daemon_karzul_start: (t, v) => { noise(t + 0.15, { dur: 0.45, filter: "lowpass", freq: 120, to: 400, gain: 0.45 * v, attack: 0.2 }); crackles(t + 0.15, v, 16, 0.42, 0.14); },
+    ls_daemon_karzul_hit: (t, v) => { boom(t, v, v < 1 ? 70 : 55, v < 1 ? 0.5 : 1.2); noise(t, { dur: 1.0, filter: "lowpass", freq: 900, to: 150, gain: 0.45 * v }); if (v >= 1) { noise(t + 0.1, { dur: 1.0, filter: "highpass", freq: 3000, to: 6000, gain: 0.12 * v, attack: 0.2 }); crackles(t, v, 20, 0.8, 0.2); } },
+    ls_dune_sehkara_start: (t, v) => { noise(t, { dur: 0.6, filter: "highpass", freq: 4200, gain: 0.22 * v, attack: 0.15 }); noise(t + 0.25, { dur: 0.4, filter: "highpass", freq: 5000, gain: 0.18 * v, attack: 0.1 }); },
+    ls_dune_sehkara_hit: (t, v) => { tone(t, { freq: 900, to: 300, dur: 0.06, type: "square", gain: 0.12 * v }); noise(t, { dur: 0.05, filter: "highpass", freq: 2000, gain: 0.5 * v, attack: 0.001 }); tone(t, { freq: 140, to: 50, dur: 0.25, gain: 0.5 * v }); noise(t + 0.06, { dur: 0.3, filter: "highpass", freq: 4500, gain: 0.15 * v, attack: 0.04 }); },
+    ls_dune_yusef_start: (t, v) => { noise(t, { dur: 0.7, filter: "highpass", freq: 2500, to: 5000, gain: 0.16 * v, attack: 0.4 }); [330, 440, 554].forEach((f, i) => tone(t + 0.15 + i * 0.1, { freq: f, to: f * 1.5, dur: 0.5, type: "sine", gain: 0.06 * v, attack: 0.25 })); },
+    ls_dune_yusef_hit: (t, v) => { boom(t, v, 80, 0.8); ring(t, v, [392, 523, 659, 784, 1046], 1.4, 0.07); noise(t, { dur: 1.0, filter: "highpass", freq: 3500, gain: 0.1 * v, attack: 0.05 }); }
+  };
+  Object.assign(SOUNDS, SPELL_SOUNDS, LEADER_SOUNDS);
 
   // Play now, or `delay` seconds from now. Sounds from one batch are spread
   // out so a bot turn doesn't play as one blare; a long backlog is dropped.
