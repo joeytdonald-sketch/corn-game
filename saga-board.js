@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.1";
+  const VERSION = "0.186.2";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -554,11 +554,144 @@
     }
   }
 
+  // ---- recurring effects of the summoned gods, each turn ----
+  Object.assign(BUILD, {
+    // The World Tree's Rootspread: roots creep out to the new Forest, saplings burst up; then poison spores drift to every enemy outside the Forest.
+    rootspread(ev) {
+      const tree = ev.units.find((u) => u.cardId === "elphin_the_world_tree" && u.alive);
+      if (!tree) return null;
+      const R = hexR(tree.pos);
+      const grown = ev.grown.map((p) => ({ p, d: hexDist(p, tree.pos) })).sort((a, b) => a.d - b.d);
+      const maxD = Math.max(1, ...grown.map((x) => x.d));
+      const tiles = grown.map((x, i) => ({ ...x, at: 120 + (x.d / maxD) * 650 + (i % 3) * 25, bend: rnd(-.25, .25), sprouts: Array.from({ length: 6 }, () => ({ x: rnd(-.5, .5), y: rnd(-.35, .35), s: rnd(.16, .3), dl: rnd(0, 140) })) }));
+      const SPORE = grown.length ? 1000 : 250;
+      const foes = ev.poisoned.map((u, i) => ({ u, at: SPORE + i * 110, puffs: Array.from({ length: 7 }, () => ({ o: rnd(-.4, .4), dl: rnd(0, 160), s: rnd(.18, .32) })) }));
+      const SPORE_T = 700, POP = 420;
+      const end = Math.max(SPORE, ...foes.map((f) => f.at + SPORE_T + POP)) + 500;
+      return {
+        dur: end,
+        sounds: [[0, "rustle", .9], ...(grown.length ? [[350, "spellNature", .8], [650, "rustle", .7]] : []), ...foes.slice(0, 4).map((f) => [f.at + SPORE_T, "spellPoison", .9])],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 450, this.dur);
+          const c = at(tree.pos); if (!c) return;
+          // the tree's glow as it stirs
+          g.globalCompositeOperation = "lighter";
+          const stir = seg(t, 0, 250) * (1 - seg(t, end - 900, end));
+          radial(g, c.x, c.y - R * 1.9, R * 1.3, [[0, `rgba(190,255,150,${.25 * stir})`], [1, "rgba(120,220,90,0)"]]);
+          g.globalCompositeOperation = "source-over";
+          // roots creep to each new Forest tile, then saplings burst up there
+          g.lineCap = "round";
+          for (const x of tiles) {
+            const e = at(x.p); if (!e) continue;
+            const grow = easeOut(seg(t, x.at - 450, x.at)); if (grow <= 0) continue;
+            const mx = (c.x + e.x) / 2 - (e.y - c.y) * x.bend, my = (c.y + e.y) / 2 + (e.x - c.x) * x.bend;
+            const root = (w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(c.x, c.y + R * .3);
+              for (let i = 1; i <= 14; i++) { const f = (i / 14) * grow; g.lineTo((1 - f) ** 2 * c.x + 2 * (1 - f) * f * mx + f * f * e.x, (1 - f) ** 2 * (c.y + R * .3) + 2 * (1 - f) * f * my + f * f * e.y); } g.stroke(); };
+            g.globalAlpha = .8 * fade * (1 - seg(t, x.at + 500, x.at + 1100));
+            root(R * .1, "#2e1d10"); root(R * .04, "#7a5a32"); root(R * .02, "rgba(170,240,110,.8)");
+            const pop = seg(t, x.at, x.at + 500);
+            if (pop > 0) {
+              g.globalAlpha = 1;
+              g.globalCompositeOperation = "lighter"; g.globalAlpha = (1 - pop) * .7 * fade; g.fillStyle = "#9cf07a"; hexPath(g, e.x, e.y, R * .92); g.fill(); g.globalCompositeOperation = "source-over";
+              g.globalAlpha = (1 - pop * .8) * fade; g.strokeStyle = "#d8ffb0"; g.lineWidth = R * .07; hexPath(g, e.x, e.y, R * (.8 + .15 * easeOut(pop))); g.stroke(); g.globalAlpha = 1;
+              for (const sp of x.sprouts) { const q = easeOut(seg(t, x.at + sp.dl, x.at + sp.dl + 300)); if (q <= 0) continue; const sx = e.x + sp.x * R, sy = e.y + sp.y * R, sa = fade * (1 - seg(t, x.at + 900, x.at + 1500)); g.globalAlpha = sa; g.fillStyle = "#24491c"; g.beginPath(); g.moveTo(sx, sy - R * sp.s * 2.2 * q); g.lineTo(sx + R * sp.s * .8, sy); g.lineTo(sx - R * sp.s * .8, sy); g.closePath(); g.fill(); g.fillStyle = "#5fa33e"; g.beginPath(); g.moveTo(sx, sy - R * sp.s * 2.2 * q); g.lineTo(sx + R * sp.s * .35, sy - R * sp.s * .3); g.lineTo(sx - R * sp.s * .5, sy - R * sp.s * .3); g.closePath(); g.fill(); g.globalAlpha = 1; }
+            }
+          }
+          g.globalAlpha = 1;
+          // spores drift from the crown to each enemy outside the Forest, then burst into poison
+          const crown = { x: c.x, y: c.y - R * 2.6 };
+          for (const f of foes) {
+            const e = at(f.u.pos); if (!e) continue;
+            const fly = seg(t, f.at, f.at + SPORE_T);
+            if (fly > 0 && fly < 1) for (const pf of f.puffs) {
+              const q = easeOut(clamp(fly - pf.dl / SPORE_T)); if (q <= 0) continue;
+              const mx = (crown.x + e.x) / 2 + pf.o * R * 2, my = Math.min(crown.y, e.y) - R * 1.2;
+              const x = (1 - q) ** 2 * crown.x + 2 * (1 - q) * q * mx + q * q * e.x, y = (1 - q) ** 2 * crown.y + 2 * (1 - q) * q * my + q * q * e.y;
+              stamp(g, "rgba(170,90,210,A)", x, y, R * pf.s, .75 * fade); stamp(g, "rgba(150,230,90,A)", x, y, R * pf.s * .45, .8 * fade);
+            }
+            const hit = seg(t, f.at + SPORE_T, f.at + SPORE_T + POP + 500);
+            if (hit > 0 && hit < 1) {
+              g.globalCompositeOperation = "lighter";
+              radial(g, e.x, e.y, R * (.5 + .6 * easeOut(hit)), [[0, `rgba(200,120,255,${.7 * (1 - hit)})`], [.5, `rgba(120,220,80,${.4 * (1 - hit)})`], [1, "rgba(90,40,140,0)"]]);
+              g.globalCompositeOperation = "source-over";
+              ring(g, e.x, e.y + R * .2, R * (.4 + .7 * easeOut(hit)), R * .07 * (1 - hit), "#b070e0", (1 - hit) * fade, .45);
+              for (let i = 0; i < 9; i++) { const b = (hit * 1.4 + i * .11) % 1; stamp(g, i % 2 ? "rgba(180,110,230,A)" : "rgba(140,220,90,A)", e.x + Math.sin(i * 2.3) * R * .45, e.y + R * .2 - b * R * 1.1, R * (.08 + .05 * (i % 3)), (1 - b) * (1 - hit) * fade); }
+              // the Poison number
+              const a = seg(t, f.at + SPORE_T, f.at + SPORE_T + 150) * (1 - seg(t, f.at + SPORE_T + 700, f.at + SPORE_T + POP + 500));
+              if (a > 0) { g.globalAlpha = a * fade; g.font = `900 ${Math.round(R * .55)}px Georgia, serif`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "#2a1038"; const ty = e.y - R * .7 - hit * R * .3; g.strokeText("Poison 2", e.x, ty); g.fillStyle = "#d7a8ff"; g.fillText("Poison 2", e.x, ty); g.globalAlpha = 1; }
+            }
+          }
+          g.globalAlpha = 1;
+        }
+      };
+    },
+
+    // Tideflow (Deluge Priestess): a wave rolls from the unit onto the tile next to it, which floods.
+    tideflow(ev) {
+      const god = ev.units.find((u) => u.id === ev.source && u.alive);
+      if (!god || !ev.tile) return null;
+      const R = hexR(god.pos), WAVE = 520;
+      const drops = Array.from({ length: 70 }, () => { const a = rnd(0, TAU), sp = rnd(.5, 2); return { vx: Math.cos(a) * sp, vy: -rnd(.8, 2.6), r: rnd(.04, .09), life: rnd(450, 800) }; });
+      return {
+        dur: WAVE + 1300,
+        sounds: [[0, "splash", .8], [WAVE, "splash", 1.2]],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 400, this.dur);
+          const c = at(god.pos), e = at(ev.tile); if (!c || !e) return;
+          // the wave crest rolls across
+          const w = easeOut(seg(t, 0, WAVE));
+          if (w < 1) {
+            const x = lerp(c.x, e.x, w), y = lerp(c.y, e.y, w) - Math.sin(w * Math.PI) * R * .5;
+            const ang = Math.atan2(e.y - c.y, e.x - c.x);
+            for (let i = 0; i < 12; i++) { const o = (i - 5.5) / 5.5, px = x + Math.cos(ang + Math.PI / 2) * o * R * .8, py = y + Math.sin(ang + Math.PI / 2) * o * R * .8; stamp(g, "rgba(40,110,170,A)", px, py, R * .38, .7 * fade); stamp(g, "rgba(210,245,255,A)", px + Math.cos(ang) * R * .15, py + Math.sin(ang) * R * .15 - R * .1, R * .2, .85 * fade); }
+          }
+          // the tile floods: a blue wash and ripples, then a splash
+          const fl = seg(t, WAVE - 80, WAVE + 900);
+          if (fl > 0) {
+            g.globalAlpha = .55 * (1 - fl * .6) * fade; g.fillStyle = "#3d8fd0"; hexPath(g, e.x, e.y, R * .95 * easeOut(Math.min(1, fl * 2.5))); g.fill(); g.globalAlpha = 1;
+            for (let k = 0; k < 3; k++) { const q = clamp(fl * 1.4 - k * .2); if (q > 0 && q < 1) ring(g, e.x, e.y, R * (.2 + .8 * q), R * .05 * (1 - q), "#dff6ff", (1 - q) * fade, .5); }
+            const age = t - WAVE;
+            if (age > 0) for (const d of drops) { if (age > d.life) continue; const f = age / d.life; stamp(g, "rgba(220,245,255,A)", e.x + d.vx * R * f, e.y + (d.vy * f + 2.2 * f * f) * R, R * d.r * 2, (1 - f) * fade); }
+          }
+        }
+      };
+    },
+    // The Old God wakes from its Slumber: the water around it stills, two great eyes open, a ring of spray.
+    wake(ev) {
+      const god = ev.units.find((u) => u.id === ev.source && u.alive);
+      if (!god) return null;
+      const R = hexR(god.pos);
+      return {
+        dur: 1700,
+        sounds: [[0, "heartbeat", 1.1], [600, "splash", 1]],
+        shakes: [[600, .7]],
+        draw(g, t) {
+          const fade = 1 - seg(t, 1300, 1700);
+          const c = at(god.pos); if (!c) return;
+          const dark = seg(t, 0, 400);
+          radial(g, c.x, c.y, R * 2.2, [[0, `rgba(5,20,35,${.6 * dark * fade})`], [1, "rgba(5,20,35,0)"]]);
+          const open = easeOut(seg(t, 350, 700));
+          for (const sx of [-1, 1]) {
+            const ex = c.x + sx * R * .45, ey = c.y - R * .55;
+            g.globalCompositeOperation = "lighter";
+            radial(g, ex, ey, R * .6, [[0, `rgba(120,255,240,${.8 * open * fade})`], [1, "rgba(60,200,220,0)"]]);
+            g.globalCompositeOperation = "source-over";
+            g.globalAlpha = fade; g.fillStyle = "#c8fff6"; g.beginPath(); g.ellipse(ex, ey, R * .2, R * .16 * open + .5, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+          }
+          const sp = seg(t, 600, 1500);
+          if (sp > 0) for (let k = 0; k < 3; k++) { const q = clamp(sp * 1.3 - k * .15); if (q > 0 && q < 1) ring(g, c.x, c.y + R * .2, R * (.5 + 1.6 * q), R * .08 * (1 - q), "#dff6ff", (1 - q) * fade, .5); }
+          if (t > 700 && t < 1500) { g.globalAlpha = seg(t, 700, 850) * (1 - seg(t, 1200, 1500)); g.font = `900 ${Math.round(R * .5)}px Georgia, serif`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "#04202c"; g.strokeText("Awake", c.x, c.y - R * 1.3); g.fillStyle = "#bff6ff"; g.fillText("Awake", c.x, c.y - R * 1.3); g.globalAlpha = 1; }
+        }
+      };
+    }
+  });
+
   // ---- watching the game ----
-  let known = new Map(), flames = new Set(), lastLog = 0, first = true;
+  let known = new Map(), flames = new Set(), terrain = {}, lastLog = 0, first = true;
   function snap() {
     known = new Map((state.units || []).map((u) => [u.id, { pos: u.pos ? { ...u.pos } : null, alive: !!u.alive, hp: Number(u.health) || 0 }]));
     flames = new Set(Object.keys(state.flames || {}));
+    terrain = { ...(state.terrain || {}) };
   }
   function update() {
     if (typeof state === "undefined" || !Array.isArray(state?.units) || window.CORN_TRIAL_RUN) return;
@@ -568,11 +701,27 @@
     const reset = first || log.length < lastLog;
     const lines = reset ? [] : log.slice(lastLog);
     lastLog = log.length;
-    const before = known, flamesBefore = flames;
+    const before = known, flamesBefore = flames, terrainBefore = terrain;
     snap();
     if (reset) { first = false; return; }
     if (!motionOn()) return;
+    const snapUnits = () => state.units.filter((u) => u.pos).map((u) => ({ id: u.id, name: u.name, cardId: u.cardId, type: u.type, owner: u.owner, pos: { ...u.pos }, alive: !!u.alive }));
     for (const line of lines) {
+      // recurring: the World Tree's Rootspread and the Old God's Tideflow, at the start of a turn
+      const rs = /^(.+?): Forest spreads (\d+) tiles?; (\d+) enem/.exec(String(line));
+      if (rs) {
+        const tree = state.units.find((u) => u.alive && u.cardId === "elphin_the_world_tree" && u.name === rs[1]) || state.units.find((u) => u.alive && u.cardId === "elphin_the_world_tree");
+        if (tree) {
+          const grown = Object.entries(state.terrain || {}).filter(([k, v]) => v === "Forest" && terrainBefore[k] !== "Forest").map(([k]) => keyPos(k));
+          const poisoned = enemies(tree.owner).filter((u) => u.pos && u.statuses?.Poison && state.terrain?.[`${u.pos.q},${u.pos.r}`] !== "Forest");
+          queue.push({ kind: "rootspread", seat: tree.owner, units: snapUnits(), grown, poisoned: poisoned.map((u) => ({ id: u.id, pos: { ...u.pos } })) });
+        }
+        continue;
+      }
+      const tf = /^(.+?)'s Tideflow floods \((-?\d+),(-?\d+)\)\./.exec(String(line));
+      if (tf) { const src = state.units.find((u) => u.alive && u.name === tf[1] && u.keywords?.Tideflow); if (src) queue.push({ kind: "tideflow", source: src.id, units: snapUnits(), tile: { q: Number(tf[2]), r: Number(tf[3]) } }); continue; }
+      const wk = /^(.+?) wakes from its Slumber\./.exec(String(line));
+      if (wk) { const src = state.units.find((u) => u.alive && u.name === wk[1] && u.cardId === "nereid_the_old_god"); if (src) queue.push({ kind: "wake", source: src.id, units: snapUnits() }); continue; }
       const m = /^(P\d) casts (.+?) from (.+?) for (\d+) Mana\./.exec(String(line));
       const kind = m && FINISHERS[m[2]];
       if (!kind) continue;

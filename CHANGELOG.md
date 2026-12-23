@@ -19,6 +19,16 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.2: effects that repeat each turn now play on the board
+
+"If they have recurring effects they should have animation for clarity."
+
+- **The World Tree's Rootspread**, at the start of its owner's turn: roots creep out from the tree to each tile that turns to Forest, and those tiles flash and sprout saplings. Then poison spores drift from the crown to every enemy outside the Forest, and each one bursts with "Poison 2". Before, the tiles changed and a Poison icon appeared with no sign of why.
+- **The Old God waking from Slumber:** the water around it darkens, two great eyes open, rings of spray go out and "Awake" shows over it.
+- **Tideflow (Deluge Priestess):** a small wave rolls onto the tile she floods each turn, then splashes and ripples there.
+- Test harness: each Finisher is now cast from its own faction's Leader. The demo panel has buttons for the repeating effects too.
+
 ## v0.186.1: Saga board effects wait for the close-up; the World Tree stands upright
 
 - A Finisher's board effect now waits until its spell close-up has finished. Before, the close-up could open on top of the effect a moment after it had started.
