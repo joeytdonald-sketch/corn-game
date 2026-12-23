@@ -116,7 +116,10 @@
             log(`${unit.name} is overhealed: Grace gives +1 Attack and +1 Health (${unit.health}/${unit.maxHealth}).`);
           }
         }
-        if (healed > 0 && unit.keywords?.Holyfire) triggerHolyfire(unit, healed);
+        // v0.180.5: under Grace, healing past full Health counts as healing, so it fires Holyfire too
+        // (playtest: a full-Health Paladin's Slayer heal was overhealed by Grace but burned nothing).
+        const holy = graceOn(unit.owner) && Number(amount) > 0 ? Math.max(healed, Number(amount)) : healed;
+        if (holy > 0 && unit.keywords?.Holyfire) triggerHolyfire(unit, holy);
       } finally { depth -= 1; }
       return result;
     };

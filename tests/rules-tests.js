@@ -989,6 +989,21 @@
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 
+  test("v0.180.5", "Holyfire fires when Grace overheals a full-Health Unit (Slayer kill)", (g) => {
+    const state = scene();
+    const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    lead.keywords = Object.assign({}, lead.keywords, { Grace: 1 });
+    const pal = unit("P1", C, { name: "Paladin", attack: 3, health: 3, keywords: { SlayerHeal: 2, Holyfire: 1 } });
+    const victim = unit("P2", { q: 1, r: 0 }, { health: 1, attack: 0 });
+    unit("P2", { q: -1, r: 0 }, { health: 5 });
+    unit("P2", { q: 0, r: -2 }, { health: 6 });
+    state.holyfireQueue = [];
+    W.attackUnit(pal, victim);
+    g.eq(victim.alive, false, "the kill");
+    g.eq((state.holyfireQueue || []).length, 1, "Holyfire waits for the player to pick a target");
+    g.eq(state.holyfireQueue[0]?.amount, 2, "for the Slayer heal (2)");
+  });
+
   test("v0.180.4", "Benediction heals Seraphine herself when she is among the most hurt", (g) => {
     const state = scene();
     const sera = state.units.find((u) => u.owner === "P1" && u.type === "Leader");

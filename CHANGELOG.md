@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.180.6 — Holyfire fires on a Grace overheal
+
+With Seraphine's Grace, healing a full-Health Unit counts as healing (it overheals for +1/+1), but
+Holyfire only counted Health actually restored, so a full-Health Paladin's Slayer heal burned
+nothing (playtest). Under Grace, Holyfire now burns for the heal's amount. New rules test (121).
+
 ## v0.180.5 — Action feed wraps, no stray Victory screen in Harvest Run, tile style test
 
 - The action feed wraps long lines instead of cutting them off with "…" (playtest: you could miss
