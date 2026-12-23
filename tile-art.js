@@ -325,10 +325,54 @@
     t.needsUpdate = true;
     return t;
   }
+  // v0.177.1: the painted tiles (about 3,300 SVG nodes with their clip paths, masks and gradients) were
+  // rebuilt on every redraw, a quarter of each render. They only change with the terrain, flood, fire,
+  // Encampments, Mana Well holders, the Heartland or the board's turn, so they are built once per
+  // look and the saved layer is put back on other redraws.
+  const buildTiles = v055EnsureSyncedTileArt;
+  let tileCache = null;
+  function tileSignature(og) {
+    let sig = `${MODE}|${HEX_SIZE}|${og?.getAttribute("transform") || ""}|`;
+    const campKeys = new Set(camps().map((c0) => `${c0.q},${c0.r}`));
+    let floods = null;
+    try { floods = state?.floodBaseTerrain || null; } catch {}
+    for (const h of allCells()) {
+      const k = `${h.q},${h.r}`;
+      let fire = false, holder = "";
+      try { fire = !!window.CornDaemons?.isAflame?.(h); } catch {}
+      if (isWell(h)) { try { const w = v061ManaWellAt(h); holder = (w && v061ManaWellController(w)) || "-"; } catch { holder = "?"; } }
+      sig += `${k}:${terrainAt(h)}${floods?.[k] ? "/" + floods[k] : ""}${fire ? "!" : ""}${campKeys.has(k) ? "c" : ""}${holder ? "w" + holder : ""}${inHeart(h) ? "h" : ""};`;
+    }
+    return sig;
+  }
+  v055EnsureSyncedTileArt = function () {
+    if (typeof svg === "undefined" || !svg) return;
+    const og = svg.querySelector("#boardOrientationGroupV053") || svg;
+    let sig = null;
+    try { sig = tileSignature(og); } catch { sig = null; }
+    if (sig && tileCache && tileCache.sig === sig && tileCache.art && tileCache.defs) {
+      const curArt = svg.querySelector("#v055SyncedTileArt"), curDefs = svg.querySelector("#v055SyncedTileClipDefs");
+      if (curArt && curArt !== tileCache.art) curArt.remove();
+      if (curDefs && curDefs !== tileCache.defs) curDefs.remove();
+      let defs = svg.querySelector("defs");
+      if (!defs) { defs = document.createElementNS(NS, "defs"); svg.insertBefore(defs, svg.firstChild); }
+      if (tileCache.defs.parentNode !== defs) defs.appendChild(tileCache.defs);
+      if (tileCache.art.parentNode !== og) {
+        const first = Array.from(og.childNodes).find((n) => n.nodeType === 1 && n.id !== "v055SyncedTileArt" && String(n.tagName).toLowerCase() !== "defs");
+        og.insertBefore(tileCache.art, first || og.firstChild);
+      }
+      if (typeof v053ApplyBoardOrientation === "function") v053ApplyBoardOrientation();
+      return;
+    }
+    const result = buildTiles.apply(this, arguments);
+    tileCache = sig ? { sig, art: svg.querySelector("#v055SyncedTileArt"), defs: svg.querySelector("#v055SyncedTileClipDefs") } : null;
+    return result;
+  };
+  window.CornTileCache = { clear: () => { tileCache = null; } };
   const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
   window.CornTilesTest = { tex3d, refresh, mode: MODE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
   const st = document.createElement("style");
-  st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important} body.tiles-test .mana-well-marker-v061{display:none!important} body.tiles-test .tt-wground{filter:drop-shadow(0 0 7px rgba(165,123,255,.85))} body.tiles-test .tt-rune{filter:drop-shadow(0 0 3px #b48cff);animation:tt-wpulse 2.2s ease-in-out infinite}";
+  st.textContent = "body.tiles-test #tlGround .tl-fills,body.tiles-test #tlGround .tl-shores,body.tiles-test #tlGround .tl-stand,body.tiles-test #tlLayer .tl-well-tile,body.tiles-test .heartland-tint{display:none!important} body.tiles-test .heartland-edge *{stroke:#fff3cf!important;stroke-width:3.2px!important;stroke-opacity:1!important;animation:none!important;filter:drop-shadow(0 0 2px #e0405c) drop-shadow(0 0 4px #e0405c)} @keyframes tt-flick{0%,100%{transform:scale(1,1)}30%{transform:scale(1.08,.86)}60%{transform:scale(.94,1.12)}} body.tiles-test #tlLayer .tl-fire .tl-scorch,body.tiles-test #tlLayer .tl-fire .tl-heat,body.tiles-test #tlLayer .tl-fire .tl-tongue,body.tiles-test #tlLayer .tl-fire .tl-spark{display:none!important} body.tiles-test .tt-fl{animation:tt-flick .9s ease-in-out infinite;mix-blend-mode:screen} body.tiles-test .tt-fl1{animation-duration:.7s;animation-delay:-.3s} body.tiles-test .tt-fl2{animation-duration:1.1s;animation-delay:-.6s} @keyframes tt-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}} @keyframes tt-wpulse{0%,100%{opacity:1}50%{opacity:.55}} body.tiles-test .tt-gem{animation:tt-bob 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px rgba(127,224,255,.9))} body.tiles-test .tt-pool{filter:drop-shadow(0 0 6px #a57bff)} body.tiles-test .tt-beam{animation:tt-wpulse 2.6s ease-in-out infinite} body.tiles-test .tt-wrim{filter:drop-shadow(0 0 6px rgba(242,201,76,.8))} body.tiles-test .tt-wrim:not(.held){animation:tt-wpulse 2.4s ease-in-out infinite} body.tiles-test polygon.hex{fill:transparent!important;fill-opacity:0!important;stroke:rgba(30,20,8,.35)!important;stroke-width:1px!important} body.tiles-test .mana-well-marker-v061{display:none!important} body.tiles-test .tt-wground{filter:drop-shadow(0 0 7px rgba(165,123,255,.85))} body.tiles-test .tt-rune{filter:drop-shadow(0 0 3px #b48cff);animation:tt-wpulse 2.2s ease-in-out infinite}";
   document.head.appendChild(st);
   document.body.classList.add("tiles-test");
 })();

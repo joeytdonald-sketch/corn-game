@@ -227,16 +227,27 @@
     return null;
   }
 
+  // v0.177.1: the centre comes from the hex's own corner points. getBBox() made the browser lay the
+  // board out again for every hex (80 times a render), because each emblem's transform changes in between.
   function hexCentre(hex) {
+    const nums = String(hex.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number);
+    if (nums.length >= 12 && nums.every(Number.isFinite)) {
+      let x = 0, y = 0, n = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (let i = 0; i + 1 < nums.length; i += 2) { minX = Math.min(minX, nums[i]); maxX = Math.max(maxX, nums[i]); minY = Math.min(minY, nums[i + 1]); maxY = Math.max(maxY, nums[i + 1]); n++; }
+      if (n) return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+    }
     const b = hex.getBBox();
     return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
   }
 
   function decorateTiles(svg) {
+    // Every hex sits in the same rotated group, so its angle is measured once, not once per hex.
+    const angles = new Map();
     for (const hex of svg.querySelectorAll("polygon.hex")) {
       const kind = terrainKind(hex);
       const existing = hex.bpEmblem;
-      const angle = screenAngle(hex);
+      if (!angles.has(hex.parentNode)) angles.set(hex.parentNode, screenAngle(hex));
+      const angle = angles.get(hex.parentNode);
       const c = kind ? hexCentre(hex) : null;
       const transform = c ? `translate(${c.x.toFixed(2)} ${c.y.toFixed(2)}) rotate(${(-angle).toFixed(2)}) translate(0 3)` : "";
       if (existing && existing.isConnected && existing.dataset.kind === kind) {

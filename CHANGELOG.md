@@ -12,6 +12,14 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.177.1 — Faster redraws
+
+Every action redraws the board. On a fast Mac a redraw took about 41 ms; it now takes about 29 ms.
+
+- The painted tiles (about 3,300 SVG pieces with their clip paths, masks and gradients) were rebuilt on every redraw. They are now built once and reused until something they show changes: terrain, flood, fire, Encampments, who holds a Mana Well, the Heartland, or the board's turn.
+- Tile emblems found each hex's centre by measuring it (getBBox), which made the browser lay the board out again for every hex. The centre now comes from the hex's own corner points, and the board's angle is measured once instead of once per hex.
+- The Heartland edge's glow animation is off. Another style already held it at full strength, so it changed nothing on screen but still made the board repaint.
+
 ## v0.177.0 — Spell close-ups, preview-and-confirm picks, room buttons fix
 
 - **Spell close-ups.** When a spell is cast, the caster's painting comes in on the left, the spell's card art flips up in the middle with its name, cost and text, and the targets come in on the right (up to four). A beam in the caster's faction colour lands on them and shows what happened: damage numbers and Health drain, "+N" healing, kills, new keywords and statuses, Attack and max Health gained. A spell on the land (fire, flood, sandstorm) sweeps its colour across instead.
