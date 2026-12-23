@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.182.1";
+  const VERSION = "0.183.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -71,6 +71,11 @@
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
   const poseOf = (u, kind) => { const id = leaderIdOf(u); return POSED.has(id) ? `assets/art/leaders/poses/${id}_${kind}.webp` : ""; };
+  // v0.183 test: a wind-up frame (weapon drawn back) shown for a beat before the attack pose, so the
+  // strike reads as a movement. Darius only for now; other Leaders strike straight away.
+  const WINDUP = new Set(["humanum_darius"]);
+  const windupOf = (u) => { const id = leaderIdOf(u); return WINDUP.has(id) ? `assets/art/leaders/poses/${id}_windup.webp` : ""; };
+  const preload = (u) => { for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src; };
   // Each signature is a few strokes drawn on a 200 x 200 box over the target.
   const SIG = {
     humanum_darius: ["#ffd75a", ["M24 34 Q118 52 176 172", "M40 30 Q130 60 170 150"]],
@@ -97,7 +102,7 @@
     return el;
   }
   function strikePose(panel, u, kind) {
-    const src = poseOf(u, kind), img = panel?.querySelector(".bci-pose");
+    const src = kind === "windup" ? windupOf(u) : poseOf(u, kind), img = panel?.querySelector(".bci-pose");
     if (!src || !img) return;
     img.src = src;
     panel.classList.add("posed");
@@ -123,6 +128,8 @@
       #bciLayer .bci-frame img.bci-pose { position: absolute; inset: 0; opacity: 0; object-position: center 18%; transition: opacity .12s ease-out; }
       #bciLayer .bci-d .bci-frame img.bci-pose { transform: scaleX(-1); }
       #bciLayer .posed .bci-frame img.bci-pose { opacity: 1; }
+      #bciLayer .windup .bci-frame { transform: translateX(var(--back, -10px)) scale(.985); transition: transform .2s ease-out; }
+      #bciLayer .bci-d.windup .bci-frame { --back: 10px; }
       #bciLayer .bci-sig { position: absolute; z-index: 6; top: 50%; width: min(30vw, 380px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }
       #bciLayer .bci-sig svg { width: 100%; height: 100%; overflow: visible; }
       #bciLayer .bci-sig path { fill: none; stroke: var(--col); stroke-width: var(--w, 9); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1;
@@ -336,9 +343,12 @@
       ${side(ev.a, "bci-a", ev.aBefore, ev.aAfter)}${side(ev.d, "bci-d", ev.dBefore, ev.dAfter)}
       <div class="bci-skip">Click to skip</div>`;
     const A = el.querySelector(".bci-a"), D = el.querySelector(".bci-d");
+    preload(ev.a); preload(ev.d);
     const hit = async (from, to, toX, dmg, died, fx) => {
       from.classList.remove("lunge-r", "lunge-l", "hit"); void from.offsetWidth;
-      strikePose(from, from === A ? ev.a : ev.d, "attack");
+      const striker = from === A ? ev.a : ev.d;
+      if (windupOf(striker)) { strikePose(from, striker, "windup"); from.classList.add("windup"); await wait(T(230)); from.classList.remove("windup"); }
+      strikePose(from, striker, "attack");
       from.classList.add(from === A ? "lunge-r" : "lunge-l");
       await wait(T(300));
       const flash = document.createElement("div"); flash.className = "bci-flash"; flash.style.setProperty("--x", toX); el.appendChild(flash);

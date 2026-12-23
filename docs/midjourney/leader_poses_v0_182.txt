@@ -39,3 +39,8 @@ dune_yusef_cast | Yusef the Sand Seer, lean grey-bearded desert seer in pale rob
 # zephyra attack 5555ea3c/1, cast 53cffc5d/1
 # voltaris attack cb906890/0, cast e1652232/2; sehkara attack a8393532/1, cast 4ceeb67f/3; yusef attack a94620a2/1, cast ab827588/0 (signature cropped)
 # (made after buying 1 Fast hour; --draft can't be used with --oref)
+
+# v0.183: Oakheart's cast redone (the first one showed his back): job e4f5e6ea/0, prompt asked for a
+# three-quarter front view, "never seen from behind", with "back view" in --no.
+# v0.183 test: Darius wind-up frame (sword drawn back over the shoulder, weight on the back foot):
+# job e00fbe68/1, saved as humanum_darius_windup.

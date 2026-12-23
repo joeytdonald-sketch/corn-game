@@ -12,6 +12,25 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.183.0 — A bolder bot, a fairer Heartland, and a run-playing test
+
+- **The bot presses an attack.** It counted Health the same on both sides, so an even trade scored
+  exactly zero and it only attacked when it could see a kill; in Harvest Run sims both armies stood
+  side by side for 8+ turns. Damage dealt to enemy Units now counts a little extra (most for the
+  Rusher), so it trades blows; a bad trade still scores below zero.
+- **Harvest Run enemies keep their own style.** They used whatever personality the player last picked
+  in Versus Bot (a saved "Warden" made every warband sit back). Warbands now always play as Rushers;
+  the Quarry in a Hunt plays as a Tactician.
+- **Hold the Heartland:** no march on the enemy's first turn. A fresh wave could walk 2 hexes and march
+  1 more, reaching the Heartland before you could block it.
+- **Oakheart's cast pose** is repainted: he faces you, roots erupting in front of him (the old one
+  showed his back).
+- **Darius winds up** before he strikes in the battle close-ups (a test of a wind-up frame; other
+  Leaders strike straight away for now).
+- **Tests:** tests/harvest.html plays a whole Harvest Run with the bot on both sides and lists every
+  fight (flow check: stuck screens and errors). tests/rare-cards.html shows three looks for animated
+  higher-rarity cards (Foil, Living art, Mythic) for a pick.
+
 ## v0.182.1 — The last three Leader poses
 
 Voltaris, Sehkara and Yusef now have their attack and cast poses too (Midjourney), so all 12 Leaders

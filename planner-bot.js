@@ -37,9 +37,9 @@
     brutal: { label: "Brutal", depth: 4, beam: 7, reply: true, replyCandidates: 6, noise: 0, budgetMs: 1300, edge: true }
   };
   const PERSONALITIES = {
-    tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60, exposure: 0.6 },
-    rusher: { label: "Rusher", myLeader: 11, enemyLeader: 26, material: 0.8, threat: 2.8, lethalRisk: 240, pressure: 2.6, advance: 0.9, wells: 3, heart: 1.5, hand: 1.6, mana: 0.4, kill: 90, exposure: 0.3 },
-    warden: { label: "Warden", myLeader: 18, enemyLeader: 12, material: 1.1, threat: 5, lethalRisk: 420, pressure: 0.8, advance: 0.15, wells: 9, heart: 6, hand: 2.2, mana: 0.7, kill: 50, exposure: 0.8 }
+    tactician: { label: "Tactician", myLeader: 14, enemyLeader: 16, material: 1.0, threat: 4, lethalRisk: 320, pressure: 1.2, advance: 0.35, wells: 6, heart: 3, hand: 2, mana: 0.6, kill: 60, exposure: 0.6, trade: 0.5 },
+    rusher: { label: "Rusher", myLeader: 11, enemyLeader: 26, material: 0.8, threat: 2.8, lethalRisk: 240, pressure: 2.6, advance: 0.9, wells: 3, heart: 1.5, hand: 1.6, mana: 0.4, kill: 90, exposure: 0.3, trade: 1.1 },
+    warden: { label: "Warden", myLeader: 18, enemyLeader: 12, material: 1.1, threat: 5, lethalRisk: 420, pressure: 0.8, advance: 0.15, wells: 9, heart: 6, hand: 2.2, mana: 0.7, kill: 50, exposure: 0.8, trade: 0.3 }
   };
   // legalCache lists a click can come from. The others (attackRange, spellRange…) only draw rings.
   const CLICK_KEYS = ["moves", "attacks", "spawns", "cardTargets", "cardSources", "spellTileTargets", "absorbTargets"];
@@ -332,6 +332,11 @@
 
     for (const u of mine) if (u.type !== "Leader") score += unitWorth(u) * w.material;
     for (const u of foes) if (u.type !== "Leader") score -= unitWorth(u) * w.material;
+    // v0.183 (Harvest Run sims: two armies stood side by side for 8+ turns): Health counts the
+    // same on both sides, so an even trade scored exactly zero and the bot only attacked when it
+    // could see a kill. Damage already dealt to enemy Units is worth a little extra, so pressing
+    // an attack beats waiting; a bad trade still scores below zero.
+    for (const u of foes) if (u.type !== "Leader") score += Math.max(0, (u.maxHealth || u.health || 0) - (u.health || 0)) * (w.trade ?? 0.5);
 
     // v0.165 (real games: the bot lost 2–3 Units for each kill): a Unit the enemy can kill
     // next turn is mostly lost already, unless it takes something with it. Count the best

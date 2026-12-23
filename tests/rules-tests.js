@@ -1669,8 +1669,17 @@
     state.floodBaseTerrain = {};
     const resolve = hr.resolve;
     W.endTurn(); // P2 ends: march, then Resolve
-    g.eq(W.distance(foes[1].pos, { q: 0, r: 0 }), 2, "the second Unit marched 1 hex");
+    // v0.183: no march on the enemy's first turn (a fresh wave could reach the Heartland at once).
+    g.eq(W.distance(foes[1].pos, { q: 0, r: 0 }), 3, "no march on the enemy's first turn");
     g.eq(hr.resolve, resolve - 1, "1 Unit in the Heartland costs 1 Resolve");
+    // The next enemy turn marches: the second Unit steps 1 hex closer.
+    state.activePlayer = "P1";
+    W.endTurn();
+    foes[1].pos = { q: 0, r: -3 }; foes[1].attacksMade = 0;
+    const resolve2 = hr.resolve;
+    W.endTurn();
+    g.eq(W.distance(foes[1].pos, { q: 0, r: 0 }), 2, "the second Unit marched 1 hex on the next turn");
+    g.ok(hr.resolve < resolve2, "the Unit in the Heartland costs Resolve again");
     state.players.P1.turnsTaken = hr.turns;
     state.activePlayer = "P2";
     W.endTurn();

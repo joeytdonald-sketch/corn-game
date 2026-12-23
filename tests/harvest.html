@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: Harvest Run auto-play</title>
+  <style>
+    body { font: 14px/1.45 system-ui, sans-serif; margin: 24px; background: #15110a; color: #eadfbf; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #f6dc97; }
+    #summary { margin: 6px 0 12px; font-weight: 700; }
+    #summary.pass { color: #8fe39b; } #summary.fail { color: #ff9a8a; }
+    table { border-collapse: collapse; width: 100%; max-width: 1100px; margin: 8px 0 14px; }
+    th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid rgba(240, 209, 130, .15); }
+    th { color: #f0d182; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+    select, input, button { font: inherit; padding: 5px 9px; border-radius: 6px; border: 1px solid #f0d182; background: #3a2a12; color: #f6e7b8; }
+    pre { white-space: pre-wrap; color: #d8caa6; font-size: 12.5px; }
+    #game { width: 900px; height: 560px; border: 1px solid #444; margin-top: 18px; display: block; }
+  </style>
+</head>
+<body>
+  <h1>The Corn Game: Harvest Run auto-play</h1>
+  <p>Plays one whole Harvest Run in the real game below, with the bot on both sides, and lists every
+    fight. It checks that a run flows from start to end without errors or stuck screens; the results
+    say little about balance. Run it locally (<code>python3 -m http.server</code>, then
+    <code>/tests/harvest.html</code>). It replaces any saved Harvest Run in this browser.
+    Add <code>?auto</code> to start at once.</p>
+  <label>Faction <select id="faction"></select></label>
+  <label>Leader <select id="leader"></select></label>
+  <label>Seed <input id="seed" value="sim-1" size="10" /></label>
+  <button id="go" type="button">Play a run</button>
+  <div id="summary">Loading the game…</div>
+  <table><thead><tr><th>#</th><th>Act</th><th>Fight</th><th>Enemy</th><th>Result</th><th>Turns</th><th>Health</th><th>Notes</th></tr></thead><tbody id="fights"></tbody></table>
+  <pre id="log"></pre>
+  <iframe id="game" title="Game under test" src="../index.html"></iframe>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const frame = $("game");
+    let w = null;
+    function leaders() {
+      const f = $("faction").value;
+      $("leader").innerHTML = Object.entries(w.LEADER_DB || {}).filter(([, l]) => l.faction === f && !l.archived).map(([id, l]) => `<option value="${id}">${l.name}</option>`).join("");
+    }
+    frame.addEventListener("load", () => {
+      w = frame.contentWindow;
+      const wait = setInterval(() => {
+        if (!w.CornHarvestRun || typeof w.startConfiguredMatch !== "function") return;
+        clearInterval(wait);
+        const s = w.document.createElement("script");
+        s.src = "../tests/harvest-sim.js?v=0.183.0";
+        s.onload = ready;
+        w.document.body.appendChild(s);
+      }, 200);
+    });
+    function ready() {
+      const factions = [...new Set(Object.values(w.LEADER_DB).filter((l) => !l.archived).map((l) => l.faction))];
+      $("faction").innerHTML = factions.map((f) => `<option>${f}</option>`).join("");
+      $("faction").onchange = leaders; leaders();
+      $("summary").textContent = "Ready.";
+      if (location.search.includes("auto")) play();
+    }
+    async function play() {
+      $("go").disabled = true; $("fights").innerHTML = ""; $("log").textContent = "";
+      $("summary").className = ""; $("summary").textContent = "Playing… (a run takes a few minutes)";
+      document.title = "Harvest sim: running";
+      const r = await w.CornHarvestSim({ faction: $("faction").value, leader: $("leader").value, seed: $("seed").value });
+      $("fights").innerHTML = (r.fights || []).map((f, i) => `<tr><td>${i + 1}</td><td>${f.act}</td><td>${f.kind} · ${f.objective}</td><td>${f.enemy}</td><td>${f.winner === "P1" ? "won" : f.winner === "none" ? "stalled" : "lost"}</td><td>${f.turns}</td><td>${f.hpStart} → ${f.hpEnd}</td><td>${f.errors ? f.errors + " errors " : ""}${f.pressed ? "sim pressed " + f.pressed + "×" : ""}</td></tr>`).join("");
+      $("log").textContent = [...(r.log || []), "", "History: " + (r.history || []).join(" · "), "Errors: " + ((r.errors || []).join("\n") || "none")].join("\n");
+      const flowOk = !(r.errors || []).length && ["won", "over"].includes(r.screen);
+      $("summary").className = flowOk ? "pass" : "fail";
+      $("summary").textContent = `${r.screen === "won" ? "Run won" : r.screen === "over" ? "Run lost" : "Run stopped on " + r.screen} in act ${r.act} of ${r.acts} after ${(r.fights || []).length} fights · ${flowOk ? "flow OK" : "flow problem"}`;
+      document.title = `Harvest sim: ${r.screen} act ${r.act} fights ${(r.fights || []).length} ${flowOk ? "OK" : "PROBLEM"}`;
+      w.__hrSimResult = r;
+      $("go").disabled = false;
+    }
+    $("go").onclick = play;
+  </script>
+</body>
+</html>

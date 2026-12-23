@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.182.1";
+  const VERSION = "0.183.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -921,7 +921,9 @@
     const box = $("setupBotOpponent");
     const was = box ? box.checked : null;
     if (box) box.checked = true;
-    if (window.CornPlanner) window.CornPlanner.seatOverride = { P2: { level: run.level } };
+    // v0.183: enemies keep their own style whatever the player last picked in Versus Bot (a saved
+    // "Warden" made every warband sit back). Warbands press in; the Quarry plays it careful.
+    if (window.CornPlanner) window.CornPlanner.seatOverride = { P2: { level: run.level, personality: objective === "hunt" ? "tactician" : "rusher" } };
     hideOverlay();
     try {
       startConfiguredMatch(cfg);
@@ -1134,7 +1136,9 @@
   }
   function checkResolve() {
     const hr = fightCfg();
-    march();
+    // v0.183 (sim: a fresh wave walked 2 hexes and marched 1 more, so it reached the Heartland on
+    // the enemy's first turn, before the player could block): no march on that first turn.
+    if ((Number(state.players.P2.turnsTaken) || 0) > 1) march();
     const inside = enemyUnits().filter((u) => inHeart(u.pos));
     if (!inside.length) return;
     hr.resolve = Math.max(0, hr.resolve - inside.length);

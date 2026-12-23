@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: animated rare cards (test)</title>
+  <style>
+    :root { --gold: #f0d182; }
+    body { font: 14px/1.45 system-ui, sans-serif; margin: 24px; background: #120e08; color: #eadfbf; }
+    h1 { font-size: 20px; margin: 0 0 4px; color: #f6dc97; }
+    h2 { font-size: 15px; margin: 26px 0 2px; color: var(--gold); letter-spacing: .04em; }
+    p.note { margin: 0 0 12px; color: #bfae86; max-width: 900px; }
+    .row { display: flex; gap: 22px; flex-wrap: wrap; }
+    .card { position: relative; width: 210px; height: 300px; border-radius: 14px; overflow: hidden; background: #1c160d;
+      border: 2px solid #6d5a33; box-shadow: 0 10px 24px rgba(0,0,0,.55); transform-style: preserve-3d; transition: transform .25s ease-out; }
+    .card .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; }
+    .card .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 12px 10px; font: 700 15px Georgia, serif; color: #fbeec4;
+      background: linear-gradient(transparent, rgba(10,7,3,.92) 55%); text-shadow: 0 1px 2px #000; }
+    .card .name small { display: block; font: 600 10.5px system-ui; letter-spacing: .12em; text-transform: uppercase; color: var(--c, #e7c76a); }
+    .card .fx, .card .sheen, .card canvas { position: absolute; inset: 0; pointer-events: none; }
+
+    /* A: foil. A diagonal light band sweeps across now and then, with a faint rainbow foil. */
+    .a .sheen { background: linear-gradient(115deg, transparent 35%, rgba(255,250,220,.0) 40%, rgba(255,250,220,.55) 48%, rgba(255,255,255,.0) 56%, transparent 62%);
+      background-size: 260% 100%; mix-blend-mode: screen; animation: sweep 4.2s ease-in-out infinite; }
+    .a .fx { background: linear-gradient(135deg, rgba(255,0,120,.10), rgba(255,220,0,.08), rgba(0,255,180,.10), rgba(80,120,255,.10), rgba(255,0,120,.10));
+      background-size: 300% 300%; mix-blend-mode: color-dodge; animation: foil 7s linear infinite; opacity: .8; }
+    .a { border-color: #c9a75a; }
+    @keyframes sweep { 0%, 55% { background-position: 120% 0; } 85%, 100% { background-position: -40% 0; } }
+    @keyframes foil { to { background-position: 300% 300%; } }
+
+    /* B: living art. The painting breathes (a slow push-in and drift), faction motes rise, and it tilts toward the pointer. */
+    .b .art { animation: breathe 9s ease-in-out infinite alternate; transform-origin: 50% 30%; }
+    @keyframes breathe { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.09) translate(-1.5%, -1%); } }
+    .b { border-color: #d8b766; }
+
+    /* C: mythic. Living art plus the sweep and a glowing frame that pulses in the faction colour. */
+    .c { border: 2px solid transparent; background: linear-gradient(#1c160d, #1c160d) padding-box,
+      conic-gradient(from var(--ang, 0deg), var(--c), #fff6d0, var(--c), #3b2a10, var(--c)) border-box; animation: spin 5s linear infinite; }
+    .c::after { content: ""; position: absolute; inset: 0; border-radius: 12px; box-shadow: inset 0 0 18px var(--c); opacity: .55; animation: pulse 2.6s ease-in-out infinite; pointer-events: none; }
+    .c .art { animation: breathe 9s ease-in-out infinite alternate; transform-origin: 50% 30%; }
+    .c .sheen { background: linear-gradient(115deg, transparent 40%, rgba(255,250,220,.5) 48%, transparent 56%); background-size: 260% 100%; mix-blend-mode: screen; animation: sweep 5s ease-in-out infinite; }
+    @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+    @keyframes spin { to { --ang: 360deg; } }
+    @keyframes pulse { 50% { opacity: .95; } }
+
+    @media (prefers-reduced-motion: reduce) { .card *, .card { animation: none !important; } }
+  </style>
+</head>
+<body>
+  <h1>Animated rare cards: test</h1>
+  <p class="note">Three styles for the higher rarities, shown on Leaders and Saga cards as stand-ins until cards have
+    rarities. Hover a card in B or C: it tilts toward the pointer. All of it is drawn by the browser (no video files), so it
+    adds almost nothing to the download, and it stops for players who turn off motion.</p>
+
+  <h2>Plain (Common, for comparison)</h2>
+  <div class="row" data-style=""></div>
+  <h2>A · Foil: a light sweep and a faint rainbow sheen</h2>
+  <div class="row" data-style="a"></div>
+  <h2>B · Living art: the painting breathes, faction motes drift, it tilts toward you</h2>
+  <div class="row" data-style="b"></div>
+  <h2>C · Mythic: living art plus a glowing frame in the faction colour</h2>
+  <div class="row" data-style="c"></div>
+
+  <script>
+    const CARDS = [
+      { name: "Emperor Darius", kind: "Humanum Leader", art: "../assets/art/leaders/humanum_darius.webp", c: "#e7c76a", mote: "spark" },
+      { name: "The Burning Pact", kind: "Daemons Saga", art: "../assets/art/daemons/daemon_the_burning_pact.webp", c: "#ff6a3a", mote: "ember" },
+      { name: "The World Tree Awakens", kind: "Elphin Saga", art: "../assets/art/elphin/elphin_the_world_tree_awakens.webp", c: "#8fe36a", mote: "leaf" },
+      { name: "Heaven's Wrath", kind: "Sylphs Saga", art: "../assets/art/sylphs/sylph_heavens_wrath.webp", c: "#a9c8ff", mote: "spark" },
+      { name: "Call of the Old God", kind: "Nereids Saga", art: "../assets/art/nereids/nereid_call_of_the_old_god.webp", c: "#5fd6e0", mote: "bubble" }
+    ];
+    for (const row of document.querySelectorAll(".row")) {
+      const st = row.dataset.style;
+      row.innerHTML = CARDS.map((c) => `<div class="card ${st}" style="--c:${c.c}" data-mote="${c.mote}">
+        <img class="art" src="${c.art}" alt="">${st === "a" ? '<div class="fx"></div>' : ""}${st ? '<div class="sheen"></div>' : ""}${st === "b" || st === "c" ? "<canvas></canvas>" : ""}
+        <div class="name"><small>${c.kind}</small>${c.name}</div></div>`).join("");
+    }
+    // Faction motes: a handful of particles per card on a small canvas (cheap: ~20 dots each).
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motes = [...document.querySelectorAll(".card canvas")].map((cv) => {
+      const card = cv.parentElement, kind = card.dataset.mote, col = getComputedStyle(card).getPropertyValue("--c").trim();
+      cv.width = 210; cv.height = 300;
+      const ps = Array.from({ length: kind === "bubble" ? 14 : 22 }, () => ({ x: Math.random() * 210, y: Math.random() * 300, v: .25 + Math.random() * .6, r: 1 + Math.random() * (kind === "bubble" ? 3 : 1.8), p: Math.random() * 6.28 }));
+      return { g: cv.getContext("2d"), ps, kind, col };
+    });
+    function frame(t) {
+      for (const m of motes) {
+        const g = m.g; g.clearRect(0, 0, 210, 300);
+        for (const p of m.ps) {
+          p.y -= p.v * (m.kind === "leaf" ? .6 : 1); p.x += Math.sin(t / 900 + p.p) * (m.kind === "leaf" ? .5 : .2);
+          if (p.y < -6) { p.y = 306; p.x = Math.random() * 210; }
+          const a = Math.min(1, (300 - p.y) / 80) * Math.min(1, p.y / 60) * (.55 + .45 * Math.sin(t / 400 + p.p));
+          g.globalAlpha = Math.max(0, a);
+          if (m.kind === "bubble") { g.strokeStyle = m.col; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.stroke(); }
+          else if (m.kind === "leaf") { g.fillStyle = m.col; g.save(); g.translate(p.x, p.y); g.rotate(t / 700 + p.p); g.fillRect(-p.r * 1.6, -p.r * .6, p.r * 3.2, p.r * 1.2); g.restore(); }
+          else { g.fillStyle = m.col; g.shadowColor = m.col; g.shadowBlur = 6; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 6.28); g.fill(); g.shadowBlur = 0; }
+        }
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+    // Tilt toward the pointer (B and C).
+    for (const card of document.querySelectorAll(".card.b, .card.c")) {
+      card.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+        card.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 12}deg) scale(1.03)`;
+      });
+      card.addEventListener("pointerleave", () => { card.style.transform = ""; });
+    }
+  </script>
+</body>
+</html>
