@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.181.3 — A sunken field and ancient stones
+
+- The 2D field now sits sunk into the stone tablet: the stone around it has a dark cut edge and a
+  lit rim, and throws a soft shadow onto the outer tiles (deepest from the top-left).
+- The unused stones around the field (2D and 3D) are now very old: cracked and chipped, with dust
+  settled in the cracks and grooves, carved with worn runes. Some carry a faded faction emblem in
+  a ring of runes: the emblem of the faction whose band emblem they sit nearest. 16 stone faces,
+  drawn once and shared by both views.
+
 ## v0.181.2 — The stone tablet comes to the 2D board
 
 The 2D board now sits on the same stone tablet as the 3D board: the carved band of runes with the

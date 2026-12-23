@@ -473,6 +473,7 @@
       const have = new Set(cells.map((h) => `${h.q},${h.r}`));
       const inside = (x, z, R) => { const a2 = R * Math.cos(Math.PI / 6); for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3; if (x * Math.sin(th) - z * Math.cos(th) > a2) return false; } return true; };
       const stones = el("g", { "clip-path": "url(#stBandClip)" });
+      const faceUrls = window.CornBoard3D.ancientStones().map((f) => f.toDataURL("image/png"));
       let sd = 23; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
       for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++) {
         if (have.has(`${q},${r}`)) continue;
@@ -480,16 +481,67 @@
         if (!inside(w.x, -w.z, r0 + 1.0)) continue;
         const c = axialToPixel({ q, r });
         const tf = `translate(${c.x} ${c.y}) scale(.955) translate(${-c.x} ${-c.y})`;
-        // a shade darker than the field, so the playable tiles stand out
-        const v = Math.round(38 + rnd() * 22);
-        stones.appendChild(hexPoly(c, { fill: "url(#stHexPat)", transform: tf }));
-        stones.appendChild(hexPoly(c, { fill: `rgb(${v},${v + 1},${v + 4})`, "fill-opacity": (0.38 + rnd() * 0.12).toFixed(2), stroke: "#1f2022", "stroke-width": 2.4, transform: tf }));
+        // an ancient stone face (cracked, dusty, carved), a shade darker than the field
+        const v = Math.round(38 + rnd() * 22), face = window.CornBoard3D.ancientPick(w.x, w.z, q, r), sz = 0.955 * U / 0.46;
+        stones.appendChild(hexPoly(c, { fill: "#2a2b2e", transform: tf }));
+        stones.appendChild(el("image", { href: faceUrls[face], x: c.x - sz / 2, y: c.y - sz / 2, width: sz, height: sz }));
+        stones.appendChild(hexPoly(c, { fill: `rgb(${v},${v + 1},${v + 4})`, "fill-opacity": (0.1 + rnd() * 0.1).toFixed(2), stroke: "#1f2022", "stroke-width": 2.4, transform: tf }));
         stones.appendChild(hexPoly(c, { fill: "none", stroke: "rgba(235,238,242,.22)", "stroke-width": 1.6, transform: `translate(${c.x} ${c.y}) scale(.86) translate(${-c.x} ${-c.y})` }));
       }
       g.appendChild(stones);
-      tablet = { key, node: g };
+      tablet = { key, node: g, sunk: sunkenEdge(cells) };
     }
     if (tablet.node.parentNode !== og || og.firstChild !== tablet.node) og.insertBefore(tablet.node, og.firstChild);
+    // the sunken edge goes just above the tiles (and under everything drawn on them)
+    const art = og.querySelector(":scope > #v055SyncedTileArt");
+    if (art && tablet.sunk && art.nextSibling !== tablet.sunk) og.insertBefore(tablet.sunk, art.nextSibling);
+  }
+  // v0.181.3: the field is sunk into the tablet. Along the outline of the playable hexes, the stone
+  // has a dark cut face and a lit rim, and casts a soft shadow inward onto the tiles (more from
+  // the top-left, where the light comes from).
+  function sunkenEdge(cells) {
+    const U = HEX_SIZE, at = new Map();
+    for (const h of cells) { const c = axialToPixel(h); at.set(`${Math.round(c.x)},${Math.round(c.y)}`, h); }
+    let d = "";
+    for (const h of cells) {
+      const c = axialToPixel(h), cs = corners(c);
+      for (let i = 0; i < 6; i++) {
+        const a = cs[i], b = cs[(i + 1) % 6];
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        const nx = Math.round(2 * mx - c.x), ny = Math.round(2 * my - c.y);
+        let open = true;
+        for (let dx = -1; dx <= 1 && open; dx++) for (let dy = -1; dy <= 1 && open; dy++) if (at.has(`${nx + dx},${ny + dy}`)) open = false;
+        if (open) d += `M${a.x.toFixed(1)},${a.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}`;
+      }
+    }
+    const g = el("g", { id: "sunkenEdgeV181", "pointer-events": "none" });
+    const defs = el("defs", {});
+    const field = el("clipPath", { id: "sunkFieldClip" });
+    const mask = el("mask", { id: "sunkStoneMask", maskUnits: "userSpaceOnUse", x: -2000, y: -2000, width: 6000, height: 6000 });
+    mask.appendChild(el("rect", { x: -2000, y: -2000, width: 6000, height: 6000, fill: "#fff" }));
+    for (const h of cells) {
+      const c = axialToPixel(h);
+      field.appendChild(hexPoly(c, { transform: `translate(${c.x} ${c.y}) scale(1.02) translate(${-c.x} ${-c.y})` }));
+      mask.appendChild(hexPoly(c, { fill: "#000" }));
+    }
+    defs.appendChild(field); defs.appendChild(mask);
+    const blur = el("filter", { id: "sunkBlur", x: "-20%", y: "-20%", width: "140%", height: "140%" });
+    blur.appendChild(el("feGaussianBlur", { stdDeviation: (U * 0.2).toFixed(1) }));
+    defs.appendChild(blur);
+    g.appendChild(defs);
+    // shadow on the tiles: an even band all round, and a deeper one thrown from the top-left wall
+    const inner = el("g", { "clip-path": "url(#sunkFieldClip)" });
+    inner.appendChild(el("path", { d, fill: "none", stroke: "rgba(8,6,4,.7)", "stroke-width": U * 0.6, filter: "url(#sunkBlur)", "stroke-linecap": "round" }));
+    inner.appendChild(el("path", { d, fill: "none", stroke: "rgba(8,6,4,.6)", "stroke-width": U * 0.75, filter: "url(#sunkBlur)", transform: `translate(${U * 0.22} ${U * 0.28})`, "stroke-linecap": "round" }));
+    inner.appendChild(el("path", { d, fill: "none", stroke: "rgba(0,0,0,.75)", "stroke-width": U * 0.12, "stroke-linecap": "round" }));
+    g.appendChild(inner);
+    // the stone's lip: a dark cut face, then a lit rim on the stone side
+    const rim = el("g", { mask: "url(#sunkStoneMask)" });
+    rim.appendChild(el("path", { d, fill: "none", stroke: "#141517", "stroke-width": U * 0.3, "stroke-linecap": "round" }));
+    rim.appendChild(el("path", { d, fill: "none", stroke: "rgba(236,240,246,.6)", "stroke-width": U * 0.42, transform: `translate(${-U * 0.04} ${-U * 0.05})`, "stroke-linecap": "round", style: "mix-blend-mode:screen" }));
+    rim.appendChild(el("path", { d, fill: "none", stroke: "#1a1b1d", "stroke-width": U * 0.12, "stroke-linecap": "round" }));
+    g.appendChild(rim);
+    return g;
   }
   const ensureTiles = v055EnsureSyncedTileArt;
   v055EnsureSyncedTileArt = function () {

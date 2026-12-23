@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.181.2";
+  const VERSION = "0.181.3";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -565,6 +565,128 @@
     for (let k = 0; k < 6; k++) { const th = Math.PI / 6 + k * Math.PI / 3; if (x * Math.sin(th) - z * Math.cos(th) > a) return false; }
     return true;
   }
+  function runeGlyph(g, seed, sz) {
+    let sd = seed * 9301 + 49297; const q = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const h = sz / 2, parts = [];
+    if (q() < 0.8) parts.push(() => { g.beginPath(); g.moveTo(0, -h); g.lineTo(0, h); g.stroke(); });
+    const n = 1 + Math.floor(q() * 3);
+    for (let i = 0; i < n; i++) {
+      const t = q(), y0 = (q() - 0.5) * sz * 0.8, side = q() < 0.5 ? -1 : 1;
+      if (t < 0.25) parts.push(() => { g.beginPath(); g.moveTo(0, y0); g.lineTo(side * h * 0.8, y0 - h * 0.6); g.stroke(); });
+      else if (t < 0.45) parts.push(() => { g.beginPath(); g.moveTo(-h * 0.6, y0); g.lineTo(h * 0.6, y0); g.stroke(); });
+      else if (t < 0.6) parts.push(() => { g.beginPath(); g.arc(side * h * 0.35, y0, h * 0.3, 0, 6.283); g.stroke(); });
+      else if (t < 0.72) parts.push(() => { g.beginPath(); g.arc(side * h * 0.5, y0, h * 0.09, 0, 6.283); g.fill(); });
+      else if (t < 0.86) parts.push(() => { g.beginPath(); g.moveTo(-h * 0.55, y0 - h * 0.3); g.lineTo(0, y0 + h * 0.2); g.lineTo(h * 0.55, y0 - h * 0.3); g.stroke(); });
+      else parts.push(() => { g.beginPath(); g.arc(0, y0, h * 0.55, Math.PI * (side < 0 ? 0.1 : 1.1), Math.PI * (side < 0 ? 0.9 : 1.9)); g.stroke(); });
+    }
+    return () => parts.forEach((f) => f());
+}
+  // v0.181.3: the unused stones around the field: very old, cracked, chipped and dusty, carved
+  // with worn runes, some with a faded faction emblem in a ring of runes. 16 faces, drawn once:
+  // 0-5 carry the six emblems (EMBLEMS order), 6-15 are runes or bare cracked stone. The hex in
+  // each face is pointy at the top, circumradius ANCIENT_R of the face's size; outside it is clear.
+  const ANCIENT_R = 0.46;
+  let ancientFaces = null, ancientAtlasCv = null;
+  function ancientFace(i, S = 256) {
+    const { cv: base } = stoneCanvas(S, 101 + i * 7, i % 3 ? "#80838a" : "#888a8d", { cracks: 3, lichen: 5 });
+    const cv = document.createElement("canvas"); cv.width = cv.height = S;
+    const g = cv.getContext("2d");
+    let sd = 977 + i * 131; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const c = S / 2, Rh = ANCIENT_R * S;
+    const hexAt = (rad) => { g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; const x = c + Math.sin(a) * rad, y = c - Math.cos(a) * rad; k ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath(); };
+    g.save(); hexAt(Rh); g.clip();
+    g.drawImage(base, 0, 0);
+    // dust settled over everything, heavier in one corner
+    g.fillStyle = "rgba(190,172,136,.2)"; g.fillRect(0, 0, S, S);
+    for (let k = 0; k < 7; k++) {
+      const x = c + (r() - 0.5) * S * 0.9, y = c + (r() - 0.3) * S * 0.8, rad = S * (0.12 + r() * 0.25);
+      const rg = g.createRadialGradient(x, y, 1, x, y, rad); rg.addColorStop(0, `rgba(205,188,150,${0.12 + r() * 0.16})`); rg.addColorStop(1, "rgba(205,188,150,0)");
+      g.fillStyle = rg; g.fillRect(0, 0, S, S);
+    }
+    // worn, darkened rim
+    const rim = g.createRadialGradient(c, c, Rh * 0.55, c, c, Rh * 1.05); rim.addColorStop(0, "rgba(20,20,22,0)"); rim.addColorStop(1, "rgba(20,20,22,.42)");
+    g.fillStyle = rim; g.fillRect(0, 0, S, S);
+    const carve = (draw, w, inlay, wear) => {
+      g.lineCap = "round"; g.lineJoin = "round";
+      g.save(); g.translate(2.2, 2.8); g.strokeStyle = g.fillStyle = "rgba(232,232,230,.5)"; g.lineWidth = w; draw(); g.restore();
+      g.strokeStyle = g.fillStyle = "rgba(16,16,18,.95)"; g.lineWidth = w; draw();
+      g.save(); g.strokeStyle = g.fillStyle = "rgba(214,194,150,.6)"; g.lineWidth = w * 0.35; draw(); g.restore(); // dust in the groove
+      if (inlay) { g.save(); g.globalAlpha = 0.5; g.strokeStyle = g.fillStyle = inlay; g.lineWidth = w * 0.5; draw(); g.restore(); }
+      for (let k = 0; k < wear; k++) { // erosion: blobs of stone and dust over the carving
+        const x = c + (r() - 0.5) * S * 0.5, y = c + (r() - 0.5) * S * 0.5, rad = S * (0.03 + r() * 0.06);
+        const rg = g.createRadialGradient(x, y, 1, x, y, rad); rg.addColorStop(0, "rgba(150,148,142,.75)"); rg.addColorStop(1, "rgba(150,148,142,0)");
+        g.fillStyle = rg; g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+      }
+    };
+    if (i < 6) {
+      const f = EMBLEMS[i];
+      g.save(); g.translate(c, c); carve(() => emblemPath(g, f, S * 0.27), S * 0.05, EMBLEM_INLAY[f], 2); g.restore();
+      carve(() => { g.beginPath(); g.arc(c, c, S * 0.31, 0, 6.283); g.stroke(); }, S * 0.02, null, 0);
+      carve(() => { g.beginPath(); g.arc(c, c, S * 0.36, 0, 6.283); g.stroke(); }, S * 0.014, null, 0);
+      for (let k = 0; k < 10; k++) { // a ring of small runes
+        const a = k / 10 * 6.283, x = c + Math.cos(a) * S * 0.335, y = c + Math.sin(a) * S * 0.335;
+        if (r() < 0.25) continue; // some worn away entirely
+        g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); carve(runeGlyph(g, i * 40 + k, S * 0.06), S * 0.012, null, 0); g.restore();
+      }
+    } else if (i < 13) {
+      const n = i % 2 ? 1 : 3;
+      for (let k = 0; k < n; k++) {
+        const x = n === 1 ? c : c + (k - 1) * S * 0.2, y = c + (n === 1 ? 0 : (r() - 0.5) * S * 0.08);
+        g.save(); g.translate(x, y); g.rotate((r() - 0.5) * 0.3); carve(runeGlyph(g, 500 + i * 9 + k, S * (n === 1 ? 0.42 : 0.24)), S * (n === 1 ? 0.045 : 0.032), r() < 0.3 ? "#d8c27a" : null, 1 + Math.floor(r() * 2)); g.restore();
+      }
+    }
+    // cracks from the edges, with dust caught in them
+    const nc = 2 + Math.floor(r() * 3) + (i >= 13 ? 2 : 0);
+    for (let k = 0; k < nc; k++) {
+      const a = r() * 6.283; let x = c + Math.cos(a) * Rh, y = c + Math.sin(a) * Rh, dir = a + Math.PI + (r() - 0.5) * 0.9;
+      const pts = [[x, y]], steps = 5 + Math.floor(r() * 7);
+      for (let j = 0; j < steps; j++) { dir += (r() - 0.5) * 0.9; x += Math.cos(dir) * S * 0.05; y += Math.sin(dir) * S * 0.05; pts.push([x, y]); }
+      const line = (w, col, dx = 0, dy = 0) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([px, py], j) => j ? g.lineTo(px + dx, py + dy) : g.moveTo(px + dx, py + dy)); g.stroke(); };
+      line(S * 0.026, "rgba(230,230,228,.3)", 1.5, 2);
+      line(S * 0.022, "rgba(14,14,16,.95)");
+      line(S * 0.008, "rgba(214,194,150,.65)");
+      if (r() < 0.6) { // a branch
+        const [bx, by] = pts[Math.floor(pts.length / 2)]; let x2 = bx, y2 = by, d2 = dir + (r() < 0.5 ? 1 : -1);
+        g.strokeStyle = "rgba(18,18,20,.8)"; g.lineWidth = S * 0.014; g.beginPath(); g.moveTo(x2, y2);
+        for (let j = 0; j < 4; j++) { d2 += (r() - 0.5) * 0.8; x2 += Math.cos(d2) * S * 0.04; y2 += Math.sin(d2) * S * 0.04; g.lineTo(x2, y2); }
+        g.stroke();
+      }
+    }
+    // pitting and grit
+    for (let k = 0; k < 160; k++) { const v = r(); g.fillStyle = v < 0.5 ? `rgba(20,20,22,${0.15 + r() * 0.3})` : `rgba(215,200,165,${0.1 + r() * 0.25})`; const w = 1 + r() * 2.4; g.fillRect(r() * S, r() * S, w, w); }
+    g.restore();
+    // chipped corners: a bite out of one or two corners
+    const chips = 1 + Math.floor(r() * 2);
+    for (let k = 0; k < chips; k++) {
+      const ck = Math.floor(r() * 6), a = ck * Math.PI / 3, x = c + Math.sin(a) * Rh, y = c - Math.cos(a) * Rh;
+      const sz = S * (0.06 + r() * 0.07);
+      g.save(); g.globalCompositeOperation = "destination-out"; g.beginPath();
+      for (let j = 0; j < 7; j++) { const aa = j / 7 * 6.283, rr = sz * (0.6 + r() * 0.6); j ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); }
+      g.closePath(); g.fill(); g.restore();
+    }
+    // a lit top bevel and a dark lower edge
+    g.save(); hexAt(Rh - S * 0.012); g.lineWidth = S * 0.02; g.strokeStyle = "rgba(235,236,238,.16)"; g.stroke(); g.restore();
+    return cv;
+  }
+  function ancientStones() {
+    if (!ancientFaces) ancientFaces = Array.from({ length: 16 }, (_, i) => ancientFace(i));
+    return ancientFaces;
+  }
+  // which face a stone at world (x, z) gets: an emblem of the faction whose band emblem it sits
+  // nearest (now and then), otherwise a rune or bare stone
+  function ancientPick(x, z, q, r) {
+    let h = (q * 73856093) ^ (r * 19349663); h = Math.abs(h) % 1000 / 1000;
+    const ang = Math.atan2(x, -z), k = ((Math.round((ang - Math.PI / 6) / (Math.PI / 3)) % 6) + 6) % 6;
+    if (h < 0.16) return k;
+    return 6 + Math.floor(((h - 0.16) / 0.84) * 10);
+  }
+  function ancientAtlas() {
+    if (ancientAtlasCv) return ancientAtlasCv;
+    const S = 256, cv = document.createElement("canvas"); cv.width = cv.height = S * 4;
+    const g = cv.getContext("2d"); g.fillStyle = "#6f7276"; g.fillRect(0, 0, S * 4, S * 4);
+    ancientStones().forEach((f, i) => g.drawImage(f, (i % 4) * S, Math.floor(i / 4) * S));
+    return (ancientAtlasCv = cv);
+  }
   // v0.181.2: the tablet's carved face (runes, emblems, band) is plain canvas work, shared with
   // the 2D board (tile-art.js draws the same tablet under the flat tiles).
   function tabletFace(Ro) {
@@ -583,22 +705,7 @@
     // a sunken, darker channel for the band, with worn edges
     hexPath(r1); g.fillStyle = "rgba(40,42,46,.12)"; g.fill();
     [r1, r1 - 0.06, r0 + 0.06, r0].forEach((rad, i) => carve(() => { hexPath(rad); g.stroke(); }, i % 3 ? 2 : 4));
-    const glyph = (seed, sz) => {
-      let sd = seed * 9301 + 49297; const q = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-      const h = sz / 2, parts = [];
-      if (q() < 0.8) parts.push(() => { g.beginPath(); g.moveTo(0, -h); g.lineTo(0, h); g.stroke(); });
-      const n = 1 + Math.floor(q() * 3);
-      for (let i = 0; i < n; i++) {
-        const t = q(), y0 = (q() - 0.5) * sz * 0.8, side = q() < 0.5 ? -1 : 1;
-        if (t < 0.25) parts.push(() => { g.beginPath(); g.moveTo(0, y0); g.lineTo(side * h * 0.8, y0 - h * 0.6); g.stroke(); });
-        else if (t < 0.45) parts.push(() => { g.beginPath(); g.moveTo(-h * 0.6, y0); g.lineTo(h * 0.6, y0); g.stroke(); });
-        else if (t < 0.6) parts.push(() => { g.beginPath(); g.arc(side * h * 0.35, y0, h * 0.3, 0, 6.283); g.stroke(); });
-        else if (t < 0.72) parts.push(() => { g.beginPath(); g.arc(side * h * 0.5, y0, h * 0.09, 0, 6.283); g.fill(); });
-        else if (t < 0.86) parts.push(() => { g.beginPath(); g.moveTo(-h * 0.55, y0 - h * 0.3); g.lineTo(0, y0 + h * 0.2); g.lineTo(h * 0.55, y0 - h * 0.3); g.stroke(); });
-        else parts.push(() => { g.beginPath(); g.arc(0, y0, h * 0.55, Math.PI * (side < 0 ? 0.1 : 1.1), Math.PI * (side < 0 ? 0.9 : 1.9)); g.stroke(); });
-      }
-      return () => parts.forEach((f) => f());
-    };
+    const glyph = (seed, sz) => runeGlyph(g, seed, sz);
     let gi = 0;
     for (let k = 0; k < 6; k++) {
       const a0 = k * Math.PI / 3, a1 = (k + 1) * Math.PI / 3;
@@ -683,9 +790,7 @@
     if (spots.length) {
       // Each stone is its hex cut to the band (a real cut, so edge stones are solid), with a
       // worn bevel, its own patch of a big stone texture and its own tint; all merged into one mesh.
-      const big = stoneCanvas(1024, 19, "#8b8f95", { cracks: 26, lichen: 36 });
-      const stoneMap = new THREE.CanvasTexture(big.cv); stoneMap.colorSpace = THREE.SRGBColorSpace;
-      stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping; stoneMap.anisotropy = 4;
+      const stoneMap = new THREE.CanvasTexture(ancientAtlas()); stoneMap.colorSpace = THREE.SRGBColorSpace; stoneMap.anisotropy = 4;
       const aEdge = (r0 - 0.03) * Math.cos(Math.PI / 6);
       const cutPoly = (pts) => {
         let out = pts;
@@ -715,13 +820,13 @@
         const g2 = new THREE.ExtrudeGeometry(sh, { depth: hgt, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
         g2.rotateX(-Math.PI / 2); g2.translate(0, 0.015, 0);
         const pos = g2.attributes.position, nor = g2.attributes.normal;
-        const ox = rr() * 7, oz = rr() * 7, rot = rr() * 6.283, cs = Math.cos(rot), sn = Math.sin(rot), sc2 = 1 / 3.6;
-        const v = 0.8 + rr() * 0.2, warm = (rr() - 0.5) * 0.06; col.setRGB(v * (0.98 + warm), v * 0.99, v * (1.02 - warm));
+        const face = ancientPick(sp.w.x, sp.w.z, sp.q, sp.r), fc = face % 4, fr = Math.floor(face / 4), sc2 = ANCIENT_R / R;
+        const v = 0.68 + rr() * 0.12, warm = (rr() - 0.5) * 0.06; col.setRGB(v * (0.98 + warm), v * 0.99, v * (1.02 - warm));
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
           P.push(x, y, z); N.push(nor.getX(i), nor.getY(i), nor.getZ(i));
           const lx = x - sp.w.x, lz = z - sp.w.z;
-          U.push((lx * cs - lz * sn) * sc2 + ox + y * 0.6, (lx * sn + lz * cs) * sc2 + oz);
+          U.push((fc + 0.5 + lx * sc2) / 4, 1 - (fr + 0.5 + lz * sc2) / 4);
           C.push(col.r, col.g, col.b);
         }
         g2.dispose();
@@ -1907,5 +2012,5 @@
   // Tests: setClock(seconds) freezes time, drawAt(seconds) draws that moment; setClock(null) resumes.
   function setClock(t) { testClock = t; }
   function drawAt(t) { testClock = t; draw(); }
-  window.CornBoard3D = { tabletFace, stoneCanvas, version: VERSION, setEnabled, get enabled() { return enabled; }, get figures() { return figures; }, get dying() { return dying; }, sync, screenOf, setClock, drawAt, get view() { return view; }, placeCamera: () => placeCamera(), get scene() { return scene; }, get envGroup() { return envGroup; } };
+  window.CornBoard3D = { tabletFace, stoneCanvas, ancientStones, ancientPick, version: VERSION, setEnabled, get enabled() { return enabled; }, get figures() { return figures; }, get dying() { return dying; }, sync, screenOf, setClock, drawAt, get view() { return view; }, placeCamera: () => placeCamera(), get scene() { return scene; }, get envGroup() { return envGroup; } };
 })();
