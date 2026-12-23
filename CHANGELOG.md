@@ -13,6 +13,11 @@ Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
 
+
+## v0.185.2: Ondine's water blade sounds like water
+
+- **More water slicing sound on Ondine's strike.** Water gathers with a gurgle as her blade forms. Each cut is a wet swish through the air, a sharp hissing slice and a splash with droplets pattering down. The last cut is a big wave crash with a shower of droplets.
+
 ## v0.185.1: Nyx'a's arrow, hissing snakes, Yusef's sand
 
 - **Nyx'a's strike has more oomph.** A bow of light bends at her side and the string snaps. Then a heavy arrow flies with afterimages and lands with a bright flash, a jolt and flying splinters. It sticks quivering in the target's portrait while poison takes hold. Green veins creep out from the wound, her painted poison blooms from it, and bubbles boil up and venom drips off the shaft. A second and third sting follow, each with its own hiss and bubble sound. The arrow's hit is now a deep thunk.

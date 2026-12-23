@@ -242,8 +242,18 @@
     ls_humanum_seraphine_hit: (t, v) => { ring(t, v, [523, 659, 784, 1047], 1.2, 0.08); boom(t, v * 0.8, 90, 0.5); noise(t, { dur: 0.8, filter: "highpass", freq: 4000, gain: 0.08 * v, attack: 0.05 }); },
     ls_nereid_leader_start: (t, v) => { noise(t, { dur: 0.45, filter: "lowpass", freq: 300, to: 1500, gain: 0.35 * v, attack: 0.25 }); noise(t + 0.1, { dur: 0.25, freq: 900, to: 2500, q: 1.5, gain: 0.2 * v, attack: 0.15 }); },
     ls_nereid_leader_hit: (t, v) => { boom(t, v, 75, 0.55); noise(t, { dur: 0.7, freq: 600, to: 2400, q: 0.7, gain: 0.45 * v, attack: 0.01 }); noise(t + 0.15, { dur: 0.6, filter: "highpass", freq: 2500, to: 5000, gain: 0.15 * v, attack: 0.05 }); },
-    ls_nereid_ondine_start: (t, v) => { noise(t, { dur: 0.3, freq: 500, to: 2000, q: 1.2, gain: 0.25 * v, attack: 0.15 }); },
-    ls_nereid_ondine_hit: (t, v) => { noise(t, { dur: 0.18, freq: 4200, to: 900, q: 2.5, gain: 0.4 * v, attack: 0.004 }); noise(t + 0.03, { dur: 0.4, freq: 800, to: 2200, q: 0.8, gain: 0.3 * v }); tone(t, { freq: 140, to: 60, dur: 0.2, gain: 0.35 * v }); },
+    // v0.185.2 "more water slicing sound": water gathers with a gurgle as the blade forms; each cut is a wet swish
+    // through the air, a sharp hissing slice and a splash with droplets pattering down; the last cut is a big wave crash.
+    ls_nereid_ondine_start: (t, v) => { noise(t, { dur: 0.4, freq: 400, to: 2400, q: 1.4, gain: 0.26 * v, attack: 0.2 }); for (let i = 0; i < 6; i++) tone(t + 0.05 + i * rand(0.03, 0.06), { freq: rand(250, 500), to: rand(700, 1100), dur: 0.05, type: "sine", gain: 0.07 * v }); noise(t + 0.22, { dur: 0.2, freq: 900, to: 5200, q: 3, gain: 0.22 * v, attack: 0.08 }); },
+    ls_nereid_ondine_hit: (t, v) => {
+      const big = v > 1.1;
+      noise(t - 0.09, { dur: 0.11, freq: 1200, to: 6500, q: 3.5, gain: 0.3 * v, attack: 0.05 }); // the swish of the blade
+      noise(t, { dur: 0.14, filter: "highpass", freq: 5200, gain: 0.45 * v, attack: 0.002 }); // the slice
+      noise(t, { dur: 0.2, freq: 4200, to: 900, q: 2.5, gain: 0.38 * v, attack: 0.004 });
+      noise(t + 0.02, { dur: big ? 0.9 : 0.45, filter: "lowpass", freq: big ? 2200 : 1600, to: 300, gain: (big ? 0.5 : 0.32) * v, attack: 0.01 }); // the splash
+      tone(t, { freq: 140, to: 60, dur: 0.2, gain: 0.3 * v });
+      for (let i = 0; i < (big ? 14 : 6); i++) tone(t + 0.08 + i * rand(0.03, 0.07), { freq: rand(600, 1500), to: rand(1500, 2600), dur: 0.04, type: "sine", gain: 0.06 * v }); // droplets
+    },
     // v0.185.1: Nyx'a: the bow creaks as she draws, the string snaps; a heavy thunk as the arrow sinks in; then poison hisses and boils.
     ls_elphin_nyxa_start: (t, v) => { noise(t, { dur: 0.18, freq: 900, to: 500, q: 9, gain: 0.12 * v, attack: 0.12 }); tone(t + 0.19, { freq: 220, to: 110, dur: 0.18, type: "triangle", gain: 0.35 * v, attack: 0.002 }); noise(t + 0.19, { dur: 0.16, freq: 5200, to: 1500, q: 5, gain: 0.22 * v, attack: 0.004 }); },
     ls_elphin_nyxa_hit: (t, v) => { tone(t, { freq: 140, to: 42, dur: 0.2, gain: 0.6 * v }); noise(t, { dur: 0.12, filter: "lowpass", freq: 1600, to: 250, gain: 0.55 * v }); tone(t + 0.02, { freq: 480, to: 300, dur: 0.18, type: "triangle", gain: 0.12 * v }); },
