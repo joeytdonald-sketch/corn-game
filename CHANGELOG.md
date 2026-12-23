@@ -12,6 +12,24 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.181.0 — Harvest Run: base decks, faction Patrons, a fairer Witch, sharper Skirmishes
+
+- **Base deck.** Every run starts with a fixed 8-card base deck from your Leader's own deck (cheap,
+  plain cards, at most 2 copies). The 12 draft picks go on top: 20 cards, so a fight's deck lasts
+  about twice as long.
+- **Your faction's Patron.** After the draft, before the first fight, your faction's patron appears
+  (the Divine Rite, the Old God of the Deep, the World Tree, the Elder Daemon, the True Seraph, the
+  Faceless Eroded One) and offers 3 of 9 Blessings; tap one to look, tap Take to confirm. Each
+  co-op player gets their own. Blessings: Full Granary (+25 Kernels), Hardy (+3 max Health),
+  Anointed (Enchant a card), the Patron's Champion (1 of 3 cost-4+ cards), A Lighter Pack (remove
+  up to 2 cards), Early Sight / Early Spring / the Patron's Mercy (Act 1: +1 card / +1 Mana /
+  heal 2 after a win), Friend of Merchants (Merchant 25% cheaper). Your Blessing shows in the
+  status bar.
+- **The Hedge Witch** charges 15 / 25 / 35 Kernels by act (was always 30), and offers "A little
+  remedy": heal 3 for 10 Kernels.
+- **Skirmishes** (plain Rout fights) have no War Standard: the warband is all there is. It's a
+  Brute, an Archer and a Skirmisher (then random Units), and both sides start with 1 more Mana.
+
 ## v0.180.10 — Harvest Run: skirmishes on the Small board
 
 A Skirmish (plain Rout fight) is always fought on the Small board (radius 3), whatever board size

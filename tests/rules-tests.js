@@ -1588,7 +1588,7 @@
       H.draftPick(offer[offer.length - 1]);
     }
     const leaderDeck = new Set(W.DECK_DB.leader_dune_sehkara.cardIds);
-    g.eq(H.run.deck.length, 12, "12 cards");
+    g.eq(H.run.deck.length, 20, "8 base cards + 12 picks (v0.181.0)");
     g.ok(H.run.deck.every((id) => leaderDeck.has(id)), "all from Sehkara's deck");
     g.ok(cheap.every((c) => c <= 3), "first six offers cost 3 or less");
     g.ok(H.run.deck.every((id) => !W.CARD_DB[id].token && !W.CARD_DB[id].finisher && !W.CARD_DB[id].finisherV160), "no tokens or Sagas");
@@ -1607,8 +1607,11 @@
     if (H.run.screen === "story") H.run.screen = "draft";
     while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
     H.run.hp = 7;
-    H.run.map[0][0][0] = { type: "fight", enemy: "Nereids", objective: "rout", next: H.run.map[0][0][0].next };
-    H.enterStop(0, 0);
+    // v0.181.0: a plain Rout is a Skirmish with no Standard, so the Standard is checked in an Elite Rout.
+    H.run.map[0][0][0] = { type: "elite", enemy: "Nereids", objective: "rout", next: H.run.map[0][0][0].next };
+    H.run.map[0][0][0].type = "elite";
+    H.run.screen = "map";
+    H.startFight(H.run.map[0][0][0]);
     G("v058BotState").takeover = true;
     const state = G("state");
     g.eq(W.boardRadius(), 3, "radius 3");
@@ -1621,8 +1624,7 @@
     g.ok(/^War Standard/.test(std.name) && std.hrArt.includes("hr_standard_"), `enemy has a War Standard with its own art (${std.name})`);
     g.eq(std.attack, 0, "Standard: 0 Attack");
     g.eq(std.move, 0, "Standard: 0 Move");
-    g.eq(std.health, 7, "Standard Health 5 + 2 per act");
-    g.eq(state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length, 3, "3 enemy Units start on the board (v0.180.9 skirmish)");
+    g.eq(std.health, 10, "Standard Health 5 + 2 per act + 3 for an Elite");
     backToHotseat();
     g.eq(W.boardRadius(), 5, "normal match is back to radius 5");
     g.eq(W.mainBoardCells().length, 91, "91 main tiles again");
@@ -1811,7 +1813,7 @@
     const boards = {};
     for (const region of ["fields", "highlands", "marsh", "dunes"]) {
       H.run.screen = "map";
-      H.startFight({ type: "fight", objective: "rout", enemy: "Elphin", region });
+      H.startFight({ type: "fight", objective: "hunt", enemy: "Elphin", region });
       boards[region] = { mountain: count((t) => t === T.MOUNTAIN), wet: count((t) => t === T.WATER || t === T.FLOOD), sand: count((t) => t === T.SAND), road: W.pathExistsBetweenPlayerZones(G("state").terrain) };
     }
     g.ok(boards.highlands.mountain > boards.fields.mountain + 4, `Highlands ${boards.highlands.mountain} Mountains vs Cornfields ${boards.fields.mountain}`);
@@ -1819,6 +1821,52 @@
     g.ok(boards.dunes.sand >= 10 && boards.fields.sand === 0, `Dunes ${boards.dunes.sand} Sand`);
     g.ok(Object.values(boards).every((b) => b.road), "the road between the players is always open");
     backToHotseat();
+  });
+  test("v0.181.0 Harvest Run", "Skirmish (plain Rout): Small board, no War Standard, a Brute/Archer/Skirmisher warband, +1 Mana each; cutting it down wins", async (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Humanum", leader: "humanum_darius", radius: 5, acts: 3, perAct: 4, level: "easy" });
+    H.run.screen = "map";
+    H.startFight({ type: "fight", objective: "rout", enemy: "Daemons" });
+    G("v058BotState").takeover = true;
+    const state = G("state");
+    g.eq(W.boardRadius(), 3, "Small board even in a Large-board run");
+    g.ok(!state.units.some((u) => u.owner === "P2" && u.type === "Leader"), "no War Standard");
+    const foes = state.units.filter((u) => u.alive && u.owner === "P2");
+    g.eq(foes.length, 3, "3 enemy Units");
+    g.ok(foes.some((u) => (Number(u.range) || 1) >= 2), "one of them shoots (Archer)");
+    g.eq(state.players.P1.manaCurrent, 4, "you start with 3 + 1 Mana");
+    g.eq(state.players.P2.deck.concat(state.players.P2.hand).filter((id) => W.CARD_DB[id].type === "Unit").length, 0, "no Units to call in");
+    foes.forEach((u) => { u.health = 0; });
+    W.cleanupDead();
+    W.render();
+    g.eq(state.winner, "P1", "warband cut down: win straight away");
+    backToHotseat();
+    W.localStorage.removeItem("cornHarvestRun.v1");
+  });
+  test("v0.181.0 Harvest Run", "Patron: after the draft, 3 of 9 Blessings, pick then confirm; Hedge Witch costs 15/25/35 by act", (g) => {
+    const H = W.CornHarvestRun;
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Sylphs", leader: "sylph_zephyra", radius: 4, acts: 3, perAct: 4, level: "easy" });
+    g.eq(H.run.deck.length, 8, "8-card base deck before the draft");
+    H.run.screen = "draft";
+    while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    g.eq(H.run.screen, "patron", "the patron comes after the draft");
+    g.eq(H.run.patron.offer.length, 3, "3 Blessings offered");
+    H.run.patron.offer = ["granary", "hardy", "spring"];
+    H.open();
+    const doc = W.document;
+    doc.querySelector('[data-hr-bless="granary"]').click();
+    g.eq(H.run.screen, "patron", "first click only picks it");
+    doc.querySelector("[data-hr-bless-take]").click();
+    g.eq(H.run.kernels, 25, "Full Granary: +25 Kernels");
+    g.eq(H.run.screen, "map", "then the map");
+    const witch = H.EVENTS.witch;
+    const prices = [1, 2, 3].map((a) => { H.run.act = a; return witch.options()[0].note; });
+    g.eq(prices.join(" | "), "Pay 15 Kernels: heal to full. | Pay 25 Kernels: heal to full. | Pay 35 Kernels: heal to full.", "Witch price by act");
+    g.ok(/Fifteen|Thirty-five/.test((H.run.act = 1, witch.text)), "her line names the price");
+    H.close?.();
+    W.localStorage.removeItem("cornHarvestRun.v1");
   });
   test("v0.164", "Hydra Hatchling has Haste: it can attack the turn it hatches", (g) => {
     const card = W.CARD_DB.dune_hydra_hatchling;

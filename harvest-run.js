@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.180.10";
+  const VERSION = "0.181.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -24,6 +24,9 @@
   const DRAFT_PICKS = 12;
   const MAX_COPIES = 2;
   const MIN_DECK = 8;
+  // v0.181.0: every run starts with a fixed 8-card base deck from the Leader's own deck (cheap,
+  // plain cards); the 12 draft picks go on top, so a fight's deck lasts about twice as long.
+  const BASE_DECK = 8;
   const CENTRE = { q: 0, r: 0 };
   if (!window.CARD_DB || !window.DECK_DB || !window.LEADER_DB) return;
 
@@ -150,6 +153,28 @@
     CARD_DB[id] = copy;
     return id;
   }
+
+  // ---- v0.181.0 faction Patrons: before the first fight, your faction's patron offers 3 of 9
+  // Blessings and you take 1 (first click picks, a second confirms). Small next to an Oath.
+  const BLESSINGS = {
+    granary: { name: "Full Granary", text: "Gain 25 Kernels." },
+    hardy: { name: "Hardy", text: "+3 maximum Health." },
+    anointed: { name: "Anointed", text: "Enchant a card of your choice (choose 1 of 3 Enchants)." },
+    champion: { name: "The Patron's Champion", text: "Choose 1 of 3 strong cards of your faction (cost 4 or more) to add to your deck." },
+    lighter: { name: "A Lighter Pack", text: "Remove up to 2 cards from your deck." },
+    sight: { name: "Early Sight", text: "In Act 1, draw 1 extra card at the start of every fight." },
+    spring: { name: "Early Spring", text: "In Act 1, start every fight with 1 extra Mana." },
+    mercy: { name: "The Patron's Mercy", text: "In Act 1, heal 2 after every fight you win." },
+    merchants: { name: "Friend of Merchants", text: "The Merchant's prices are 25% lower for the whole run." }
+  };
+  const PATRONS = {
+    Humanum: { name: "The Divine Rite", art: "hr_patron_humanum", text: "The cathedral bells ring though no hand pulls them. Light pours down in a column, and a voice like a thousand choirs speaks your name: \"Go with the Rite, and the Rite goes with you.\"" },
+    Nereids: { name: "The Old God of the Deep", art: "hr_patron_nereids", text: "The tide pulls back further than any tide should. Something vast stirs beneath the black water, older than the moon, and one great eye opens to look at you." },
+    Elphin: { name: "The World Tree", art: "hr_patron_elphin", text: "Its roots hold up the world and its crown holds the stars. A single golden leaf drifts down, and every branch above you whispers at once." },
+    Daemons: { name: "The Elder Daemon", art: "hr_patron_daemons", text: "The ground splits and the air turns to ash. The eldest of all daemons, first-born of the fire, leans out of the dark and smiles with too many teeth." },
+    Sylphs: { name: "The True Seraph", art: "hr_patron_sylphs", text: "Six wings of white flame unfold across the sky. The True Seraph, whom every Sylph sings of and none has seen, turns its burning gaze on you." },
+    Duneborn: { name: "The Faceless Eroded One", art: "hr_patron_duneborn", text: "The dunes rise and become a shape: a giant of drifting sand with no face, worn smooth by ten thousand years of wind. It does not speak. You simply understand." }
+  };
 
   // ---- Leader Oaths (after a boss) ---------------------------------------------------------
   const OATHS = {
@@ -341,6 +366,7 @@
     });
     if (run.bonus === "purse") run.kernels += 30;
     if (run.bonus === "seasoned") { run.maxHp += 2; run.hp += 2; }
+    for (const id of baseDeck(run.leader, run.faction)) addCard(id);
     const bosses = bossOrder(run.acts, rand("bosses"));
     for (let a = 1; a <= run.acts; a++) run.map.push(buildAct(a, bosses[a - 1]));
     nextDraftOffer();
@@ -349,6 +375,18 @@
     profile.runs += 1;
     saveProfile();
     save();
+  }
+  function baseDeck(leaderId, faction) {
+    const list = (DECK_DB[`leader_${leaderId}`]?.cardIds || [])
+      .filter((id) => playable(CARD_DB[id]) && CARD_DB[id].type !== "Artifact" && costOf(id) <= 3)
+      .map((id, i) => [id, i]).sort((a, b) => costOf(a[0]) - costOf(b[0]) || a[1] - b[1]).map(([id]) => id);
+    const out = [];
+    const take = (ids, n) => { for (const id of ids) { if (n <= 0 || out.length >= BASE_DECK) break; if (copies(out, id) < MAX_COPIES) { out.push(id); n--; } } };
+    take(list.filter((id) => CARD_DB[id].type === "Unit"), 5);
+    take(list.filter((id) => CARD_DB[id].type === "Spell"), BASE_DECK - out.length);
+    take(list.filter((id) => CARD_DB[id].type === "Unit"), BASE_DECK - out.length);
+    take(factionCards(faction).filter((c) => c.type === "Unit" && costOf(c.id) <= 3).map((c) => c.id), BASE_DECK - out.length);
+    return out;
   }
   // Every run ends with the Harvest Mother; earlier acts get the Scarecrow King, then the Bell or the Tyrant.
   function bossOrder(acts, r) {
@@ -447,11 +485,29 @@
     run.draft.pick += 1;
     if (run.draft.pick >= DRAFT_PICKS) {
       run.draft = null;
-      run.screen = "map";
+      run.patron = { offer: shuffle(Object.keys(BLESSINGS), rand("patron")).slice(0, 3) };
+      run.screen = "patron";
     } else nextDraftOffer();
     save();
     view();
   }
+
+  function takeBlessing(key) {
+    if (!run.patron?.offer?.includes(key)) return;
+    run.blessing = key;
+    run.patron = null;
+    if (key === "granary") gainKernels(25);
+    if (key === "hardy") { run.maxHp += 3; run.hp += 3; }
+    if (key === "anointed") { startEnchant(3); save(); view(); return; }
+    if (key === "champion") {
+      const offer = offerFrom(ownCards((c) => costOf(c.id) >= 4 && c.type !== "Artifact"), run.deck, 3, rand("patron|champion"));
+      cardChoice("patron", offer, `${PATRONS[run.faction]?.name || "Your patron"} offers you a champion.`);
+      save(); view(); return;
+    }
+    if (key === "lighter") { run.queue.unshift("remove"); startPicking("remove"); save(); view(); return; }
+    afterStop();
+  }
+  const blessed = (key) => run?.blessing === key;
 
   // ---- flow: stops and the step queue ----------------------------------------------------------
   function enterStop(row, col) {
@@ -479,6 +535,7 @@
       if (step === "enchant") { startEnchant(3); save(); view(); return; }
       if (step === "oath") { offerOaths(); save(); view(); return; }
       if (step === "shop") { run.screen = "shop"; save(); view(); return; }
+      if (step === "remove") { if (run.deck.length > MIN_DECK) { startPicking("remove"); save(); view(); return; } continue; }
       if (step === "advance") {
         if (run.act >= run.acts) { endRun(true); return; }
         run.act += 1;
@@ -600,7 +657,8 @@
   }
 
   // ---- the Merchant -------------------------------------------------------------------------------
-  const priceOf = (id, off) => (costOf(id) <= 2 ? 35 : costOf(id) <= 4 ? 50 : 70) + (off ? 15 : 0);
+  const discount = (n) => (blessed("merchants") ? Math.round((n * 0.75) / 5) * 5 : n);
+  const priceOf = (id, off) => discount((costOf(id) <= 2 ? 35 : costOf(id) <= 4 ? 50 : 70) + (off ? 15 : 0));
   function openShop() {
     const r = rand(`shop|${stopTag("")}`);
     const own = offerFrom(factionCards(run.faction).map((c) => c.id), run.deck, 5, r);
@@ -608,11 +666,11 @@
     const off = offerFrom(factionCards(offFaction).map((c) => c.id), run.deck, 1, r)[0];
     run.shop = {
       cards: [...own.map((id) => ({ id, price: priceOf(id, false) })), ...(off ? [{ id: off, price: priceOf(off, true), off: true }] : [])],
-      enchant: 75, enchantSold: false
+      enchant: discount(75), enchantSold: false
     };
     run.screen = "shop";
   }
-  const removePrice = () => 50 + 25 * run.removals;
+  const removePrice = () => discount(50 + 25 * run.removals);
   function buy(kind, index) {
     const shop = run.shop;
     if (!shop) return;
@@ -662,6 +720,7 @@
     return pool.length ? pickOne(pool, rand(`${tag}|${stopTag("")}`)) : null;
   }
   function eventNote(text) { run.event.result = text; }
+  const witchPrice = () => 5 + 10 * Math.min(3, Math.max(1, run.act));
   const EVENTS = {
     trader: { title: "The Wandering Trader", text: "A cart creaks out of the rows, hung with charms from distant lands. \"Something foreign for your deck, friend? First one's free.\"",
       options: () => [
@@ -700,9 +759,11 @@
       options: () => [
         { label: "Kneel and offer a card", note: "A random card in your deck gains a random Enchant.", go: () => eventNote(enchantRandomCard()) },
         { label: "Rest in the warmth", note: "Heal 3.", go: () => { heal(3); done(); } }] },
-    witch: { title: "The Hedge Witch", text: "\"Thirty Kernels,\" she says, stirring something that smells of mint and copper, \"and you'll walk out whole.\"",
+    // v0.181.0: her price grows with the act (15 / 25 / 35), and a cheap remedy is always there.
+    witch: { title: "The Hedge Witch", get text() { return `"${["Fifteen", "Twenty-five", "Thirty-five"][witchPrice() / 10 - 1.5] || witchPrice()} Kernels," she says, stirring something that smells of mint and copper, "and you'll walk out whole."`; },
       options: () => [
-        { label: "Pay her", note: "Pay 30 Kernels: heal to full.", disabled: () => run.kernels < 30 || run.hp >= run.maxHp, go: () => { run.kernels -= 30; heal(run.maxHp); done(); } },
+        { label: "Pay her", note: `Pay ${witchPrice()} Kernels: heal to full.`, disabled: () => run.kernels < witchPrice() || run.hp >= run.maxHp, go: () => { run.kernels -= witchPrice(); heal(run.maxHp); done(); } },
+        { label: "A little remedy", note: "Pay 10 Kernels: heal 3.", disabled: () => run.kernels < 10 || run.hp >= run.maxHp, go: () => { run.kernels -= 10; heal(3); done(); } },
         { label: "Decline", note: "Nothing happens.", go: done }] },
     healer: { title: "The Travelling Healer", text: "A healer with a donkey and a great many jars offers you a seat.",
       options: () => [
@@ -843,7 +904,7 @@
     };
     // Co-op: one tougher enemy against both players. Each partner brings their own Leader,
     // deck, Health and Oaths.
-    if (coop && mate) hr.coop = { id: run.coop.id, fight: run.coop.fightNo, mates: { [MATE()]: { hp: mate.hp, maxHp: mate.maxHp, oaths: mate.oaths || [], faction: mate.faction, leader: mate.leader } } };
+    if (coop && mate) hr.coop = { id: run.coop.id, fight: run.coop.fightNo, mates: { [MATE()]: { hp: mate.hp, maxHp: mate.maxHp, oaths: mate.oaths || [], blessing: mate.blessing || null, faction: mate.faction, leader: mate.leader } } };
     run.fight = { stop: { ...stop }, hr };
     run.screen = "fight";
     save();
@@ -903,6 +964,20 @@
     const R = boardRadius();
     return shuffle(mainBoardCells().filter((h) => h.r <= -Math.max(1, Math.floor(R / 2))), r);
   }
+  function warbandIds(faction, cap, n, r) {
+    const pool = shuffle(factionCards(faction).filter((c) => c.type === "Unit" && costOf(c.id) <= cap), r);
+    if (!pool.length) return [];
+    const num = (v) => Number(v) || 0;
+    const best = (list, score) => list.slice().sort((a, b) => score(b) - score(a))[0];
+    const roles = [
+      best(pool, (c) => num(c.health) * 2 + num(c.attack)),
+      best(pool.filter((c) => num(c.range) >= 2), (c) => num(c.range) + num(c.attack)),
+      best(pool.filter((c) => num(c.range) < 2), (c) => num(c.move) * 2 + (c.keywords?.Flying || c.keywords?.Haste ? 2 : 0) + num(c.attack))
+    ].filter(Boolean).map((c) => c.id);
+    const out = roles.slice(0, n);
+    while (out.length < n) out.push(pickOne(pool, r).id);
+    return out;
+  }
   function bossScaled(base) {
     return Math.round((base + (heat() >= 3 ? 4 : 0)) * (isCoopFight() ? 1.5 : 1));
   }
@@ -911,8 +986,8 @@
     if (!hr) return;
     const r = rng(`${hr.seed}|forces`);
     // Each player's Leader: run Health and Oaths (the host's own run, the partner's from their loadout).
-    const sides = [{ seat: "P1", hp: run.hp, maxHp: run.maxHp, oaths: run.oaths }];
-    for (const [seat, m] of Object.entries(hr.coop?.mates || {})) sides.push({ seat, hp: m.hp, maxHp: m.maxHp, oaths: m.oaths || [] });
+    const sides = [{ seat: "P1", hp: run.hp, maxHp: run.maxHp, oaths: run.oaths, blessing: run.blessing }];
+    for (const [seat, m] of Object.entries(hr.coop?.mates || {})) sides.push({ seat, hp: m.hp, maxHp: m.maxHp, oaths: m.oaths || [], blessing: m.blessing });
     for (const side of sides) {
       const oath = (k) => side.oaths.includes(k);
       const me = leaderOf(side.seat);
@@ -928,6 +1003,10 @@
       if (!pl) continue;
       if (oath("plenty")) { pl.manaMax += 1; pl.manaCurrent += 1; }
       if (oath("foresight")) drawCard(side.seat);
+      if (hr.act === 1 && side.blessing === "spring") { pl.manaMax += 1; pl.manaCurrent += 1; }
+      if (hr.act === 1 && side.blessing === "sight") drawCard(side.seat);
+      // A Skirmish: everyone starts with 1 more Mana, so Units hit the board at once.
+      if (hr.skirmish) { pl.manaMax += 1; pl.manaCurrent += 1; }
       // Rooted cards start in the opening hand (a non-Rooted card goes back under the deck for each).
       const rooted = pl.deck.filter((id) => CARD_DB[id]?.hrEnchant === "rooted");
       for (const id of rooted) {
@@ -938,6 +1017,7 @@
       }
     }
     if (hr.coop && state.players.P2) { state.players.P2.manaMax += 1; log("Co-op: the enemy starts with 1 more Mana."); }
+    if (hr.skirmish && state.players.P2) { state.players.P2.manaMax += 1; state.players.P2.manaCurrent += 1; }
     topUpTerrain(REGIONS[hr.region]?.top, r);
     const std = leaderOf("P2");
     if (std && hr.objective !== "boss") {
@@ -970,7 +1050,12 @@
     const cells = hr.skirmish
       ? shuffle(mainBoardCells().filter((h) => h.r <= 1 && h.r >= -1), r)
       : enemyHalfCells(r);
-    for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
+    if (hr.skirmish) {
+      // v0.181.0: no War Standard in a Skirmish; the warband is all there is. It takes a Brute, an
+      // Archer and a Skirmisher first, then random Units.
+      if (std) state.units.splice(state.units.indexOf(std), 1);
+      for (const id of warbandIds(hr.enemy, cap, hr.preplaced, r)) spawnEnemy(id, cells);
+    } else for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
     state.hrForcesReady = true;
     if (hr.kind === "elite") {
       const top = factionCards(hr.enemy).filter((c) => c.type === "Unit").sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
@@ -1443,6 +1528,7 @@
     const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hasOath("plunder") ? 1.5 : 1));
     gainKernels(kernels);
     if (hasOath("mending")) heal(2);
+    if (blessed("mercy") && hr.act === 1) heal(2);
     const steps = [`reward:${hr.kind}`];
     if (hr.kind === "elite") steps.push("enchant");
     if (hr.kind === "boss") {
@@ -1752,7 +1838,7 @@
   function coopSendLoadout() {
     coopSendLoadout.at = Date.now();
     coopSend({ t: "loadout", key: run.coop.pendingKey, loadout: {
-      faction: run.faction, leader: run.leader, hp: run.hp, maxHp: run.maxHp, oaths: [...run.oaths],
+      faction: run.faction, leader: run.leader, hp: run.hp, maxHp: run.maxHp, oaths: [...run.oaths], blessing: run.blessing || null,
       cards: run.deck.map((id, i) => [id, run.ench[i] || null])
     } });
   }
@@ -1983,6 +2069,7 @@
     #hrOverlay .hr-scene { display: block; width: calc(100% + 36px); margin: -16px -18px 14px; aspect-ratio: 3/2; object-fit: cover; border-radius: 10px 10px 0 0; }
     #hrOverlay .hr-hero { height: 190px; border-radius: 10px; margin-bottom: 12px; display: flex; align-items: flex-end; padding: 14px 18px;
       background: linear-gradient(transparent 40%, rgba(0,0,0,.75)), var(--hr-bg) center 40% / cover no-repeat; border: 1px solid #6b5426; }
+    #hrOverlay .hr-patron-hero { height: 320px; background-position: center, center 30%; }
     #hrOverlay .hr-bossthumb { float: right; width: 74px; height: 111px; object-fit: cover; border-radius: 6px; border: 1px solid #8a6d33; margin: 0 0 8px 12px; }
     #hrOverlay .hr-epilogue { font: 17px/1.55 Georgia, serif; color: #f3e7c9; margin: 4px 0 14px; }
     #hrOverlay .hr-epi-sub { color: #f6d77a; margin: 6px 0 4px; }
@@ -2253,7 +2340,7 @@
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
-      <span>Deck <b>${run.deck.length}</b></span><span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
+      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
       <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
@@ -2326,7 +2413,7 @@
   }
   function viewDraft() {
     return `<div class="hr-wrap">${statusBar()}<h2>Starting draft</h2>
-      <p class="hr-sub">Pick ${run.draft.pick + 1} of ${DRAFT_PICKS}. Cards come from ${esc(LEADER_DB[run.leader]?.name)}'s deck${run.draft.pick < 6 ? "; the first six picks cost 3 or less" : ""}. Tap a card to look at it, then add it.</p>
+      <p class="hr-sub">Pick ${run.draft.pick + 1} of ${DRAFT_PICKS}. You start with a ${BASE_DECK}-card base deck; these picks go on top. Cards come from ${esc(LEADER_DB[run.leader]?.name)}'s deck${run.draft.pick < 6 ? "; the first six picks cost 3 or less" : ""}. Tap a card to look at it, then add it.</p>
       <div class="hr-cards">${run.draft.offer.map((id) => cardHtml(id, `data-hr-draft="${esc(id)}"`)).join("")}</div>
       ${run.deck.length ? `<h3>Your deck so far</h3>${deckChips(false)}` : ""}
       <div class="hr-row" style="margin-top:16px"><button type="button" class="ghost" data-hr-go="abandon">Abandon run</button></div></div>`;
@@ -2452,7 +2539,7 @@
   }
   function viewReward() {
     const rw = run.reward;
-    const head = { fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
+    const head = { patron: "The Patron's Champion", fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
     const bits = [];
     if (rw.kernels) bits.push(`+${rw.kernels} Kernels.`);
     if (run.revived && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>Your Leader fell, but your partner won the fight:</b> you're back on your feet.`);
@@ -2514,6 +2601,12 @@
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Swear an Oath</h2>
       <p>The boss is beaten. Your Leader swears an Oath that holds for the rest of the run.</p>
       <div class="hr-opt">${run.oathOffer.map((k) => `<button type="button" data-hr-oath="${k}">${esc(OATHS[k].name)}<small>${esc(OATHS[k].text)}</small></button>`).join("")}</div></div></div>`;
+  }
+  function viewPatron() {
+    const pt = PATRONS[run.faction] || PATRONS.Humanum;
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-hero hr-patron-hero" style="--hr-bg:url('${SCENE(pt.art).replace(".png", `.webp?v=${VERSION}`)}')"><h2>${esc(pt.name)}</h2></div>
+      <div class="hr-panel"><p>${esc(pt.text)}</p><p class="hr-sub">Your patron offers a Blessing for the road. Choose 1 (it lasts the whole run).</p>
+      <div class="hr-opt">${run.patron.offer.map((k) => `<button type="button" data-hr-bless="${k}">${esc(BLESSINGS[k].name)}<small>${esc(BLESSINGS[k].text)}</small></button>`).join("")}</div></div></div>`;
   }
   function viewShop() {
     const s = run.shop;
@@ -2737,7 +2830,7 @@
     el.style.setProperty("--hr-act-bg", `url("assets/harvest/${bg}.webp")`);
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
-    const views = { fightwait: viewFightWait, story: viewStory, draft: viewDraft, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
+    const views = { fightwait: viewFightWait, story: viewStory, draft: viewDraft, patron: viewPatron, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
     pick = null;
     el.classList.remove("hr-pv-open");
     if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
@@ -2796,6 +2889,15 @@
     if (d.hrEnch) { run.enchanting.chosen = d.hrEnch; save(); return view(); }
     if (d.hrEnchantCard !== undefined) return applyEnchant(Number(d.hrEnchantCard));
     if (d.hrOathTake) return takeOath(d.hrOathTake);
+    if (d.hrBlessTake) return takeBlessing(d.hrBlessTake);
+    if (d.hrBless) {
+      const box = t.closest(".hr-opt");
+      box?.querySelectorAll(".hr-selected").forEach((b) => b.classList.remove("hr-selected"));
+      t.classList.add("hr-selected");
+      box?.parentElement?.querySelector(".hr-oath-take")?.remove();
+      box?.insertAdjacentHTML("afterend", `<div class="hr-oath-take"><button type="button" data-hr-bless-take="${esc(d.hrBless)}">Take ${esc(BLESSINGS[d.hrBless]?.name || "this Blessing")}</button></div>`);
+      return;
+    }
     if (d.hrOath) {
       // v0.177: an Oath lasts the whole run, so the first click picks it and a second confirms.
       const box = t.closest(".hr-opt");
@@ -2827,7 +2929,7 @@
       return view();
     }
     if (go === "close") { hideOverlay(); window.CornTitle?.show(); return; }
-    if (go === "map") { afterStop(); return; }
+    if (go === "map") { if (run?.screen === "pick") run.queue = run.queue.filter((q) => q !== "remove"); afterStop(); return; }
     if (go === "abandon") {
       if (!confirm(run?.coop ? "Abandon this run? It ends the run for your partner too." : "Abandon this run? It can't be resumed.")) return;
       if (run?.coop) { coopSend({ t: "abandon" }); if (net()?.active) window.CornOnline.leaveRoom(); }
