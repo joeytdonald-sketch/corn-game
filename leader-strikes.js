@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.185.3";
+  const VERSION = "0.185.4";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -179,7 +179,41 @@
     } },
 
     // Seraphine: her staff gathers light, a beam lances out, and a pillar of judgement falls on the target.
-    humanum_seraphine: { hits: [[420, 1.1], [560, 1.3]], play(layer, S, T, U, dir, k) {
+    // v0.185.4 "holy chant then beam": she chants first: a halo of light crowns her, golden runes circle and rise,
+    // and light gathers in her raised staff; then the beam comes down.
+    humanum_seraphine: { hits: [[420, 1.1], [560, 1.3]], lead: 760, leadIn(layer, S, T, U, dir, k, lead) {
+      const hx = S.x, hy = S.y - U * .42;
+      const motes = burstOf(70, { x: S.x, y: S.y + U * .3, jitter: U * .3, at: 0, stagger: lead, angle: -Math.PI / 2, spread: .3, speed: [60, 160], life: [600, 1000], size: [1.5, 3.5], col: ["#fff6d0", "#ffe9a0", "#ffffff"] });
+      const runes = Array.from({ length: 10 }, (_, i) => ({ a: i * TAU / 10, kind: i % 3 }));
+      run(layer, lead + 260, k, (g, t) => {
+        const on = easeOut(seg(t, 0, 300)), off = 1 - seg(t, lead, lead + 240), a = on * off; if (a <= 0) return;
+        g.globalCompositeOperation = "lighter";
+        // soft rays from above her
+        for (let i = 0; i < 7; i++) { const x = S.x + (i - 3) * U * .07; g.globalAlpha = .12 * a * (.6 + .4 * Math.sin(t / 120 + i)); g.fillStyle = "#fff2c0"; g.beginPath(); g.moveTo(x - U * .02, 0); g.lineTo(x + U * .02, 0); g.lineTo(x + U * .09, S.y + U * .5); g.lineTo(x - U * .09, S.y + U * .5); g.closePath(); g.fill(); }
+        g.globalAlpha = 1;
+        // the halo, pulsing with the chant
+        const pulse = 1 + .05 * Math.sin(t / 70);
+        radial(g, hx, hy, U * .3 * on * pulse, [[0, `rgba(255,250,220,${.5 * a})`], [.5, `rgba(255,230,150,${.25 * a})`], [1, "rgba(255,220,130,0)"]]);
+        g.save(); g.translate(hx, hy); g.scale(1, .32);
+        ring(g, 0, 0, U * .22 * on * pulse, 6, "#fff2c0", .9 * a); ring(g, 0, 0, U * .27 * on, 2, "#ffffff", .6 * a);
+        g.restore();
+        // golden runes circling her and rising
+        for (const r of runes) {
+          const ang = r.a + t / 400, rr = U * .32, x = S.x + Math.cos(ang) * rr, y = S.y + U * .1 - seg(t, 0, lead) * U * .25 + Math.sin(ang) * rr * .3;
+          g.save(); g.translate(x, y); g.globalAlpha = a * (.55 + .45 * Math.sin(ang)); g.strokeStyle = "#ffe9a0"; g.lineWidth = 3; glow(g, "#ffd870", 12); g.beginPath();
+          const z = U * .035;
+          if (r.kind === 0) { g.moveTo(0, -z); g.lineTo(0, z); g.moveTo(-z * .7, -z * .2); g.lineTo(z * .7, -z * .2); }
+          else if (r.kind === 1) { g.arc(0, 0, z * .7, 0, TAU); g.moveTo(0, -z); g.lineTo(0, z); }
+          else { g.moveTo(-z, z); g.lineTo(0, -z); g.lineTo(z, z); }
+          g.stroke(); g.restore(); g.shadowBlur = 0;
+        }
+        g.globalAlpha = 1;
+        drawParts(g, t, motes, { gravity: -30, shrink: true });
+        // light gathers at the end of the chant
+        charge(g, t, hx, hy + U * .1, U, "rgba(255,236,160,A)", lead - 360, lead - 40, 1.2);
+        g.globalCompositeOperation = "source-over";
+      });
+    }, play(layer, S, T, U, dir, k) {
       const O = { x: S.x + dir * U * .2, y: S.y - U * .45 };
       const motes = burstOf(60, { x: T.x, y: T.y, at: 560, speed: [80, 320], life: [500, 1100], size: [1.5, 3.5], col: ["#fffbe6", "#fff0b0", "#ffe08a"], stagger: 300 });
       run(layer, 1500, k, (g, t) => {
@@ -744,12 +778,12 @@
   // kind: travel (flies from striker to target), fall (drops from above), rise (erupts from the ground),
   // burst (blooms on the target). size is the sprite's width in panel heights; gain lifts dark paintings.
   const PAINT = {
-    humanum_darius: { kind: "burst", size: 1.7, col: "rgba(255,214,110,A)", spin: -.25 },
+    humanum_darius: { kind: "burst", size: 1.7, col: "rgba(255,214,110,A)", spin: -.25, extra: cutFX },
     humanum_seraphine: { kind: "fall", size: 1.0, col: "rgba(255,236,160,A)" },
     nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)", extra: waterFX },
     nereid_ondine: { kind: "travel", size: 1.0, col: "rgba(95,208,230,A)", spin: 9 },
     elphin_nyxa: { kind: "own", size: 1.5, col: "rgba(184,107,255,A)" }, // used inside her drawn move (arrow, then this poison)
-    elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2 },
+    elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2, at: 640, extra: rootFX }, // roots crawl first, the painted vines burst up on the big hit
     sylph_zephyra: { kind: "burst", size: 1.6, col: "rgba(220,205,255,A)", spin: .4 },
     sylph_voltaris: { kind: "fall", size: 1.0, col: "rgba(200,180,255,A)" },
     daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
@@ -757,6 +791,78 @@
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
     dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX }
   };
+  // v0.185.4 Darius, "a sword slicing air, then a lingering cut": each blow leaves a glowing golden cut across
+  // the target that hangs in the air after the arc has faded, burning white-hot at its heart, shedding embers,
+  // then narrowing and fading out.
+  function cutFX(S, T, U, dir, H, hits) {
+    const cuts = hits.map(([ms], i) => { const a = (i % 2 ? .55 : -.62) * (dir > 0 ? 1 : -1), L = U * (i ? .62 : .78); return { at: ms, a, L, ox: (i ? .06 : -.04) * U, oy: (i ? .05 : -.03) * U }; });
+    const embers = cuts.flatMap((c) => Array.from({ length: 40 }, () => { const f = rnd(-.5, .5); return { c, f, t0: c.at + rnd(60, 1100), vx: rnd(-30, 30), vy: rnd(20, 90), life: rnd(400, 800), r: rnd(1.2, 2.6) }; }));
+    const end = (c, f) => ({ x: T.x + c.ox + Math.cos(c.a) * c.L * f, y: T.y + c.oy + Math.sin(c.a) * c.L * f });
+    return (g, t, over) => {
+      if (!over) return;
+      g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+      for (const c of cuts) {
+        const draw = easeOut(seg(t, c.at - 40, c.at + 30)); if (draw <= 0) continue;
+        const life = seg(t, c.at + 250, c.at + 1500), a = 1 - easeIn(life); if (a <= 0) continue;
+        const p0 = end(c, -.5), p1 = end(c, -.5 + draw);
+        const wide = 1 - life * .7;
+        for (const [w, col, al] of [[U * .06 * wide, "rgba(255,190,70,1)", .35], [U * .022 * wide, "rgba(255,230,150,1)", .8], [U * .008, "rgba(255,255,255,1)", 1]]) {
+          g.globalAlpha = a * al; g.strokeStyle = col; g.lineWidth = w; glow(g, "#ffc850", 18); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
+        }
+        // the cut flickers like a heat shimmer as it lingers
+        g.globalAlpha = a * .25 * (.5 + .5 * Math.sin(t / 30 + c.at)); g.strokeStyle = "#fff6d0"; g.lineWidth = U * .04 * wide; g.stroke();
+        g.shadowBlur = 0;
+      }
+      for (const e of embers) {
+        const age = t - e.t0; if (age < 0 || age > e.life) continue;
+        const p = end(e.c, e.f), s = age / 1000;
+        g.globalAlpha = (1 - age / e.life) * .9; g.fillStyle = Math.random() < .5 ? "#ffd870" : "#fff0b8";
+        g.beginPath(); g.arc(p.x + e.vx * s, p.y + e.vy * s + 200 * s * s, e.r, 0, TAU); g.fill();
+      }
+      g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    };
+  }
+  // v0.185.4 Oakheart, "root crawl then the current sound": before the painted vines burst up, gnarled roots
+  // tear along the ground from Oakheart to the target, cracking the earth and throwing up dirt as they go,
+  // lurching on each of the small hits; the ground swells under the target just before the vines.
+  function rootFX(S, T, U, dir, H) {
+    const gy = S.y + U * .55, x0 = S.x + dir * U * .1, t0 = 40, t1 = H - 60;
+    const roots = [0, 1, 2, 3, 4].map((i) => ({ off: (i - 2) * U * .045, ph: rnd(0, TAU), amp: U * rnd(.02, .05), w: 26 - i * 4, lag: i * 18 }));
+    const DIRT = ["#6a4a2a", "#8a6a3a", "#4a3320", "#a07a48"];
+    const clods = Array.from({ length: 140 }, () => { const f = rnd(0, 1); return { f, t: lerp(t0, t1, f), vx: rnd(-120, 120), vy: rnd(-420, -140), life: rnd(350, 650), r: rnd(2, 5), col: DIRT[Math.floor(Math.random() * DIRT.length)] }; });
+    const cracks = Array.from({ length: 14 }, (_, i) => { const f = (i + .5) / 14; return { f, a: rnd(-.6, .6) - Math.PI / 2, len: U * rnd(.05, .12) }; });
+    const grow = (t, lag = 0) => { const p = seg(t, t0 + lag, t1); return easeOut(p) * .25 + p * .75; };
+    const ry = (r, x) => gy + r.off + Math.sin((x - x0) / (U * .12) + r.ph) * r.amp;
+    return (g, t, over) => {
+      const fade = 1 - seg(t, H + 600, H + 1100); if (fade <= 0) return;
+      if (!over) {
+        g.lineCap = "round"; g.lineJoin = "round"; g.globalAlpha = fade;
+        // the earth cracks open behind the head
+        for (const c of cracks) { if (grow(t) < c.f) continue; const x = lerp(x0, T.x, c.f); g.strokeStyle = "rgba(20,12,6,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, gy + U * .03); g.lineTo(x + Math.cos(c.a) * c.len, gy + U * .03 + Math.sin(c.a) * c.len * .4); g.stroke(); }
+        for (const r of roots) {
+          const xe = lerp(x0, T.x, grow(t, r.lag)); if (Math.abs(xe - x0) < 2) continue;
+          g.strokeStyle = "#2e1d10"; g.lineWidth = r.w + 6; g.beginPath(); g.moveTo(x0, ry(r, x0));
+          for (let x = x0; dir > 0 ? x <= xe : x >= xe; x += dir * 6) g.lineTo(x, ry(r, x));
+          g.stroke(); g.strokeStyle = "#7a5a32"; g.lineWidth = r.w * .45; g.stroke();
+          // thorns and rootlets along the way
+          for (let x = x0 + dir * U * .15; dir > 0 ? x < xe : x > xe; x += dir * U * .18) { const y = ry(r, x); g.strokeStyle = "#4e3820"; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dir * U * .07, y - U * .08); g.stroke(); }
+        }
+        // a green glow at the crawling tip
+        const p = grow(t); if (p > 0 && p < 1) radial(g, lerp(x0, T.x, p), gy, U * .18, [[0, "rgba(170,250,120,.8)"], [1, "rgba(143,224,112,0)"]]);
+        // the ground swells under the target
+        const sw = seg(t, H - 140, H) * (1 - seg(t, H, H + 120)); if (sw > 0) radial(g, T.x, gy, U * .55, [[0, `rgba(170,250,120,${.7 * sw})`], [1, "rgba(90,160,60,0)"]]);
+        g.globalAlpha = 1;
+        return;
+      }
+      // dirt thrown up by the head of the roots
+      for (const c of clods) {
+        const age = t - c.t; if (age < 0 || age > c.life) continue;
+        const s = age / 1000, x = lerp(x0, T.x, c.f) + c.vx * s, y = gy + c.vy * s + 1100 * s * s;
+        g.globalAlpha = fade * (1 - age / c.life); g.fillStyle = c.col; g.beginPath(); g.arc(x, y, c.r, 0, TAU); g.fill();
+      }
+      g.globalAlpha = 1;
+    };
+  }
   // v0.185.3 Thalassa, "more watery": the painted wave sheds a wake of drops as it flies; as it lands a curtain
   // of spray is thrown up and crashes down in a great splash, foam rings spread, and water runs down the portrait.
   function waterFX(S, T, U, dir, H) {
@@ -859,11 +965,11 @@
   };
   const artMode = () => { try { return new URLSearchParams(location.search).get("strikeart") || localStorage.getItem("cornStrikeArt") || "painted"; } catch { return "painted"; } };
   function playPainted(layer, id, S, T, U, dir, k, hits) {
-    const P = PAINT[id], im = sprites[id].cv, H = hits[0][0];
+    const P = PAINT[id], im = sprites[id].cv, H = P.at || hits[0][0];
     const W0 = im.width, H0 = im.height, w = U * P.size, h = w * H0 / W0;
     const last = hits[hits.length - 1][0];
-    const extra = P.extra ? P.extra(S, T, U, dir, H) : null;
-    run(layer, last + (extra ? 1400 : 1000), k, (g, t) => {
+    const extra = P.extra ? P.extra(S, T, U, dir, H, hits) : null;
+    run(layer, last + (extra ? 1500 : 1000), k, (g, t) => {
       if (extra) { g.save(); extra(g, t, false); g.restore(); }
       g.save(); paint(g, t); g.restore();
       if (extra) { g.save(); extra(g, t, true); g.restore(); }
@@ -922,18 +1028,25 @@
       const U = Math.min(innerHeight * .56, 470);
       const dir = T.x >= S.x ? 1 : -1;
       const im = artMode() === "painted" ? spriteOf(id) : null;
-      try {
-        if (im && im.ready && im.cv && PAINT[id].kind !== "own") playPainted(layer, id, S, T, U, dir, k, m.hits);
-        else m.play(layer, S, T, U, dir, k);
-      } catch (e) { console.warn("Leader strike:", e); }
+      // a lead-in before the move itself (Seraphine's holy chant), drawn first; the move and its hits wait for it
+      const lead = m.lead || 0;
+      const go = () => {
+        if (!layer.isConnected) return;
+        try {
+          if (im && im.ready && im.cv && PAINT[id].kind !== "own") playPainted(layer, id, S, T, U, dir, k, m.hits);
+          else m.play(layer, S, T, U, dir, k);
+        } catch (e) { console.warn("Leader strike:", e); }
+      };
+      if (lead) { try { m.leadIn(layer, S, T, U, dir, k, lead); } catch (e) { console.warn("Leader strike:", e); } setTimeout(go, lead * k); }
+      else go();
       const snd = window.CornSoundMotion;
       snd?.play?.(`ls_${id}_start`, 0, 1);
       for (const [ms, power, sound] of m.hits) {
-        setTimeout(() => shake(layer, power), ms * k);
-        snd?.play?.(`ls_${id}_${sound || "hit"}`, (ms * k) / 1000, Math.min(1.4, power));
+        setTimeout(() => shake(layer, power), (ms + lead) * k);
+        snd?.play?.(`ls_${id}_${sound || "hit"}`, ((ms + lead) * k) / 1000, Math.min(1.4, power));
       }
       const first = m.hits.find(([, p]) => p >= .8) || m.hits[0];
-      return Math.round(first[0] * k);
+      return Math.round((first[0] + lead) * k);
     }
   };
 })();

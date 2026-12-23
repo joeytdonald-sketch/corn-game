@@ -15,6 +15,13 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.185.4: Oakheart's roots crawl, Seraphine chants, Darius leaves a cut
+
+- **Oakheart: the roots crawl first.** Before his painted vines burst up, gnarled roots tear along the ground from him to the target. They crack the earth and throw up dirt as they go, and the ground swells under the target just before the vines. New crawl sound: a deep rumble of earth, creaking wood and crackling dirt. His vine-burst sound is unchanged.
+- **Seraphine: a holy chant, then the beam.** She chants first, for about three quarters of a second. A halo crowns her, golden runes circle and rise, soft rays fall on her and light gathers in her staff. Then the beam comes down. A choir sings two swelling chords with a bell before the beam's sound.
+- **Darius: a sword slicing air, then a lingering cut.** A sharp rising swish of the blade comes right before each blow. Each blow leaves a glowing golden cut across the target that hangs in the air after the arc has faded. The cut shimmers, sheds embers, then narrows and fades over about 1.5 seconds, with a faint ringing of steel.
+
 ## v0.185.3: Thalassa's strike is more watery
 
 - **Thalassa's trident wave is wetter.** The painted wave sheds a wake of drops as it flies. As it lands, a curtain of spray is thrown up and crashes down in a great splash, foam rings spread from the impact and water runs down the target's portrait.
