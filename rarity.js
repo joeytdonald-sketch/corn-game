@@ -8,7 +8,7 @@
 //   (living-card.js), with the full ornamented frame.
 (() => {
   "use strict";
-  const VERSION = "0.186.10";
+  const VERSION = "0.186.11";
   const TIERS = ["common", "renowned", "fabled", "legendary"];
   const NAMES = { common: "Common", renowned: "Renowned", fabled: "Fabled", legendary: "Legendary" };
   const map = Object.create(null);

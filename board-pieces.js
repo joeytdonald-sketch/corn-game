@@ -433,7 +433,7 @@
     // v0.153: equipped Artifacts down the right edge, like the statuses on the left.
     const gear = (unit.artifacts || []).filter(Boolean);
     gear.slice(0, 3).forEach((name, i) => {
-      const card = Object.values(window.CARD_DB || {}).find((cd) => cd && cd.type === "Artifact" && cd.name === name);
+      const card = artifactByName(name);
       const p = at(c.r + 7, -16 + i * 15);
       const g = el("g", { class: "bp-piece bp-status bp-gear", transform: upright(p.x, p.y, angle) }, token);
       el("circle", { cx: p.x, cy: p.y, r: 7, stroke: "#f2c14e" }, g);
@@ -459,6 +459,18 @@
       t.textContent = label;
       el("title", {}, g).textContent = `Buffed by allies:\n${buffs.list.map((b) => `${b.from}: ${window.CornBuffs.describe(b)}`).join("\n")}`;
     }
+  }
+
+  // v0.186.11: Artifact cards by name, built once (was a scan of every card per badge per render).
+  // Rebuilt when cards are added (Harvest Run forges enchanted Artifacts mid-run).
+  let artifactNames = null, artifactCount = -1;
+  function artifactByName(name) {
+    const n = window.CARD_DB ? Object.keys(window.CARD_DB).length : 0;
+    if (window.CARD_DB && n !== artifactCount) {
+      artifactCount = n; artifactNames = new Map();
+      for (const cd of Object.values(window.CARD_DB)) if (cd && cd.type === "Artifact" && !artifactNames.has(cd.name)) artifactNames.set(cd.name, cd);
+    }
+    return artifactNames?.get(name) || null;
   }
 
   function decorate() {

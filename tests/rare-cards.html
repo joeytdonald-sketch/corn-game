@@ -48,7 +48,7 @@
 <body>
   <h1>Animated rare cards: test</h1>
   <p class="note">Three styles for the higher rarities, shown on Leaders and Saga cards as stand-ins until cards have
-    rarities. Hover a card in B or C: it tilts toward the pointer. All of it is drawn by the browser (no video files), so it
+    rarities. Hover a card in B or C: it tilts toward the pointer. A, B and C are drawn by the browser (no video files), so they
     adds almost nothing to the download, and it stops for players who turn off motion.</p>
 
   <h2>Plain (Common, for comparison)</h2>
@@ -60,7 +60,33 @@
   <h2>C · Mythic: living art plus a glowing frame in the faction colour</h2>
   <div class="row" data-style="c"></div>
 
+  <h2>D · Midjourney video: the painting itself moves (a 5-second loop, about 210 KB a card)</h2>
+  <p class="note">Low-motion looping videos made in Midjourney from the card paintings, one video each. 25 stills per card,
+    crossfaded at 5 a second, then the C frame on top. Compare with B and C: this is real motion, but each card costs a video
+    and about 200 KB more to download, so it would suit only the rarest cards.</p>
+  <div class="row" id="rowD"></div>
+
   <script>
+    const VID = [
+      { name: "Thunderbird Matriarch", kind: "Sylphs · Legendary", sheet: "../assets/art/cards_anim/sylph_thunderbird_matriarch.webp", art: "../assets/art/sylphs/sylph_thunderbird_matriarch.webp", c: "#a9c8ff" },
+      { name: "Elder of the Pyre", kind: "Daemons · Legendary", sheet: "../assets/art/cards_anim/daemon_elder_of_the_pyre.webp", art: "../assets/art/daemons/daemon_elder_of_the_pyre.webp", c: "#ff6a3a" },
+      { name: "Ancient Kraken", kind: "Nereids · Legendary", sheet: "../assets/art/cards_anim/nereid_ancient_kraken.webp", art: "../assets/art/nereids/nereid_ancient_kraken.webp", c: "#5fd6e0" }
+    ];
+    document.getElementById("rowD").innerHTML = VID.map((c) => `<div class="card c" style="--c:${c.c}">
+      <img class="art" src="${c.art}" alt=""><canvas class="vid" width="210" height="300" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div class="sheen"></div>
+      <div class="name"><small>${c.kind}</small>${c.name}</div></div>`).join("");
+    const vids = VID.map((c, i) => { const im = new Image(); im.src = c.sheet; return { im, g: document.querySelectorAll("#rowD canvas.vid")[i].getContext("2d") }; });
+    function vidFrame(t) {
+      const f = (t / 200) % 25, a = Math.floor(f), b = (a + 1) % 25, k = f - a;
+      for (const v of vids) {
+        if (!v.im.complete || !v.im.naturalWidth) continue;
+        const cell = (n) => [(n % 5) * 210, Math.floor(n / 5) * 315, 210, 315];
+        v.g.globalAlpha = 1; v.g.drawImage(v.im, ...cell(a), 0, -6, 210, 315);
+        v.g.globalAlpha = k; v.g.drawImage(v.im, ...cell(b), 0, -6, 210, 315);
+      }
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(vidFrame);
+    }
+    requestAnimationFrame(vidFrame);
     const CARDS = [
       { name: "Emperor Darius", kind: "Humanum Leader", art: "../assets/art/leaders/humanum_darius.webp", c: "#e7c76a", mote: "spark" },
       { name: "The Burning Pact", kind: "Daemons Saga", art: "../assets/art/daemons/daemon_the_burning_pact.webp", c: "#ff6a3a", mote: "ember" },
@@ -68,7 +94,7 @@
       { name: "Heaven's Wrath", kind: "Sylphs Saga", art: "../assets/art/sylphs/sylph_heavens_wrath.webp", c: "#a9c8ff", mote: "spark" },
       { name: "Call of the Old God", kind: "Nereids Saga", art: "../assets/art/nereids/nereid_call_of_the_old_god.webp", c: "#5fd6e0", mote: "bubble" }
     ];
-    for (const row of document.querySelectorAll(".row")) {
+    for (const row of document.querySelectorAll(".row:not(#rowD)")) {
       const st = row.dataset.style;
       row.innerHTML = CARDS.map((c) => `<div class="card ${st}" style="--c:${c.c}" data-mote="${c.mote}">
         <img class="art" src="${c.art}" alt="">${st === "a" ? '<div class="fx"></div>' : ""}${st ? '<div class="sheen"></div>' : ""}${st === "b" || st === "c" ? "<canvas></canvas>" : ""}

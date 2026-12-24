@@ -26,6 +26,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.186.11: rare cards that move (test)
+- tests/rare-cards.html gains row D: three Legendary cards (Thunderbird Matriarch, Elder of the Pyre, Ancient Kraken) whose paintings move, from one low-motion looping Midjourney video each, kept as a 25-still sheet (about 210 KB a card) and crossfaded. Test page only; nothing in the game uses them yet.
+- Faster board redraws with equipped Artifacts: each badge looked up its card by scanning every card on every redraw; now a name table is built once (and rebuilt when the Harvest Run forges a new Artifact).
+
 ## v0.186.10: the Harvest Mother's defeat as a video
 - Her defeat now plays a Midjourney video: the cracked Mask glows through the three blows, light bursts out of the broken eye, a shard flies, and the camera settles close on the Mask as VICTORY lands. It runs on the close-up's own clock (45 stills, crossfaded), so it is skipped and timed like before; the two paintings stay as the fallback while the stills load.
 - tests/defeat.html plays A (video) and B (paintings) side by side to compare.
