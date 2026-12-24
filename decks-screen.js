@@ -416,6 +416,7 @@
         ${kw ? `<ul class="pv-kw">${kw}</ul>` : ""}
         ${summonRows(c)}
         ${c.flavour ? `<div class="pv-flavour">“${esc(c.flavour)}”</div>` : ""}
+        ${window.CornSagaPreview?.button(c) || ""}
       </div>
     </div>`;
   }

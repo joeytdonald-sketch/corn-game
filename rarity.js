@@ -8,7 +8,7 @@
 //   (living-card.js), with the full ornamented frame.
 (() => {
   "use strict";
-  const VERSION = "0.187.4";
+  const VERSION = "0.187.5";
   const TIERS = ["common", "renowned", "fabled", "legendary"];
   const NAMES = { common: "Common", renowned: "Renowned", fabled: "Fabled", legendary: "Legendary" };
   const map = Object.create(null);
@@ -108,5 +108,65 @@
     .rar-label.renowned { color: #d7dde6; } .rar-label.fabled { color: #ffd870; } .rar-label.legendary { color: var(--rc, #ffd870); }`;
   document.head.appendChild(css);
 
-  window.CornRarity = { version: VERSION, TIERS, NAMES, of, name: (id) => NAMES[of(id)], scan: queue };
+  // v0.187.4: hovering a rarity name (or a frame's gem or crest) shows the ladder: all four tiers from most
+  // common to rarest, the card's own marked, with how many cards hold each.
+  const counts = () => {
+    const n = { common: 0, renowned: 0, fabled: 0, legendary: 0 };
+    for (const id of Object.keys(window.CARD_DB || {})) { const c = CARD_DB[id]; if (c && !c.token && c.type !== "Leader" && !id.startsWith("hr_")) n[of(id)] += 1; }
+    return n;
+  };
+  const RANK_WORD = ["the most common", "2nd of 4", "3rd of 4", "the rarest"];
+  function ladder(tier) {
+    const n = counts(), i = TIERS.indexOf(tier);
+    const rows = TIERS.slice().reverse().map((t) =>
+      `<li class="${t === tier ? "on" : ""}"><span class="rar-label ${t}">${NAMES[t]}</span><b>${n[t]} cards</b></li>`).join("");
+    return `<div class="rl-head">${NAMES[tier]}: ${RANK_WORD[i]} tier</div><ol>${rows}</ol><div class="rl-foot">Rarity is how hard a card is to find. It changes nothing in play.</div>`;
+  }
+  const tierOf = (el) => {
+    const r = el.closest(".rar-label, .rar-gem, .rar-medal, .vc-rarity, [data-rar-tier]");
+    if (!r) return null;
+    if (r.dataset.rarTier) return { el: r, tier: r.dataset.rarTier };
+    if (r.matches(".rar-gem, .rar-medal")) { const card = r.closest("[data-rar]"); return card ? { el: r, tier: card.dataset.rar.split(":")[0] } : null; }
+    const t = TIERS.find((x) => r.classList.contains(x)) || TIERS.find((x) => r.textContent.trim().toLowerCase() === x);
+    return t ? { el: r, tier: t } : null;
+  };
+  let tip = null, tipFor = null;
+  const hideTip = () => { tip?.remove(); tip = null; tipFor = null; };
+  addEventListener("pointerover", (e) => {
+    const hit = e.target instanceof Element && !e.target.closest("#rarLadder") ? tierOf(e.target) : null;
+    if (!hit) { if (tip && !(e.target instanceof Element && e.target.closest("#rarLadder"))) hideTip(); return; }
+    if (tipFor === hit.el) return;
+    hideTip();
+    tipFor = hit.el;
+    hit.el.removeAttribute("title");
+    tip = document.createElement("div");
+    tip.id = "rarLadder";
+    tip.setAttribute("role", "tooltip");
+    tip.innerHTML = ladder(hit.tier);
+    document.body.appendChild(tip);
+    const r = hit.el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = `${Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2))}px`;
+    tip.style.top = `${r.bottom + 6 + h < innerHeight ? r.bottom + 6 : Math.max(6, r.top - h - 6)}px`;
+  }, true);
+  addEventListener("scroll", hideTip, true);
+  addEventListener("pointerdown", (e) => { if (!(e.target instanceof Element && tierOf(e.target))) hideTip(); }, true);
+  const ladderCss = document.createElement("style");
+  ladderCss.id = "rarLadderCss";
+  ladderCss.textContent = `
+    .rar-label, .vc-rarity { cursor: help; }
+    .rar-trim .rar-gem, .rar-trim .rar-medal { pointer-events: auto; cursor: help; }
+    #rarLadder { position: fixed; z-index: 99999; min-width: 200px; max-width: 260px; padding: 9px 11px 8px; border-radius: 10px; pointer-events: none;
+      background: linear-gradient(#2a2216, #17120b); border: 1px solid #8a6d3b; box-shadow: 0 6px 18px rgba(0,0,0,.6); color: #efe3c4;
+      font: 12px/1.35 system-ui, sans-serif; }
+    #rarLadder .rl-head { font-weight: 700; margin-bottom: 6px; }
+    #rarLadder ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+    #rarLadder li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 3px 7px; border-radius: 6px; opacity: .62; }
+    #rarLadder li.on { opacity: 1; background: rgba(255,216,112,.14); box-shadow: inset 0 0 0 1px rgba(255,216,112,.45); }
+    #rarLadder li.on::before { content: "▶"; font-size: 9px; color: #ffd870; margin-right: -4px; }
+    #rarLadder li b { font-weight: 500; font-size: 11px; color: #cdbf9d; }
+    #rarLadder .rar-label.common { color: #c9c1ad; }
+    #rarLadder .rl-foot { margin-top: 6px; font-size: 10.5px; color: #b8aa88; }`;
+  document.head.appendChild(ladderCss);
+
+  window.CornRarity = { version: VERSION, TIERS, NAMES, of, name: (id) => NAMES[of(id)], scan: queue, ladder };
 })();

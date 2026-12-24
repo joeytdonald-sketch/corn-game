@@ -394,7 +394,7 @@
     return `<div class="bs-preview-label"><span>Card preview</span><span>${esc(src.label)}</span></div>
       <div class="bs-art">${art ? `<img src="${esc(art)}" alt=""${fallback}>` : ""}${card.cost != null ? `<div class="bs-cost" title="Mana cost">${esc(card.cost)}</div>` : ""}</div>
       <div class="bs-body">
-        <div><div class="bs-name">${esc(card.name)}</div><div class="bs-type">${esc([card.faction, card.type].filter(Boolean).join(" "))}${card.rarity ? ` · ${esc(card.rarity)}` : ""}</div></div>
+        <div><div class="bs-name">${esc(card.name)}</div><div class="bs-type">${esc([card.faction, card.type].filter(Boolean).join(" "))}${card.rarity ? ` · <span class="rar-label ${esc(card.rarity)}">${esc(window.CornRarity?.NAMES?.[card.rarity] || card.rarity)}</span>` : ""}</div></div>
         ${statsHtml}
         ${debuffs}
         ${chips ? `<div class="bs-chips">${chips}</div>` : ""}

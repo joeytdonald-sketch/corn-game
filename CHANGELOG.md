@@ -26,6 +26,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.5: watch a Saga from the deckbuilder; the rarity ladder
+- Deckbuilder: a Saga card's panel has "▶ Watch it on the board". It opens a window with a small staged board where the card's Leader casts it, with the Saga's full board effect and close-up (even if motion or spell close-ups are off in Settings; those stay off in your games). Replay plays it again; Close or Esc shuts it. All 11 Sagas.
+- Hovering a rarity name (the deckbuilder's card panel, Harvest Run cards, the board's side panel) or a card frame's gem or crest shows the rarity ladder: Legendary, Fabled, Renowned, Common from rarest down, with the card's own tier marked and how many cards hold each (23, 60, 113, 179).
+
 ## v0.187.4: the Harvest Mother speaks, and shows every Mask
 - Before her fight the Harvest Mother speaks to your Leader by name, over her portrait: two short slides, then "Face her" starts the fight (solo runs; co-op goes straight in).
 - Mask of Growth (her heal) is now last in her order: fire, flood, shields, gale, sand, growth. Early in the fight she had rarely been hurt, so Growth did nothing.
