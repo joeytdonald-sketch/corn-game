@@ -26,6 +26,11 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.186.12: a faster Harvest Run
+- Harvest Run fights redraw about 44% faster (25.7 ms to 14.5 ms with 27 Units on the board). The Run's info box rewrote itself and measured the Leader banner inside every redraw, forcing a full page layout each time; it now changes only when its text does and is placed once per frame. The board's tile painter also skips tiles it has already painted.
+- Sims and the Harvest Run auto-play keep running in a page nobody is watching (they yielded through timers, which the browser slows to about one a minute there).
+- tests/harvest.html: a flow mode (CornHarvestSim({ ..., flow: true })) starts the run with 99 Health and wins any fight the bots lose or stall, so a test run reaches the later acts, the boss and the ending.
+
 ## v0.186.11: rare cards that move (test)
 - tests/rare-cards.html gains row D: three Legendary cards (Thunderbird Matriarch, Elder of the Pyre, Ancient Kraken) whose paintings move, from one low-motion looping Midjourney video each, kept as a 25-still sheet (about 210 KB a card) and crossfaded. Test page only; nothing in the game uses them yet.
 - Faster board redraws with equipped Artifacts: each badge looked up its card by scanning every card on every redraw; now a name table is built once (and rebuilt when the Harvest Run forges a new Artifact).

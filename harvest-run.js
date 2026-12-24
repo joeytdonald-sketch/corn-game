@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.11";
+  const VERSION = "0.186.12";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2202,12 +2202,22 @@
     }
     el.hidden = false;
     const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
-    el.innerHTML = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
-    placeHud(el);
+    // v0.186.11 (lag): rewrite only when the text changes, and place the box once per frame after the
+    // browser's own layout. It used to measure the Leader banner inside every render, forcing a full
+    // layout each time (about a third of a render in a Harvest Run fight).
+    const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
+    if (el.__hrHtml !== html) { el.innerHTML = html; el.__hrHtml = html; }
+    queuePlaceHud(el);
   }
 
   // v0.173: on wide screens the box sits just under the enemy Leader's banner (top right) instead of
   // over it; narrow screens keep the centred strip from the stylesheet.
+  let hudQueued = false;
+  function queuePlaceHud(el) {
+    if (hudQueued) return;
+    hudQueued = true;
+    requestAnimationFrame(() => { hudQueued = false; if (!el.hidden) placeHud(el); });
+  }
   function placeHud(el) {
     if (innerWidth <= 900) { el.style.top = el.style.right = ""; return; }
     const banners = [...document.querySelectorAll("#leaderBanners .lb-banner.right, .lb-col.lb-right .lb-banner")];

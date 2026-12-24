@@ -5,7 +5,7 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.186.11";
+  const VERSION = "0.186.12";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },

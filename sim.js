@@ -40,7 +40,12 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  // v0.186.11: yield through a MessageChannel, not setTimeout: a page nobody is looking at gets its
+  // chained timers throttled to about one a minute, which stalled long unattended runs.
+  const tickChannel = new MessageChannel();
+  const tickWaiters = [];
+  tickChannel.port1.onmessage = () => { const r = tickWaiters.shift(); if (r) r(); };
+  const tick = () => new Promise((resolve) => { tickWaiters.push(resolve); tickChannel.port2.postMessage(0); });
 
   // ---- page patching while a run is in progress ----------------------------
 

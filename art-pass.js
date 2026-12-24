@@ -105,12 +105,16 @@
     if (!svg) return;
     for (const image of svg.querySelectorAll("image")) {
       const href = image.getAttribute("href") || image.getAttribute("xlink:href") || "";
+      // v0.186.11: the ground is kept between renders; skip tiles already painted (or not tiles).
+      const seen = `${href}|${image.dataset.terrain || ""}`;
+      if (image.__apSeen === seen) continue;
       const match = href.match(/tile_terrain_(\w+)\.png/);
       const terrain = image.dataset.terrain || (match && TERRAIN_FROM_FILE[match[1]]);
-      if (!terrain || (!match && !href.startsWith("data:image/svg"))) continue;
+      if (!terrain || (!match && !href.startsWith("data:image/svg"))) { image.__apSeen = seen; continue; }
       const key = image.dataset.hex || image.closest("pattern")?.id || "";
       const uri = textureFor(terrain, key);
       if (uri && href !== uri) image.setAttribute("href", uri);
+      image.__apSeen = `${uri || href}|${image.dataset.terrain || ""}`;
     }
   }
 

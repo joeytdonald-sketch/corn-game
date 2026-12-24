@@ -7,7 +7,10 @@ window.CornHarvestSim = async function (opts) {
   const HR = window.CornHarvestRun;
   const log = []; const fights = []; const errors = [];
   const note = (t) => log.push(t);
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // wait(0) yields through a MessageChannel: an unwatched page throttles chained timers to ~1 a minute.
+  const ch = new MessageChannel(), waiters = [];
+  ch.port1.onmessage = () => { const r = waiters.shift(); if (r) r(); };
+  const wait = (ms) => new Promise((r) => { if (ms > 0) setTimeout(r, ms); else { waiters.push(r); ch.port2.postMessage(0); } });
   const ov = () => document.getElementById("hrOverlay") || document.querySelector(".hr-overlay, #harvestRunOverlay");
   const click = (sel) => { const b = [...document.querySelectorAll(sel)].find((x) => !x.disabled && x.offsetParent !== null) || document.querySelector(sel); if (b) { b.click(); return true; } return false; };
   // A human would just hit the enemy next to them; the planner sometimes won't trade (sim only).
@@ -35,6 +38,10 @@ window.CornHarvestSim = async function (opts) {
   document.getElementById("titleScreen")?.remove();
   HR.open();
   HR.newRun({ faction: opts.faction, leader: opts.leader, seed: opts.seed });
+  // opts.flow (v0.186.11): a flow check, not a game. The bots can't play objectives, so every run used
+  // to end in act 1. In flow mode the player starts with 99 Health and wins any fight the bots lose or
+  // stall, so the run reaches the later acts, the shop, events, the boss and the ending.
+  if (opts.flow && HR.run) { HR.run.maxHp = 99; HR.run.hp = 99; note("flow mode: 99 Health, the player wins every fight"); }
   let guard = 0;
   while (guard++ < 600) {
     const run = HR.run;
@@ -76,6 +83,10 @@ window.CornHarvestSim = async function (opts) {
         CornPlanner.seatOverride = { ...(CornPlanner.seatOverride || {}), P1: { level: "normal", personality: ["rout", "boss", "hunt"].includes(hr.objective) ? "rusher" : "warden" } };
         v058BotSeats = () => ["P1", "P2"];
         let quiet = 0, lastSig = "", lastTurn = state.turnNumber;
+        if (opts.flow) {
+          let wv = state.winner || null;
+          Object.defineProperty(state, "winner", { configurable: true, enumerable: true, get: () => wv, set: (v) => { if (v && v !== "P1") f.flowWon = true; wv = v && v !== "P1" ? "P1" : v; } });
+        }
         V058_PLAYTEST_BOT.delayMs = 1e9;
         while (!state.winner && f.steps < 4000 && state.turnNumber <= 40) {
           if (v058BotState.timer) { clearTimeout(v058BotState.timer); v058BotState.timer = null; }
@@ -86,6 +97,7 @@ window.CornHarvestSim = async function (opts) {
             if (quiet >= 2 && state.activePlayer === "P1") f.pressed = (f.pressed || 0) + press(); }
           if (state.activePlayer !== before || f.steps % 15 === 0) { try { render(); } catch (e) { errors.push("render: " + e.message); } await wait(0); }
         }
+        if (opts.flow && !state.winner) { f.flowWon = true; state.winner = "P1"; }
         v058BotSeats = savedSeats; V058_PLAYTEST_BOT.delayMs = savedDelay;
         if (v058BotState.timer) { clearTimeout(v058BotState.timer); v058BotState.timer = null; }
         try { render(); } catch {}
@@ -95,7 +107,8 @@ window.CornHarvestSim = async function (opts) {
         f.ms = Math.round(performance.now() - t0);
         fights.push(f);
         if (!state.winner) { note(`fight stalled at turn ${state.turnNumber}: ` + state.units.filter((u) => u.alive && u.owner === "P2").map((u) => u.cardId).join(" ")); break; }
-        for (let i = 0; i < 60 && HR.run?.screen === "fight"; i++) await wait(100); // the game's own 1.6 s finish
+        // The game's own 1.6 s finish (its timer may run late in an unwatched page: allow up to 90 s).
+        for (const t1 = performance.now(); HR.run?.screen === "fight" && performance.now() - t1 < 90000;) await wait(0);
       }
       else { note(`unknown screen ${s}`); break; }
     } catch (e) { errors.push(`${s}: ${e.message}`); note(`error on ${s}: ${e.message}`); break; }
