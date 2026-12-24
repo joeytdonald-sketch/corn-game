@@ -85,11 +85,14 @@ window.CornHarvestSim = async function (opts) {
         let quiet = 0, lastSig = "", lastTurn = state.turnNumber;
         if (opts.flow) {
           let wv = state.winner || null;
-          Object.defineProperty(state, "winner", { configurable: true, enumerable: true, get: () => wv, set: (v) => { if (v && v !== "P1") f.flowWon = true; wv = v && v !== "P1" ? "P1" : v; } });
+          Object.defineProperty(state, "winner", { configurable: true, enumerable: true, get: () => wv, set: (v) => { if (v && v !== "P1") { f.flowWon = true; f.flowWhy = `${v} on turn ${state.turnNumber}: ${(state.log || []).slice(-4).join(" / ")} @ ${String(new Error().stack).split("\n").slice(2, 6).map((x) => x.trim().replace(/https?:\/\/[^/]+\//, "")).join(" | ")}`; (window.__flowWhy = window.__flowWhy || []).push(`${opts.leader} act ${hr.act} ${hr.kind}/${hr.objective}: ${f.flowWhy}`); } wv = v && v !== "P1" ? "P1" : v; } });
         }
         V058_PLAYTEST_BOT.delayMs = 1e9;
         while (!state.winner && f.steps < 4000 && state.turnNumber <= 40) {
           if (v058BotState.timer) { clearTimeout(v058BotState.timer); v058BotState.timer = null; }
+          // The Harvest Mother holds her Units while her Mask is announced (saga-board.js holdBot): wait
+          // for it instead of spending steps (in an unwatched page it barely animates; give up after 20 s).
+          if (window.CornSagaBoard?.busy?.()) { const tw = performance.now(); while (window.CornSagaBoard.busy() && performance.now() - tw < 20000) await wait(50); if (window.CornSagaBoard.busy()) { try { window.CornSagaBoard.skip?.(); } catch {} } }
           const before = state.activePlayer;
           try { v058RunBotStep(); } catch (e) { f.errors++; errors.push(`${hr.kind} ${hr.objective}: ${e.message}`); try { endTurn(); } catch {} }
           f.steps++;

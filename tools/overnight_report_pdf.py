@@ -1,7 +1,7 @@
 """Overnight report PDF (24 Dec 2026): what was built, the balance sim, the Harvest Run soak, speed, and the
 decisions waiting. Needs reportlab and Pillow:
     tools/.venv/bin/python tools/overnight_report_pdf.py . docs/overnight_report_2026-12-24.pdf
-Reads docs/balance_sim_v0.186.10.json (the 120 sim games) and docs/harvest_soak_v0.186.11.json."""
+Reads docs/balance_sim_v0.186.10.json (the 120 sim games) and docs/harvest_soak_v0.186.12.json."""
 import collections
 import io
 import json
@@ -91,7 +91,7 @@ def table(rows, widths, head=True, style=()):
 
 # ---- data ----------------------------------------------------------------------------------------
 games = json.load(open(REPO / "docs" / "balance_sim_v0.186.10.json"))
-soak = json.load(open(REPO / "docs" / "harvest_soak_v0.186.11.json"))
+soak = json.load(open(REPO / "docs" / "harvest_soak_v0.186.12.json"))
 F = ["Humanum", "Elphin", "Daemons", "Sylphs", "Duneborn", "Nereids"]
 LEADER_NAMES = {"humanum_darius": "Emperor Darius", "humanum_seraphine": "Seraphine", "elphin_nyxa": "Nyxa",
                 "elphin_oakheart": "Oakheart", "daemon_malgrith": "Malgrith", "daemon_karzul": "Karzul",
@@ -123,12 +123,12 @@ ci = lambda a, b: 196 * math.sqrt((a / b) * (1 - a / b) / b) if b else 0
 story = []
 story += [Spacer(1, BAND - 8 * mm)]
 
-story += [P("Good morning. Everything on the night's list is done and pushed to both branches (up to v0.186.11). "
+story += [P("Good morning. Everything on the night's list is done and pushed to both branches (up to v0.186.12). "
             "<b>Nothing was deployed</b>: corngame.dev is still on v0.186.4. The rest of this report is what changed, "
             "what the sims found, and the calls that are yours to make.")]
 story += [Paragraph("At a glance", h2)]
 story += bullets([
-    "<b>Harvest Mother's defeat is a Midjourney video now</b> (crack, light, the shard bursts away); the two paintings stay as a fallback. Compare A/B on <i>tests/defeat.html</i>.",
+    "<b>Harvest Mother's defeat is a Midjourney video now</b> (crack, light, the shard bursts away); the two paintings stay as a fallback. Compare A/B on <i>tests/defeat.html</i> (how to open the test pages: page 4).",
     "<b>Big spells have board effects</b>: Conflagration, Wrath of the Wildwood, Judgement of Dawn, Great Sandstorm and Storm Front. One click each on <i>tests/spells.html</i>.",
     "<b>Animated rare cards, row D</b>: three Legendary cards whose paintings really move (one low-motion looping video each). See <i>tests/rare-cards.html</i>.",
     "<b>Speed</b>: a Harvest Run board redraw is about 44% faster (25.7 ms to 14.5 ms with a busy board). The main cause was the Run's own info box forcing a full page layout on every redraw.",
@@ -138,32 +138,22 @@ story += bullets([
     "<b>Patch notes</b> (v0.158.7 to v0.186.9) are in <i>docs/patch_notes_v0.186.9.pdf</i>.",
 ])
 
-story += [Paragraph("How to preview", h2)]
-story += [P("Run the local server from the project folder, then open the pages:")]
-story += [table([
-    [P("<font face='Courier'>python3 -m http.server 5180</font>", cell), P("then open http://127.0.0.1:5180/...", cell)],
-    [P("<b>tests/defeat.html</b>", cell), P("The Harvest Mother's defeat. A: the new video. B: the two paintings.", cell)],
-    [P("<b>tests/spells.html</b>", cell), P("Every Finisher and big spell on the board, one click each. The five new ones are marked (new).", cell)],
-    [P("<b>tests/rare-cards.html</b>", cell), P("Rows A to C (drawn by the browser) and the new row D (Midjourney video).", cell)],
-    [P("<b>tests/harvest.html</b>", cell), P("Harvest Run auto-play. New: <font face='Courier'>flow: true</font> plays a run through to the end.", cell)],
-], [62 * mm, W - 2 * MARGIN - 62 * mm], head=False))]
-
 # images row: defeat video still + three rare cards
 row_imgs = []
 crack = Image.open(ART / "harvest/crack_video/f30.webp")
-row_imgs.append(RLImage(jpeg(crop_to(crack, 832, 464)), width=78 * mm, height=78 * mm * 464 / 832))
+row_imgs.append(RLImage(jpeg(crop_to(crack, 832, 464)), width=60 * mm, height=60 * mm * 464 / 832))
 for name in ["sylph_thunderbird_matriarch", "daemon_elder_of_the_pyre", "nereid_ancient_kraken"]:
     sheet = Image.open(ART / f"cards_anim/{name}.webp")
     fr = sheet.crop((210 * 2, 315 * 2, 210 * 3, 315 * 3))  # still 12 of 25
-    row_imgs.append(RLImage(jpeg(fr), width=28 * mm, height=28 * mm * 315 / 210))
+    row_imgs.append(RLImage(jpeg(fr), width=22.5 * mm, height=22.5 * mm * 315 / 210))
 caps = [P("Defeat video, mid-burst", cap), P("Thunderbird Matriarch", cap), P("Elder of the Pyre", cap), P("Ancient Kraken", cap)]
-it = Table([row_imgs, caps], colWidths=[82 * mm, 31 * mm, 31 * mm, 31 * mm])
+it = Table([row_imgs, caps], colWidths=[64 * mm, 26 * mm, 26 * mm, 26 * mm])
 it.setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "BOTTOM")]))
-story += [Spacer(1, 5), it]
+story += [Spacer(1, 3), it]
 
 story += [Paragraph("Decisions for you", h2)]
 story += bullets([
-    "<b>Deploy?</b> v0.186.5 to v0.186.11 are pushed but not live (list on page 4). Say the word and I'll deploy.",
+    "<b>Deploy?</b> v0.186.5 to v0.186.12 are pushed but not live (list on page 4). Say the word and I'll deploy.",
     "<b>Defeat: video or paintings?</b> The video is the default now (about 1.7 MB, loaded only when the boss fight starts).",
     "<b>Rare cards: is row D worth it?</b> Each card costs one Midjourney video and about 210 KB. It would suit Legendary cards only, with A, B or C for the rest.",
     "<b>Balance</b> (page 2): the sim points at Nereids, Duneborn and the Sylphs v Humanum matchup. Bot results, so worth a look rather than a change.",
@@ -221,9 +211,9 @@ story += [Spacer(1, 3), P(f"Seat: the first player won {pct(*seat):.0f}% (so the
 
 story += [Paragraph("Points worth a look (not changes)", h3)]
 story += bullets([
-    "<b>Nereids are the weakest faction (26%) and Ondine the weakest Leader (13%).</b> Nereids made no Leader kills in 40 games and lost their own Leader 9 times, the most of any faction. They also lose 6% to Humanum and 6% to Elphin. Their plan (water, slow tempo) may be hard for the bot, but a gap this size is worth a human test game or two, starting with Ondine.",
+    "<b>Nereids are the weakest faction (26%) and Ondine the weakest Leader (13%).</b> Nereids made no Leader kills in 40 games and lost their own Leader 9 times, the most of any faction. They win only 6% against Humanum and against Elphin. Their plan (water, slow tempo) may be hard for the bot, but a gap this size is worth a human test game or two, starting with Ondine.",
     "<b>Duneborn are low too (39%)</b>, with no Leader kills made, and 12% against Humanum. The faction is new (v0.160), so this is the first wide check of it.",
-    "<b>Sylphs beat Humanum 15 times in 16 (94%)</b>, while Humanum beats Elphin, Duneborn and Nereids 81 to 94%. That looks like flyers getting past a ground wall, a rock-paper-scissors shape rather than one faction being too strong. Worth checking that Humanum has an answer to Flying (Ranged, Reach or spells).",
+    "<b>Sylphs score 94% against Humanum</b>, while Humanum beats Elphin, Duneborn and Nereids 81 to 94%. That looks like flyers getting past a ground wall, a rock-paper-scissors shape rather than one faction being too strong. Worth checking that Humanum has an answer to Flying (Ranged, Reach or spells).",
     "<b>Malgrith (70%), Seraphine and Nyxa (65%) are the strongest Leaders.</b> Within normal noise for 20 games, so only flagged.",
     f"<b>Most games ({capped} of {N}) hit the 30-turn cap.</b> That is mostly the bot not pressing for the kill (the Planner bot review on 22 Dec said the same), but it is worth watching whether human games also run long.",
     "<b>The second seat won slightly more (56%)</b>, mostly on the watery map (first player 35%). Small samples; no action.",
@@ -274,7 +264,7 @@ story += bullets([
 story += [PageBreak()]
 
 # ---- deploy list ----------------------------------------------------------------------------------
-story += [Paragraph("Waiting to deploy: v0.186.5 to v0.186.11", h2)]
+story += [Paragraph("Waiting to deploy: v0.186.5 to v0.186.12", h2)]
 story += [table([
     [P("Version", cell_b), P("What", cell_b)],
     [P("v0.186.5", cell), P("The Harvest Mother announces each Mask (banner, the Mask rising, board effects, sounds); Fire Mask burns near a deployed Unit.", cell)],
@@ -283,11 +273,22 @@ story += [table([
     [P("v0.186.8", cell), P("Her Mask cracks but holds, VICTORY is stamped; the run's end screen celebrates (highlights, score line by line, 20 achievements).", cell)],
     [P("v0.186.9", cell), P("Defeat painted in Midjourney; sea-blue Flood Mask; board effects for five more big spells; tests/spells.html.", cell)],
     [P("v0.186.10", cell), P("Defeat as a Midjourney video (paintings as fallback); tests/defeat.html; patch notes PDF.", cell)],
-    [P("v0.186.11", cell), P("Rare-card video test (row D); Harvest Run speed fixes; sims and auto-play keep running unattended; flow mode for the soak.", cell)],
+    [P("v0.186.11", cell), P("Rare-card video test (row D); Artifact badges no longer search every card on each redraw.", cell)],
+    [P("v0.186.12", cell), P("Harvest Run redraws about 44% faster; sims and auto-play keep running unattended; flow mode for the soak.", cell)],
 ], [24 * mm, W - 2 * MARGIN - 24 * mm])]
+story += [Paragraph("How to preview", h2)]
+story += [P("Run the local server from the project folder, then open the pages:")]
+story += [table([
+    [P("<font face='Courier'>python3 -m http.server 5180</font>", cell), P("then open http://127.0.0.1:5180/...", cell)],
+    [P("<b>tests/defeat.html</b>", cell), P("The Harvest Mother's defeat. A: the new video. B: the two paintings.", cell)],
+    [P("<b>tests/spells.html</b>", cell), P("Every Finisher and big spell on the board, one click each. The five new ones are marked (new).", cell)],
+    [P("<b>tests/rare-cards.html</b>", cell), P("Rows A to C (drawn by the browser) and the new row D (Midjourney video).", cell)],
+    [P("<b>tests/harvest.html</b>", cell), P("Harvest Run auto-play. New: <font face='Courier'>flow: true</font> plays a run through to the end.", cell)],
+], [62 * mm, W - 2 * MARGIN - 62 * mm], head=False)]
+
 story += [Spacer(1, 4), P("Midjourney use tonight: the defeat paintings, one defeat video job (two variations) and three card videos at one each (--bs 1), within the Standard plan; nothing bought. One prompt meant as a video came out as an image job by mistake. "
             "Every job is logged in docs/midjourney/jobs.csv.", small)]
-story += [Spacer(1, 4), P("Raw data: docs/balance_sim_v0.186.10.json (120 games) and docs/harvest_soak_v0.186.11.json.", small)]
+story += [Spacer(1, 4), P("Raw data: docs/balance_sim_v0.186.10.json (120 games) and docs/harvest_soak_v0.186.12.json.", small)]
 
 
 # ---- page decoration ------------------------------------------------------------------------------
@@ -315,7 +316,7 @@ def on_first(c, doc):
     c.setFillColor(GOLD_LIGHT); c.setFont("Helvetica-Bold", 9); c.drawString(MARGIN, H - 14 * mm, "THE CORN GAME · OVERNIGHT REPORT")
     c.setFillColor(colors.white); c.setFont("Helvetica-Bold", 24); c.drawString(MARGIN, H - BAND + 22 * mm, "What got done overnight")
     c.setFillColor(colors.HexColor("#f3e7c9")); c.setFont("Helvetica", 11)
-    c.drawString(MARGIN, H - BAND + 14 * mm, "24 December 2026 · v0.186.10 and v0.186.11 · nothing deployed")
+    c.drawString(MARGIN, H - BAND + 14 * mm, "24 December 2026 · v0.186.10 to v0.186.12 · nothing deployed")
     footer(c, doc)
 
 
