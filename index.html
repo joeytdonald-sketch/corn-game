@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <script src="phone-fit.js?v=0.189.2"></script>
-  <title>The Corn Game v0.189.2</title>
+  <script src="phone-fit.js?v=0.189.3"></script>
+  <title>The Corn Game v0.189.3</title>
   <link rel="stylesheet" href="assets/ui_skin/bundle.css?v=da4e6af132" />
   <!-- v0.148.5: a loading screen until every script has run (no flash of the bare layout). -->
   <style>
@@ -68,7 +68,7 @@
       function finish() {
         if (!window.__cornBooting) return;
         window.__cornBooting = false;
-        // v0.189.2: if the setup screen is up, the hidden match is drawn when it closes.
+        // v0.189.3: if the setup screen is up, the hidden match is drawn when it closes.
         var setup = document.getElementById("setupScreen");
         if (setup && !setup.classList.contains("hidden")) {
           window.__cornHoldMatchDraw = true;
@@ -171,7 +171,7 @@
     <header class="topbar">
       <div>
         <h1>🌽 The Corn Game</h1>
-        <p>v0.189.2 · local hotseat, playtest bot and private online rooms</p>
+        <p>v0.189.3 · local hotseat, playtest bot and private online rooms</p>
       </div>
       <div class="turn-box">
         <strong id="turnLabel">Turn</strong>
@@ -189,7 +189,7 @@
             <h2>Start Match</h2>
             <p>Choose factions, leaders, terrain, and starting hand size. The seed makes the board reproducible.</p>
           </div>
-          <span class="setup-version">v0.189.2</span>
+          <span class="setup-version">v0.189.3</span>
         </div>
         <div class="setup-grid">
           <fieldset>
@@ -657,102 +657,102 @@
     </main>
   </div>
 
-  <script src="data/factions.js?v=0.189.2"></script>
-  <script src="data/keywords.js?v=0.189.2"></script>
-  <script src="data/leaders.js?v=0.189.2"></script>
-  <script src="data/decks.js?v=0.189.2"></script>
-  <script src="data/cards.js?v=0.189.2"></script>
-  <script src="data/rarity.js?v=0.189.2"></script>
-  <script src="game.js?v=0.189.2"></script>
-  <script src="multiseat.js?v=0.189.2"></script>
-  <script src="mana-pips.js?v=0.189.2"></script>
-  <script src="board-overlay.js?v=0.189.2"></script>
-  <script src="forest-cover.js?v=0.189.2"></script>
-  <script src="visual-pass.js?v=0.189.2"></script>
-  <script src="layout-board-first.js?v=0.189.2"></script>
-  <script src="board-hud.js?v=0.189.2"></script>
-  <script src="board-pieces.js?v=0.189.2"></script>
-  <script src="board-side-panel.js?v=0.189.2"></script>
-  <script src="art-manifest.js?v=0.189.2"></script>
-  <script src="new-cards.js?v=0.189.2"></script>
-  <script src="daemons.js?v=0.189.2"></script>
-  <script src="leaders.js?v=0.189.2"></script>
-  <script src="card-pool.js?v=0.189.2"></script>
-  <script src="expansion-rules.js?v=0.189.2"></script>
-  <script src="expansion-cards.js?v=0.189.2"></script>
-  <script src="draft.js?v=0.189.2"></script>
-  <script src="sim.js?v=0.189.2"></script>
-  <script src="sylphs.js?v=0.189.2"></script>
-  <script src="ui-polish.js?v=0.189.2"></script>
-  <script src="ui-stone.js?v=0.189.2"></script>
-  <script src="leader-banners.js?v=0.189.2"></script>
-  <script src="zone-markers.js?v=0.189.2"></script>
-  <script src="tile-language.js?v=0.189.2"></script>
-  <script src="combat-forecast.js?v=0.189.2"></script>
-  <script src="target-clicks.js?v=0.189.2"></script>
-  <script src="match-log.js?v=0.189.2"></script>
-  <script src="match-upload.js?v=0.189.2"></script>
-  <script src="sound-motion.js?v=0.189.2"></script>
-  <script src="art-pass.js?v=0.189.2"></script>
-  <script src="art-lookup.js?v=0.189.2"></script>
-  <script src="setup-screen.js?v=0.189.2"></script>
-  <script src="planner-bot.js?v=0.189.2"></script>
-  <script src="multiplayer-client.js?v=0.189.2"></script>
-  <script src="action-feed.js?v=0.189.2"></script>
-  <script src="new-tiles.js?v=0.189.2"></script>
-  <script src="combat-fx.js?v=0.189.2"></script>
-  <script src="leader-strikes.js?v=0.189.2"></script>
-  <script src="leader-video.js?v=0.189.2"></script>
-  <script src="battle-cutin.js?v=0.189.2"></script>
-  <script src="saga-board.js?v=0.189.2"></script>
-  <script src="spell-fx.js?v=0.189.2"></script>
-  <script src="victory.js?v=0.189.2"></script>
-  <script src="hand-pin-version.js?v=0.189.2"></script>
-  <script src="push-preview.js?v=0.189.2"></script>
-  <script src="action-cues.js?v=0.189.2"></script>
-  <script src="mulligan.js?v=0.189.2"></script>
-  <script src="xcost.js?v=0.189.2"></script>
-  <script src="leader-decks.js?v=0.189.2"></script>
-  <script src="finishers.js?v=0.189.2"></script>
-  <script src="hellfire.js?v=0.189.2"></script>
-  <script src="spawn-paths.js?v=0.189.2"></script>
-  <script src="cancel-action.js?v=0.189.2"></script>
-  <script src="leader-presence.js?v=0.189.2"></script>
-  <script src="online-lobby.js?v=0.189.2"></script>
-  <script src="roster-v0152.js?v=0.189.2"></script>
-  <script src="playtest-v0151.js?v=0.189.2"></script>
-  <script src="perf.js?v=0.189.2"></script>
-  <script src="leader-rules-v0152.js?v=0.189.2"></script>
-  <script src="draw-units-v0154.js?v=0.189.2"></script>
-  <script src="decks-v0154.js?v=0.189.2"></script>
-  <script src="living-card.js?v=0.189.2"></script>
-  <script src="rarity.js?v=0.189.2"></script>
-  <script src="decks-screen.js?v=0.189.2"></script>
-  <script src="saga-preview.js?v=0.189.2"></script>
-  <script src="mechanics-v0156.js?v=0.189.2"></script>
-  <script src="series-v0157.js?v=0.189.2"></script>
-  <script src="ability-focus.js?v=0.189.2"></script>
-  <script src="rail-trim.js?v=0.189.2"></script>
-  <script src="playtest-v01587.js?v=0.189.2"></script>
-  <script src="ally-buffs.js?v=0.189.2"></script>
-  <script src="playtest-v01589.js?v=0.189.2"></script>
-  <script src="playtest-v015812.js?v=0.189.2"></script>
-  <script src="removal-v015815.js?v=0.189.2"></script>
-  <script src="duneborn.js?v=0.189.2"></script>
-  <script src="harvest-run.js?v=0.189.2"></script>
-  <script src="harvest-cards.js?v=0.189.2"></script>
-  <script src="harvest-boss-fx.js?v=0.189.2"></script>
-  <script src="match-screens.js?v=0.189.2"></script>
-  <script src="opponents.js?v=0.189.2"></script>
-  <script src="settings.js?v=0.189.2"></script>
-  <script src="replay.js?v=0.189.2"></script>
-  <script src="puzzles.js?v=0.189.2"></script>
-  <script src="spectate.js?v=0.189.2"></script>
-  <script src="phone-layout.js?v=0.189.2"></script>
-  <script src="title-screen.js?v=0.189.2"></script>
-  <script src="tile-art.js?v=0.189.2"></script>
-  <script src="board3d.js?v=0.189.2"></script>
-  <script src="boot-done.js?v=0.189.2"></script>
+  <script src="data/factions.js?v=0.189.3"></script>
+  <script src="data/keywords.js?v=0.189.3"></script>
+  <script src="data/leaders.js?v=0.189.3"></script>
+  <script src="data/decks.js?v=0.189.3"></script>
+  <script src="data/cards.js?v=0.189.3"></script>
+  <script src="data/rarity.js?v=0.189.3"></script>
+  <script src="game.js?v=0.189.3"></script>
+  <script src="multiseat.js?v=0.189.3"></script>
+  <script src="mana-pips.js?v=0.189.3"></script>
+  <script src="board-overlay.js?v=0.189.3"></script>
+  <script src="forest-cover.js?v=0.189.3"></script>
+  <script src="visual-pass.js?v=0.189.3"></script>
+  <script src="layout-board-first.js?v=0.189.3"></script>
+  <script src="board-hud.js?v=0.189.3"></script>
+  <script src="board-pieces.js?v=0.189.3"></script>
+  <script src="board-side-panel.js?v=0.189.3"></script>
+  <script src="art-manifest.js?v=0.189.3"></script>
+  <script src="new-cards.js?v=0.189.3"></script>
+  <script src="daemons.js?v=0.189.3"></script>
+  <script src="leaders.js?v=0.189.3"></script>
+  <script src="card-pool.js?v=0.189.3"></script>
+  <script src="expansion-rules.js?v=0.189.3"></script>
+  <script src="expansion-cards.js?v=0.189.3"></script>
+  <script src="draft.js?v=0.189.3"></script>
+  <script src="sim.js?v=0.189.3"></script>
+  <script src="sylphs.js?v=0.189.3"></script>
+  <script src="ui-polish.js?v=0.189.3"></script>
+  <script src="ui-stone.js?v=0.189.3"></script>
+  <script src="leader-banners.js?v=0.189.3"></script>
+  <script src="zone-markers.js?v=0.189.3"></script>
+  <script src="tile-language.js?v=0.189.3"></script>
+  <script src="combat-forecast.js?v=0.189.3"></script>
+  <script src="target-clicks.js?v=0.189.3"></script>
+  <script src="match-log.js?v=0.189.3"></script>
+  <script src="match-upload.js?v=0.189.3"></script>
+  <script src="sound-motion.js?v=0.189.3"></script>
+  <script src="art-pass.js?v=0.189.3"></script>
+  <script src="art-lookup.js?v=0.189.3"></script>
+  <script src="setup-screen.js?v=0.189.3"></script>
+  <script src="planner-bot.js?v=0.189.3"></script>
+  <script src="multiplayer-client.js?v=0.189.3"></script>
+  <script src="action-feed.js?v=0.189.3"></script>
+  <script src="new-tiles.js?v=0.189.3"></script>
+  <script src="combat-fx.js?v=0.189.3"></script>
+  <script src="leader-strikes.js?v=0.189.3"></script>
+  <script src="leader-video.js?v=0.189.3"></script>
+  <script src="battle-cutin.js?v=0.189.3"></script>
+  <script src="saga-board.js?v=0.189.3"></script>
+  <script src="spell-fx.js?v=0.189.3"></script>
+  <script src="victory.js?v=0.189.3"></script>
+  <script src="hand-pin-version.js?v=0.189.3"></script>
+  <script src="push-preview.js?v=0.189.3"></script>
+  <script src="action-cues.js?v=0.189.3"></script>
+  <script src="mulligan.js?v=0.189.3"></script>
+  <script src="xcost.js?v=0.189.3"></script>
+  <script src="leader-decks.js?v=0.189.3"></script>
+  <script src="finishers.js?v=0.189.3"></script>
+  <script src="hellfire.js?v=0.189.3"></script>
+  <script src="spawn-paths.js?v=0.189.3"></script>
+  <script src="cancel-action.js?v=0.189.3"></script>
+  <script src="leader-presence.js?v=0.189.3"></script>
+  <script src="online-lobby.js?v=0.189.3"></script>
+  <script src="roster-v0152.js?v=0.189.3"></script>
+  <script src="playtest-v0151.js?v=0.189.3"></script>
+  <script src="perf.js?v=0.189.3"></script>
+  <script src="leader-rules-v0152.js?v=0.189.3"></script>
+  <script src="draw-units-v0154.js?v=0.189.3"></script>
+  <script src="decks-v0154.js?v=0.189.3"></script>
+  <script src="living-card.js?v=0.189.3"></script>
+  <script src="rarity.js?v=0.189.3"></script>
+  <script src="decks-screen.js?v=0.189.3"></script>
+  <script src="saga-preview.js?v=0.189.3"></script>
+  <script src="mechanics-v0156.js?v=0.189.3"></script>
+  <script src="series-v0157.js?v=0.189.3"></script>
+  <script src="ability-focus.js?v=0.189.3"></script>
+  <script src="rail-trim.js?v=0.189.3"></script>
+  <script src="playtest-v01587.js?v=0.189.3"></script>
+  <script src="ally-buffs.js?v=0.189.3"></script>
+  <script src="playtest-v01589.js?v=0.189.3"></script>
+  <script src="playtest-v015812.js?v=0.189.3"></script>
+  <script src="removal-v015815.js?v=0.189.3"></script>
+  <script src="duneborn.js?v=0.189.3"></script>
+  <script src="harvest-run.js?v=0.189.3"></script>
+  <script src="harvest-cards.js?v=0.189.3"></script>
+  <script src="harvest-boss-fx.js?v=0.189.3"></script>
+  <script src="match-screens.js?v=0.189.3"></script>
+  <script src="opponents.js?v=0.189.3"></script>
+  <script src="settings.js?v=0.189.3"></script>
+  <script src="replay.js?v=0.189.3"></script>
+  <script src="puzzles.js?v=0.189.3"></script>
+  <script src="spectate.js?v=0.189.3"></script>
+  <script src="phone-layout.js?v=0.189.3"></script>
+  <script src="title-screen.js?v=0.189.3"></script>
+  <script src="tile-art.js?v=0.189.3"></script>
+  <script src="board3d.js?v=0.189.3"></script>
+  <script src="boot-done.js?v=0.189.3"></script>
 <p><a href="docs/art_manifest_refactor_v0_44.html" target="_blank" rel="noopener">Asset Manifest Refactor Notes</a></p>
 <p><a href="docs/modernised_art_runtime_import_v0_45.html" target="_blank" rel="noopener">Modernised Art Import Notes</a></p>
 <p><a href="docs/premium_leader_runtime_import_v0_46.html" target="_blank" rel="noopener">Premium Leader Import Notes</a></p>

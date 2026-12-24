@@ -492,3 +492,14 @@ sylph_zephyra_portrait_video,14256768-054c-43ae-950c-572897a34235,2,v0.188.5 ani
 sylph_voltaris_portrait_video,8321906d-d174-45e6-8860-019224459f8c,3,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
 dune_sehkara_portrait_video,c596f55f-b7f9-4403-a601-f17a85331bbc,2,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
 dune_yusef_portrait_video,bf67ef94-0d40-42b7-b933-124528a1f8ca,0,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+cast_witch,8d42eb57-31a3-4935-8e14-bc0ff0385d4f,0,v0.189.3 cast portrait (relax)
+cast_tinker,27d45bbf-90b6-48bd-a4d7-f544bd308b30,0,v0.189.3 cast portrait (relax)
+cast_rival,3b6aa067-1d99-4cf5-bbf3-6586649097cb,0,v0.189.3 cast portrait: Captain Corvan Vey (relax)
+cast_scout,f4076378-6ea1-4b2a-91e0-aac159d57774,0,v0.189.3 cast portrait (relax)
+cast_peddler,cb9760cb-7b5c-4ce1-abf9-1ec9276555db,1,v0.189.3 cast portrait (relax)
+cast_scarecrow,e1a82b5a-eeb3-4c7a-bf82-35400a18ceef,0,v0.189.3 cast portrait (v7 --oref of hr_boss_scarecrow; relax)
+cast_witch_pleased,2a847db0-99b1-4092-9df5-c4af93b237c6,1,v0.189.3 mood (v7 --oref of cast_witch)
+cast_tinker_pleased,92b6fb1d-4b9b-4109-aa29-0992e2bb5168,0,v0.189.3 mood (v7 --oref of cast_tinker)
+cast_rival_pleased,085d722e-2593-4d32-8a9d-76e792b4e896,2,v0.189.3 mood (v7 --oref of cast_rival)
+cast_rival_angry,24f2d880-cd93-4049-9e27-bbe7d4658e81,3,v0.189.3 mood (v7 --oref of cast_rival)
+cast_scout_pleased,b808dbb1-25d4-46e8-a5b1-f273ecec5b1d,1,v0.189.3 mood (v7 --oref of cast_scout)

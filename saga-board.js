@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.2";
+  const VERSION = "0.189.3";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;

@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.2";
+  const VERSION = "0.189.3";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -176,6 +176,201 @@
     Sylphs: { name: "The True Seraph", art: "hr_patron_sylphs", text: "Six wings of white flame unfold across the sky. The True Seraph, whom every Sylph sings of and none has seen, turns its burning gaze on you." },
     Duneborn: { name: "The Faceless Eroded One", art: "hr_patron_duneborn", text: "The dunes rise and become a shape: a giant of drifting sand with no face, worn smooth by ten thousand years of wind. It does not speak. You simply understand." }
   };
+
+  // ---- the road: travel encounters and the recurring cast (v0.189.3) -------------------------------
+  // Walking between stops, something sometimes happens on the road. The same faces come back (the
+  // Hedge Witch, the Tinker, Captain Corvan Vey) and remember what you did. In the Scarecrow King's act
+  // he steps out of the corn 2 or 3 times to ask a question; each answer sets one thing in his fight.
+  const CAST = {
+    witch: { name: "The Hedge Witch", art: "cast_witch" },
+    tinker: { name: "The Tinker", art: "cast_tinker" },
+    rival: { name: "Captain Corvan Vey", art: "cast_rival" },
+    scout: { name: "A wounded scout", art: "cast_scout" },
+    peddler: { name: "The Peddler", art: "cast_peddler" },
+    scarecrow: { name: "The Scarecrow King", art: "cast_scarecrow" },
+    weather: { name: "The weather turns", art: null }
+  };
+  // A portrait with a mood (pleased / angry); a missing mood falls back to the plain portrait.
+  const castArt = (who, mood) => (CAST[who]?.art ? `assets/harvest/${CAST[who].art}${mood ? `_${mood}` : ""}.webp?v=${VERSION}` : "");
+  const mem = () => (run.memory = run.memory || { rival: [], answers: {} });
+  const rivalFaction = () => (run.rivalFaction = run.rivalFaction || pickOne(FACTIONS.filter((f) => f !== run.faction), rand("rival")));
+  const SCARECROW_QS = [
+    { key: "fear", q: "\"What do you fear more, little harvester: the fire, or the dark?\"",
+      a: [{ v: "fire", label: "The fire", note: "His Strawmen will burn: each one that falls sets its tile aflame." },
+          { v: "dark", label: "The dark", note: "His Strawmen will hide: each one rises Cloaked." }],
+      says: { fire: "You fear the fire. So my straw men will burn when they fall.", dark: "You fear the dark. So my straw men will come out of it." } },
+    { key: "stand", q: "\"When I come for you, where will you stand: out in the open, or with your back to a wall?\"",
+      a: [{ v: "open", label: "Out in the open", note: "He starts a step nearer your side of the board." },
+          { v: "wall", label: "With my back to a wall", note: "He starts a step further back, already ringed by tall corn." }],
+      says: { open: "You like the open. So I came to meet you halfway.", wall: "You like a wall at your back. I grew my own." } },
+    { key: "grow", q: "\"My corn is restless. Should it grow toward you, or away from you?\"",
+      a: [{ v: "toward", label: "Toward me", note: "His field grows a turn sooner, nearest your Units." },
+          { v: "away", label: "Away from me", note: "His field grows away from your Units, toward his own side." }],
+      says: { toward: "You asked my corn to come to you. It heard.", away: "You asked my corn to keep its distance. It sulks at the edges." } }
+  ];
+  // Rows of the map where the Scarecrow asks (2 or 3 in his act) and where Vey waits (one per act).
+  function scarecrowRows() {
+    const last = run.perAct - 1;
+    return [...new Set([1, Math.max(1, Math.round(last / 2) + 1), last].filter((r) => r >= 1 && r <= last))].slice(0, 3);
+  }
+  const rivalRow = () => Math.min(2, run.perAct - 1);
+  const scarecrowAct = () => (run.bosses?.[run.act - 1] || actRows()?.[actRows().length - 1]?.[0]?.boss) === "scarecrow";
+  // Which encounter, if any, waits on the road to (row, col).
+  function roadEncounter(row) {
+    if (run.coop || row < 1 || row > run.perAct - 1) return null;
+    const m = mem();
+    const tag = `${run.act}|${row}`;
+    if (m.lastRoad === tag) return null;
+    if (scarecrowAct()) {
+      const qi = scarecrowRows().indexOf(row);
+      const next = SCARECROW_QS.findIndex((q) => !m.answers[q.key]);
+      if (qi >= 0 && next >= 0) return { id: "scarecrow", q: next };
+    }
+    if (row === rivalRow() && !m.rival[run.act - 1]) return { id: "rival" };
+    const r = rand(`road|${tag}`);
+    if (r() >= 0.3 || m.lastRandomRoad === run.act * 100 + row - 1) return null;
+    const seenAct = m.seenAct?.[run.act] || [];
+    const pool = [["weather", 3], ["peddler", 2], ["witch", 2], ["tinker", 2], [m.scout === "helped" && !m.scoutReturned && run.act > (m.scoutAct || 0) ? "scoutback" : "scout", 2]].filter(([id]) => !seenAct.includes(id));
+    if (!pool.length) return null;
+    m.lastRandomRoad = run.act * 100 + row;
+    const id = weighted(pool, r);
+    return { id, weather: id === "weather" ? (r() < 0.5 ? "flood" : "sand") : undefined };
+  }
+  // An encounter's text, portrait mood and options. Each option returns a result line, or takes over
+  // the screen itself (a fight, a card choice, an Enchant).
+  function roadScene(e) {
+    const m = mem();
+    const fac = rivalFaction();
+    const res = (text) => () => text;
+    if (e.id === "scarecrow") {
+      const q = SCARECROW_QS[e.q];
+      const first = e.q === 0;
+      return { who: "scarecrow", mood: null, title: "The Scarecrow King",
+        text: `${first ? "The corn parts. A lantern swings on a pole, and under it stands a scarecrow far too tall, wearing a crown of rusted sickles. It has been waiting for you. " : "The lantern again, further down the road. He has been walking alongside you in the rows. "}${q.q}`,
+        options: q.a.map((a) => ({ label: a.label, note: a.note, go: () => { m.answers[q.key] = a.v; return `"${q.says[a.v].split(".")[0]}." He bows, and the corn closes behind him. He will remember it at his fight.`; } })) };
+    }
+    if (e.id === "rival") {
+      const past = m.rival.filter(Boolean);
+      const beaten = past.filter((x) => x === "beaten").length;
+      const fight = (kind, rule, line) => () => {
+        m.rival[run.act - 1] = "beaten?";
+        run.queue.unshift("rival:won");
+        startFight({ type: kind, objective: "rout", enemy: fac, road: "rival", rule, ambush: kind === "fight" });
+        return line;
+      };
+      if (run.act === 1 || !past.length) return { who: "rival", mood: null, title: "Captain Corvan Vey",
+        text: `A captain in a torn crimson half-cloak stands across the road with a dozen ${fac} sellswords at his back. "Corvan Vey," he says. "Remember the name: you'll be hearing it all the way down this road. Road's closed. There's a toll."`,
+        options: [
+          { label: "Fight him for the road", note: `A skirmish with Vey's ${fac} warband. Win: a card and double Kernels. He'll remember it.`, go: fight("fight", null) },
+          { label: "Pay the toll", note: "Pay 15 Kernels. He'll remember that too.", disabled: () => run.kernels < 15, go: () => { run.kernels -= 15; m.rival[run.act - 1] = "paid"; return "He bites the coin and waves you through. \"Pleasure doing business.\""; } },
+          { label: "Shove past him", note: "Lose 3 Health.", disabled: () => run.hp <= 3, go: () => { hurt(3); m.rival[run.act - 1] = "pushed"; return "A blade catches your arm as you force your way through. Vey laughs behind you: \"Next time.\""; } }] };
+      if (run.act >= 3 && beaten >= 2) return { who: "rival", mood: "pleased", title: "Captain Corvan Vey",
+        text: `Vey is waiting by the road, alone this time, his helm in his hands and two of your scars on his face. "Twice," he says. "Nobody beats me twice. Whatever's at the end of this road, I'd rather be standing next to you." His sellswords wait in the corn.`,
+        options: [
+          { label: "Take his sword", note: `Pick 1 of 3 strong ${fac} cards: his sellswords join you.`, go: () => { m.rival[run.act - 1] = "joined"; cardChoice("rival", offerFrom(factionCards(fac).filter((c) => c.type === "Unit" && costOf(c.id) >= 4).map((c) => c.id), run.deck, 3, rand(`rival|join|${run.act}`)), `Vey's ${fac} sellswords. Off-faction cards only reach your Leader's zone.`); return null; } },
+          { label: "Send him home", note: "Gain 30 Kernels: he pays you back his old tolls.", go: () => { m.rival[run.act - 1] = "home"; gainKernels(30); return "\"Fair,\" he says, and tosses you a heavy purse. \"I never liked this country anyway.\""; } }] };
+      const last = past[past.length - 1];
+      if (last === "beaten") return { who: "rival", mood: "angry", title: "Captain Corvan Vey",
+        text: `Vey again, with a fresh scar where you cut him and better armour than last time. "I've been practising," he says. "Just you and me this time. Let the sellswords watch."`,
+        options: [
+          { label: "Accept the duel", note: `An Elite fight: his champion takes double damage from your Leader and half from everything else (Duel). Win: a card, an Enchant and double Kernels.`, go: fight("elite", "duel") },
+          { label: "Refuse him", note: "Lose 4 Health as he takes a cut at you anyway.", disabled: () => run.hp <= 4, go: () => { hurt(4); m.rival[run.act - 1] = "refused"; return "\"Coward,\" he spits, and lets you pass with blood on your sleeve."; } }] };
+      if (last === "paid" || last === "home") return { who: "rival", mood: "pleased", title: "Captain Corvan Vey",
+        text: `"My favourite customer!" Vey spreads his arms. His armour is newer, and so is the price. "Same road, same toll. Well. Nearly the same."`,
+        options: [
+          { label: "Pay the toll", note: "Pay 30 Kernels.", disabled: () => run.kernels < 30, go: () => { run.kernels -= 30; m.rival[run.act - 1] = "paid"; return "He counts it twice. \"See you in the next country.\""; } },
+          { label: "Not this time", note: `A skirmish with his ${fac} warband. Win: a card and double Kernels.`, go: fight("fight", null) }] };
+      return { who: "rival", mood: "angry", title: "Captain Corvan Vey",
+        text: `Vey has been waiting, and he has brought more men. "You shoved past me once," he says. "My lads haven't let me forget it."`,
+        options: [
+          { label: "Fight", note: "An Elite fight: his champion takes at most 3 damage from each hit (Iron Hide). Win: a card, an Enchant and double Kernels.", go: fight("elite", "ironhide") },
+          { label: "Shove past again", note: "Lose 5 Health.", disabled: () => run.hp <= 5, go: () => { hurt(5); m.rival[run.act - 1] = "pushed"; return "You get through, barely. He doesn't laugh this time."; } }] };
+    }
+    if (e.id === "witch") {
+      const known = m.witch === "customer";
+      return { who: "witch", mood: known ? "pleased" : null, title: "The Hedge Witch",
+        text: known ? "The Hedge Witch is sitting on a milestone, sharing her pipe with a crow. \"Ah, my paying customer. Come here, you look half-dead.\"" : "An old woman with herbs in her braids sits on a milestone by the road. \"Long walk,\" she says. \"Longer still for those who don't carry a charm.\"",
+        options: known
+          ? [{ label: "Let her fuss over you", note: "Heal 5, free.", go: () => { heal(5); return "Her remedy tastes of mint and copper and burns going down. You feel better than you have in days."; } }]
+          : [{ label: "Buy a charm", note: "Pay 20 Kernels: +2 maximum Health.", disabled: () => run.kernels < 20, go: () => { run.kernels -= 20; run.maxHp += 2; run.hp += 2; m.witch = "customer"; return "She ties a knot of corn husk around your wrist. \"Don't take it off.\""; } },
+             { label: "Ask the way and move on", note: "Nothing happens.", go: res("\"That way,\" she says, pointing at the only road.") }] };
+    }
+    if (e.id === "tinker") {
+      const known = m.tinker === "customer" || m.tinker === "friend";
+      return { who: "tinker", mood: known ? "pleased" : null, title: "The Tinker",
+        text: known ? "The tinker's cart rattles up behind you. \"Old friend! Hold still, I've had an idea about that deck of yours.\"" : "The tinker's cart is stuck in a rut, one wheel off and the tinker swearing at it in three languages.",
+        options: known
+          ? [{ label: "Let him tinker", note: "A free Enchant (choose 1 of 2).", go: () => { m.tinker = "used"; startEnchant(2); return null; } },
+             { label: "No time today", note: "Nothing happens.", go: res("\"Next time, then!\" he shouts after you.") }]
+          : [{ label: "Help him with the wheel", note: "Gain 15 Kernels, and a friend.", go: () => { gainKernels(15); m.tinker = "friend"; return "Between you the wheel goes back on. He presses a few Kernels into your hand. \"I won't forget this.\""; } },
+             { label: "Walk past", note: "Nothing happens.", go: res("His swearing follows you a long way down the road.") }] };
+    }
+    if (e.id === "peddler") {
+      const price = m.peddler === "customer" ? 10 : 20;
+      const id = offerFrom(ownCards((c) => costOf(c.id) >= 4 && c.type !== "Artifact"), run.deck, 1, rand(`peddler|${run.act}|${run.pos?.row}`))[0];
+      return { who: "peddler", mood: null, title: "The Peddler",
+        text: `A bent old woman under a crooked straw hat holds up one thing from her enormous pack. "Just the one today, dearie, and cheap${m.peddler === "customer" ? ", for a regular" : ""}."${id ? ` It is ${CARD_DB[id]?.name}.` : ""}`,
+        options: [
+          { label: "Buy it", note: `Pay ${price} Kernels: add ${CARD_DB[id]?.name || "it"} to your deck.`, disabled: () => !id || run.kernels < price, go: () => { run.kernels -= price; addCard(id); run.stats.cardsAdded += 1; m.peddler = "customer"; return `She wraps ${CARD_DB[id]?.name} in brown paper and winks.`; } },
+          { label: "Not today", note: "Nothing happens.", go: res("\"Your loss!\" she sings.") }] };
+    }
+    if (e.id === "scout") return { who: "scout", mood: null, title: "A Wounded Scout",
+      text: "A scout lies in the corn by the road, his arm bound in a bloody rag. \"Their camp's ahead,\" he gasps. \"Help me up and I'll show you where they sleep.\"",
+      options: [
+        { label: "Bind his wounds", note: "Pay 10 Kernels. Your next fight starts with 1 extra Mana, and he may find you again.", disabled: () => run.kernels < 10, go: () => { run.kernels -= 10; m.scout = "helped"; m.scoutAct = run.act; run.scoutTip = true; return "He limps off into the rows. \"Next fight, watch their left flank.\""; } },
+        { label: "Leave him", note: "Nothing happens.", go: () => { m.scout = "left"; return "You leave him to the crows."; } }] };
+    if (e.id === "scoutback") return { who: "scout", mood: "pleased", title: "The Scout Returns",
+      text: "The scout you saved steps out of the corn, his arm healed. \"Told you I'd find you. I found something else, too.\"",
+      options: [{ label: "See what he found", note: "Pick 1 of 3 cards costing 3 or more.", go: () => { m.scoutReturned = true; cardChoice("scout", offerFrom(ownCards((c) => costOf(c.id) >= 3 && c.type !== "Artifact"), run.deck, 3, rand(`scout|${run.act}`)), "From the scout you saved."); return null; } }] };
+    if (e.id === "weather") {
+      const flood = e.weather === "flood";
+      return { who: "weather", mood: null, title: flood ? "A Storm Rolls In" : "A Dry Wind",
+        art: SCENE(flood ? "hr_event_storm" : "hr_event_blight"),
+        text: flood ? "The sky goes the colour of a bruise and the first fat drops hit the dust. Whatever waits at the next stop, you'll be fighting it ankle-deep." : "A hot wind blows out of the east for a day and a night. The ground cracks, and the fields ahead are turning to sand.",
+        options: [
+          { label: "Press on", note: `Gain 15 Kernels. Your next fight is ${flood ? "Flooded (6 tiles turn to Flood)" : "parched (6 tiles turn to Sand)"}.`, go: () => { gainKernels(15); run.weather = e.weather; return flood ? "You walk on through the rain." : "You walk on with your scarf over your mouth."; } },
+          { label: "Shelter and wait it out", note: "Heal 2. The weather passes.", go: () => { heal(2); return "By morning the sky is clear."; } }] };
+    }
+    return null;
+  }
+  function startRoad(row, col, e) {
+    const m = mem();
+    m.lastRoad = `${run.act}|${row}`;
+    (m.seenAct = m.seenAct || {})[run.act] = [...(m.seenAct[run.act] || []), e.id];
+    run.road = { ...e, row, col, result: null };
+    run.queue.unshift(`stop:${row},${col}`);
+    run.screen = "road";
+    save();
+    view();
+  }
+  function roadChoose(i) {
+    const scene = roadScene(run.road);
+    const o = scene?.options[i];
+    if (!o || o.disabled?.()) return;
+    const out = o.go();
+    if (run.screen === "fight") return;
+    if (typeof out === "string") { run.road.result = out; run.screen = "road"; }
+    save();
+    view();
+  }
+  function viewRoad() {
+    const e = run.road;
+    const s = roadScene(e);
+    if (!s) return `<div class="hr-wrap"><button type="button" data-hr-go="map">Continue</button></div>`;
+    const img = s.art || castArt(s.who, s.mood);
+    const fallback = castArt(s.who, null);
+    return `<div class="hr-wrap">${statusBar()}<div class="hr-panel hr-road">
+      ${img ? `<img class="hr-road-face" src="${img}" alt="${esc(CAST[s.who]?.name || "")}" onerror="if(this.src.indexOf('${fallback}')<0)this.src='${fallback}';else this.remove()">` : ""}
+      <div class="hr-road-body"><div class="hr-road-kicker">On the road</div><h2>${esc(s.title)}</h2>
+      <p>${esc(e.result || s.text)}</p>
+      ${e.result ? `<div class="hr-opt"><button type="button" data-hr-go="map">Continue to the stop</button></div>`
+        : `<div class="hr-opt">${s.options.map((o, i) => `<button type="button" data-hr-road="${i}" ${o.disabled?.() ? "disabled" : ""}>${esc(o.label)}<small>${esc(o.note)}</small></button>`).join("")}</div>`}</div></div></div>`;
+  }
+  // In the Scarecrow King's fight he says what you told him.
+  function scarecrowRecall() {
+    const a = mem().answers;
+    return SCARECROW_QS.filter((q) => a[q.key]).map((q) => q.says[a[q.key]]);
+  }
 
   // ---- patron quests (v0.189.2) --------------------------------------------------------------
   // One quest per act from your faction's patron, shown in every fight. Completing it strengthens
@@ -590,6 +785,12 @@
   // ---- flow: stops and the step queue ----------------------------------------------------------
   function enterStop(row, col) {
     if (!reachable().some((p) => p.row === row && p.col === col)) return;
+    // v0.189.3: something may be waiting on the road first.
+    const e = roadEncounter(row);
+    if (e) return startRoad(row, col, e);
+    proceedStop(row, col);
+  }
+  function proceedStop(row, col) {
     run.pos = { row, col };
     const stop = actRows()[row][col];
     run.history.push(`${run.act}.${row + 1} ${stop.type}${stop.objective ? ` (${stop.objective})` : ""}`);
@@ -613,6 +814,8 @@
       const step = run.queue.shift();
       if (step.startsWith("reward:")) { offerReward(step.slice(7)); save(); view(); return; }
       if (step === "enchant") { startEnchant(3); save(); view(); return; }
+      if (step.startsWith("stop:")) { const [r0, c0] = step.slice(5).split(",").map(Number); run.road = null; proceedStop(r0, c0); return; }
+      if (step === "rival:won") { const m = mem(); m.rival[run.act - 1] = "beaten"; continue; }
       if (step === "favour:champion") {
         const offer = offerFrom(ownCards((c) => costOf(c.id) >= 4 && c.type !== "Artifact"), run.deck, 3, rand(`favour|champion|${run.act}`));
         cardChoice("patron", offer, `${PATRONS[run.faction]?.name || "Your patron"} is pleased: choose another champion.`);
@@ -847,8 +1050,8 @@
     // v0.181.0: her price grows with the act (15 / 25 / 35), and a cheap remedy is always there.
     witch: { title: "The Hedge Witch", get text() { return `"${["Fifteen", "Twenty-five", "Thirty-five"][witchPrice() / 10 - 1.5] || witchPrice()} Kernels," she says, stirring something that smells of mint and copper, "and you'll walk out whole."`; },
       options: () => [
-        { label: "Pay her", note: `Pay ${witchPrice()} Kernels: heal to full.`, disabled: () => run.kernels < witchPrice() || run.hp >= run.maxHp, go: () => { run.kernels -= witchPrice(); heal(run.maxHp); done(); } },
-        { label: "A little remedy", note: "Pay 10 Kernels: heal 3.", disabled: () => run.kernels < 10 || run.hp >= run.maxHp, go: () => { run.kernels -= 10; heal(3); done(); } },
+        { label: "Pay her", note: `Pay ${witchPrice()} Kernels: heal to full.`, disabled: () => run.kernels < witchPrice() || run.hp >= run.maxHp, go: () => { run.kernels -= witchPrice(); heal(run.maxHp); mem().witch = "customer"; done(); } },
+        { label: "A little remedy", note: "Pay 10 Kernels: heal 3.", disabled: () => run.kernels < 10 || run.hp >= run.maxHp, go: () => { run.kernels -= 10; heal(3); mem().witch = "customer"; done(); } },
         { label: "Decline", note: "Nothing happens.", go: done }] },
     healer: { title: "The Travelling Healer", text: "A healer with a donkey and a great many jars offers you a seat.",
       options: () => [
@@ -880,8 +1083,8 @@
         { label: "Press on through it", note: "Lose 3 Health, gain 35 Kernels.", disabled: () => run.hp <= 3, go: () => { hurt(3); gainKernels(35); done(); } }] },
     tinker: { title: "The Tinker's Cart", text: "\"Fix anything, change anything,\" says the tinker, \"for a price.\"",
       options: () => [
-        { label: "Have a card enchanted", note: "Pay 50 Kernels: Enchant a card (1 of 3 Enchants).", disabled: () => run.kernels < 50, go: () => { run.kernels -= 50; startEnchant(3); } },
-        { label: "Have a card taken off your hands", note: "Pay 25 Kernels: remove a card.", disabled: () => run.kernels < 25 || run.deck.length <= MIN_DECK, go: () => startPicking("remove", 25) },
+        { label: "Have a card enchanted", note: "Pay 50 Kernels: Enchant a card (1 of 3 Enchants).", disabled: () => run.kernels < 50, go: () => { run.kernels -= 50; mem().tinker = "customer"; startEnchant(3); } },
+        { label: "Have a card taken off your hands", note: "Pay 25 Kernels: remove a card.", disabled: () => run.kernels < 25 || run.deck.length <= MIN_DECK, go: () => { mem().tinker = "customer"; startPicking("remove", 25); } },
         { label: "Move along", note: "Nothing happens.", go: done }] },
     battlefield: { title: "The Old Battlefield", text: "Rusted blades and broken banners lie half-buried among the stalks. Something valuable might be down there, or something sharp.",
       options: () => [
@@ -962,7 +1165,7 @@
     const coop = !!run.coop;
     const act = run.act;
     const kind = stop.type === "boss" ? "boss" : stop.type === "elite" ? "elite" : "fight";
-    const tag = `fight|${act}|${run.pos?.row}|${run.pos?.col}|${stop.ambush ? "ambush" : ""}`;
+    const tag = `fight|${act}|${run.pos?.row}|${run.pos?.col}|${stop.ambush ? "ambush" : ""}${stop.road ? `|${stop.road}` : ""}`;
     const r = rand(tag);
     const enemy = stop.enemy;
     const objective = kind === "boss" ? "boss" : (stop.objective || "rout");
@@ -1104,6 +1307,7 @@
       if (oath("plenty")) { pl.manaMax += 1; pl.manaCurrent += 1; }
       if (oath("foresight")) drawCard(side.seat);
       if (hr.act <= blessAct(side.favour) && side.blessing === "spring") { pl.manaMax += 1; pl.manaCurrent += 1; }
+      if (side.seat === "P1" && run.scoutTip) { pl.manaCurrent += 1; run.scoutTip = false; log("The scout's tip: you know where they are (1 extra Mana this turn)."); }
       if (hr.act <= blessAct(side.favour) && side.blessing === "sight") drawCard(side.seat);
       // A Skirmish: everyone starts with 1 more Mana, so Units hit the board at once.
       if (hr.skirmish) { pl.manaMax += 1; pl.manaCurrent += 1; }
@@ -1151,6 +1355,13 @@
       } else {
         const mid = mainBoardCells().filter((h) => freeCell(h) || (h.q === std.pos.q && h.r === std.pos.r)).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
         if (mid) std.pos = { q: mid.q, r: mid.r };
+        // v0.189.3: the Scarecrow King remembers where you said you'd stand.
+        const said = hr.boss === "scarecrow" ? mem().answers : {};
+        if (said.stand) {
+          const step = neighbors(std.pos).filter((h) => isMainBoard(h) && freeCell(h)).sort((a, c) => (said.stand === "open" ? c.r - a.r : a.r - c.r))[0];
+          if (step) std.pos = { q: step.q, r: step.r };
+          if (said.stand === "wall") for (const h of neighbors(std.pos)) try { window.CornHarvestCards?.addCorn(h); } catch {}
+        }
         std.hrAttack = std.attack; std.attack = 0; std.remainingAP = 0;
         hr.mood = "dormant"; state.hrBossHit = 0; std.hrMood = "☾ Dormant";
         try { window.CornBossFx?.prime?.(hr.boss); } catch {}
@@ -1170,6 +1381,17 @@
       for (const id of warbandIds(hr.enemy, cap, hr.preplaced, r)) spawnEnemy(id, cells);
     } else for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
     state.hrForcesReady = true;
+    // v0.189.3 weather from the road: the next fight is Flooded or parched.
+    if (run.weather) {
+      const tiles = shuffle(mainBoardCells().filter((h) => !unitAt(h) && !buildingAt(h) && [Terrain.PLAINS, Terrain.FOREST].includes(terrainAt(h))), r).slice(0, 6);
+      const n = tiles.filter(run.weather === "flood" ? flood : makeSand).length;
+      if (n) log(run.weather === "flood" ? `The storm has flooded ${plural(n, "tile")}.` : `The dry wind has turned ${plural(n, "tile")} to Sand.`);
+      run.weather = null;
+    }
+    if (hr.boss === "scarecrow") {
+      const lines = scarecrowRecall();
+      if (lines.length) { log(`The Scarecrow King: "${lines.join(" ")}"`); try { setMessage(`The Scarecrow King remembers: "${lines[0]}"`); } catch {} }
+    }
     state.hrSandStart = mainBoardCells().filter((h) => terrainAt(h) === Terrain.SAND).length;
     // Mask Heat 5 (Sand): a Scarab rises with the enemy in every fight.
     if (heat() >= 5) {
@@ -1433,11 +1655,18 @@
     }
     bossMoodTurn(hr, boss, t);
     if (hr.boss === "scarecrow") {
-      if (t >= 3 && hr.mood !== "dormant") growField(hr, boss);
+      if (t >= (mem().answers.grow === "toward" ? 2 : 3) && hr.mood !== "dormant") growField(hr, boss);
       if (t % 2 === 0 || hr.phase === 2) {
         const spots = neighbors(boss.pos).filter((h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)));
         let n = 0;
-        for (const h of spots) if (n < 3 && spawnEnemy("hr_strawman", [h])) n++;
+        for (const h of spots) {
+          if (n >= 3) break;
+          const sm = spawnEnemy("hr_strawman", [h]);
+          if (!sm) continue;
+          n++;
+          // v0.189.3: you told him you fear the dark, so his Strawmen rise hidden.
+          if (mem().answers.fear === "dark") sm.keywords = { ...(sm.keywords || {}), Cloak: 1 };
+        }
         if (n) log(`${n === 1 ? "A Strawman rises" : `${n} Strawmen rise`} around the Scarecrow King.`);
       }
     }
@@ -1589,7 +1818,8 @@
     // nearest your Units first, so the corn walls you in rather than filling the empty edge
     const foes = myUnits(true);
     const near = (h) => (foes.length ? Math.min(...foes.map((u) => distance(u.pos, h))) : 0);
-    for (const rad of radii) for (const h of ring(boss.pos, rad).sort((a, b) => near(a) - near(b))) { if (count() >= cap || n >= per) break; if (HC.addCorn(h)) n++; }
+    const away = mem().answers.grow === "away" ? -1 : 1;
+    for (const rad of radii) for (const h of ring(boss.pos, rad).sort((a, b) => away * (near(a) - near(b)))) { if (count() >= cap || n >= per) break; if (HC.addCorn(h)) n++; }
     if (n) {
       log(`The field grows: tall corn rises on ${plural(n, "tile")} around the Scarecrow King.`);
       bossMoment("grow", boss, `The field grows (${plural(n, "tile")})`);
@@ -1868,6 +2098,7 @@
     const out = baseDealDamage.call(this, source, target, amount, sourceText);
     try { eliteAfterHit(source, target, was, sourceText); } catch {}
     try { if (live() && !trial() && target && was > 0 && target.health <= 0) questKill(source, target, sourceText); } catch {}
+    try { if (live() && !trial() && target?.cardId === "hr_strawman" && was > 0 && target.health <= 0 && hr.boss === "scarecrow" && mem().answers.fear === "fire" && ignite(target.pos)) log("The Strawman bursts into flame as it falls."); } catch {}
     try {
       if (hr && !trial() && target && was > 0) {
         const lost = Math.max(0, was - Math.max(0, target.health || 0));
@@ -1988,7 +2219,7 @@
       const md = MOODS[hr.mood];
       if (md && (hr.boss !== "mother" || hr.mood === "dormant")) mask = `${md.icon} ${md.name}: ${md.text}`;
       return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
-        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}${unit.rlBoss === "mother" && crackedMasks().length ? ` Mask Heat ${heat()}: cracked Masks (${crackedMasks().map((m) => MASK_INFO[m].name).join(", ")}) work unbound every turn.` : ""}${heat() >= 6 ? " Mask of Growth: heals 2 at the start of each of its turns." : ""}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
+        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}${unit.rlBoss === "mother" && crackedMasks().length ? ` Mask Heat ${heat()}: cracked Masks (${crackedMasks().map((m) => MASK_INFO[m].name).join(", ")}) work unbound every turn.` : ""}${heat() >= 6 ? " Mask of Growth: heals 2 at the start of each of its turns." : ""}${unit.rlBoss === "scarecrow" && scarecrowRecall().length ? ` What you told him on the road: ${scarecrowRecall().join(" ")}` : ""}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
     }
     if (unit.rlStandard) {
       const safe = hr.objective !== "rout";
@@ -2840,6 +3071,13 @@
     #hrHud button { background-image: none !important; background-color: transparent !important; color: #f3e7c9 !important; }
     #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 260px;
       padding: 10px 12px; border-radius: 10px; background: rgba(20, 14, 6, .9); border: 1px solid #8a6d33; color: #f3e7c9; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    #hrOverlay .hr-road { display: flex; gap: 22px; align-items: flex-start; }
+    #hrOverlay .hr-road-face { width: 300px; max-width: 38%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; border: 2px solid #8a6d33; box-shadow: 0 6px 24px rgba(0,0,0,.55); flex: none; animation: hrFaceIn .5s ease-out both; }
+    #hrOverlay .hr-road-body { flex: 1; min-width: 0; }
+    #hrOverlay .hr-road-kicker { font: 600 12px/1 system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #c9a45a; margin-bottom: 6px; }
+    #hrOverlay .hr-road p { font: 17px/1.5 Georgia, serif; }
+    @keyframes hrFaceIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (max-width: 700px) { #hrOverlay .hr-road { flex-direction: column; align-items: center; } #hrOverlay .hr-road-face { max-width: 70%; width: 240px; } }
     #hrOverlay .hr-favour { display: block; margin-top: 4px; color: #d9c48a; font-style: italic; }
     #hrHud .hr-quest { color: #f3e7c9; border-left: 3px solid #d4a73a; padding-left: 7px; }
     #hrHud .hr-quest.ok { border-left-color: #6fbf5a; }
@@ -3137,7 +3375,7 @@
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
-      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b>${run.favour ? ` +${run.favour}` : ""}</span>` : ""}${run.blessing && questNow() && ["map", "reward", "camp", "event", "shop", "pick", "enchant", "oath"].includes(run.screen) ? `<span title="${esc(questNow().text)}">Quest <b>${questNow().done ? "done ✓" : questNow().act ? `${Math.min(questNow().n, questNow().goal)}/${questNow().goal}` : "open"}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
+      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b>${run.favour ? ` +${run.favour}` : ""}</span>` : ""}${run.blessing && questNow() && ["map", "road", "reward", "camp", "event", "shop", "pick", "enchant", "oath"].includes(run.screen) ? `<span title="${esc(questNow().text)}">Quest <b>${questNow().done ? "done ✓" : questNow().act ? `${Math.min(questNow().n, questNow().goal)}/${questNow().goal}` : "open"}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
       <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
@@ -3692,7 +3930,7 @@
     el.style.setProperty("--hr-act-bg", `url("assets/harvest/${bg}.webp")`);
     if (!run) { el.innerHTML = viewSetup(); return; }
     const screen = run.screen;
-    const views = { fightwait: viewFightWait, story: viewStory, draft: viewDraft, patron: viewPatron, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
+    const views = { road: viewRoad, fightwait: viewFightWait, story: viewStory, draft: viewDraft, patron: viewPatron, map: viewMap, reward: viewReward, camp: viewCamp, event: viewEvent, pick: viewPick, enchant: viewEnchant, oath: viewOath, shop: viewShop };
     pick = null;
     el.classList.remove("hr-pv-open");
     if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
@@ -3750,6 +3988,7 @@
       if (run && run.screen !== "fight") { save(); view(); }
       return;
     }
+    if (d.hrRoad !== undefined) return roadChoose(Number(d.hrRoad));
     if (d.hrPick !== undefined) return pickCard(Number(d.hrPick));
     if (d.hrEnch) { run.enchanting.chosen = d.hrEnch; save(); return view(); }
     if (d.hrEnchantCard !== undefined) return applyEnchant(Number(d.hrEnchantCard));

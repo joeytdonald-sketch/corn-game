@@ -26,6 +26,22 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.3 — The road: travel encounters and the cast
+
+- **Something happens on the road.** Walking between stops, an encounter sometimes waits before you reach the stop: about 1 step in 3, plus the set meetings below. Each has a painted portrait (new Midjourney art, made in relax mode), and you go on to the stop afterwards. Solo runs only for now.
+- **A recurring cast who remember you.**
+  - **Captain Corvan Vey** blocks the road once every act with a sellsword warband from one rival faction. Fight him, pay his toll or shove past, and he remembers it. Beat him and he comes back for a Duel Elite. Shove past and he returns with more men (Iron Hide). Pay and his toll goes up. Beat him twice and in Act 3 he kneels and offers his sellswords (1 of 3 strong cards of his faction) or repays his old tolls.
+  - **The Hedge Witch** sells a charm for the road (20 Kernels: +2 maximum Health). If you have paid her before, at an event or on the road, she fusses over you for free (heal 5).
+  - **The Tinker:** help with his broken wheel (15 Kernels) and he comes back with a free Enchant (1 of 2). Old customers from his cart get the same.
+  - **A wounded scout:** bind his wounds (10 Kernels) for 1 extra Mana in your next fight, and he may find you in a later act with a card (1 of 3).
+  - **The Peddler** sells one card cheap (20 Kernels, 10 for regulars).
+- **The Scarecrow King asks.** In his act he steps out of the corn 2 or 3 times with a lantern and asks a question, and each answer sets one thing in his fight:
+  - Fire or the dark: his Strawmen burn when they fall, or rise Cloaked.
+  - Open ground or a wall at your back: he starts a step nearer you, or further back already ringed by corn.
+  - Corn toward you or away: his field grows a turn sooner and nearest your Units, or away from them.
+  He repeats what you told him when his fight starts, and his card lists it.
+- **Weather.** A storm (the next fight starts with 6 Flood tiles) or a dry wind (6 Sand tiles): press on for 15 Kernels, or shelter and heal 2.
+
 ## v0.189.2 — Patron quests
 
 - Your faction's patron now sets a quest once each act. It shows in the fight box at the top right of every fight, with its progress, and on the map bar.
