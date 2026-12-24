@@ -1483,11 +1483,11 @@
       if (unit.rlBoss === "mother" && hr.mask) {
         const t = Number(state.players.P2.turnsTaken) || 1;
         const info = MASK_INFO[hr.mask];
-        mask = info ? ` Now wearing the ${info.name} (turn ${((t - 1) % 2) + 1} of 2): ${info.does}. Next: ${MASK_INFO[MASKS[(MASKS.indexOf(hr.mask) + 1) % MASKS.length]].name}.`
-          : " Now wearing all six Masks.";
+        mask = info ? `Now wearing the ${info.name} (turn ${((t - 1) % 2) + 1} of 2): ${info.does}. Next: ${MASK_INFO[MASKS[(MASKS.indexOf(hr.mask) + 1) % MASKS.length]].name}.`
+          : "Now wearing all six Masks.";
       }
       return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
-        text: `${b.twist} ${b.phase2}${mask}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
+        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.phase2}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
     }
     if (unit.rlStandard) {
       const safe = hr.objective !== "rout";

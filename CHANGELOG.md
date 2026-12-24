@@ -29,7 +29,7 @@ changes; the last number goes up for fixes only.
 "I can't inspect the Harvest Mother card preview either."
 
 - Clicking a Harvest Run boss (the Scarecrow King, the Drowned Bell, the Ash Tyrant, the Harvest Mother) now shows it in the Card Preview: its art, Attack, Health, AP and Range, its rules, and what changes in its second phase. Before, the preview stayed on your own Leader, because bosses have no card of their own.
-- For the Harvest Mother, the preview also names the Mask she is wearing now, what it does, which turn of 2 it is and which Mask comes next.
+- For the Harvest Mother, the preview starts with the Mask she is wearing now, what it does, which turn of 2 it is and which Mask comes next.
 - Enemy War Standards show in the preview too, with what they mean in that fight.
 
 "Final deck on the end of run screen can't inspect card either."
