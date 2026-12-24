@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: the Harvest Mother's defeat, video vs paintings</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #15110a; color: #eadfbf; font: 14px/1.4 system-ui, sans-serif; }
+    #bar { padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+    #bar b { color: #f6dc97; margin-right: 6px; }
+    button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid #f0d182; background: #3a2a12; color: #f6e7b8; cursor: pointer; }
+    iframe { width: 100%; height: calc(100% - 44px); border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div id="bar"><b>The Harvest Mother's defeat</b>
+    <button id="video" type="button">A: Midjourney video</button>
+    <button id="paint" type="button">B: two Midjourney paintings</button>
+    <span id="msg">Pick one. Sound on. (Starts a test Harvest Run in this browser; a saved run here is replaced.)</span></div>
+  <iframe id="game" title="Game"></iframe>
+  <script>
+    const f = document.getElementById("game"), msg = document.getElementById("msg");
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let which = "";
+    async function show(kind) {
+      which = kind; msg.textContent = "Loading…";
+      f.src = "../index.html?defeat" + (kind === "paint" ? "&crack=paint" : "") + "&t=" + Date.now();
+    }
+    f.addEventListener("load", async () => {
+      if (!which) return;
+      const w = f.contentWindow;
+      for (let i = 0; i < 80 && !w.CornHarvestRun; i++) await wait(150);
+      await wait(2000);
+      w.confirm = () => true;
+      const H = w.CornHarvestRun; H.newRun({ faction: "Humanum", leader: "humanum_darius" }); H.run.screen = "map";
+      H.startFight({ type: "boss", boss: "mother", enemy: "Daemons" });
+      await wait(4000);
+      w.document.getElementById("titleScreen")?.style.setProperty("display", "none");
+      w.document.head.insertAdjacentHTML("beforeend", "<style>#hrHud,#hrOverlay{display:none!important}</style>");
+      if (w.CornSoundMotion) w.CornSoundMotion.settings.motion = true;
+      const boss = w.eval("state").units.find((u) => u.rlBoss);
+      w.CornSagaBoard.preloadMasks(boss.hrArt);
+      await wait(2500);
+      msg.textContent = (which === "paint" ? "B: paintings" : "A: video") + ". Click the other button to compare.";
+      w.CornSagaBoard.play("crack", { masks: ["Humanum", "Nereids", "Daemons"], art: boss.hrArt });
+    });
+    document.getElementById("video").onclick = () => show("video");
+    document.getElementById("paint").onclick = () => show("paint");
+  </script>
+</body>
+</html>

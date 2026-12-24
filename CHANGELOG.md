@@ -26,6 +26,11 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.186.10: the Harvest Mother's defeat as a video
+- Her defeat now plays a Midjourney video: the cracked Mask glows through the three blows, light bursts out of the broken eye, a shard flies, and the camera settles close on the Mask as VICTORY lands. It runs on the close-up's own clock (45 stills, crossfaded), so it is skipped and timed like before; the two paintings stay as the fallback while the stills load.
+- tests/defeat.html plays A (video) and B (paintings) side by side to compare.
+- Sims only: the Planner bot's thinking time can be scaled down for bulk sims (CornPlanner.budgetScale; 1 in play).
+
 ## v0.186.9
 - The Harvest Mother's defeat is now painted in Midjourney: her cracked Mask with molten light in the seams through the three blows, then a shard bursts away in light. Her Mask holds; no one sees her face. VICTORY and the confetti play over the painting.
 - The Nereid Flood Mask is re-painted in sea blue.

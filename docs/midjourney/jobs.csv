@@ -423,3 +423,4 @@ hr_mask_Duneborn,5f154152-e1c4-4a86-987d-1d518dfedfd6,0,v0.186.7 Harvest Mother 
 hr_mother_crack_1,6856c5ef-9d52-48bf-a790-ed973608134e,2,v0.186.9 her defeat: the Mask cracking (Standard plan)
 hr_mother_crack_2,129f2245-0ed1-4dde-a89a-a8709b126fd5,0,v0.186.9 her defeat: the shard bursting (image prompt of crack_1 --iw 2.5)
 hr_mask_Nereids,5f89fd13-ea36-482e-b685-451c6790bd73,1,v0.186.9 re-made in sea-blue (--sw 25 --no gold); replaces the tinted one
+hr_mother_crack_video,85d665a3-cf27-45f3-8b12-b0a82192a8b4,1,v0.186.10 her defeat as video (Animate: start crack_1 end crack_2 high motion); kept as 45 stills in assets/art/harvest/crack_video

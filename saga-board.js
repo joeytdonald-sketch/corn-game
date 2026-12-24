@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.9";
+  const VERSION = "0.186.10";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -1195,6 +1195,40 @@
     if (!cImg[n]) { cImg[n] = new Image(); cImg[n].src = `assets/art/harvest/hr_mother_crack_${n}.webp`; }
     return cImg[n].complete && cImg[n].naturalWidth ? cImg[n] : null;
   }
+  // v0.186.9: the defeat as a Midjourney video (the crack painting animated into the shard painting), kept as 45
+  // stills at 12 a second (every other one after 3 s) and crossfaded, so it follows the close-up's own clock
+  const VF = [...Array(35).keys(), 36, 38, 40, 42, 44, 46, 48, 52, 56, 60];
+  const vImg = [];
+  function loadVideo() { if (!vImg.length) for (const n of VF) { const im = new Image(); im.src = `assets/art/harvest/crack_video/f${String(n).padStart(2, "0")}.webp`; vImg.push(im); } }
+  const videoReady = () => vImg.length && vImg.every((im) => im.complete && im.naturalWidth);
+  // the close-up's clock → video time: the first second (the cracks glowing) stretched over the three blows, so the
+  // light bursts out on the final break; the rest at about real speed
+  function videoTime(t) {
+    if (t <= CRACKS[0]) return 0;
+    if (t <= BREAK2) return (t - CRACKS[0]) / (BREAK2 - CRACKS[0]) * 1.0;
+    return Math.min(5.0, 1.0 + (t - BREAK2) / (CRACK_MS - 300 - BREAK2) * 4.0);
+  }
+  function drawVideoCrack(g, t, cx, vis) {
+    const W = innerWidth, H = innerHeight, f = videoTime(t) * 12;
+    let j = 0; while (j < VF.length - 1 && VF[j + 1] <= f) j++;
+    const a = vImg[j], b = vImg[Math.min(VF.length - 1, j + 1)], span = (VF[j + 1] ?? VF[j]) - VF[j], mix = span ? Math.min(1, (f - VF[j]) / span) : 0;
+    const s0 = Math.max(W / 832, H / 464), jolt = [...CRACKS, BREAK2].reduce((acc, c) => acc + .03 * (1 - seg(t, c, c + 260)) * (t >= c ? 1 : 0), 0), k = 1.02 + jolt;
+    const dw = 832 * s0 * k, dh = 464 * s0 * k, x = (W - dw) / 2, y = (H - dh) / 2;
+    const fade = seg(t, CRACKS[0], CRACKS[0] + 90) * vis;
+    g.globalAlpha = fade; g.drawImage(a, x, y, dw, dh);
+    if (mix > 0) { g.globalAlpha = fade * mix; g.drawImage(b, x, y, dw, dh); }
+    // the light swells with each blow, and flares as it breaks (where the light is in the video)
+    g.globalCompositeOperation = "lighter";
+    const lx = x + .53 * dw, ly = y + .34 * dh;
+    const pulse = CRACKS.reduce((acc, c) => acc + (t >= c ? 1 - seg(t, c, c + 500) : 0), 0);
+    if (pulse > 0) radial(g, lx, ly, Math.min(W, H) * .3, [[0, `rgba(255,214,130,${.35 * pulse * vis})`], [1, "rgba(255,160,60,0)"]]);
+    const q = seg(t, BREAK2, BREAK2 + 500), hold = 1 - seg(t, BREAK2 + 500, BREAK2 + 2200);
+    if (t >= BREAK2 && hold > 0) radial(g, lx, ly, Math.min(W, H) * (.15 + .45 * easeOut(q)), [[0, `rgba(255,250,230,${.75 * vis * hold})`], [.3, `rgba(255,220,140,${.45 * vis * hold})`], [1, "rgba(255,170,60,0)"]]);
+    g.globalCompositeOperation = "source-over";
+    for (const c of [...CRACKS, BREAK2]) { const fl = seg(t, c, c + (c === BREAK2 ? 360 : 160)); if (fl > 0 && fl < 1) { g.globalAlpha = (c === BREAK2 ? .85 : .4) * (1 - fl) * vis; g.fillStyle = "#fffbea"; g.fillRect(-30, -30, W + 60, H + 60); } }
+    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+    vg.addColorStop(0, "rgba(4,3,5,0)"); vg.addColorStop(1, `rgba(4,3,5,${.75 * vis})`); g.globalAlpha = 1; g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
   // where the light is in each painting (share of the image)
   const CRACK_AT = { 1: [.55, .44], 2: [.574, .356] };
   function drawPaintedCrack(g, t, cx, A, B, vis) {
@@ -1249,7 +1283,8 @@
     // v0.186.9: from the first blow on, two Midjourney paintings take over (the Mask cracking with light in the
     // seams, then the shard bursting away); the drawn version stays as the fallback until they load
     const PA = crackArt(1), PB = crackArt(2), painted = PA && PB && t >= CRACKS[0];
-    if (painted) drawPaintedCrack(g, t, cx, PA, PB, vis);
+    if (painted && videoReady() && !/crack=paint/.test(location.search)) drawVideoCrack(g, t, cx, vis);
+    else if (painted) drawPaintedCrack(g, t, cx, PA, PB, vis);
     else {
     // the camera pushes in on her face as it cracks
     const push = 1 + .25 * easeOut(seg(t, 0, BREAK2)) + .06 * (1 - seg(t, BREAK2, BREAK2 + 500)) * seg(t, BREAK2 - 1, BREAK2);
@@ -1367,7 +1402,7 @@
         rays: Array.from({ length: 9 }, (_, i) => ({ an: -Math.PI / 2 + (i - 4) * .32 + rnd(-.1, .1), w: rnd(.03, .07), l: rnd(.5, .9), a: rnd(.35, .7) })),
         confetti: Array.from({ length: 90 }, (_, i) => ({ x: rnd(0, 1), dl: rnd(0, 900), sp: rnd(.8, 1.25), ph: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-8, 8), z: rnd(4, 8), col: i % 3 ? pick(["#f5c84a", "#ffe08a", "#e8b030"]) : pick(Object.values(MASK_LOOK)).col }))
       };
-      motherArt(ev.art); masks.forEach(paintedMask); crackArt(1); crackArt(2);
+      motherArt(ev.art); masks.forEach(paintedMask); crackArt(1); crackArt(2); loadVideo();
       let skip = 0;
       const onSkip = (e) => { if (e.type === "keydown" && ![" ", "Escape", "Enter"].includes(e.key)) return; skip = 1; };
       return {
@@ -1467,5 +1502,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); crackArt(1); crackArt(2); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); crackArt(1); crackArt(2); loadVideo(); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

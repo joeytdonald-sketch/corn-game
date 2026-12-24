@@ -519,7 +519,7 @@
     const w = weightsFor(cfg);
     const me = state.activePlayer;
     const started = performance.now();
-    const deadline = started + level.budgetMs;
+    const deadline = started + level.budgetMs * (api.budgetScale || 1); // budgetScale: sims only (tests), 1 in play
     trialCount = 0;
     const root = capture();
     const score = (node) => sandbox(() => { load(node); return evaluate(me, w); }) + (level.noise ? Math.random() * level.noise : 0);
@@ -553,7 +553,7 @@
     let candidates = [...byFirst.values()].sort((a, b) => b.score - a.score);
 
     if (level.reply && candidates.length && candidates[0].score < 1e6) {
-      const replyDeadline = Math.max(deadline, performance.now()) + level.budgetMs * 0.8;
+      const replyDeadline = Math.max(deadline, performance.now()) + level.budgetMs * 0.8 * (api.budgetScale || 1);
       const pool = [endNow, ...candidates.slice(0, level.replyCandidates)];
       for (const c of pool) {
         const r = replyScore(c.node, me, w, replyDeadline);
