@@ -526,3 +526,13 @@ anim_daemon_conflagration,ca3236b3-00f6-483a-aaad-b893175f5c22,3,v0.189.5 Animat
 cast_scarecrow_grow_video,652c474c-4609-42a9-a59b-6f675cdc262d,1,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
 cast_scarecrow_stand_video,0073cd3d-ca6c-4b99-8472-43c1038e82eb,0,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
 cast_scarecrow_fear_video,c7fe3122-7091-42d5-8eb3-d95039f48391,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+hr_boss_scarecrow_video,46f67d0f-1674-48e5-9688-354b0cf0555b,0,v0.189.6 boss intro: Animate low motion loop -> WebM VP9 700 kbps
+hr_boss_bell_video,cd1203de-8ed4-42f5-b7f3-de288b497b37,1,v0.189.6 boss intro: Animate low motion loop -> WebM VP9 700 kbps
+hr_boss_tyrant_video,3b760766-abff-4e84-a519-a032e217190a,3,v0.189.6 boss intro: Animate low motion loop -> WebM VP9 700 kbps
+hr_boss_mother_video,c57098d8-bf44-4bd4-94fd-f0a808e32d7a,2,v0.189.6 boss intro: Animate low motion loop (face stays masked) -> WebM VP9 700 kbps
+cast_witch_video,51bed1f3-b9ab-4da4-8dc3-21a5e591e034,2,v0.189.6 road idle loop -> WebM VP9 700 kbps
+cast_tinker_video,83db368a-7b85-46a9-842f-10a3d2086b02,3,v0.189.6 road idle loop -> WebM VP9 700 kbps
+cast_rival_video,3ca5211e-8939-4068-9703-2c7e674562eb,2,v0.189.6 road idle loop -> WebM VP9 700 kbps
+cast_scout_video,81c82142-1547-4784-8bd9-2a92ee934df4,3,v0.189.6 road idle loop -> WebM VP9 700 kbps
+cast_peddler_video,21ac652b-64bf-4f0e-829d-48eb278740e6,3,v0.189.6 road idle loop -> WebM VP9 700 kbps
+cast_rival_angry_video,95893835-2642-4ca5-96fc-a77e4298ad03,1,v0.189.6 road idle loop -> WebM VP9 700 kbps

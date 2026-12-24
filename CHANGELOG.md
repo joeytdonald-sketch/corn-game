@@ -26,6 +26,18 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.6 — Boss music, boss intros and living road portraits
+
+- **Each act has its boss's music.** In a Harvest Run the map and every fight of an act play a theme for that act's boss, made in code like the rest of the music:
+  - The Scarecrow King: hollow D Dorian with a creaking pole.
+  - The Drowned Bell: slow, wet G minor, with a deep bell tolling.
+  - The Ash Tyrant: D harmonic minor over war drums.
+  - The Harvest Mother: C double harmonic with a low choir.
+  The boss fight itself plays its theme faster, with the bell, drums or choir every bar and a deeper bass. Outside a run, music still follows your faction.
+- **Boss intros move.** Each boss's intro slide (the act opening and the Mother's arrival) plays a looping clip: the Scarecrow King's eyes kindle as his crows take off, the Drowned Bell tolls in the mist, the Ash Tyrant rises in his embers, and the masks circle the Harvest Mother (her face stays hidden).
+- **Road portraits breathe.** The Hedge Witch, the Tinker, Captain Corvan Vey (calm and furious), the scout and the Peddler each have an idle loop on the road.
+- Ten new Midjourney Animate clips, 330–400 KB each, loaded only when shown. Reduced motion or ?leadervideo=off turns them off.
+
 ## v0.189.5 — Living Legendary cards and the Scarecrow's lantern
 
 - **All 23 Legendary cards now move.** Each painting is a gentle looping Midjourney Animate clip that fades in over the still: flames churn, storms roll, banners stir, the World Tree's heart pulses. They play wherever a Legendary card is shown large: the deckbuilder's card panel and Harvest Run's card preview. Each clip is a small WebM (330–400 KB, 8.1 MB for all 23), loaded only when that card is shown. The three test cards from v0.186.11 now use the same clips.

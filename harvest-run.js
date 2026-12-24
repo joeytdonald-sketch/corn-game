@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.5";
+  const VERSION = "0.189.6";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -360,7 +360,8 @@
     const img = s.art || castArt(s.who, s.mood);
     const fallback = castArt(s.who, null);
     // v0.189.5: the Scarecrow King's questions play a lantern loop over his portrait.
-    const loop = e.id === "scarecrow" ? window.CornLeaderVideo?.road?.(SCARECROW_QS[e.q]?.key) || "" : "";
+    const castFile = (img || "").match(/(cast_[a-z_]+)\.webp/)?.[1] || "";
+    const loop = e.id === "scarecrow" ? window.CornLeaderVideo?.road?.(SCARECROW_QS[e.q]?.key) || "" : window.CornLeaderVideo?.cast?.(castFile) || "";
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel hr-road">
       ${loop ? `<video class="hr-road-face" src="${esc(loop)}" poster="${img}" autoplay muted loop playsinline aria-label="${esc(CAST[s.who]?.name || "")}"></video>` : img ? `<img class="hr-road-face" src="${img}" alt="${esc(CAST[s.who]?.name || "")}" onerror="if(this.src.indexOf('${fallback}')<0)this.src='${fallback}';else this.remove()">` : ""}
       <div class="hr-road-body"><div class="hr-road-kicker">On the road</div><h2>${esc(s.title)}</h2>
@@ -3082,7 +3083,7 @@
     #hrOverlay .hr-story-art { position: relative; background: var(--hr-bg) center / cover no-repeat; animation: hrKen 14s ease-out both; min-height: 0; }
     #hrOverlay .hr-story-art.portrait { background: radial-gradient(ellipse, rgba(0,0,0,.2), rgba(0,0,0,.85)), var(--hr-bg) center / cover no-repeat; animation: none; }
     #hrOverlay .hr-story-art.portrait::before { content: ""; position: absolute; inset: 0; backdrop-filter: blur(14px); }
-    #hrOverlay .hr-story-art.portrait img { position: absolute; left: 50%; top: 50%; height: 94%; max-width: 92%; transform: translate(-50%, -50%); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.7); animation: hrRise .7s ease-out both; }
+    #hrOverlay .hr-story-art.portrait img, #hrOverlay .hr-story-art.portrait video { position: absolute; left: 50%; top: 50%; height: 94%; max-width: 92%; transform: translate(-50%, -50%); object-fit: contain; border-radius: 10px; box-shadow: 0 8px 40px rgba(0,0,0,.7); animation: hrRise .7s ease-out both; }
     #hrOverlay .hr-story.howto .hr-story-art { opacity: .35; }
     @keyframes hrKen { from { transform: scale(1.08); } to { transform: scale(1); } }
     @keyframes hrRise { from { opacity: 0; transform: translate(-50%, -46%); } }
@@ -3880,7 +3881,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
   function factionOf(r) { return LEADER_DB[r.leader]?.faction || r.faction; }
   function bossSlide(boss, title) {
     const b = BOSSES[boss];
-    return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
+    return { art: ART(`hr_boss_${boss}`), video: window.CornLeaderVideo?.boss?.(boss) || "", portrait: true, title: title || b.name,
       text: `${boss === "mother" ? "" : "It waits in the middle of the field, Dormant until its 3rd turn or until you strike it. "}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, tip: BOSS_TIPS[boss] };
   }
   function storySlides() {
@@ -3889,7 +3890,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
     if (st.kind === "mother") {
       const who = shortName(run.leader), art = ART("hr_boss_mother");
       return [
-        { art, portrait: true, title: "The Harvest Mother",
+        { art, video: window.CornLeaderVideo?.boss?.("mother") || "", portrait: true, title: "The Harvest Mother",
           text: `"So, ${who}. You followed the corn all the way to its root." The stalks lean toward her as she speaks, and the masks circling her head turn to look at you. "Every warband you broke on the road was mine. Every banner was one of my faces."` },
         { art, portrait: true, title: "\u201cYou will see every one\u201d",
           text: `"The ${factionOf(run)} gave me one of these, in a hungry year, and were glad to." She lifts the first mask to her face, and the field goes silent. "Six faces, ${who}. You will meet them all before the end."`,
@@ -3942,7 +3943,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
       : `<p>${esc(sl.text)}</p>${sl.tip ? `<p class="hr-tip"><b>Hint:</b> ${esc(sl.tip)}</p>` : ""}${sl.note ? `<p class="hr-tip">${esc(sl.note)}</p>` : ""}`;
     const dots = slides.map((_, k) => `<span class="${k === i ? "on" : ""}"></span>`).join("");
     return `<div class="hr-story ${sl.howTo ? "howto" : ""}">
-      <div class="hr-story-art ${sl.portrait ? "portrait" : ""}" style="--hr-bg:url('${esc(sl.art)}')">${sl.portrait ? `<img src="${esc(sl.art)}" alt="">` : ""}</div>
+      <div class="hr-story-art ${sl.portrait ? "portrait" : ""}" style="--hr-bg:url('${esc(sl.art)}')">${sl.portrait ? (sl.video ? `<video src="${esc(sl.video)}" poster="${esc(sl.art)}" autoplay muted loop playsinline></video>` : `<img src="${esc(sl.art)}" alt="">`) : ""}</div>
       <div class="hr-story-text"><h2>${esc(sl.title)}</h2>${body}
         <div class="hr-story-nav"><div class="hr-dots">${dots}</div>
           <div class="hr-row">${i > 0 ? `<button type="button" class="ghost" data-hr-story="back">Back</button>` : ""}

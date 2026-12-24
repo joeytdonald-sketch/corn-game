@@ -1,4 +1,4 @@
-// v0.165 — Settings, music and the keyword glossary.
+// v0.165 — Settings, music and the keyword glossary. (v0.189.6: Harvest Run music follows the act's boss.)
 //
 // - Settings (title screen, Match Setup, and the sound button in a match): sound effects,
 //   music, movement animation and its speed, the End Turn reminder, How to play and the
@@ -33,7 +33,12 @@
     Elphin: { root: 196.0, scale: [0, 2, 4, 6, 7, 9, 11], wave: "triangle", bell: "sine", bar: 4.6, cut: 1800 },       // G lydian: sunlit wood
     Daemons: { root: 65.41, scale: [0, 1, 3, 5, 7, 8, 10], wave: "sawtooth", bell: "square", bar: 4.8, cut: 600 },     // C phrygian: smoke
     Sylphs: { root: 164.81, scale: [0, 2, 4, 6, 8, 10], wave: "sine", bell: "sine", bar: 3.6, cut: 2400, echo: 0.45 },  // E whole-tone: wind
-    Duneborn: { root: 146.83, scale: [0, 1, 4, 5, 7, 8, 10], wave: "triangle", bell: "triangle", bar: 4.4, cut: 1200 } // D Hijaz: desert
+    Duneborn: { root: 146.83, scale: [0, 1, 4, 5, 7, 8, 10], wave: "triangle", bell: "triangle", bar: 4.4, cut: 1200 }, // D Hijaz: desert
+    // v0.189.6: Harvest Run plays its act's boss theme (on the map and in every fight of that act).
+    scarecrow: { root: 146.83, scale: [0, 2, 3, 5, 7, 9, 10], wave: "triangle", bell: "triangle", bar: 5.0, cut: 1000, creak: true },   // D dorian: hollow fields, a creaking pole
+    bell: { root: 98.0, scale: [0, 2, 3, 5, 7, 8, 10], wave: "sine", bell: "sine", bar: 6.0, cut: 900, echo: 0.6, toll: true },        // G minor: drowned, a bell tolls
+    tyrant: { root: 73.42, scale: [0, 2, 3, 5, 7, 8, 11], wave: "sawtooth", bell: "square", bar: 3.8, cut: 700, drum: true },          // D harmonic minor: ash and war drums
+    mother: { root: 130.81, scale: [0, 1, 4, 5, 7, 8, 11], wave: "triangle", bell: "sine", bar: 5.4, cut: 1500, echo: 0.5, choir: true } // C double harmonic: masks and a choir
   };
   let ac = null, out = null, echo = null, timer = null, mode = null, barNo = 0;
   function ensure() {
@@ -86,13 +91,36 @@
       prev = step;
       voice(t + (m.bar / n) * i + Math.random() * 0.3, hz(m, step, 1), 1.6, m.bell, 0.05, m.cut * 2, !!m.echo);
     }
+    // Boss themes add one voice of their own; in the boss fight itself it comes every bar.
+    const every = bossFight ? 1 : 2;
+    if (m.toll && barNo % every === 0) for (const [mul, g] of [[1, 0.09], [2.76, 0.03], [5.4, 0.015]]) voice(t, m.root / 2 * mul, m.bar * 0.9, "sine", g, 3000, true);
+    if (m.drum) for (let i = 0; i < (bossFight ? 4 : 2); i++) { const d = t + (m.bar / (bossFight ? 4 : 2)) * i; voice(d, 55, 0.35, "sine", 0.12, 200, false); }
+    if (m.creak && barNo % 3 === 1) voice(t + m.bar * 0.6, hz(m, chord + 1, 0) * 1.03, 1.1, "sawtooth", 0.012, 700, true);
+    if (m.choir) for (const det of [-6, 6]) { const v = hz(m, chord + 4, 0) * Math.pow(2, det / 1200); voice(t, v, m.bar + 0.6, "sawtooth", 0.014, 1100, true); }
+    if (bossFight) voice(t, hz(m, chord, -2), m.bar + 0.4, "triangle", 0.05, 260, false);
     barNo++;
+  }
+  let bossFight = false;
+  function runMode(inFight) {
+    const H = window.CornHarvestRun, run = H?.run;
+    if (!run) return null;
+    const cfg = inFight ? H.fightCfg?.() : null;
+    const ov = document.getElementById("hrOverlay");
+    if (inFight ? !cfg || state?.winner : !(ov && !ov.hidden)) return null;
+    const rows = run.map?.[(run.act || 1) - 1];
+    const boss = rows?.[rows.length - 1]?.[0]?.boss;
+    bossFight = !!cfg && cfg.kind === "boss";
+    return MODES[boss] ? boss : run.faction;
   }
   function currentMode() {
     try {
-      if (window.CornHarvestRun?.run?.faction && document.getElementById("hrOverlay") && !document.getElementById("hrOverlay").hidden) return window.CornHarvestRun.run.faction;
+      bossFight = false;
+      const hr = runMode(false);
+      if (hr) return hr;
       const title = document.getElementById("titleScreen");
       if (title && !title.hidden && getComputedStyle(title).display !== "none") return window.CornTitleFactions?.[window.CornTitleFaction]?.id || window.CornTitleFaction || "title";
+      const fight = typeof state !== "undefined" ? runMode(true) : null;
+      if (fight) return fight;
       if (typeof state !== "undefined" && state?.players && state.matchSetup) {
         const seat = window.CornMatchScreens?.mySeat?.() || "P1";
         return state.players[seat]?.faction || "title";
@@ -105,7 +133,7 @@
     if (!MODES[next]) mode = "title"; else mode = next;
     bar();
     const m = MODES[mode] || MODES.title;
-    timer = setTimeout(tick, m.bar * 1000);
+    timer = setTimeout(tick, m.bar * (bossFight ? 0.85 : 1) * 1000);
   }
   function start() {
     if (!ensure()) return;
@@ -377,5 +405,5 @@
   `;
   document.head.appendChild(style);
 
-  window.CornSettings = { open, settings, turnClock, entries, start, MODES, glossary: () => open("glossary") };
+  window.CornSettings = { open, settings, turnClock, entries, start, MODES, musicMode: () => ({ mode: currentMode(), bossFight }), glossary: () => open("glossary") };
 })();

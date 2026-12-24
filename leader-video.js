@@ -8,7 +8,7 @@
 // Nothing plays for players who ask their system for reduced motion, or where WebM can't play.
 (() => {
   "use strict";
-  const VERSION = "0.189.5";
+  const VERSION = "0.189.6";
   const KEY = "cornLeaderVideo";
   const ALL = ["attack", "cast", "portrait"];
   const CLIPS = Object.fromEntries(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
@@ -27,5 +27,11 @@
   const CARDS = new Set(window.CORN_RARITY_LISTS?.legendary || []);
   const card = (id) => (on() && CARDS.has(id) ? `assets/art/cards_anim/${id}.webm?v=${VERSION}` : "");
   const road = (key) => (on() && ["fear", "stand", "grow"].includes(key) ? `assets/harvest/cast_scarecrow_${key}.webm?v=${VERSION}` : "");
-  window.CornLeaderVideo = { version: VERSION, on, src, set, CLIPS, card, road };
+  // v0.189.6: each boss's intro slide loops (assets/harvest/hr_boss_<id>.webm), and so do the road
+  // portraits (assets/harvest/<cast file>.webm).
+  const BOSS = new Set(["scarecrow", "bell", "tyrant", "mother"]);
+  const CAST = new Set(["cast_witch", "cast_tinker", "cast_rival", "cast_scout", "cast_peddler", "cast_rival_angry"]);
+  const boss = (id) => (on() && BOSS.has(id) ? `assets/harvest/hr_boss_${id}.webm?v=${VERSION}` : "");
+  const cast = (file) => (on() && CAST.has(file) ? `assets/harvest/${file}.webm?v=${VERSION}` : "");
+  window.CornLeaderVideo = { version: VERSION, on, src, set, CLIPS, card, road, boss, cast };
 })();
