@@ -325,12 +325,15 @@
     const mine = alive.filter((u) => u.owner === me);
     const foes = alive.filter((u) => isFoe(u.owner, me));
     const myLeader = mine.find((u) => u.type === "Leader");
-    if (!myLeader) return -1e6;
+    // v0.187.3 (live: Harvest Run Skirmish enemies never moved): a Skirmish warband has no War
+    // Standard, so there was no Leader and every position scored as already lost. A seat that never
+    // had a Leader plays on, without the Leader-safety terms; a seat whose Leader died has lost.
+    if (!myLeader && s.units.some((u) => u.owner === me && u.type === "Leader")) return -1e6;
     const foeLeaders = foes.filter((u) => u.type === "Leader");
     const seats = Object.keys(s.players || {}).filter((p) => isFoe(p, me));
     let score = 0;
 
-    score += myLeader.health * w.myLeader;
+    if (myLeader) score += myLeader.health * w.myLeader;
     for (const l of foeLeaders) score -= l.health * w.enemyLeader / Math.max(1, foeLeaders.length);
     score += (seats.length - foeLeaders.length) * w.kill * 6; // Leaders already out (3–4 seats)
 
@@ -353,11 +356,14 @@
       const blocked = Math.min(Math.floor((hits[0] || 0) / 2), (u.armour || u.keywords?.Armour || 0) + (u.shield || u.keywords?.Shield || 0));
       const incoming = hits[0] - blocked + hits.slice(1).reduce((t, h) => t + h * 0.5, 0);
       const worth = unitWorth(u) * w.material;
-      if (incoming >= (u.health || 1)) score -= worth * (w.exposure ?? 0.6);
-      else score -= worth * (w.exposure ?? 0.6) * 0.25 * (incoming / (u.health || 1));
+      // A warband with no Leader has nothing to fall back on: it fights instead of waiting out of reach.
+      const exposure = (w.exposure ?? 0.6) * (myLeader ? 1 : 0.4);
+      if (incoming >= (u.health || 1)) score -= worth * exposure;
+      else score -= worth * exposure * 0.25 * (incoming / (u.health || 1));
     }
 
     // Danger to my Leader next turn: what can reach it, plus burn spells in their hands.
+    if (myLeader) {
     let threat = reachDamage(foes.filter((u) => u.type !== "Leader" || (u.attack || 0) > 0), myLeader);
     const unitThreat = threat;
     for (const p of seats) if (s.players[p]) threat += spellBurn(s.players[p], true);
@@ -373,14 +379,15 @@
     const danger = unitThreat > 0 || foes.some((u) => dist(u.pos, myLeader.pos) <= 5);
     if (danger) score += Math.min(3, guards) * w.threat * 0.7;
     for (const u of foes) if (dist(u.pos, myLeader.pos) <= 2) score -= w.threat;
+    }
 
     // Pressure on the nearest enemy Leader, and closing the distance.
     // v0.158.21 (sims: both armies parked 5–12 hexes from the enemy Leader until round 30):
     // the longer the game runs, the more closing in and Leader damage are worth.
-    const urgency = 1 + Math.min(3, Math.max(0, ((s.turnNumber || 1) - 6) * 0.3));
+    const urgency = Math.max(myLeader ? 1 : 2.5, 1 + Math.min(3, Math.max(0, ((s.turnNumber || 1) - 6) * 0.3)));
     for (const l of foeLeaders) score -= l.health * w.enemyLeader * (urgency - 1) * 0.5 / Math.max(1, foeLeaders.length);
     if (foeLeaders.length) {
-      const target = foeLeaders.slice().sort((a, b) => a.health - b.health || dist(myLeader.pos, a.pos) - dist(myLeader.pos, b.pos))[0];
+      const target = foeLeaders.slice().sort((a, b) => a.health - b.health || (myLeader ? dist(myLeader.pos, a.pos) - dist(myLeader.pos, b.pos) : 0))[0];
       const pressure = reachDamage(mine.filter((u) => u.type !== "Leader"), target);
       score += pressure * w.pressure * urgency;
       if (pressure >= target.health) score += w.kill * 0.5;

@@ -26,6 +26,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.3: Harvest Run Skirmish enemies fight again
+- Bug (found on the live site): in a Harvest Run Rout Skirmish the enemy Units never moved or attacked. Since v0.181.0 a Skirmish has no War Standard, and the War Standard is the enemy's Leader; the Planner bot scored any position without its own Leader as already lost, so every move looked equally hopeless and it ended its turn. A seat that never had a Leader now plays on, scoring everything but its Leader's safety (a seat whose Leader died has still lost).
+- A Leaderless warband also has nothing to protect, so it fights rather than waiting just out of reach: it worries less about being hit back and presses toward your Leader from the start. Checked: the warband now closes in and attacks (Darius 12 to 6 Health over four turns with nothing played against it).
+
 ## v0.187.2: the hand peeks, a 3D beta label, bigger tap targets
 - On screens 720 px tall or more, the resting hand shows the top of each card (its cost and the top of its art), not just its title bar, so you can plan while looking at the board; hover still raises it. The board is 52 px shorter to make room, so nothing covers a tile. Shorter windows keep the slim strip.
 - "3D board (test)" is now "3D view (beta)" on the board button and in Settings, and the button's other label says "2D view".
