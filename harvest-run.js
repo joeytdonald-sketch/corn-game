@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.188.0";
+  const VERSION = "0.188.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -836,6 +836,17 @@
   function enemyLeaderFor(faction) {
     return activeLeaders(faction).map((l) => l.id)[0];
   }
+  // v0.188.1: the Scarecrow King, the Drowned Bell and the Ash Tyrant fight with the blight's own cards
+  // (harvest-cards.js): the shared Harvest core once each and their 3 signature cards twice, topped up
+  // with more core. The Harvest Mother keeps a faction deck: her Masks choose what she draws.
+  const harvestBoss = (b) => !!(b && b !== "mother" && window.CornHarvestCards?.SIGNATURES?.[b]);
+  function harvestDeck(b, size, r) {
+    const H = window.CornHarvestCards;
+    const deck = [...H.CORE, ...H.SIGNATURES[b], ...H.SIGNATURES[b]].filter((id) => CARD_DB[id]);
+    const extra = shuffle(H.CORE.filter((id) => CARD_DB[id]), r);
+    for (let i = 0; deck.length < size && extra.length; i++) deck.push(extra[i % extra.length]);
+    return shuffle(deck.slice(0, Math.max(size, 8)), r);
+  }
   function enemyDeck(faction, act, size, r) {
     const cap = 3 + act;
     const cards = factionCards(faction).filter((c) => (Number(c.cost) || 0) <= cap && c.type !== "Artifact");
@@ -891,6 +902,7 @@
     const skirmish = kind === "fight" && objective === "rout";
     const p2Deck = skirmish
       ? enemyDeck(enemy, act, 2 + act, r).filter((id) => CARD_DB[id]?.type === "Spell")
+      : kind === "boss" && harvestBoss(stop.boss) ? harvestDeck(stop.boss, sizes.boss + (coop ? 4 : 0), r)
       : enemyDeck(enemy, act, (sizes[objective] ?? 10) + (kind === "boss" ? 0 : 2 * (act - 1)) + (kind === "elite" ? 2 : 0) + (coop ? 4 : 0), r);
     DECK_DB.__run_P1 = { id: "__run_P1", name: "Harvest Run deck", faction: run.faction, targetSize: run.deck.length, cardIds: fightDeck(), drafted: true, harvestRun: true };
     const mate = coop ? run.coop.mateLoadout : null;
@@ -1052,13 +1064,22 @@
       if (hr.boss === "mother") try { window.CornSagaBoard?.preloadMasks?.(std.hrArt); } catch {}
       // v0.188.0: a boss is a force of nature, not an army: it starts in the middle of the board and
       // stands Dormant (no move, no attack) until its 3rd turn or until something hits it, so you can set up.
-      const mid = mainBoardCells().filter((h) => freeCell(h) || (h.q === std.pos.q && h.r === std.pos.r)).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
-      if (mid) std.pos = { q: mid.q, r: mid.r };
-      std.hrAttack = std.attack; std.attack = 0; std.remainingAP = 0;
-      hr.mood = "dormant"; state.hrBossHit = 0; std.hrMood = "☾ Dormant";
+      // The Harvest Mother is different (user, 24 Dec): she is the enemy player, the conductor of the
+      // blight, so she starts at the front of her own zone and is awake from the first turn.
+      if (hr.boss === "mother") {
+        const front = zoneEntryCells("P2").filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0]
+          || p2ZoneCells().filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
+        if (front) std.pos = { ...front };
+        hr.mood = "awake"; state.hrBossHit = 0;
+      } else {
+        const mid = mainBoardCells().filter((h) => freeCell(h) || (h.q === std.pos.q && h.r === std.pos.r)).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
+        if (mid) std.pos = { q: mid.q, r: mid.r };
+        std.hrAttack = std.attack; std.attack = 0; std.remainingAP = 0;
+        hr.mood = "dormant"; state.hrBossHit = 0; std.hrMood = "☾ Dormant";
+      }
     }
     const cap = 2 + hr.act;
-    const unitIds = enemyUnitIds(hr.enemy, cap);
+    const unitIds = hr.objective === "boss" && harvestBoss(hr.boss) ? window.CornHarvestCards.UNITS[hr.boss] : enemyUnitIds(hr.enemy, cap);
     // v0.180.10: a skirmish is always fought on the Small board (radius 3), whatever the run's size.
     // A skirmish warband waits mid-board, a turn or two from your zone, so the fight starts at once.
     const cells = hr.skirmish
@@ -1379,6 +1400,13 @@
       }
       announceMask(masks, boss, before, { turnOf, turns, next, all: hr.mask === "All six" });
       boss.hrMood = moodLabel(hr);
+      // v0.188.1: her Mask chooses what she draws: the card she just drew becomes one of that faction's.
+      try {
+        const hand = state.players.P2.hand || [];
+        const fac = hr.mask === "All six" ? pickOne(MASKS, r) : hr.mask;
+        const pool = factionCards(fac).filter((c) => c.type !== "Artifact" && (Number(c.cost) || 0) <= 3 + (hr.act || 1)).map((c) => c.id);
+        if (hand.length && pool.length) hand[hand.length - 1] = pickOne(pool, r);
+      } catch {}
     }
   }
   // ---- boss moods (v0.188.0) -------------------------------------------------------------------
@@ -1421,7 +1449,8 @@
     // Up to 5 steps over open ground; corn (Forest and Plains) is where he hides.
     const seen = new Map([[`${boss.pos.q},${boss.pos.r}`, { ...boss.pos }]]);
     let edge = [boss.pos];
-    for (let step = 0; step < 5; step++) {
+    const reach = boss.artifactCardIds?.includes("hr_lantern_field") ? 7 : 5;
+    for (let step = 0; step < reach; step++) {
       const next = [];
       for (const h of edge) for (const n of neighbors(h)) {
         const k = `${n.q},${n.r}`;
@@ -1439,7 +1468,8 @@
   }
   function tideRises(hr, boss) {
     const max = hr.radius || 4;
-    hr.tide = Math.max(2, (hr.tide ?? max + 1) - 1);
+    const rope = state.units.some((u) => u.alive && u.owner === boss.owner && u.artifactCardIds?.includes("hr_bell_rope"));
+    hr.tide = Math.max(2, (hr.tide ?? max + 1) - (rope ? 2 : 1));
     let n = 0;
     for (const h of ring(CENTRE, hr.tide)) if (![Terrain.MOUNTAIN, Terrain.WATER, Terrain.FLOOD].includes(terrainAt(h)) && flood(h)) n++;
     if (boss.health < boss.maxHealth) { boss.health += 1; }
@@ -3236,7 +3266,7 @@
   function bossSlide(boss, title) {
     const b = BOSSES[boss];
     return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
-      text: `It waits in the middle of the field, Dormant until its 3rd turn or until you strike it. ${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, tip: BOSS_TIPS[boss] };
+      text: `${boss === "mother" ? "" : "It waits in the middle of the field, Dormant until its 3rd turn or until you strike it. "}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, tip: BOSS_TIPS[boss] };
   }
   function storySlides() {
     const st = run.story;
@@ -3480,7 +3510,7 @@
     newRun: (opts) => { newRun({ ...setupState, ...opts }); view(); return run; },
     draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
     onCoopMessage, get lobby() { return lobby; },
-    finishFight, fightCfg, factionCards, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, runCode, parseCode, REGIONS,
+    finishFight, fightCfg, factionCards, spawn, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, runCode, parseCode, REGIONS,
     EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
   };
 })();

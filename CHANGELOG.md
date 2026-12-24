@@ -26,6 +26,17 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.1: the Harvest cards; the Harvest Mother leads from her own zone
+- **The Harvest Mother** is the enemy player, the conductor of the blight: she starts at the front of her own zone, awake from turn 1 (no Dormant opening). Her Masks now choose what she draws: each turn, the card she draws becomes one of the faction whose Mask she wears.
+- **The Harvest cards** (harvest-cards.js), the blight's own cards. The Scarecrow King, the Drowned Bell and the Ash Tyrant now fight with them instead of a faction deck: the shared core once each and their signature cards twice, with Harvest Units waiting on the board.
+  - Core: Strawman, Crow Flock (Flying; its target's owner loses 1 Mana next turn), Blighted Husk (leaves Blight when it dies), Rows of Corn, Creeping Blight, Harvest Moon, Scythe Wind, Rotting Granary (a Strawman rises next to the bearer each turn).
+  - Scarecrow King: Lantern of the Field (flees 7 hexes), Straw Double (swaps with a Strawman), The Long Rows (a ring of corn).
+  - Drowned Bell: Undertow (drags an enemy toward Water), Drowned Choir (the Bell takes 1 less while it stands in water), Bell Rope (the tide rises 2 rings when Silent).
+  - Ash Tyrant: Ember Herald (fire where it dies), Chain of Cinders (marked Units take 2 when he kills), Crown of Ash (1 less damage while Gloating).
+- **Corn** on the board (rows of stalks): costs 2 AP to enter (not for Flying), and a Unit in corn can only be attacked from next to it. Fire burns it away; Scythe Wind cuts it down. **Blight** (dark, speckled ground): a Unit that ends its turn on it takes 1.
+- The bot values corn, Blight and the Harvest Artifacts, so it plays them (checked: it cast Harvest Moon, Rows of Corn, The Long Rows and Straw Double and equipped the Lantern, Bell Rope, Granary and Crown).
+- Card art for now borrows the nearest painting (boss portraits, Strawman, Husk); their own paintings come next.
+
 ## v0.188.0: Harvest Run bosses are a force of nature, with moods
 - Every boss now starts in the middle of the board, not in an enemy zone, and opens **Dormant**: it neither moves nor attacks until its 3rd turn, or until something hits it. You get your build-up, and striking first is your choice.
 - **Moods:** each boss has a mood, shown where a Leader's title goes on its banner and on its card, which changes with what you do to it:

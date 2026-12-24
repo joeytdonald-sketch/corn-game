@@ -430,7 +430,36 @@
     let keep = player.manaCurrent || 0;
     try { const f = typeof mpForecast === "function" ? mpForecast(me) : null; if (f) keep = f.kept; } catch {}
     score += keep * w.mana;
+    score += harvestScore(s, me, mine, foes);
     return score;
+  }
+
+  // v0.188.1: the Harvest boss cards (harvest-cards.js). Corn, Blight and the boss Artifacts had no value,
+  // so the bot held every one of them. Corn near your own Units is cover; Blight under an enemy is a sure hit;
+  // a boss Artifact is worth most on the boss it was made for.
+  const HARVEST_ART = { hr_rotting_granary: [5, 5], hr_bell_rope: [4, 4], hr_lantern_field: [5, 1], hr_crown_ash: [5, 1] };
+  function harvestScore(s, me, mine, foes) {
+    if (!s.hrCorn && !s.hrBlight && !mine.some((u) => u.artifactCardIds?.length) && !foes.some((u) => u.hrChained)) return 0;
+    const key = (h) => h.q + "," + h.r;
+    const near = (h, list, d) => list.some((u) => dist(u.pos, h) <= d);
+    let v = 0;
+    for (const k of Object.keys(s.hrCorn || {})) {
+      const [q, r] = k.split(",").map(Number), h = { q, r };
+      if (mine.some((u) => u.pos.q === q && u.pos.r === r)) v += 2;
+      else if (near(h, mine, 1)) v += 1.2;
+      if (near(h, foes, 1)) v += 0.6;
+    }
+    for (const u of foes) if (s.hrBlight?.[key(u.pos)] != null) v += 3;
+    for (const u of mine) if (s.hrBlight?.[key(u.pos)] != null) v -= 3;
+    // Each kind counts once: a second Bell Rope does nothing more. A Granary counts once per bearer.
+    const seen = new Set();
+    for (const u of mine) for (const id of u.artifactCardIds || []) {
+      const a = HARVEST_ART[id], tag = id === "hr_rotting_granary" ? id + u.id : id;
+      if (!a || seen.has(tag)) continue;
+      seen.add(tag); v += u.rlBoss ? a[0] : a[1];
+    }
+    for (const u of foes) if (u.hrChained) v += 3;
+    return v;
   }
 
   // v0.158.21 (playtest: the Nereid bot held Rising Tide, Call the Flood and The Sea
