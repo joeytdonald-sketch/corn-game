@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.6";
+  const VERSION = "0.189.7";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -3008,6 +3008,8 @@
     #hrOverlay .hr-leader { width: 132px; padding: 6px; border-radius: 8px; border: 2px solid transparent; text-align: center; font-weight: 600; }
     #hrOverlay .hr-leader img { width: 100%; aspect-ratio: 2/3; object-fit: cover; border-radius: 5px; display: block; margin-bottom: 4px; }
     #hrOverlay .hr-leader.on { border-color: #f6d77a; }
+    #hrOverlay .hr-leader-about { max-width: 720px; margin: 10px auto 0; padding: 10px 14px; border-radius: 10px; background: rgba(0,0,0,.35); text-align: left; }
+    #hrOverlay .hr-leader-about p { margin: 0 0 6px; } #hrOverlay .hr-leader-about ul { margin: 0; padding-left: 18px; font-size: 13px; color: #d8c08a; }
     #hrOverlay .hr-cards { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 10px 0; }
     #hrOverlay .hr-card { width: 232px; border-radius: 10px; overflow: hidden; border: 2px solid #6b5426; padding: 0; text-align: left; font-weight: 400; cursor: pointer; }
     #hrOverlay .hr-card:hover:not(:disabled) { border-color: #f6d77a; transform: translateY(-2px); }
@@ -3474,6 +3476,14 @@
         try { art = window.CornArtLookup?.painting(l.id, l) || ""; } catch {}
         return `<button type="button" class="hr-leader ${l.id === s.leader ? "on" : ""}" data-hr-leader="${esc(l.id)}">${art ? `<img src="${esc(art)}" alt="">` : ""}${esc(l.name)}<br><small>Health ${esc(l.health ?? 12)}</small></button>`;
       }).join("")}</div>
+      ${(() => {
+        // v0.189.7: what the chosen Leader does, with every keyword explained.
+        const L = LEADER_DB[s.leader];
+        if (!L) return "";
+        let rows = "";
+        try { rows = window.CornTileLanguage?.keywordRows?.({ ...L, keywords: L.keywords || {}, text: L.text || "" }) || ""; } catch {}
+        return `<div class="hr-leader-about"><p class="hr-c-text">${esc(L.text || "")}</p>${rows ? `<ul class="hr-pv-kws">${rows}</ul>` : ""}</div>`;
+      })()}
       ${inLobby ? `<div style="margin-top:20px">${coopSetupHtml()}</div>` : `<div class="hr-row" style="margin-top:20px"><button type="button" data-hr-go="begin">Begin the run</button><button type="button" class="ghost" data-hr-go="close">Main menu</button></div>
       ${coopSetupHtml()}
       ${dailyHtml()}`}

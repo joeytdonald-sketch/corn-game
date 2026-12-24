@@ -1192,7 +1192,9 @@
   // Underline keyword names inside rules text so they can be hovered.
   const TEXT_SELECTORS = ["#dkPreviewModal .pv-text", "#dkCardView .pv-text", "#bfSide .bs-text", "#bhUnitCard .bh-text", "#setupScreen .su-ability", ".selected-showcase .showcase-text", ".bs-leader-ability",
     // v0.180: every card viewer's rules text gets hoverable keywords too.
-    "#hrOverlay .hr-pv-text", "#hrOverlay .hr-c-text", "#draftOverlay .dr-text", ".dk-text", ".fs-text", ".pm-d-text"];
+    "#hrOverlay .hr-pv-text", "#hrOverlay .hr-c-text", "#draftOverlay .dr-text", ".dk-text", ".fs-text", ".pm-d-text",
+    // v0.189.7: Leader rules text in the deckbuilder and the draft.
+    ".dk-leader-text", "#draftOverlay .dr-sub"];
   let wordPattern = null;
   function pattern() {
     if (wordPattern) return wordPattern;

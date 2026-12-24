@@ -5,7 +5,7 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.189.6";
+  const VERSION = "0.189.7";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
@@ -198,6 +198,11 @@
       ${art}${loop ? `<video class="lc-loop" muted loop playsinline preload="auto" src="${esc(loop)}"></video>` : ""}${rarity === "fabled" ? '<div class="fx"></div>' : ""}${rarity !== "common" ? '<div class="sheen"></div>' : ""}${living ? "<canvas></canvas>" : ""}
       ${frameSVG(rarity, faction)}${name || kind ? `<div class="name"><small>${esc(kind)}</small>${esc(name)}</div>` : ""}</div>`;
   }
+  // v0.189.7: a player can hold their Leader's card on one pose (click its dot); remembered per Leader.
+  const POSE_NAME = { base: "Portrait", windup: "Wind-up", attack: "Strike", cast: "Cast" };
+  const HOLD_KEY = "cornLeaderPoseHold";
+  const holds = () => { try { return JSON.parse(localStorage.getItem(HOLD_KEY) || "{}"); } catch { return {}; } };
+  const setHold = (id, i) => { try { const h = holds(); if (i == null) delete h[id]; else h[id] = i; localStorage.setItem(HOLD_KEY, JSON.stringify(h)); } catch {} };
   function leader(id, painting) {
     const ld = window.LEADER_DB?.[id] || {};
     const base = painting || window.CornArtLookup?.painting?.(id, ld) || `${A}leaders/${id}.webp`;
@@ -206,7 +211,7 @@
     const clip = (k) => window.CornLeaderVideo?.src?.(id, k === "base" ? "portrait" : k) || "";
     const vid = (k) => (clip(k) ? `<video data-k="${k}" muted playsinline preload="auto"${k === "base" ? " loop" : ""} src="${esc(clip(k))}"></video>` : "");
     const art = `<div class="layers">${stages.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${esc(k === "base" ? base : pose(id, k))}" alt="">${vid(k)}`).join("")}<div class="vig"></div></div>
-      ${stages.length > 1 ? `<div class="pips">${stages.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}`;
+      ${stages.length > 1 ? `<div class="pips" data-lc-leader="${esc(id)}">${stages.map(([k], i) => `<i class="${i ? "" : "on"}" title="${esc(POSE_NAME[k] || k)}: click to hold this pose (click again to let it cycle)"></i>`).join("")}</div>` : ""}`;
     return card({ rarity: "legendary", name: ld.name || id, kind: `${ld.faction || ""} Leader`, art, faction: ld.faction });
   }
 
@@ -217,6 +222,18 @@
   function mount(el) {
     if (el.__lc) return;
     const c = el.__lc = { el, imgs: [...el.querySelectorAll(".layers img")], pips: [...el.querySelectorAll(".pips i")], stage: 0, next: performance.now() + 900, anim: null, motes: null };
+    const pipBox = el.querySelector(".pips[data-lc-leader]");
+    if (pipBox) {
+      const id = pipBox.dataset.lcLeader, held = holds()[id];
+      if (Number.isInteger(held) && held < c.imgs.length) { c.hold = held; requestAnimationFrame(() => show(c, held)); }
+      c.pips.forEach((p, j) => p.addEventListener("click", (e) => {
+        e.stopPropagation();
+        c.hold = c.hold === j ? null : j;
+        setHold(id, c.hold);
+        show(c, j);
+        c.next = performance.now() + STAGES[j][1];
+      }));
+    }
     const v0 = el.querySelector('.layers video[data-k="base"]');
     if (v0 && !reduce()) v0.play?.().then(() => v0.classList.add("on")).catch(() => v0.remove());
     const lp = el.querySelector("video.lc-loop");
@@ -242,10 +259,10 @@
     c.imgs.forEach((im, j) => im.classList.toggle("on", j === i));
     const k = c.imgs[i]?.dataset.k;
     for (const v of c.el.querySelectorAll(".layers video")) {
-      if (v.dataset.k === k) { try { v.currentTime = 0; v.play()?.then(() => v.classList.add("on")).catch(() => v.remove()); } catch {} }
+      if (v.dataset.k === k) { try { v.loop = k === "base" || c.hold === i; v.currentTime = 0; v.play()?.then(() => v.classList.add("on")).catch(() => v.remove()); } catch {} }
       else { v.classList.remove("on"); try { v.pause(); } catch {} }
     }
-    c.pips.forEach((p, j) => p.classList.toggle("on", j === i));
+    c.pips.forEach((p, j) => { p.classList.toggle("on", j === i); p.classList.toggle("held", j === i && c.hold === i); });
     c.anim?.cancel?.();
     if (!reduce()) c.anim = c.imgs[i]?.animate?.(STAGES[i][2], { duration: STAGES[i][1] + 1100, easing: i === 2 ? "cubic-bezier(.2,.7,.2,1)" : "ease-in-out", fill: "forwards" });
     c.stage = i;
@@ -266,7 +283,7 @@
     for (const c of live) {
       if (!c.el.isConnected) { c.anim?.cancel?.(); live.delete(c); continue; }
       if (still || c.el.offsetParent === null) continue;
-      if (c.imgs.length > 1 && t >= c.next) { const i = (c.stage + 1) % c.imgs.length; show(c, i); c.next = t + STAGES[i][1]; }
+      if (c.imgs.length > 1 && c.hold == null && t >= c.next) { const i = (c.stage + 1) % c.imgs.length; show(c, i); c.next = t + STAGES[i][1]; }
       if (c.motes) drawMotes(c.motes, t);
     }
     if (live.size) requestAnimationFrame(frame);
@@ -298,6 +315,8 @@
     .lc-card .pips { position: absolute; top: 16%; right: 8.5%; display: flex; flex-direction: column; gap: 5px; z-index: 7; }
     .lc-card .pips i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,240,200,.28); transition: background .4s, box-shadow .4s; }
     .lc-card .pips i.on { background: var(--c); box-shadow: 0 0 6px var(--c); }
+    .lc-card .pips i { cursor: pointer; width: 9px; height: 9px; outline: 4px solid transparent; }
+    .lc-card .pips i.held { outline: 2px solid #fff3cf; outline-offset: 2px; }
     .lc-card .frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
     .lc-card .frame .run { animation: lcRun 7s linear infinite; }
     .lc-card .frame .rune { animation: lcRune 3.2s ease-in-out infinite; }

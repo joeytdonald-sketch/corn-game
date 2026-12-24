@@ -958,5 +958,34 @@
     };
   }
 
+  // ---- starting Sand (v0.189.7, user approved 24 Dec 2026 after a 31-game paired test: 28% -> 47%) ----
+  // A Duneborn player starts with tuning.startSand (3) tiles of Sand, so their Sand cards work from turn 1.
+  // Player zones can't be Sand, so the tiles go on the main board just in front of a Duneborn zone:
+  // the empty non-Mountain tiles touching it, nearest that seat's Leader first.
+  function seedStartSand(count) {
+    for (const seat of ["P1", "P2"]) {
+      if (factionOf(seat) !== F) continue;
+      const leader = state.units.find((u) => u.alive && u.owner === seat && u.type === "Leader");
+      const front = mainBoardCells().filter((h) => !isSand(h) && terrainAt(h) !== Terrain.MOUNTAIN && !unitOn(h)
+        && neighbors(h).some((n) => isPlayerZone(n, seat)));
+      const ring2 = mainBoardCells().filter((h) => !isSand(h) && terrainAt(h) !== Terrain.MOUNTAIN && !unitOn(h) && !front.some((f) => sameHex(f, h))
+        && neighbors(h).some((n) => front.some((f) => sameHex(f, n))));
+      const near = (a, b) => (leader ? distance(a, leader.pos) - distance(b, leader.pos) : 0) || a.q - b.q || a.r - b.r;
+      const picks = [...front.sort(near), ...ring2.sort(near)].slice(0, count);
+      for (const h of picks) makeSand(h);
+      if (picks.length) log(`The Duneborn bring the desert: ${picks.length} tiles in front of ${seat}'s zone start as Sand.`);
+    }
+  }
+  if (typeof startConfiguredMatch === "function") {
+    const previousStartMatch = startConfiguredMatch;
+    startConfiguredMatch = function () {
+      const result = previousStartMatch.apply(this, arguments);
+      try { if (tuning.startSand > 0 && live()) { seedStartSand(tuning.startSand); if (typeof render === "function") render(); } }
+      catch (error) { console.warn("Duneborn start Sand:", error); }
+      return result;
+    };
+  }
+  tuning.startSand = 3;
+
   window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, makeSand, sandShare, erodeFor };
 })();

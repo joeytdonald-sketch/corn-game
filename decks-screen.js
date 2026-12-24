@@ -452,8 +452,15 @@
     const canStrike = !!(window.CornCutins && LC?.posed(id));
     return `<div class="dk-lc">${cardHtml}</div>
       ${canStrike ? `<button type="button" class="dk-primary dk-lc-strike" data-leader-strike="${esc(id)}">▶ Watch the strike <small>(sound on)</small></button>
-      <p class="dk-lc-note">The card plays through their poses: portrait, wind-up, strike, cast.</p>` : ""}
-      <p class="dk-leader-text">${esc(ld.text || "")}</p>`;
+      <p class="dk-lc-note">The card plays through their poses: portrait, wind-up, strike, cast. Click a dot on the card to hold it on that pose; click it again to let it cycle.</p>` : ""}
+      <p class="dk-leader-text">${esc(ld.text || "")}</p>
+      ${leaderKw(ld)}`;
+  }
+  // v0.189.7: what each of a Leader's keywords and terms means (Spell Ward, Ranged, Sand, Glass...).
+  function leaderKw(ld) {
+    let rows = "";
+    try { rows = keywordRows({ ...ld, keywords: ld.keywords || {}, text: ld.text || "" }); } catch {}
+    return rows ? `<ul class="pv-kw dk-leader-kw">${rows}</ul>` : "";
   }
   let striking = false;
   function watchStrike(id) {

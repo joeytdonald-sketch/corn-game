@@ -26,6 +26,21 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.7 — Duneborn bring the desert, Leader fixes and pose holding
+
+- **Balance: the Duneborn start with Sand.** A Duneborn player begins with 3 tiles of Sand on the main board just in front of their zone, nearest their Leader, so their Sand cards work from the first turn. In a 31-game paired bot test (same seeds, rule off then on) Duneborn went from 28% to 47%. The gain was mostly Sehkara's (22% to 62%); Yusef was about level (a small sample). Approved 24 Dec.
+- **Leader clips redone:**
+  - Emperor Darius's strike: one natural sword stroke in front of him (the old lift looked wrong and passed through his cape).
+  - Karzul's portrait: just smoke drifting off him (no more throbbing lava).
+  - Nyx'a: her bow arm now stays in front after the shot (it used to swing behind her back), and her cast and portrait loops no longer have big flying leaves.
+- **Hold a pose.** On a Leader's living card in the deckbuilder, click one of the dots to hold the card on that pose (portrait, wind-up, strike or cast); its clip loops. Click it again to let it cycle. The game remembers your choice for each Leader.
+- **What a Leader does, everywhere you pick one.**
+  - The deckbuilder's Leader panel now lists what each of their keywords and terms means (Spell Ward, Ranged, Sun Glass, Sand, Glass...), and their rules text has hoverable keywords.
+  - The Harvest Run Leader choice now shows the chosen Leader's rules and keywords (it showed only name and Health).
+  - The draft's Leader line has hoverable keywords too.
+- **Road portraits:** the pleased versions of the Hedge Witch, the Tinker, Captain Vey and the scout now move too.
+- Leader clips now carry the version in their address, so updated clips reach players straight away.
+
 ## v0.189.6 — Boss music, boss intros and living road portraits
 
 - **Each act has its boss's music.** In a Harvest Run the map and every fight of an act play a theme for that act's boss, made in code like the rest of the music:
