@@ -37,7 +37,7 @@ the act's Boss. Stops show their type and, for fights, their objective, before y
 | Stop | What happens |
 | --- | --- |
 | Fight | A normal fight (see objectives). Reward: 1 card of 3, or skip. Kernels. |
-| Elite | A harder fight: one extra enemy, a stronger Unit, a tougher Standard. Reward: 1 card of 3 from higher-cost cards, plus an Enchant. |
+| Elite | A harder fight: one extra enemy, a stronger Unit, a tougher Standard. Reward: 1 card of 3 from higher-cost cards, plus an Enchant. Since v0.189.0 each Elite bends one rule around its Champion (see below). |
 | Camp | Rest (heal 30% of your Leader's maximum Health) or Enchant one card. |
 | Event | A short text choice with a trade-off (section 7). |
 | Merchant | Spend Kernels: buy cards, buy an Enchant, or remove a card. |
@@ -210,3 +210,19 @@ slide for that act's boss with a hint. Back, Skip and Next on every slide.
    tuning from human play.
 
 Phases 1–3 and the code part of phase 4 all ship together in v0.162.0.
+
+
+## Elite rules (v0.189.0)
+
+Each Elite bends one rule, like a Balatro boss blind. The rule is drawn with the map (from its own seed, so run codes keep the same maps), shown under the stop and in its tooltip before you pick your road, and on the fight box. Every rule is about the Champion or its warband; the player's own cards work as usual.
+
+| Rule | What it does |
+|---|---|
+| ⛨ Iron Hide | The Champion takes at most 3 damage from each hit. |
+| ⛉ Bodyguard | The Champion can't be attacked while another enemy Unit stands next to it. Spells still reach it. |
+| ⚑ Rally | The first time the Champion drops to half Health, it falls back from your Units and calls 2 Units to its side. |
+| ♥ Blood Price | Each time another enemy Unit dies, the Champion heals 2. |
+| ⚔ Duel | The Champion takes double damage from your Leader, and half (rounded up) from everything else. |
+| ✸ Last Stand | When the Champion falls, every other enemy Unit gains +2 Attack. |
+| ➶ Swift | Every enemy Unit has +1 Move. |
+| ✶ Thorns | A Unit that attacks the Champion takes 1 damage. |

@@ -6,7 +6,7 @@
 //   Blight (state.hrBlight, key -> last turn): a Unit that ends its turn on Blight takes 1.
 (() => {
   "use strict";
-  const VERSION = "0.188.5";
+  const VERSION = "0.189.0";
   const SVG_NS = "http://www.w3.org/2000/svg";
   const k = (h) => `${h.q},${h.r}`;
   const ART = (id) => `assets/art/harvest/${id}.png`;

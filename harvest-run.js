@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.188.5";
+  const VERSION = "0.189.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -247,6 +247,26 @@
     boss: { name: "Boss", short: "" }
   };
 
+  // ---- Elite rules (v0.189.0) ----------------------------------------------------------------------
+  // Each Elite bends one rule, like Balatro's boss blinds. The rule shows on the map before you pick
+  // your road, on the fight box and on the Champion's name. Every rule is about the Champion or its
+  // warband, so the player's own cards work as usual.
+  const ELITE_RULES = {
+    ironhide: { name: "Iron Hide", icon: "⛨", text: "The Champion takes at most 3 damage from each hit." },
+    bodyguard: { name: "Bodyguard", icon: "⛉", text: "The Champion can't be attacked while another enemy Unit stands next to it. Spells still reach it." },
+    rally: { name: "Rally", icon: "⚑", text: "The first time the Champion drops to half Health, it falls back from your Units and calls 2 Units to its side." },
+    bloodprice: { name: "Blood Price", icon: "♥", text: "Each time another enemy Unit dies, the Champion heals 2." },
+    duel: { name: "Duel", icon: "⚔", text: "The Champion takes double damage from your Leader, and half (rounded up) from everything else." },
+    laststand: { name: "Last Stand", icon: "✸", text: "When the Champion falls, every other enemy Unit gains +2 Attack." },
+    swift: { name: "Swift", icon: "➶", text: "Every enemy Unit has +1 Move." },
+    thorns: { name: "Thorns", icon: "✶", text: "A Unit that attacks the Champion takes 1 damage." }
+  };
+  // Drawn from their own seed, so a run code still makes the same map as before.
+  function assignEliteRules(rows, act, seed) {
+    const r = rng(`${seed}|elite|${act}`), keys = Object.keys(ELITE_RULES);
+    rows.forEach((row) => row.forEach((s) => { if (s.type === "elite" && !ELITE_RULES[s.rule]) s.rule = keys[Math.floor(r() * keys.length)]; }));
+  }
+
   // ---- regions (v0.164) --------------------------------------------------------------------------
   // The map is split into painted regions; a stop's region sets the board for its fight, so
   // routes differ: the left road may climb into the Highlands while the right one is waterlogged.
@@ -335,6 +355,8 @@
     r.stats = { fights: 0, elites: 0, bosses: 0, cardsAdded: 0, enchants: 0, ...(r.stats || {}) };
     // v0.164: runs saved before regions get them now (the same ones a new run would draw).
     if (Array.isArray(r.map)) r.map.forEach((rows, i) => Array.isArray(rows) && assignRegions(rows, i + 1, r.seed));
+    // v0.189.0: Elites on maps saved before Elite rules get theirs now.
+    if (Array.isArray(r.map)) r.map.forEach((rows, i) => Array.isArray(rows) && assignEliteRules(rows, i + 1, r.seed));
     return r;
   }
   function save() {
@@ -435,6 +457,7 @@
     rows.push([{ type: "camp" }]);
     rows.push([{ type: "boss", boss, enemy: pickOne(FACTIONS.filter((f) => f !== run.faction), r) }]);
     assignRegions(rows, act);
+    assignEliteRules(rows, act, run.seed);
     // Links: each stop leads to the nearest 1–2 stops in the next row; every stop is reachable.
     for (let i = 0; i < rows.length - 1; i++) {
       const a = rows[i], b = rows[i + 1];
@@ -915,6 +938,7 @@
     const extra = heat() >= 1 ? 1 : 0;
     const hr = {
       version: VERSION, kind, objective, act, enemy, radius: skirmish ? 3 : run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
+      rule: kind === "elite" && ELITE_RULES[stop.rule] ? stop.rule : null,
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
@@ -1097,7 +1121,9 @@
     if (hr.kind === "elite") {
       const top = factionCards(hr.enemy).filter((c) => c.type === "Unit").sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
       const champion = spawnEnemy(pickOne(top, r).id, cells);
-      if (champion) { champion.maxHealth += 2; champion.health += 2; champion.name = `${champion.name} (Elite)`; }
+      if (champion) { champion.maxHealth += 2; champion.health += 2; champion.name = `${champion.name} (Elite)`; champion.rlChampion = true; }
+      if (hr.rule === "swift") for (const u of enemyUnits()) swiftUp(u);
+      if (ELITE_RULES[hr.rule]) { log(`Elite rule: ${ELITE_RULES[hr.rule].name}. ${ELITE_RULES[hr.rule].text}`); }
     }
     if (hr.objective === "seize") {
       if ([Terrain.MOUNTAIN, Terrain.WATER].includes(terrainAt(CENTRE))) state.terrain[key(0, 0)] = Terrain.PLAINS;
@@ -1598,6 +1624,60 @@
     }
   }
 
+  // ---- Elite rules in the fight (v0.189.0) ---------------------------------------------------------
+  const eliteRule = () => fightCfg()?.rule || null;
+  const champion = () => state.units.find((u) => u.rlChampion && u.alive) || null;
+  function swiftUp(u) { if (!u || u.hrSwift) return; u.hrSwift = true; u.move = (Number(u.move) || 0) + 1; u.remainingAP = (Number(u.remainingAP) || 0) + 1; }
+  const playerSide = (o) => o && o !== "P2";
+  // Rally: the Champion falls back from your Units and two of its warband step up beside it.
+  function eliteRally(c) {
+    const hr = fightCfg();
+    const mine = myUnits(true);
+    const near = (h) => (mine.length ? Math.min(...mine.map((u) => distance(u.pos, h))) : 9);
+    for (let i = 0; i < 3; i++) {
+      const step = neighbors(c.pos).filter((h) => freeCell(h) && near(h) > near(c.pos)).sort((a, b) => near(b) - near(a))[0];
+      if (!step) break;
+      c.pos = { ...step };
+    }
+    const r = rand(`rally|${hr.seed}`);
+    const ids = enemyUnitIds(hr.enemy, 2 + hr.act);
+    const cells = shuffle(neighbors(c.pos), r);
+    let called = 0;
+    for (let i = 0; i < 2 && ids.length; i++) { const u = spawnEnemy(pickOne(ids, r), cells); if (u) { called++; if (hr.rule === "swift") swiftUp(u); } }
+    log(`${c.name} falls back and rallies the warband: ${called} Unit${called === 1 ? "" : "s"} answer the call.`);
+    try { setMessage(`${c.name} rallies the warband!`); } catch {}
+  }
+  // Damage changes, applied in the bot's lookahead too so it plans with the real numbers.
+  function eliteDamage(source, target, amount) {
+    const rule = eliteRule();
+    if (!rule || !target?.rlChampion || !(amount > 0)) return amount;
+    if (rule === "ironhide") return Math.min(3, amount);
+    if (rule === "duel") return source?.type === "Leader" && playerSide(source.owner) ? amount * 2 : Math.ceil(amount / 2);
+    return amount;
+  }
+  // What happens after a hit (only in the real fight, not in the bot's lookahead).
+  function eliteAfterHit(source, target, was, sourceText) {
+    const hr = live();
+    const rule = hr?.rule;
+    if (!rule || !target || !(was > 0)) return;
+    const died = target.health <= 0;
+    if (target.rlChampion) {
+      if (rule === "thorns" && sourceText === "combat damage" && state.activePlayer !== "P2" && source?.alive && playerSide(source.owner) && source.pos) {
+        log(`Thorns: ${source.name} takes 1 damage.`);
+        baseDealDamage(target, source, 1, "Thorns");
+      }
+      if (rule === "rally" && !died && !state.hrRallied && target.health <= Math.floor(target.maxHealth / 2)) { state.hrRallied = true; eliteRally(target); }
+      if (rule === "laststand" && died) {
+        const rest = enemyUnits().filter((u) => u !== target && u.alive);
+        for (const u of rest) u.attack = (Number(u.attack) || 0) + 2;
+        if (rest.length) log(`Last Stand: the warband swears revenge (+2 Attack to ${rest.length} Unit${rest.length === 1 ? "" : "s"}).`);
+      }
+    } else if (rule === "bloodprice" && died && target.owner === "P2" && target.type !== "Leader") {
+      const c = champion();
+      if (c && c.health < c.maxHealth) { const heal = Math.min(2, c.maxHealth - c.health); c.health += heal; log(`Blood Price: ${c.name} heals ${heal}.`); }
+    }
+  }
+
   // ---- engine hooks ------------------------------------------------------------------------------------
   const live = () => { const hr = fightCfg(); return hr && !trial() && !state.winner ? hr : null; };
   const baseStartTurn = startTurn;
@@ -1610,6 +1690,7 @@
       if (hr.objective === "seize" && taken >= hr.turns) { loseFight("Time runs out before you take the centre. The fight is lost."); return; }
       if (hr.objective === "hunt" && taken >= hr.turns) { loseFight("The Quarry escapes. The fight is lost."); return; }
     }
+    if (hr && playerId === "P2" && hr.rule === "swift") for (const u of enemyUnits()) swiftUp(u);
     const result = baseStartTurn.apply(this, arguments);
     hr = live();
     if (hr && playerId === "P1" && hr.objective === "boss") cageTurn();
@@ -1655,7 +1736,9 @@
     if (target?.rlStandard && hr && hr.objective !== "rout") return baseDealDamage.call(this, source, target, 0, sourceText);
     if (hr && caged(target) && sourceText !== CAGE_FIRE) return 0;
     const was = target?.health;
-    const out = baseDealDamage.apply(this, arguments);
+    amount = eliteDamage(source, target, amount);
+    const out = baseDealDamage.call(this, source, target, amount, sourceText);
+    try { eliteAfterHit(source, target, was, sourceText); } catch {}
     try {
       if (hr && !trial() && target && was > 0) {
         const lost = Math.max(0, was - Math.max(0, target.health || 0));
@@ -1683,7 +1766,13 @@
   };
   // a caged Leader can't be attacked (the cage stands between)
   const baseLegalAttacks = legalAttacks;
-  legalAttacks = function () { const out = baseLegalAttacks.apply(this, arguments); return fightCfg() && Array.isArray(out) ? out.filter((t) => !caged(t)) : out; };
+  legalAttacks = function (unit) {
+    const out = baseLegalAttacks.apply(this, arguments);
+    if (!fightCfg() || !Array.isArray(out)) return out;
+    // Bodyguard: the Champion can't be attacked while another enemy Unit stands next to it.
+    const guarded = (t) => t.rlChampion && eliteRule() === "bodyguard" && state.units.some((u) => u.alive && u !== t && u.owner === t.owner && u.type !== "Leader" && distance(u.pos, t.pos) === 1);
+    return out.filter((t) => !caged(t) && !guarded(t));
+  };
   // the cards you play in a run (for "most played")
   if (typeof spendManaForCard === "function") {
     const baseSpend = spendManaForCard;
@@ -2463,7 +2552,7 @@
     // v0.186.11 (lag): rewrite only when the text changes, and place the box once per frame after the
     // browser's own layout. It used to measure the Leader banner inside every render, forcing a full
     // layout each time (about a third of a render in a Harvest Run fight).
-    const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div><div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
+    const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div>${ELITE_RULES[hr.rule] ? `<div class="hr-rule"><b>${ELITE_RULES[hr.rule].icon} ${esc(ELITE_RULES[hr.rule].name)}:</b> ${esc(ELITE_RULES[hr.rule].text)}</div>` : ""}<div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
     if (el.__hrHtml !== html) { el.innerHTML = html; el.__hrHtml = html; }
     queuePlaceHud(el);
   }
@@ -2610,6 +2699,7 @@
     #hrHud button { background-image: none !important; background-color: transparent !important; color: #f3e7c9 !important; }
     #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 260px;
       padding: 10px 12px; border-radius: 10px; background: rgba(20, 14, 6, .9); border: 1px solid #8a6d33; color: #f3e7c9; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    #hrHud .hr-rule { color: #ffc9b8; border-left: 3px solid #b8432f; padding-left: 7px; }
     @media (max-width: 900px) { #hrHud { right: auto; left: 50%; top: 4px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; max-width: 96vw; padding: 5px 10px; font-size: 12px; } }
     #hrHud[hidden] { display: none; }
     #hrHud b { color: #f6d77a; }
@@ -2984,7 +3074,7 @@
   function stopLabel(s) {
     const where = REGIONS[s.region] ? ` · ${REGIONS[s.region].name}` : "";
     if (s.type === "fight") return `Fight: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}${where}`;
-    if (s.type === "elite") return `Elite: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}${where}`;
+    if (s.type === "elite") return `Elite: ${OBJECTIVES[s.objective]?.name || "Rout"} vs ${s.enemy}${where}${ELITE_RULES[s.rule] ? ` · ${ELITE_RULES[s.rule].icon} ${ELITE_RULES[s.rule].name}: ${ELITE_RULES[s.rule].text}` : ""}`;
     if (s.type === "boss") return `Boss: ${BOSSES[s.boss]?.name || "?"}${where}`;
     if (s.type === "boss") return `Boss: ${BOSSES[s.boss]?.name || "?"}`;
     if (s.type === "camp") return "Camp";
@@ -3071,7 +3161,8 @@
       const at = (x) => x && x.row === i && x.col === j;
       const cls = `node ${isOpen(i, j) ? "open" : ""} ${here ? "here" : ""} ${past ? "past" : ""} ${at(v[ME()]) ? "voted-me" : ""} ${at(v[MATE()]) ? "voted-mate" : ""} ${run.coop?.going && at(run.coop.going) ? "going" : ""}`;
       const r = s.type === "boss" ? 26 : 20;
-      const short = OBJECTIVES[s.objective]?.short;
+      const rule = s.type === "elite" ? ELITE_RULES[s.rule] : null;
+      const short = [OBJECTIVES[s.objective]?.short, rule ? `${rule.icon} ${rule.name}` : ""].filter(Boolean).join(" · ");
       nodes += `<g class="${cls}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}</title>
         <circle cx="${a.x}" cy="${a.y}" r="${r + 4}" fill="${REGIONS[s.region]?.color || "#2a1f0e"}" stroke="#120c05" stroke-width="2"/>
         <circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${COLOR[s.type]}" stroke="#2a1f0e" stroke-width="2"/>
@@ -3091,7 +3182,7 @@
       <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">${run.coop ? "Vote for your next stop (the glowing ones)." : "Choose your next stop (the glowing ones)."} Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
       ${coopLine}
       <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${land}${lines}${nodes}</svg>
-      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout)</span></div>
+      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout); an Elite also shows the rule it bends</span></div>
       <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost${run.coop?.votes?.[ME()] && run.coop.votes[ME()].row === p.row && run.coop.votes[ME()].col === p.col ? " hr-voted" : ""}" data-hr-stop="${p.row},${p.col}" ${run.coop?.going ? "disabled" : ""}>${esc(stopLabel(rows[p.row][p.col]))}${tag(p)}</button>`).join("")}</div>
       <div class="hr-dv-row"><h3>Your deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
@@ -3403,7 +3494,7 @@
     if (run.acts > 1) slides.push({ ...bossSlide("mother", "Beyond them all: the Harvest Mother"), text: "Whatever is wrong with the harvest began with her. She wears the faces of all six factions, and when she is wounded she wears them all at once." });
     slides.push({ howTo: true, art: SCENE("hr_scene_title"), title: "How to play", items: [
       "<b>Draft</b> 12 cards from your Leader's deck, 1 of 3 at a time.",
-      "<b>The map:</b> click a glowing stop. ⚔ Fight · ☠ Elite · 🔥 Camp · ? Event · ⚖ Merchant · ♛ Boss. The label under a fight is its objective.",
+      "<b>The map:</b> click a glowing stop. ⚔ Fight · ☠ Elite · 🔥 Camp · ? Event · ⚖ Merchant · ♛ Boss. The label under a fight is its objective. Every Elite bends one rule around its Champion (Iron Hide, Bodyguard, Rally and more), shown under the stop before you choose your road.",
       "<b>Fights</b> are Corn Game matches against the bot on the board size you chose. The enemy has a War Standard instead of a Leader. Read the goal at the top right.",
       "<b>After a win</b> pick 1 of 3 cards (or skip) and earn Kernels. Elites also give an Enchant, bosses an Oath.",
       "<b>Your Leader's Health carries over.</b> Rest at Camps; if your Leader falls, the run ends.",

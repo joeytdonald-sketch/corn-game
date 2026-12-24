@@ -26,6 +26,19 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.0 — Elite rules
+
+- Every Elite (☠) now bends one rule around its Champion, like a Balatro boss blind. The rule is shown under the stop on the map and in its tooltip, so you can choose your road around it. It also appears on the fight box and in the log.
+  - ⛨ **Iron Hide**: the Champion takes at most 3 damage from each hit.
+  - ⛉ **Bodyguard**: the Champion can't be attacked while another enemy Unit stands next to it (Spells still reach it).
+  - ⚑ **Rally**: the first time the Champion drops to half Health, it falls back and calls 2 Units to its side.
+  - ♥ **Blood Price**: each time another enemy Unit dies, the Champion heals 2.
+  - ⚔ **Duel**: the Champion takes double damage from your Leader, and half from everything else.
+  - ✸ **Last Stand**: when the Champion falls, every other enemy Unit gains +2 Attack.
+  - ➶ **Swift**: every enemy Unit has +1 Move.
+  - ✶ **Thorns**: a Unit that attacks the Champion takes 1 damage.
+- Rules are drawn from their own seed, so existing run codes still make the same maps; runs in progress get rules on their Elites when loaded. The bot plans with the damage rules in mind.
+
 ## v0.188.5 — Animated Leaders
 
 - All 12 Leaders in use now come alive. Each has an attack clip and a cast clip that play in the battle close-up as they strike or cast, plus a looping clip on their Legendary card in the deckbuilder. That is 36 Midjourney Animate clips at low motion, each a small WebM of about 170–890 KB (12 MB in all). A Leader's clips load only when that Leader is in play.
