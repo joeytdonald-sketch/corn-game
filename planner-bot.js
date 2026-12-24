@@ -439,7 +439,11 @@
   // a boss Artifact is worth most on the boss it was made for.
   const HARVEST_ART = { hr_rotting_granary: [5, 5], hr_bell_rope: [4, 4], hr_lantern_field: [5, 1], hr_crown_ash: [5, 1] };
   function harvestScore(s, me, mine, foes) {
-    if (!s.hrCorn && !s.hrBlight && !mine.some((u) => u.artifactCardIds?.length) && !foes.some((u) => u.hrChained)) return 0;
+    // v0.188.3: the Ash Tyrant's Fire Cage holds a Leader: worth keeping for its owner, breaking for the other side.
+    let cageV = 0;
+    for (const u of mine) if (u.rlCage) cageV += 6 + u.health * 0.8;
+    for (const u of foes) if (u.rlCage) cageV -= 6 + u.health * 0.8;
+    if (!s.hrCorn && !s.hrBlight && !mine.some((u) => u.artifactCardIds?.length) && !foes.some((u) => u.hrChained)) return cageV;
     const key = (h) => h.q + "," + h.r;
     const near = (h, list, d) => list.some((u) => dist(u.pos, h) <= d);
     let v = 0;
@@ -459,7 +463,7 @@
       seen.add(tag); v += u.rlBoss ? a[0] : a[1];
     }
     for (const u of foes) if (u.hrChained) v += 3;
-    return v;
+    return v + cageV;
   }
 
   // v0.158.21 (playtest: the Nereid bot held Rising Tide, Call the Flood and The Sea

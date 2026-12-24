@@ -542,6 +542,7 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/harvest/hr_crown_ash.png",
     "assets/thumbnails/harvest/hr_drowned_choir.png",
     "assets/thumbnails/harvest/hr_ember_herald.png",
+    "assets/thumbnails/harvest/hr_fire_cage.png",
     "assets/thumbnails/harvest/hr_harvest_moon.png",
     "assets/thumbnails/harvest/hr_husk.png",
     "assets/thumbnails/harvest/hr_lantern_field.png",
@@ -1049,6 +1050,7 @@ window.CORN_ART_FILES = {
     "assets/art/harvest/hr_crown_ash.png",
     "assets/art/harvest/hr_drowned_choir.png",
     "assets/art/harvest/hr_ember_herald.png",
+    "assets/art/harvest/hr_fire_cage.png",
     "assets/art/harvest/hr_harvest_moon.png",
     "assets/art/harvest/hr_husk.png",
     "assets/art/harvest/hr_lantern_field.png",
@@ -1282,5 +1284,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "f42169aa2a"
+  "thumbTag": "4e527b65b1"
 };

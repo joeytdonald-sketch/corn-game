@@ -78,7 +78,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/playtest-v015812.js",
   "/removal-v015815.js",
   "/duneborn.js",
-  "/harvest-run.js",
+  "/harvest-run.js", "/harvest-cards.js", "/harvest-boss-fx.js", "/saga-preview.js",
   "/title-screen.js",
   "/match-screens.js",
   "/opponents.js",
@@ -147,6 +147,7 @@ const CONTENT_TYPES = new Map([
   [".png", "image/png"],
   [".svg", "image/svg+xml"],
   [".webp", "image/webp"],
+  [".webm", "video/webm"],
   [".woff", "font/woff"],
   [".woff2", "font/woff2"]
 ]);
@@ -285,7 +286,7 @@ function createStaticHandler(rootDir) {
       // files for a day; after that a content-hash ETag turns the check into a tiny 304.
       const cacheControl = isCode
         ? (requestUrl.searchParams.has("v") ? "public, max-age=31536000, immutable" : "no-cache")
-        : contentType.startsWith("image/") ? "public, max-age=604800" : "public, max-age=86400";
+        : contentType.startsWith("image/") || contentType.startsWith("video/") ? "public, max-age=604800" : "public, max-age=86400";
       const etag = await contentTag(filePath, fileStat);
       const headers = {
         "Content-Type": contentType,

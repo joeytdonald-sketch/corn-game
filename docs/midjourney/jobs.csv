@@ -443,3 +443,16 @@ hr_rows_of_corn,0a067bde-f5f5-435b-8e15-26e4cf69b198,1,v0.188 Harvest cards
 hr_scythe_wind,4945194d-8c6f-4882-93e6-bd942f0ada6a,2,v0.188 Harvest cards
 hr_straw_double,a8667366-160e-4776-8d2b-ea89a68fb2ba,2,v0.188 Harvest cards
 hr_undertow,eb72088c-f2d6-4706-87a5-3afcee15f447,3,v0.188 Harvest cards
+fx_bell_ring,a8d8c09a-6982-4922-b185-01c4122fa874,2,v0.188.3 boss moments
+fx_bell_tide,0ea4c1ec-9400-4c02-a83f-b740131a93a6,1,v0.188.3 boss moments
+fx_cage_break,29e22b43-ba37-4bcc-a395-0a00ef26e098,0,v0.188.3 boss moments
+fx_scarecrow_flee,4dbcf98e-de90-430b-9c0d-c1e51ceb3d98,3,v0.188.3 boss moments
+fx_scarecrow_grow,a6b2038b-2c6c-4ddb-91b5-b81213fb1acf,0,v0.188.3 boss moments
+fx_tyrant_cage,35003de8-9789-4bc8-9320-cabba2daa09e,3,v0.188.3 boss moments
+hr_fire_cage,94fe5301-f97c-4877-98f7-34d6d5f930cf,1,v0.188.3 boss moments
+fx_scarecrow_flee_video,a976e659-1ce0-42bd-9468-6dd04bae4daf,3,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+fx_scarecrow_grow_video,eeaeebe1-ddca-4ca1-8d07-e81b5f880355,2,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+fx_bell_ring_video,5b3f1889-71ea-462a-a403-126bb8563649,1,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+fx_bell_tide_video,844dd467-a909-4acf-9703-0b1132f33ae9,1,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+fx_tyrant_cage_video,132f9c33-b12b-459f-bc8f-8ee4e57178fe,0,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+fx_cage_break_video,74b01615-c350-47d9-a872-0654d2949d4a,3,v0.188.3 Animate (low motion) -> WebM VP9 720x480

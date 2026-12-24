@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.188.2";
+  const VERSION = "0.188.3";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -77,6 +77,7 @@
     { id: "hr_caravan", name: "Caravan", type: "Unit", cost: 0, attack: 0, health: 8, move: 0, range: 1, text: "Escort it to the far side. It moves on its own at the end of each of your turns." },
     { id: "hr_shrine", name: "Harvest Shrine", type: "Unit", cost: 0, attack: 0, health: 6, move: 0, range: 1, text: "At the start of each enemy turn, heals every enemy Unit 1." },
     { id: "hr_nest", name: "Brood Nest", type: "Unit", cost: 0, attack: 0, health: 6, move: 0, range: 1, text: "At the start of each enemy turn, a Unit crawls out next to it." },
+    { id: "hr_fire_cage", name: "Fire Cage", type: "Unit", cost: 0, attack: 0, health: 6, move: 0, range: 1, text: "The Ash Tyrant's prison. The Leader inside can't act and takes 1 at the start of each of your turns. Break it to set them free." },
     { id: "hr_strawman", name: "Strawman", type: "Unit", cost: 1, attack: 1, health: 2, move: 1, range: 1, text: "Raised by the Scarecrow King." },
     { id: "hr_husk", name: "Withered Husk", type: "Unit", cost: 1, attack: 0, health: 1, move: 1, range: 1, text: "A curse from the Blighted Field. Does nothing.", curse: true }
   ];
@@ -217,17 +218,17 @@
   // ---- bosses ---------------------------------------------------------------------------------
   const BOSSES = {
     scarecrow: { name: "The Scarecrow King", attack: 3, health: 18, move: 1, range: 1,
-      twist: "Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him.",
+      twist: "The field grows: from his 3rd turn, tall corn rises in a ring around him each turn (1, 2, then 3 hexes out). Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him.",
       mood: "Hit him for 6 or more in one turn and he flees up to 5 hexes into the corn, Cloaked for a turn.",
-      phase2: "Below half Health he sets the field alight: 3 tiles near him catch fire each turn." },
+      phase2: "Below half Health the field runs wild: Strawmen rise every turn and the corn grows two rings at a time." },
     bell: { name: "The Drowned Bell", attack: 2, health: 22, move: 1, range: 2,
       twist: "Every 3 turns it tolls and floods the ring of tiles 2 hexes around it.",
-      mood: "A turn it goes unhit, the tide rises one ring from the edge and it heals 1. Hit it for 5 or more in one turn and it rings, Stunning your Units next to it.",
+      mood: "A turn it goes unhit, the tide rises one ring from the edge and it heals 1. Once the tide reaches it, every unhit turn drowns: your Units on Water or Flood take 1. Hit it for 5 or more in one turn and it rings, Stunning your Units next to it.",
       phase2: "Below half Health the deep tolls every turn: your Units on Water or Flood take 1." },
     tyrant: { name: "The Ash Tyrant", attack: 4, health: 22, move: 2, range: 1,
       twist: "Fire follows him: at the end of his turns, his tile and the tiles around him catch fire.",
       mood: "When he kills a Unit he stops to gloat and doesn't move on his next turn.",
-      phase2: "Below half Health, cinders fall: up to 3 of your Units take 2 at the start of his turns." },
+      phase2: "Below half Health he is Enraged: he drags your Leader into a Fire Cage beside him. Your Leader can't act and takes 1 each turn until you break the cage (6 Health)." },
     mother: { name: "The Harvest Mother", attack: 3, health: 28, move: 1, range: 2,
       twist: "She wears a faction's mask for 2 turns at a time: Daemon fire, Nereid flood, Humanum shields, Sylph gales, Duneborn sand, Elphin growth.",
       phase2: "Below half Health she hurries through any mask she hasn't worn yet, one turn each, then wears all six at once, each a little weaker." }
@@ -1076,6 +1077,7 @@
         if (mid) std.pos = { q: mid.q, r: mid.r };
         std.hrAttack = std.attack; std.attack = 0; std.remainingAP = 0;
         hr.mood = "dormant"; state.hrBossHit = 0; std.hrMood = "☾ Dormant";
+        try { window.CornBossFx?.prime?.(hr.boss); } catch {}
       }
     }
     const cap = 2 + hr.act;
@@ -1345,13 +1347,13 @@
     }
     bossMoodTurn(hr, boss, t);
     if (hr.boss === "scarecrow") {
-      if (t % 2 === 0) {
+      if (t >= 3 && hr.mood !== "dormant") growField(hr, boss);
+      if (t % 2 === 0 || hr.phase === 2) {
         const spots = neighbors(boss.pos).filter((h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)));
         let n = 0;
         for (const h of spots) if (n < 3 && spawnEnemy("hr_strawman", [h])) n++;
         if (n) log(`${n === 1 ? "A Strawman rises" : `${n} Strawmen rise`} around the Scarecrow King.`);
       }
-      if (hr.phase === 2) burnNear(boss.pos, 2, 3, "The Scarecrow King", r);
     }
     if (hr.boss === "bell") {
       if (t % 3 === 0) {
@@ -1366,7 +1368,7 @@
         if (wet.length) { log(`The deep tolls: ${plural(wet.length, "Unit")} on Water or Flood take 1.`); try { cleanupDead(); } catch {} }
       }
     }
-    if (hr.boss === "tyrant" && hr.phase === 2) hitRandom(myUnits(true), 3, 2, "falling cinders", r);
+    if (hr.boss === "tyrant" && hr.phase === 2 && !hr.caged) cageLeader(hr, boss);
     if (hr.boss === "mother" && hr.mood !== "dormant") {
       // v0.186.5: she announces her Mask at the start of every turn: a banner, the Mask rising over her
       // and an effect on each tile and Unit it touched, with its own sound (saga-board.js "mask").
@@ -1419,14 +1421,17 @@
     silent: { icon: "…", name: "Silent", text: "Nobody struck it. The tide rises one ring and it heals 1." },
     ringing: { icon: "⟡", name: "Ringing", text: "Struck hard, it rang: your Units next to it are Stunned." },
     proud: { icon: "♛", name: "Proud", text: "He advances. When he kills a Unit he stops to gloat and doesn't move on his next turn." },
-    gloating: { icon: "☠", name: "Gloating", text: "He stands over his kill and doesn't move this turn." }
+    gloating: { icon: "☠", name: "Gloating", text: "He stands over his kill and doesn't move this turn." },
+    enraged: { icon: "🔥", name: "Enraged", text: "He has caged your Leader in fire. Break the cage (6 Health) before the fire takes them." },
+    drowning: { icon: "≋", name: "Drowning", text: "The tide has reached it. Every turn it goes unhit, your Units on Water or Flood take 1." }
   };
   const MOOD_REST = { scarecrow: "watchful", bell: "tolling", tyrant: "proud" };
   function moodLabel(hr) {
     if (!hr) return "";
     if (hr.boss === "mother" && hr.mood !== "dormant") return hr.mask === "All six" ? "🎭 All six Masks" : hr.mask ? `🎭 ${MASK_INFO[hr.mask]?.name || hr.mask}` : "";
     const m = MOODS[hr.mood];
-    return m ? `${m.icon} ${m.name}` : "";
+    const tide = hr.boss === "bell" && hr.tide != null && hr.tide > 2 ? ` · tide ${hr.tide} out` : "";
+    return m ? `${m.icon} ${m.name}${tide}` : "";
   }
   function setMood(hr, boss, mood, why) {
     if (hr.mood === mood) return;
@@ -1459,7 +1464,7 @@
       }
       edge = next;
     }
-    const corn = (h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)) ? 1.5 : 0;
+    const corn = (h) => (window.CornHarvestCards?.cornAt(h) ? 2.5 : 0) + ([Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)) ? 1.5 : 0);
     const best = [...seen.values()].sort((a, b) => near(b) + corn(b) - (near(a) + corn(a)))[0];
     if (best && (best.q !== boss.pos.q || best.r !== boss.pos.r)) { log(`${boss.name} flees to (${best.q},${best.r}).`); boss.pos = { q: best.q, r: best.r }; }
     boss.keywords = { ...(boss.keywords || {}), Cloak: 1 };
@@ -1475,6 +1480,77 @@
     if (boss.health < boss.maxHealth) { boss.health += 1; }
     log(`The tide rises: ${plural(n, "tile")} flood ${hr.tide} hexes from the centre, and ${boss.name} heals 1.`);
   }
+  // v0.188.3 boss reworks ------------------------------------------------------------------------
+  // Scarecrow King: the field grows. Each turn a ring of tall corn rises around him (1, 2, then 3
+  // hexes out, then round again); below half Health two rings at once. The board can't drown in
+  // corn: at most 6 tiles a turn (9 below half Health) and about 40% of the board. Fire burns it away (harvest-cards.js).
+  function growField(hr, boss) {
+    const HC = window.CornHarvestCards;
+    if (!HC) return;
+    const cells = mainBoardCells();
+    const cap = Math.round(cells.length * 0.4);
+    const per = hr.phase === 2 ? 9 : 6;
+    const count = () => Object.keys(state.hrCorn || {}).length;
+    hr.grow = (hr.grow || 0) + 1;
+    const radii = hr.phase === 2 ? [((hr.grow - 1) % 3) + 1, (hr.grow % 3) + 1] : [((hr.grow - 1) % 3) + 1];
+    let n = 0;
+    // nearest your Units first, so the corn walls you in rather than filling the empty edge
+    const foes = myUnits(true);
+    const near = (h) => (foes.length ? Math.min(...foes.map((u) => distance(u.pos, h))) : 0);
+    for (const rad of radii) for (const h of ring(boss.pos, rad).sort((a, b) => near(a) - near(b))) { if (count() >= cap || n >= per) break; if (HC.addCorn(h)) n++; }
+    if (n) {
+      log(`The field grows: tall corn rises on ${plural(n, "tile")} around the Scarecrow King.`);
+      bossMoment("grow", boss, `The field grows (${plural(n, "tile")})`);
+    }
+  }
+  // Ash Tyrant: Enraged below half Health, he drags your Leader into a Fire Cage next to him.
+  function cageLeader(hr, boss) {
+    const leaders = state.units.filter((u) => u.alive && u.type === "Leader" && u.owner !== "P2" && sameTeam(u.owner, "P1"));
+    const leader = leaders.sort((a, b) => distance(a.pos, boss.pos) - distance(b.pos, boss.pos))[0];
+    if (!leader) return;
+    // his side of the board: the free tile next to him furthest toward the enemy edge
+    const spots = neighbors(boss.pos).filter((h) => freeCell(h) || (h.q === leader.pos.q && h.r === leader.pos.r)).sort((a, b) => a.r - b.r);
+    const cell = spots[0];
+    if (!cell) return;
+    leader.pos = { q: cell.q, r: cell.r };
+    const around = neighbors(cell).filter(freeCell).sort((a, b) => distance(b, boss.pos) - distance(a, boss.pos));
+    const cage = spawnEnemy("hr_fire_cage", around);
+    if (!cage) return;
+    cage.rlCage = true; cage.remainingAP = 0;
+    cage.statuses = { ...(cage.statuses || {}), Stun: { name: "Stun", value: 0, duration: null } }; // a cage never acts or casts
+    hr.caged = true;
+    leader.hrCagedBy = cage.id;
+    applyStatus(leader, "Stun", 0, 1);
+    setMood(hr, boss, "enraged");
+    log(`${boss.name} drags ${leader.name} into a Fire Cage! Break the cage (6 Health) to free them.`);
+    try { setMessage(`${boss.name} is Enraged: ${leader.name} is caged in fire. Break the cage before the fire takes them.`); } catch {}
+    bossMoment("cage", boss, `${leader.name} is caged`);
+  }
+  const CAGE_FIRE = "from the Fire Cage";
+  // Inside the cage only its fire can hurt the Leader: nothing can attack or strike them there.
+  const caged = (u) => !!(u?.hrCagedBy && state.units.some((c) => c.alive && c.id === u.hrCagedBy));
+  function cageTurn() {
+    for (const leader of state.units.filter((u) => u.alive && u.hrCagedBy)) {
+      const cage = state.units.find((u) => u.id === leader.hrCagedBy);
+      if (!cage || !cage.alive) { freeLeader(leader); continue; }
+      applyStatus(leader, "Stun", 0, 1);
+      leader.remainingAP = 0;
+      dealDamage(null, leader, 1, CAGE_FIRE);
+      try { cleanupDead(); } catch {}
+    }
+  }
+  function freeLeader(leader) {
+    if (!leader?.hrCagedBy) return;
+    leader.hrCagedBy = null;
+    if (leader.statuses) delete leader.statuses.Stun;
+    log(`The Fire Cage breaks: ${leader.name} is free.`);
+    try { setMessage(`The cage breaks: ${leader.name} is free!`); } catch {}
+    bossMoment("free", leader, `${leader.name} breaks free`);
+  }
+  // The big beats get a short on-board moment (harvest-boss-fx.js; nothing happens if it's absent).
+  function bossMoment(kind, unit, label) {
+    try { if (!trial()) window.CornBossFx?.play(kind, unit, label, fightCfg()?.boss); } catch {}
+  }
   function bossMoodTurn(hr, boss, t) {
     const hit = Number(state.hrBossHit) || 0;
     if (boss.hrCloaked) { if (boss.keywords) delete boss.keywords.Cloak; boss.hrCloaked = false; }
@@ -1484,19 +1560,31 @@
       wakeBoss(boss, "");
     }
     if (hr.boss === "scarecrow") {
-      if (hit >= 6) { setMood(hr, boss, "fleeing"); bossFlees(boss); }
+      if (hit >= 6) { setMood(hr, boss, "fleeing"); bossMoment("flee", boss, "He sinks into the corn"); bossFlees(boss); }
       else setMood(hr, boss, "watchful", hr.mood === "fleeing" ? undefined : false);
     }
     if (hr.boss === "bell") {
       if (hit >= 5) {
         setMood(hr, boss, "ringing");
+        bossMoment("ring", boss, "The Bell rings");
         for (const u of myUnits(true).filter((x) => distance(x.pos, boss.pos) <= 1)) applyStatus(u, "Stun", 0, 1);
-      } else if (hit === 0) { setMood(hr, boss, "silent"); tideRises(hr, boss); }
+      } else if (hit === 0) {
+        if ((hr.tide ?? 99) <= 2) {
+          setMood(hr, boss, "drowning");
+          const wet = myUnits(true).filter((u) => [Terrain.WATER, Terrain.FLOOD].includes(terrainAt(u.pos)));
+          for (const u of wet) dealDamage(null, u, 1, "the drowning tide");
+          if (boss.health < boss.maxHealth) boss.health += 1;
+          log(`The tide is full: ${wet.length ? `${plural(wet.length, "Unit")} of yours on Water or Flood take 1` : "none of your Units stand in the water"}, and ${boss.name} heals 1.`);
+          try { cleanupDead(); } catch {}
+          bossMoment("drown", boss, "The tide is full");
+        } else { setMood(hr, boss, "silent"); tideRises(hr, boss); bossMoment("tide", boss, `The tide rises (${hr.tide} hexes out)`); }
+      }
       else setMood(hr, boss, "tolling", false);
     }
     if (hr.boss === "tyrant") {
+      const rest = hr.caged && state.units.some((u) => u.alive && u.rlCage) ? "enraged" : "proud";
       if (state.hrBossKill) { setMood(hr, boss, "gloating"); boss.remainingAP = 0; }
-      else setMood(hr, boss, "proud", hr.mood === "gloating" ? undefined : false);
+      else setMood(hr, boss, rest, hr.mood === "gloating" ? undefined : false);
       state.hrBossKill = false;
     }
     boss.hrMood = moodLabel(hr);
@@ -1524,6 +1612,7 @@
     }
     const result = baseStartTurn.apply(this, arguments);
     hr = live();
+    if (hr && playerId === "P1" && hr.objective === "boss") cageTurn();
     if (hr && playerId === "P2") {
       if (hr.objective === "heartland") spawnWave();
       if (hr.objective === "breach") breachTurn();
@@ -1564,6 +1653,7 @@
   dealDamage = function (source, target, amount, sourceText) {
     const hr = fightCfg();
     if (target?.rlStandard && hr && hr.objective !== "rout") return baseDealDamage.call(this, source, target, 0, sourceText);
+    if (hr && caged(target) && sourceText !== CAGE_FIRE) return 0;
     const was = target?.health;
     const out = baseDealDamage.apply(this, arguments);
     try {
@@ -1571,6 +1661,7 @@
         const lost = Math.max(0, was - Math.max(0, target.health || 0));
         if (target.rlBoss && lost > 0) { state.hrBossHit = (Number(state.hrBossHit) || 0) + lost; if (hr.mood === "dormant") wakeBoss(target, "with a roar"); }
         if (source?.rlBoss && target.owner !== "P2" && target.health <= 0) state.hrBossKill = true;
+        if (target.rlCage && target.health <= 0) { const l = state.units.find((u) => u.hrCagedBy === target.id); if (l) freeLeader(l); }
       }
     } catch {}
     // v0.186.8 run highlights for the end screen: damage dealt, the biggest hit, kills, Health lost
@@ -1590,6 +1681,9 @@
     } catch {}
     return out;
   };
+  // a caged Leader can't be attacked (the cage stands between)
+  const baseLegalAttacks = legalAttacks;
+  legalAttacks = function () { const out = baseLegalAttacks.apply(this, arguments); return fightCfg() && Array.isArray(out) ? out.filter((t) => !caged(t)) : out; };
   // the cards you play in a run (for "most played")
   if (typeof spendManaForCard === "function") {
     const baseSpend = spendManaForCard;
@@ -3186,9 +3280,9 @@
   // Each slide: art, a title and a few lines of story that hint at what's ahead. The start of a
   // run ends with a short how-to-play.
   const BOSS_TIPS = {
-    scarecrow: "Strawmen only rise on Forest and Plains next to him. Fight him where the ground is Water, Sand or Mountain, and finish him quickly once the field starts to burn.",
-    bell: "Its tolling floods the ring 2 hexes around it. Close in fast or keep your distance, and once it calls the deep, get your Units off Water and Flood.",
-    tyrant: "Fire follows him, so don't end your turns next to him unless you mean to finish him. When the cinders fall, spread your Units out.",
+    scarecrow: "The corn he grows costs 2 AP to cross and hides whoever stands in it: bring fire to burn a path, and strike him hard only when you can follow him into the field.",
+    bell: "Hit it every turn, even for 1, to hold the tide back. Once the water reaches it, keep your Units off Water and Flood. Don't stand next to it when you land a big hit.",
+    tyrant: "Fire follows him, so don't end your turns next to him unless you mean to finish him. Before you push him below half, keep a Unit or two close to your Leader: they'll have a cage to break.",
     mother: "Each mask lasts 2 turns, always in the same order: fire, flood, shields, gale, sand, then growth, when she heals. Hurt her hard before Growth, and hold your healing for the gale."
   };
   const ACT_STORY = {

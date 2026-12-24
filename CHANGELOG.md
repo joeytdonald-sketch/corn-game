@@ -26,6 +26,16 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.3 (2026-12-24)
+
+Harvest Run boss reworks, with painted and animated boss moments.
+- Scarecrow King: the field grows. From his 3rd turn a ring of tall corn rises around him each turn (1, 2, then 3 hexes out; at most 6 tiles a turn and 40% of the board). Below half Health: Strawmen every turn and two rings at once (he no longer sets his own field alight). When he flees he prefers corn.
+- Drowned Bell: the banner shows how far out the tide is. Once the tide reaches it, every unhit turn drowns: your Units on Water or Flood take 1 and it heals 1 (Drowning).
+- Ash Tyrant: below half Health he is Enraged and drags your Leader into a Fire Cage (6 Health) next to him. The caged Leader can't act and takes 1 at the start of each of your turns; nothing else can hurt them in there. Break the cage to free them. Replaces the falling cinders. The bot guards its cage.
+- Boss moments (harvest-boss-fx.js): the field growing, the Scarecrow fleeing, the Bell ringing, the tide rising, the cage and its breaking get a painted strip with a Midjourney Animate clip (WebM, about 350 KB each), a sound and a caption. Repeating beats play in full once per fight, then as a caption. Off with movement animation; falls back to the painting where video can't play.
+- Fire Cage card art; new boss tips.
+- Server: harvest-cards.js, harvest-boss-fx.js and saga-preview.js added to the public file list (they would have 404ed live), and .webm served as video/webm.
+
 ## v0.188.2 (2026-12-24)
 
 - The 16 Harvest cards have their own Midjourney paintings (they borrowed boss and token art before). Prompts in docs/midjourney/harvest_cards_v0_188.txt, picks in jobs.csv.

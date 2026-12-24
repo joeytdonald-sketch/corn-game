@@ -48,3 +48,12 @@ Painterly dark-fantasy oil illustration, realistic proportions, dramatic directi
 hr_crown_ash
 Painterly dark-fantasy oil illustration, realistic proportions, dramatic directional light, rich texture, muted earth tones with strong accent colours, single clear subject readable at thumbnail size, portrait 2:3 composition with the subject centred, top and bottom quarters kept as quiet atmospheric background. Setting: a haunted autumn harvest country of endless golden cornfields under a vast sky, touched by a creeping violet blight. Subject: Crown of Ash: a crown of blackened iron with glowing embers in its points, resting on a scorched stone, ash falling, orange light from below. --ar 2:3 --relax --no text, lettering, frame, border, watermark, logo, person, head
 
+# v0.188.3 boss moments (3:2) and the Fire Cage (2:3). Same style lines as above; Subject only:
+hr_fire_cage: a tall cage of blackened iron bars wrapped in roaring orange flames on a scorched field, a shadowy armoured figure trapped inside shielding their face, embers swirling.
+fx_scarecrow_flee: the Scarecrow King sinking backwards into a sea of tall dark corn, only his crown and one straw hand still visible, crows exploding upward, dusk.
+fx_scarecrow_grow: a ring of tall dark corn bursting up out of the earth around a crowned scarecrow, soil and husks flying, moonlight.
+fx_bell_ring: the Drowned Bell struck and ringing, a shockwave ring of water and mist blasting outward across the drowned cornfield, green light inside the bell.
+fx_bell_tide: black floodwater surging across a cornfield in a great curling wave toward a colossal bronze bell, rain, green glow.
+fx_tyrant_cage: the Ash Tyrant dragging a cage of burning iron bars by a chain, a small shadowed figure inside, cinders and smoke.
+fx_cage_break: a cage of burning iron bars bursting apart in sparks and embers, a silhouette stepping free through the fire.
+Videos: each painting's Animate button, Motion Low, relax mode, then re-encoded in the browser (canvas + MediaRecorder, VP9 650 kbps, 720x480; draw on a timer, not requestAnimationFrame, or a background tab drops frames).
