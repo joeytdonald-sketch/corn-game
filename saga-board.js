@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.12";
+  const VERSION = "0.186.13";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -1494,9 +1494,14 @@
     botWrapped = true;
     const inner = v058RunBotStep;
     // eslint-disable-next-line no-global-assign
+    let heldSince = 0;
     v058RunBotStep = function () {
       const holding = (playing && playing.holdBot) || queue.some((q) => q.holdBot);
-      if (holding && typeof v058BotState !== "undefined") { v058BotState.timer = setTimeout(v058RunBotStep, 250); return; }
+      // v0.186.13: never hold her turn for more than 12 s (a close-up that never clears, or a page
+      // whose animation frames are paused, used to keep the bot waiting for good).
+      if (holding && !heldSince) heldSince = Date.now();
+      if (!holding) heldSince = 0;
+      if (holding && Date.now() - heldSince < 12000 && typeof v058BotState !== "undefined") { v058BotState.timer = setTimeout(v058RunBotStep, 250); return; }
       return inner.apply(this, arguments);
     };
   }

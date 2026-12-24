@@ -331,6 +331,13 @@
     const svg = byId("boardSvg");
     if (!svg) return;
     ensureTileDefs(svg);
+    // v0.186.13 (speed): the tile layer (tile-language.js) hides every bevel and rim (Sand falls back to
+    // "plains" here, which it hides too), and the hexes are new on every redraw, so this built 206
+    // invisible shapes per redraw. Skip them while its stylesheet is in.
+    if (document.getElementById("tileLanguageStyles")) {
+      svg.querySelectorAll("polygon.vp-bevel, polygon.vp-rim").forEach((el) => el.remove());
+      return;
+    }
     for (const hex of svg.querySelectorAll("polygon.hex")) {
       const terrain = TERRAINS.find((name) => hex.classList.contains(name)) || "plains";
       const points = hex.getAttribute("points");

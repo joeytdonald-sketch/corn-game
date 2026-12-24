@@ -909,6 +909,8 @@ function msInstallStyles() {
   const style = document.createElement("style");
   style.id = "msStyles";
   style.textContent = `
+    /* v0.186.13: the setup form's label style beat the hidden attribute, so "Teams" showed in 2-player setup */
+    #msTeamsLabel[hidden], [id^="msSetupP"][hidden] { display: none !important; }
     .ms-team-tag { font-style: normal; font-size: .72em; padding: 0 .4em; border-radius: 6px; background: rgba(92,168,255,.22); }
     .ms-team-b .ms-team-tag { background: rgba(255,107,107,.22); }
     :root { ${MS_EXTRA_SEATS.map(seat => `--${seat.toLowerCase()}: ${MS_SEAT_COLORS[seat]};`).join(" ")} }

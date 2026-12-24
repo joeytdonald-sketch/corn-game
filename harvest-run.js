@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.12";
+  const VERSION = "0.186.13";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1419,12 +1419,14 @@
       if (hr && run && !trial() && target && amount > 0) {
         const st = run.stats, me = ME(), by = source?.owner || (typeof source === "string" ? source : null);
         const mine = (o) => o && (hr.coop ? sameTeam(o, me) : o === me);
+        // v0.186.13: count the Health actually lost (after Shields, Spell Ward and the like, and without
+        // overkill), not the damage asked for: a fully Shielded hit used to count as a "Biggest hit".
+        const lost = Math.max(0, Math.max(0, was || 0) - Math.max(0, target.health || 0));
         if (by && mine(by) && !mine(target.owner)) {
-          const n = Math.min(amount, Math.max(0, was));
-          st.dmg = (st.dmg || 0) + n; st.big = Math.max(st.big || 0, amount);
+          st.dmg = (st.dmg || 0) + lost; st.big = Math.max(st.big || 0, lost);
           if (was > 0 && target.health <= 0) st.kills = (st.kills || 0) + 1;
         }
-        if (target.owner === me && target.type === "Leader") { st.taken = (st.taken || 0) + amount; state.hrHurt = true; }
+        if (target.owner === me && target.type === "Leader" && lost > 0) { st.taken = (st.taken || 0) + lost; state.hrHurt = true; }
       }
     } catch {}
     return out;
@@ -2859,7 +2861,7 @@
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><img class="hr-scene" src="${SCENE("hr_scene_camp")}" alt=""><h2>Camp</h2>
       <p>A fire in the lee of the corn. Choose one.</p>
       <div class="hr-opt">
-        <button type="button" data-hr-camp="rest" ${run.hp >= run.maxHp ? "disabled" : ""}>Rest<small>Heal ${amount} (to ${Math.min(run.maxHp, run.hp + amount)}/${run.maxHp}).</small></button>
+        <button type="button" data-hr-camp="rest" ${run.hp >= run.maxHp ? "disabled" : ""}>Rest<small>${run.hp >= run.maxHp ? `Already at full Health (${run.maxHp}/${run.maxHp}).` : `Heal ${Math.min(amount, run.maxHp - run.hp)} (to ${Math.min(run.maxHp, run.hp + amount)}/${run.maxHp}).`}</small></button>
         <button type="button" data-hr-camp="enchant">Enchant a card<small>Choose 1 of 3 Enchants and put it on a card. It lasts the whole run.</small></button>
         <button type="button" data-hr-camp="trim" ${run.deck.length <= MIN_DECK ? "disabled" : ""}>Trim the deck<small>Remove 1 card.</small></button>
       </div></div></div>`;

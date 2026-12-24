@@ -100,6 +100,8 @@
       display: flex; gap: 10px; align-items: center; max-width: calc(100% - 16px);
       padding: 7px 10px 7px 14px; border-radius: 10px; background: rgba(28, 16, 4, .94);
       border: 2px solid #ffb347; box-shadow: 0 0 18px rgba(255, 150, 40, .55); color: #fff1d6; font-size: 13px; }
+    /* v0.186.13: display:flex above beat the hidden attribute, so once shown the banner never went away */
+    #abilityAimBannerV153[hidden] { display: none; }
     #abilityAimBannerV153 b { color: #ffcf7a; margin-right: 4px; }
     #abilityAimBannerV153 .aim-cancel { flex: none; background: #3b2410; color: #fff1d6; border: 1px solid #ffb347; border-radius: 7px; padding: 3px 8px; cursor: pointer; }
     #abilityAimBannerV153 kbd { font: 10px system-ui; opacity: .75; margin-left: 2px; }

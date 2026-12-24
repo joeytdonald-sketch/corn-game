@@ -1278,7 +1278,9 @@ function v178AddOldLayoutClass(...names) {
   document.body.classList.add(...names);
 }
 function v178ClearBoardKeepingGround() {
-  const KEEP = ["v055SyncedTileArt", "tlGround"];
+  // v0.186.13: the stone tablet and its sunken edge (tile-art.js, v0.181) are cached too; they were
+  // thrown away and put back on every redraw (about 735 nodes restyled each time).
+  const KEEP = ["v055SyncedTileArt", "tlGround", "stoneTabletV181", "sunkenEdgeV181"];
   const group = svg.querySelector("#boardOrientationGroupV053");
   const defs = svg.querySelector(":scope > defs");
   for (const node of Array.from(svg.childNodes)) {
@@ -1295,6 +1297,10 @@ function renderBoard() {
   v178ClearBoardKeepingGround();
   if (typeof v047InstallUiTilePatterns === "function") v047InstallUiTilePatterns();
   const cells = allCells();
+  // v0.186.13 (speed): terrain icons and coordinates are hidden unless their settings are on
+  // (Settings > Terrain symbols, the C key), so only build them then: 206 hidden texts per redraw.
+  const showTerrainIcons = !!document.body?.classList.contains("st-terrain-symbols");
+  const showCoords = !!document.body?.classList.contains("bp-show-coords");
 
   for (const h of cells) {
     const center = axialToPixel(h);
@@ -1326,21 +1332,25 @@ function renderBoard() {
     poly.addEventListener("click", () => onHexClick(h));
     svg.appendChild(poly);
 
-    const icon = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    icon.setAttribute("x", center.x);
-    icon.setAttribute("y", center.y - 3);
-    icon.setAttribute("class", `terrain-icon ${terrainClass(t)}`);
-    icon.setAttribute("text-anchor", "middle");
-    icon.textContent = terrainIcon(t);
-    svg.appendChild(icon);
+    if (showTerrainIcons) {
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      icon.setAttribute("x", center.x);
+      icon.setAttribute("y", center.y - 3);
+      icon.setAttribute("class", `terrain-icon ${terrainClass(t)}`);
+      icon.setAttribute("text-anchor", "middle");
+      icon.textContent = terrainIcon(t);
+      svg.appendChild(icon);
+    }
 
-    const coord = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    coord.setAttribute("x", center.x);
-    coord.setAttribute("y", center.y + 26);
-    coord.setAttribute("class", "coord-label");
-    coord.setAttribute("text-anchor", "middle");
-    coord.textContent = `${h.q},${h.r}`;
-    svg.appendChild(coord);
+    if (showCoords) {
+      const coord = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      coord.setAttribute("x", center.x);
+      coord.setAttribute("y", center.y + 26);
+      coord.setAttribute("class", "coord-label");
+      coord.setAttribute("text-anchor", "middle");
+      coord.textContent = `${h.q},${h.r}`;
+      svg.appendChild(coord);
+    }
 
     const selForCost = selectedUnit();
     if (selForCost && legalCache.moves.some(m => sameHex(m, h))) {

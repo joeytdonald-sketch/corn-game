@@ -77,6 +77,8 @@
       .lb-body { flex: 1; min-width: 0; }
       .lb-name { font: 600 15px/1.15 Georgia, "Times New Roman", serif; color: #f6dc97; letter-spacing: .01em;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+      /* v0.186.13: long names (Harvest Run bosses such as "The Harvest Mother") were cut off */
+      .lb-name.lb-long { font-size: 12.5px; }
       .lb-title { font: 11px/1.2 system-ui, sans-serif; color: #b9a983; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .lb-hp-row { display: flex; align-items: center; gap: 9px; margin-top: 6px; }
       .lb-banner.right .lb-hp-row { flex-direction: row-reverse; }
@@ -294,7 +296,7 @@
       ${active ? turnTag(seat) : ""}
       <div class="lb-portrait"><span class="lb-initial">${esc(short.charAt(0))}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<span class="lb-seat">${seat}</span></div>
       <div class="lb-body">
-        <div class="lb-name">${emb ? `<span class="lb-emb">${emb}</span>` : ""}${esc(short)}</div>
+        <div class="lb-name${short.length > 15 ? " lb-long" : ""}">${emb ? `<span class="lb-emb">${emb}</span>` : ""}${esc(short)}</div>
         <div class="lb-title">${esc(title)}</div>
         <div class="lb-hp-row"><span class="lb-hp-num">${hp}<small>/${max}</small></span><div class="lb-bar ${band}" style="--seg:${(100 / Math.min(max, 30)).toFixed(3)}%"><i style="width:${pct.toFixed(1)}%"></i><b></b></div></div>
         ${out || !table ? "" : standHtml(seat, table)}

@@ -230,7 +230,7 @@
       if (k === "warn") localStorage.setItem("cornEndTurnWarn", t.checked ? "on" : "off");
       if (k === "intents") { localStorage.setItem("cornBotIntents", t.checked ? "on" : "off"); try { render(); } catch {} }
       if (k === "tips") { if (t.checked) window.CornMatchScreens?.resetHints?.(); else localStorage.setItem("cornHintsOff", "1"); }
-      if (k === "symbols" || k === "largeText") { settings[k] = t.checked; applyLook(); }
+      if (k === "symbols" || k === "largeText") { settings[k] = t.checked; applyLook(); try { if (typeof render === "function") render(); } catch {} }
       save();
       volume();
     });

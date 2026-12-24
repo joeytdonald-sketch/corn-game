@@ -321,6 +321,8 @@ function mpInstallStyles() {
   style.id = "mpStyles";
   style.textContent = `
     .mp-hand-mana { display: inline-flex; align-items: center; gap: 8px; margin-left: 18px; vertical-align: middle; text-transform: none; letter-spacing: normal; font-size: 13px; cursor: default; }
+    /* v0.186.13: on phones the line ran off the screen ("5 wasted" was cut off); let it wrap */
+    @media (max-width: 520px) { .mp-hand-mana { flex-wrap: wrap; row-gap: 2px; margin-left: 8px; max-width: 100%; } .mp-hand-mana .mp-pip { width: 14px; height: 16px; } }
     .mp-hand-mana .mp-seat { opacity: 0.8; font-weight: 600; }
     .mp-hand-mana .mp-pip { width: 18px; height: 20px; }
     .mp-hand-mana .mp-count { font-size: 15px; color: #ffe08a; }

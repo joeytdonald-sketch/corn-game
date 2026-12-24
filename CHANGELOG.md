@@ -26,6 +26,19 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.186.13: bug fixes, faster redraws, small UI fixes
+Bugs
+- The ability targeting banner (Call Tide, Stoke, Absorb, Expend) never went away once shown, including after the bot used one: its style overrode the hidden attribute, so a stale "No legal target. Cancel to go back." sat over the top of the board for the rest of the match. It now hides when the targeting ends.
+- The "Teams" choice (Free-for-all / 2 v 2) showed in 2-player setup for the same reason; it now shows only with 4 players.
+- Harvest Run end screen: Damage dealt, Biggest hit, Damage taken and the Heavy Hitter achievement counted the damage asked for, not the Health actually lost (a fully Shielded hit could count as the biggest hit). They now count Health lost, without overkill.
+- The Harvest Mother holds her Units while her Mask is announced; if that animation never finished (a stuck close-up, or a page with paused animation frames) her turn waited for good. It now waits 12 seconds at most.
+- Harvest Run camp: Rest said "Heal 31 (to 102/102)" when already at full Health (and the full amount when less was missing); it now says "Already at full Health" or the real amount.
+Speed
+- The stone tablet and its sunken edge (about 735 elements) were thrown away and put back on every redraw; they now stay in place like the painted ground. The Action Feed was rewritten twice per redraw and forced a page layout each time; it now changes only when a line does. Bevels, rims, terrain symbols and coordinates that are hidden are no longer built (about 400 elements per redraw). In a test match a redraw's layout went from 12.3 ms to 7.5 ms and the board from 5,817 to 5,405 elements.
+UI
+- Phones: the hand's Mana line wraps instead of running off the screen ("5 wasted" was cut off), and the greyed-out Card Ability button no longer squeezes beside End Turn ("CARD AB...").
+- Long names in the Leader banners (Harvest Run bosses such as "The Harvest Mother") use a smaller font instead of being cut off.
+
 ## v0.186.12: a faster Harvest Run
 - Harvest Run fights redraw about 44% faster (25.7 ms to 14.5 ms with 27 Units on the board). The Run's info box rewrote itself and measured the Leader banner inside every redraw, forcing a full page layout each time; it now changes only when its text does and is placed once per frame. The board's tile painter also skips tiles it has already painted.
 - Sims and the Harvest Run auto-play keep running in a page nobody is watching (they yielded through timers, which the browser slows to about one a minute there).

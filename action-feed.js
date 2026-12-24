@@ -135,12 +135,19 @@
       : '<div class="feed-line muted">Match actions will appear here.</div>';
     drawing = true;
     // Older code may have rewritten the feed since: then our button is gone.
+    // v0.186.13 (speed): only touch the feed when a line changed. Setting the scroll each redraw read
+    // scrollHeight, which forced a full page layout in the middle of every redraw.
+    let changed = false;
     if (feed.dataset.afHtml !== html || (log.length && !feed.querySelector("#afJump"))) {
       feed.innerHTML = html;
       feed.dataset.afHtml = html;
+      changed = true;
     }
     feed.dataset.afDrawn = "1";
-    feed.scrollTop = readingBack ? readTop : feed.scrollHeight;
+    if (changed || feed.__afBack !== readingBack) {
+      feed.scrollTop = readingBack ? readTop : feed.scrollHeight;
+      feed.__afBack = readingBack;
+    }
     feed.classList.toggle("af-back", readingBack);
     // Let the observer see our own change before we listen again.
     queueMicrotask(() => { drawing = false; });
@@ -180,5 +187,11 @@
   // The feed element can be created or moved by later layout code.
   setInterval(() => { if (!document.getElementById("actionFeed")?.dataset.afWatched) init(); }, 1500);
 
+  // v0.186.13 (speed): the older feed (game.js v031RenderActionFeed) rewrote the feed on every redraw
+  // and this file then rewrote it again; now a redraw goes straight here.
+  if (typeof v031RenderActionFeed === "function") {
+    // eslint-disable-next-line no-global-assign
+    v031RenderActionFeed = function () { const feed = document.getElementById("actionFeed"); if (feed?.dataset.afWatched) draw(); else if (feed) init(); };
+  }
   window.CornActionFeed = { version: VERSION, redraw: draw, showCard };
 })();

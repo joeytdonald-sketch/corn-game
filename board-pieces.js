@@ -505,6 +505,7 @@
       if (event.key !== "c" && event.key !== "C") return;
       const on = document.body.classList.toggle("bp-show-coords");
       try { localStorage.setItem(COORDS_KEY, on ? "1" : "0"); } catch {}
+      try { if (typeof render === "function") render(); } catch {} // v0.186.13: coordinates are only drawn while shown
     });
   }
 

@@ -49,6 +49,8 @@
       }
       html body.bf-wide #boardActionDockV084 #cardAbilityBtnV084 { height: 46px !important; margin: 0 !important; }
       html body.bf-wide #boardActionDockV084 #cardAbilityBtnV084:disabled { display: none !important; }
+      /* v0.186.13: on narrow screens too: a greyed-out "Card Ability" was squeezed to "CARD AB..." beside End Turn */
+      html body #boardActionDockV084 #cardAbilityBtnV084:disabled { display: none !important; }
 
       #bhUnitCard {
         position: fixed; z-index: 140; width: 252px; pointer-events: none; display: none;

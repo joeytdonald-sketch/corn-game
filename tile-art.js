@@ -436,6 +436,8 @@
     const Ro = boardR + 1.35;
     const key = `${cells.length}|${Ro.toFixed(3)}|${U}|${C.x},${C.y}`;
     if (!tablet || tablet.key !== key) {
+      // v0.186.13: the board keeps these between redraws now, so take the old shape's away
+      if (tablet) { try { tablet.node.remove(); tablet.sunk?.remove(); } catch {} }
       const { cv, lipIn, r0 } = face(Ro);
       const g = el("g", { id: "stoneTabletV181", "pointer-events": "none" });
       const defs = el("defs", {});
