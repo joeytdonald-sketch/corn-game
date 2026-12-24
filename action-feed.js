@@ -64,10 +64,15 @@
   let nameIndex = null;
   // Leaders live in LEADER_DB; both previews can show those too.
   const lookup = (id) => (window.CARD_DB && CARD_DB[id]) || (window.LEADER_DB && LEADER_DB[id]) || null;
+  // v0.187.0 (speed): this ran for every feed line on every redraw and copied the whole card
+  // database each time just to see whether it had grown; now it counts the two tables, and each
+  // line's linked text is remembered (the feed redraws the same lines over and over).
+  let linkedLines = new Map();
   function names() {
-    const db = { ...(window.LEADER_DB || {}), ...(window.CARD_DB || {}) };
-    const count = Object.keys(db).length;
+    const count = Object.keys(window.LEADER_DB || {}).length + Object.keys(window.CARD_DB || {}).length;
     if (nameIndex && nameIndex.count === count) return nameIndex;
+    linkedLines = new Map();
+    const db = { ...(window.LEADER_DB || {}), ...(window.CARD_DB || {}) };
     const byName = new Map();
     for (const [id, card] of Object.entries(db)) {
       if (!card?.name || card.name.length < 3) continue;
@@ -82,10 +87,15 @@
   function linkNames(escaped) {
     const { byName, re } = names();
     if (!re) return escaped;
-    return escaped.replace(re, (m) => {
+    const known = linkedLines.get(escaped);
+    if (known !== undefined) return known;
+    const linked = escaped.replace(re, (m) => {
       const hit = byName.get(m);
       return hit ? `<button type="button" class="af-card" data-card-id="${esc(hit.id)}" title="Show ${m} in the card preview">${m}</button>` : m;
     });
+    if (linkedLines.size > 2000) linkedLines.clear();
+    linkedLines.set(escaped, linked);
+    return linked;
   }
 
   let pinned = null;

@@ -26,6 +26,15 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.0: a board that is drawn once, and one "Show ranges" button
+Speed
+- The board's hexes are drawn once per board shape and kept between redraws. Each redraw resets a kept hex to how a new one would look (its class back to the base, anything the other layers wrote on it removed), then every layer decorates it as before; a new board shape (a Harvest Run fight, a 4-player board) draws fresh ones. The terrain emblems and the Heartland outline stay with them, and the board's gradients and patterns are no longer thrown away and rebuilt each time (every layer that adds one already checks for it first; replacing them made the browser repaint every tile that used them). New elements per redraw: about 570 down to about 240.
+- The Action Feed linked card names in every line on every redraw, copying the whole card list each time to see if it had changed; each line's linked text is now remembered.
+- Screen tests: all 12 scenes' redraws 263 ms to 220 ms in total (about 16% faster); a bot turn's redraws 461 ms to about 410 ms.
+- Checked by drawing the same game both ways (window.CORN_KEYED_BOARD = false keeps the old path) and comparing every element and attribute on the board: identical after 17 kinds of change (selecting, moving, cards, every overlay mode, symbols and coordinates, both board views, ending turns) and in a Harvest Run fight, apart from the order of entries inside the board's defs, which does not change the picture. A click on a kept hex still runs each handler once.
+UI
+- The overlay row ("Overlay Auto Danger Unit Both Off Layers ▾ T") is now one "Show ranges ▾" button. Its menu lists the five choices in plain words, each with a line saying what it shows (Automatic, Enemy danger, My Unit's ranges, Both, Nothing), then the Unit range checkboxes and, with 3 or 4 players, "Danger from". The button lights up while something is shown and the short legend sits beside it; T still switches between them. In a narrow window the bar now fits on one line, which gives the hand 20 px more room.
+
 ## v0.186.13: bug fixes, faster redraws, small UI fixes
 Bugs
 - The ability targeting banner (Call Tide, Stoke, Absorb, Expend) never went away once shown, including after the bot used one: its style overrode the hidden attribute, so a stale "No legal target. Cancel to go back." sat over the top of the board for the rest of the match. It now hides when the targeting ends.

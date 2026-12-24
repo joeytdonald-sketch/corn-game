@@ -1277,19 +1277,50 @@ function v178AddOldLayoutClass(...names) {
   if (document.body.classList.contains("cg77-layout-reset")) return;
   document.body.classList.add(...names);
 }
+// v0.187.0 (speed): the board's hex polygons are drawn once per board shape and kept between
+// redraws (each redraw resets them to how a new one would look, then the layers decorate them as
+// before); the <defs> (gradients, patterns, filters) are kept too, since every layer that adds one
+// checks for it first. Replacing a gradient made the browser repaint every tile that used it.
+// window.CORN_KEYED_BOARD = false brings back the old rebuild-everything path (tests compare the two).
+function v187KeyedBoard() { return window.CORN_KEYED_BOARD !== false; }
+// Attributes a kept hex keeps between redraws: its shape, its coordinates, and what the v0.68
+// inspector binds once (its listeners stay attached, so its "bound" mark must stay too).
+const V187_HEX_KEEP_ATTRS = new Set(["points", "class", "data-q", "data-r", "data-bound-v068", "tabindex", "aria-label"]);
+function v187KeptHexes() {
+  const cache = svg.__v187Hexes;
+  if (!cache || !v187KeyedBoard()) return null;
+  const parent = cache.polys[0]?.parentNode;
+  if (!parent || !svg.contains(parent)) return null;
+  for (const poly of cache.polys) if (poly.parentNode !== parent) return null;
+  return cache;
+}
 function v178ClearBoardKeepingGround() {
   // v0.186.13: the stone tablet and its sunken edge (tile-art.js, v0.181) are cached too; they were
   // thrown away and put back on every redraw (about 735 nodes restyled each time).
   const KEEP = ["v055SyncedTileArt", "tlGround", "stoneTabletV181", "sunkenEdgeV181"];
+  const keyed = v187KeyedBoard();
+  const kept = keyed ? v187KeptHexes() : null;
+  const keepNode = new Set();
+  if (kept) for (const poly of kept.polys) {
+    keepNode.add(poly);
+    // board-pieces.js keeps each tile's emblem with its hex and checks it is still the right one.
+    if (poly.bpEmblem?.parentNode === poly.parentNode) keepNode.add(poly.bpEmblem);
+  }
+  // leader-presence.js signs its Heartland tint and edge and redraws them only when the
+  // Heartland changes; keep them while the hexes they trace are kept.
+  if (kept) for (const node of kept.polys[0].parentNode.children) {
+    if (node.tagName.toLowerCase() === "g" && (node.classList.contains("heartland-tint") || node.classList.contains("heartland-edge"))) keepNode.add(node);
+  }
   const group = svg.querySelector("#boardOrientationGroupV053");
   const defs = svg.querySelector(":scope > defs");
   for (const node of Array.from(svg.childNodes)) {
-    if (node === group || node === defs) continue;
+    if (node === group || node === defs || keepNode.has(node)) continue;
+    if (keyed && node.nodeType === 1 && node.tagName.toLowerCase() === "defs") continue;
     node.remove();
   }
-  if (defs) for (const node of Array.from(defs.childNodes)) { if (node.id !== "v055SyncedTileClipDefs") node.remove(); }
+  if (defs && !keyed) for (const node of Array.from(defs.childNodes)) { if (node.id !== "v055SyncedTileClipDefs") node.remove(); }
   if (group) {
-    for (const node of Array.from(group.childNodes)) { if (!KEEP.includes(node.id)) node.remove(); }
+    for (const node of Array.from(group.childNodes)) { if (!KEEP.includes(node.id) && !keepNode.has(node)) node.remove(); }
     svg.__v178FreshRoot = true; // the next v053ApplyBoardOrientation moves the new pieces into the group
   }
 }
@@ -1302,10 +1333,34 @@ function renderBoard() {
   const showTerrainIcons = !!document.body?.classList.contains("st-terrain-symbols");
   const showCoords = !!document.body?.classList.contains("bp-show-coords");
 
-  for (const h of cells) {
+  // v0.187.0: reuse the hexes drawn last time when the board has the same cells.
+  const cellSig = cells.map(c => `${c.q},${c.r}`).join(";");
+  let kept = v187KeptHexes();
+  if (kept && kept.sig !== cellSig) kept = null;
+  if (!kept && svg.__v187Hexes) {
+    for (const old of svg.__v187Hexes.polys) { old.bpEmblem?.remove(); old.vpBevel?.remove(); old.vpRim?.remove(); old.remove(); }
+    svg.__v187Hexes = null;
+  }
+  const newPolys = kept ? null : [];
+
+  cells.forEach((h, cellIndex) => {
     const center = axialToPixel(h);
-    const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
-    poly.setAttribute("points", hexPoints(center));
+    let poly;
+    // Labels go straight after their hex (and its emblem), where a new board would have them.
+    let labelAfter = null;
+    const placeLabel = (node) => {
+      if (!kept) { svg.appendChild(node); return; }
+      labelAfter.after(node);
+      labelAfter = node;
+    };
+    if (kept) {
+      poly = kept.polys[cellIndex];
+      for (const name of poly.getAttributeNames()) if (!V187_HEX_KEEP_ATTRS.has(name)) poly.removeAttribute(name);
+      labelAfter = poly.bpEmblem?.parentNode === poly.parentNode ? poly.bpEmblem : poly;
+    } else {
+      poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+      poly.setAttribute("points", hexPoints(center));
+    }
     const t = terrainAt(h);
     let cls = `hex ${terrainClass(t)}`;
     if (isPlayerZone(h, "P1")) cls += " zone-p1";
@@ -1328,9 +1383,12 @@ function renderBoard() {
     if (unit && selectedSpellSourceId === unit.id) cls += " spell-source";
     const selected = selectedUnit();
     if (selected && sameHex(selected.pos, h)) cls += " selected";
-    poly.setAttribute("class", cls);
-    poly.addEventListener("click", () => onHexClick(h));
-    svg.appendChild(poly);
+    if (poly.getAttribute("class") !== cls) poly.setAttribute("class", cls);
+    if (!kept) {
+      poly.addEventListener("click", () => onHexClick(h));
+      svg.appendChild(poly);
+      if (v187KeyedBoard()) newPolys.push(poly);
+    }
 
     if (showTerrainIcons) {
       const icon = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -1339,7 +1397,7 @@ function renderBoard() {
       icon.setAttribute("class", `terrain-icon ${terrainClass(t)}`);
       icon.setAttribute("text-anchor", "middle");
       icon.textContent = terrainIcon(t);
-      svg.appendChild(icon);
+      placeLabel(icon);
     }
 
     if (showCoords) {
@@ -1349,7 +1407,7 @@ function renderBoard() {
       coord.setAttribute("class", "coord-label");
       coord.setAttribute("text-anchor", "middle");
       coord.textContent = `${h.q},${h.r}`;
-      svg.appendChild(coord);
+      placeLabel(coord);
     }
 
     const selForCost = selectedUnit();
@@ -1360,9 +1418,10 @@ function renderBoard() {
       costLabel.setAttribute("class", "move-cost-label");
       costLabel.setAttribute("text-anchor", "middle");
       costLabel.textContent = `${movementCost(selForCost, h)} AP`;
-      svg.appendChild(costLabel);
+      placeLabel(costLabel);
     }
-  }
+  });
+  if (newPolys && newPolys.length) svg.__v187Hexes = { sig: cellSig, polys: newPolys };
 
   for (const b of state.buildings) {
     const c = axialToPixel(b.pos);

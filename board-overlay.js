@@ -8,19 +8,19 @@
 //   Both    - unit ranges, with danger faded underneath
 //   Off     - a clean board (default since v0.150.2)
 //
-// The seven per-layer toggles live in a small "Layers" menu. In 3-4 player
-// games a "Danger from" picker narrows danger to one opponent. Press T to
-// cycle modes. Purely visual: no rules or game state change, and the choice
-// is saved in this browser only.
+// v0.187.0: the bar is one "Show ranges" button; its menu holds the five modes
+// (in plain words), the seven per-layer toggles and, in 3-4 player games, the
+// "Danger from" picker. Press T to cycle modes. Purely visual: no rules or game
+// state change, and the choice is saved in this browser only.
 
 const BO_MODES = ["auto", "danger", "unit", "both", "off"];
-const BO_MODE_LABELS = { auto: "Auto", danger: "Danger", unit: "Unit", both: "Both", off: "Off" };
+const BO_MODE_LABELS = { auto: "Automatic", danger: "Enemy danger", unit: "My Unit's ranges", both: "Both", off: "Nothing" };
 const BO_MODE_HELP = {
-  auto: "Danger when nothing is selected; your unit's ranges when you select one.",
-  danger: "Where enemies can hit. Darker red means more threats reach the tile.",
-  unit: "Ranges of the selected unit. Choose which in Layers.",
-  both: "Selected unit's ranges, with enemy danger faded underneath.",
-  off: "No overlays on the board."
+  auto: "Enemy danger, then your Unit's ranges once you select one.",
+  danger: "Where enemies can hit you. Darker red: more of them reach the tile.",
+  unit: "Where the Unit you select can reach (choose which ranges below).",
+  both: "Your Unit's ranges, with enemy danger faded underneath.",
+  off: "A clean board."
 };
 const BO_LAYERS = [
   ["attackRange", "Attack"],
@@ -198,19 +198,30 @@ function boEnsureLayersMenu() {
   // clipped by the hand panel, and clicks would fold the panel away.
   layers = document.createElement("div");
   layers.id = "boardOverlayLayers";
-  layers.className = "bo-layers";
+  layers.className = "bo-layers bo-layers-menu";
   layers.hidden = true;
-  layers.setAttribute("role", "group");
-  layers.setAttribute("aria-label", "Overlay layers");
-  layers.innerHTML = `<div class="bo-layers-title">Unit range layers</div>`
-    + BO_LAYERS.map(([key, label]) => `<label><input type="checkbox" data-bo-layer="${key}"> ${label}</label>`).join("");
+  layers.setAttribute("role", "dialog");
+  layers.setAttribute("aria-label", "Show ranges");
+  layers.innerHTML = `<div class="bo-menu-title">Show on the board</div>
+    <div class="bo-menu-modes" role="radiogroup" aria-label="What to show">
+      ${BO_MODES.map(mode => `<label class="bo-mode-row"><input type="radio" name="boModeV187" data-bo-mode="${mode}"><span><b>${BO_MODE_LABELS[mode]}</b><small>${BO_MODE_HELP[mode]}</small></span></label>`).join("")}
+    </div>
+    <label class="bo-from" hidden title="Show danger from one opponent">Danger from <select id="boardOverlayFrom"></select></label>
+    <div class="bo-layers-title">Your Unit's ranges</div>
+    <div class="bo-layer-grid">${BO_LAYERS.map(([key, label]) => `<label><input type="checkbox" data-bo-layer="${key}"> ${label}</label>`).join("")}</div>
+    <div class="bo-menu-foot">Press <span class="bo-key">T</span> to switch between them.</div>`;
   document.body.appendChild(layers);
+  layers.querySelectorAll("[data-bo-mode]").forEach(input => input.addEventListener("change", () => { if (input.checked) boSetMode(input.dataset.boMode); }));
   layers.querySelectorAll("[data-bo-layer]").forEach(input => input.addEventListener("change", () => {
     if (typeof overlaySettings !== "undefined" && input.dataset.boLayer in overlaySettings) {
       overlaySettings[input.dataset.boLayer] = input.checked;
       boRedraw();
     }
   }));
+  layers.querySelector("#boardOverlayFrom").addEventListener("change", event => {
+    boDangerFrom = event.target.value || "all";
+    boRedraw();
+  });
   return layers;
 }
 
@@ -241,25 +252,13 @@ function boEnsureBar() {
     bar.className = "bo-bar";
     bar.setAttribute("role", "group");
     bar.setAttribute("aria-label", "Board overlay");
+    // The legend sits before the button; the bot's "Arrows" toggle goes after it (planner-bot.js).
     bar.innerHTML = `
-      <span class="bo-title" title="Board overlay. Press T to cycle modes.">Overlay</span>
-      <span class="bo-modes" role="radiogroup" aria-label="Overlay mode">
-        ${BO_MODES.map(mode => `<button type="button" role="radio" data-bo-mode="${mode}" title="${BO_MODE_HELP[mode]}">${BO_MODE_LABELS[mode]}</button>`).join("")}
-      </span>
-      <button type="button" class="bo-layers-btn" aria-expanded="false" aria-controls="boardOverlayLayers" title="Choose which unit ranges to show">Layers ▾</button>
-      <label class="bo-from" hidden title="Show danger from one opponent">From <select id="boardOverlayFrom"></select></label>
       <span class="bo-legend" aria-live="polite"></span>
-      <span class="bo-key" title="Press T to cycle overlay modes">T</span>`;
+      <button type="button" class="bo-ranges-btn bo-layers-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="boardOverlayLayers" title="Choose what to show over the board: enemy danger, your Unit's ranges, or nothing (T switches)">Show ranges ▾</button>`;
     // Clicks in the title bar would otherwise fold the hand panel away.
-    bar.addEventListener("click", event => {
-      if (!event.target.closest("select")) event.preventDefault();
-    });
-    bar.querySelectorAll("[data-bo-mode]").forEach(btn => btn.addEventListener("click", () => boSetMode(btn.dataset.boMode)));
+    bar.addEventListener("click", event => { event.preventDefault(); });
     bar.querySelector(".bo-layers-btn").addEventListener("click", () => boSetLayersOpen(boEnsureLayersMenu().hidden));
-    bar.querySelector("#boardOverlayFrom").addEventListener("change", event => {
-      boDangerFrom = event.target.value || "all";
-      boRedraw();
-    });
     document.addEventListener("click", event => {
       const layers = document.getElementById("boardOverlayLayers");
       if (layers && !layers.hidden && !layers.contains(event.target) && !event.target.closest?.(".bo-layers-btn")) boSetLayersOpen(false);
@@ -275,7 +274,7 @@ function boLegendHtml(mode) {
   if (mode === "danger") return danger;
   if (mode === "unit") return boHasSelectedUnit() ? `<span class="bo-swatch bo-swatch-unit"></span>your unit's ranges` : "select a unit";
   if (mode === "both") return `<span class="bo-swatch bo-swatch-unit"></span>ranges over faded danger`;
-  return "no overlays";
+  return "";
 }
 
 function boRenderBar() {
@@ -292,20 +291,20 @@ function boRenderBar() {
   }
 
   const effective = boEffectiveMode();
-  bar.querySelectorAll("[data-bo-mode]").forEach(btn => {
-    const mode = btn.dataset.boMode;
-    const on = mode === boMode;
-    btn.classList.toggle("on", on);
-    btn.classList.toggle("showing", boMode === "auto" && mode === effective);
-    btn.setAttribute("aria-checked", String(on));
-    btn.textContent = on && mode === "auto" ? `Auto: ${BO_MODE_LABELS[effective]}` : BO_MODE_LABELS[mode];
+  const menu = boEnsureLayersMenu();
+  const btn = bar.querySelector(".bo-ranges-btn");
+  btn.classList.toggle("on", boMode !== "off");
+  btn.setAttribute("aria-label", `Show ranges: ${BO_MODE_LABELS[boMode]}${boMode === "auto" ? ` (${BO_MODE_LABELS[effective]} now)` : ""}`);
+  menu.querySelectorAll("[data-bo-mode]").forEach(input => {
+    const mode = input.dataset.boMode;
+    input.checked = mode === boMode;
+    input.closest(".bo-mode-row")?.classList.toggle("showing", boMode === "auto" && mode === effective);
   });
-
-  boEnsureLayersMenu().querySelectorAll("[data-bo-layer]").forEach(input => {
+  menu.querySelectorAll("[data-bo-layer]").forEach(input => {
     input.checked = typeof overlaySettings !== "undefined" && !!overlaySettings[input.dataset.boLayer];
   });
 
-  const fromLabel = bar.querySelector(".bo-from");
+  const fromLabel = menu.querySelector(".bo-from");
   const seats = boDangerSeats();
   fromLabel.hidden = !seats.length;
   if (seats.length) {
@@ -317,7 +316,9 @@ function boRenderBar() {
     }
     select.value = boDangerFrom;
   }
-  bar.querySelector(".bo-legend").innerHTML = boLegendHtml(effective);
+  const legend = boLegendHtml(effective);
+  const legendEl = bar.querySelector(".bo-legend");
+  if (legendEl.innerHTML !== legend) legendEl.innerHTML = legend;
 }
 
 // The old separate controls are replaced by the bar. They are hidden rather
@@ -362,7 +363,7 @@ function boInstallStyles() {
        leaves the height to the cards. The legend is also in each mode's tooltip. */
     summary:has(> #boardOverlayBar) { container-type: inline-size; container-name: bo-host; }
     @container bo-host (max-width: 1000px) {
-      .bo-bar .bo-legend, .bo-bar .bo-key, .bo-bar .bo-title { display: none; }
+      .bo-bar .bo-legend { display: none; }
       .bo-bar { gap: 4px; margin-left: 6px; }
       .bo-bar button { padding-left: 4px; padding-right: 4px; }
       /* The mana pips share this line: drop their "P1 Mana" label and shrink them a little. */
@@ -375,26 +376,40 @@ function boInstallStyles() {
       text-transform: none; letter-spacing: normal; font-weight: 400; cursor: default;
     }
     .bo-bar[hidden] { display: none; }
-    .bo-title { font-weight: 700; opacity: 0.85; }
-    .bo-key { font-size: 10px; padding: 0 4px; border: 1px solid rgba(241, 226, 182, 0.45); border-radius: 4px; opacity: 0.7; }
-    .bo-modes { display: inline-flex; gap: 2px; }
+    .bo-key { font-size: 10px; padding: 0 4px; border: 1px solid rgba(241, 226, 182, 0.45); border-radius: 4px; }
     .bo-bar button {
       font: inherit; font-size: 11px; line-height: 1.2; padding: 2px 7px; border-radius: 6px; cursor: pointer;
       color: #f1e2b6; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(214, 172, 82, 0.35);
     }
     .bo-bar button:hover { background: rgba(255, 255, 255, 0.12); }
-    .bo-modes button.on { background: #d6ac52; color: #1d160b; font-weight: 700; border-color: #d6ac52; }
+    .bo-bar .bo-ranges-btn { min-height: 24px; padding: 3px 10px; font-weight: 700; }
+    .bo-bar .bo-ranges-btn.on { border-color: #d6ac52; box-shadow: inset 0 0 0 1px rgba(214, 172, 82, 0.6); }
     .bo-from select { font: inherit; font-size: 11px; margin-left: 2px; }
     .bo-legend { opacity: 0.85; white-space: nowrap; }
+    .bo-legend:empty { display: none; }
     .bo-legend b { font-weight: 700; }
     .bo-layers {
-      position: fixed; z-index: 1000; display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px;
-      padding: 9px 11px; border-radius: 10px; font-size: 12px; color: #f1e2b6;
+      position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: 6px; width: 290px;
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; color: #f1e2b6;
       background: rgba(20, 16, 10, 0.97); border: 1px solid rgba(214, 172, 82, 0.5); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
     }
     .bo-layers[hidden] { display: none; }
-    .bo-layers-title { grid-column: 1 / -1; font-weight: 700; margin-bottom: 2px; }
+    .bo-menu-title, .bo-layers-title { font-weight: 700; color: #f6dc97; }
+    .bo-layers-title { margin-top: 4px; padding-top: 6px; border-top: 1px solid rgba(214, 172, 82, 0.25); }
+    .bo-menu-modes { display: flex; flex-direction: column; gap: 2px; }
+    .bo-mode-row { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-radius: 7px; cursor: pointer; }
+    .bo-mode-row:hover { background: rgba(255, 255, 255, 0.07); }
+    .bo-mode-row:has(input:checked) { background: rgba(214, 172, 82, 0.18); }
+    .bo-mode-row input { margin: 2px 0 0; accent-color: #d6ac52; }
+    .bo-mode-row b { display: block; font-size: 12.5px; }
+    .bo-mode-row small { display: block; font-size: 11px; line-height: 1.3; opacity: 0.8; }
+    .bo-mode-row.showing b::after { content: " (showing)"; font-weight: 400; opacity: 0.75; }
+    .bo-layer-grid { display: grid; grid-template-columns: repeat(2, auto); gap: 4px 14px; }
     .bo-layers label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+    .bo-layers .bo-mode-row { align-items: flex-start; }
+    .bo-from select { font: inherit; font-size: 12px; margin-left: 4px; }
+    .bo-layers .bo-from[hidden] { display: none; }
+    .bo-menu-foot { font-size: 11px; opacity: 0.7; }
     .bo-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
     .bo-swatch-heat { background: linear-gradient(90deg, rgba(255, 40, 40, 0.30), rgba(255, 40, 40, 0.70)); }
     .bo-swatch-unit { background: rgba(120, 190, 255, 0.6); }

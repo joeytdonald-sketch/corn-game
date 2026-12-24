@@ -102,6 +102,11 @@
     if (tint && edge && tint.dataset.sig === sig) {
       // Re-append so the border stays on top after a redraw.
       if (group.lastElementChild !== edge) group.appendChild(edge);
+      // v0.187.0: the hexes (and so this tint) are kept between redraws now; keep the tint where a
+      // new one goes, straight after the last hex, below the tile layer drawn after it.
+      let at = hexes[hexes.length - 1].nextSibling;
+      while (at && at.nodeType === 1 && at.classList?.contains("vp-bevel")) at = at.nextSibling;
+      if (at !== tint) group.insertBefore(tint, at);
       return;
     }
     tint?.remove(); edge?.remove();
