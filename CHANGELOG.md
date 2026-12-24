@@ -26,6 +26,12 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.2: the hand peeks, a 3D beta label, bigger tap targets
+- On screens 720 px tall or more, the resting hand shows the top of each card (its cost and the top of its art), not just its title bar, so you can plan while looking at the board; hover still raises it. The board is 52 px shorter to make room, so nothing covers a tile. Shorter windows keep the slim strip.
+- "3D board (test)" is now "3D view (beta)" on the board button and in Settings, and the button's other label says "2D view".
+- Bigger tap targets: full screen 22x20 to 28x28 (40x40 on phones), "Keep hand up" and Arrows 24 px tall, the tile panel's close button 24x24.
+- New screen baseline.
+
 ## v0.187.1: a fixed thinking budget for sims
 - The Planner bot thinks against the clock (Normal: 400 ms a decision). In sims that made the bots weaker whenever the computer was busy (several sims at once, a hot laptop), so two batches of the same games could disagree. CornSim.run({ trialsPerMs: N }) now counts the bot's trials instead of milliseconds: each decision gets budgetMs × N trials, whatever the load. The same seed with the same budget plays the same game move for move (checked: two runs, 113 decisions, 6,651 trials each, identical results).
 - Off unless a sim asks for it; normal play still uses the real clock, and every deadline is worked out exactly as before. The report says which budget was used (report.planner).

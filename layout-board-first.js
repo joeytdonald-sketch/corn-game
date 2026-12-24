@@ -21,6 +21,7 @@
   const RAIL_KEY = "cornBoardFirstRailOpen";
     const HAND_H = 232;
   const HAND_PEEK = 58;
+  const HAND_PEEK_CARDS = 110;
 
   function byId(id) {
     return document.getElementById(id);
@@ -35,6 +36,10 @@
         --bf-hand-h: ${HAND_H}px; --bf-hand-peek: ${HAND_PEEK}px;
         --bf-side-w: clamp(196px, 19vw, 290px);
       }
+      /* v0.187.2: the resting hand shows the top of each card (cost and name), not just its title
+         bar, so you can plan while looking at the board; hover still raises it. Short windows keep
+         the slim strip so the board stays big. */
+      @media (min-height: 720px) { body.bf-wide { --bf-hand-peek: ${HAND_PEEK_CARDS}px; } }
 
       /* No top bar: turn info and Leader health live in the side panel (board-side-panel.js). */
       html body.bf-wide #cg77Shell#cg77Shell {

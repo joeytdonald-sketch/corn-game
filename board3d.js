@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.187.1";
+  const VERSION = "0.187.2";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1914,7 +1914,7 @@
   // ---- toggle button and settings -------------------------------------------------------------
   function refreshButton() {
     const b = document.getElementById("b3dToggle");
-    if (b) { b.textContent = enabled ? "2D board" : "3D board (test)"; b.setAttribute("aria-pressed", enabled ? "true" : "false"); }
+    if (b) { b.textContent = enabled ? "2D view" : "3D view (beta)"; b.setAttribute("aria-pressed", enabled ? "true" : "false"); }
     const v = document.getElementById("b3dView");
     if (v) { v.hidden = !enabled; v.textContent = sideOn() ? "View: side-on" : "View: behind Leader"; v.title = sideOn() ? "Switch to the view from behind your Leader" : "Switch to the side-on view (your Leader on the left)"; }
     const box = document.querySelector('input[data-st="board3d"]');
@@ -1925,7 +1925,7 @@
     if (!svg || document.getElementById("b3dToggle")) return;
     const b = document.createElement("button");
     b.type = "button"; b.id = "b3dToggle";
-    b.title = "Show the board in 3D (a test: the rules are the same). Drag to turn it, scroll to zoom, double-click to reset.";
+    b.title = "Show the board in 3D (beta: the rules are the same). Drag to turn it, scroll to zoom, double-click to reset.";
     b.addEventListener("click", () => setEnabled(!enabled));
     const parent = svg.parentElement;
     if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
@@ -1973,7 +1973,7 @@
     else if (row?.classList.contains("docked") && row.parentElement?.id !== "boardActionDockV084") placeButton();
     const anchor = document.querySelector('input[data-st="largeText"]')?.closest("label");
     if (anchor && !document.querySelector('input[data-st="board3d"]')) {
-      anchor.insertAdjacentHTML("afterend", `<label><input type="checkbox" data-st="board3d" ${enabled ? "checked" : ""}> 3D board (test): the board on a stone tablet, with painted standees. Drag to turn the board, scroll to zoom.</label>`);
+      anchor.insertAdjacentHTML("afterend", `<label><input type="checkbox" data-st="board3d" ${enabled ? "checked" : ""}> 3D view (beta): the board on a stone tablet, with painted standees. Drag to turn the board, scroll to zoom.</label>`);
       document.querySelector('input[data-st="board3d"]').addEventListener("change", (e) => setEnabled(e.target.checked));
     }
   }).observe(document.documentElement, { childList: true, subtree: true });

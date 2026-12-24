@@ -13,7 +13,7 @@
 //   for ordinary buttons, gold for main actions, ember for End Turn and red for
 //   dangerous ones.
 (function () {
-  const VERSION = "0.187.1";
+  const VERSION = "0.187.2";
   window.CORN_GAME_VERSION = VERSION;
   const TITLE = `The Corn Game v${VERSION}`;
 
@@ -184,4 +184,19 @@
     html body.cg77-layout-reset #cg77Rail .cg77-turn-actions > [hidden] { display: none !important; }
   `;
   (document.head || document.documentElement).appendChild(s);
+})();
+
+// v0.187.2: bigger tap targets. Small controls get at least 24 px (the usual minimum) without
+// changing their look: the box grows, the text stays the same size.
+(function () {
+  "use strict";
+  const style = document.createElement("style");
+  style.id = "tapTargetsV187";
+  style.textContent = `
+    html body #fullscreenBtn { min-width: 28px; min-height: 28px; }
+    html body #biToggle, html body #handPinBtn { min-height: 24px; }
+    html body .tl-close { min-width: 24px; min-height: 24px; display: inline-flex; align-items: center; justify-content: center; }
+    html.cg-phone-landscape body #fullscreenBtn, html.pl-portrait body #fullscreenBtn { min-width: 40px; min-height: 40px; }
+  `;
+  document.head.appendChild(style);
 })();
