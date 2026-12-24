@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.4";
+  const VERSION = "0.186.5";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1228,16 +1228,73 @@
     if (state.flames) delete state.flames[key(h.q, h.r)];
     return true;
   }
+  const MASK_INFO = {
+    Daemons: { name: "Mask of Fire", does: "fire bursts around your Leader" },
+    Nereids: { name: "Mask of the Flood", does: "the land around her floods" },
+    Elphin: { name: "Mask of Growth", does: "her wounded heal" },
+    Humanum: { name: "Mask of Shields", does: "her Units raise Shields" },
+    Sylphs: { name: "Mask of the Gale", does: "a gale strikes your Units" },
+    Duneborn: { name: "Mask of Sand", does: "sand spreads around her and a Scarab rises" }
+  };
+  function maskSnapshot() {
+    return {
+      terrain: { ...state.terrain }, flames: new Set(Object.keys(state.flames || {})),
+      units: new Map(state.units.filter((u) => u.alive).map((u) => [u.id, { health: u.health, shield: !!u.keywords?.Shield, pos: { ...u.pos }, owner: u.owner }]))
+    };
+  }
+  function announceMask(masks, boss, before, opts) {
+    const pos = (k) => { const [q, r] = String(k).split(",").map(Number); return { q, r }; };
+    const fx = { flames: [], flood: [], sand: [], healed: [], shielded: [], hurt: [], spawned: [] };
+    for (const k of Object.keys(state.flames || {})) if (!before.flames.has(k)) fx.flames.push(pos(k));
+    for (const [k, v] of Object.entries(state.terrain || {})) {
+      if (before.terrain[k] === v) continue;
+      if (v === Terrain.SAND) fx.sand.push(pos(k)); else if (v === Terrain.FLOOD || v === Terrain.WATER) fx.flood.push(pos(k));
+    }
+    const now = new Map(state.units.map((u) => [u.id, u]));
+    for (const [id, b] of before.units) {
+      const u = now.get(id);
+      const hp = u?.alive ? u.health : 0;
+      if (hp > b.health) fx.healed.push({ pos: { ...u.pos }, n: hp - b.health });
+      else if (hp < b.health) fx.hurt.push({ pos: { ...(u?.alive ? u.pos : b.pos) }, n: b.health - hp, died: !u?.alive });
+      if (u?.alive && !b.shield && u.keywords?.Shield) fx.shielded.push({ ...u.pos });
+    }
+    for (const u of state.units) if (u.alive && !before.units.has(u.id)) fx.spawned.push({ ...u.pos });
+    const lines = [];
+    if (fx.flames.length) lines.push(fx.flames.length === 1 ? "1 tile bursts into flame" : `${fx.flames.length} tiles burst into flame`);
+    if (fx.flood.length) lines.push(fx.flood.length === 1 ? "1 tile floods" : `${fx.flood.length} tiles flood`);
+    const n1 = (n, one, many) => (n === 1 ? one : `${n} ${many}`);
+    if (fx.healed.length) lines.push(n1(fx.healed.length, "1 enemy heals", "enemies heal"));
+    if (fx.shielded.length) lines.push(n1(fx.shielded.length, "1 enemy Unit raises a Shield", "enemy Units raise Shields"));
+    if (fx.hurt.length) lines.push(n1(fx.hurt.length, "1 of your Units is hit", "of your Units are hit"));
+    if (fx.sand.length) lines.push(fx.sand.length === 1 ? "1 tile turns to Sand" : `${fx.sand.length} tiles turn to Sand`);
+    if (fx.spawned.length) lines.push(fx.spawned.length === 1 ? "a Scarab rises" : `${fx.spawned.length} Scarabs rise`);
+    const title = opts.all ? "The Harvest Mother wears all six Masks" : `The Harvest Mother wears the ${MASK_INFO[masks[0]].name}`;
+    const what = opts.all ? "Every Mask at once, each a little weaker." : `${MASK_INFO[masks[0]].does[0].toUpperCase()}${MASK_INFO[masks[0]].does.slice(1)}.`;
+    const result = lines.length ? `${lines.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()) : "Nothing for it to touch this turn.";
+    const foot = opts.all ? "" : opts.turnOf === 1 ? `Turn 1 of 2. Then: ${MASK_INFO[opts.next].name}.` : `Turn 2 of 2. Next: ${MASK_INFO[opts.next].name}.`;
+    try { setMessage(`${title}. ${result}`); } catch {}
+    try { window.CornSagaBoard?.play?.("mask", { masks, boss: { ...boss.pos }, fx, title, what, result, foot, holdBot: true }); } catch (e) { console.warn(e); }
+  }
   function wearMask(mask, boss, weak, r) {
     const me = leaderOf("P1");
-    if (mask === "Daemons" && me) burnNear(me.pos, 2, weak ? 1 : 3, "Daemon mask: fire", r);
-    if (mask === "Nereids") { const n = shuffle(ring(boss.pos, 2), r).slice(0, weak ? 2 : 12).filter(flood).length; if (n) log(`Nereid mask: ${plural(n, "tile")} flood.`); }
-    if (mask === "Elphin") { let n = 0; for (const u of [boss, ...enemyUnits()]) if (u.health < u.maxHealth) { u.health = Math.min(u.maxHealth, u.health + (weak ? 1 : 2)); n++; } if (n) log(`Elphin mask: ${plural(n, "enemy")} heal.`); }
+    // v0.186.5: the nearest board tiles to your Leader (it used to look only 2 hexes out, which found
+    // nothing while your Leader was still in its deployment zone, so the first Fire turns did nothing).
+    if (mask === "Daemons" && me) {
+      const d = (h) => distance(h, me.pos);
+      const near = mainBoardCells().filter((h) => !unitAt(h) || unitAt(h).owner === "P1").sort((a, b) => d(a) - d(b));
+      const cut = near.length ? d(near[0]) + 1 : 0;
+      const pool = shuffle(near.filter((h) => d(h) <= Math.max(2, cut)), r);
+      let lit = 0;
+      for (const h of pool) { if (lit >= (weak ? 1 : 3)) break; if (ignite(h)) lit++; }
+      if (lit) log(`Daemon mask: fire sets ${plural(lit, "tile")} aflame near your Leader.`);
+    }
+    if (mask === "Nereids") { const n = shuffle(ring(boss.pos, 2), r).slice(0, weak ? 2 : 12).filter(flood).length; if (n) log(`Nereid mask: ${plural(n, "tile")} flood${n === 1 ? "s" : ""}.`); }
+    if (mask === "Elphin") { let n = 0; for (const u of [boss, ...enemyUnits()]) if (u.health < u.maxHealth) { u.health = Math.min(u.maxHealth, u.health + (weak ? 1 : 2)); n++; } if (n) log(`Elphin mask: ${n === 1 ? "1 enemy heals" : `${n} enemies heal`}.`); }
     if (mask === "Humanum") { const list = enemyUnits().filter((u) => !u.keywords?.Shield); for (const u of shuffle(list, r).slice(0, weak ? 1 : 99)) u.keywords = { ...(u.keywords || {}), Shield: 1 }; if (list.length) log("Humanum mask: enemy Units raise Shields."); }
     if (mask === "Sylphs") { const mine = myUnits(false); if (mine.length) { hitRandom(mine, weak ? 2 : 99, 1, "Sylph mask: gale", r); log("Sylph mask: a gale tears at your Units."); } }
     if (mask === "Duneborn") {
       const n = shuffle(neighbors(boss.pos), r).slice(0, weak ? 1 : 3).filter(makeSand).length;
-      if (n) log(`Duneborn mask: ${plural(n, "tile")} turn to Sand.`);
+      if (n) log(`Duneborn mask: ${plural(n, "tile")} turn${n === 1 ? "s" : ""} to Sand.`);
       const scarab = Object.values(CARD_DB).find((c) => c.faction === "Duneborn" && c.token && /scarab/i.test(c.name));
       if (!weak && scarab) spawnEnemy(scarab.id, shuffle(neighbors(boss.pos), r));
     }
@@ -1278,8 +1335,18 @@
     }
     if (hr.boss === "tyrant" && hr.phase === 2) hitRandom(myUnits(true), 3, 2, "falling cinders", r);
     if (hr.boss === "mother") {
-      if (hr.phase === 2) { hr.mask = "All six"; for (const m of MASKS) wearMask(m, boss, true, r); }
-      else { hr.mask = MASKS[Math.floor((t - 1) / 2) % MASKS.length]; log(`The Harvest Mother wears the ${hr.mask} mask.`); wearMask(hr.mask, boss, false, r); }
+      // v0.186.5: she announces her Mask at the start of every turn: a banner, the Mask rising over her
+      // and an effect on each tile and Unit it touched, with its own sound (saga-board.js "mask").
+      const before = maskSnapshot();
+      let masks, turnOf = 0, next = null;
+      if (hr.phase === 2) { hr.mask = "All six"; masks = [...MASKS]; for (const m of MASKS) wearMask(m, boss, true, r); }
+      else {
+        const i = Math.floor((t - 1) / 2) % MASKS.length;
+        hr.mask = MASKS[i]; masks = [hr.mask]; turnOf = ((t - 1) % 2) + 1; next = MASKS[(i + 1) % MASKS.length];
+        log(`The Harvest Mother wears the ${MASK_INFO[hr.mask].name} (turn ${turnOf} of 2).`);
+        wearMask(hr.mask, boss, false, r);
+      }
+      announceMask(masks, boss, before, { turnOf, next, all: hr.phase === 2 });
     }
   }
   function bossEndTurn() {
@@ -2013,7 +2080,7 @@
       case "hunt": { const q = findUnit("rlQuarry"); return `<b>Hunt:</b> kill ${esc(q?.name || "the Quarry")}${q ? ` (${q.health} Health)` : ""} within ${hr.turns} turns${start ? "" : ` (now ${taken})`}. It flees from your Units.`; }
       case "escort": { const c = findUnit("rlCaravan"); return `<b>Escort:</b> get the Caravan${c ? ` (${c.health} Health)` : ""} to the enemy's zone. It moves ${caravanSpeed() === 1 ? "1 hex" : "2 hexes"} at the end of your turns; clear its path.`; }
       case "breach": { const t = state.units.filter((u) => u.rlTarget && u.alive); return `<b>Breach:</b> destroy the Harvest Shrine and the Brood Nest (${t.length} left).`; }
-      case "boss": { const b = BOSSES[hr.boss]; const u = state.units.find((x) => x.rlBoss); return `<b>Boss:</b> defeat ${esc(b?.name)}${u ? ` (${u.health}/${u.maxHealth})` : ""}. ${esc(hr.phase === 2 ? b?.phase2 : b?.twist)}${hr.mask ? ` Mask: ${esc(hr.mask)}.` : ""}`; }
+      case "boss": { const b = BOSSES[hr.boss]; const u = state.units.find((x) => x.rlBoss); return `<b>Boss:</b> defeat ${esc(b?.name)}${u ? ` (${u.health}/${u.maxHealth})` : ""}. ${esc(hr.phase === 2 ? b?.phase2 : b?.twist)}${hr.mask ? ` Mask: <b>${esc(MASK_INFO[hr.mask]?.name || "all six Masks")}</b>${MASK_INFO[hr.mask] ? ` (${esc(MASK_INFO[hr.mask].does)})` : ""}.` : ""}`; }
       default: return "";
     }
   }

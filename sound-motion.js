@@ -287,7 +287,25 @@
     ls_dune_yusef_start: (t, v) => { noise(t, { dur: 0.75, filter: "bandpass", freq: 1800, to: 3200, q: 0.8, gain: 0.2 * v, attack: 0.3 }); for (let i = 0; i < 18; i++) noise(t + 0.1 + i * rand(0.025, 0.04), { dur: 0.02, filter: "highpass", freq: rand(3000, 6000), gain: 0.07 * v, attack: 0.002 }); [330, 440, 554].forEach((f, i) => tone(t + 0.15 + i * 0.1, { freq: f, to: f * 1.5, dur: 0.5, type: "sine", gain: 0.05 * v, attack: 0.25 })); },
     ls_dune_yusef_hit: (t, v) => { boom(t, v, 70, 0.8); noise(t, { dur: 0.5, filter: "lowpass", freq: 1400, to: 300, gain: 0.45 * v, attack: 0.005 }); noise(t + 0.02, { dur: 0.7, filter: "bandpass", freq: 2600, to: 1200, q: 0.7, gain: 0.25 * v, attack: 0.01 }); for (let i = 0; i < 30; i++) noise(t + 0.2 + i * rand(0.02, 0.05), { dur: 0.02, filter: "highpass", freq: rand(2500, 6000), gain: rand(0.03, 0.08) * v, attack: 0.002 }); ring(t, v, [392, 523, 659, 784], 1.2, 0.05); },
   };
-  Object.assign(SOUNDS, SPELL_SOUNDS, LEADER_SOUNDS);
+  // v0.186.5 the Harvest Mother's Masks. mask_on: as she lifts a Mask, a low drone swells under a dissonant
+  // choir, a breath is drawn in, and it lands with a deep boom and a dark bell. Then each Mask's own sound.
+  const MASK_SOUNDS = {
+    mask_on: (t, v) => {
+      tone(t, { freq: 55, dur: 1.3, type: "sawtooth", gain: 0.05 * v, attack: 0.9 });
+      tone(t, { freq: 58, dur: 1.3, type: "sawtooth", gain: 0.04 * v, attack: 0.9 });
+      [[196, 233], [208, 247, 311]].forEach((ch, j) => ch.forEach((f, i) => voice(t + 0.15 + j * 0.35 + i * 0.015, { freq: f, dur: 0.75, gain: 0.04 * v, attack: 0.35 })));
+      noise(t + 0.3, { dur: 0.7, freq: 600, to: 2200, q: 1.5, gain: 0.12 * v, attack: 0.6 });
+      boom(t + 1.1, v, 60, 0.9);
+      ring(t + 1.1, v, [147, 175, 208], 1.6, 0.07);
+    },
+    mask_Daemons: (t, v) => { noise(t, { dur: 0.9, filter: "lowpass", freq: 300, to: 1400, gain: 0.4 * v, attack: 0.15 }); crackles(t, v, 26, 0.9, 0.18); boom(t + 0.1, v * 0.7, 80, 0.5); },
+    mask_Nereids: (t, v) => { noise(t, { dur: 1.0, filter: "lowpass", freq: 2400, to: 250, gain: 0.5 * v, attack: 0.08 }); noise(t, { dur: 0.3, filter: "highpass", freq: 3500, gain: 0.25 * v, attack: 0.01 }); for (let i = 0; i < 10; i++) tone(t + 0.15 + i * rand(0.04, 0.08), { freq: rand(600, 1400), to: rand(1500, 2500), dur: 0.04, type: "sine", gain: 0.05 * v }); },
+    mask_Elphin: (t, v) => { noise(t, { dur: 0.6, filter: "highpass", freq: 3000, gain: 0.14 * v, attack: 0.1 }); [523, 659, 784, 1047].forEach((f, i) => tone(t + 0.1 + i * 0.09, { freq: f, dur: 0.6, type: "sine", gain: 0.08 * v, attack: 0.03 })); tone(t + 0.1, { freq: 520, to: 790, dur: 0.5, type: "sine", gain: 0.12 * v, attack: 0.05 }); },
+    mask_Humanum: (t, v) => { for (let i = 0; i < 3; i++) { tone(t + i * 0.12, { freq: 1150, dur: 0.3, type: "triangle", gain: 0.14 * v }); tone(t + i * 0.12, { freq: 1730, dur: 0.24, type: "triangle", gain: 0.09 * v }); noise(t + i * 0.12, { dur: 0.05, filter: "highpass", freq: 3000, gain: 0.25 * v }); } [262, 330, 392].forEach((f) => tone(t + 0.4, { freq: f, dur: 0.7, type: "sawtooth", gain: 0.04 * v, attack: 0.05 })); },
+    mask_Sylphs: (t, v) => { noise(t, { dur: 1.3, freq: 500, to: 1800, q: 3, gain: 0.3 * v, attack: 0.35 }); noise(t + 0.2, { dur: 1.1, freq: 1200, to: 700, q: 6, gain: 0.14 * v, attack: 0.3 }); for (let i = 0; i < 3; i++) noise(t + 0.5 + i * 0.18, { dur: 0.16, freq: 5500, to: 800, q: 2, gain: 0.22 * v, attack: 0.01 }); },
+    mask_Duneborn: (t, v) => { noise(t, { dur: 1.0, filter: "bandpass", freq: 1800, to: 3200, q: 0.8, gain: 0.22 * v, attack: 0.3 }); for (let i = 0; i < 16; i++) noise(t + 0.1 + i * rand(0.025, 0.05), { dur: 0.02, filter: "highpass", freq: rand(3000, 7000), gain: 0.08 * v }); hiss(t + 0.3, v * 0.6, 0.5, 4200); }
+  };
+  Object.assign(SOUNDS, SPELL_SOUNDS, LEADER_SOUNDS, MASK_SOUNDS);
 
   // Play now, or `delay` seconds from now. Sounds from one batch are spread
   // out so a bot turn doesn't play as one blare; a long backlog is dropped.

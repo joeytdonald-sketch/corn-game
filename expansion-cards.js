@@ -30,8 +30,8 @@
   const H = "Humanum", N = "Nereids", E = "Elphin", D = "Daemons";
   const CARDS = [
     // ---- Humanum: the line, the faithful, the archers and the forge -------------------------------
-    U(H, "formation", "humanum_militia", "Militia", 1, 1, 2, {},
-      { token: true, draftHidden: true, text: "Token.", flavour: "Farmers yesterday. Soldiers today." }),
+    U(H, "formation", "humanum_militia", "Militia", 1, 1, 2, { Haste: 1 },
+      { token: true, draftHidden: true, text: "Token. Haste.", flavour: "Farmers yesterday. Soldiers today." }),
     U(H, "formation", "humanum_phalanx_veteran", "Phalanx Veteran", 2, 2, 3, { Phalanx: 1 },
       { text: "Phalanx.", flavour: "Twenty years in the line. Never once alone in it." }),
     U(H, "formation", "humanum_line_hoplite", "Line Hoplite", 3, 2, 4, { Shield: 1, Phalanx: 1 },
@@ -41,7 +41,7 @@
     U(H, "formation", "humanum_iron_centurion", "Iron Centurion", 5, 4, 6, { Shield: 1, Warcry: 1 },
       { text: "Shield. Warcry (1).", flavour: "His voice carries further than any trumpet." }),
     S(H, "formation", "humanum_muster_the_levy", "Muster the Levy", 2, "ally", { kind: "summon", card: "humanum_militia", count: 2 },
-      { text: "Two Militia (1/2) appear next to target allied Unit. The game places them on the first empty tiles around it; you don't choose the tiles.", flavour: "Every village owes the crown two spears." }),
+      { text: "Two Militia (1/2, Haste) appear next to target allied Unit. The game places them on the first empty tiles around it; you don't choose the tiles.", flavour: "Every village owes the crown two spears." }),
     U(H, "healing", "humanum_dawn_cleric", "Dawn Cleric", 2, 1, 3, { Mend: 1 },
       { text: "Mend (1).", flavour: "She walks the line at first light, a hand on every shoulder." }),
     S(H, "healing", "humanum_hymn_of_renewal", "Hymn of Renewal", 4, "ally", { kind: "heal_area", amount: 3, radius: 1 },

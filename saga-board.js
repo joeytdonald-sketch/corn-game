@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.4";
+  const VERSION = "0.186.5";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -125,10 +125,20 @@
     if (playing || !queue.length) return;
     // wait for the spell close-up to finish (it always plays for a Finisher, unless turned off)
     if (closeupUp()) { setTimeout(pump, 120); return; }
+    // the Harvest Mother's Mask waits for the "her turn" banner to clear first
+    // (the banner shows a moment after the turn starts, so give it time to appear, then wait for it to go; 4 s at most)
+    const head = queue[0];
+    if (head?.holdBot) {
+      head.t0 = head.t0 || Date.now();
+      const call = document.querySelector("#lbTurnCall.show"), age = Date.now() - head.t0;
+      if (call) head.sawCall = true;
+      if (age < 4000 && (call || (!head.sawCall && age < 700))) { setTimeout(pump, 100); return; }
+    }
     const ev = queue.shift();
     let fx = null;
     try { fx = BUILD[ev.kind]?.(ev); } catch (e) { console.warn("Saga board:", e); }
     if (!fx) { pump(); return; }
+    if (ev.holdBot) fx.holdBot = true;
     canvasUp(); playing = fx;
     try { fx.start?.(); } catch {}
     const t0 = performance.now();
@@ -824,6 +834,182 @@
     render.__sagaWrapped = true;
   }
 
+  // ---- v0.186.5 the Harvest Mother's Masks ----
+  // The user (2026-12-24): "Harvest Mother needs to announce at the start of her turn what Mask she is wearing,
+  // and have an effect on the board for what happens, and an animation to start her turn with that mask and
+  // noise. Right now it's like, what is she doing?" At the start of her turn: a banner names the Mask and what
+  // it does, the Mask rises over her and settles on her face with a shockwave in its colour, then every tile and
+  // Unit it touched lights up: flames, floods, sand, healing, Shields, the gale's cuts, a Scarab rising.
+  const MASK_LOOK = {
+    Daemons: { col: "#ff6a2a", rgb: "255,110,40", face: ["#ffb070", "#c8401a", "#3a0e08"], sound: "mask_Daemons" },
+    Nereids: { col: "#4fb4f0", rgb: "80,180,240", face: ["#c8f0ff", "#3d8fc8", "#0c2a40"], sound: "mask_Nereids" },
+    Elphin: { col: "#7ad85a", rgb: "120,215,90", face: ["#d8f5b0", "#5aa040", "#14300e"], sound: "mask_Elphin" },
+    Humanum: { col: "#f5cc50", rgb: "250,205,90", face: ["#fff2c0", "#d8a030", "#4a2c08"], sound: "mask_Humanum" },
+    Sylphs: { col: "#bba8ff", rgb: "190,170,255", face: ["#f0ecff", "#9080e0", "#221a50"], sound: "mask_Sylphs" },
+    Duneborn: { col: "#ecb46a", rgb: "236,180,106", face: ["#fff0d0", "#d09048", "#4a2a10"], sound: "mask_Duneborn" }
+  };
+  function drawMask(g, x, y, s, m, a = 1, t = 0) {
+    const L = MASK_LOOK[m]; if (!L || a <= 0 || s <= 0) return;
+    g.save(); g.translate(x, y); g.globalAlpha = a;
+    // what is behind the face: rays, horns, fins, antlers, feathers, a crest
+    g.lineCap = "round";
+    if (m === "Duneborn") { g.fillStyle = L.col; for (let i = 0; i < 14; i++) { const an = i / 14 * TAU + t * .0004; g.beginPath(); g.moveTo(Math.cos(an - .12) * s * .8, Math.sin(an - .12) * s * .9); g.lineTo(Math.cos(an) * s * 1.45, Math.sin(an) * s * 1.5); g.lineTo(Math.cos(an + .12) * s * .8, Math.sin(an + .12) * s * .9); g.fill(); } }
+    if (m === "Daemons") { g.fillStyle = "#2a0a06"; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .45, -s * .7); g.quadraticCurveTo(sx * s * 1.25, -s * 1.0, sx * s * .95, -s * 1.7); g.quadraticCurveTo(sx * s * .95, -s * 1.05, sx * s * .2, -s * .85); g.fill(); }
+      for (let i = 0; i < 5; i++) flame(g, (i - 2) * s * .22, -s * .72 + Math.abs(i - 2) * s * .08, s * (.22 - Math.abs(i - 2) * .03), (t * .002 + i * .3) % 1, a * .9); }
+    if (m === "Nereids") { g.fillStyle = L.face[1]; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .7, -s * .3); g.quadraticCurveTo(sx * s * 1.4, -s * .55, sx * s * 1.3, s * .25); g.quadraticCurveTo(sx * s * 1.05, 0, sx * s * .72, s * .35); g.fill(); } }
+    if (m === "Elphin") { g.strokeStyle = "#4a3018"; g.lineWidth = s * .09; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .3, -s * .85); g.lineTo(sx * s * .65, -s * 1.5); g.moveTo(sx * s * .5, -s * 1.2); g.lineTo(sx * s * .95, -s * 1.35); g.moveTo(sx * s * .58, -s * 1.38); g.lineTo(sx * s * .45, -s * 1.75); g.stroke();
+      g.fillStyle = L.col; for (const [lx, ly] of [[.95, -1.35], [.45, -1.75], [.7, -1.55]]) { g.beginPath(); g.ellipse(sx * s * lx, s * ly, s * .14, s * .07, sx * .6, 0, TAU); g.fill(); } } }
+    if (m === "Sylphs") { for (let i = 0; i < 7; i++) { const an = -Math.PI / 2 + (i - 3) * .32; g.save(); g.rotate(an + Math.PI / 2); g.fillStyle = i % 2 ? L.face[0] : L.col; g.beginPath(); g.ellipse(0, -s * 1.25, s * .13, s * .5, 0, 0, TAU); g.fill(); g.restore(); } }
+    if (m === "Humanum") { g.fillStyle = "#b01818"; g.beginPath(); g.moveTo(-s * .12, -s * .85); g.quadraticCurveTo(0, -s * 1.9, s * .5, -s * 1.55); g.quadraticCurveTo(s * .15, -s * 1.3, s * .12, -s * .85); g.fill(); }
+    // the face
+    const gr = g.createLinearGradient(0, -s, 0, s); gr.addColorStop(0, L.face[0]); gr.addColorStop(.55, L.face[1]); gr.addColorStop(1, L.face[2]);
+    g.shadowColor = L.col; g.shadowBlur = s * .6; g.fillStyle = gr;
+    g.beginPath(); g.moveTo(0, -s); g.bezierCurveTo(s * .82, -s, s * .86, -s * .1, s * .62, s * .5); g.quadraticCurveTo(s * .35, s * 1.02, 0, s * 1.05); g.quadraticCurveTo(-s * .35, s * 1.02, -s * .62, s * .5); g.bezierCurveTo(-s * .86, -s * .1, -s * .82, -s, 0, -s); g.closePath(); g.fill();
+    g.shadowBlur = 0; g.strokeStyle = L.face[2]; g.lineWidth = Math.max(1.5, s * .05); g.stroke();
+    if (m === "Humanum") { g.fillStyle = "rgba(90,55,10,.55)"; g.fillRect(-s * .7, -s * .5, s * 1.4, s * .14); g.fillStyle = "#fff2c0"; for (let i = -2; i <= 2; i++) { g.beginPath(); g.arc(i * s * .28, -s * .43, s * .04, 0, TAU); g.fill(); } }
+    if (m === "Nereids") { g.strokeStyle = "rgba(230,250,255,.75)"; g.lineWidth = s * .04; for (let k = 0; k < 2; k++) { g.beginPath(); for (let i = 0; i <= 12; i++) { const xx = -s * .55 + i / 12 * s * 1.1; g.lineTo(xx, s * (.32 + k * .14) + Math.sin(i * 1.2 + t * .006) * s * .04); } g.stroke(); } }
+    if (m === "Daemons") { g.strokeStyle = "rgba(40,6,2,.7)"; g.lineWidth = s * .05; g.beginPath(); g.moveTo(-s * .2, -s * .8); g.lineTo(-s * .05, -s * .45); g.lineTo(-s * .18, -s * .2); g.stroke(); }
+    if (m === "Elphin") { g.strokeStyle = "rgba(30,70,20,.7)"; g.lineWidth = s * .035; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .15, s * .2); g.quadraticCurveTo(sx * s * .5, s * .35, sx * s * .45, s * .7); g.stroke(); } }
+    // eyes, glowing in the Mask's colour, and a thin mouth
+    for (const sx of [-1, 1]) {
+      g.fillStyle = "#0e0604"; g.beginPath(); g.ellipse(sx * s * .3, -s * .12, s * .19, s * .1, sx * -.25, 0, TAU); g.fill();
+      g.globalCompositeOperation = "lighter"; radial(g, sx * s * .3, -s * .12, s * .2, [[0, `rgba(255,255,240,${a})`], [.35, `rgba(${L.rgb},${a})`], [1, `rgba(${L.rgb},0)`]]); g.globalCompositeOperation = "source-over"; g.globalAlpha = a;
+    }
+    g.strokeStyle = "#0e0604"; g.lineWidth = s * .05; g.beginPath(); g.moveTo(-s * .2, s * .55); g.quadraticCurveTo(0, s * .62, s * .2, s * .55); g.stroke();
+    g.restore();
+  }
+  function tag(g, x, y, text, col, size, a) {
+    if (a <= 0) return;
+    g.globalAlpha = a; g.font = `900 ${Math.round(size)}px Georgia, serif`; g.textAlign = "center"; g.lineWidth = 4; g.strokeStyle = "rgba(20,10,5,.9)";
+    g.strokeText(text, x, y); g.fillStyle = col; g.fillText(text, x, y); g.globalAlpha = 1;
+  }
+  function wrapText(g, text, maxW) {
+    const words = String(text || "").split(" "), lines = []; let line = "";
+    for (const w of words) { const tt = line ? line + " " + w : w; if (g.measureText(tt).width > maxW && line) { lines.push(line); line = w; } else line = tt; }
+    if (line) lines.push(line); return lines;
+  }
+  Object.assign(BUILD, {
+    mask(ev) {
+      const masks = (ev.masks || []).filter((m) => MASK_LOOK[m]);
+      if (!masks.length || !ev.boss) return null;
+      const all = masks.length > 1, main = MASK_LOOK[masks[0]], fx = ev.fx || {};
+      const has = (m) => masks.includes(m);
+      const sounds = [[0, "mask_on", 1], ...masks.map((m, i) => [ON + 120 + i * (all ? 140 : 0), MASK_LOOK[m].sound, all ? .65 : 1])];
+      if (!motionOn()) { for (const [ms, n, v] of sounds) sound(n, ms / 1000, v); return null; }
+      const R = hexR(ev.boss);
+      const items = [];
+      let k = 0;
+      const add = (kind, list) => { for (const it of list || []) items.push({ kind, pos: it.pos || it, n: it.n, died: it.died, at: ON + 150 + (k++ % 10) * 90 }); };
+      add("flame", fx.flames); add("flood", fx.flood); add("sand", fx.sand); add("heal", fx.healed); add("shield", fx.shielded); add("hurt", fx.hurt); add("spawn", fx.spawned);
+      const gale = has("Sylphs") && (fx.hurt || []).length;
+      const streaks = Array.from({ length: gale ? 26 : 0 }, () => ({ y: rnd(.12, .9), dl: rnd(0, 700), len: rnd(.08, .22), sp: rnd(.9, 1.6) }));
+      const motes = Array.from({ length: 18 }, () => ({ a: rnd(0, TAU), d: rnd(.3, 1.1), s: rnd(.04, .09), dl: rnd(0, 400) }));
+      return {
+        dur: ON + 2500,
+        sounds,
+        shakes: [[ON, 1.2]],
+        draw(g, t) {
+          const W = innerWidth, H = innerHeight, fade = 1 - seg(t, this.dur - 450, this.dur);
+          const c = at(ev.boss); if (!c) return;
+          // the board dims a little as she lifts the Mask
+          const dim = seg(t, 0, 300) * (1 - seg(t, ON + 400, ON + 1400));
+          if (dim > 0) { g.globalAlpha = .38 * dim; g.fillStyle = "#08060a"; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+          // the Mask rises over her, then comes down onto her face
+          const up = easeOut(seg(t, 80, 650)), down = easeIn(seg(t, ON - 260, ON));
+          const my = c.y - R * (2.4 * up - 2.0 * down) - R * .2, ms = R * (.55 + .35 * up - .25 * down);
+          if (t < ON + 120) {
+            g.globalCompositeOperation = "lighter"; radial(g, c.x, my, ms * 2.2, [[0, `rgba(${main.rgb},${.55 * up})`], [1, `rgba(${main.rgb},0)`]]); g.globalCompositeOperation = "source-over";
+            if (all) masks.forEach((m, i) => { const an = i / masks.length * TAU + t * .002; drawMask(g, c.x + Math.cos(an) * ms * 1.6 * (1 - down), my + Math.sin(an) * ms * .9 * (1 - down), ms * .55, m, up, t); });
+            else drawMask(g, c.x, my, ms, masks[0], up, t);
+          }
+          // a shockwave in the Mask's colour when it settles
+          const sh = seg(t, ON, ON + 900);
+          if (sh > 0 && sh < 1) {
+            masks.forEach((m, i) => ring(g, c.x, c.y, R * (.6 + 4.2 * easeOut(sh)) * (1 - i * .06), R * .18 * (1 - sh), MASK_LOOK[m].col, (1 - sh) * .9, .55));
+            g.globalCompositeOperation = "lighter"; radial(g, c.x, c.y, R * 1.6 * (1 - sh * .3), [[0, `rgba(${main.rgb},${.7 * (1 - sh)})`], [1, `rgba(${main.rgb},0)`]]); g.globalCompositeOperation = "source-over";
+          }
+          // her eyes keep burning in the Mask's colour for a while
+          const eye = seg(t, ON, ON + 200) * fade;
+          if (eye > 0) { g.globalCompositeOperation = "lighter"; for (const sx of [-1, 1]) radial(g, c.x + sx * R * .22, c.y - R * .45, R * .28, [[0, `rgba(255,255,240,${eye})`], [.4, `rgba(${main.rgb},${.8 * eye})`], [1, `rgba(${main.rgb},0)`]]); g.globalCompositeOperation = "source-over"; }
+          // the gale: streaks race across the board
+          for (const st of streaks) {
+            const q = (t - ON - st.dl) / (700 / st.sp); if (q < 0 || q > 1) continue;
+            const x0 = -W * .2 + q * W * 1.4, y0 = H * st.y + Math.sin(q * 6 + st.y * 9) * 14;
+            const gr = g.createLinearGradient(x0 - W * st.len, y0, x0, y0); gr.addColorStop(0, "rgba(190,170,255,0)"); gr.addColorStop(1, `rgba(235,228,255,${.7 * fade})`);
+            g.strokeStyle = gr; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 - W * st.len, y0 + 8); g.quadraticCurveTo(x0 - W * st.len * .5, y0 - 6, x0, y0); g.stroke();
+          }
+          // every tile and Unit the Mask touched
+          for (const it of items) {
+            const p = at(it.pos); if (!p) continue;
+            const q = seg(t, it.at, it.at + 1100); if (q <= 0) continue;
+            const a = (1 - seg(q, .75, 1)) * fade, pop = easeOut(seg(q, 0, .25));
+            if (it.kind === "flame") {
+              g.globalCompositeOperation = "lighter"; radial(g, p.x, p.y, R * (.5 + .7 * pop), [[0, `rgba(255,180,60,${.75 * a})`], [1, "rgba(255,80,10,0)"]]); g.globalCompositeOperation = "source-over";
+              for (let i = 0; i < 4; i++) flame(g, p.x + (i - 1.5) * R * .28, p.y + R * .25, R * (.2 + .25 * pop) * (1 - Math.abs(i - 1.5) * .15), (q * 2 + i * .27) % 1, a);
+            } else if (it.kind === "flood" || it.kind === "sand") {
+              const wet = it.kind === "flood";
+              g.globalAlpha = .55 * a; g.fillStyle = wet ? "#3d8fd0" : "#e2b56a"; hexPath(g, p.x, p.y, R * .95 * pop); g.fill(); g.globalAlpha = 1;
+              for (let j = 0; j < 3; j++) { const rq = clamp(q * 1.5 - j * .22); if (rq > 0 && rq < 1) ring(g, p.x, p.y, R * (.2 + .8 * rq), R * .05 * (1 - rq), wet ? "#e6f8ff" : "#fff0c8", (1 - rq) * a, .5); }
+              if (!wet) for (let j = 0; j < 8; j++) { const an = j / 8 * TAU + q * 4; stamp(g, "rgba(240,205,140,A)", p.x + Math.cos(an) * R * .55 * q, p.y + Math.sin(an) * R * .3 * q - q * R * .3, R * .12, .7 * a); }
+            } else if (it.kind === "heal") {
+              g.globalCompositeOperation = "lighter"; radial(g, p.x, p.y, R * .9, [[0, `rgba(150,240,110,${.6 * a})`], [1, "rgba(90,200,60,0)"]]); g.globalCompositeOperation = "source-over";
+              for (const m of motes) { const mq = clamp((t - it.at - m.dl) / 900); if (mq <= 0 || mq >= 1) continue; stamp(g, "rgba(170,250,120,A)", p.x + Math.cos(m.a) * R * m.d * .5, p.y + R * .3 - mq * R * 1.3, R * m.s * 2, (1 - mq) * a); }
+              tag(g, p.x, p.y - R * (.75 + .3 * q), `+${it.n || 1}`, "#a8f080", R * .6, a);
+            } else if (it.kind === "shield") {
+              shield(g, p.x, p.y - R * .15, R * .42 * (pop * 1.15 - seg(q, .25, .4) * .15), a);
+            } else if (it.kind === "hurt") {
+              const sl = seg(q, 0, .2);
+              g.strokeStyle = `rgba(240,235,255,${a})`; g.lineWidth = R * .08 * (1 - seg(q, .2, .6)) + 1; g.beginPath(); g.moveTo(p.x - R * .6, p.y - R * .45); g.lineTo(p.x - R * .6 + R * 1.2 * sl, p.y - R * .45 + R * .9 * sl); g.stroke();
+              tag(g, p.x, p.y - R * (.75 + .3 * q), it.died ? "Falls" : `-${it.n || 1}`, "#ff8070", R * .6, a);
+            } else if (it.kind === "spawn") {
+              for (let j = 0; j < 12; j++) { const an = j / 12 * TAU; stamp(g, "rgba(236,190,120,A)", p.x + Math.cos(an) * R * .7 * pop, p.y + Math.sin(an) * R * .35 * pop - R * .2, R * .22, .8 * a); }
+              tag(g, p.x, p.y - R * (.8 + .2 * q), "Scarab", "#ffe0a0", R * .45, a);
+            }
+          }
+          // the banner: which Mask, what it does, what it did
+          const bIn = easeOut(seg(t, 150, 500)), bOut = seg(t, ON + 1500, ON + 1900), ba = bIn * (1 - bOut);
+          if (ba > 0) {
+            const cy = H * .2 + (1 - bIn) * -20, bh = Math.min(190, H * .26);
+            const band = g.createLinearGradient(0, cy - bh / 2, 0, cy + bh / 2); band.addColorStop(0, "rgba(8,6,10,0)"); band.addColorStop(.2, "rgba(8,6,10,.82)"); band.addColorStop(.8, "rgba(8,6,10,.82)"); band.addColorStop(1, "rgba(8,6,10,0)");
+            g.globalAlpha = ba; g.fillStyle = band; g.fillRect(0, cy - bh / 2, W, bh);
+            g.fillStyle = main.col; g.fillRect(W * .2, cy - bh * .36, W * .6, 1.5); g.fillRect(W * .2, cy + bh * .4, W * .6, 1.5);
+            const ms2 = Math.min(42, bh * .24);
+            if (all) masks.forEach((m, i) => drawMask(g, W / 2 + (i - 2.5) * ms2 * 1.9, cy - bh * .27, ms2 * .5, m, ba, t));
+            else { drawMask(g, W / 2 - Math.min(W * .3, 330), cy, ms2, masks[0], ba, t); drawMask(g, W / 2 + Math.min(W * .3, 330), cy, ms2, masks[0], ba, t); }
+            g.textAlign = "center"; g.globalAlpha = ba;
+            const big = Math.round(Math.min(34, W / 26));
+            g.font = `700 ${Math.round(big * .45)}px system-ui, sans-serif`; g.fillStyle = "rgba(240,225,200,.85)";
+            if (!all) g.fillText("THE HARVEST MOTHER WEARS THE", W / 2, cy - bh * .2);
+            g.font = `900 ${big}px Georgia, serif`; g.fillStyle = main.col; g.shadowColor = main.col; g.shadowBlur = 16;
+            g.fillText(all ? "All six Masks" : ev.title.replace(/^The Harvest Mother wears the /, ""), W / 2, all ? cy + bh * .06 : cy + bh * .04); g.shadowBlur = 0;
+            g.font = `600 ${Math.round(big * .5)}px system-ui, sans-serif`; g.fillStyle = "#f3e7c9";
+            // (all six: the result alone, it's long; one Mask: what it does, then what it did)
+            const shown = seg(t, ON + 200, ON + 500) > 0;
+            const sub = all ? (shown ? ev.result : ev.what) : [ev.what, shown ? ev.result : ""].filter(Boolean).join(" ");
+            g.font = `600 ${Math.round(big * (all ? .44 : .5))}px system-ui, sans-serif`;
+            wrapText(g, sub, all ? Math.min(W * .5, 600) : Math.max(220, Math.min(W * .62, 2 * Math.min(W * .3, 330) - ms2 * 3.4))).slice(0, all ? 3 : 2).forEach((ln, i) => g.fillText(ln, W / 2, cy + bh * (all ? .2 : .2) + i * big * (all ? .52 : .62)));
+            if (ev.foot) { g.font = `italic 500 ${Math.round(big * .42)}px system-ui, sans-serif`; g.fillStyle = "rgba(240,225,200,.7)"; g.fillText(ev.foot, W / 2, cy + bh * .36); }
+            g.globalAlpha = 1;
+          }
+        }
+      };
+    }
+  });
+  const ON = 1100; // when the Mask comes down onto her face
+  // The bot waits while she announces her Mask, so her Units don't move before you've seen it.
+  let botWrapped = false;
+  function holdBot() {
+    if (botWrapped || typeof v058RunBotStep !== "function") return;
+    botWrapped = true;
+    const inner = v058RunBotStep;
+    // eslint-disable-next-line no-global-assign
+    v058RunBotStep = function () {
+      const holding = (playing && playing.holdBot) || queue.some((q) => q.holdBot);
+      if (holding && typeof v058BotState !== "undefined") { v058BotState.timer = setTimeout(v058RunBotStep, 250); return; }
+      return inner.apply(this, arguments);
+    };
+  }
+
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

@@ -22,6 +22,23 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.5: the Harvest Mother announces her Masks; Militia have Haste
+
+"Harvest Mother needs to announce at the start of her turn what Mask she is wearing, and have an effect on the board for what happens, and an animation to start her turn with that mask and noise. Right now it's like, what is she doing?"
+
+- At the start of each of her turns, once the "her turn" banner has gone, the board dims and the Mask rises over her, glowing in its colour, then comes down onto her face with a shockwave. Her eyes keep burning in the Mask's colour.
+- A banner names the Mask (Mask of Fire, of the Flood, of Growth, of Shields, of the Gale, of Sand), says what it does, then what it did this turn ("3 tiles burst into flame"). It also says which turn of 2 it is and which Mask comes next. Each Mask has its own drawn face: horns and flames, fins and waves, antlers, a plumed crest, feathers, sun rays.
+- Every tile and Unit it touches lights up: flames burst, tiles flood or wash to sand, healed enemies glow green with +2, enemy Units get a gold Shield, a gale streaks across the board and cuts your Units (-1), and a Scarab rises out of the sand.
+- In her second phase all six Masks circle her and every effect plays at once.
+- Sound: as she lifts the Mask, a low drone and a dissonant choir swell and land on a deep boom and a dark bell. Then each Mask has its own sound: fire roars, a wave crashes, chimes for growth, shields clang with a horn, wind howls, sand hisses.
+- Her Units wait until the announcement is over before they move.
+- The fight's goal line names her current Mask and what it does.
+- Fix: the Mask of Fire did nothing on her first two turns. It burned only main-board tiles within 2 hexes of your Leader, and your Leader starts in its deployment zone. It now burns the board tiles nearest your Leader.
+- Log wording: "3 enemies heal", "1 tile turns to Sand".
+
+"Militia should have haste": Militia (the tokens from Muster the Levy) now have Haste, so they can attack the turn they arrive. Muster the Levy's text says "Two Militia (1/2, Haste)".
+
 ## v0.186.4: Harvest Run: see your deck while you draft; Rejoin room for co-op runs
 
 "The draft, your deck so far, you should be able to click on it to see what your deck already has."
