@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.1";
+  const VERSION = "0.189.2";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -176,6 +176,39 @@
     Sylphs: { name: "The True Seraph", art: "hr_patron_sylphs", text: "Six wings of white flame unfold across the sky. The True Seraph, whom every Sylph sings of and none has seen, turns its burning gaze on you." },
     Duneborn: { name: "The Faceless Eroded One", art: "hr_patron_duneborn", text: "The dunes rise and become a shape: a giant of drifting sand with no face, worn smooth by ten thousand years of wind. It does not speak. You simply understand." }
   };
+
+  // ---- patron quests (v0.189.2) --------------------------------------------------------------
+  // One quest per act from your faction's patron, shown in every fight. Completing it strengthens
+  // your blessing (its Favour). Quests marked `act` count over the whole act; the others are judged
+  // when you win a fight.
+  const QUESTS = {
+    Humanum: { text: "Win a fight with 3 of your Units next to your Leader.", goal: 3 },
+    Nereids: { text: "Win a fight with 6 or more Water or Flood tiles on the board.", goal: 6 },
+    Elphin: { text: "Win a fight with 3 of your Units standing in Forest.", goal: 3 },
+    Daemons: { text: "Burn 3 enemy Units to death with fire this act.", goal: 3, act: true },
+    Sylphs: { text: "Make 4 kills with Flying Units this act.", goal: 4, act: true },
+    Duneborn: { text: "Turn 8 tiles to Sand in one fight, and win it.", goal: 8 }
+  };
+  // What completing the quest does for each blessing.
+  const FAVOURS = {
+    granary: "Gain 25 more Kernels.",
+    hardy: "+3 more maximum Health (and heal 3).",
+    anointed: "Enchant another card (choose 1 of 3 Enchants).",
+    champion: "Choose another strong card (cost 4 or more).",
+    lighter: "Remove 1 more card from your deck.",
+    sight: "Early Sight lasts one more act.",
+    spring: "Early Spring lasts one more act.",
+    mercy: "The Patron's Mercy lasts one more act.",
+    merchants: "Gain 30 Kernels to spend with your friends."
+  };
+  // The acts an Act-1 blessing covers: one more for each Favour.
+  const blessAct = (favour) => 1 + (Number(favour) || 0);
+  function questNow() {
+    const q = QUESTS[run?.faction];
+    if (!q || !run) return null;
+    if (!run.quest || run.quest.forAct !== run.act) run.quest = { forAct: run.act, n: 0, done: false };
+    return { ...run.quest, ...q };
+  }
 
   // ---- Leader Oaths (after a boss) ---------------------------------------------------------
   const OATHS = {
@@ -580,6 +613,11 @@
       const step = run.queue.shift();
       if (step.startsWith("reward:")) { offerReward(step.slice(7)); save(); view(); return; }
       if (step === "enchant") { startEnchant(3); save(); view(); return; }
+      if (step === "favour:champion") {
+        const offer = offerFrom(ownCards((c) => costOf(c.id) >= 4 && c.type !== "Artifact"), run.deck, 3, rand(`favour|champion|${run.act}`));
+        cardChoice("patron", offer, `${PATRONS[run.faction]?.name || "Your patron"} is pleased: choose another champion.`);
+        save(); view(); return;
+      }
       if (step === "oath") { offerOaths(); save(); view(); return; }
       if (step === "shop") { run.screen = "shop"; save(); view(); return; }
       if (step === "remove") { if (run.deck.length > MIN_DECK) { startPicking("remove"); save(); view(); return; } continue; }
@@ -1048,7 +1086,7 @@
     if (!hr) return;
     const r = rng(`${hr.seed}|forces`);
     // Each player's Leader: run Health and Oaths (the host's own run, the partner's from their loadout).
-    const sides = [{ seat: "P1", hp: run.hp, maxHp: run.maxHp, oaths: run.oaths, blessing: run.blessing }];
+    const sides = [{ seat: "P1", hp: run.hp, maxHp: run.maxHp, oaths: run.oaths, blessing: run.blessing, favour: run.favour }];
     for (const [seat, m] of Object.entries(hr.coop?.mates || {})) sides.push({ seat, hp: m.hp, maxHp: m.maxHp, oaths: m.oaths || [], blessing: m.blessing });
     for (const side of sides) {
       const oath = (k) => side.oaths.includes(k);
@@ -1065,8 +1103,8 @@
       if (!pl) continue;
       if (oath("plenty")) { pl.manaMax += 1; pl.manaCurrent += 1; }
       if (oath("foresight")) drawCard(side.seat);
-      if (hr.act === 1 && side.blessing === "spring") { pl.manaMax += 1; pl.manaCurrent += 1; }
-      if (hr.act === 1 && side.blessing === "sight") drawCard(side.seat);
+      if (hr.act <= blessAct(side.favour) && side.blessing === "spring") { pl.manaMax += 1; pl.manaCurrent += 1; }
+      if (hr.act <= blessAct(side.favour) && side.blessing === "sight") drawCard(side.seat);
       // A Skirmish: everyone starts with 1 more Mana, so Units hit the board at once.
       if (hr.skirmish) { pl.manaMax += 1; pl.manaCurrent += 1; }
       // Rooted cards start in the opening hand (a non-Rooted card goes back under the deck for each).
@@ -1132,6 +1170,7 @@
       for (const id of warbandIds(hr.enemy, cap, hr.preplaced, r)) spawnEnemy(id, cells);
     } else for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
     state.hrForcesReady = true;
+    state.hrSandStart = mainBoardCells().filter((h) => terrainAt(h) === Terrain.SAND).length;
     // Mask Heat 5 (Sand): a Scarab rises with the enemy in every fight.
     if (heat() >= 5) {
       const scarab = Object.values(CARD_DB).find((c) => c.faction === "Duneborn" && c.token && /scarab/i.test(c.name));
@@ -1651,6 +1690,52 @@
     }
   }
 
+  // ---- patron quests in the fight (v0.189.2) ----------------------------------------------------
+  function questProgress() {
+    const q = questNow();
+    if (!q) return null;
+    if (q.act || q.done) return q.n;
+    const me = state.units.find((u) => u.alive && u.owner === ME() && u.type === "Leader");
+    const mine = state.units.filter((u) => u.alive && u.owner === ME() && u.type !== "Leader" && !u.rlCaravan);
+    switch (run.faction) {
+      case "Humanum": return me ? mine.filter((u) => distance(u.pos, me.pos) === 1).length : 0;
+      case "Nereids": return mainBoardCells().filter((h) => [Terrain.WATER, Terrain.FLOOD].includes(terrainAt(h))).length;
+      case "Elphin": return mine.filter((u) => terrainAt(u.pos) === Terrain.FOREST).length;
+      case "Duneborn": return Math.max(0, mainBoardCells().filter((h) => terrainAt(h) === Terrain.SAND).length - (Number(state.hrSandStart) || 0));
+      default: return 0;
+    }
+  }
+  // An act quest counts kills as they happen.
+  function questKill(source, target, sourceText) {
+    const q = questNow();
+    if (!q || !q.act || q.done || !target || target.owner !== "P2" || target.health > 0) return;
+    const fire = /flame|fire|burn|ember|ignite|inferno|blaze|cinder|magma|ash/i.test(String(sourceText || "")) || /flame|fire|burn|ember|inferno|blaze|cinder|magma/i.test(String(sourceText?.name || ""));
+    if (run.faction === "Daemons" && fire) run.quest.n += 1;
+    if (run.faction === "Sylphs" && source && typeof source === "object" && source.owner === ME() && hasKeyword(source, "Flying")) run.quest.n += 1;
+    if (run.quest.n >= q.goal && !run.quest.ready) { run.quest.ready = true; log(`Patron quest complete: ${q.text}`); try { setMessage(`${PATRONS[run.faction]?.name || "Your patron"} is pleased: quest complete.`); } catch {} }
+  }
+  // Called when you win a fight: returns the queue step for a Favour that needs a choice.
+  function questOnWin(hr) {
+    const q = questNow();
+    run.lastFavour = null;
+    if (!q || q.done) return null;
+    const n = q.act ? run.quest.n : questProgress();
+    if (!q.act) run.quest.best = Math.max(Number(run.quest.best) || 0, n);
+    if (n < q.goal) return null;
+    run.quest.done = true;
+    run.favour = (Number(run.favour) || 0) + 1;
+    run.stats.quests = (run.stats.quests || 0) + 1;
+    run.lastFavour = `${PATRONS[run.faction]?.name || "Your patron"} is pleased (patron quest complete). ${BLESSINGS[run.blessing] ? `${BLESSINGS[run.blessing].name} grows stronger: ${FAVOURS[run.blessing]}` : ""}`;
+    const b = run.blessing;
+    if (b === "granary") gainKernels(25);
+    if (b === "merchants") gainKernels(30);
+    if (b === "hardy") { run.maxHp += 3; run.hp += 3; }
+    if (b === "anointed") return "enchant";
+    if (b === "lighter") return "remove";
+    if (b === "champion") return "favour:champion";
+    return null;
+  }
+
   // ---- Mask Heat in the fight (v0.189.1) -----------------------------------------------------------
   function heatTurn(hr) {
     // Gale (4): every enemy Unit has +1 Move on its first turn of the fight.
@@ -1782,6 +1867,7 @@
     amount = eliteDamage(source, target, amount);
     const out = baseDealDamage.call(this, source, target, amount, sourceText);
     try { eliteAfterHit(source, target, was, sourceText); } catch {}
+    try { if (live() && !trial() && target && was > 0 && target.health <= 0) questKill(source, target, sourceText); } catch {}
     try {
       if (hr && !trial() && target && was > 0) {
         const lost = Math.max(0, was - Math.max(0, target.health || 0));
@@ -2065,8 +2151,10 @@
     const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hasOath("plunder") ? 1.5 : 1));
     gainKernels(kernels);
     if (hasOath("mending")) heal(2);
-    if (blessed("mercy") && hr.act === 1) heal(2);
+    if (blessed("mercy") && hr.act <= blessAct(run.favour)) heal(2);
+    const favourStep = questOnWin(hr);
     const steps = [`reward:${hr.kind}`];
+    if (favourStep) steps.push(favourStep);
     if (hr.kind === "elite") steps.push("enchant");
     if (hr.kind === "boss") {
       run.stats.bosses += 1;
@@ -2581,6 +2669,15 @@
       default: return "";
     }
   }
+  // The patron quest in the fight box: the quest, its progress now, and whether it is done.
+  function questHud() {
+    const q = questNow();
+    if (!q) return "";
+    const n = q.done ? q.goal : q.act ? q.n : questProgress();
+    const ok = q.done || n >= q.goal;
+    const when = q.done ? "Done this act" : q.act ? "This act" : ok ? "Win now to complete it" : "Judged when you win";
+    return `<div class="hr-quest${ok ? " ok" : ""}" title="${esc(`Complete it to strengthen your blessing${BLESSINGS[run.blessing] ? ` (${BLESSINGS[run.blessing].name}: ${FAVOURS[run.blessing]})` : ""}.`)}"><b>${esc(PATRONS[run.faction]?.name || "Patron")}'s quest:</b> ${esc(q.text)} <span class="hr-q-n">${Math.min(n, q.goal)}/${q.goal}${ok ? " ✓" : ""}</span> <i>${when}</i></div>`;
+  }
   function hud() {
     let el = $("hrHud");
     const hr = fightCfg();
@@ -2596,7 +2693,7 @@
     // v0.186.11 (lag): rewrite only when the text changes, and place the box once per frame after the
     // browser's own layout. It used to measure the Leader banner inside every render, forcing a full
     // layout each time (about a third of a render in a Harvest Run fight).
-    const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div>${ELITE_RULES[hr.rule] ? `<div class="hr-rule"><b>${ELITE_RULES[hr.rule].icon} ${esc(ELITE_RULES[hr.rule].name)}:</b> ${esc(ELITE_RULES[hr.rule].text)}</div>` : ""}<div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
+    const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div>${questHud()}${ELITE_RULES[hr.rule] ? `<div class="hr-rule"><b>${ELITE_RULES[hr.rule].icon} ${esc(ELITE_RULES[hr.rule].name)}:</b> ${esc(ELITE_RULES[hr.rule].text)}</div>` : ""}<div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
     if (el.__hrHtml !== html) { el.innerHTML = html; el.__hrHtml = html; }
     queuePlaceHud(el);
   }
@@ -2743,6 +2840,12 @@
     #hrHud button { background-image: none !important; background-color: transparent !important; color: #f3e7c9 !important; }
     #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 260px;
       padding: 10px 12px; border-radius: 10px; background: rgba(20, 14, 6, .9); border: 1px solid #8a6d33; color: #f3e7c9; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    #hrOverlay .hr-favour { display: block; margin-top: 4px; color: #d9c48a; font-style: italic; }
+    #hrHud .hr-quest { color: #f3e7c9; border-left: 3px solid #d4a73a; padding-left: 7px; }
+    #hrHud .hr-quest.ok { border-left-color: #6fbf5a; }
+    #hrHud .hr-quest .hr-q-n { font-weight: 700; color: #f6d77a; }
+    #hrHud .hr-quest.ok .hr-q-n { color: #9be08a; }
+    #hrHud .hr-quest i { display: block; opacity: .75; font-size: 12px; }
     #hrHud .hr-rule { color: #ffc9b8; border-left: 3px solid #b8432f; padding-left: 7px; }
     @media (max-width: 900px) { #hrHud { right: auto; left: 50%; top: 4px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; max-width: 96vw; padding: 5px 10px; font-size: 12px; } }
     #hrHud[hidden] { display: none; }
@@ -3034,7 +3137,7 @@
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
-      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
+      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b>${run.favour ? ` +${run.favour}` : ""}</span>` : ""}${run.blessing && questNow() && ["map", "reward", "camp", "event", "shop", "pick", "enchant", "oath"].includes(run.screen) ? `<span title="${esc(questNow().text)}">Quest <b>${questNow().done ? "done ✓" : questNow().act ? `${Math.min(questNow().n, questNow().goal)}/${questNow().goal}` : "open"}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
       <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
@@ -3238,6 +3341,7 @@
     const head = { patron: "The Patron's Champion", fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
     const bits = [];
     if (rw.kernels) bits.push(`+${rw.kernels} Kernels.`);
+    if (run.lastFavour && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>${esc(run.lastFavour)}</b>`);
     if (run.revived && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>Your Leader fell, but your partner won the fight:</b> you're back on your feet.`);
     if (rw.kind === "boss") bits.push("Your Leader heals some of its wounds.");
     if (rw.note) bits.push(esc(rw.note));
@@ -3302,7 +3406,8 @@
     const pt = PATRONS[run.faction] || PATRONS.Humanum;
     return `<div class="hr-wrap">${statusBar()}<div class="hr-hero hr-patron-hero" style="--hr-bg:url('${SCENE(pt.art).replace(".png", `.webp?v=${VERSION}`)}')"><h2>${esc(pt.name)}</h2></div>
       <div class="hr-panel"><p>${esc(pt.text)}</p><p class="hr-sub">Your patron offers a Blessing for the road. Choose 1 (it lasts the whole run).</p>
-      <div class="hr-opt">${run.patron.offer.map((k) => `<button type="button" data-hr-bless="${k}">${esc(BLESSINGS[k].name)}<small>${esc(BLESSINGS[k].text)}</small></button>`).join("")}</div></div></div>`;
+      <div class="hr-opt">${run.patron.offer.map((k) => `<button type="button" data-hr-bless="${k}">${esc(BLESSINGS[k].name)}<small>${esc(BLESSINGS[k].text)}</small><small class="hr-favour">Quest reward: ${esc(FAVOURS[k])}</small></button>`).join("")}</div>
+      ${QUESTS[run.faction] ? `<p class="hr-sub"><b>Your patron's quest, once each act:</b> ${esc(QUESTS[run.faction].text)} Complete it to strengthen your Blessing.</p>` : ""}</div></div>`;
   }
   function viewShop() {
     const s = run.shop;

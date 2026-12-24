@@ -26,6 +26,17 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.2 — Patron quests
+
+- Your faction's patron now sets a quest once each act. It shows in the fight box at the top right of every fight, with its progress, and on the map bar.
+  - Humanum: win a fight with 3 of your Units next to your Leader.
+  - Nereids: win a fight with 6 or more Water or Flood tiles on the board.
+  - Elphin: win a fight with 3 of your Units standing in Forest.
+  - Daemons: burn 3 enemy Units to death with fire this act.
+  - Sylphs: make 4 kills with Flying Units this act.
+  - Duneborn: turn 8 tiles to Sand in one fight, and win it.
+- Completing the quest strengthens your Blessing (its Favour). Full Granary gives 25 more Kernels. Hardy gives +3 more maximum Health. Anointed lets you Enchant another card. The Patron's Champion offers another strong card. A Lighter Pack removes 1 more card. Early Sight, Early Spring and The Patron's Mercy each last one more act. Friend of Merchants gives 30 Kernels. The patron screen shows each Blessing's quest reward before you choose.
+
 ## v0.189.1 — Mask Heat
 
 - Heat 0–3 becomes **Mask Heat 0–6**. Each level cracks one more of the Harvest Mother's Masks, in the order she wears them. A cracked Mask adds a run-wide rule, and every rule stacks:
