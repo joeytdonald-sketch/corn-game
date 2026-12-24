@@ -26,6 +26,11 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.4: the Harvest Mother speaks, and shows every Mask
+- Before her fight the Harvest Mother speaks to your Leader by name, over her portrait: two short slides, then "Face her" starts the fight (solo runs; co-op goes straight in).
+- Mask of Growth (her heal) is now last in her order: fire, flood, shields, gale, sand, growth. Early in the fight she had rarely been hurt, so Growth did nothing.
+- Playtest: she put on all six Masks before you had seen them all. Below half Health she now hurries through every Mask she hasn't worn yet, one turn each, and only then wears all six at once. The banner, her card and the hint say what comes next. Checked: hurt below half on her second turn, she wore flood, shields, gale, sand, growth, then all six.
+
 ## v0.187.3: Harvest Run Skirmish enemies fight again
 - Bug (found on the live site): in a Harvest Run Rout Skirmish the enemy Units never moved or attacked. Since v0.181.0 a Skirmish has no War Standard, and the War Standard is the enemy's Leader; the Planner bot scored any position without its own Leader as already lost, so every move looked equally hopeless and it ended its turn. A seat that never had a Leader now plays on, scoring everything but its Leader's safety (a seat whose Leader died has still lost).
 - A Leaderless warband also has nothing to protect, so it fights rather than waiting just out of reach: it worries less about being hit back and presses toward your Leader from the start. Checked: the warband now closes in and attacks (Darius 12 to 6 Health over four turns with nothing played against it).

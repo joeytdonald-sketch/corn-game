@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.187.3";
+  const VERSION = "0.187.4";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -226,10 +226,11 @@
       twist: "Fire follows him: at the end of his turns, his tile and the tiles around him catch fire.",
       phase2: "Below half Health, cinders fall: up to 3 of your Units take 2 at the start of his turns." },
     mother: { name: "The Harvest Mother", attack: 3, health: 28, move: 1, range: 2,
-      twist: "She wears a faction's mask for 2 turns at a time: Daemon fire, Nereid flood, Elphin growth, Humanum shields, Sylph gales, Duneborn sand.",
-      phase2: "Below half Health she wears all six masks at once, each a little weaker." }
+      twist: "She wears a faction's mask for 2 turns at a time: Daemon fire, Nereid flood, Humanum shields, Sylph gales, Duneborn sand, Elphin growth.",
+      phase2: "Below half Health she hurries through any mask she hasn't worn yet, one turn each, then wears all six at once, each a little weaker." }
   };
-  const MASKS = ["Daemons", "Nereids", "Elphin", "Humanum", "Sylphs", "Duneborn"];
+  // v0.187.4: Growth (her heal) comes last; early on she has rarely been hurt, so it did nothing.
+  const MASKS = ["Daemons", "Nereids", "Humanum", "Sylphs", "Duneborn", "Elphin"];
 
   // ---- objectives ------------------------------------------------------------------------------
   const OBJECTIVES = {
@@ -521,6 +522,8 @@
     if (stop.type === "camp") run.screen = "camp";
     else if (stop.type === "event") { run.screen = "event"; run.event = { id: stop.event }; }
     else if (stop.type === "merchant") { openShop(); }
+    // v0.187.4: the Harvest Mother speaks before her fight, with her portrait (solo runs; co-op goes straight in).
+    else if (stop.boss === "mother" && !run.coop) { run.story = { kind: "mother", i: 0, then: "fight" }; run.screen = "story"; }
     else { save(); startFight(stop); return; }
     save();
     view();
@@ -1272,7 +1275,9 @@
     const title = opts.all ? "The Harvest Mother wears all six Masks" : `The Harvest Mother wears the ${MASK_INFO[masks[0]].name}`;
     const what = opts.all ? "Every Mask at once, each a little weaker." : `${MASK_INFO[masks[0]].does[0].toUpperCase()}${MASK_INFO[masks[0]].does.slice(1)}.`;
     const result = lines.length ? `${lines.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()) : "Nothing for it to touch this turn.";
-    const foot = opts.all ? "" : opts.turnOf === 1 ? `Turn 1 of 2. Then: ${MASK_INFO[opts.next].name}.` : `Turn 2 of 2. Next: ${MASK_INFO[opts.next].name}.`;
+    const nextName = opts.next === "All six" ? "all six Masks at once" : MASK_INFO[opts.next]?.name || "";
+    const foot = opts.all ? "" : (opts.turns || 2) === 1 ? `She hurries: 1 turn only. Next: ${nextName}.`
+      : opts.turnOf === 1 ? `Turn 1 of 2. Then: ${nextName}.` : `Turn 2 of 2. Next: ${nextName}.`;
     try { setMessage(`${title}. ${result}`); } catch {}
     try { window.CornSagaBoard?.play?.("mask", { masks, boss: { ...boss.pos }, art: boss.hrArt, fx, title, what, result, foot, holdBot: true }); } catch (e) { console.warn(e); }
   }
@@ -1340,14 +1345,28 @@
       // and an effect on each tile and Unit it touched, with its own sound (saga-board.js "mask").
       const before = maskSnapshot();
       let masks, turnOf = 0, next = null;
-      if (hr.phase === 2) { hr.mask = "All six"; masks = [...MASKS]; for (const m of MASKS) wearMask(m, boss, true, r); }
+      // v0.187.4 (playtest: she put on all six before showing them all): every Mask is worn on its own
+      // before the six come together. Below half Health she hurries through the ones she hasn't worn,
+      // one turn each, then wears all six.
+      const seen = (hr.masksSeen = hr.masksSeen || []);
+      const unseen = () => MASKS.filter((m) => !seen.includes(m));
+      let turns = 2;
+      if (hr.phase === 2 && !unseen().length) { hr.mask = "All six"; masks = [...MASKS]; for (const m of MASKS) wearMask(m, boss, true, r); }
       else {
-        const i = Math.floor((t - 1) / 2) % MASKS.length;
-        hr.mask = MASKS[i]; masks = [hr.mask]; turnOf = ((t - 1) % 2) + 1; next = MASKS[(i + 1) % MASKS.length];
-        log(`The Harvest Mother wears the ${MASK_INFO[hr.mask].name} (turn ${turnOf} of 2).`);
+        let i;
+        if (hr.phase === 2) {
+          const from = MASKS.indexOf(hr.mask);
+          i = [1, 2, 3, 4, 5, 6].map((k) => (from + k) % MASKS.length).find((j) => !seen.includes(MASKS[j]));
+          turns = 1; turnOf = 1;
+        } else { i = Math.floor((t - 1) / 2) % MASKS.length; turnOf = ((t - 1) % 2) + 1; }
+        hr.mask = MASKS[i]; masks = [hr.mask];
+        if (!seen.includes(hr.mask)) seen.push(hr.mask);
+        next = hr.phase === 2 ? (unseen()[0] || "All six") : MASKS[(i + 1) % MASKS.length];
+        hr.maskTurns = turns; hr.maskTurnOf = turnOf; hr.maskNext = next;
+        log(`The Harvest Mother wears the ${MASK_INFO[hr.mask].name} (turn ${turnOf} of ${turns}).`);
         wearMask(hr.mask, boss, false, r);
       }
-      announceMask(masks, boss, before, { turnOf, next, all: hr.phase === 2 });
+      announceMask(masks, boss, before, { turnOf, turns, next, all: hr.mask === "All six" });
     }
   }
   function bossEndTurn() {
@@ -1510,7 +1529,8 @@
       if (unit.rlBoss === "mother" && hr.mask) {
         const t = Number(state.players.P2.turnsTaken) || 1;
         const info = MASK_INFO[hr.mask];
-        mask = info ? `Now wearing the ${info.name} (turn ${((t - 1) % 2) + 1} of 2): ${info.does}. Next: ${MASK_INFO[MASKS[(MASKS.indexOf(hr.mask) + 1) % MASKS.length]].name}.`
+        const nx = hr.maskNext || MASKS[(MASKS.indexOf(hr.mask) + 1) % MASKS.length];
+        mask = info ? `Now wearing the ${info.name} (turn ${hr.maskTurnOf || ((t - 1) % 2) + 1} of ${hr.maskTurns || 2}): ${info.does}. Next: ${nx === "All six" ? "all six Masks at once" : MASK_INFO[nx].name}.`
           : "Now wearing all six Masks.";
       }
       return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
@@ -3027,7 +3047,7 @@
     scarecrow: "Strawmen only rise on Forest and Plains next to him. Fight him where the ground is Water, Sand or Mountain, and finish him quickly once the field starts to burn.",
     bell: "Its tolling floods the ring 2 hexes around it. Close in fast or keep your distance, and once it calls the deep, get your Units off Water and Flood.",
     tyrant: "Fire follows him, so don't end your turns next to him unless you mean to finish him. When the cinders fall, spread your Units out.",
-    mother: "Each mask lasts 2 turns, always in the same order: fire, flood, growth, shields, gale, sand. Strike before she heals, and hold your healing for the gale."
+    mother: "Each mask lasts 2 turns, always in the same order: fire, flood, shields, gale, sand, then growth, when she heals. Hurt her hard before Growth, and hold your healing for the gale."
   };
   const ACT_STORY = {
     2: { art: SCENE("hr_event_mill"), title: "The Deeper Fields", text: "The corn goes quiet for one night. Further in, the fields are older and stranger: mills turn with no wind, wells whisper, and the warbands march in step. The road splits more often here, and Elites guard the best of it." },
@@ -3109,6 +3129,16 @@
   function storySlides() {
     const st = run.story;
     const bosses = run.map.map((rows) => rows[rows.length - 1][0].boss);
+    if (st.kind === "mother") {
+      const who = shortName(run.leader), art = ART("hr_boss_mother");
+      return [
+        { art, portrait: true, title: "The Harvest Mother",
+          text: `"So, ${who}. You followed the corn all the way to its root." The stalks lean toward her as she speaks, and the masks circling her head turn to look at you. "Every warband you broke on the road was mine. Every banner was one of my faces."` },
+        { art, portrait: true, title: "\u201cYou will see every one\u201d",
+          text: `"The ${factionOf(run)} gave me one of these, in a hungry year, and were glad to." She lifts the first mask to her face, and the field goes silent. "Six faces, ${who}. You will meet them all before the end."`,
+          tip: BOSS_TIPS.mother }
+      ];
+    }
     if (st.kind === "act") {
       const a = ACT_STORY[st.act] || ACT_STORY[3];
       const last = st.act === run.acts;
@@ -3160,13 +3190,18 @@
         <div class="hr-story-nav"><div class="hr-dots">${dots}</div>
           <div class="hr-row">${i > 0 ? `<button type="button" class="ghost" data-hr-story="back">Back</button>` : ""}
           ${last ? "" : `<button type="button" class="ghost" data-hr-story="skip">Skip</button>`}
-          <button type="button" data-hr-story="next">${last ? (run.story.then === "draft" ? "Start the draft" : "To the map") : "Next"}</button></div></div>
+          <button type="button" data-hr-story="next">${last ? (run.story.then === "draft" ? "Start the draft" : run.story.then === "fight" ? "Face her" : "To the map") : "Next"}</button></div></div>
       </div></div>`;
   }
   function storyStep(how) {
     const n = storySlides().length;
     if (how === "back") run.story.i = Math.max(0, run.story.i - 1);
-    else if (how === "skip" || run.story.i >= n - 1) { run.screen = run.story.then; run.story = null; }
+    else if (how === "skip" || run.story.i >= n - 1) {
+      const then = run.story.then;
+      run.story = null;
+      if (then === "fight") { const stop = run.pos && actRows()[run.pos.row]?.[run.pos.col]; if (stop) { save(); startFight(stop); return; } run.screen = "map"; }
+      else run.screen = then;
+    }
     else run.story.i += 1;
     save();
     view();
