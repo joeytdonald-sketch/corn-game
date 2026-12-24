@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.5";
+  const VERSION = "0.186.6";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1470,6 +1470,33 @@
     };
   }
 
+  // v0.186.5 "I can't inspect the Harvest Mother": bosses and War Standards have no card, so the
+  // card preview had nothing to show. It asks here (board-side-panel.js) and gets one built from the Unit.
+  window.CornUnitCards = (unit) => {
+    const hr = fightCfg();
+    if (!hr || !unit) return null;
+    const base = { id: unit.id, type: "Leader", attack: unit.attack, health: unit.maxHealth, move: unit.move, range: unit.range, keywords: { ...(unit.keywords || {}) }, artOnlySrc: unit.hrArt || "" };
+    if (unit.rlBoss) {
+      const b = BOSSES[unit.rlBoss];
+      if (!b) return null;
+      let mask = "";
+      if (unit.rlBoss === "mother" && hr.mask) {
+        const t = Number(state.players.P2.turnsTaken) || 1;
+        const info = MASK_INFO[hr.mask];
+        mask = info ? ` Now wearing the ${info.name} (turn ${((t - 1) % 2) + 1} of 2): ${info.does}. Next: ${MASK_INFO[MASKS[(MASKS.indexOf(hr.mask) + 1) % MASKS.length]].name}.`
+          : " Now wearing all six Masks.";
+      }
+      return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
+        text: `${b.twist} ${b.phase2}${mask}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
+    }
+    if (unit.rlStandard) {
+      const safe = hr.objective !== "rout";
+      return { ...base, name: unit.name, faction: hr.enemy, rarity: "Objective",
+        text: safe ? "The enemy's War Standard. It can't be harmed in this fight." : "Destroy it, or every enemy Unit, to win the Rout." };
+    }
+    return null;
+  };
+
   // ---- board size --------------------------------------------------------------------------------
   // The main board shrinks to the run's radius; player zones move in with the edge and the
   // Mana Wells sit one hex in from the left and right edges.
@@ -2821,7 +2848,7 @@
       ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       ${run.coop ? "" : codeHtml()}
-      <h3>Final deck (${run.deck.length})</h3>${deckChips(false)}
+      <div class="hr-dv-row"><h3>Final deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Main menu</button></div></div></div>`;
   }

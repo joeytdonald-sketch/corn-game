@@ -194,6 +194,13 @@
     if (!id || String(id).startsWith("hidden:")) return null;
     return (window.CARD_DB && CARD_DB[id]) || (window.LEADER_DB && LEADER_DB[id]) || null;
   }
+  // v0.186.5: a Unit with no card (a Harvest Run boss or War Standard): a mode can describe it.
+  function unitCard(unit) {
+    if (!unit) return null;
+    const card = cardFor(unit.cardId);
+    if (card) return card;
+    try { return window.CornUnitCards?.(unit) || null; } catch { return null; }
+  }
 
   function activeHand() {
     return state?.players?.[state.activePlayer]?.hand || [];
@@ -244,7 +251,7 @@
     const onlineSession = window.CornOnline?.session;
     if (onlineSession?.active && onlineSession.roomStarted && onlineSession.assignedPlayer !== state.activePlayer) {
       const clickedOff = clickedUnit && state.units.find((u) => u.id === clickedUnit.id && u.alive);
-      const cardOff = clickedOff && cardFor(clickedOff.cardId);
+      const cardOff = clickedOff && unitCard(clickedOff);
       return cardOff ? { kind: "unit", card: cardOff, unit: clickedOff, label: `Viewing · ${clickedOff.owner}` } : null;
     }
     const sel = selectedHandIndex();
@@ -261,11 +268,11 @@
     // A selection made after the click (not by the click itself) takes over.
     const selectionNewer = unit && (!clicked || selectionSeen.t > clickedUnit.t + 300);
     if (clicked && !selectionNewer && clicked.id !== selId) {
-      const card = cardFor(clicked.cardId);
+      const card = unitCard(clicked);
       if (card) return { kind: "unit", card, unit: clicked, label: `Viewing · ${clicked.owner}` };
     }
     if (unit) {
-      const card = cardFor(unit.cardId);
+      const card = unitCard(unit);
       if (card) return { kind: "unit", card, unit, label: `Selected · ${unit.owner}` };
     }
     return null;
@@ -275,7 +282,7 @@
   function defaultSource() {
     const seat = window.CornOnline?.session?.assignedPlayer || state.activePlayer;
     const unit = state.units.find((u) => u.owner === seat && u.type === "Leader" && u.alive);
-    const card = unit && cardFor(unit.cardId);
+    const card = unit && unitCard(unit);
     return card ? { kind: "unit", card, unit, label: `${seat} Leader` } : null;
   }
 

@@ -23,6 +23,19 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.6: inspect the Harvest Run bosses; View deck at the end of a run
+
+"I can't inspect the Harvest Mother card preview either."
+
+- Clicking a Harvest Run boss (the Scarecrow King, the Drowned Bell, the Ash Tyrant, the Harvest Mother) now shows it in the Card Preview: its art, Attack, Health, AP and Range, its rules, and what changes in its second phase. Before, the preview stayed on your own Leader, because bosses have no card of their own.
+- For the Harvest Mother, the preview also names the Mask she is wearing now, what it does, which turn of 2 it is and which Mask comes next.
+- Enemy War Standards show in the preview too, with what they mean in that fight.
+
+"Final deck on the end of run screen can't inspect card either."
+
+- The end-of-run screen has a View deck button that shows the whole final deck as cards. Clicking a card in the list opens its full preview, as on the draft.
+
 ## v0.186.5: the Harvest Mother announces her Masks; Militia have Haste
 
 "Harvest Mother needs to announce at the start of her turn what Mask she is wearing, and have an effect on the board for what happens, and an animation to start her turn with that mask and noise. Right now it's like, what is she doing?"
