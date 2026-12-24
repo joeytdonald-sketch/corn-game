@@ -26,6 +26,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.187.1: a fixed thinking budget for sims
+- The Planner bot thinks against the clock (Normal: 400 ms a decision). In sims that made the bots weaker whenever the computer was busy (several sims at once, a hot laptop), so two batches of the same games could disagree. CornSim.run({ trialsPerMs: N }) now counts the bot's trials instead of milliseconds: each decision gets budgetMs × N trials, whatever the load. The same seed with the same budget plays the same game move for move (checked: two runs, 113 decisions, 6,651 trials each, identical results).
+- Off unless a sim asks for it; normal play still uses the real clock, and every deadline is worked out exactly as before. The report says which budget was used (report.planner).
+
 ## v0.187.0: a board that is drawn once, and one "Show ranges" button
 Speed
 - The board's hexes are drawn once per board shape and kept between redraws. Each redraw resets a kept hex to how a new one would look (its class back to the base, anything the other layers wrote on it removed), then every layer decorates it as before; a new board shape (a Harvest Run fight, a 4-player board) draws fresh ones. The terrain emblems and the Heartland outline stay with them, and the board's gradients and patterns are no longer thrown away and rebuilt each time (every layer that adds one already checks for it first; replacing them made the browser repaint every tile that used them). New elements per redraw: about 570 down to about 240.

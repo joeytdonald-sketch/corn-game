@@ -13,6 +13,7 @@
 // Open the game with ?sim in the URL for a control panel, or from the console:
 //   await CornSim.run({ gamesPerMatchup: 40, presets: ["balanced"], maxTurns: 30 })
 //   CornSim.results  // the last report; CornSim.download() saves it as JSON
+//   trialsPerMs: 2  → the Planner thinks for a fixed number of trials (budgetMs × 2), not milliseconds
 //
 // While it runs, drawing is switched off (the board isn't redrawn) and the
 // bot's step delay is bypassed, so a match takes well under a second. The
@@ -225,6 +226,12 @@
     runState.stop = false;
     const started = performance.now();
     patchPage();
+    // trialsPerMs: a fixed thinking budget for the Planner bot (see planner-bot.js), so results
+    // don't depend on how busy the computer is. Omit it to keep the real clock.
+    const planner = window.CornPlanner;
+    const savedRate = planner ? planner.trialsPerMs : undefined;
+    if (planner && opts.trialsPerMs > 0) planner.trialsPerMs = opts.trialsPerMs;
+    const trialsBefore = planner?.stats?.trials || 0, decisionsBefore = planner?.stats?.decisions || 0;
     try {
       for (let i = 0; i < games.length && !runState.stop; i++) {
         // setupGame(game, index) may return { leaders: {P1, P2}, decks: {P1, P2} } for this game.
@@ -251,9 +258,11 @@
       }
     } finally {
       restorePage();
+      if (planner) planner.trialsPerMs = savedRate;
       runState.running = false;
     }
     const report = summarise(results, opts, performance.now() - started);
+    if (planner) report.planner = { trialsPerMs: opts.trialsPerMs || null, decisions: planner.stats.decisions - decisionsBefore, trials: planner.stats.trials - trialsBefore };
     CornSim.results = report;
     try { render(); } catch {}
     return report;

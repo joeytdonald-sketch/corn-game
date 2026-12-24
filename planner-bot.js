@@ -89,6 +89,10 @@
   const noop = function () {};
   let silenced = null;
   let trialCount = 0;
+  // v0.187.1: a fixed thinking budget for sims. With api.trialsPerMs set, the search's clock
+  // counts trials instead of milliseconds (budgetMs × trialsPerMs trials a decision), so a bot
+  // plays the same however busy the computer is. Unset (normal play): the real clock.
+  const clock = () => (api.trialsPerMs > 0 ? trialCount / api.trialsPerMs : performance.now());
 
   function uiNow() {
     return { mode, selectedUnitId, selectedCardIndex, selectedSpellSourceId, spellProgress, legalCache };
@@ -182,10 +186,10 @@
     // Each starting choice gets a few trials however slow the device is (a three-click Spell
     // needs three), up to a hard cap of three times the budget.
     const MIN_ROOT_TRIALS = 6;
-    const hardDeadline = deadline === Infinity ? Infinity : deadline + Math.max(0, deadline - performance.now()) * 2;
+    const hardDeadline = deadline === Infinity ? Infinity : deadline + Math.max(0, deadline - clock()) * 2;
     let rootStart = 0;
     const outOfTime = () => {
-      const now = performance.now();
+      const now = clock();
       if (now > hardDeadline) return true;
       return now > rootDeadline && trialCount - rootStart >= MIN_ROOT_TRIALS;
     };
@@ -263,7 +267,7 @@
     const rank = (steps) => (steps[0].t === "unit" && steps.length === 1 ? 1 : 0);
     roots.sort((a, b) => rank(a) - rank(b));
     for (let i = 0; i < roots.length; i++) {
-      const now = performance.now();
+      const now = clock();
       if (now > hardDeadline) break;
       rootDeadline = deadline === Infinity ? Infinity : Math.min(deadline, now + Math.max(10, (deadline - now) / (roots.length - i)));
       rootStart = trialCount;
@@ -498,7 +502,7 @@
     let cur = after.node;
     const foe = cur.s.activePlayer;
     const foeW = PERSONALITIES.tactician;
-    for (let i = 0; i < 3 && performance.now() < deadline; i++) {
+    for (let i = 0; i < 3 && clock() < deadline; i++) {
       const options = expand(cur, { onlyFights: true, deadline });
       if (!options.length) break;
       let best = null;
@@ -519,8 +523,8 @@
     const w = weightsFor(cfg);
     const me = state.activePlayer;
     const started = performance.now();
-    const deadline = started + level.budgetMs * (api.budgetScale || 1); // budgetScale: sims only (tests), 1 in play
     trialCount = 0;
+    const deadline = clock() + level.budgetMs * (api.budgetScale || 1); // budgetScale: sims only (tests), 1 in play
     const root = capture();
     const score = (node) => sandbox(() => { load(node); return evaluate(me, w); }) + (level.noise ? Math.random() * level.noise : 0);
 
@@ -531,7 +535,7 @@
     for (let depth = 1; depth <= level.depth && frontier.length; depth++) {
       const next = [];
       for (const f of frontier) {
-        if (performance.now() > deadline) break;
+        if (clock() > deadline) break;
         for (const o of expand(f.node, { deadline, seenKeys })) {
           const leaf = { first: f.first || o.steps, node: o.node, score: score(o.node) };
           next.push(leaf);
@@ -553,7 +557,7 @@
     let candidates = [...byFirst.values()].sort((a, b) => b.score - a.score);
 
     if (level.reply && candidates.length && candidates[0].score < 1e6) {
-      const replyDeadline = Math.max(deadline, performance.now()) + level.budgetMs * 0.8 * (api.budgetScale || 1);
+      const replyDeadline = Math.max(deadline, clock()) + level.budgetMs * 0.8 * (api.budgetScale || 1);
       const pool = [endNow, ...candidates.slice(0, level.replyCandidates)];
       for (const c of pool) {
         const r = replyScore(c.node, me, w, replyDeadline);
