@@ -27,7 +27,15 @@
 
   const FINISHERS = {
     "Legion's March": "legion", "The World Tree Awakens": "tree", "Call of the Old God": "god",
-    "The Burning Pact": "pact", "Heaven's Wrath": "wrath", "The Desert Reclaims": "desert"
+    "The Burning Pact": "pact", "Heaven's Wrath": "wrath", "The Desert Reclaims": "desert",
+    // v0.186.9 the other big spells (6 Mana) get board effects too
+    "Storm Front": "wrath", "Conflagration": "blast", "Wrath of the Wildwood": "blast", "Judgement of Dawn": "blast", "Great Sandstorm": "blast"
+  };
+  const BLAST = {
+    "Conflagration": { look: "fire", col: "255,120,40", hot: "255,220,140", sounds: [[0, "whoosh", 1], [520, "spellFire", 1.4], [560, "fire", 1.2]] },
+    "Wrath of the Wildwood": { look: "wild", col: "110,200,70", hot: "220,255,170", sounds: [[0, "rustle", 1.2], [380, "spellRoots", 1.4], [560, "thud", 1.2]] },
+    "Judgement of Dawn": { look: "dawn", col: "255,210,110", hot: "255,252,225", sounds: [[0, "spellChant", 1], [540, "spellLightning", .6], [560, "hit", 1.2]] },
+    "Great Sandstorm": { look: "sand", col: "230,180,100", hot: "255,240,200", sounds: [[0, "whoosh", 1.2], [200, "rustle", 1.4], [520, "spellGust", 1.3], [620, "thud", 1]] }
   };
 
   function motionOn() {
@@ -818,7 +826,7 @@
           before: b?.pos || null, wasAlive: !!b?.alive, lost: b ? Math.max(0, b.hp - (u.alive ? Math.max(0, Number(u.health) || 0) : 0)) : 0,
           elder: !!u.keywords?.Elder };
       }).filter((u) => u.pos);
-      queue.push({ kind, seat: m[1], name: m[2], units, flamesBefore });
+      queue.push({ kind, seat: m[1], name: m[2], units, flamesBefore, terrainBefore });
     }
     if (queue.length > 4) queue.splice(0, queue.length - 4);
     pump();
@@ -898,7 +906,7 @@
   const FACE = { x: .5, y: .264, w: .088 }; // her eye line and face width in hr_boss_mother (share of the painting)
   // The six painted Masks (Midjourney, in her portrait's style; assets/art/harvest/masks): where the eyes are
   // and how wide the face is in each, as a share of the image. The drawn Mask stands in until they load.
-  const PAINTED = { Daemons: [.576, .538, .35], Nereids: [.496, .453, .357], Elphin: [.496, .522, .30], Humanum: [.501, .538, .373], Sylphs: [.65, .586, .27], Duneborn: [.501, .442, .394] };
+  const PAINTED = { Daemons: [.576, .538, .35], Nereids: [.5, .612, .4], Elphin: [.496, .522, .30], Humanum: [.501, .538, .373], Sylphs: [.65, .586, .27], Duneborn: [.501, .442, .394] };
   const pImg = {};
   function paintedMask(m) {
     if (!PAINTED[m]) return null;
@@ -1182,6 +1190,52 @@
     return out;
   }
   const SHARD = [[.1, -.3], [.62, -.42], [.8, .18], [.5, .58], [.16, .34], [.22, .02]];
+  const cImg = {};
+  function crackArt(n) {
+    if (!cImg[n]) { cImg[n] = new Image(); cImg[n].src = `assets/art/harvest/hr_mother_crack_${n}.webp`; }
+    return cImg[n].complete && cImg[n].naturalWidth ? cImg[n] : null;
+  }
+  // where the light is in each painting (share of the image)
+  const CRACK_AT = { 1: [.55, .44], 2: [.574, .356] };
+  function drawPaintedCrack(g, t, cx, A, B, vis) {
+    const W = innerWidth, H = innerHeight, second = t >= BREAK2, img = second ? B : A, [ax, ay] = CRACK_AT[second ? 2 : 1];
+    const t0 = second ? BREAK2 : CRACKS[0];
+    const s0 = Math.max(W / img.naturalWidth, H / img.naturalHeight), dw0 = img.naturalWidth * s0, dh0 = img.naturalHeight * s0;
+    const x0 = (W - dw0) / 2, y0 = (H - dh0) / 2, px = x0 + ax * dw0, py = y0 + ay * dh0;
+    // a slow push in on the light, with a jolt on each blow
+    const jolt = [...CRACKS, BREAK2].reduce((a, c) => a + .035 * (1 - seg(t, c, c + 260)) * (t >= c ? 1 : 0), 0);
+    const k = 1.03 + .07 * easeOut(seg(t, t0, t0 + 3200)) + jolt;
+    g.globalAlpha = vis * seg(t, t0, t0 + 90); g.drawImage(img, px - (px - x0) * k, py - (py - y0) * k, dw0 * k, dh0 * k);
+    const lx = px, ly = py;
+    g.globalCompositeOperation = "lighter";
+    if (!second) {
+      // the light in the seams swells with each blow
+      const n = CRACKS.filter((c) => t >= c).length, pulse = CRACKS.reduce((a, c) => a + (t >= c ? 1 - seg(t, c, c + 550) : 0), 0);
+      radial(g, lx, ly, Math.min(W, H) * (.22 + .06 * n), [[0, `rgba(255,214,130,${(.12 * n + .45 * pulse) * vis})`], [1, "rgba(255,160,60,0)"]]);
+    } else {
+      const q = seg(t, BREAK2, BREAK2 + 600), hold = 1 - seg(t, BREAK2 + 600, BREAK2 + 2600) * .55;
+      radial(g, lx, ly, Math.min(W, H) * (.12 + .5 * easeOut(q)), [[0, `rgba(255,252,235,${.95 * vis * hold})`], [.25, `rgba(255,225,150,${.7 * vis * hold})`], [1, "rgba(255,170,60,0)"]]);
+      for (const r of cx.rays) { const a = seg(t, BREAK2, BREAK2 + 250) * (1 - seg(t, BREAK2 + 1200, BREAK2 + 3000)) * vis * r.a; if (a <= 0) continue;
+        const L = Math.max(W, H) * r.l * (.6 + .4 * q), an = r.an + Math.PI / 2 * .35, gr = g.createLinearGradient(lx, ly, lx + Math.cos(an) * L, ly + Math.sin(an) * L);
+        gr.addColorStop(0, `rgba(255,240,190,${a})`); gr.addColorStop(1, "rgba(255,200,100,0)"); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + Math.cos(an - r.w) * L, ly + Math.sin(an - r.w) * L); g.lineTo(lx + Math.cos(an + r.w) * L, ly + Math.sin(an + r.w) * L); g.closePath(); g.fill(); }
+      for (let j = 0; j < 3; j++) { const rq = seg(t, BREAK2 + j * 130, BREAK2 + 900 + j * 130); if (rq > 0 && rq < 1) ring(g, lx, ly, Math.min(W, H) * (.05 + .7 * easeOut(rq)), 6 * (1 - rq) + 1, "#ffe7a8", (1 - rq) * .7 * vis, .8); }
+    }
+    g.globalCompositeOperation = "source-over";
+    // porcelain chips fly off each blow
+    const u = Math.min(W, H) * .06;
+    for (const b of cx.chips) {
+      const lt = t - b.at; if (lt <= 0 || lt > 1000) continue;
+      const q = lt / 1000, x = lx + b.vx * q * u * 5, y = ly + (b.vy * q + 1.6 * q * q) * u * 5;
+      g.save(); g.translate(x, y); g.rotate(b.r + q * 5); g.globalAlpha = (1 - q) * vis; g.fillStyle = b.col === MASK_LOOK.Daemons.col ? "#e8d8b0" : b.col;
+      g.beginPath(); g.moveTo(-b.z * u * 2, -b.z * u); g.lineTo(b.z * u * 2, -b.z * u * .3); g.lineTo(0, b.z * u * 1.6); g.closePath(); g.fill(); g.restore();
+    }
+    // a white flash on each blow, a big one as it breaks
+    for (const c of [...CRACKS, BREAK2]) { const f = seg(t, c, c + (c === BREAK2 ? 360 : 160)); if (f > 0 && f < 1) { g.globalAlpha = (c === BREAK2 ? .9 : .45) * (1 - f) * vis; g.fillStyle = "#fffbea"; g.fillRect(-30, -30, W + 60, H + 60); } }
+    // the edges into the dark
+    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75);
+    vg.addColorStop(0, "rgba(4,3,5,0)"); vg.addColorStop(1, `rgba(4,3,5,${.8 * vis})`); g.globalAlpha = 1; g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  }
   function drawCrack(g, t, cx) {
     const W = innerWidth, H = innerHeight, { masks, main } = cx, top = masks[masks.length - 1];
     const vis = seg(t, 0, 300) * (1 - seg(t, CRACK_MS - 500, CRACK_MS));
@@ -1192,6 +1246,11 @@
     if (sh > 0 && sh < 1) g.translate(rnd(-1, 1) * (hitAt === BREAK2 ? 22 : 9) * sh, rnd(-1, 1) * (hitAt === BREAK2 ? 16 : 7) * sh);
     g.globalAlpha = .94 * vis; g.fillStyle = "#040305"; g.fillRect(-30, -30, W + 60, H + 60);
     const port = W < H * 1.05, fx = W / 2, fy = H * (port ? .3 : .36);
+    // v0.186.9: from the first blow on, two Midjourney paintings take over (the Mask cracking with light in the
+    // seams, then the shard bursting away); the drawn version stays as the fallback until they load
+    const PA = crackArt(1), PB = crackArt(2), painted = PA && PB && t >= CRACKS[0];
+    if (painted) drawPaintedCrack(g, t, cx, PA, PB, vis);
+    else {
     // the camera pushes in on her face as it cracks
     const push = 1 + .25 * easeOut(seg(t, 0, BREAK2)) + .06 * (1 - seg(t, BREAK2, BREAK2 + 500)) * seg(t, BREAK2 - 1, BREAK2);
     const faceW = (port ? Math.min(W * .26, H * .12) : Math.min(H * .16, W * .13)) * push, s = faceW * .62;
@@ -1256,6 +1315,7 @@
         g.beginPath(); g.moveTo(fx + s * .45, fy + s * .08); g.lineTo(fx + s * .45 + Math.cos(r.an - r.w) * L, fy + Math.sin(r.an - r.w) * L); g.lineTo(fx + s * .45 + Math.cos(r.an + r.w) * L, fy + Math.sin(r.an + r.w) * L); g.closePath(); g.fill(); }
       g.globalCompositeOperation = "source-over";
     }
+    }
     // kernels and the six factions' bits rain down for the victory
     if (t >= VIC) {
       for (const k of cx.confetti) { const lt = t - VIC - k.dl; if (lt <= 0) continue; const q = lt / 2400; if (q > 1) continue;
@@ -1307,7 +1367,7 @@
         rays: Array.from({ length: 9 }, (_, i) => ({ an: -Math.PI / 2 + (i - 4) * .32 + rnd(-.1, .1), w: rnd(.03, .07), l: rnd(.5, .9), a: rnd(.35, .7) })),
         confetti: Array.from({ length: 90 }, (_, i) => ({ x: rnd(0, 1), dl: rnd(0, 900), sp: rnd(.8, 1.25), ph: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-8, 8), z: rnd(4, 8), col: i % 3 ? pick(["#f5c84a", "#ffe08a", "#e8b030"]) : pick(Object.values(MASK_LOOK)).col }))
       };
-      motherArt(ev.art); masks.forEach(paintedMask);
+      motherArt(ev.art); masks.forEach(paintedMask); crackArt(1); crackArt(2);
       let skip = 0;
       const onSkip = (e) => { if (e.type === "keydown" && ![" ", "Escape", "Enter"].includes(e.key)) return; skip = 1; };
       return {
@@ -1317,6 +1377,76 @@
         draw(g, t0) {
           if (skip === 1) { this.shift = Math.max(0, CRACK_MS - 500 - t0); skip = 2; }
           drawCrack(g, t0 + (this.shift || 0), cx);
+        }
+      };
+    }
+  });
+  // ---- v0.186.9 the big area spells: the blow lands on the target, then every enemy around it ----
+  // Conflagration (a pillar of fire), Wrath of the Wildwood (thorned roots burst up and bind),
+  // Judgement of Dawn (a sunbeam from the sky), Great Sandstorm (a whirling storm that turns the ground to Sand).
+  Object.assign(BUILD, {
+    blast(ev) {
+      const L = BLAST[ev.name]; if (!L) return null;
+      const hits = ev.units.filter((u) => u.owner !== ev.seat && u.lost > 0).sort((a, b) => b.lost - a.lost);
+      const sanded = L.look === "sand" ? Object.entries(state.terrain || {}).filter(([k, v]) => v === "Sand" && ev.terrainBefore?.[k] !== "Sand").map(([k]) => keyPos(k)) : [];
+      let centre = hits[0]?.pos;
+      if (L.look === "sand" && sanded.length) { const q = sanded.reduce((a, p) => a + p.q, 0) / sanded.length, r = sanded.reduce((a, p) => a + p.r, 0) / sanded.length; centre = sanded.slice().sort((a, b) => Math.hypot(a.q - q, a.r - r) - Math.hypot(b.q - q, b.r - r))[0]; }
+      if (!centre) return null;
+      const R = hexR(centre), IMPACT = 560;
+      const tiles = (L.look === "sand" ? sanded : hits.map((u) => u.pos)).map((p, i) => ({ p, at: IMPACT + 80 + hexDist(p, centre) * 110 + (i % 3) * 30 }));
+      const hitAt = hits.map((u) => ({ u, at: IMPACT + 120 + hexDist(u.pos, centre) * 110 }));
+      const parts = Array.from({ length: 60 }, () => ({ a: rnd(0, TAU), d: rnd(.3, 1), s: rnd(.5, 1.3), dl: rnd(0, 300), sp: rnd(.6, 1.4) }));
+      const vines = hits.map((u) => Array.from({ length: 5 }, (_, i) => ({ a: i / 5 * TAU + rnd(-.3, .3), bend: rnd(-.6, .6), len: rnd(.7, 1.1) })));
+      const last = Math.max(IMPACT, ...tiles.map((x) => x.at), ...hitAt.map((h) => h.at));
+      return {
+        dur: last + 1500, sounds: [...L.sounds, ...hitAt.slice(0, 6).map((h, i) => [h.at, "hit", i ? .7 : 1])],
+        shakes: [[IMPACT, 1.4]],
+        draw(g, t) {
+          const W = innerWidth, H = innerHeight, c = at(centre); if (!c) return;
+          const fade = 1 - seg(t, this.dur - 500, this.dur), dark = seg(t, 0, 400) * fade;
+          g.fillStyle = L.look === "dawn" ? `rgba(30,20,0,${.35 * dark})` : `rgba(8,6,10,${.42 * dark})`; g.fillRect(0, 0, W, H);
+          const pre = seg(t, 0, IMPACT), imp = seg(t, IMPACT, IMPACT + 700);
+          g.globalCompositeOperation = "lighter";
+          // the gathering
+          if (L.look === "fire") for (const q of parts) { const k = clamp((t - q.dl) / IMPACT); if (k <= 0 || k >= 1) continue; const d = R * 3.2 * q.d * (1 - k); stamp(g, `rgba(${L.col},A)`, c.x + Math.cos(q.a) * d, c.y + Math.sin(q.a) * d * .6, R * .16 * q.s, .9 * k); }
+          if (L.look === "dawn") { const w = R * (.25 + 1.1 * easeOut(seg(t, IMPACT - 200, IMPACT + 150))) * (1 - .6 * imp); const a = (.25 + .75 * pre) * (1 - seg(t, IMPACT + 300, IMPACT + 1400)) * fade;
+            const gr = g.createLinearGradient(0, 0, 0, c.y); gr.addColorStop(0, `rgba(${L.hot},0)`); gr.addColorStop(1, `rgba(${L.hot},${a})`); g.fillStyle = gr; g.beginPath(); g.moveTo(c.x - w * .35, 0); g.lineTo(c.x + w * .35, 0); g.lineTo(c.x + w, c.y); g.lineTo(c.x - w, c.y); g.closePath(); g.fill(); }
+          if (L.look === "sand") { g.globalCompositeOperation = "source-over"; for (const q of parts) { const k = (t - q.dl) / 1000; if (k <= 0) continue; const an = q.a + k * 7 * q.sp, rr = R * (.4 + 2.4 * q.d) * (.4 + .6 * seg(t, 0, IMPACT)); stamp(g, q.s > 1 ? "rgba(150,100,45,A)" : "rgba(225,180,110,A)", c.x + Math.cos(an) * rr, c.y + Math.sin(an) * rr * .55 - R * .3 * q.d, R * .3 * q.s, .75 * fade * (1 - seg(t, last + 400, last + 1300))); } g.globalCompositeOperation = "lighter"; }
+          if (L.look === "wild") { const sh = pre * (1 - imp); for (let i = 0; i < 10; i++) { const an = i / 10 * TAU + t * .003; stamp(g, "rgba(120,200,70,A)", c.x + Math.cos(an) * R * 1.4 * (1 - pre * .6), c.y + Math.sin(an) * R * .7 * (1 - pre * .6), R * .14, .7 * sh); } }
+          // the impact: a flash and a shockwave
+          if (imp > 0 && imp < 1) {
+            radial(g, c.x, c.y, R * (1.2 + 2.6 * easeOut(imp)), [[0, `rgba(${L.hot},${1 - imp})`], [.35, `rgba(${L.col},${.75 * (1 - imp)})`], [1, `rgba(${L.col},0)`]]);
+            ring(g, c.x, c.y, R * (.6 + 4.5 * easeOut(imp)), R * .2 * (1 - imp), `rgb(${L.hot})`, (1 - imp) * .9, .55);
+          }
+          if (L.look === "fire") { const col = seg(t, IMPACT - 80, IMPACT + 120) * (1 - seg(t, IMPACT + 500, IMPACT + 1400)); for (let i = 0; i < 7; i++) flame(g, c.x + (i - 3) * R * .18, c.y + R * .2, R * (.5 + .5 * col) * (1 - Math.abs(i - 3) * .12), (t / 500 + i * .21) % 1, col * fade); }
+          g.globalCompositeOperation = "source-over";
+          // each tile and enemy it reaches
+          for (const x of tiles) {
+            const e = at(x.p); if (!e) continue; const q = seg(t, x.at, x.at + 1100); if (q <= 0) continue;
+            const a = (1 - seg(q, .7, 1)) * fade, pop = easeOut(seg(q, 0, .25));
+            if (L.look === "fire") { g.globalCompositeOperation = "lighter"; radial(g, e.x, e.y, R * (.5 + .6 * pop), [[0, `rgba(255,180,60,${.75 * a})`], [1, "rgba(255,80,10,0)"]]); g.globalCompositeOperation = "source-over"; for (let i = 0; i < 4; i++) flame(g, e.x + (i - 1.5) * R * .28, e.y + R * .25, R * (.22 + .25 * pop), (q * 2 + i * .27) % 1, a); }
+            else if (L.look === "sand") { g.globalAlpha = .5 * a; g.fillStyle = "#e2b56a"; hexPath(g, e.x, e.y, R * .95 * pop); g.fill(); g.globalAlpha = 1; for (let j = 0; j < 8; j++) { const an = j / 8 * TAU + q * 5; stamp(g, "rgba(240,205,140,A)", e.x + Math.cos(an) * R * .6 * q, e.y + Math.sin(an) * R * .3 * q - q * R * .3, R * .12, .7 * a); } }
+            else if (L.look === "dawn") { g.globalCompositeOperation = "lighter"; const gr = g.createLinearGradient(e.x, e.y - R * 4, e.x, e.y); gr.addColorStop(0, `rgba(${L.hot},0)`); gr.addColorStop(1, `rgba(${L.hot},${.8 * a})`); g.fillStyle = gr; g.fillRect(e.x - R * .28 * (1 - q * .5), e.y - R * 4, R * .56 * (1 - q * .5), R * 4); radial(g, e.x, e.y, R * .9 * pop, [[0, `rgba(${L.hot},${.8 * a})`], [1, `rgba(${L.col},0)`]]); g.globalCompositeOperation = "source-over"; }
+          }
+          // Wildwood: thorned roots burst up around each enemy and close in
+          if (L.look === "wild") hitAt.forEach((h, i) => {
+            const e = at(h.u.pos); if (!e) return; const q = seg(t, h.at - 80, h.at + 260), a = fade * (1 - seg(t, h.at + 900, h.at + 1500)); if (q <= 0) return;
+            g.lineCap = "round";
+            for (const v of vines[i]) {
+              const L2 = R * v.len * easeOut(q), bx = e.x + Math.cos(v.a) * R * .95, by = e.y + Math.sin(v.a) * R * .5 + R * .25;
+              const tx = e.x + Math.cos(v.a) * R * .1, ty = e.y - R * .45 - L2 * .6, mx = (bx + tx) / 2 + v.bend * R * .5, my = (by + ty) / 2;
+              for (const [w, col] of [[R * .3, "rgba(40,28,12,.95)"], [R * .2, "rgba(78,120,42,1)"], [R * .07, "rgba(150,200,90,1)"]]) { g.globalAlpha = a; g.strokeStyle = col; g.lineWidth = w * (1 - .3 * q); g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(mx, my, lerp(bx, tx, q), lerp(by, ty, q)); g.stroke(); }
+              // thorns along it, and a leaf at the tip
+              for (let k = 1; k < 4; k++) { const f = k / 4 * q, px = (1 - f) * (1 - f) * bx + 2 * (1 - f) * f * mx + f * f * lerp(bx, tx, q), py = (1 - f) * (1 - f) * by + 2 * (1 - f) * f * my + f * f * lerp(by, ty, q); g.globalAlpha = a; g.fillStyle = "rgba(30,20,8,1)"; g.beginPath(); g.moveTo(px - R * .06, py); g.lineTo(px + R * .06, py); g.lineTo(px + (k % 2 ? R * .16 : -R * .16), py - R * .12); g.closePath(); g.fill(); }
+              if (q > .6) { g.save(); g.translate(lerp(bx, tx, q), lerp(by, ty, q)); g.rotate(v.a); g.globalAlpha = a; g.fillStyle = "rgba(120,200,70,1)"; g.beginPath(); g.ellipse(0, 0, R * .16, R * .07, 0, 0, TAU); g.fill(); g.restore(); }
+            }
+            g.globalAlpha = 1; g.lineCap = "butt";
+          });
+          // the damage on each enemy
+          for (const h of hitAt) { const e = at(h.u.pos); if (!e) continue; const q = seg(t, h.at, h.at + 1000); if (q <= 0 || q >= 1) continue;
+            tag(g, e.x, e.y - R * (.8 + .4 * q), h.u.alive ? `-${h.u.lost}` : "Falls", L.look === "dawn" ? "#fff0a8" : L.look === "wild" ? "#b8f090" : "#ffb070", R * .6, (1 - seg(q, .6, 1)) * fade); }
+          // a big flash as it lands
+          const f = seg(t, IMPACT, IMPACT + 160); if (f > 0 && f < 1) { g.fillStyle = `rgba(${L.hot},${.32 * (1 - f)})`; g.fillRect(0, 0, W, H); }
         }
       };
     }
@@ -1337,5 +1467,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); crackArt(1); crackArt(2); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

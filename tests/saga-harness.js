@@ -108,13 +108,22 @@
       return () => cast("dune_the_desert_reclaims", L, L);
     }
   };
+  // v0.186.9 the big area spells
+  const pack = () => [{ q: 2, r: -1 }, { q: 3, r: -1 }, { q: 2, r: 0 }, { q: 3, r: -2 }].map((p, i) => unit("P2", p, { name: `Foe ${i}`, health: 9 }));
+  Object.assign(STAGES, {
+    conflagration() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("daemon_conflagration", L, f[0]); },
+    wildwood() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("elphin_wrath_of_the_wildwood", L, f[0]); },
+    dawn() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("humanum_judgement_of_dawn", L, f[0]); },
+    stormfront() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("sylph_storm_front", L, f[0]); },
+    sandstorm() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 1 }; pack(); return () => { const p = S().players.P1; p.manaMax = 12; p.manaCurrent = 12; p.hand.push("dune_great_sandstorm"); const i = p.hand.length - 1; chooseSpellSource(i, L); playSpellOnTile(i, { q: 2, r: -1 }); }; }
+  });
   // stage(kind, real): real = run on the real clock (close-up then board effect); builds the scene, renders it, then casts the Finisher under the fake clock
   window.__sagaStage = async (kind, real) => {
     __fake(false);
     document.getElementById("lbTurnCall")?.remove();
     const go = STAGES[kind]();
     // cast from that faction's own Leader (the match may have started with any Leader)
-    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef" }[kind];
+    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef", conflagration: "daemon_malgrith", wildwood: "elphin_oakheart", dawn: "humanum_darius", stormfront: "sylph_voltaris", sandstorm: "dune_yusef" }[kind];
     const L = lead("P1");
     const def = window.LEADER_DB?.[own];
     if (own && L && L.cardId !== own && def) { const n = v025LeaderUnit(own, "P1", L.pos); const { id, pos } = L; for (const k of Object.keys(L)) delete L[k]; Object.assign(L, n, { id, pos }); delete L.arrivedV015812; L.remainingAP = L.move; }
