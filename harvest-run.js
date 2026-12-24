@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.6";
+  const VERSION = "0.186.7";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1043,6 +1043,7 @@
       delete std.cardId;
       Object.assign(std, { name: b.name, attack: b.attack, move: b.move, remainingAP: b.move, range: b.range, keywords: {}, rlBoss: hr.boss, hrArt: ART(`hr_boss_${hr.boss}`) });
       std.health = std.maxHealth = bossScaled(b.health);
+      if (hr.boss === "mother") try { window.CornSagaBoard?.preloadMasks?.(std.hrArt); } catch {}
       // Bosses start at the front of their zone, not its far tip.
       const front = zoneEntryCells("P2").filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0]
         || p2ZoneCells().filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
@@ -1273,7 +1274,7 @@
     const result = lines.length ? `${lines.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()) : "Nothing for it to touch this turn.";
     const foot = opts.all ? "" : opts.turnOf === 1 ? `Turn 1 of 2. Then: ${MASK_INFO[opts.next].name}.` : `Turn 2 of 2. Next: ${MASK_INFO[opts.next].name}.`;
     try { setMessage(`${title}. ${result}`); } catch {}
-    try { window.CornSagaBoard?.play?.("mask", { masks, boss: { ...boss.pos }, fx, title, what, result, foot, holdBot: true }); } catch (e) { console.warn(e); }
+    try { window.CornSagaBoard?.play?.("mask", { masks, boss: { ...boss.pos }, art: boss.hrArt, fx, title, what, result, foot, holdBot: true }); } catch (e) { console.warn(e); }
   }
   function wearMask(mask, boss, weak, r) {
     const me = leaderOf("P1");

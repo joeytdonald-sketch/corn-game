@@ -414,3 +414,9 @@ hr_patron_elphin,24c2d9ae-9653-402c-8ff7-0e767b138e8d,2,v0.181.0 Harvest Run pat
 hr_patron_daemons,8573790c-e10b-4fed-952b-bcf45ab7cd97,2,v0.181.0 Harvest Run patron (The Elder Daemon)
 hr_patron_sylphs,0c177d00-fda3-4694-8ea1-be207ee5f1af,1,v0.181.0 Harvest Run patron (The True Seraph)
 hr_patron_duneborn,ae5bd008-3bbf-41e1-bf52-94745b113aa4,2,v0.181.0 Harvest Run patron (The Faceless Eroded One)
+hr_mask_Daemons,bc3563a8-09bb-404c-b6bf-8bb46b86c5cf,3,v0.186.7 Harvest Mother Masks (--sref hr_boss_mother)
+hr_mask_Nereids,1e9ea9fa-484e-4d39-9408-0a8267df9e39,3,v0.186.7 Harvest Mother Masks (tinted sea-blue in tools)
+hr_mask_Elphin,d7d9e4e5-8c4c-4780-95fb-95f0f7a8dd10,2,v0.186.7 Harvest Mother Masks
+hr_mask_Humanum,b9f9baab-4101-49db-b56c-69eb0f8b500d,1,v0.186.7 Harvest Mother Masks
+hr_mask_Sylphs,3a1492de-b585-4d70-b209-af4aa3127c28,3,v0.186.7 Harvest Mother Masks
+hr_mask_Duneborn,5f154152-e1c4-4a86-987d-1d518dfedfd6,0,v0.186.7 Harvest Mother Masks (brow lettering smudged)

@@ -24,6 +24,22 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.7: the Harvest Mother's Mask close-up
+
+"How we have Leaders appear for kills, I want her to appear and display her with her new Mask and some effects. Make it feel impactful."
+
+- At the start of each of her turns, before the board effects, the screen goes dark and a close-up of her plays, like the battle close-ups:
+  - Her painting sweeps in, in a slanted panel edged in the Mask's colour.
+  - The Mask she is putting on falls out of the dark and slams onto her face: a white flash, three shockwaves, the screen shakes, and a burst flies off in the Mask's faction (embers, sea spray, leaves, gold sparks, feathers or sand).
+  - Her eyes burn through the Mask.
+  - The Mask's name is stamped big beside her ("MASK OF FIRE"), with what it does.
+  - Then it cuts back to the board: the Mask has already landed on her token, and the tiles and Units it touched light up as before.
+- In her second phase, all six Masks circle in and land at once, with rings in all six colours.
+- Six new painted Masks, made in Midjourney in the same style as her portrait: a flame-crowned copper Mask of Fire, a sea-glass Mask of the Flood, an antlered Mask of Growth, a crowned gold Mask of Shields, a feathered porcelain Mask of the Gale, and a sun-rayed bronze Mask of Sand. The banner on the board shows them too.
+- Click, or press Space or Escape, to skip the close-up. With motion turned off, only the sounds play, as before.
+- On a tall, narrow screen she stands at the top, with the name underneath.
+
 ## v0.186.6: inspect the Harvest Run bosses; View deck at the end of a run
 
 "I can't inspect the Harvest Mother card preview either."

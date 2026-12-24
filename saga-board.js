@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.6";
+  const VERSION = "0.186.7";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -888,13 +888,162 @@
     for (const w of words) { const tt = line ? line + " " + w : w; if (g.measureText(tt).width > maxW && line) { lines.push(line); line = w; } else line = tt; }
     if (line) lines.push(line); return lines;
   }
+  // ---- v0.186.7 the close-up before her Mask lands ----
+  // The user (2026-12-24): "how we have Leaders appear for kills, I want her to appear and display her with her
+  // new Mask and some effects. Make it feel impactful." Like the battle close-ups: the screen goes dark, her
+  // painting sweeps in, the Mask falls out of the sky and slams onto her face (flash, shockwave, shake, a burst in
+  // the Mask's faction: embers, spray, leaves, gold sparks, feathers, sand), and its name is stamped beside her.
+  // Then it cuts back to the board, where the Mask has landed and its effects play.
+  const CUT = 2700, SLAM = 1100; // the close-up's length; when the Mask hits her face (the drone's boom is at 1.1 s)
+  const FACE = { x: .5, y: .264, w: .088 }; // her eye line and face width in hr_boss_mother (share of the painting)
+  // The six painted Masks (Midjourney, in her portrait's style; assets/art/harvest/masks): where the eyes are
+  // and how wide the face is in each, as a share of the image. The drawn Mask stands in until they load.
+  const PAINTED = { Daemons: [.576, .538, .35], Nereids: [.496, .453, .357], Elphin: [.496, .522, .30], Humanum: [.501, .538, .373], Sylphs: [.65, .586, .27], Duneborn: [.501, .442, .394] };
+  const pImg = {};
+  function paintedMask(m) {
+    if (!PAINTED[m]) return null;
+    if (!pImg[m]) { pImg[m] = new Image(); pImg[m].src = `assets/art/harvest/masks/mask_${m}.webp`; }
+    return pImg[m].complete && pImg[m].naturalWidth ? pImg[m] : null;
+  }
+  // a Mask with its eyes at (x, y); s as drawMask's size (the face is about 2 s wide)
+  function paintMask(g, m, x, y, s, a, t) {
+    const img = paintedMask(m);
+    if (!img) { drawMask(g, x, y + s * .12, s, m, a, t); return; }
+    const [ex, ey, fw] = PAINTED[m], D = (s * 2) / fw;
+    g.save(); g.globalAlpha = a; g.shadowColor = MASK_LOOK[m].col; g.shadowBlur = s * .5;
+    g.drawImage(img, x - ex * D, y - ey * D, D, D); g.restore();
+  }
+  const eyeGap = (m, s) => (paintedMask(m) ? s * .42 : s * .3);
+  const BITS = {
+    Daemons: { cols: ["rgba(255,200,90,A)", "rgba(255,110,30,A)", "rgba(230,50,10,A)"], grav: -.00045, drag: .985, kind: "ember" },
+    Nereids: { cols: ["rgba(220,248,255,A)", "rgba(110,200,245,A)", "rgba(60,140,220,A)"], grav: .0011, drag: .99, kind: "drop" },
+    Elphin: { cols: ["rgba(190,240,120,A)", "rgba(110,200,70,A)", "rgba(60,140,40,A)"], grav: .00025, drag: .975, kind: "leaf" },
+    Humanum: { cols: ["rgba(255,250,215,A)", "rgba(255,215,100,A)", "rgba(230,170,50,A)"], grav: .0004, drag: .98, kind: "spark" },
+    Sylphs: { cols: ["rgba(245,240,255,A)", "rgba(200,185,255,A)", "rgba(150,130,240,A)"], grav: -.0001, drag: .985, kind: "feather" },
+    Duneborn: { cols: ["rgba(255,235,190,A)", "rgba(236,190,120,A)", "rgba(190,130,70,A)"], grav: .0002, drag: .97, kind: "sand" }
+  };
+  const mImg = {};
+  function motherArt(src) {
+    if (!src) return null;
+    if (!mImg[src]) { mImg[src] = new Image(); mImg[src].src = String(src).replace(/\.png$/, ".webp"); mImg[src].onerror = () => { mImg[src].onerror = null; mImg[src].src = src; }; }
+    return mImg[src].complete && mImg[src].naturalWidth ? mImg[src] : null;
+  }
+  function burst(masks, n) {
+    const out = [];
+    masks.forEach((m) => { const B = BITS[m]; for (let i = 0; i < n; i++) { const an = rnd(0, TAU), sp = rnd(.25, 1.25); out.push({ m, B, an, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * .8 - .12, rot: rnd(0, TAU), vr: rnd(-.012, .012), r: rnd(.5, 1.4), col: B.cols[i % 3], life: rnd(900, 1500), dl: rnd(0, 120) }); } });
+    return out;
+  }
+  function drawBit(g, b, x, y, r, a) {
+    const k = b.B.kind;
+    if (k === "ember" || k === "sand") { stamp(g, b.col, x, y, r * (k === "sand" ? .7 : 1.1), a); return; }
+    g.save(); g.translate(x, y); g.rotate(b.rot); g.globalAlpha = a; g.fillStyle = b.col.replace("A", "1");
+    if (k === "drop") { g.beginPath(); g.ellipse(0, 0, r * .45, r * 1.1, 0, 0, TAU); g.fill(); }
+    else if (k === "leaf") { g.beginPath(); g.ellipse(0, 0, r * 1.3, r * .55, 0, 0, TAU); g.fill(); g.strokeStyle = "rgba(30,70,20,.6)"; g.lineWidth = 1; g.beginPath(); g.moveTo(-r * 1.2, 0); g.lineTo(r * 1.2, 0); g.stroke(); }
+    else if (k === "feather") { g.beginPath(); g.ellipse(0, 0, r * .5, r * 1.8, 0, 0, TAU); g.fill(); }
+    else { g.strokeStyle = b.col.replace("A", "1"); g.lineWidth = Math.max(1, r * .35); g.beginPath(); g.moveTo(-r * 1.6, 0); g.lineTo(r * 1.6, 0); g.stroke(); }
+    g.restore();
+  }
+  // t: ms into the close-up; cx: its state (painting, particles)
+  function drawCut(g, t, cx) {
+    const W = innerWidth, H = innerHeight, { masks, main, all } = cx;
+    const inA = seg(t, 0, 260), out = seg(t, CUT - 380, CUT), vis = inA * (1 - out);
+    if (vis <= 0) return;
+    // shake after the slam
+    const sh = 1 - seg(t, SLAM, SLAM + 420);
+    g.save();
+    if (sh > 0 && sh < 1) g.translate(rnd(-1, 1) * 14 * sh, rnd(-1, 1) * 10 * sh);
+    // darkness, tinted with the Mask's colour behind her
+    g.globalAlpha = .9 * vis; g.fillStyle = "#050307"; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1;
+    // the window she stands in: a slanted panel that sweeps in from the right
+    const sweep = easeOut(seg(t, 0, 420)), leave = easeIn(out), port = W < H * 1.05;
+    // wide screens: she stands on the right, the name on the left; tall ones: she's on top, the name below
+    const x0 = port ? (1 - sweep) * W * 1.1 - 40 + leave * W * .1 : W * .34 + (1 - sweep) * W * .7 + leave * W * .1, x1 = W + 40, sl = port ? W * .12 : H * .18;
+    const top = H * (port ? .04 : .07), bot = H * (port ? .62 : .93);
+    g.save(); g.beginPath(); g.moveTo(x0 + sl, top); g.lineTo(x1, top); g.lineTo(x1, bot); g.lineTo(x0, bot); g.closePath(); g.clip();
+    const fx = port ? W * .5 : W * .64, fy = port ? H * .3 : H * .42;
+    const glow = g.createRadialGradient(fx, fy, 0, fx, fy, Math.max(W, H) * .7);
+    glow.addColorStop(0, `rgba(${main.rgb},${.55 + .35 * seg(t, SLAM, SLAM + 200) * (1 - seg(t, SLAM + 200, SLAM + 1200))})`); glow.addColorStop(1, "rgba(10,6,8,1)");
+    g.globalAlpha = vis; g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    const img = motherArt(cx.art);
+    const push = 1 + .07 * seg(t, 0, CUT) + .05 * easeOut(seg(t, SLAM, SLAM + 260)) * (1 - seg(t, SLAM + 260, SLAM + 900));
+    const faceW = (port ? Math.min(W * .2, H * .09) : Math.min(H * .13, W * .1)) * push, Dw = faceW / FACE.w, Dh = img ? Dw * img.naturalHeight / img.naturalWidth : Dw * 1.5;
+    if (img) { g.globalAlpha = vis; g.drawImage(img, fx - FACE.x * Dw, fy - FACE.y * Dh, Dw, Dh); }
+    // a wash of the Mask's colour over the painting once it's on
+    const wash = seg(t, SLAM, SLAM + 120) * (1 - .6 * seg(t, SLAM + 120, SLAM + 900));
+    if (wash > 0) { g.globalCompositeOperation = "overlay"; g.globalAlpha = .55 * wash * vis; g.fillStyle = main.col; g.fillRect(0, 0, W, H); g.globalCompositeOperation = "source-over"; }
+    g.restore();
+    // the panel's edge, in the Mask's colour
+    g.globalAlpha = vis; g.strokeStyle = main.col; g.lineWidth = 3; g.shadowColor = main.col; g.shadowBlur = 14;
+    g.beginPath(); g.moveTo(x0 + sl, top); g.lineTo(x0, bot); g.stroke(); g.shadowBlur = 0;
+    g.fillStyle = main.col; g.fillRect(x0 + sl, top - 2, W, 2); g.fillRect(x0, bot, W, 2);
+    // the Mask (or all six) falls out of the dark and slams onto her face
+    const faceS = faceW * .62;
+    if (t < SLAM) {
+      const q = easeIn(seg(t, 260, SLAM)), hang = seg(t, 120, 420);
+      masks.forEach((m, i) => {
+        const an = all ? i / masks.length * TAU + t * .0035 : 0, rr = all ? faceS * 3.2 * (1 - q) : 0;
+        const mx = fx + Math.cos(an) * rr, my = fy + (all ? Math.sin(an) * rr * .7 : 0) - (1 - q) * H * .26, ms = faceS * (all ? 1.3 - .3 * q : 1.75 - .75 * q);
+        g.globalCompositeOperation = "lighter"; radial(g, mx, my, ms * 2.4, [[0, `rgba(${MASK_LOOK[m].rgb},${.5 * hang * vis})`], [1, `rgba(${MASK_LOOK[m].rgb},0)`]]); g.globalCompositeOperation = "source-over";
+        paintMask(g, m, mx, my, ms, hang * vis, t);
+      });
+    } else {
+      // all six: they stack, the last one on top
+      masks.forEach((m, i) => paintMask(g, m, fx + (all ? (i - 2.5) * faceS * .05 : 0), fy, faceS * (all ? .98 + i * .004 : 1), vis, t));
+      // her eyes burn through it
+      const eye = seg(t, SLAM, SLAM + 160) * vis, top = masks[masks.length - 1], gap = eyeGap(top, faceS);
+      g.globalCompositeOperation = "lighter";
+      for (const sx of [-1, 1]) radial(g, fx + sx * gap, fy, faceS * (.42 + .18 * Math.sin(t * .012)), [[0, `rgba(255,255,240,${.9 * eye})`], [.35, `rgba(${main.rgb},${.8 * eye})`], [1, `rgba(${main.rgb},0)`]]);
+      g.globalCompositeOperation = "source-over";
+    }
+    // the slam: flash, shockwaves, the burst
+    const f = seg(t, SLAM, SLAM + 260);
+    if (f > 0 && f < 1) { g.globalAlpha = .85 * (1 - f) * vis; g.fillStyle = "#fffaf0"; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1; }
+    for (let j = 0; j < 3; j++) {
+      const rq = seg(t, SLAM + j * 110, SLAM + 700 + j * 110);
+      if (rq > 0 && rq < 1) masks.forEach((m, i) => ring(g, fx, fy, faceS * (1 + 9 * easeOut(rq)) * (1 - i * .05), faceS * .35 * (1 - rq), MASK_LOOK[m].col, (1 - rq) * .9 * vis, .8));
+    }
+    if (t >= SLAM) {
+      g.globalCompositeOperation = cx.parts[0]?.B.kind === "drop" || cx.parts[0]?.B.kind === "leaf" ? "source-over" : "lighter";
+      for (const b of cx.parts) {
+        const lt = t - SLAM - b.dl; if (lt <= 0 || lt > b.life) continue;
+        const life = lt / b.life, d = faceW * 4.2 * (1 - Math.pow(b.B.drag, lt / 6)) / (1 - b.B.drag) * .02;
+        const x = fx + b.vx * d, y = fy + b.vy * d + b.B.grav * lt * lt * .5 * (H / 800);
+        b.rot += b.vr * 16;
+        drawBit(g, b, x, y, faceW * .09 * b.r * (b.B.kind === "ember" ? 1.4 : 1), (1 - life) * vis);
+      }
+      g.globalCompositeOperation = "source-over";
+    }
+    // the stamp: her name, the Mask's name, what it does
+    const st = seg(t, SLAM, SLAM + 200), big = Math.round(Math.min(66, port ? W / 10 : W / 15, H / 9));
+    // wide: centred in the dark space left of her panel
+    const room = x0 + sl * .5, tx = port ? W / 2 : room / 2, ty = port ? H * .76 : H * .44, tw = port ? W * .9 : Math.max(160, room - 50);
+    if (!cx.nl) { g.font = `900 ${big}px Georgia, serif`; cx.nl = wrapText(g, cx.name.toUpperCase(), tw).length; }
+    g.textAlign = "center"; g.globalAlpha = vis * seg(t, 200, 520);
+    g.font = `700 ${Math.round(big * .3)}px system-ui, sans-serif`; g.fillStyle = "rgba(240,225,200,.85)";
+    g.fillText(all ? "THE HARVEST MOTHER WEARS" : "THE HARVEST MOTHER WEARS THE", tx, ty - big * (.62 + (cx.nl || 1) * .5), tw);
+    if (st > 0) {
+      const sc = 1 + .7 * (1 - easeOut(st));
+      g.save(); g.translate(tx, ty); g.scale(sc, sc); g.globalAlpha = vis * st;
+      g.font = `900 ${big}px Georgia, serif`;
+      { const longest = Math.max(...cx.name.toUpperCase().split(" ").map((w) => g.measureText(w).width)); if (longest > tw) { const k = tw / longest; g.scale(k, k); } }
+      g.lineWidth = 6; g.strokeStyle = "rgba(10,5,3,.9)"; g.shadowColor = main.col; g.shadowBlur = 26;
+      const name = cx.name.toUpperCase(), lines = wrapText(g, name, tw); cx.nl = lines.length;
+      lines.forEach((ln, i) => { const y = (i - (lines.length - 1) / 2) * big * 1.02; g.strokeText(ln, 0, y); g.fillStyle = main.col; g.fillText(ln, 0, y); });
+      g.restore(); g.shadowBlur = 0;
+      g.globalAlpha = vis * seg(t, SLAM + 250, SLAM + 550); g.font = `600 ${Math.round(big * .34)}px system-ui, sans-serif`; g.fillStyle = "#f3e7c9";
+      wrapText(g, cx.what, tw).slice(0, 2).forEach((ln, i) => g.fillText(ln, tx, ty + big * (.95 + ((cx.nl || 1) - 1) * .51) + i * big * .42));
+    }
+    g.globalAlpha = 1; g.restore();
+  }
   Object.assign(BUILD, {
     mask(ev) {
       const masks = (ev.masks || []).filter((m) => MASK_LOOK[m]);
       if (!masks.length || !ev.boss) return null;
       const all = masks.length > 1, main = MASK_LOOK[masks[0]], fx = ev.fx || {};
       const has = (m) => masks.includes(m);
-      const sounds = [[0, "mask_on", 1], ...masks.map((m, i) => [ON + 120 + i * (all ? 140 : 0), MASK_LOOK[m].sound, all ? .65 : 1])];
+      // v0.186.7: with motion on, the close-up plays first and the board picks up as the Mask lands
+      const C = motionOn() ? CUT : 0, LAND = C ? SLAM : ON;
+      const sounds = [[0, "mask_on", 1], ...masks.map((m, i) => [LAND + 120 + i * (all ? 140 : 0), MASK_LOOK[m].sound, all ? .65 : 1])];
       if (!motionOn()) { for (const [ms, n, v] of sounds) sound(n, ms / 1000, v); return null; }
       const R = hexR(ev.boss);
       const items = [];
@@ -908,13 +1057,26 @@
       // coming down onto her; it fades out while the Mask plays.
       if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud{transition:opacity .25s}body.saga-mask-on #hrHud{opacity:0!important;pointer-events:none}</style>');
       document.body.classList.add("saga-mask-on");
+      const cut = { masks, main, all, art: ev.art, name: all ? "All six Masks" : String(ev.title || "").replace(/^The Harvest Mother wears the /, ""), what: all ? ev.what || "" : ev.what || "", parts: burst(masks, all ? 14 : 70) };
+      motherArt(ev.art); masks.forEach(paintedMask);
+      let skip = 0;
+      const onSkip = (e) => { if (e.type === "keydown" && ![" ", "Escape", "Enter"].includes(e.key)) return; skip = 1; };
       return {
-        dur: ON + 2500,
+        dur: C ? C + 2500 : ON + 2500,
         sounds,
-        end() { document.body.classList.remove("saga-mask-on"); },
-        shakes: [[ON, 1.2]],
-        draw(g, t) {
-          const W = innerWidth, H = innerHeight, fade = 1 - seg(t, this.dur - 450, this.dur);
+        start() { if (C) { addEventListener("pointerdown", onSkip, true); addEventListener("keydown", onSkip, true); } },
+        end() { document.body.classList.remove("saga-mask-on"); removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); },
+        shakes: [[C ? C : ON, 1.2]],
+        draw(g, t0) {
+          // skipping (a click, Space, Escape) jumps past the close-up
+          if (skip === 1 && C && t0 < C) { this.shift = C - t0; skip = 2; }
+          const t = t0 + (this.shift || 0);
+          // the board part: with the close-up, it starts as the Mask lands, under the close-up as it fades
+          if (!C || t >= C - 380) { g.save(); this.board(g, C ? t - C + ON : t); g.restore(); }
+          if (C && t < C) drawCut(g, t, cut);
+        },
+        board(g, t) {
+          const W = innerWidth, H = innerHeight, fade = 1 - seg(t, ON + 2500 - 450, ON + 2500);
           const c = at(ev.boss); if (!c) return;
           // the board dims a little as she lifts the Mask
           const dim = seg(t, 0, 300) * (1 - seg(t, ON + 400, ON + 1400));
@@ -979,8 +1141,8 @@
             g.globalAlpha = ba; g.fillStyle = band; g.fillRect(0, cy - bh / 2, W, bh);
             g.fillStyle = main.col; g.fillRect(W * .2, cy - bh * .36, W * .6, 1.5); g.fillRect(W * .2, cy + bh * .4, W * .6, 1.5);
             const ms2 = Math.min(42, bh * .24);
-            if (all) masks.forEach((m, i) => drawMask(g, W / 2 + (i - 2.5) * ms2 * 1.9, cy - bh * .27, ms2 * .5, m, ba, t));
-            else { drawMask(g, W / 2 - Math.min(W * .3, 330), cy, ms2, masks[0], ba, t); drawMask(g, W / 2 + Math.min(W * .3, 330), cy, ms2, masks[0], ba, t); }
+            if (all) masks.forEach((m, i) => paintMask(g, m, W / 2 + (i - 2.5) * ms2 * 1.9, cy - bh * .27 - ms2 * .06, ms2 * .36, ba, t));
+            else { const ps = paintedMask(masks[0]) ? ms2 * .58 : ms2; for (const sx of [-1, 1]) paintMask(g, masks[0], W / 2 + sx * Math.min(W * .3, 330), cy, ps, ba, t); }
             g.textAlign = "center"; g.globalAlpha = ba;
             const big = Math.round(Math.min(34, W / 26));
             g.font = `700 ${Math.round(big * .45)}px system-ui, sans-serif`; g.fillStyle = "rgba(240,225,200,.85)";
@@ -1016,5 +1178,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); }, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();
