@@ -26,6 +26,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.2 (2026-12-24)
+
+- The 16 Harvest cards have their own Midjourney paintings (they borrowed boss and token art before). Prompts in docs/midjourney/harvest_cards_v0_188.txt, picks in jobs.csv.
+
 ## v0.188.1: the Harvest cards; the Harvest Mother leads from her own zone
 - **The Harvest Mother** is the enemy player, the conductor of the blight: she starts at the front of her own zone, awake from turn 1 (no Dormant opening). Her Masks now choose what she draws: each turn, the card she draws becomes one of the faction whose Mask she wears.
 - **The Harvest cards** (harvest-cards.js), the blight's own cards. The Scarecrow King, the Drowned Bell and the Ash Tyrant now fight with them instead of a faction deck: the shared core once each and their signature cards twice, with Harvest Units waiting on the board.

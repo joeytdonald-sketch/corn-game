@@ -6,49 +6,48 @@
 //   Blight (state.hrBlight, key -> last turn): a Unit that ends its turn on Blight takes 1.
 (() => {
   "use strict";
-  const VERSION = "0.188.1";
+  const VERSION = "0.188.2";
   const SVG_NS = "http://www.w3.org/2000/svg";
   const k = (h) => `${h.q},${h.r}`;
   const ART = (id) => `assets/art/harvest/${id}.png`;
 
-  // art: until each card has its own painting, it borrows the nearest one.
   const CARDS = [
     // Shared core
     { id: "hr_crow_flock", name: "Crow Flock", type: "Unit", cost: 2, attack: 1, health: 2, move: 3, range: 1, keywords: { Flying: 1 },
-      text: "Flying. When it attacks, the target's owner loses 1 Mana at the start of their next turn (the crows steal seed).", art: "hr_strawman" },
+      text: "Flying. When it attacks, the target's owner loses 1 Mana at the start of their next turn (the crows steal seed)." },
     { id: "hr_blighted_husk", name: "Blighted Husk", type: "Unit", cost: 2, attack: 2, health: 3, move: 1, range: 1,
-      text: "When it dies, its tile turns to Blight for 2 turns.", art: "hr_husk" },
+      text: "When it dies, its tile turns to Blight for 2 turns." },
     { id: "hr_rows_of_corn", name: "Rows of Corn", type: "Spell", cost: 1, target: "tile", hrTile: "corn",
-      text: "Tall corn rises on the target tile and the 2 tiles beyond it in a line. Corn costs 2 AP to enter, and a Unit in corn can only be attacked from next to it. Fire burns it away.", art: "hr_boss_scarecrow" },
+      text: "Tall corn rises on the target tile and the 2 tiles beyond it in a line. Corn costs 2 AP to enter, and a Unit in corn can only be attacked from next to it. Fire burns it away." },
     { id: "hr_creeping_blight", name: "Creeping Blight", type: "Spell", cost: 2, target: "tile", hrTile: "blight",
-      text: "The target tile and the tile beyond it turn to Blight for 3 turns. A Unit that ends its turn on Blight takes 1.", art: "hr_husk" },
+      text: "The target tile and the tile beyond it turn to Blight for 3 turns. A Unit that ends its turn on Blight takes 1." },
     { id: "hr_harvest_moon", name: "Harvest Moon", type: "Spell", cost: 3, target: "ally", hrSpell: "moon",
-      text: "Your Units heal 2. Your Strawmen gain +1 Attack this turn.", art: "hr_boss_mother" },
+      text: "Your Units heal 2. Your Strawmen gain +1 Attack this turn." },
     { id: "hr_scythe_wind", name: "Scythe Wind", type: "Spell", cost: 3, target: "tile", hrTile: "scythe",
-      text: "2 damage to every Unit on the target tile and the 2 tiles beyond it in a line. Corn there is cut down.", art: "hr_boss_scarecrow" },
+      text: "2 damage to every Unit on the target tile and the 2 tiles beyond it in a line. Corn there is cut down." },
     { id: "hr_rotting_granary", name: "Rotting Granary", type: "Artifact", cost: 2, grants: {},
-      text: "Equip. At the start of your turn, a Strawman rises next to the bearer.", art: "hr_nest" },
+      text: "Equip. At the start of your turn, a Strawman rises next to the bearer." },
     // Scarecrow King
     { id: "hr_lantern_field", name: "Lantern of the Field", type: "Artifact", cost: 2, grants: {}, boss: "scarecrow",
-      text: "Equip. While the Scarecrow King carries it, he flees up to 7 hexes, not 5.", art: "hr_boss_scarecrow" },
+      text: "Equip. While the Scarecrow King carries it, he flees up to 7 hexes, not 5." },
     { id: "hr_straw_double", name: "Straw Double", type: "Spell", cost: 2, target: "ally", hrSpell: "double", boss: "scarecrow",
-      text: "Target one of your Strawmen: it and the Scarecrow King swap places.", art: "hr_strawman" },
+      text: "Target one of your Strawmen: it and the Scarecrow King swap places." },
     { id: "hr_long_rows", name: "The Long Rows", type: "Spell", cost: 3, target: "ally", hrSpell: "rows", boss: "scarecrow",
-      text: "Corn rises on every open tile 2 hexes from the target.", art: "hr_boss_scarecrow" },
+      text: "Corn rises on every open tile 2 hexes from the target." },
     // Drowned Bell
     { id: "hr_undertow", name: "Undertow", type: "Spell", cost: 2, target: "enemy", hrSpell: "undertow", boss: "bell",
-      text: "Drag an enemy Unit up to 2 hexes toward the nearest Water or Flood.", art: "hr_boss_bell" },
+      text: "Drag an enemy Unit up to 2 hexes toward the nearest Water or Flood." },
     { id: "hr_drowned_choir", name: "Drowned Choir", type: "Unit", cost: 3, attack: 2, health: 4, move: 2, range: 1, keywords: { Waterwalk: 1 }, boss: "bell",
-      text: "Waterwalk. While it stands on Water or Flood, the Drowned Bell takes 1 less damage from each hit.", art: "hr_boss_bell" },
+      text: "Waterwalk. While it stands on Water or Flood, the Drowned Bell takes 1 less damage from each hit." },
     { id: "hr_bell_rope", name: "Bell Rope", type: "Artifact", cost: 2, grants: {}, boss: "bell",
-      text: "Equip. While the bearer lives, the tide rises one extra ring when the Bell is Silent.", art: "hr_boss_bell" },
+      text: "Equip. While the bearer lives, the tide rises one extra ring when the Bell is Silent." },
     // Ash Tyrant
     { id: "hr_ember_herald", name: "Ember Herald", type: "Unit", cost: 2, attack: 2, health: 2, move: 2, range: 1, boss: "tyrant",
-      text: "When it dies, its tile catches fire.", art: "hr_boss_tyrant" },
+      text: "When it dies, its tile catches fire." },
     { id: "hr_chain_cinders", name: "Chain of Cinders", type: "Spell", cost: 3, target: "enemy", hrSpell: "chain", boss: "tyrant",
-      text: "Mark an enemy Unit. The next time the Ash Tyrant kills a Unit, every marked Unit takes 2.", art: "hr_boss_tyrant" },
+      text: "Mark an enemy Unit. The next time the Ash Tyrant kills a Unit, every marked Unit takes 2." },
     { id: "hr_crown_ash", name: "Crown of Ash", type: "Artifact", cost: 3, grants: {}, boss: "tyrant",
-      text: "Equip. While the bearer is Gloating, it takes 1 less damage from each hit.", art: "hr_boss_tyrant" }
+      text: "Equip. While the bearer is Gloating, it takes 1 less damage from each hit." }
   ];
   for (const c of CARDS) {
     if (CARD_DB[c.id]) continue;

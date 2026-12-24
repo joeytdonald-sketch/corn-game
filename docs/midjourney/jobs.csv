@@ -427,3 +427,19 @@ hr_mother_crack_video,85d665a3-cf27-45f3-8b12-b0a82192a8b4,1,v0.186.10 her defea
 anim_sylph_thunderbird_matriarch,45d97ff8-1e6a-40f9-b8c6-c0b8c2c3698d,0,v0.186.11 rare-card video test (Animate low motion loop --bs 1 from c9cd7065/1); 25 stills in assets/art/cards_anim
 anim_daemon_elder_of_the_pyre,504f5b13-5232-45b9-aa66-8c463976c3d9,0,v0.186.11 rare-card video test (Animate low motion loop --bs 1 from 48cd850a/1)
 anim_nereid_ancient_kraken,50ddf6e2-ceed-497c-8897-8363510e9d3d,0,v0.186.11 rare-card video test (Animate low motion loop --bs 1 from ef1e80cd/1)
+hr_bell_rope,c00806cf-e2d9-4260-b5f3-17c11c89d256,1,v0.188 Harvest cards
+hr_blighted_husk,653ead92-5036-4ba9-88d8-63a2b27ffd16,3,v0.188 Harvest cards
+hr_chain_cinders,0bea3387-6c35-474b-860d-6ec1c224ac9e,0,v0.188 Harvest cards
+hr_creeping_blight,ddd17c9c-a171-4fa1-a7f4-e7cf476b546b,1,v0.188 Harvest cards
+hr_crow_flock,cec10b9d-3cba-4ecd-8f37-238ac6721c3e,1,v0.188 Harvest cards
+hr_crown_ash,7f82fbfd-e13f-469f-818c-45634f90d1ce,3,v0.188 Harvest cards
+hr_drowned_choir,b6813ca6-d879-43ca-9b35-28722727dfc7,3,v0.188 Harvest cards
+hr_ember_herald,58c91cde-9d89-4f86-af13-6d6fc3858c9a,2,v0.188 Harvest cards
+hr_harvest_moon,432dda67-2a1e-4438-8b47-b4062faae28c,3,v0.188 Harvest cards
+hr_lantern_field,209bd4b3-c581-4107-9669-160c9861083b,2,v0.188 Harvest cards
+hr_long_rows,4db126d1-b3ac-45f6-8dbd-5a92903f4c9b,3,v0.188 Harvest cards
+hr_rotting_granary,867ea8c0-4423-4657-bd6c-eff6df28858e,3,v0.188 Harvest cards
+hr_rows_of_corn,0a067bde-f5f5-435b-8e15-26e4cf69b198,1,v0.188 Harvest cards
+hr_scythe_wind,4945194d-8c6f-4882-93e6-bd942f0ada6a,2,v0.188 Harvest cards
+hr_straw_double,a8667366-160e-4776-8d2b-ea89a68fb2ba,2,v0.188 Harvest cards
+hr_undertow,eb72088c-f2d6-4706-87a5-3afcee15f447,3,v0.188 Harvest cards
