@@ -26,6 +26,13 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.4 — Leader video test
+
+- Test, off by default: Midjourney Animate clips for two Leaders. Emperor Darius and Ondine each get an attack and a cast clip, and Ondine's Legendary card gets a looping portrait. Each clip is a small WebM, about 260–360 KB, 1.6 MB for all five.
+- With the test on, the battle close-up plays the clip over the still pose as the Leader strikes or casts. The deckbuilder's living Legendary card plays each stage's clip in place of its still.
+- Turn it on with `?leadervideo=on` in the address; it is remembered, and `?leadervideo=off` turns it off. Clips never play with reduced motion, and the still is used wherever WebM can't play.
+- A/B page: tests/leader-video.html.
+
 ## v0.188.3 (2026-12-24)
 
 Harvest Run boss reworks, with painted and animated boss moments.

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corn Game: Leader video test (v0.188.4)</title>
+<style>
+  body { margin: 0; background: #14100b; color: #f1e6cf; font: 15px/1.45 Georgia, serif; }
+  header { padding: 18px 22px 6px; }
+  h1 { margin: 0 0 4px; font-size: 24px; color: #f0cf7a; }
+  p { margin: 4px 0; max-width: 900px; color: #d8c9a8; }
+  code { background: #2a2116; padding: 1px 5px; border-radius: 4px; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; padding: 14px 22px; border-top: 1px solid #3a2e1e; align-items: flex-start; }
+  .row h2 { width: 100%; margin: 0; font-size: 18px; color: #f0cf7a; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; color: #bfae8a; margin-top: 4px; text-align: center; }
+  .frame { width: 260px; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; border: 3px solid var(--c, #e7c76a); box-shadow: 0 0 26px rgba(0,0,0,.6); background: #000; position: relative; }
+  .frame.card { aspect-ratio: 2 / 3; width: 240px; }
+  .frame img, .frame video { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
+  .frame.card img, .frame.card video { object-position: center 0%; }
+  .tag { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.65); padding: 1px 7px; border-radius: 5px; font: 700 13px sans-serif; color: #fff; }
+  .nereid { --c: #5fd6e0; }
+  button { font: 600 14px Georgia, serif; background: #3a2c18; color: #f1e6cf; border: 1px solid #a8843a; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Leader video test</h1>
+  <p>A is the still painting the game uses now; B is its Midjourney Animate clip (low motion, re-encoded to WebM, about 300 KB each). In the game, a clip plays over the still in the battle close-up as the Leader strikes or casts, and on the deckbuilder's Legendary Leader card.</p>
+  <p>To try it in the game, add <code>?leadervideo=on</code> to the address (it is remembered; <code>?leadervideo=off</code> turns it off), then fight with Emperor Darius or Ondine with Battle close-ups on, or open Ondine in the deckbuilder.</p>
+  <p><button id="replay">Replay all</button></p>
+</header>
+<div id="rows"></div>
+<script>
+  const ROWS = [
+    ["Emperor Darius: attack", "humanum_darius", "attack", ""],
+    ["Emperor Darius: cast", "humanum_darius", "cast", ""],
+    ["Ondine: attack", "nereid_ondine", "attack", "nereid"],
+    ["Ondine: cast", "nereid_ondine", "cast", "nereid"],
+    ["Ondine: Legendary card (looping)", "nereid_ondine", "portrait", "nereid"]
+  ];
+  const A = "../assets/art/leaders/";
+  document.getElementById("rows").innerHTML = ROWS.map(([title, id, k, cls]) => {
+    const card = k === "portrait";
+    const still = card ? `${A}${id}.webp` : `${A}poses/${id}_${k}.webp`;
+    return `<section class="row ${cls}"><h2>${title}</h2>
+      <figure><div class="frame ${card ? "card" : ""}"><img src="${still}" alt=""><span class="tag">A</span></div><figcaption>still (now)</figcaption></figure>
+      <figure><div class="frame ${card ? "card" : ""}"><video muted playsinline ${card ? "loop autoplay" : ""} src="${A}video/${id}_${k}.webm"></video><span class="tag">B</span></div><figcaption>${card ? "loop" : "clip (plays once per strike)"}</figcaption></figure></section>`;
+  }).join("");
+  const replay = () => document.querySelectorAll("video").forEach((v) => { v.currentTime = 0; v.play().catch(() => {}); });
+  document.getElementById("replay").onclick = replay;
+  document.querySelectorAll("video:not([loop])").forEach((v) => v.addEventListener("ended", () => setTimeout(() => { v.currentTime = 0; v.play().catch(() => {}); }, 1200)));
+  replay();
+</script>
+</body>
+</html>

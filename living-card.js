@@ -5,7 +5,7 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.188.3";
+  const VERSION = "0.188.4";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
@@ -200,7 +200,10 @@
     const ld = window.LEADER_DB?.[id] || {};
     const base = painting || window.CornArtLookup?.painting?.(id, ld) || `${A}leaders/${id}.webp`;
     const stages = POSED.has(id) ? STAGES : STAGES.slice(0, 1);
-    const art = `<div class="layers">${stages.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${esc(k === "base" ? base : pose(id, k))}" alt="">`).join("")}<div class="vig"></div></div>
+    // v0.188.4 test (leader-video.js): a stage with an Animate clip plays it over its still.
+    const clip = (k) => window.CornLeaderVideo?.src?.(id, k === "base" ? "portrait" : k) || "";
+    const vid = (k) => (clip(k) ? `<video data-k="${k}" muted playsinline preload="auto"${k === "base" ? " loop" : ""} src="${esc(clip(k))}"></video>` : "");
+    const art = `<div class="layers">${stages.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${esc(k === "base" ? base : pose(id, k))}" alt="">${vid(k)}`).join("")}<div class="vig"></div></div>
       ${stages.length > 1 ? `<div class="pips">${stages.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div>` : ""}`;
     return card({ rarity: "legendary", name: ld.name || id, kind: `${ld.faction || ""} Leader`, art, faction: ld.faction });
   }
@@ -212,6 +215,8 @@
   function mount(el) {
     if (el.__lc) return;
     const c = el.__lc = { el, imgs: [...el.querySelectorAll(".layers img")], pips: [...el.querySelectorAll(".pips i")], stage: 0, next: performance.now() + 900, anim: null, motes: null };
+    const v0 = el.querySelector('.layers video[data-k="base"]');
+    if (v0 && !reduce()) v0.play?.().then(() => v0.classList.add("on")).catch(() => v0.remove());
     const cv = el.querySelector("canvas");
     if (cv) {
       const W = el.clientWidth || 210, H = el.clientHeight || 300, kind = el.dataset.mote;
@@ -231,6 +236,11 @@
   }
   function show(c, i) {
     c.imgs.forEach((im, j) => im.classList.toggle("on", j === i));
+    const k = c.imgs[i]?.dataset.k;
+    for (const v of c.el.querySelectorAll(".layers video")) {
+      if (v.dataset.k === k) { try { v.currentTime = 0; v.play()?.then(() => v.classList.add("on")).catch(() => v.remove()); } catch {} }
+      else { v.classList.remove("on"); try { v.pause(); } catch {} }
+    }
     c.pips.forEach((p, j) => p.classList.toggle("on", j === i));
     c.anim?.cancel?.();
     if (!reduce()) c.anim = c.imgs[i]?.animate?.(STAGES[i][2], { duration: STAGES[i][1] + 1100, easing: i === 2 ? "cubic-bezier(.2,.7,.2,1)" : "ease-in-out", fill: "forwards" });
@@ -272,6 +282,8 @@
     .lc-card .layers img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0%; transform-origin: 50% 0%; opacity: 0;
       transition: opacity 1000ms ease-in-out; will-change: opacity, transform; }
     .lc-card .layers img.on { opacity: 1; }
+    .lc-card .layers video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0%; opacity: 0; transition: opacity .35s; pointer-events: none; }
+    .lc-card .layers video.on { opacity: 1; }
     .lc-card .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 38%, transparent 55%, rgba(8,5,2,.55) 100%); }
     .lc-card .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 15% 9%; font: 700 17px/1.15 Georgia, serif; color: #fbeec4;
       background: linear-gradient(transparent, rgba(10,7,3,.94) 55%); text-shadow: 0 1px 2px #000; z-index: 3; }

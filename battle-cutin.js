@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.188.3";
+  const VERSION = "0.188.4";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -77,7 +77,10 @@
   // strike reads as a movement. Darius only for now; other Leaders strike straight away.
   const WINDUP = POSED; // v0.184: all 12 Leaders have a wind-up frame
   const windupOf = (u) => { const id = leaderIdOf(u); return WINDUP.has(id) ? `assets/art/leaders/poses/${id}_windup.webp` : ""; };
-  const preload = (u) => { for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src; };
+  const preload = (u) => {
+    for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src;
+    for (const k of ["attack", "cast"]) { const c = window.CornLeaderVideo?.src?.(leaderIdOf(u), k); if (c) fetch(c).catch(() => {}); }
+  };
   // v0.184: Leaders with their own move (leader-strikes.js) play it instead of the strokes below.
   const strikeOf = (u) => { const id = leaderIdOf(u); return id && window.CornLeaderStrikes?.has(id) ? id : ""; };
   const centre = (box) => { const r = (box?.querySelector(".bci-frame") || box)?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height * .45 } : { x: innerWidth / 2, y: innerHeight / 2 }; };
@@ -111,6 +114,18 @@
     if (!src || !img) return;
     img.src = src;
     panel.classList.add("posed");
+    // v0.188.4 test (leader-video.js): the pose comes alive with its Midjourney Animate clip.
+    const clip = kind === "windup" ? "" : window.CornLeaderVideo?.src?.(leaderIdOf(u), kind);
+    panel.querySelector(".bci-pose-v")?.remove();
+    if (clip) {
+      const v = document.createElement("video");
+      v.className = "bci-pose-v"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = clip;
+      v.playbackRate = Math.min(2, 1.25 * speed());
+      v.addEventListener("playing", () => v.classList.add("live"), { once: true });
+      v.addEventListener("error", () => v.remove(), { once: true });
+      img.after(v);
+      v.play?.().catch(() => v.remove());
+    }
   }
 
   function installStyles() {
@@ -133,6 +148,9 @@
       #bciLayer .bci-frame img.bci-pose { position: absolute; inset: 0; opacity: 0; object-position: center 18%; transition: opacity .12s ease-out; }
       #bciLayer .bci-d .bci-frame img.bci-pose { transform: scaleX(-1); }
       #bciLayer .posed .bci-frame img.bci-pose { opacity: 1; }
+      #bciLayer .bci-frame video.bci-pose-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 18%; opacity: 0; transition: opacity .1s ease-out; }
+      #bciLayer .bci-d .bci-frame video.bci-pose-v { transform: scaleX(-1); }
+      #bciLayer .bci-frame video.bci-pose-v.live { opacity: 1; }
       #bciLayer .windup .bci-frame { transform: translateX(var(--back, -10px)) scale(.985); transition: transform .2s ease-out; }
       #bciLayer .bci-d.windup .bci-frame { --back: 10px; }
       #bciLayer .bci-sig { position: absolute; z-index: 6; top: 50%; width: min(30vw, 380px); aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; }

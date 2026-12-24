@@ -456,3 +456,8 @@ fx_bell_ring_video,5b3f1889-71ea-462a-a403-126bb8563649,1,v0.188.3 Animate (low 
 fx_bell_tide_video,844dd467-a909-4acf-9703-0b1132f33ae9,1,v0.188.3 Animate (low motion) -> WebM VP9 720x480
 fx_tyrant_cage_video,132f9c33-b12b-459f-bc8f-8ee4e57178fe,0,v0.188.3 Animate (low motion) -> WebM VP9 720x480
 fx_cage_break_video,74b01615-c350-47d9-a872-0654d2949d4a,3,v0.188.3 Animate (low motion) -> WebM VP9 720x480
+humanum_darius_attack_video,ea5909c1-89c0-4ca5-8394-78d1521ecb59,0,v0.188.4 Leader video test (Animate low, from pose 0b007a74/1) -> WebM 560x704
+humanum_darius_cast_video,f53d7b96-456c-4ada-a37c-67cbf26455ed,0,v0.188.4 Leader video test (Animate low, from pose d02a8204/1) -> WebM 560x704
+nereid_ondine_attack_video,057d22f7-03ad-4c64-bfa8-26a595239c7b,3,v0.188.4 Leader video test (Animate low, from pose 22fb6ea5/3) -> WebM 560x704
+nereid_ondine_cast_video,e6c0d16d-6cf9-49bf-8736-b0e76a1952c1,1,v0.188.4 Leader video test (Animate low, from pose 3aac8417/1) -> WebM 560x704
+nereid_ondine_portrait_video,9ee041e7-3ee2-4fbb-8e20-8e725193e670,0,v0.188.4 Leader video test (Animate low + Loop, from card art 0a350078/1) -> WebM 512x768

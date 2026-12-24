@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.188.3";
+  const VERSION = "0.188.4";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
