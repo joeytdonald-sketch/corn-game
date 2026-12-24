@@ -34,6 +34,7 @@ changes; the last number goes up for fixes only.
 
 "Final deck on the end of run screen can't inspect card either."
 
+- Fix: the Harvest Run info panel (top right) sat over her corner of the board and hid the Mask coming down onto her face. It now fades out while the Mask plays.
 - The end-of-run screen has a View deck button that shows the whole final deck as cards. Clicking a card in the list opens its full preview, as on the draft.
 
 ## v0.186.5: the Harvest Mother announces her Masks; Militia have Haste

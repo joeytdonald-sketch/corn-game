@@ -143,7 +143,7 @@
     try { fx.start?.(); } catch {}
     const t0 = performance.now();
     const step = (now) => {
-      if (!cv.isConnected) { playing = null; return; }
+      if (!cv.isConnected) { try { fx.end?.(); } catch {} playing = null; return; }
       const t = now - t0;
       fit(); g.clearRect(0, 0, innerWidth, innerHeight);
       g.save();
@@ -904,9 +904,14 @@
       const gale = has("Sylphs") && (fx.hurt || []).length;
       const streaks = Array.from({ length: gale ? 26 : 0 }, () => ({ y: rnd(.12, .9), dl: rnd(0, 700), len: rnd(.08, .22), sp: rnd(.9, 1.6) }));
       const motes = Array.from({ length: 18 }, () => ({ a: rnd(0, TAU), d: rnd(.3, 1.1), s: rnd(.04, .09), dl: rnd(0, 400) }));
+      // v0.186.6: the Harvest Run info panel sits over her corner of the board and hid the Mask
+      // coming down onto her; it fades out while the Mask plays.
+      if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud{transition:opacity .25s}body.saga-mask-on #hrHud{opacity:0!important;pointer-events:none}</style>');
+      document.body.classList.add("saga-mask-on");
       return {
         dur: ON + 2500,
         sounds,
+        end() { document.body.classList.remove("saga-mask-on"); },
         shakes: [[ON, 1.2]],
         draw(g, t) {
           const W = innerWidth, H = innerHeight, fade = 1 - seg(t, this.dur - 450, this.dur);
