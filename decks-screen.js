@@ -405,7 +405,7 @@
     // v0.185.0: the art sits in the card's rarity frame; Fabled and Legendary ones are living (living-card.js).
     const R = window.CornRarity, LC = window.CornLivingCard, tier = R ? R.of(c.id) : "common";
     const art = bigArt(c) ? `<img class="art" src="${esc(bigArt(c))}" alt="">` : "";
-    const framed = LC ? LC.card({ rarity: tier, art, faction: c.faction }) : art;
+    const framed = LC ? LC.card({ rarity: tier, art, faction: c.faction, id: c.id }) : art;
     return `<div class="pv-card">
       <div class="pv-art${LC ? " pv-art-lc" : ""}">${framed}<span class="pv-cost">${esc(c.cost)}</span></div>
       <div class="pv-body">

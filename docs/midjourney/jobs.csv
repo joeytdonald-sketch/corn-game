@@ -503,3 +503,26 @@ cast_tinker_pleased,92b6fb1d-4b9b-4109-aa29-0992e2bb5168,0,v0.189.3 mood (v7 --o
 cast_rival_pleased,085d722e-2593-4d32-8a9d-76e792b4e896,2,v0.189.3 mood (v7 --oref of cast_rival)
 cast_rival_angry,24f2d880-cd93-4049-9e27-bbe7d4658e81,3,v0.189.3 mood (v7 --oref of cast_rival)
 cast_scout_pleased,b808dbb1-25d4-46e8-a5b1-f273ecec5b1d,1,v0.189.3 mood (v7 --oref of cast_scout)
+anim_sylph_storm_titan,29926026-e2a5-4a81-a630-6bb0daae07be,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_sylph_heavens_wrath,05caba66-bdd1-4cd4-9698-d323c94b4f70,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_sylph_storm_front,ba161e40-803e-4474-bca7-6c91a2cc822b,1,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_nereid_reef_colossus,f50a4f16-9f5d-4026-8773-31f20a9a72f7,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_nereid_call_of_the_old_god,b00aa2b5-d470-45fd-b90b-61501f143dc0,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_humanum_saint_of_the_vigil,e5a23953-855a-49a6-8391-096f3d5a2c4e,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_humanum_royal_execution,84c71aca-f13e-4bcb-bdc3-70afa6b2b16d,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_humanum_legions_march,ac25a58c-ac00-409a-8495-f99330adfbc7,1,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_humanum_grand_paladin,19ee4ffe-9f47-4018-b947-09f57b24cb5d,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_elphin_widow_queen,a0d70e32-4f06-4dfa-8722-ac29de92086c,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_elphin_the_world_tree_awakens,17997302-280a-4030-8f1a-131530eb56ff,1,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_elphin_heart_of_the_world_tree,87e9f68c-1e1b-49bb-a4a8-9818cd5a5b9f,0,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_elphin_elder_ironbark,2b3f0d3c-d7bf-46d7-85c0-bdfb5ef7d3d9,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_dune_the_desert_reclaims,5979a3ed-ad55-4ce5-996e-a6f6c46ea9f5,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_dune_hydra_tyrant,1c353072-9a46-4f64-883f-193a3f26ff62,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_dune_great_sandstorm,71c6f195-5762-4205-8687-88e41705d696,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_dune_elder_sand_wyrm,0b89067c-5992-46f8-b885-b513397750e1,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_daemon_the_burning_pact,d865ece9-3877-445c-b51e-00e803364960,0,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_daemon_pit_fiend,a11dd2be-2846-4713-9ed0-e09b194cb11a,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+anim_daemon_conflagration,ca3236b3-00f6-483a-aaad-b893175f5c22,3,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+cast_scarecrow_grow_video,652c474c-4609-42a9-a59b-6f675cdc262d,1,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+cast_scarecrow_stand_video,0073cd3d-ca6c-4b99-8472-43c1038e82eb,0,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps
+cast_scarecrow_fear_video,c7fe3122-7091-42d5-8eb3-d95039f48391,2,v0.189.5 Animate low motion loop -> WebM VP9 512x768 700 kbps

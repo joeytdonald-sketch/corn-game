@@ -8,7 +8,7 @@
 // Nothing plays for players who ask their system for reduced motion, or where WebM can't play.
 (() => {
   "use strict";
-  const VERSION = "0.189.4";
+  const VERSION = "0.189.5";
   const KEY = "cornLeaderVideo";
   const ALL = ["attack", "cast", "portrait"];
   const CLIPS = Object.fromEntries(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
@@ -22,5 +22,10 @@
   const on = () => { try { return localStorage.getItem(KEY) !== "off" && canPlay && !reduce(); } catch { return false; } };
   const src = (id, kind) => (on() && CLIPS[id]?.includes(kind) ? `assets/art/leaders/video/${id}_${kind}.webm` : "");
   const set = (v) => { try { localStorage.setItem(KEY, v ? "on" : "off"); } catch {} };
-  window.CornLeaderVideo = { version: VERSION, on, src, set, CLIPS };
+  // v0.189.5: every Legendary card's painting loops (assets/art/cards_anim/<id>.webm), and the Scarecrow
+  // King's three road questions each have a lantern loop (assets/harvest/cast_scarecrow_<key>.webm).
+  const CARDS = new Set(window.CORN_RARITY_LISTS?.legendary || []);
+  const card = (id) => (on() && CARDS.has(id) ? `assets/art/cards_anim/${id}.webm?v=${VERSION}` : "");
+  const road = (key) => (on() && ["fear", "stand", "grow"].includes(key) ? `assets/harvest/cast_scarecrow_${key}.webm?v=${VERSION}` : "");
+  window.CornLeaderVideo = { version: VERSION, on, src, set, CLIPS, card, road };
 })();

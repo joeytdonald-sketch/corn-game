@@ -5,7 +5,7 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.189.4";
+  const VERSION = "0.189.5";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
@@ -189,11 +189,13 @@
     ["attack", 1900, [{ transform: "scale(1.03) translate(1.6%, 0)" }, { transform: "scale(1.08) translate(-2.2%, 0)" }]],
     ["cast", 2100, [{ transform: "scale(1.03) translate(0, 1.2%)" }, { transform: "scale(1.06) translate(0, 0)" }]]
   ];
-  function card({ rarity, name, kind, art, faction }) {
+  function card({ rarity, name, kind, art, faction, id }) {
     const f = FAC[faction] || FAC.Humanum;
     const living = rarity === "fabled" || rarity === "legendary";
+    // v0.189.5: a Legendary card's painting loops (leader-video.js), fading in over the still once it plays.
+    const loop = id && rarity === "legendary" ? window.CornLeaderVideo?.card?.(id) || "" : "";
     return `<div class="lc-card ${rarity}" style="--c:${f.c}" data-mote="${f.mote}"${living ? " data-lc-live" : ""}>
-      ${art}${rarity === "fabled" ? '<div class="fx"></div>' : ""}${rarity !== "common" ? '<div class="sheen"></div>' : ""}${living ? "<canvas></canvas>" : ""}
+      ${art}${loop ? `<video class="lc-loop" muted loop playsinline preload="auto" src="${esc(loop)}"></video>` : ""}${rarity === "fabled" ? '<div class="fx"></div>' : ""}${rarity !== "common" ? '<div class="sheen"></div>' : ""}${living ? "<canvas></canvas>" : ""}
       ${frameSVG(rarity, faction)}${name || kind ? `<div class="name"><small>${esc(kind)}</small>${esc(name)}</div>` : ""}</div>`;
   }
   function leader(id, painting) {
@@ -217,6 +219,8 @@
     const c = el.__lc = { el, imgs: [...el.querySelectorAll(".layers img")], pips: [...el.querySelectorAll(".pips i")], stage: 0, next: performance.now() + 900, anim: null, motes: null };
     const v0 = el.querySelector('.layers video[data-k="base"]');
     if (v0 && !reduce()) v0.play?.().then(() => v0.classList.add("on")).catch(() => v0.remove());
+    const lp = el.querySelector("video.lc-loop");
+    if (lp) { if (reduce()) lp.remove(); else lp.play?.().then(() => lp.classList.add("on")).catch(() => lp.remove()); }
     const cv = el.querySelector("canvas");
     if (cv) {
       const W = el.clientWidth || 210, H = el.clientHeight || 300, kind = el.dataset.mote;
@@ -284,6 +288,8 @@
     .lc-card .layers img.on { opacity: 1; }
     .lc-card .layers video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 0%; opacity: 0; transition: opacity .35s; pointer-events: none; }
     .lc-card .layers video.on { opacity: 1; }
+    .lc-card > video.lc-loop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 22%; opacity: 0; transition: opacity .6s; pointer-events: none; }
+    .lc-card > video.lc-loop.on { opacity: 1; }
     .lc-card .vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 70% at 50% 38%, transparent 55%, rgba(8,5,2,.55) 100%); }
     .lc-card .name { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 15% 9%; font: 700 17px/1.15 Georgia, serif; color: #fbeec4;
       background: linear-gradient(transparent, rgba(10,7,3,.94) 55%); text-shadow: 0 1px 2px #000; z-index: 3; }

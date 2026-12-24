@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.4";
+  const VERSION = "0.189.5";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -359,8 +359,10 @@
     if (!s) return `<div class="hr-wrap"><button type="button" data-hr-go="map">Continue</button></div>`;
     const img = s.art || castArt(s.who, s.mood);
     const fallback = castArt(s.who, null);
+    // v0.189.5: the Scarecrow King's questions play a lantern loop over his portrait.
+    const loop = e.id === "scarecrow" ? window.CornLeaderVideo?.road?.(SCARECROW_QS[e.q]?.key) || "" : "";
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel hr-road">
-      ${img ? `<img class="hr-road-face" src="${img}" alt="${esc(CAST[s.who]?.name || "")}" onerror="if(this.src.indexOf('${fallback}')<0)this.src='${fallback}';else this.remove()">` : ""}
+      ${loop ? `<video class="hr-road-face" src="${esc(loop)}" poster="${img}" autoplay muted loop playsinline aria-label="${esc(CAST[s.who]?.name || "")}"></video>` : img ? `<img class="hr-road-face" src="${img}" alt="${esc(CAST[s.who]?.name || "")}" onerror="if(this.src.indexOf('${fallback}')<0)this.src='${fallback}';else this.remove()">` : ""}
       <div class="hr-road-body"><div class="hr-road-kicker">On the road</div><h2>${esc(s.title)}</h2>
       <p>${esc(e.result || s.text)}</p>
       ${e.result ? `<div class="hr-opt"><button type="button" data-hr-go="map">Continue to the stop</button></div>`
@@ -3021,7 +3023,7 @@
     #hrOverlay .hr-oath-take button { padding: 10px 26px; font-weight: 700; }
     #hrOverlay .hr-preview { position: fixed; right: 18px; top: 18px; bottom: 18px; width: 320px; z-index: 31; display: flex; flex-direction: column;
       border: 1px solid #c99a3c; border-radius: 12px; background: #1d150b; box-shadow: 0 12px 40px #000c; overflow: hidden; }
-    #hrOverlay .hr-preview img { width: 100%; height: 210px; object-fit: cover; display: block; background: #000; flex: none; }
+    #hrOverlay .hr-preview img, #hrOverlay .hr-preview video { width: 100%; height: 210px; object-fit: cover; display: block; background: #000; flex: none; }
     #hrOverlay .hr-pv-body { padding: 10px 14px; overflow: auto; flex: 1; display: flex; flex-direction: column; gap: 7px; }
     #hrOverlay .hr-pv-body .hr-c-name { font: 700 19px Georgia, serif; color: #f6d77a; display: flex; justify-content: space-between; gap: 6px; }
     #hrOverlay .hr-pv-body .hr-c-cost { background: #2f6fb8; color: #fff; border-radius: 50%; min-width: 28px; height: 28px; display: inline-grid; place-items: center; font: 700 14px system-ui; }
@@ -3050,7 +3052,7 @@
     @media (min-width: 1000px) { #hrOverlay.hr-pv-open .hr-wrap { margin-right: 350px; } }
     @media (max-width: 999px) {
       #hrOverlay .hr-preview { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 64vh; }
-      #hrOverlay .hr-preview img { height: 120px; }
+      #hrOverlay .hr-preview img, #hrOverlay .hr-preview video { height: 120px; }
     }
     #hrOverlay .hr-ench { color: #f6d77a; }
     #hrOverlay .hr-deck { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -3320,7 +3322,7 @@
       : p.kind === "pick" && p.mode === "transform" ? `<div class="hr-pv-have">Mill swaps it for a random ${esc(run.faction)} card costing ${Math.min(7, costOf(p.id) + 1)}.</div>`
       : (p.kind === "pick" || p.kind === "view") && p.ench ? `<div class="hr-ench">✦ ${esc(enchantName(p.ench))}: ${esc(enchantText(p.ench))}</div>` : "";
     return `<section class="hr-preview" data-rar-card="${esc(p.id)}" aria-label="Selected card">
-      ${art ? `<img src="${esc(art)}" alt="">` : ""}
+      ${art ? (window.CornLeaderVideo?.card?.(p.id) ? `<video src="${esc(window.CornLeaderVideo.card(p.id))}" poster="${esc(art)}" autoplay muted loop playsinline></video>` : `<img src="${esc(art)}" alt="">`) : ""}
       <div class="hr-pv-body">
         <div class="hr-c-name"><span>${esc(c.name)}</span><span class="hr-c-cost">${esc(c.cost ?? 0)}</span></div>
         <div class="hr-c-type">${esc(c.faction)} ${esc(c.type)}${isSaga(c) ? " · Saga" : ""}${window.CornRarity ? ` · <span class="rar-label ${window.CornRarity.of(p.id)}">${esc(window.CornRarity.name(p.id))}</span>` : ""}</div>

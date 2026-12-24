@@ -26,6 +26,12 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.5 — Living Legendary cards and the Scarecrow's lantern
+
+- **All 23 Legendary cards now move.** Each painting is a gentle looping Midjourney Animate clip that fades in over the still: flames churn, storms roll, banners stir, the World Tree's heart pulses. They play wherever a Legendary card is shown large: the deckbuilder's card panel and Harvest Run's card preview. Each clip is a small WebM (330–400 KB, 8.1 MB for all 23), loaded only when that card is shown. The three test cards from v0.186.11 now use the same clips.
+- **The Scarecrow King's lantern.** Each of his three road questions plays its own loop over his portrait: he tilts his head as he asks, lifts his lantern toward you, or the corn sways around him.
+- As with the Leader clips, nothing plays for players who ask their system for reduced motion, and ?leadervideo=off turns all of them off.
+
 ## v0.189.4 — The spreading blight
 
 - **The blight spreads toward you.** Each step you take on the map, fight and Elite stops ahead turn blighted, starting from the boss end: 1 stop a step in Act 1, 2 after that. Blighted stops get a grey node with a crawling green ring and a "Blighted" label, and the map says when the blight spreads.
