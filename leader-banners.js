@@ -287,7 +287,8 @@
     const cls = ["lb-banner", SIDE[seat], active ? "active" : "", out ? "out" : band === "low" ? "low" : "", hit ? "hit" : ""].filter(Boolean).join(" ");
     const name = leader?.name || seat;
     const [short, ...rest] = String(name).split(/,\s*/);
-    const title = out ? "Knocked out" : rest.join(", ") || `${state.players?.[seat]?.faction || ""} Leader`;
+    // v0.188.0: a Harvest Run boss shows its mood ("☾ Dormant", "↯ Fleeing") where a Leader shows its title.
+    const title = out ? "Knocked out" : leader?.hrMood || rest.join(", ") || `${state.players?.[seat]?.faction || ""} Leader`;
     const img = portraitUrl(leader);
     const faction = leader?.faction || state.players?.[seat]?.faction || "";
     const emb = window.CornEmblem?.svg(faction) || "";

@@ -1,4 +1,4 @@
-// v0.187.3 — Watch a Saga from the deckbuilder. The user (2026-12-24): "Should be able to preview saga
+// v0.187.5 — Watch a Saga from the deckbuilder. The user (2026-12-24): "Should be able to preview saga
 // cards from deckbuilder."
 //
 // A Saga card's preview gets a "Watch it on the board" button. It opens a small window running the game

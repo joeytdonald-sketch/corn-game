@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.187.5";
+  const VERSION = "0.188.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -218,12 +218,15 @@
   const BOSSES = {
     scarecrow: { name: "The Scarecrow King", attack: 3, health: 18, move: 1, range: 1,
       twist: "Every 2 turns a Strawman (1/2) rises on each Forest and Plains tile next to him.",
+      mood: "Hit him for 6 or more in one turn and he flees up to 5 hexes into the corn, Cloaked for a turn.",
       phase2: "Below half Health he sets the field alight: 3 tiles near him catch fire each turn." },
     bell: { name: "The Drowned Bell", attack: 2, health: 22, move: 1, range: 2,
       twist: "Every 3 turns it tolls and floods the ring of tiles 2 hexes around it.",
+      mood: "A turn it goes unhit, the tide rises one ring from the edge and it heals 1. Hit it for 5 or more in one turn and it rings, Stunning your Units next to it.",
       phase2: "Below half Health the deep tolls every turn: your Units on Water or Flood take 1." },
     tyrant: { name: "The Ash Tyrant", attack: 4, health: 22, move: 2, range: 1,
       twist: "Fire follows him: at the end of his turns, his tile and the tiles around him catch fire.",
+      mood: "When he kills a Unit he stops to gloat and doesn't move on his next turn.",
       phase2: "Below half Health, cinders fall: up to 3 of your Units take 2 at the start of his turns." },
     mother: { name: "The Harvest Mother", attack: 3, health: 28, move: 1, range: 2,
       twist: "She wears a faction's mask for 2 turns at a time: Daemon fire, Nereid flood, Humanum shields, Sylph gales, Duneborn sand, Elphin growth.",
@@ -1047,10 +1050,12 @@
       Object.assign(std, { name: b.name, attack: b.attack, move: b.move, remainingAP: b.move, range: b.range, keywords: {}, rlBoss: hr.boss, hrArt: ART(`hr_boss_${hr.boss}`) });
       std.health = std.maxHealth = bossScaled(b.health);
       if (hr.boss === "mother") try { window.CornSagaBoard?.preloadMasks?.(std.hrArt); } catch {}
-      // Bosses start at the front of their zone, not its far tip.
-      const front = zoneEntryCells("P2").filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0]
-        || p2ZoneCells().filter(freeCell).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
-      if (front) std.pos = { ...front };
+      // v0.188.0: a boss is a force of nature, not an army: it starts in the middle of the board and
+      // stands Dormant (no move, no attack) until its 3rd turn or until something hits it, so you can set up.
+      const mid = mainBoardCells().filter((h) => freeCell(h) || (h.q === std.pos.q && h.r === std.pos.r)).sort((a, c) => distance(a, CENTRE) - distance(c, CENTRE))[0];
+      if (mid) std.pos = { q: mid.q, r: mid.r };
+      std.hrAttack = std.attack; std.attack = 0; std.remainingAP = 0;
+      hr.mood = "dormant"; state.hrBossHit = 0; std.hrMood = "☾ Dormant";
     }
     const cap = 2 + hr.act;
     const unitIds = enemyUnitIds(hr.enemy, cap);
@@ -1317,6 +1322,7 @@
       log(`${def.name} enters a second phase! ${def.phase2}`);
       setMessage(`${def.name}: second phase. ${def.phase2}`);
     }
+    bossMoodTurn(hr, boss, t);
     if (hr.boss === "scarecrow") {
       if (t % 2 === 0) {
         const spots = neighbors(boss.pos).filter((h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)));
@@ -1340,7 +1346,7 @@
       }
     }
     if (hr.boss === "tyrant" && hr.phase === 2) hitRandom(myUnits(true), 3, 2, "falling cinders", r);
-    if (hr.boss === "mother") {
+    if (hr.boss === "mother" && hr.mood !== "dormant") {
       // v0.186.5: she announces her Mask at the start of every turn: a banner, the Mask rising over her
       // and an effect on each tile and Unit it touched, with its own sound (saga-board.js "mask").
       const before = maskSnapshot();
@@ -1358,7 +1364,12 @@
           const from = MASKS.indexOf(hr.mask);
           i = [1, 2, 3, 4, 5, 6].map((k) => (from + k) % MASKS.length).find((j) => !seen.includes(MASKS[j]));
           turns = 1; turnOf = 1;
-        } else { i = Math.floor((t - 1) / 2) % MASKS.length; turnOf = ((t - 1) % 2) + 1; }
+        } else {
+          // Her Masks count from the turn she wakes (v0.188.0: she opens Dormant).
+          if (hr.awakeAt == null) hr.awakeAt = t;
+          const tm = t - hr.awakeAt;
+          i = Math.floor(tm / 2) % MASKS.length; turnOf = (tm % 2) + 1;
+        }
         hr.mask = MASKS[i]; masks = [hr.mask];
         if (!seen.includes(hr.mask)) seen.push(hr.mask);
         next = hr.phase === 2 ? (unseen()[0] || "All six") : MASKS[(i + 1) % MASKS.length];
@@ -1367,7 +1378,98 @@
         wearMask(hr.mask, boss, false, r);
       }
       announceMask(masks, boss, before, { turnOf, turns, next, all: hr.mask === "All six" });
+      boss.hrMood = moodLabel(hr);
     }
+  }
+  // ---- boss moods (v0.188.0) -------------------------------------------------------------------
+  // A mood is a plain rule on the boss's card and banner, changed by what you do to it.
+  const MOODS = {
+    dormant: { icon: "☾", name: "Dormant", text: "Rooted and still: it neither moves nor attacks until its 3rd turn, or until something hits it." },
+    watchful: { icon: "👁", name: "Watchful", text: "Hit him for 6 or more in one turn and he flees: up to 5 hexes into the corn, Cloaked for a turn." },
+    fleeing: { icon: "↯", name: "Fleeing", text: "He sank into the corn and ran. Cloaked until his next turn." },
+    tolling: { icon: "🔔", name: "Tolling", text: "Strike it every turn: a turn it goes unhit, the tide rises one ring and it heals 1. Hit it for 5 or more in one turn and it rings, Stunning your Units next to it." },
+    silent: { icon: "…", name: "Silent", text: "Nobody struck it. The tide rises one ring and it heals 1." },
+    ringing: { icon: "⟡", name: "Ringing", text: "Struck hard, it rang: your Units next to it are Stunned." },
+    proud: { icon: "♛", name: "Proud", text: "He advances. When he kills a Unit he stops to gloat and doesn't move on his next turn." },
+    gloating: { icon: "☠", name: "Gloating", text: "He stands over his kill and doesn't move this turn." }
+  };
+  const MOOD_REST = { scarecrow: "watchful", bell: "tolling", tyrant: "proud" };
+  function moodLabel(hr) {
+    if (!hr) return "";
+    if (hr.boss === "mother" && hr.mood !== "dormant") return hr.mask === "All six" ? "🎭 All six Masks" : hr.mask ? `🎭 ${MASK_INFO[hr.mask]?.name || hr.mask}` : "";
+    const m = MOODS[hr.mood];
+    return m ? `${m.icon} ${m.name}` : "";
+  }
+  function setMood(hr, boss, mood, why) {
+    if (hr.mood === mood) return;
+    hr.mood = mood;
+    boss.hrMood = moodLabel(hr);
+    const m = MOODS[mood];
+    if (m && why !== false) { log(`${boss.name} is ${m.name}: ${m.text}`); try { setMessage(`${boss.name}: ${m.name}. ${m.text}`); } catch {} }
+  }
+  function wakeBoss(boss, why) {
+    const hr = fightCfg();
+    if (!hr || hr.mood !== "dormant") return;
+    boss.attack = boss.hrAttack ?? BOSSES[hr.boss]?.attack ?? boss.attack;
+    log(`${boss.name} wakes${why ? ` ${why}` : ""}.`);
+    setMood(hr, boss, MOOD_REST[hr.boss] || "awake");
+    if (hr.boss === "mother") boss.hrMood = moodLabel(hr);
+  }
+  function bossFlees(boss) {
+    const foes = myUnits(true);
+    const near = (h) => (foes.length ? Math.min(...foes.map((u) => distance(u.pos, h))) : 9);
+    // Up to 5 steps over open ground; corn (Forest and Plains) is where he hides.
+    const seen = new Map([[`${boss.pos.q},${boss.pos.r}`, { ...boss.pos }]]);
+    let edge = [boss.pos];
+    for (let step = 0; step < 5; step++) {
+      const next = [];
+      for (const h of edge) for (const n of neighbors(h)) {
+        const k = `${n.q},${n.r}`;
+        if (seen.has(k) || !freeCell(n)) continue;
+        seen.set(k, n); next.push(n);
+      }
+      edge = next;
+    }
+    const corn = (h) => [Terrain.FOREST, Terrain.PLAINS].includes(terrainAt(h)) ? 1.5 : 0;
+    const best = [...seen.values()].sort((a, b) => near(b) + corn(b) - (near(a) + corn(a)))[0];
+    if (best && (best.q !== boss.pos.q || best.r !== boss.pos.r)) { log(`${boss.name} flees to (${best.q},${best.r}).`); boss.pos = { q: best.q, r: best.r }; }
+    boss.keywords = { ...(boss.keywords || {}), Cloak: 1 };
+    boss.hrCloaked = true;
+    boss.remainingAP = 0;
+  }
+  function tideRises(hr, boss) {
+    const max = hr.radius || 4;
+    hr.tide = Math.max(2, (hr.tide ?? max + 1) - 1);
+    let n = 0;
+    for (const h of ring(CENTRE, hr.tide)) if (![Terrain.MOUNTAIN, Terrain.WATER, Terrain.FLOOD].includes(terrainAt(h)) && flood(h)) n++;
+    if (boss.health < boss.maxHealth) { boss.health += 1; }
+    log(`The tide rises: ${plural(n, "tile")} flood ${hr.tide} hexes from the centre, and ${boss.name} heals 1.`);
+  }
+  function bossMoodTurn(hr, boss, t) {
+    const hit = Number(state.hrBossHit) || 0;
+    if (boss.hrCloaked) { if (boss.keywords) delete boss.keywords.Cloak; boss.hrCloaked = false; }
+    if (hr.mood === "dormant") {
+      if (t >= 3 && !hit) { wakeBoss(boss, "and rises"); boss.hrMood = moodLabel(hr); return; } // the waking turn only wakes it
+      if (!hit) { boss.remainingAP = 0; return; }
+      wakeBoss(boss, "");
+    }
+    if (hr.boss === "scarecrow") {
+      if (hit >= 6) { setMood(hr, boss, "fleeing"); bossFlees(boss); }
+      else setMood(hr, boss, "watchful", hr.mood === "fleeing" ? undefined : false);
+    }
+    if (hr.boss === "bell") {
+      if (hit >= 5) {
+        setMood(hr, boss, "ringing");
+        for (const u of myUnits(true).filter((x) => distance(x.pos, boss.pos) <= 1)) applyStatus(u, "Stun", 0, 1);
+      } else if (hit === 0) { setMood(hr, boss, "silent"); tideRises(hr, boss); }
+      else setMood(hr, boss, "tolling", false);
+    }
+    if (hr.boss === "tyrant") {
+      if (state.hrBossKill) { setMood(hr, boss, "gloating"); boss.remainingAP = 0; }
+      else setMood(hr, boss, "proud", hr.mood === "gloating" ? undefined : false);
+      state.hrBossKill = false;
+    }
+    boss.hrMood = moodLabel(hr);
   }
   function bossEndTurn() {
     const hr = fightCfg();
@@ -1383,6 +1485,7 @@
   const baseStartTurn = startTurn;
   startTurn = function (playerId) {
     let hr = live();
+    if (hr && playerId === "P1") state.hrBossHit = 0;
     if (hr && playerId === "P1") {
       const taken = Number(state.players.P1.turnsTaken) || 0;
       if (hr.objective === "heartland" && taken >= hr.turns) { winFight(`The Heartland held for ${hr.turns} turns. Victory!`); return; }
@@ -1433,6 +1536,13 @@
     if (target?.rlStandard && hr && hr.objective !== "rout") return baseDealDamage.call(this, source, target, 0, sourceText);
     const was = target?.health;
     const out = baseDealDamage.apply(this, arguments);
+    try {
+      if (hr && !trial() && target && was > 0) {
+        const lost = Math.max(0, was - Math.max(0, target.health || 0));
+        if (target.rlBoss && lost > 0) { state.hrBossHit = (Number(state.hrBossHit) || 0) + lost; if (hr.mood === "dormant") wakeBoss(target, "with a roar"); }
+        if (source?.rlBoss && target.owner !== "P2" && target.health <= 0) state.hrBossKill = true;
+      }
+    } catch {}
     // v0.186.8 run highlights for the end screen: damage dealt, the biggest hit, kills, Health lost
     try {
       if (hr && run && !trial() && target && amount > 0) {
@@ -1533,8 +1643,10 @@
         mask = info ? `Now wearing the ${info.name} (turn ${hr.maskTurnOf || ((t - 1) % 2) + 1} of ${hr.maskTurns || 2}): ${info.does}. Next: ${nx === "All six" ? "all six Masks at once" : MASK_INFO[nx].name}.`
           : "Now wearing all six Masks.";
       }
+      const md = MOODS[hr.mood];
+      if (md && (hr.boss !== "mother" || hr.mood === "dormant")) mask = `${md.icon} ${md.name}: ${md.text}`;
       return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
-        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.phase2}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
+        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
     }
     if (unit.rlStandard) {
       const safe = hr.objective !== "rout";
@@ -3124,7 +3236,7 @@
   function bossSlide(boss, title) {
     const b = BOSSES[boss];
     return { art: ART(`hr_boss_${boss}`), portrait: true, title: title || b.name,
-      text: `${b.twist} ${b.phase2}`, tip: BOSS_TIPS[boss] };
+      text: `It waits in the middle of the field, Dormant until its 3rd turn or until you strike it. ${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, tip: BOSS_TIPS[boss] };
   }
   function storySlides() {
     const st = run.story;

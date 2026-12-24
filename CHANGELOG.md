@@ -26,6 +26,16 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.0: Harvest Run bosses are a force of nature, with moods
+- Every boss now starts in the middle of the board, not in an enemy zone, and opens **Dormant**: it neither moves nor attacks until its 3rd turn, or until something hits it. You get your build-up, and striking first is your choice.
+- **Moods:** each boss has a mood, shown where a Leader's title goes on its banner and on its card, which changes with what you do to it:
+  - Scarecrow King, **Watchful**: hit him for 6+ in one turn and he is **Fleeing**: he runs up to 5 hexes into the corn (Forest and Plains) away from your Units and is Cloaked until his next turn. Surround him first.
+  - Drowned Bell, **Tolling**: a turn nobody hits it, it goes **Silent**: the tide rises one ring in from the edge of the board and it heals 1. Hit it for 5+ in one turn and it is **Ringing**: your Units next to it are Stunned.
+  - Ash Tyrant, **Proud**: when he kills a Unit he is **Gloating** and doesn't move on his next turn: your opening.
+  - Harvest Mother: her Mask is her mood; her Mask order now counts from the turn she wakes, so she still opens with Fire.
+- Boss slides on the map say where the boss waits and what sets off its mood.
+- Plan for the next steps, with the neutral Harvest card list for approval: docs/harvest_run_plan_2026-12-24.md.
+
 ## v0.187.5: watch a Saga from the deckbuilder; the rarity ladder
 - Deckbuilder: a Saga card's panel has "▶ Watch it on the board". It opens a window with a small staged board where the card's Leader casts it, with the Saga's full board effect and close-up (even if motion or spell close-ups are off in Settings; those stay off in your games). Replay plays it again; Close or Esc shuts it. All 11 Sagas.
 - Hovering a rarity name (the deckbuilder's card panel, Harvest Run cards, the board's side panel) or a card frame's gem or crest shows the rarity ladder: Legendary, Fabled, Renowned, Common from rarest down, with the card's own tier marked and how many cards hold each (23, 60, 113, 179).
