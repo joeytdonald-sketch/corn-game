@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.7";
+  const VERSION = "0.186.8";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -196,7 +196,7 @@
           // the formation line: a golden chain from shield to shield
           const lock = easeOut(seg(t, 150, 650));
           if (lock > 0 && pts.length > 1) {
-            g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+            g.globalCompositeOperation = "lighter"; g.lineCap = "butt"; g.lineJoin = "miter";
             for (const [w, c] of [[R * .28, "rgba(255,190,60,.35)"], [R * .1, "rgba(255,230,140,.85)"], [R * .035, "rgba(255,255,240,1)"]]) {
               g.globalAlpha = fade; g.strokeStyle = c; g.lineWidth = w; g.beginPath();
               const n = (pts.length - 1) * lock;
@@ -213,7 +213,7 @@
             for (let s = 1; s <= n; s++) {
               const x = lerp(a.x, b.x, s / n), y = lerp(a.y, b.y, s / n), on = ahead * (1 - seg(t, FORM + s * STEP - 80, FORM + s * STEP + 120));
               if (on <= 0) continue;
-              g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = on * fade * (.55 + .45 * Math.sin(t / 90 - s)); g.strokeStyle = "#ffd870"; g.lineWidth = R * .12; g.lineCap = "round"; g.lineJoin = "round"; g.shadowColor = "#ffb030"; g.shadowBlur = 10;
+              g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = on * fade * (.55 + .45 * Math.sin(t / 90 - s)); g.strokeStyle = "#ffd870"; g.lineWidth = R * .12; g.lineCap = "butt"; g.lineJoin = "miter"; g.shadowColor = "#ffb030"; g.shadowBlur = 10;
               g.beginPath(); g.moveTo(-R * .25, -R * .35); g.lineTo(R * .15, 0); g.lineTo(-R * .25, R * .35); g.stroke(); g.restore(); g.shadowBlur = 0;
             }
           }
@@ -400,7 +400,7 @@
           // the fire line round the shape
           if (pts.length > 1) {
             const n = pts.length, prog = seg(t, 260, TRACE) * n;
-            g.lineCap = "round"; g.lineJoin = "round"; g.globalCompositeOperation = "lighter";
+            g.lineCap = "butt"; g.lineJoin = "miter"; g.globalCompositeOperation = "lighter";
             for (const [w, c] of [[R * .35, "rgba(255,90,20,.35)"], [R * .14, "rgba(255,170,50,.9)"], [R * .05, "rgba(255,245,200,1)"]]) {
               g.globalAlpha = fade; g.strokeStyle = c; g.lineWidth = w; g.shadowColor = "#ff5a10"; g.shadowBlur = 16; g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
               for (let i = 0; i < Math.min(n, Math.ceil(prog)); i++) { const a = pts[i], b = pts[(i + 1) % n], f = Math.min(1, prog - i); g.lineTo(lerp(a.x, b.x, f), lerp(a.y, b.y, f)); }
@@ -445,7 +445,7 @@
           g.globalAlpha = 1;
           // flickers in the cloud before the strike
           if (t > 300 && t < STRIKE && Math.sin(t / 37) > .93) { g.fillStyle = "rgba(200,190,255,.18)"; g.fillRect(0, 0, innerWidth, innerHeight * .35); }
-          g.globalCompositeOperation = "lighter"; g.lineCap = "round"; g.lineJoin = "round";
+          g.globalCompositeOperation = "lighter"; g.lineCap = "butt"; g.lineJoin = "miter";
           bolts.forEach((b, i) => {
             const p = seg(t, b.at, b.at + 380); if (p <= 0 || p >= 1) return;
             const e = at(b.u.pos); if (!e) return;
@@ -1055,8 +1055,7 @@
       const motes = Array.from({ length: 18 }, () => ({ a: rnd(0, TAU), d: rnd(.3, 1.1), s: rnd(.04, .09), dl: rnd(0, 400) }));
       // v0.186.6: the Harvest Run info panel sits over her corner of the board and hid the Mask
       // coming down onto her; it fades out while the Mask plays.
-      if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud{transition:opacity .25s}body.saga-mask-on #hrHud{opacity:0!important;pointer-events:none}</style>');
-      document.body.classList.add("saga-mask-on");
+      hideHud();
       const cut = { masks, main, all, art: ev.art, name: all ? "All six Masks" : String(ev.title || "").replace(/^The Harvest Mother wears the /, ""), what: all ? ev.what || "" : ev.what || "", parts: burst(masks, all ? 14 : 70) };
       motherArt(ev.art); masks.forEach(paintedMask);
       let skip = 0;
@@ -1162,6 +1161,166 @@
       };
     }
   });
+  // ---- v0.186.8 her defeat: the Mask cracks, but holds ----
+  // The user (2026-12-24): "When you beat her the mask should crack but not fully come off to reveal identity.
+  // Make a big deal like you won." Her painting fills the screen; three blows crack the Mask, light leaks
+  // through the cracks, a shard breaks away (only light behind it, never her face), then "VICTORY".
+  const CRACKS = [700, 1300, 1900], BREAK2 = 2650, FALLS = 3050, VIC = 3850, CRACK_MS = 6300;
+  // a crack: branches that wander out from a point on the Mask, in face units (the face is 2 wide, eyes at 0,0)
+  function crackPaths(ox, oy, n) {
+    const out = [];
+    for (let b = 0; b < n; b++) {
+      let x = ox, y = oy, an = b / n * TAU + rnd(-.4, .4); const pts = [[x, y]];
+      for (let i = 0; i < 7; i++) {
+        an += rnd(-.9, .9); const st = rnd(.06, .15); x += Math.cos(an) * st; y += Math.sin(an) * st;
+        if (((x) / .92) ** 2 + ((y - .25) / 1.25) ** 2 > 1) break;
+        pts.push([x, y]);
+        if (Math.random() < .25 && out.length < 40) { const sub = [[x, y]]; let sx = x, sy = y, sa = an + rnd(-1.2, 1.2); for (let j = 0; j < 3; j++) { sx += Math.cos(sa) * .08; sy += Math.sin(sa) * .08; sub.push([sx, sy]); } out.push({ pts: sub, w: .5 }); }
+      }
+      out.push({ pts, w: 1 });
+    }
+    return out;
+  }
+  const SHARD = [[.1, -.3], [.62, -.42], [.8, .18], [.5, .58], [.16, .34], [.22, .02]];
+  function drawCrack(g, t, cx) {
+    const W = innerWidth, H = innerHeight, { masks, main } = cx, top = masks[masks.length - 1];
+    const vis = seg(t, 0, 300) * (1 - seg(t, CRACK_MS - 500, CRACK_MS));
+    if (vis <= 0) return;
+    const hitAt = [...CRACKS, BREAK2].filter((c) => t >= c).pop();
+    const sh = hitAt != null ? 1 - seg(t, hitAt, hitAt + (hitAt === BREAK2 ? 600 : 300)) : 0;
+    g.save();
+    if (sh > 0 && sh < 1) g.translate(rnd(-1, 1) * (hitAt === BREAK2 ? 22 : 9) * sh, rnd(-1, 1) * (hitAt === BREAK2 ? 16 : 7) * sh);
+    g.globalAlpha = .94 * vis; g.fillStyle = "#040305"; g.fillRect(-30, -30, W + 60, H + 60);
+    const port = W < H * 1.05, fx = W / 2, fy = H * (port ? .3 : .36);
+    // the camera pushes in on her face as it cracks
+    const push = 1 + .25 * easeOut(seg(t, 0, BREAK2)) + .06 * (1 - seg(t, BREAK2, BREAK2 + 500)) * seg(t, BREAK2 - 1, BREAK2);
+    const faceW = (port ? Math.min(W * .26, H * .12) : Math.min(H * .16, W * .13)) * push, s = faceW * .62;
+    const img = motherArt(cx.art);
+    const glowA = .35 + .5 * seg(t, BREAK2, BREAK2 + 200) * (1 - .6 * seg(t, BREAK2 + 200, BREAK2 + 1600));
+    radial(g, fx, fy, Math.max(W, H) * .6, [[0, `rgba(${main.rgb},${glowA * vis})`], [1, "rgba(4,3,5,0)"]]);
+    if (img) {
+      const Dw = faceW / FACE.w, Dh = Dw * img.naturalHeight / img.naturalWidth;
+      g.globalAlpha = vis; g.drawImage(img, fx - FACE.x * Dw, fy - FACE.y * Dh, Dw, Dh);
+      // the edges fall away into the dark
+      const vg = g.createRadialGradient(fx, fy + H * .1, Math.min(W, H) * .25, fx, fy + H * .1, Math.max(W, H) * .65);
+      vg.addColorStop(0, "rgba(4,3,5,0)"); vg.addColorStop(1, "rgba(4,3,5,.96)"); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    }
+    // her Mask(s), then the cracks over the top one
+    masks.forEach((m, i) => paintMask(g, m, fx + (masks.length > 1 ? (i - 2.5) * s * .05 : 0), fy, s * (masks.length > 1 ? .98 + i * .004 : 1), vis, t));
+    const done = CRACKS.filter((c) => t >= c).length + (t >= BREAK2 ? 1 : 0);
+    const leak = seg(t, CRACKS[0], BREAK2) * .6 + seg(t, BREAK2, BREAK2 + 300) * .4;
+    g.save(); g.translate(fx, fy); g.scale(s, s); g.lineCap = "butt"; g.lineJoin = "miter";
+    for (let k = 0; k < Math.min(done, cx.cracks.length); k++) {
+      const grow = easeOut(seg(t, k < 3 ? CRACKS[k] : BREAK2, (k < 3 ? CRACKS[k] : BREAK2) + 160));
+      for (const c of cx.cracks[k]) {
+        const n = Math.max(2, Math.ceil(c.pts.length * grow)); if (c.pts.length < 2) continue;
+        const path = () => { g.beginPath(); g.moveTo(c.pts[0][0], c.pts[0][1]); for (let i = 1; i < Math.min(n, c.pts.length); i++) g.lineTo(c.pts[i][0], c.pts[i][1]); };
+        g.globalAlpha = .9 * vis; g.strokeStyle = "rgba(8,4,2,1)"; g.lineWidth = .06 * c.w; path(); g.stroke();
+        g.globalCompositeOperation = "lighter"; g.globalAlpha = vis * (.35 + .65 * leak); g.strokeStyle = "rgba(255,236,170,1)"; g.lineWidth = (.025 + .012 * leak) * c.w; g.shadowColor = "rgba(255,220,140,1)"; g.shadowBlur = s * .18 * (.4 + leak); path(); g.stroke();
+        g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
+      }
+    }
+    // the shard: behind it only light, never her face
+    if (t >= BREAK2) {
+      g.beginPath(); SHARD.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+      g.globalAlpha = vis; g.fillStyle = "#0a0604"; g.fill();
+      const inner = g.createRadialGradient(.45, .1, 0, .45, .1, .55); inner.addColorStop(0, `rgba(255,250,225,${.95 * vis})`); inner.addColorStop(.5, `rgba(255,210,120,${.6 * vis})`); inner.addColorStop(1, "rgba(120,70,20,0)");
+      g.globalCompositeOperation = "lighter"; g.fillStyle = inner; g.fill(); g.globalCompositeOperation = "source-over";
+    }
+    g.restore();
+    // her eyes dim with each blow, and go out when the shard breaks
+    const eye = vis * (1 - .25 * Math.min(3, CRACKS.filter((c) => t >= c).length)) * (1 - seg(t, BREAK2, BREAK2 + 500));
+    if (eye > 0) { g.globalCompositeOperation = "lighter"; for (const sx of [-1, 1]) radial(g, fx + sx * eyeGap(top, s), fy, s * .4, [[0, `rgba(255,255,240,${.85 * eye})`], [.35, `rgba(${main.rgb},${.7 * eye})`], [1, `rgba(${main.rgb},0)`]]); g.globalCompositeOperation = "source-over"; }
+    // the shard falls away, turning; chips fly off each blow
+    if (t >= BREAK2) {
+      const q = (t - BREAK2) / 1000, dx = s * (.55 * q + .1), dy = s * (2.6 * q * q + .2 * q), rot = q * 1.6;
+      g.save(); g.translate(fx + dx + s * .45, fy + dy + s * .1); g.rotate(rot); g.translate(-(fx + s * .45), -(fy + s * .1));
+      g.beginPath(); SHARD.forEach(([x, y], i) => (i ? g.lineTo(fx + x * s, fy + y * s) : g.moveTo(fx + x * s, fy + y * s))); g.closePath(); g.clip();
+      paintMask(g, top, fx, fy, s, vis * (1 - seg(q, 1.2, 1.8)), t); g.restore();
+    }
+    for (const b of cx.chips) {
+      const lt = t - b.at; if (lt <= 0 || lt > 900) continue;
+      const q = lt / 900, x = fx + (b.ox + b.vx * q) * s, y = fy + (b.oy + b.vy * q + 1.4 * q * q) * s;
+      g.save(); g.translate(x, y); g.rotate(b.r + q * 5); g.globalAlpha = (1 - q) * vis; g.fillStyle = b.col;
+      g.beginPath(); g.moveTo(-b.z * s, -b.z * s * .6); g.lineTo(b.z * s, -b.z * s * .2); g.lineTo(0, b.z * s * .8); g.closePath(); g.fill(); g.restore();
+    }
+    // the break: a flash and light pouring out
+    const f = seg(t, BREAK2, BREAK2 + 320);
+    if (f > 0 && f < 1) { g.globalAlpha = .9 * (1 - f) * vis; g.fillStyle = "#fffbea"; g.fillRect(-30, -30, W + 60, H + 60); g.globalAlpha = 1; }
+    for (let j = 0; j < 3; j++) { const rq = seg(t, BREAK2 + j * 130, BREAK2 + 900 + j * 130); if (rq > 0 && rq < 1) ring(g, fx, fy, s * (1 + 11 * easeOut(rq)), s * .16 * (1 - rq), "#ffe7a8", (1 - rq) * .6 * vis, .8); }
+    if (t >= BREAK2) {
+      g.globalCompositeOperation = "lighter";
+      for (const r of cx.rays) { const a = seg(t, BREAK2, BREAK2 + 250) * (1 - seg(t, BREAK2 + 900, BREAK2 + 2400)) * vis * r.a; if (a <= 0) continue;
+        const L = Math.max(W, H) * r.l, gr = g.createLinearGradient(fx + s * .45, fy, fx + s * .45 + Math.cos(r.an) * L, fy + Math.sin(r.an) * L);
+        gr.addColorStop(0, `rgba(255,240,190,${a})`); gr.addColorStop(1, "rgba(255,200,100,0)"); g.fillStyle = gr;
+        g.beginPath(); g.moveTo(fx + s * .45, fy + s * .08); g.lineTo(fx + s * .45 + Math.cos(r.an - r.w) * L, fy + Math.sin(r.an - r.w) * L); g.lineTo(fx + s * .45 + Math.cos(r.an + r.w) * L, fy + Math.sin(r.an + r.w) * L); g.closePath(); g.fill(); }
+      g.globalCompositeOperation = "source-over";
+    }
+    // kernels and the six factions' bits rain down for the victory
+    if (t >= VIC) {
+      for (const k of cx.confetti) { const lt = t - VIC - k.dl; if (lt <= 0) continue; const q = lt / 2400; if (q > 1) continue;
+        const x = k.x * W + Math.sin(q * 7 + k.ph) * 24, y = -20 + q * (H + 60) * k.sp;
+        g.save(); g.translate(x, y); g.rotate(k.r + q * k.vr); g.globalAlpha = vis * (1 - seg(q, .8, 1)); g.fillStyle = k.col;
+        g.beginPath(); g.ellipse(0, 0, k.z * .55, k.z, 0, 0, TAU); g.fill(); g.restore(); }
+    }
+    // the words
+    const big = Math.round(Math.min(port ? W / 7 : W / 9, H / 6.5, 120)), ty = H * (port ? .7 : .74);
+    g.textAlign = "center";
+    const fa = seg(t, FALLS, FALLS + 300) * vis;
+    if (fa > 0) {
+      const band = g.createLinearGradient(0, ty - big * 1.5, 0, ty + big * 1.1);
+      band.addColorStop(0, "rgba(4,3,5,0)"); band.addColorStop(.3, "rgba(4,3,5,.72)"); band.addColorStop(.8, "rgba(4,3,5,.72)"); band.addColorStop(1, "rgba(4,3,5,0)");
+      g.globalAlpha = fa; g.fillStyle = band; g.fillRect(0, ty - big * 1.5, W, big * 2.6);
+      g.globalAlpha = fa * (1 - .35 * seg(t, VIC, VIC + 300)); g.font = `700 ${Math.round(big * .26)}px system-ui, sans-serif`; g.fillStyle = "#f0e2c4";
+      g.fillText("THE HARVEST MOTHER FALLS", W / 2, ty - big * .95, W * .92);
+      g.font = `italic 500 ${Math.round(big * .19)}px Georgia, serif`; g.fillStyle = "rgba(240,226,196,.78)";
+      g.fillText("Her Mask cracked, but it held. No one has seen what lies beneath.", W / 2, ty + big * .62, W * .92);
+    }
+    const va = seg(t, VIC, VIC + 220) * vis;
+    if (va > 0) {
+      const sc = 1 + .9 * (1 - easeOut(seg(t, VIC, VIC + 260)));
+      g.save(); g.translate(W / 2, ty); g.scale(sc, sc); g.globalAlpha = va; g.font = `900 ${big}px Georgia, serif`; g.textBaseline = "middle";
+      const gr = g.createLinearGradient(0, -big * .5, 0, big * .5); gr.addColorStop(0, "#fff6c8"); gr.addColorStop(.5, "#f5c84a"); gr.addColorStop(1, "#b07818");
+      g.lineWidth = 8; g.strokeStyle = "rgba(20,10,2,.92)"; g.shadowColor = "rgba(255,210,100,.9)"; g.shadowBlur = 40;
+      g.strokeText("VICTORY", 0, 0, W * .9); g.fillStyle = gr; g.fillText("VICTORY", 0, 0, W * .9); g.restore();
+      g.textBaseline = "alphabetic";
+    }
+    if (t > 900 && t < VIC) { g.globalAlpha = .5 * vis; g.font = "500 12px system-ui, sans-serif"; g.fillStyle = "#e8dcc0"; g.fillText("Click to skip", W / 2, H - 18); }
+    g.globalAlpha = 1; g.restore();
+  }
+  function hideHud() {
+    if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud{transition:opacity .25s}body.saga-mask-on #hrHud{opacity:0!important;pointer-events:none}</style>');
+    document.body.classList.add("saga-mask-on");
+  }
+  Object.assign(BUILD, {
+    crack(ev) {
+      const masks = (ev.masks || []).filter((m) => MASK_LOOK[m]);
+      if (!masks.length) masks.push("Daemons");
+      const main = MASK_LOOK[masks[masks.length - 1]];
+      const sounds = [[0, "mask_groan", 1], ...CRACKS.map((c) => [c, "mask_crack", 1]), [BREAK2, "mask_shatter", 1], [VIC - 60, "hr_victory", 1]];
+      if (!motionOn()) { for (const [ms, n, v] of sounds) if (n === "hr_victory" || n === "mask_shatter") sound(n, n === "hr_victory" ? .5 : 0, v); return null; }
+      const pts = [[-.38, -.55], [.42, .55], [.05, .2]];
+      const cx = {
+        masks, main, art: ev.art,
+        cracks: [...pts.map(([x, y], i) => crackPaths(x, y, 4 + i)), crackPaths(.35, .05, 7)],
+        chips: [...CRACKS, BREAK2].flatMap((at, k) => Array.from({ length: k === 3 ? 22 : 7 }, () => ({ at: at + rnd(0, 60), ox: (pts[k] || [.4, .1])[0], oy: (pts[k] || [.4, .1])[1], vx: rnd(-1.2, 1.2), vy: rnd(-1.3, .2), r: rnd(0, TAU), z: rnd(.03, .08), col: pick(["#c9b48a", "#8a7350", "#e8d8b0", main.col]) }))),
+        rays: Array.from({ length: 9 }, (_, i) => ({ an: -Math.PI / 2 + (i - 4) * .32 + rnd(-.1, .1), w: rnd(.03, .07), l: rnd(.5, .9), a: rnd(.35, .7) })),
+        confetti: Array.from({ length: 90 }, (_, i) => ({ x: rnd(0, 1), dl: rnd(0, 900), sp: rnd(.8, 1.25), ph: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-8, 8), z: rnd(4, 8), col: i % 3 ? pick(["#f5c84a", "#ffe08a", "#e8b030"]) : pick(Object.values(MASK_LOOK)).col }))
+      };
+      motherArt(ev.art); masks.forEach(paintedMask);
+      let skip = 0;
+      const onSkip = (e) => { if (e.type === "keydown" && ![" ", "Escape", "Enter"].includes(e.key)) return; skip = 1; };
+      return {
+        dur: CRACK_MS, sounds,
+        start() { addEventListener("pointerdown", onSkip, true); addEventListener("keydown", onSkip, true); hideHud(); },
+        end() { document.body.classList.remove("saga-mask-on"); removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); },
+        draw(g, t0) {
+          if (skip === 1) { this.shift = Math.max(0, CRACK_MS - 500 - t0); skip = 2; }
+          drawCrack(g, t0 + (this.shift || 0), cx);
+        }
+      };
+    }
+  });
   const ON = 1100; // when the Mask comes down onto her face
   // The bot waits while she announces her Mask, so her Units don't move before you've seen it.
   let botWrapped = false;
@@ -1178,5 +1337,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); }, busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

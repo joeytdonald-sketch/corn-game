@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.186.7";
+  const VERSION = "0.186.8";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1412,8 +1412,32 @@
   dealDamage = function (source, target, amount, sourceText) {
     const hr = fightCfg();
     if (target?.rlStandard && hr && hr.objective !== "rout") return baseDealDamage.call(this, source, target, 0, sourceText);
-    return baseDealDamage.apply(this, arguments);
+    const was = target?.health;
+    const out = baseDealDamage.apply(this, arguments);
+    // v0.186.8 run highlights for the end screen: damage dealt, the biggest hit, kills, Health lost
+    try {
+      if (hr && run && !trial() && target && amount > 0) {
+        const st = run.stats, me = ME(), by = source?.owner || (typeof source === "string" ? source : null);
+        const mine = (o) => o && (hr.coop ? sameTeam(o, me) : o === me);
+        if (by && mine(by) && !mine(target.owner)) {
+          const n = Math.min(amount, Math.max(0, was));
+          st.dmg = (st.dmg || 0) + n; st.big = Math.max(st.big || 0, amount);
+          if (was > 0 && target.health <= 0) st.kills = (st.kills || 0) + 1;
+        }
+        if (target.owner === me && target.type === "Leader") { st.taken = (st.taken || 0) + amount; state.hrHurt = true; }
+      }
+    } catch {}
+    return out;
   };
+  // the cards you play in a run (for "most played")
+  if (typeof spendManaForCard === "function") {
+    const baseSpend = spendManaForCard;
+    spendManaForCard = function (card) {
+      const out = baseSpend.apply(this, arguments);
+      try { if (fightCfg() && run && !trial() && card?.id && state.activePlayer === ME()) { const pl = run.stats.played = run.stats.played || {}; const id = card.forgedFrom || card.id; pl[id] = (pl[id] || 0) + 1; } } catch {}
+      return out;
+    };
+  }
   // Enchanted Units: report the real card, and apply faction Enchants and the Vanguard Oath as they enter.
   const baseMake = makeUnitFromCard;
   makeUnitFromCard = function (card, owner) {
@@ -1594,7 +1618,7 @@
       const coopKey = hr.coop ? `${hr.coop.id}|${hr.coop.fight}` : null;
       if (state.winner && run?.screen === "fight" && (coopKey ? coopHandled !== coopKey : !state.rlHandled)) {
         if (coopKey) coopHandled = coopKey; else state.rlHandled = true;
-        setTimeout(finishFight, 1600);
+        if (!motherFalls(hr, () => finishFight())) setTimeout(finishFight, 1600);
       }
     }
     return result;
@@ -1604,6 +1628,24 @@
     const hr = fightCfg();
     document.querySelectorAll("#boardSvg .hr-mark").forEach((el) => el.classList.remove("hr-mark"));
     if (hr?.objective === "seize") document.querySelector('#boardSvg polygon.hex[data-q="0"][data-r="0"]')?.classList.add("hr-mark");
+  }
+  // v0.186.8: when the Harvest Mother falls, her Mask cracks (but holds) and VICTORY is stamped, before the end screen.
+  function motherFalls(hr, done) {
+    const boss = state.units.find((u) => u.rlBoss === "mother");
+    const won = hr.coop ? sameTeam(state.winner, ME()) : state.winner === "P1";
+    const sb = window.CornSagaBoard;
+    if (hr.boss !== "mother" || !boss || boss.alive || !won || !sb?.play) return false;
+    const masks = hr.mask === "All six" ? [...MASKS] : hr.mask && MASKS.includes(hr.mask) ? [hr.mask] : [MASKS[0]];
+    const t0 = Date.now();
+    const go = () => {
+      // let the killing blow's close-up finish first
+      if (window.CornCutins?.busy?.() && Date.now() - t0 < 4000) { setTimeout(go, 120); return; }
+      const ms = sb.crackMs?.() || 0;
+      try { sb.play("crack", { masks, art: boss.hrArt }); } catch (e) { console.warn(e); }
+      setTimeout(done, ms ? ms + 200 : 1200);
+    };
+    setTimeout(go, 700);
+    return true;
   }
   function finishFight() {
     const hr = fightCfg();
@@ -1619,6 +1661,9 @@
     run.hp = run.revived ? Math.max(1, Math.ceil(run.maxHp / 4)) : Math.max(1, Math.min(run.maxHp, me.health));
     run.stats.fights += 1;
     if (hr.kind === "elite") run.stats.elites += 1;
+    run.stats.turns = (run.stats.turns || 0) + (state.turnNumber || 0);
+    if (hr.kind === "boss" && !state.hrHurt) run.stats.flawless = (run.stats.flawless || 0) + 1;
+    if (hr.boss === "mother") run.stats.mother = 1;
     {
       const before = unlockedNow();
       profile.fightsWon = (profile.fightsWon || 0) + 1;
@@ -1655,6 +1700,8 @@
       ["Acts cleared", cleared, 50],
       ["Health left", won ? Math.max(0, r.hp) : 0, 3],
       ["Kernels left", Math.floor((r.kernels || 0) / 5), 1],
+      ["Untouched boss fights", st.flawless || 0, 40],
+      ["Enemies defeated", st.kills || 0, 1],
       ["Run won", won ? 1 : 0, 200]
     ];
     let total = lines.reduce((t, [, n, pts]) => t + n * pts, 0);
@@ -1707,6 +1754,36 @@
       for (const d of Object.keys(profile.daily).sort().slice(0, -31)) delete profile.daily[d];
     }
   }
+  // ---- v0.186.8 achievements ------------------------------------------------------------------
+  // Kept for good in the profile; the end screen shows the ones a run earns. (They only celebrate:
+  // unlocks still come from the milestones above.)
+  const ACH = [
+    { id: "first", icon: "🌽", name: "First Harvest", text: "Win a run.", ok: (r, w) => w },
+    { id: "mask", icon: "🎭", name: "Mask Breaker", text: "Defeat the Harvest Mother.", ok: (r, w) => w && r.stats.mother },
+    { id: "untouched", icon: "🛡️", name: "Untouchable", text: "Defeat a boss without your Leader taking damage.", ok: (r) => (r.stats.flawless || 0) > 0 },
+    { id: "heavy", icon: "💥", name: "Heavy Hitter", text: "Deal 8 or more damage in one hit.", ok: (r) => (r.stats.big || 0) >= 8 },
+    { id: "wreck", icon: "⚔️", name: "Wrecking Crew", text: "Deal 150 damage in one run.", ok: (r) => (r.stats.dmg || 0) >= 150 },
+    { id: "reaper", icon: "💀", name: "Reaper", text: "Defeat 40 enemy Units in one run.", ok: (r) => (r.stats.kills || 0) >= 40 },
+    { id: "lean", icon: "🍂", name: "Lean Harvest", text: "Win with 15 or fewer cards in your deck.", ok: (r, w) => w && r.deck.length <= 15 },
+    { id: "hoard", icon: "💰", name: "Hoarder", text: "End a run with 150 or more Kernels.", ok: (r) => (r.kernels || 0) >= 150 },
+    { id: "thread", icon: "🧵", name: "By a Thread", text: "Win a run with 5 or less Health left.", ok: (r, w) => w && r.hp <= 5 },
+    { id: "heat1", icon: "🔥", name: "Feel the Heat", text: "Win a run at Heat 1 or higher.", ok: (r, w) => w && (r.heat || 0) >= 1 },
+    { id: "heat3", icon: "🌋", name: "Inferno", text: "Win a run at Heat 3.", ok: (r, w) => w && (r.heat || 0) >= 3 },
+    { id: "daily", icon: "📅", name: "Daily Bread", text: "Win a daily run.", ok: (r, w) => w && r.daily },
+    { id: "coop", icon: "🤝", name: "Side by Side", text: "Win a co-op run.", ok: (r, w) => w && r.coop },
+    ...FACTIONS.map((f) => ({ id: `win_${f}`, icon: "👑", name: `Champion of the ${f}`, text: `Win a run as the ${f}.`, ok: (r, w) => w && factionOf(r) === f })),
+    { id: "allsix", icon: "✨", name: "Wearer of All Masks", text: "Win a run with every faction.", ok: () => FACTIONS.every((f) => profile.ach?.[`win_${f}`]) }
+  ];
+  function checkAch(won) {
+    profile.ach = profile.ach || {};
+    const fresh = [];
+    for (let pass = 0; pass < 2; pass++) for (const a of ACH) if (!profile.ach[a.id]) { let ok = false; try { ok = !!a.ok(run, won); } catch {} if (ok) { profile.ach[a.id] = (run.endedAt || "").slice(0, 10) || 1; fresh.push(a.id); } }
+    run.newAch = fresh;
+  }
+  function achHtml() {
+    const got = profile.ach || {}, n = ACH.filter((a) => got[a.id]).length;
+    return `<details class="hr-history"><summary>Achievements (${n} of ${ACH.length})</summary><div class="hr-ach-grid">${ACH.map((a) => `<div class="hr-ach ${got[a.id] ? "" : "locked"}" title="${esc(a.text)}"><span class="hr-ach-i">${got[a.id] ? a.icon : "🔒"}</span><b>${esc(a.name)}</b><small>${esc(a.text)}</small></div>`).join("")}</div></details>`;
+  }
   function endRun(won) {
     run.screen = won ? "won" : "over";
     if (!won) run.hp = 0;
@@ -1721,6 +1798,7 @@
         if (!run.daily && run.acts >= 2 && run.heat >= profile.heat && profile.heat < 3) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
       }
       recordRun(won);
+      checkAch(won);
       saveProfile();
       checkUnlocks(unlocksBefore);
     }
@@ -2295,6 +2373,37 @@
     #hrOverlay .hr-history th { text-align: left; color: #f6d77a; }
     #hrOverlay .hr-unlocked { margin: 12px auto; max-width: 560px; padding: 10px 14px; border-radius: 10px; border: 1px solid #f6d77a; background: rgba(90,66,20,.5); }
     #hrOverlay .hr-unlocked b { color: #f6d77a; }
+    /* v0.186.8 the end of a run: VICTORY, the tallies counting up, highlights, achievements */
+    #hrOverlay .hr-end { position: relative; overflow: hidden; }
+    #hrOverlay .hr-vic { text-align: center; margin: 4px 0 10px; }
+    #hrOverlay .hr-vic-word { font: 900 clamp(46px, 9vw, 92px)/1 Georgia, serif; letter-spacing: .06em; background: linear-gradient(#fff6c8, #f5c84a 55%, #b07818); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255,200,90,.55)) drop-shadow(0 3px 0 rgba(30,15,0,.9)); animation: hrVicIn .7s cubic-bezier(.2,1.6,.4,1) both; }
+    #hrOverlay .hr-vic-sub { font: 700 13px system-ui; letter-spacing: .3em; color: #f0dfb4; text-transform: uppercase; margin-top: 6px; animation: hrFade .6s .5s both; }
+    #hrOverlay .hr-end.lost .hr-vic-word { background: linear-gradient(#e8ddd0, #9a8a78); -webkit-background-clip: text; background-clip: text; filter: none; animation-duration: .9s; }
+    @keyframes hrVicIn { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
+    @keyframes hrFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @keyframes hrPop { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
+    @keyframes hrFall { from { transform: translateY(-40px) rotate(0); } to { transform: translateY(110vh) rotate(720deg); } }
+    #hrOverlay .hr-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
+    #hrOverlay .hr-confetti i { position: absolute; top: -20px; width: 7px; height: 12px; border-radius: 50%; animation: hrFall linear forwards; opacity: .95; }
+    #hrOverlay .hr-hl { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 12px auto; max-width: 640px; }
+    #hrOverlay .hr-hl > div { background: rgba(20,14,6,.78); border: 1px solid rgba(214,172,84,.4); border-radius: 10px; padding: 8px 6px; animation: hrFade .45s both; }
+    #hrOverlay .hr-hl b { display: block; font: 800 22px Georgia, serif; color: #f6d77a; }
+    #hrOverlay .hr-hl small { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; }
+    #hrOverlay .hr-hl .hr-hl-card { grid-column: span 2; display: flex; gap: 8px; align-items: center; text-align: left; }
+    #hrOverlay .hr-hl .hr-hl-card img { width: 46px; height: 60px; object-fit: cover; border-radius: 6px; }
+    #hrOverlay .hr-hl .hr-hl-card b { font-size: 15px; }
+    #hrOverlay .hr-score tr.hr-sc-row { opacity: 1; } #hrOverlay .hr-anim .hr-score tr.hr-sc-row { opacity: 0; }
+    #hrOverlay .hr-score tr.hr-sc-row.on { opacity: 1; animation: hrFade .3s both; }
+    #hrOverlay .hr-newach { margin: 12px auto; max-width: 640px; }
+    #hrOverlay .hr-newach h3 { margin: 0 0 6px; color: #f6d77a; }
+    #hrOverlay .hr-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; text-align: left; }
+    #hrOverlay .hr-ach { display: grid; grid-template-columns: 34px 1fr; column-gap: 8px; align-items: center; padding: 7px 9px; border-radius: 10px; border: 1px solid rgba(214,172,84,.45); background: rgba(40,28,8,.8); }
+    #hrOverlay .hr-ach .hr-ach-i { grid-row: span 2; font-size: 26px; text-align: center; }
+    #hrOverlay .hr-ach b { font-size: 13px; color: #f6d77a; } #hrOverlay .hr-ach small { font-size: 11px; opacity: .8; }
+    #hrOverlay .hr-ach.locked { opacity: .45; filter: grayscale(1); }
+    #hrOverlay .hr-newach .hr-ach { border-color: #f6d77a; box-shadow: 0 0 16px rgba(246,215,122,.35); animation: hrPop .5s both; }
+    #hrOverlay .hr-anim .hr-newach .hr-ach, #hrOverlay .hr-anim .hr-late { visibility: hidden; }
+    #hrOverlay .hr-newach .hr-ach.on, #hrOverlay .hr-late.on { visibility: visible; }
     #hrOverlay .hr-history tr.locked { opacity: .6; } #hrOverlay .hr-history td small { opacity: .6; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
     #hrOverlay .hr-col-tabs { justify-content: center; flex-wrap: wrap; }
     #hrOverlay .hr-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; text-align: left; }
@@ -2590,6 +2699,7 @@
       <details class="hr-history"><summary>Play a friend's run</summary><p class="hr-sub">Enter the run code from their map or end screen.</p>
         <div class="hr-row"><input type="text" id="hrCodeInput" placeholder="e.g. 7kq2zd.dune_sehkara.2540.n" spellcheck="false" autocomplete="off"><button type="button" data-hr-go="code">Play this run</button></div><p class="hr-sub" id="hrCodeError" hidden>That code doesn't look right.</p></details>
       ${unlocksHtml()}
+      ${achHtml()}
       ${historyHtml()}
       <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
     </div>`;
@@ -2808,9 +2918,9 @@
   }
   function scoreHtml(won) {
     const sc = scoreOf(run, won);
-    return `<div class="hr-score"><h3>Score <b>${sc.total}</b>${run.newBest ? ` <span class="hr-best">New best!</span>` : ""}</h3>
-      <table>${sc.lines.filter(([, n]) => n).map(([label, n, pts]) => `<tr><td>${esc(label)}</td><td>${n} × ${pts}</td><td>${n * pts}</td></tr>`).join("")}
-      ${sc.mult > 1 ? `<tr><td>Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
+    return `<div class="hr-score"><h3>Score <b class="hr-sc-total" data-n="${sc.total}">${sc.total}</b>${run.newBest ? ` <span class="hr-best">New best!</span>` : ""}</h3>
+      <table>${sc.lines.filter(([, n]) => n).map(([label, n, pts]) => `<tr class="hr-sc-row"><td>${esc(label)}</td><td>${n} × ${pts}</td><td>${n * pts}</td></tr>`).join("")}
+      ${sc.mult > 1 ? `<tr class="hr-sc-row"><td>Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
       <p class="hr-sub">${run.daily ? `Daily run of ${esc(run.daily)}. Your best today: ${profile.daily?.[run.daily]?.score ?? sc.total}. ` : ""}Best ever: ${profile.bestScore || sc.total}.</p></div>`;
   }
   function unlocksHtml() {
@@ -2840,18 +2950,63 @@
     // v0.175: a won run opens with the faction's own epilogue (its art, title and ending).
     const ep = won ? FACTION_STORY[factionOf(run)]?.end : null;
     const epilogue = ep ? `<p class="hr-epilogue">${esc(ep.text(shortName(run.leader)))}</p>` : "";
-    return `<div class="hr-wrap"><div class="hr-panel" style="max-width:760px"><img class="hr-scene" src="${ep ? storyArt(ep.art) : SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${ep ? esc(ep.title) : won ? "The harvest is in!" : "The run is over"}</h2>${epilogue}${ep ? `<h3 class="hr-epi-sub">The harvest is in!</h3>` : ""}
+    const anim = !run.celebrated;
+    return `<div class="hr-wrap"><div class="hr-panel hr-end ${won ? "" : "lost"} ${anim ? "hr-anim" : ""}" style="max-width:760px">${won && anim ? confettiHtml() : ""}
+      <div class="hr-vic"><div class="hr-vic-word">${won ? "VICTORY" : "DEFEAT"}</div><div class="hr-vic-sub">${won ? (run.stats.mother ? "The Harvest Mother is broken. The harvest is in." : "The harvest is in.") : `Fallen in Act ${run.act}`}</div></div><img class="hr-scene" src="${ep ? storyArt(ep.art) : SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${ep ? esc(ep.title) : won ? "The harvest is in!" : "The run is over"}</h2>${epilogue}${ep ? `<h3 class="hr-epi-sub">The harvest is in!</h3>` : ""}
       <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
       Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
       ${run.coop?.note ? `<p><b>${esc(run.coop.note)}</b></p>` : ""}
+      ${highlightsHtml()}
       ${scoreHtml(won)}
-      ${newUnlocksHtml()}
-      ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
+      ${newAchHtml()}
+      <div class="hr-late">${newUnlocksHtml()}
+      ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}</div>
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       ${run.coop ? "" : codeHtml()}
       <div class="hr-dv-row"><h3>Final deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
       <p class="hr-sub" style="margin-top:12px">Path: ${esc(run.history.join(" → "))}</p>
       <div class="hr-row" style="margin-top:18px"><button type="button" data-hr-go="new">New run</button><button type="button" class="ghost" data-hr-go="finish">Main menu</button></div></div></div>`;
+  }
+  function confettiHtml() {
+    const cols = ["#f5c84a", "#ffe08a", "#e8b030", "#ff6a2a", "#4fb4f0", "#7ad85a", "#bba8ff", "#ecb46a"];
+    let h = "";
+    for (let k = 0; k < 70; k++) h += `<i style="left:${(Math.random() * 100).toFixed(1)}%;background:${cols[k % 3 ? k % 3 : 3 + (k % 5)]};animation-duration:${(2.2 + Math.random() * 2.2).toFixed(2)}s;animation-delay:${(Math.random() * 1.6).toFixed(2)}s"></i>`;
+    return `<div class="hr-confetti" aria-hidden="true">${h}</div>`;
+  }
+  // the run in numbers, like the end of a run in other roguelikes
+  function highlightsHtml() {
+    const st = run.stats || {}, pl = Object.entries(st.played || {}).sort((a, b) => b[1] - a[1]);
+    const total = pl.reduce((t, [, n]) => t + n, 0), fav = pl[0] && CARD_DB[pl[0][0]];
+    let art = ""; try { art = fav ? window.CornArtLookup?.painting(fav.id, fav) || fav.artOnlySrc || "" : ""; } catch {}
+    const tile = (n, label, d) => `<div style="animation-delay:${d}s"><b class="hr-count" data-n="${n}">${n}</b><small>${esc(label)}</small></div>`;
+    return `<div class="hr-hl">${tile(st.dmg || 0, "Damage dealt", .1)}${tile(st.big || 0, "Biggest hit", .18)}${tile(st.kills || 0, "Enemies defeated", .26)}${tile(total, "Cards played", .34)}${tile(st.turns || 0, "Turns", .42)}${tile(st.taken || 0, "Damage taken", .5)}
+      ${fav ? `<div class="hr-hl-card" style="animation-delay:.58s">${art ? `<img src="${esc(art)}" alt="">` : ""}<div><small>Most played</small><b>${esc(fav.name)}</b><small>${pl[0][1]} times</small></div></div>` : ""}</div>`;
+  }
+  function newAchHtml() {
+    const list = (run.newAch || []).map((id) => ACH.find((a) => a.id === id)).filter(Boolean);
+    return list.length ? `<div class="hr-newach"><h3>Achievements earned</h3><div class="hr-ach-grid">${list.map((a) => `<div class="hr-ach"><span class="hr-ach-i">${a.icon}</span><b>${esc(a.name)}</b><small>${esc(a.text)}</small></div>`).join("")}</div></div>` : "";
+  }
+  // the first time the end screen shows: the numbers count up, the score adds up line by line, then
+  // each new achievement pops in with a chime
+  function animateEnd(el, won) {
+    const panel = el.querySelector(".hr-end.hr-anim");
+    if (!panel) return;
+    run.celebrated = true; save();
+    const snd = (n, d = 0) => { try { window.CornSoundMotion?.play?.(n, d); } catch {} };
+    if (won) snd("hr_victory", 0.15);
+    const count = (node, ms) => { const n = +node.dataset.n || 0, t0 = performance.now(); const f = (now) => { const q = Math.min(1, (now - t0) / ms); node.textContent = Math.round(n * (1 - (1 - q) ** 3)); if (q < 1) requestAnimationFrame(f); }; node.textContent = "0"; requestAnimationFrame(f); };
+    panel.querySelectorAll(".hr-hl .hr-count").forEach((b, i) => setTimeout(() => count(b, 900), 300 + i * 80));
+    const rows = [...panel.querySelectorAll(".hr-score tr.hr-sc-row")];
+    let at = 1300;
+    rows.forEach((r) => { setTimeout(() => { r.classList.add("on"); snd("hr_tick"); }, at); at += 260; });
+    const tot = panel.querySelector(".hr-sc-total"); if (tot) { tot.textContent = "0"; setTimeout(() => count(tot, 700), 1300); }
+    at += 250;
+    panel.querySelectorAll(".hr-newach .hr-ach").forEach((a) => { setTimeout(() => { a.classList.add("on"); snd("hr_ach"); }, at); at += 450; });
+    panel.querySelectorAll(".hr-late").forEach((n) => setTimeout(() => n.classList.add("on"), at));
+    // a click anywhere shows it all at once
+    const all = () => { panel.classList.remove("hr-anim"); panel.querySelectorAll(".hr-sc-row,.hr-ach,.hr-late").forEach((n) => n.classList.add("on")); };
+    panel.addEventListener("pointerdown", all, { once: true });
+    setTimeout(all, at + 400);
   }
   // ---- story slides (start of a run, and between acts) ----------------------------------------
   // Each slide: art, a title and a few lines of story that hint at what's ahead. The start of a
@@ -2893,7 +3048,7 @@
       last: { art: "hr_act3_humanum", title: "The Standard in the Storm",
         text: (who) => `Under the storm the Empire's own eagle flies among five other torn banners, one trophy among six. Whoever holds this field has been gathering armies, not grain. ${who} means to bring the eagle home.` },
       end: { art: "hr_end_humanum", title: "The Wagons Roll Home",
-        text: (who) => `The masks fall into the furrows and the straw soldiers fall still. By the next morning the grain wagons are rolling home along the old road, full, with the eagle at their head. The Empire will remember who brought them back: ${who}.` } },
+        text: (who) => `The masks of her halo fall into the furrows and the straw soldiers fall still. By the next morning the grain wagons are rolling home along the old road, full, with the eagle at their head. The Empire will remember who brought them back: ${who}.` } },
     Nereids: {
       mid: { art: "hr_act2_nereids", title: "The Bells Beneath",
         text: (who) => `Further in, water lies in hollows where no lake should be, and under it are the streets of villages drowned a hundred years ago. The bells ring from below. The tide isn't being pulled inland, ${who} realises. It is being drunk.` },
@@ -3017,7 +3172,7 @@
     pick = null;
     el.classList.remove("hr-pv-open");
     if (views[screen]) { el.innerHTML = views[screen](); el.scrollTop = 0; return; }
-    if (screen === "over" || screen === "won") { el.innerHTML = viewEnd(screen === "won"); return; }
+    if (screen === "over" || screen === "won") { el.innerHTML = viewEnd(screen === "won"); animateEnd(el, screen === "won"); return; }
     if (screen === "fight") {
       // Co-op: the fight lives in the online room; wait for it to come back.
       if (!fightCfg() && run.coop) { run.screen = "fightwait"; save(); view(); return; }

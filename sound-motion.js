@@ -305,6 +305,33 @@
     mask_Sylphs: (t, v) => { noise(t, { dur: 1.3, freq: 500, to: 1800, q: 3, gain: 0.3 * v, attack: 0.35 }); noise(t + 0.2, { dur: 1.1, freq: 1200, to: 700, q: 6, gain: 0.14 * v, attack: 0.3 }); for (let i = 0; i < 3; i++) noise(t + 0.5 + i * 0.18, { dur: 0.16, freq: 5500, to: 800, q: 2, gain: 0.22 * v, attack: 0.01 }); },
     mask_Duneborn: (t, v) => { noise(t, { dur: 1.0, filter: "bandpass", freq: 1800, to: 3200, q: 0.8, gain: 0.22 * v, attack: 0.3 }); for (let i = 0; i < 16; i++) noise(t + 0.1 + i * rand(0.025, 0.05), { dur: 0.02, filter: "highpass", freq: rand(3000, 7000), gain: 0.08 * v }); hiss(t + 0.3, v * 0.6, 0.5, 4200); }
   };
+  // v0.186.8 her defeat: the Mask cracks (three snaps), a shard breaks away, then the victory fanfare.
+  Object.assign(MASK_SOUNDS, {
+    mask_groan: (t, v) => { tone(t, { freq: 62, to: 44, dur: 2.2, type: "sawtooth", gain: 0.05 * v, attack: 0.6 }); voice(t + 0.2, { freq: 147, dur: 1.8, gain: 0.05 * v, attack: 0.5 }); voice(t + 0.25, { freq: 139, dur: 1.8, gain: 0.04 * v, attack: 0.5 }); },
+    mask_crack: (t, v) => {
+      noise(t, { dur: 0.05, filter: "highpass", freq: 2500, gain: 0.55 * v, attack: 0.001 });
+      noise(t + 0.01, { dur: 0.12, freq: 900, q: 2, gain: 0.3 * v, attack: 0.002 });
+      tone(t, { freq: 180, to: 70, dur: 0.18, type: "triangle", gain: 0.3 * v, attack: 0.002 });
+      crackles(t + 0.02, v, 12, 0.35, 0.22);
+    },
+    mask_shatter: (t, v) => {
+      noise(t, { dur: 0.09, filter: "highpass", freq: 1800, gain: 0.7 * v, attack: 0.001 });
+      boom(t, v, 55, 1.1);
+      crackles(t + 0.03, v, 30, 0.6, 0.26);
+      for (let i = 0; i < 7; i++) { const f = rand(2200, 4200); tone(t + 0.35 + i * rand(0.05, 0.11), { freq: f, dur: 0.25, type: "sine", gain: 0.05 * v }); }
+      noise(t + 0.15, { dur: 1.4, freq: 3000, to: 6000, q: 0.7, gain: 0.08 * v, attack: 0.3 });
+    },
+    hr_victory: (t, v) => {
+      // a rising call, then the full chord held with bells over it
+      [392, 523.3, 659.3].forEach((f, i) => { tone(t + i * 0.16, { freq: f, dur: 0.22, type: "sawtooth", gain: 0.06 * v, attack: 0.01 }); tone(t + i * 0.16, { freq: f, dur: 0.22, type: "triangle", gain: 0.14 * v, attack: 0.01 }); });
+      [261.6, 329.6, 392, 523.3, 784].forEach((f) => { tone(t + 0.5, { freq: f, dur: 2.2, type: "sawtooth", gain: 0.035 * v, attack: 0.05 }); tone(t + 0.5, { freq: f, dur: 2.4, type: "triangle", gain: 0.09 * v, attack: 0.04 }); });
+      [261.6, 329.6, 392].forEach((f) => voice(t + 0.5, { freq: f, dur: 2.4, gain: 0.05 * v, attack: 0.3 }));
+      boom(t + 0.5, v * 0.8, 65, 0.9);
+      ring(t + 0.55, v, [1047, 1319, 1568, 2093], 2.0, 0.06);
+    },
+    hr_ach: (t, v) => { tone(t, { freq: 1319, dur: 0.35, type: "sine", gain: 0.12 * v }); tone(t + 0.09, { freq: 1976, dur: 0.6, type: "sine", gain: 0.1 * v }); tone(t, { freq: 659, dur: 0.4, type: "triangle", gain: 0.08 * v }); },
+    hr_tick: (t, v) => tone(t, { freq: 1800, dur: 0.03, type: "square", gain: 0.03 * v })
+  });
   Object.assign(SOUNDS, SPELL_SOUNDS, LEADER_SOUNDS, MASK_SOUNDS);
 
   // Play now, or `delay` seconds from now. Sounds from one batch are spread

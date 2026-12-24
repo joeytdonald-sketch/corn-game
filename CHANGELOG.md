@@ -25,6 +25,29 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.186.8: the Harvest Mother's Mask cracks, and winning a run feels like winning
+
+"When you beat her the mask should crack but not fully come off to reveal identity." "Make a big deal like you won... some achievements etc, look towards other games for that."
+
+- **Her defeat:** when the Harvest Mother falls, a close-up plays before the fight ends (after the killing blow's own close-up):
+  - Her painting fills the screen and the camera pushes in on her face.
+  - Three blows crack her Mask (or the stack of all six in her second phase). Each one snaps, shakes the screen and throws off chips, and light leaks through the cracks.
+  - A shard breaks away with a flash. Rays of light pour out of the hole, but behind it there is only light, never her face.
+  - "THE HARVEST MOTHER FALLS", then "VICTORY" is stamped in gold as confetti falls. The line under it: "Her Mask cracked, but it held. No one has seen what lies beneath."
+  - New sounds: a groan, three cracks, a shatter and a victory fanfare. A click, Space or Escape skips it.
+- **The end of a run**, inspired by the run summaries in other roguelikes:
+  - A big VICTORY (or DEFEAT) heading, with confetti for a win.
+  - Run highlights that count up: damage dealt, biggest hit, enemies defeated, cards played, turns, damage taken, and your most played card with its art.
+  - The score adds up line by line, with a tick for each line.
+  - New score lines: Untouched boss fights (40 each, for beating a boss without your Leader taking damage) and Enemies defeated (1 each).
+  - New achievements pop in one at a time, each with a chime. Then the unlocks show. A click shows everything at once.
+- **Achievements:** 20 of them, kept for good, with a list (and their progress) on the Harvest Run setup screen:
+  - First Harvest, Mask Breaker, Untouchable, Heavy Hitter (8+ in one hit), Wrecking Crew (150 damage in a run), Reaper (40 kills), Lean Harvest (win with 15 cards or fewer), Hoarder (150 Kernels), By a Thread (win with 5 Health or less), Feel the Heat, Inferno, Daily Bread, Side by Side (co-op);
+  - Champion of each of the six factions, and Wearer of All Masks for winning with all six.
+  - Achievements only celebrate: unlocks still come from milestones.
+- The Humanum ending now says the masks of her halo fall into the furrows (her own Mask stays on).
+
 ## v0.186.7: the Harvest Mother's Mask close-up
 
 "How we have Leaders appear for kills, I want her to appear and display her with her new Mask and some effects. Make it feel impactful."
