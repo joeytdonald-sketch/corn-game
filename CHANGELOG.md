@@ -26,6 +26,13 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.4 — The spreading blight
+
+- **The blight spreads toward you.** Each step you take on the map, fight and Elite stops ahead turn blighted, starting from the boss end: 1 stop a step in Act 1, 2 after that. Blighted stops get a grey node with a crawling green ring and a "Blighted" label, and the map says when the blight spreads.
+- **A blighted fight is harder:** a Blighted Husk joins the enemy, and 4 tiles near the middle of the board are Blight for the whole fight (a Unit that ends its turn there takes 1).
+- **And it pays more:** 1.5× Kernels, and a choice of 4 stronger cards instead of 3 (cost 3 or more; 5 or more after an Elite).
+- Race through the clean stops, or take the blight on for the bigger rewards.
+
 ## v0.189.3 — The road: travel encounters and the cast
 
 - **Something happens on the road.** Walking between stops, an encounter sometimes waits before you reach the stop: about 1 step in 3, plus the set meetings below. Each has a painted portrait (new Midjourney art, made in relax mode), and you go on to the stop afterwards. Solo runs only for now.

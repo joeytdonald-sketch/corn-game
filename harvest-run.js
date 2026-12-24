@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.3";
+  const VERSION = "0.189.4";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -790,8 +790,27 @@
     if (e) return startRoad(row, col, e);
     proceedStop(row, col);
   }
+  // ---- the spreading blight (v0.189.4) --------------------------------------------------------------
+  // Each step you take, a stop or two ahead turns blighted (1 in Act 1, 2 after), spreading from the
+  // boss end of the map toward you. A blighted fight is harder (a Blighted Husk joins the enemy and
+  // 4 tiles are Blight all fight) and pays more (1.5× Kernels and a choice of 4 stronger cards).
+  const BLIGHT_TEXT = "Blighted: a Blighted Husk joins the enemy and 4 tiles are Blight all fight (a Unit that ends its turn there takes 1). Pays 1.5× Kernels and a choice of 4 stronger cards.";
+  function spreadBlight(row) {
+    const rows = actRows();
+    if (!rows) return 0;
+    const r = rand(`blight|${run.act}|${row}|${run.pos?.col}`);
+    const want = run.act === 1 ? 1 : 2;
+    const open = [];
+    for (let i = rows.length - 1; i > row; i--) rows[i].forEach((s, j) => { if ((s.type === "fight" || s.type === "elite") && !s.blighted) open.push({ s, i, k: r() }); });
+    open.sort((a, b) => b.i - a.i || a.k - b.k);
+    const hit = open.slice(0, want);
+    for (const o of hit) o.s.blighted = true;
+    run.blightNote = hit.length ? `The blight spreads: ${hit.length === 1 ? "a stop" : `${hit.length} stops`} ahead turn${hit.length === 1 ? "s" : ""} grey.` : "";
+    return hit.length;
+  }
   function proceedStop(row, col) {
     run.pos = { row, col };
+    try { spreadBlight(row); } catch {}
     const stop = actRows()[row][col];
     run.history.push(`${run.act}.${row + 1} ${stop.type}${stop.objective ? ` (${stop.objective})` : ""}`);
     if (stop.type === "camp") run.screen = "camp";
@@ -828,6 +847,7 @@
         if (run.act >= run.acts) { endRun(true); return; }
         run.act += 1;
         run.pos = null;
+        run.blightNote = "";
         run.story = { kind: "act", act: run.act, i: 0, then: "map" };
         run.screen = "story";
         save();
@@ -857,14 +877,18 @@
         const big = ids.filter((id) => costOf(id) >= 4);
         if (big.length >= 3) ids = big;
       }
-      offer = offerFrom(ids, run.deck, 3, r);
+      // v0.189.4 a blighted fight offers 4 stronger cards.
+      const blighted = run.lastBlighted && (kind === "fight" || kind === "elite");
+      if (blighted) { const strong = ids.filter((id) => costOf(id) >= (kind === "elite" ? 5 : 3)); if (strong.length >= 4) ids = strong; }
+      offer = offerFrom(ids, run.deck, blighted ? 4 : 3, r);
       // A boss can offer your faction's Saga.
       const saga = sagaOf(run.faction);
       if (kind === "boss" && saga && !run.deck.includes(saga)) offer = [saga, ...offer.slice(0, 2)];
     }
     const kernels = ["fight", "elite", "boss"].includes(kind) ? Number(run.lastKernels) || 0 : 0;
     run.lastKernels = 0;
-    run.reward = { kind, offer, kernels };
+    run.reward = { kind, offer, kernels, blighted: !!run.lastBlighted && (kind === "fight" || kind === "elite") };
+    run.lastBlighted = false;
     run.screen = "reward";
   }
   function claimReward(id) {
@@ -1194,6 +1218,7 @@
     const hr = {
       version: VERSION, kind, objective, act, enemy, radius: skirmish ? 3 : run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
       rule: kind === "elite" && ELITE_RULES[stop.rule] ? stop.rule : null,
+      blighted: !!stop.blighted && kind !== "boss",
       resolve: heat() >= 1 ? 5 : 6,
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
@@ -1381,6 +1406,13 @@
       for (const id of warbandIds(hr.enemy, cap, hr.preplaced, r)) spawnEnemy(id, cells);
     } else for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
     state.hrForcesReady = true;
+    // v0.189.4 a blighted fight: a Blighted Husk joins the enemy and 4 tiles are Blight all fight.
+    if (hr.blighted && window.CornHarvestCards) {
+      const husk = spawnEnemy("hr_blighted_husk", hr.skirmish ? cells : enemyHalfCells(r));
+      const mid = shuffle(mainBoardCells().filter((h) => !unitAt(h) && !buildingAt(h) && Math.abs(h.r) <= 1 && terrainAt(h) !== Terrain.WATER), r).slice(0, 4);
+      const n = mid.filter((h) => window.CornHarvestCards.addBlight(h, 99)).length;
+      log(`The blight has reached this field: ${husk ? "a Blighted Husk lurches out of the grey corn, and " : ""}${plural(n, "tile")} ${n === 1 ? "is" : "are"} Blight.`);
+    }
     // v0.189.3 weather from the road: the next fight is Flooded or parched.
     if (run.weather) {
       const tiles = shuffle(mainBoardCells().filter((h) => !unitAt(h) && !buildingAt(h) && [Terrain.PLAINS, Terrain.FOREST].includes(terrainAt(h))), r).slice(0, 6);
@@ -2379,7 +2411,8 @@
       saveProfile();
       checkUnlocks(before);
     }
-    const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hasOath("plunder") ? 1.5 : 1));
+    const kernels = Math.round((10 + 5 * hr.act) * ({ fight: 1, elite: 2, boss: 3 }[hr.kind] || 1) * (hr.ambush ? 2 : 1) * (hr.blighted ? 1.5 : 1) * (hasOath("plunder") ? 1.5 : 1));
+    run.lastBlighted = !!hr.blighted;
     gainKernels(kernels);
     if (hasOath("mending")) heal(2);
     if (blessed("mercy") && hr.act <= blessAct(run.favour)) heal(2);
@@ -2920,7 +2953,7 @@
       el.addEventListener("click", (e) => { if (e.target.closest("[data-hr-abandon]")) abandonFight(); });
     }
     el.hidden = false;
-    const title = { fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight";
+    const title = `${{ fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight"}${hr.blighted ? " · ☣ Blighted" : ""}`;
     // v0.186.11 (lag): rewrite only when the text changes, and place the box once per frame after the
     // browser's own layout. It used to measure the Leader banner inside every render, forcing a full
     // layout each time (about a third of a render in a Harvest Run fight).
@@ -3071,6 +3104,9 @@
     #hrHud button { background-image: none !important; background-color: transparent !important; color: #f3e7c9 !important; }
     #hrHud { position: fixed; right: 64px; top: 96px; z-index: 1000; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 260px;
       padding: 10px 12px; border-radius: 10px; background: rgba(20, 14, 6, .9); border: 1px solid #8a6d33; color: #f3e7c9; font: 13px/1.35 system-ui, sans-serif; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    #hrOverlay .hr-blight-note { text-align: center; color: #c8e59a; margin: 0 0 8px; }
+    #hrOverlay .hr-map .node.blighted .hr-blight-ring { animation: hrBlight 2.4s linear infinite; }
+    @keyframes hrBlight { to { stroke-dashoffset: -14; } }
     #hrOverlay .hr-road { display: flex; gap: 22px; align-items: flex-start; }
     #hrOverlay .hr-road-face { width: 300px; max-width: 38%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 10px; border: 2px solid #8a6d33; box-shadow: 0 6px 24px rgba(0,0,0,.55); flex: none; animation: hrFaceIn .5s ease-out both; }
     #hrOverlay .hr-road-body { flex: 1; min-width: 0; }
@@ -3547,10 +3583,12 @@
       const cls = `node ${isOpen(i, j) ? "open" : ""} ${here ? "here" : ""} ${past ? "past" : ""} ${at(v[ME()]) ? "voted-me" : ""} ${at(v[MATE()]) ? "voted-mate" : ""} ${run.coop?.going && at(run.coop.going) ? "going" : ""}`;
       const r = s.type === "boss" ? 26 : 20;
       const rule = s.type === "elite" ? ELITE_RULES[s.rule] : null;
-      const short = [OBJECTIVES[s.objective]?.short, rule ? `${rule.icon} ${rule.name}` : ""].filter(Boolean).join(" · ");
-      nodes += `<g class="${cls}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}</title>
+      const short = [s.blighted && !past ? "Blighted" : "", OBJECTIVES[s.objective]?.short, rule ? `${rule.icon} ${rule.name}` : ""].filter(Boolean).join(" · ");
+      nodes += `<g class="${cls}${s.blighted ? " blighted" : ""}" ${isOpen(i, j) ? `data-hr-stop="${i},${j}"` : ""}><title>${esc(stopLabel(s))}${s.blighted ? `
+${esc(BLIGHT_TEXT)}` : ""}</title>
         <circle cx="${a.x}" cy="${a.y}" r="${r + 4}" fill="${REGIONS[s.region]?.color || "#2a1f0e"}" stroke="#120c05" stroke-width="2"/>
-        <circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${COLOR[s.type]}" stroke="#2a1f0e" stroke-width="2"/>
+        ${s.blighted ? `<circle class="hr-blight-ring" cx="${a.x}" cy="${a.y}" r="${r + 8}" fill="none" stroke="#9fd45a" stroke-width="2.5" stroke-dasharray="4 3"/>` : ""}
+        <circle cx="${a.x}" cy="${a.y}" r="${r}" fill="${s.blighted ? "#4d5a3a" : COLOR[s.type]}" stroke="#2a1f0e" stroke-width="2"/>
         <text x="${a.x}" y="${a.y + 6}" text-anchor="middle" font-size="${s.type === "boss" ? 22 : 17}" fill="#fff" style="pointer-events:none">${ICON[s.type]}</text>
         ${short ? `<text x="${a.x}" y="${a.y + r + 17}" text-anchor="middle" class="hr-node-tag">${esc(short)}</text>` : ""}
         ${s.type === "boss" ? `<text x="${a.x}" y="${a.y - r - 8}" text-anchor="middle" font-size="13" fill="#f6d77a" style="pointer-events:none">${esc(BOSSES[s.boss]?.name || "")}</text>` : ""}</g>`;
@@ -3566,8 +3604,9 @@
     return `<div class="hr-wrap">${statusBar()}<h2>Act ${run.act}</h2>
       <p class="hr-sub"><img class="hr-bossthumb" src="${ART(`hr_boss_${boss.boss}`)}" alt="">${run.coop ? "Vote for your next stop (the glowing ones)." : "Choose your next stop (the glowing ones)."} Hover a stop to see what it is. This act's boss: <b>${esc(BOSSES[boss.boss]?.name)}</b>. ${esc(BOSSES[boss.boss]?.twist)}</p>
       ${coopLine}
+      ${run.blightNote ? `<p class="hr-blight-note">☣ ${esc(run.blightNote)} Blighted fights are harder and pay more; race through clean stops or take the blight on.</p>` : ""}
       <div class="hr-mapbox"><svg class="hr-map" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${defs}${land}${lines}${nodes}</svg>
-      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span>Labels under a fight: its objective (none = Rout); an Elite also shows the rule it bends</span></div>
+      <div class="hr-legend"><span>⚔ Fight</span><span>☠ Elite</span><span>🔥 Camp</span><span>? Event</span><span>⚖ Merchant</span><span>♛ Boss</span><span title="${esc(BLIGHT_TEXT)}">☣ Blighted (harder, pays more)</span><span>Labels under a fight: its objective (none = Rout); an Elite also shows the rule it bends</span></div>
       <div class="hr-regions">${present.map((id) => `<div><i style="background-image:url(${SCENE(REGIONS[id].tex).replace(".png", `.webp?v=${VERSION}`)});background-color:${REGIONS[id].color}"></i><b>${esc(REGIONS[id].name)}</b> ${esc(REGIONS[id].note)}</div>`).join("")}<div class="hr-regions-tip">A fight is played on its region's ground.</div></div></div>
       <div class="hr-row" style="justify-content:center;margin:14px 0">${open.map((p) => `<button type="button" class="ghost${run.coop?.votes?.[ME()] && run.coop.votes[ME()].row === p.row && run.coop.votes[ME()].col === p.col ? " hr-voted" : ""}" data-hr-stop="${p.row},${p.col}" ${run.coop?.going ? "disabled" : ""}>${esc(stopLabel(rows[p.row][p.col]))}${tag(p)}</button>`).join("")}</div>
       <div class="hr-dv-row"><h3>Your deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
@@ -3579,6 +3618,7 @@
     const head = { patron: "The Patron's Champion", fight: "Victory!", elite: "Elite defeated!", boss: "Boss defeated!", trader: "The Trader's wares", bargain: "The Scarecrow's price", maze: "The card path", library: "The Exile's Library", battlefield: "Buried treasure" }[rw.kind] || "Choose a card";
     const bits = [];
     if (rw.kernels) bits.push(`+${rw.kernels} Kernels.`);
+    if (rw.blighted) bits.push(`<b>☣ A blighted fight:</b> 1.5× Kernels and a choice of 4 stronger cards.`);
     if (run.lastFavour && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>${esc(run.lastFavour)}</b>`);
     if (run.revived && ["fight", "elite", "boss"].includes(rw.kind)) bits.push(`<b>Your Leader fell, but your partner won the fight:</b> you're back on your feet.`);
     if (rw.kind === "boss") bits.push("Your Leader heals some of its wounds.");
