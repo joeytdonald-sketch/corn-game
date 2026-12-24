@@ -26,6 +26,12 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.186.9
+- The Harvest Mother's defeat is now painted in Midjourney: her cracked Mask with molten light in the seams through the three blows, then a shard bursts away in light. Her Mask holds; no one sees her face. VICTORY and the confetti play over the painting.
+- The Nereid Flood Mask is re-painted in sea blue.
+- Board effects for five more big spells: Conflagration (a fire pillar and burning tiles), Wrath of the Wildwood (thorned roots burst up under each foe), Judgement of Dawn (sunbeams down on each foe), Great Sandstorm (a sand vortex over the new Sand) and Storm Front (chain lightning).
+- tests/spells.html: one click plays any Finisher or big spell on a real board.
+
 ## v0.186.8: the Harvest Mother's Mask cracks, and winning a run feels like winning
 
 "When you beat her the mask should crack but not fully come off to reveal identity." "Make a big deal like you won... some achievements etc, look towards other games for that."

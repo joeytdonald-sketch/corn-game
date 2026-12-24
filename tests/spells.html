@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: big spells on the board</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #15110a; color: #eadfbf; font: 14px/1.4 system-ui, sans-serif; }
+    #bar { padding: 8px 14px; display: flex; gap: 14px; align-items: center; }
+    #bar b { color: #f6dc97; }
+    iframe { width: 100%; height: calc(100% - 40px); border: 0; display: block; }
+  </style>
+</head>
+<body>
+  <div id="bar"><b>Big spells on the board</b><span id="msg">Loading the game…</span></div>
+  <iframe id="game" title="Game" src="../index.html?spells"></iframe>
+  <script>
+    // Starts a bot match in the real game, then opens the Finisher panel on the left: click a spell to see its
+    // close-up and its board effect. Each click resets the board, so they can be played in any order.
+    const f = document.getElementById("game"), msg = document.getElementById("msg");
+    f.addEventListener("load", async () => {
+      const w = f.contentWindow, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      for (let i = 0; i < 60 && !w.CornHarvestRun; i++) await wait(250);
+      await wait(2500);
+      try {
+        w.confirm = () => true;
+        const H = w.CornHarvestRun; H.newRun({ faction: "Humanum", leader: "humanum_darius" }); H.run.screen = "map";
+        H.startFight({ type: "fight", enemy: "Daemons" });
+        await wait(6000);
+        w.document.getElementById("titleScreen")?.style.setProperty("display", "none");
+        w.document.head.insertAdjacentHTML("beforeend", "<style>#hrHud,#hrOverlay{display:none!important}</style>");
+        if (w.CornSoundMotion) w.CornSoundMotion.settings.motion = true;
+        await w.eval('import("/tests/saga-harness.js?v=' + Date.now() + '")');
+        w.__sagaDemo();
+        msg.textContent = "Click a spell on the left. (Opens a test Harvest Run in this browser; any saved run here is replaced.)";
+      } catch (e) { msg.textContent = "Could not start: " + e.message; }
+    });
+  </script>
+</body>
+</html>
