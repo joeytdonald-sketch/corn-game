@@ -26,6 +26,19 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.189.1 — Mask Heat
+
+- Heat 0–3 becomes **Mask Heat 0–6**. Each level cracks one more of the Harvest Mother's Masks, in the order she wears them. A cracked Mask adds a run-wide rule, and every rule stacks:
+  1. **Mask of Fire:** one more enemy Unit in every fight; Hold the Heartland starts with 5 Resolve (the old Heat 1).
+  2. **Mask of the Flood:** Camps heal 20%; after a boss you heal a third of your wounds (the old Heat 2).
+  3. **Mask of Shields:** bosses have 4 more Health; War Standards have 3 more (the old Heat 3).
+  4. **Mask of the Gale:** enemy Units have +1 Move on their first turn of every fight.
+  5. **Mask of Sand:** a Scarab rises with the enemy in every fight.
+  6. **Mask of Growth:** bosses heal 2 at the start of each of their turns. The Mother is maskless.
+- **Cracked Masks are unbound in her fight.** Each cracked Mask she isn't wearing still works, weakly, every turn, and cracked Masks work at full strength when she wears all six. Her card and her Mask banner name the unbound Masks.
+- Win a run of 2 or more acts at your top level to crack the next Mask (daily runs don't count). Players who had Heat 1–3 unlocked keep it.
+- Winning at Mask Heat 6 reveals that the Masks were seals the six peoples put on her, not her faces; her face stays hidden. New achievement: **Unmasked**.
+
 ## v0.189.0 — Elite rules
 
 - Every Elite (☠) now bends one rule around its Champion, like a Balatro boss blind. The rule is shown under the stop on the map and in its tooltip, so you can choose your road around it. It also appears on the fight box and in the log.

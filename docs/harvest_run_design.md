@@ -226,3 +226,18 @@ Each Elite bends one rule, like a Balatro boss blind. The rule is drawn with the
 | ✸ Last Stand | When the Champion falls, every other enemy Unit gains +2 Attack. |
 | ➶ Swift | Every enemy Unit has +1 Move. |
 | ✶ Thorns | A Unit that attacks the Champion takes 1 damage. |
+
+## Mask Heat (v0.189.1)
+
+Replaces Heat 0–3 and the separate Vows. Level n cracks the first n Masks in her order: Fire, Flood, Shields, Gale, Sand, Growth. The rules stack.
+
+| Level | Mask cracked | Run-wide rule |
+|---|---|---|
+| 1 | Fire | One more enemy Unit in every fight; Heartland Resolve 5 |
+| 2 | Flood | Camps heal 20%; after a boss heal a third of your wounds |
+| 3 | Shields | Bosses +4 Health; War Standards +3 |
+| 4 | Gale | Enemy Units +1 Move on their first turn of every fight |
+| 5 | Sand | A Scarab rises with the enemy in every fight |
+| 6 | Growth | Bosses heal 2 at the start of their turns; she is maskless |
+
+In her fight, each cracked Mask she isn't wearing still works, weakly, every turn. When she wears all six, the cracked ones work at full strength. To unlock the next level, win a run of 2 or more acts at your top level (daily runs don't count). Score × (1 + 0.25 × level).

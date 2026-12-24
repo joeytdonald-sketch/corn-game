@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.0";
+  const VERSION = "0.189.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -327,13 +327,27 @@
   }
   let profile = loadProfile();
   function saveProfile() { try { localStorage.setItem(PROFILE, JSON.stringify(profile)); } catch {} }
+  // v0.189.1 Mask Heat (replaces Heat 0–3): 7 levels. Each level cracks one more of the Harvest
+  // Mother's Masks, in the order she wears them. A cracked Mask adds one run-wide rule, and its power
+  // comes back unbound in her fight. Win a run of 2 or more acts at your top level to crack the next.
+  // At 6 she is maskless: the Masks were seals the six factions put on her, not her faces.
+  const MAX_HEAT = 6;
+  const HEAT_MASKS = [
+    { mask: "Daemons", rule: "one more enemy Unit in every fight; Hold the Heartland starts with 5 Resolve." },
+    { mask: "Nereids", rule: "Camps heal 20% (not 30%); after a boss you heal a third of your wounds (not half)." },
+    { mask: "Humanum", rule: "bosses have 4 more Health; War Standards have 3 more." },
+    { mask: "Sylphs", rule: "enemy Units have +1 Move on their first turn of every fight." },
+    { mask: "Duneborn", rule: "a Scarab rises with the enemy in every fight." },
+    { mask: "Elphin", rule: "bosses heal 2 at the start of each of their turns. She is maskless." }
+  ];
+  const HEAT_NAMES = ["Mask of Fire", "Mask of the Flood", "Mask of Shields", "Mask of the Gale", "Mask of Sand", "Mask of Growth"];
   const HEAT_TEXT = [
-    "No Heat: the standard run.",
-    "Heat 1: one more enemy Unit in every fight; Hold the Heartland starts with 5 Resolve.",
-    "Heat 2: Heat 1, and Camps heal 20% (not 30%); after a boss you heal a third of your wounds (not half).",
-    "Heat 3: Heat 2, and bosses have 4 more Health; War Standards have 3 more."
+    "Mask Heat 0: the standard run. Every Mask holds.",
+    ...HEAT_MASKS.map((m, i) => `Mask Heat ${i + 1}: the ${HEAT_NAMES[i]} cracks: ${m.rule}${i ? ` Plus the rules of every lower level.` : ""}`)
   ];
   const heat = () => Number(run?.heat) || 0;
+  // The Masks cracked at this run's Heat; they work unbound in her fight.
+  const crackedMasks = () => HEAT_MASKS.slice(0, heat()).map((m) => m.mask);
 
   // ---- run state and saving ----------------------------------------------------------------
   let run = migrate(load());
@@ -1118,6 +1132,11 @@
       for (const id of warbandIds(hr.enemy, cap, hr.preplaced, r)) spawnEnemy(id, cells);
     } else for (let i = 0; i < hr.preplaced; i++) spawnEnemy(pickOne(unitIds, r), cells);
     state.hrForcesReady = true;
+    // Mask Heat 5 (Sand): a Scarab rises with the enemy in every fight.
+    if (heat() >= 5) {
+      const scarab = Object.values(CARD_DB).find((c) => c.faction === "Duneborn" && c.token && /scarab/i.test(c.name));
+      if (scarab && spawnEnemy(scarab.id, hr.skirmish ? cells : enemyHalfCells(r))) log("Mask of Sand: a Scarab rises with the enemy.");
+    }
     if (hr.kind === "elite") {
       const top = factionCards(hr.enemy).filter((c) => c.type === "Unit").sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
       const champion = spawnEnemy(pickOne(top, r).id, cells);
@@ -1327,7 +1346,9 @@
     if (fx.sand.length) lines.push(fx.sand.length === 1 ? "1 tile turns to Sand" : `${fx.sand.length} tiles turn to Sand`);
     if (fx.spawned.length) lines.push(fx.spawned.length === 1 ? "a Scarab rises" : `${fx.spawned.length} Scarabs rise`);
     const title = opts.all ? "The Harvest Mother wears all six Masks" : `The Harvest Mother wears the ${MASK_INFO[masks[0]].name}`;
-    const what = opts.all ? "Every Mask at once, each a little weaker." : `${MASK_INFO[masks[0]].does[0].toUpperCase()}${MASK_INFO[masks[0]].does.slice(1)}.`;
+    const cracked = crackedMasks();
+    const what = opts.all ? (cracked.length >= MASKS.length ? "Every Mask at once, all unbound." : cracked.length ? `Every Mask at once, each a little weaker, except the cracked: ${cracked.map((m) => MASK_INFO[m].name).join(", ")}.` : "Every Mask at once, each a little weaker.")
+      : `${MASK_INFO[masks[0]].does[0].toUpperCase()}${MASK_INFO[masks[0]].does.slice(1)}.${masks.length > 1 ? ` Cracked and unbound: ${masks.slice(1).map((m) => MASK_INFO[m].name).join(", ")}.` : ""}`;
     const result = lines.length ? `${lines.join(", ")}.`.replace(/^./, (c) => c.toUpperCase()) : "Nothing for it to touch this turn.";
     const nextName = opts.next === "All six" ? "all six Masks at once" : MASK_INFO[opts.next]?.name || "";
     const foot = opts.all ? "" : (opts.turns || 2) === 1 ? `She hurries: 1 turn only. Next: ${nextName}.`
@@ -1406,7 +1427,9 @@
       const seen = (hr.masksSeen = hr.masksSeen || []);
       const unseen = () => MASKS.filter((m) => !seen.includes(m));
       let turns = 2;
-      if (hr.phase === 2 && !unseen().length) { hr.mask = "All six"; masks = [...MASKS]; for (const m of MASKS) wearMask(m, boss, true, r); }
+      // Mask Heat: a cracked Mask is unbound, so it works at full strength in the six.
+      const cracked = crackedMasks();
+      if (hr.phase === 2 && !unseen().length) { hr.mask = "All six"; masks = [...MASKS]; for (const m of MASKS) wearMask(m, boss, !cracked.includes(m), r); }
       else {
         let i;
         if (hr.phase === 2) {
@@ -1425,6 +1448,10 @@
         hr.maskTurns = turns; hr.maskTurnOf = turnOf; hr.maskNext = next;
         log(`The Harvest Mother wears the ${MASK_INFO[hr.mask].name} (turn ${turnOf} of ${turns}).`);
         wearMask(hr.mask, boss, false, r);
+        // Mask Heat: every cracked Mask she isn't wearing still works, weakly, every turn.
+        const loose = cracked.filter((m) => m !== hr.mask);
+        for (const m of loose) wearMask(m, boss, true, r);
+        if (loose.length) { masks = [hr.mask, ...loose]; log(`Cracked Masks work unbound: ${loose.map((m) => MASK_INFO[m].name).join(", ")}.`); }
       }
       announceMask(masks, boss, before, { turnOf, turns, next, all: hr.mask === "All six" });
       boss.hrMood = moodLabel(hr);
@@ -1624,6 +1651,21 @@
     }
   }
 
+  // ---- Mask Heat in the fight (v0.189.1) -----------------------------------------------------------
+  function heatTurn(hr) {
+    // Gale (4): every enemy Unit has +1 Move on its first turn of the fight.
+    if (heat() >= 4 && !state.hrGale) {
+      state.hrGale = true;
+      for (const u of state.units) if (u.alive && u.owner === "P2" && u.type !== "Leader" || (u.alive && u.rlBoss)) u.remainingAP = (Number(u.remainingAP) || 0) + 1;
+      log("Mask of the Gale: the enemy rides the wind (+1 Move this turn).");
+    }
+    // Growth (6): bosses heal 2 at the start of each of their turns.
+    if (heat() >= 6 && hr.objective === "boss") {
+      const b = state.units.find((u) => u.alive && u.rlBoss);
+      if (b && b.health < b.maxHealth) { const n = Math.min(2, b.maxHealth - b.health); b.health += n; log(`Mask of Growth: ${b.name} heals ${n}.`); }
+    }
+  }
+
   // ---- Elite rules in the fight (v0.189.0) ---------------------------------------------------------
   const eliteRule = () => fightCfg()?.rule || null;
   const champion = () => state.units.find((u) => u.rlChampion && u.alive) || null;
@@ -1693,6 +1735,7 @@
     if (hr && playerId === "P2" && hr.rule === "swift") for (const u of enemyUnits()) swiftUp(u);
     const result = baseStartTurn.apply(this, arguments);
     hr = live();
+    if (hr && playerId === "P2") heatTurn(hr);
     if (hr && playerId === "P1" && hr.objective === "boss") cageTurn();
     if (hr && playerId === "P2") {
       if (hr.objective === "heartland") spawnWave();
@@ -1859,7 +1902,7 @@
       const md = MOODS[hr.mood];
       if (md && (hr.boss !== "mother" || hr.mood === "dormant")) mask = `${md.icon} ${md.name}: ${md.text}`;
       return { ...base, name: b.name, faction: "Harvest Run", rarity: hr.phase === 2 ? "Boss, second phase" : "Boss",
-        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
+        text: `${mask ? `${mask.trim()} ` : ""}${b.twist} ${b.mood ? `${b.mood} ` : ""}${b.phase2}${unit.rlBoss === "mother" && crackedMasks().length ? ` Mask Heat ${heat()}: cracked Masks (${crackedMasks().map((m) => MASK_INFO[m].name).join(", ")}) work unbound every turn.` : ""}${heat() >= 6 ? " Mask of Growth: heals 2 at the start of each of its turns." : ""}`, flavour: run && run.act >= run.acts ? "Defeat the boss to win the run." : "Defeat the boss to end the act." };
     }
     if (unit.rlStandard) {
       const safe = hr.objective !== "rout";
@@ -2114,8 +2157,9 @@
     { id: "lean", icon: "🍂", name: "Lean Harvest", text: "Win with 15 or fewer cards in your deck.", ok: (r, w) => w && r.deck.length <= 15 },
     { id: "hoard", icon: "💰", name: "Hoarder", text: "End a run with 150 or more Kernels.", ok: (r) => (r.kernels || 0) >= 150 },
     { id: "thread", icon: "🧵", name: "By a Thread", text: "Win a run with 5 or less Health left.", ok: (r, w) => w && r.hp <= 5 },
-    { id: "heat1", icon: "🔥", name: "Feel the Heat", text: "Win a run at Heat 1 or higher.", ok: (r, w) => w && (r.heat || 0) >= 1 },
-    { id: "heat3", icon: "🌋", name: "Inferno", text: "Win a run at Heat 3.", ok: (r, w) => w && (r.heat || 0) >= 3 },
+    { id: "heat1", icon: "🔥", name: "Feel the Heat", text: "Win a run at Mask Heat 1 or higher.", ok: (r, w) => w && (r.heat || 0) >= 1 },
+    { id: "heat3", icon: "🌋", name: "Inferno", text: "Win a run at Mask Heat 3.", ok: (r, w) => w && (r.heat || 0) >= 3 },
+    { id: "heat6", icon: "🎭", name: "Unmasked", text: "Win a run at Mask Heat 6, against the maskless Harvest Mother.", ok: (r, w) => w && (r.heat || 0) >= 6 },
     { id: "daily", icon: "📅", name: "Daily Bread", text: "Win a daily run.", ok: (r, w) => w && r.daily },
     { id: "coop", icon: "🤝", name: "Side by Side", text: "Win a co-op run.", ok: (r, w) => w && r.coop },
     ...FACTIONS.map((f) => ({ id: `win_${f}`, icon: "👑", name: `Champion of the ${f}`, text: `Win a run as the ${f}.`, ok: (r, w) => w && factionOf(r) === f })),
@@ -2142,7 +2186,7 @@
       if (won) {
         profile.wins += 1;
         // A daily run is the same for everyone, so it doesn't unlock Heat.
-        if (!run.daily && run.acts >= 2 && run.heat >= profile.heat && profile.heat < 3) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
+        if (!run.daily && run.acts >= 2 && run.heat >= profile.heat && profile.heat < MAX_HEAT) { profile.heat = run.heat + 1; run.unlocked = profile.heat; }
       }
       recordRun(won);
       checkAch(won);
@@ -2990,7 +3034,7 @@
     const L = LEADER_DB[run.leader];
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
-      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Heat ${run.heat}` : ""}</span>
+      <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
       <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
@@ -3040,7 +3084,7 @@
         <label>Board size <output>${SIZES[s.radius]} (radius ${s.radius})</output><input type="range" min="3" max="5" step="1" value="${s.radius}" data-hr-set="radius"></label>
         <label>Run length <output>${plural(s.acts, "act")}</output><input type="range" min="1" max="3" step="1" value="${s.acts}" data-hr-set="acts"></label>
         <label>Stops per act <output>${s.perAct} before the Camp and Boss</output><input type="range" min="4" max="6" step="1" value="${s.perAct}" data-hr-set="perAct"></label>
-        ${profile.heat && !inLobby ? `<label>Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
+        ${profile.heat && !inLobby ? `<label>Mask Heat <output>${esc(HEAT_TEXT[s.heat])}</output><input type="range" min="0" max="${profile.heat}" step="1" value="${s.heat}" data-hr-set="heat"></label>` : ""}
         ${!inLobby && UNLOCKS.some((u) => u.kind === "Starting bonus" && u.need(profile)) ? `<label>Starting bonus<select data-hr-set="bonus"><option value="">None</option>${UNLOCKS.filter((u) => u.kind === "Starting bonus" && u.need(profile)).map((u) => `<option value="${u.id}" ${s.bonus === u.id ? "selected" : ""}>${esc(u.name)}: ${esc(u.text)}</option>`).join("")}</select></label>` : ""}
         <label>Estimated length <output>about ${minutes} minutes</output></label>`}
       </div>
@@ -3059,7 +3103,7 @@
       ${unlocksHtml()}
       ${achHtml()}
       ${historyHtml()}
-      <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Heat unlocked: ${profile.heat}` : " · Win a run of 2 or more acts to unlock Heat"}.</div>
+      <div class="hr-records">${profile.bestScore ? `Best score ${profile.bestScore} · ` : ""}Runs started ${profile.runs} · runs won ${profile.wins} · best: ${plural(profile.bestAct, "act")} cleared${profile.heat ? ` · Mask Heat unlocked: ${profile.heat} of ${MAX_HEAT}` : " · Win a run of 2 or more acts to crack the first Mask (Mask Heat)"}.</div>
     </div>`;
   }
   function viewDraft() {
@@ -3279,7 +3323,7 @@
     const sc = scoreOf(run, won);
     return `<div class="hr-score"><h3>Score <b class="hr-sc-total" data-n="${sc.total}">${sc.total}</b>${run.newBest ? ` <span class="hr-best">New best!</span>` : ""}</h3>
       <table>${sc.lines.filter(([, n]) => n).map(([label, n, pts]) => `<tr class="hr-sc-row"><td>${esc(label)}</td><td>${n} × ${pts}</td><td>${n * pts}</td></tr>`).join("")}
-      ${sc.mult > 1 ? `<tr class="hr-sc-row"><td>Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
+      ${sc.mult > 1 ? `<tr class="hr-sc-row"><td>Mask Heat ${run.heat}</td><td>× ${sc.mult}</td><td></td></tr>` : ""}</table>
       <p class="hr-sub">${run.daily ? `Daily run of ${esc(run.daily)}. Your best today: ${profile.daily?.[run.daily]?.score ?? sc.total}. ` : ""}Best ever: ${profile.bestScore || sc.total}.</p></div>`;
   }
   function unlocksHtml() {
@@ -3295,7 +3339,7 @@
     const list = Array.isArray(profile.history) ? profile.history : [];
     if (!list.length) return "";
     return `<details class="hr-history"><summary>Recent runs (${list.length})</summary><table><tr><th>Date</th><th>Leader</th><th>Result</th><th>Score</th></tr>
-      ${list.map((h) => `<tr><td>${esc(h.date)}${h.daily ? " · daily" : ""}</td><td>${esc((LEADER_DB[h.leader]?.name || h.leader || "").split(",")[0])}</td><td>${h.won ? `Won (${plural(h.acts, "act")})` : `Fell in Act ${h.act}`}${h.heat ? ` · Heat ${h.heat}` : ""}</td><td>${h.score}</td></tr>`).join("")}</table></details>`;
+      ${list.map((h) => `<tr><td>${esc(h.date)}${h.daily ? " · daily" : ""}</td><td>${esc((LEADER_DB[h.leader]?.name || h.leader || "").split(",")[0])}</td><td>${h.won ? `Won (${plural(h.acts, "act")})` : `Fell in Act ${h.act}`}${h.heat ? ` · Mask Heat ${h.heat}` : ""}</td><td>${h.score}</td></tr>`).join("")}</table></details>`;
   }
   function dailyHtml() {
     const d = dailyOpts();
@@ -3319,7 +3363,8 @@
       ${scoreHtml(won)}
       ${newAchHtml()}
       <div class="hr-late">${newUnlocksHtml()}
-      ${run.unlocked ? `<p><b>Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}</div>
+      ${run.unlocked ? `<p><b>Mask Heat ${run.unlocked} unlocked!</b> ${esc(HEAT_TEXT[run.unlocked])}</p>` : ""}
+      ${won && run.heat >= MAX_HEAT ? `<p class="hr-unmasked"><b>The last seal breaks.</b> The six Masks were never her faces: they were seals, one from each people, pressed onto the Harvest in a hungry year to keep it in the furrows. Now there is nothing between her and the fields, and still you stand. Whatever is under the cracked halo, she turns it away from you, and the corn closes over her.</p>` : ""}</div>
       ${run.oaths.length ? `<p>Oaths: ${run.oaths.map((k) => esc(OATHS[k].name)).join(", ")}.</p>` : ""}
       ${run.coop ? "" : codeHtml()}
       <div class="hr-dv-row"><h3>Final deck (${run.deck.length})</h3><button type="button" class="ghost hr-dv-open">View deck</button></div>${deckChips(false)}
