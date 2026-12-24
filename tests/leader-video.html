@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Corn Game: Leader video test (v0.188.4)</title>
+<title>Corn Game: animated Leaders (v0.188.5)</title>
 <style>
   body { margin: 0; background: #14100b; color: #f1e6cf; font: 15px/1.45 Georgia, serif; }
   header { padding: 18px 22px 6px; }
@@ -19,26 +19,24 @@
   .frame img, .frame video { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
   .frame.card img, .frame.card video { object-position: center 0%; }
   .tag { position: absolute; left: 6px; top: 6px; background: rgba(0,0,0,.65); padding: 1px 7px; border-radius: 5px; font: 700 13px sans-serif; color: #fff; }
-  .nereid { --c: #5fd6e0; }
+  .nereid { --c: #5fd6e0; } .elphin { --c: #8fe36a; } .daemon { --c: #ff6a3a; } .sylph { --c: #a9c8ff; } .dune { --c: #e8b864; }
+  #rows { display: flex; flex-wrap: wrap; } .row { gap: 10px; border-right: 1px solid #3a2e1e; } .row h2 { font-size: 15px; } .frame { width: 170px; } .frame.card { width: 150px; }
   button { font: 600 14px Georgia, serif; background: #3a2c18; color: #f1e6cf; border: 1px solid #a8843a; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Leader video test</h1>
-  <p>A is the still painting the game uses now; B is its Midjourney Animate clip (low motion, re-encoded to WebM, about 300 KB each). In the game, a clip plays over the still in the battle close-up as the Leader strikes or casts, and on the deckbuilder's Legendary Leader card.</p>
-  <p>To try it in the game, add <code>?leadervideo=on</code> to the address (it is remembered; <code>?leadervideo=off</code> turns it off), then fight with Emperor Darius or Ondine with Battle close-ups on, or open Ondine in the deckbuilder.</p>
+  <h1>Animated Leaders</h1>
+  <p>Each Leader's still painting (A) next to its Midjourney Animate clip (B): the attack and cast clips play in battle close-ups as the Leader strikes or casts; the looping card clip plays on the deckbuilder's Legendary Leader card.</p>
+  <p>On by default. Settings → Board → "Animated Leaders" turns it off, as does <code>?leadervideo=off</code> in the address.</p>
   <p><button id="replay">Replay all</button></p>
 </header>
 <div id="rows"></div>
 <script>
-  const ROWS = [
-    ["Emperor Darius: attack", "humanum_darius", "attack", ""],
-    ["Emperor Darius: cast", "humanum_darius", "cast", ""],
-    ["Ondine: attack", "nereid_ondine", "attack", "nereid"],
-    ["Ondine: cast", "nereid_ondine", "cast", "nereid"],
-    ["Ondine: Legendary card (looping)", "nereid_ondine", "portrait", "nereid"]
-  ];
+  const LEADERS = [["humanum_darius", "Emperor Darius", ""], ["humanum_seraphine", "Seraphine", ""], ["elphin_oakheart", "Oakheart", "elphin"], ["elphin_nyxa", "Nyx'a", "elphin"],
+    ["nereid_leader", "Thalassa", "nereid"], ["nereid_ondine", "Ondine", "nereid"], ["daemon_malgrith", "Malgrith", "daemon"], ["daemon_karzul", "Karzul", "daemon"],
+    ["sylph_zephyra", "Zephyra", "sylph"], ["sylph_voltaris", "Voltaris", "sylph"], ["dune_sehkara", "Sehkara", "dune"], ["dune_yusef", "Yusef", "dune"]];
+  const ROWS = LEADERS.flatMap(([id, name, cls]) => [[`${name}: attack`, id, "attack", cls], [`${name}: cast`, id, "cast", cls], [`${name}: Legendary card (looping)`, id, "portrait", cls]]);
   const A = "../assets/art/leaders/";
   document.getElementById("rows").innerHTML = ROWS.map(([title, id, k, cls]) => {
     const card = k === "portrait";

@@ -26,6 +26,14 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.188.5 — Animated Leaders
+
+- All 12 Leaders in use now come alive. Each has an attack clip and a cast clip that play in the battle close-up as they strike or cast, plus a looping clip on their Legendary card in the deckbuilder. That is 36 Midjourney Animate clips at low motion, each a small WebM of about 170–890 KB (12 MB in all). A Leader's clips load only when that Leader is in play.
+- On by default. Settings → Board → "Animated Leaders" turns them off (`?leadervideo=off` in the address works too). Clips never play with reduced motion, and the still painting is used wherever WebM can't play.
+- Each clip is framed like its still pose: Seraphine's attack, Karzul's attack and Yusef's cast are zoomed in as their stills are, and Karzul's cast is mirrored.
+- Darius's and Thalassa's card loops start from their own card paintings.
+- tests/leader-video.html shows every still next to its clip.
+
 ## v0.188.4 — Leader video test
 
 - Test, off by default: Midjourney Animate clips for two Leaders. Emperor Darius and Ondine each get an attack and a cast clip, and Ondine's Legendary card gets a looping portrait. Each clip is a small WebM, about 260–360 KB, 1.6 MB for all five.

@@ -461,3 +461,34 @@ humanum_darius_cast_video,f53d7b96-456c-4ada-a37c-67cbf26455ed,0,v0.188.4 Leader
 nereid_ondine_attack_video,057d22f7-03ad-4c64-bfa8-26a595239c7b,3,v0.188.4 Leader video test (Animate low, from pose 22fb6ea5/3) -> WebM 560x704
 nereid_ondine_cast_video,e6c0d16d-6cf9-49bf-8736-b0e76a1952c1,1,v0.188.4 Leader video test (Animate low, from pose 3aac8417/1) -> WebM 560x704
 nereid_ondine_portrait_video,9ee041e7-3ee2-4fbb-8e20-8e725193e670,0,v0.188.4 Leader video test (Animate low + Loop, from card art 0a350078/1) -> WebM 512x768
+humanum_seraphine_attack_video,937d43a1-2c70-4770-9ed2-5c98d9993a60,1,v0.188.5 animated Leaders (Animate low) -> WebM zoomed 6% like the still
+humanum_seraphine_cast_video,5d90e868-4187-4879-8efb-906708001d23,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+elphin_oakheart_attack_video,2371ef74-0836-4e36-bcfe-086ac93ffe98,1,v0.188.5 animated Leaders (Animate low) -> WebM 
+elphin_oakheart_cast_video,9697a3a8-040d-448a-85c4-d9b1300a9a32,3,v0.188.5 animated Leaders (Animate low) -> WebM 
+elphin_nyxa_attack_video,d5b3f15f-d97e-44cf-86f9-906ae4b13abc,1,v0.188.5 animated Leaders (Animate low) -> WebM 
+elphin_nyxa_cast_video,b522a173-ceb9-4d70-a802-dd010adc0c75,2,v0.188.5 animated Leaders (Animate low) -> WebM 
+nereid_leader_attack_video,18749361-39c2-439b-9d71-bb085b9bbfb3,3,v0.188.5 animated Leaders (Animate low) -> WebM 
+nereid_leader_cast_video,43fe4826-aa1a-42f0-9498-fb07b9b73300,1,v0.188.5 animated Leaders (Animate low) -> WebM 
+daemon_malgrith_attack_video,21bdaf23-c864-4326-afba-1ff7537c138a,2,v0.188.5 animated Leaders (Animate low) -> WebM 
+daemon_malgrith_cast_video,a942ab51-4050-4707-abda-31d4e3707e30,2,v0.188.5 animated Leaders (Animate low) -> WebM 
+daemon_karzul_attack_video,d19e7c42-e476-44d8-9aa5-a965f4db5129,0,v0.188.5 animated Leaders (Animate low) -> WebM zoomed 6% like the still
+daemon_karzul_cast_video,0c05f13a-2b57-48ec-bdd9-dcca4906c18e,3,v0.188.5 animated Leaders (Animate low) -> WebM mirrored like the still
+sylph_zephyra_attack_video,d4a0e96a-10bc-4159-b25b-6b9f6cd244a5,1,v0.188.5 animated Leaders (Animate low) -> WebM 
+sylph_zephyra_cast_video,625c8908-26de-4aaa-8080-4241332b372d,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+sylph_voltaris_attack_video,31ee8818-617c-47a3-a1e2-9f41c9db19e3,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+sylph_voltaris_cast_video,2d07ffce-fe74-4c5a-96ff-2e4edf1d4a2c,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+dune_sehkara_attack_video,a24282fd-f9db-491a-8fdc-6fcf7ca11baf,2,v0.188.5 animated Leaders (Animate low) -> WebM 
+dune_sehkara_cast_video,aa5c9777-a2c9-407c-ba1c-d4918e492034,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+dune_yusef_attack_video,f89b103c-8792-41e3-8c5c-a67ce77e15e4,0,v0.188.5 animated Leaders (Animate low) -> WebM 
+dune_yusef_cast_video,7595e200-800f-4fa9-9263-a9673f96cff1,3,v0.188.5 animated Leaders (Animate low) -> WebM zoomed 6% like the still
+humanum_darius_portrait_video,1acec05a-0159-4fca-952d-1b4a679124a4,3,v0.188.5 animated Leaders (Animate low, Loop) -> WebM start frame = uploaded card painting
+humanum_seraphine_portrait_video,58fb21bb-6984-4ceb-a034-852a519241ae,2,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+elphin_oakheart_portrait_video,c0b677c0-84e5-45c0-907a-8d238e43c2e5,0,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+elphin_nyxa_portrait_video,03053195-3a95-4a75-9846-2420bc5ebdc5,3,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+nereid_leader_portrait_video,edeff55d-dfb0-43a0-a2f9-9dfc1c0185a5,3,v0.188.5 animated Leaders (Animate low, Loop) -> WebM start frame = uploaded card painting
+daemon_malgrith_portrait_video,37e1f047-058d-4fad-8f8e-d1e009b75205,0,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+daemon_karzul_portrait_video,aa622450-a6d6-44c6-af5e-6a2461c069e7,2,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+sylph_zephyra_portrait_video,14256768-054c-43ae-950c-572897a34235,2,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+sylph_voltaris_portrait_video,8321906d-d174-45e6-8860-019224459f8c,3,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+dune_sehkara_portrait_video,c596f55f-b7f9-4403-a601-f17a85331bbc,2,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 
+dune_yusef_portrait_video,bf67ef94-0d40-42b7-b933-124528a1f8ca,0,v0.188.5 animated Leaders (Animate low, Loop) -> WebM 

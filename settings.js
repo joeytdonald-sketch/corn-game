@@ -186,6 +186,7 @@
         <label>Animation speed <select data-st="speed">${[["1", "Normal"], ["0.6", "Fast"], ["0.3", "Very fast"]].map(([v, l]) => `<option value="${v}" ${String(s.speed || 1) === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label>Battle close-ups <select data-st="cutins">${(window.CornCutins?.MODES || []).map(([v, l]) => `<option value="${v}" ${window.CornCutins.mode() === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label><input type="checkbox" data-st="spellCutins" ${window.CornCutins?.spellsOn?.() === false ? "" : "checked"}> Spell close-ups (spells costing 5 or more, kills and Leader hits always show)</label>
+        <label><input type="checkbox" data-st="leaderVideo" ${localStorage.getItem("cornLeaderVideo") === "off" ? "" : "checked"}> Animated Leaders (video in close-ups and on Legendary cards)</label>
         <label><input type="checkbox" data-st="warn" ${warnOn ? "checked" : ""}> Remind me before ending a turn with Mana or attacks left</label>
         <label><input type="checkbox" data-st="intents" ${localStorage.getItem("cornBotIntents") === "on" ? "checked" : ""}> Show the bot's likely attacks on your turn (red arrows)</label>
         <label><input type="checkbox" data-st="tips" ${localStorage.getItem("cornHintsOff") === "1" ? "" : "checked"}> Show tips the first time something new comes up</label>
@@ -227,6 +228,7 @@
       if (k === "musicVolume") { settings.musicVolume = +t.value; settings.music = true; el.querySelector('[data-st="music"]').checked = true; start(); }
       if (k === "cutins") localStorage.setItem("cornCutins", t.value);
       if (k === "spellCutins") localStorage.setItem("cornSpellCutins", t.checked ? "on" : "off");
+      if (k === "leaderVideo") localStorage.setItem("cornLeaderVideo", t.checked ? "on" : "off");
       if (k === "warn") localStorage.setItem("cornEndTurnWarn", t.checked ? "on" : "off");
       if (k === "intents") { localStorage.setItem("cornBotIntents", t.checked ? "on" : "off"); try { render(); } catch {} }
       if (k === "tips") { if (t.checked) window.CornMatchScreens?.resetHints?.(); else localStorage.setItem("cornHintsOff", "1"); }
