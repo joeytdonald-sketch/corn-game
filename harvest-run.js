@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.190.0";
+  const VERSION = "0.190.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1222,7 +1222,8 @@
       version: VERSION, kind, objective, act, enemy, radius: skirmish ? 3 : run.radius, heartRadius: 1, boss: stop.boss || null, ambush: !!stop.ambush, region: regionId, skirmish,
       rule: kind === "elite" && ELITE_RULES[stop.rule] ? stop.rule : null,
       blighted: !!stop.blighted && kind !== "boss",
-      resolve: heat() >= 1 ? 5 : 6,
+      // v0.190.1: a blighted Heartland gets 1 more Resolve, for the Blighted Husk it adds.
+      resolve: (heat() >= 1 ? 5 : 6) + (stop.blighted && kind !== "boss" && objective === "heartland" ? 1 : 0),
       turns: { heartland: run.radius + 3, seize: run.radius + 4, hunt: run.radius + 2 }[objective] || 0,
       held: 0, phase: 1,
       standardHealth: Math.round((5 + 2 * act + (kind === "elite" ? 3 : 0) + (heat() >= 3 ? 3 : 0)) * (coop ? 1.5 : 1)),
@@ -1412,7 +1413,10 @@
     // v0.189.4 a blighted fight: a Blighted Husk joins the enemy and 4 tiles are Blight all fight.
     if (hr.blighted && window.CornHarvestCards) {
       const husk = spawnEnemy("hr_blighted_husk", hr.skirmish ? cells : enemyHalfCells(r));
-      const mid = shuffle(mainBoardCells().filter((h) => !unitAt(h) && !buildingAt(h) && Math.abs(h.r) <= 1 && terrainAt(h) !== Terrain.WATER), r).slice(0, 4);
+      // v0.190.1 (measured: in a Heartland fight the Blight often landed inside the Heartland, so the
+      // player's defenders took 1 a turn for holding it): in a Heartland fight, Blight stays 2+ hexes out.
+      const keepOut = (h) => hr.objective !== "heartland" || distance(h, CENTRE) >= 2;
+      const mid = shuffle(mainBoardCells().filter((h) => !unitAt(h) && !buildingAt(h) && Math.abs(h.r) <= 1 && terrainAt(h) !== Terrain.WATER && keepOut(h)), r).slice(0, 4);
       const n = mid.filter((h) => window.CornHarvestCards.addBlight(h, 99)).length;
       log(`The blight has reached this field: ${husk ? "a Blighted Husk lurches out of the grey corn, and " : ""}${plural(n, "tile")} ${n === 1 ? "is" : "are"} Blight.`);
     }

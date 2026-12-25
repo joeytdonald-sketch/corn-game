@@ -16,7 +16,7 @@
 //   (or in the collection) opens a big inspect view on click.
 (() => {
   "use strict";
-  const VERSION = "0.190.0";
+  const VERSION = "0.190.1";
   const KEY = "cornCollectionV1";
   const PACK_PRICE = 100, WIN_SEEDS = 25, WINS_PER_DAY = 4, QUEST_SEEDS = 50;
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -331,7 +331,7 @@
   }
 
   // ---- cards -------------------------------------------------------------------------------------
-  const PACK_ART = "assets/thumbnails/harvest/hr_harvest_moon.webp";
+  const PACK_ART = "assets/thumbnails/harvest/pack_harvest.webp"; // v0.190.1: painted in Midjourney (Relax), job 25d3e5ce/0_3
   function packHtml(n, off, attrs = "") {
     return `<div class="pk-pack${off ? " off" : ""}" ${attrs} title="${off ? "No packs to open" : "Open a pack"}">
       <div class="pk-strip"></div><div class="pk-rip"></div><div class="pk-spill"></div><div class="pk-art" style="background-image:url('${PACK_ART}')"></div>

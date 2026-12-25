@@ -26,6 +26,11 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.190.1 — a fairer blighted Heartland, and a painted Harvest Pack
+
+- **Blighted Heartland fights are fairer.** Measured: the 4 Blight tiles often landed inside the Heartland, so your defenders took 1 damage a turn for holding it. In a Heartland fight the Blight now lands 2 or more hexes from the centre, and a blighted Heartland starts with 1 more Resolve (7, or 6 at Mask Heat 1+) to make up for the Blighted Husk. Other blighted fights are unchanged.
+- **The Harvest Pack has its own painting:** a scarecrow before a great harvest moon, crows and lanterns in the corn (made in Midjourney's Relax mode, so no Fast hours).
+
 ## v0.190.0 — Harvest Packs: open packs and build a collection (a first version)
 
 - **Harvest Packs.** A new **Packs & Collection** button on the title screen. A pack holds 5 cards:

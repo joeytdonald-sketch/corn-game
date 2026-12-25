@@ -545,3 +545,4 @@ cast_witch_pleased_video,9690b8ff-172c-49d4-8f19-fac8318af995,0,v0.189.7 road id
 cast_tinker_pleased_video,92018dc4-c6b4-4a37-972b-104662db7938,2,v0.189.7 road idle loop (pleased) -> WebM VP9 700 kbps
 cast_rival_pleased_video,6e3e5039-0f6b-4f53-992a-c3ba5251e890,0,v0.189.7 road idle loop (pleased) -> WebM VP9 700 kbps
 cast_scout_pleased_video,6120dafe-f1ea-4fad-91ed-7ac1a2d5fa84,0,v0.189.7 road idle loop (pleased) -> WebM VP9 700 kbps
+pack_harvest,25d3e5ce-45ce-41a0-bbef-17d2ab81f64c,3,v0.190.1 Harvest Pack front art (Relax mode) -> assets/art/harvest/pack_harvest.webp + thumbnail
