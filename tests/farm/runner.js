@@ -84,7 +84,18 @@
     const base = subject === null;
     const idx = [];
     for (let i = from; i < Math.min(to, list.length); i++) if (!base || (i - from) % every === k0) idx.push(i);
-    const skip = Number(q.get("skip") || 0); // a restarted worker carries on after the games it already played
+    if (base && q.get("mix")) { // play the list in a fixed shuffled order, so every Leader gets games early
+      let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+      for (let j = idx.length - 1; j > 0; j--) { const r = Math.floor(rnd() * (j + 1)); [idx[j], idx[r]] = [idx[r], idx[j]]; }
+      const have = new Set(String(q.get("have") || "").split(",").filter(Boolean).map(Number)); // games already saved
+      for (let j = idx.length - 1; j >= 0; j--) if (have.has(idx[j])) idx.splice(j, 1);
+    }
+    // avoid: factions that already have enough games; their games are left out (any other pair still plays)
+    const avoid = new Set(String(q.get("avoid") || "").split(",").filter(Boolean));
+    if (avoid.size) for (let j = idx.length - 1; j >= 0; j--) if (avoid.has(list[idx[j]].p1.split("_")[0]) || avoid.has(list[idx[j]].p2.split("_")[0])) idx.splice(j, 1);
+    // pick: the watchdog's own list of games, in order (it fills the emptiest faction pairings first)
+    if (base && q.get("pick")) { idx.length = 0; for (const n of String(q.get("pick")).split(",").filter(Boolean)) idx.push(Number(n)); }
+    const skip = q.get("mix") ? 0 : Number(q.get("skip") || 0); // a restarted worker carries on after the games it already played
     if (skip) idx.splice(0, skip);
     const quit = Number(q.get("quit") || 0); // play this many games, post done, and stop (the watchdog restarts it)
     if (quit) idx.splice(quit);
