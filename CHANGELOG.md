@@ -27,6 +27,19 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.191.0 — A shorter, clearer Match Setup
+
+- **Versus Bot:** you pick the opponent once, in "Choose your opponent". Player 2's full panel is
+  gone; their deck, the bot's difficulty and its style sit under the opponent portraits. Player
+  count, teams, the "Play against bot" box and the Harvest Run button are hidden here (they
+  mean nothing against one bot).
+- **The Start bar stays on screen** at the bottom of Match Setup, with a one-line matchup
+  ("Darius vs Thalassa · Balanced · ⏱ 60s"). On phones Start is full width with small buttons below.
+- **Leader ability text** shows two lines until you press "Show abilities" (or click the text).
+  Your choice is remembered.
+- Local 2-Player and Play Online keep both full player panels.
+- Phones: three opponent portraits per row instead of two.
 ## v0.190.2 — Turn timer: easier to find, more lengths, a warning bell
 
 - The **Turn timer** is now the first row of Match Setup's Rules, so you don't have to scroll for it.
