@@ -25,3 +25,9 @@ Changes tested: Ondine +1 Health; Tidegate gives +1 Health to a Unit played on F
 - Darius wins 43% here without the nerf, so this test gives no sign that he is too strong. The nerf is not justified on this evidence.
 
 **Proposal:** hold the nerf. Re-test only if real games show Darius winning too often.
+
+## Update, 25 Dec (later)
+
+- **Nereid test finished (160 games):** with the package, the Nereids score 51% → 53% (+2.5, range −10 to +15). Ondine goes 52% → 68%, Thalassa 49% → 39%.
+- **Why Thalassa drops:** 37 of her 40 games run to the 30-turn limit and are decided on points. With the package on, 15 of her 40 pairs change result: 10 get worse and 5 get better. Most of those changes are a narrow points win becoming a draw or loss, 6 of the 10 on watery maps. She is killed slightly *less* often with the package (3 times vs 4). The healing and longer Call the Tide don't make her weaker; they seem to keep the bot near water healing and pulling tides instead of scoring. With 15 changed pairs this could be chance. Her real problem is that her games stall.
+- **Imperial Guard:** stopped at 79 of 160 games on the user's call. Darius stays as he is: 50% without the nerf, 41% with it.
