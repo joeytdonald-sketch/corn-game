@@ -164,7 +164,7 @@
       ${Object.entries(SEAT_COLORS).map(([seat, color]) => `
       #boardSvg g.unit-token.${seat.toLowerCase()} .v067-token-ring { stroke: ${color} !important; }`).join("")}
       #boardSvg .bp-piece { pointer-events: none; }
-      #boardSvg .bp-badge text { font: 800 9.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff; }
+      #boardSvg .bp-badge text { font: 800 12px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff; }
       #boardSvg .bp-badge.atk circle { fill: #3a2a12; stroke: #f0b54a; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp circle { fill: #2c1414; stroke: #e2685c; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp.hurt circle { fill: #9c2a22; stroke: #ffb3a8; }
@@ -323,7 +323,8 @@
 
   function badge(token, cls, value, at, angle) {
     const g = el("g", { class: `bp-piece bp-badge ${cls}`, transform: upright(at.x, at.y, angle) }, token);
-    el("circle", { cx: at.x, cy: at.y, r: 8 }, g);
+    // v0.191.1: 25% bigger (r 8 -> 10, text 9.5 -> 12px) so Attack and Health read at a glance.
+    el("circle", { cx: at.x, cy: at.y, r: 10 }, g);
     el("text", { x: at.x, y: at.y + 0.5 }, g).textContent = String(value);
     return g;
   }

@@ -207,7 +207,7 @@
     const leader = state.units.find((u) => u.owner === seat && u.type === "Leader");
     const [short] = String(leader?.name || seat).split(/,\s*/);
     const big = personal ? (mine ? "Your turn" : `${short}'s turn`) : `Player ${seat.slice(1)} to play`;
-    const sub = `Turn ${state.turnNumber ?? 1} · Player ${seat.slice(1)}${personal && mine ? "" : ` · ${short}`}`;
+    const sub = `Round ${state.turnNumber ?? 1} · Player ${seat.slice(1)}${personal && mine ? "" : ` · ${short}`}`;
     let call = document.getElementById("lbTurnCall");
     if (!call) {
       call = document.createElement("div");

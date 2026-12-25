@@ -238,7 +238,9 @@ function mpRenderHandPips() {
   const f = mpForecast(seat);
   if (f) {
     const extras = (f.wellBonus ? ` <i class="mp-nx-well">+${f.wellBonus}✦</i>` : "") + (f.heart.bonus ? ` <i class="mp-nx-heart">+${f.heart.bonus}♛</i>` : "");
-    host.innerHTML += `<span class="mp-next" aria-hidden="true"><span class="mp-next-k">Next</span> <b>${f.next}</b>${extras}${f.lost ? ` <i class="mp-nx-lost" title="Unspent Mana over next turn's maximum">${f.lost} wasted</i>` : ""}</span>`;
+    host.innerHTML += `<span class="mp-next" aria-hidden="true"><span class="mp-next-k">Next</span> <b>${f.next}</b>${extras}</span>`;
+    // v0.191.1: no "N wasted" here: at the start of a turn it read like an error. End Turn already
+    // warns when Mana would be lost on cards you can play; the hover text and forecast still say it.
   }
   host.title = f ? mpForecastText(f) : mpLabel(seat, mana);
   host.setAttribute("aria-label", host.title);

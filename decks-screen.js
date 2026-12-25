@@ -142,7 +142,7 @@
 
   function badge(deck) {
     const problems = D.problems(deck.cardIds, deck.faction, deck.sideboard);
-    return problems.length ? `<span class="dk-badge dk-bad" title="${esc(problems.join(" "))}">Not legal yet</span>` : `<span class="dk-badge dk-ok">Legal</span>`;
+    return problems.length ? `<span class="dk-badge dk-bad" title="${esc(problems.join(" "))}">Not legal yet</span>` : ""; // v0.191.1: only a deck with a problem gets a badge (every official deck said "Legal").
   }
   function tile(deck, official) {
     const leaderId = deck.leader || "";

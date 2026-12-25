@@ -155,7 +155,10 @@
 
   function turnHtml() {
     const seat = state.activePlayer;
-    const banner = byId("turnBanner")?.textContent?.trim() || "";
+    // v0.191.1: "P1 Action Phase — Turn 4. Mana 6/6." repeats the round box, the banner and the
+    // Mana bar, so it isn't shown; other messages in the turn banner still are.
+    const rawBanner = byId("turnBanner")?.textContent?.trim() || "";
+    const banner = /Action Phase\b/.test(rawBanner) ? "" : rawBanner;
     const mine = window.CornOnline?.session?.assignedPlayer;
     const who = mine === seat ? "to play (you)" : "to play";
     const winner = state.winner ? `<div class="bs-phase"><b>${esc(state.winner)} wins.</b></div>` : "";
@@ -229,7 +232,7 @@
       .map(([k, v]) => {
         // v0.149.6: a keyword whose rule uses X always shows its number.
         const usesX = /\bX\b/.test(window.KEYWORD_DB?.[k]?.text || "");
-        return `<span class="bs-kw ${cls}">${esc(k)}${typeof v === "number" && (v !== 1 || usesX) ? ` (${v})` : ""}</span>`;
+        return `<span class="bs-kw ${cls}" data-kt-name="${esc(k)}">${esc((window.cornKeywordName || String)(k))}${typeof v === "number" && (v !== 1 || usesX) ? ` (${v})` : ""}</span>`;
       }).join("");
   }
 
@@ -377,7 +380,7 @@
     // v0.158.12: keywords the card's text (or another chip's rule) names but doesn't carry, e.g. Chain on
     // Arc Bolt or Armour in Perch, get a lighter chip so their rule can be hovered too.
     const named = window.CornPlaytestV015812 ? window.CornPlaytestV015812.referencedKeywords(card, { ...ownKeywords, ...spellStatuses, ...otherStatuses, ...temp }) : [];
-    chips += named.map((k) => `<span class="bs-kw ref">${esc(k)}</span>`).join("");
+    chips += named.map((k) => `<span class="bs-kw ref" data-kt-name="${esc(k)}">${esc((window.cornKeywordName || String)(k))}</span>`).join("");
     let play = "";
     if (src.kind === "hand" && src.seat !== state.activePlayer) {
       // A card remembered from your own turn: mana is only checked while it is that player's turn.

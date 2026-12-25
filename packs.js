@@ -16,7 +16,7 @@
 //   (or in the collection) opens a big inspect view on click.
 (() => {
   "use strict";
-  const VERSION = "0.191.0";
+  const VERSION = "0.191.1";
   const KEY = "cornCollectionV1";
   const PACK_PRICE = 100, WIN_SEEDS = 25, WINS_PER_DAY = 4, QUEST_SEEDS = 50;
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -87,9 +87,12 @@
     return { cards: out, dust };
   }
   // Opening takes the pack and adds the cards at once, so a closed tab never loses a pack's cards.
-  function openPack(forced) {
-    if (col.packs <= 0) return null;
+  // v0.191.1: test: the unlimited Test pack in the collection. It opens like a real pack but
+  // uses no pack and adds nothing to the collection or dust, so the real numbers stay true.
+  function openPack(forced, test) {
+    if (!test && col.packs <= 0) return null;
     const p = forced || rollPack(); // forced: a fixed pack, for testing the reveals
+    if (test) { for (const c of p.cards) c.isNew = !(col.cards[c.id]?.[0] > 0); p.test = true; return p; }
     col.packs -= 1;
     col.opened += 1;
     for (const c of p.cards) {
@@ -325,7 +328,8 @@
     #pkToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 99999; background: rgba(20,14,6,.95); border: 1px solid #e9c25e; color: #f6e3b0; padding: 10px 18px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.6); font-size: 15px; }
     .pk-vic { display: flex; flex-direction: column; gap: 3px; align-items: center; margin: 10px auto 0; padding: 8px 14px; border: 1px solid rgba(233,194,94,.45); border-radius: 10px; background: rgba(0,0,0,.35); font-size: 14px; max-width: 520px; }
     .pk-vic b { color: #f3cf6a; } .pk-vic button { margin-top: 4px; font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid rgba(233,194,94,.6); background: linear-gradient(#3a2a10, #22180a); color: #f6e3b0; padding: 5px 12px; }
-    #tsPacksBtn .pk-b { background: #b3261e; color: #fff; border-radius: 999px; padding: 0 6px; margin-left: 6px; font-size: 12px; }
+    /* v0.191.1: the stone button skin wiped this badge ("Collection7"); ids make it win. */
+    #titleScreen #tsPacksBtn .pk-b:not(#x) { display: inline-block; min-width: 18px; box-sizing: border-box; background: #b3261e !important; color: #fff !important; border-radius: 999px !important; padding: 1px 6px !important; margin-left: 7px !important; font: 700 11.5px/1.3 system-ui, sans-serif !important; text-shadow: none !important; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
     `;
     document.head.appendChild(st);
   }
@@ -420,6 +424,7 @@
           <div class="pk-bar"><i style="width:${Math.round(100 * s.owned / Math.max(1, s.total))}%"></i></div>
           <div class="pk-tabs">${FACTIONS.map((f) => `<button type="button" data-pk-tab="${f}">${f} ${ownedIn(f)}</button>`).join("")}</div>
           <p class="pk-note">A preview: your collection is saved in this browser only, and every card stays free in deckbuilding for now.</p>
+          <p class="pk-test-row"><button type="button" class="ghost" data-pk-act="test" title="Open as many as you like. Test packs use no pack and add nothing to your collection or dust.">🧪 Open a test pack</button> <span class="pk-note">Unlimited; adds nothing to your collection.</span></p>
         </div>
         <div class="pk-panel" style="margin-top:14px">
           <h3>What's in a Harvest Pack</h3>
@@ -438,7 +443,7 @@
     const ids = pool().all.filter((id) => card(id).faction === f)
       .sort((a, b) => TIERS.indexOf(tierOf(b)) - TIERS.indexOf(tierOf(a)) || (Number(card(a).cost) || 0) - (Number(card(b).cost) || 0) || String(card(a).name).localeCompare(card(b).name));
     return `<div class="pk-panel">
-      <div class="pk-tabs"><button type="button" class="ghost" data-pk-tab="home">← Packs</button>${FACTIONS.map((x) => `<button type="button" class="${x === f ? "on" : ""}" data-pk-tab="${x}">${x} ${ownedIn(x)}</button>`).join("")}</div>
+      <div class="pk-tabs"><button type="button" class="ghost" data-pk-tab="home">← Packs</button><button type="button" class="ghost" data-pk-act="test" title="Unlimited. Test packs use no pack and add nothing to your collection or dust.">🧪 Test pack</button>${FACTIONS.map((x) => `<button type="button" class="${x === f ? "on" : ""}" data-pk-tab="${x}">${x} ${ownedIn(x)}</button>`).join("")}</div>
       <div class="pk-grid">${ids.map((id) => { const e = col.cards[id] || [0, 0];
         return `<div class="pk-cell${e[0] ? "" : " missing"}${e[1] ? " foil" : ""}" data-pk-inspect="${esc(id)}" data-pk-foil="${e[1] ? 1 : 0}" title="${esc(card(id).name)}: click to inspect">${tileHtml(id)}${e[0] ? `<span class="pk-n">×${e[0]}${e[1] ? ` · ✦${e[1]}` : ""}</span>` : ""}</div>`; }).join("")}</div>
     </div>`;
@@ -486,6 +491,7 @@
     else if (act === "buy") { if (buy()) render(); }
     else if (act === "dev") { col.packs += 5; save(); render(); }
     else if (act === "open") startOpening();
+    else if (act === "test") startOpening(null, true);
   }
 
   // ---- the opening -------------------------------------------------------------------------------
@@ -501,8 +507,8 @@
       setTimeout(() => s.remove(), 1700);
     }
   }
-  function startOpening(forced) {
-    const p = openPack(forced);
+  function startOpening(forced, test) {
+    const p = openPack(forced, test);
     if (!p) return;
     styles();
     $("pkOpen")?.remove();
@@ -580,8 +586,10 @@
     pk.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); tear(); } });
 
     const finish = () => {
-      hint.innerHTML = `<span class="pk-dust">+${p.dust.card} card dust · +${p.dust.cosmetic} cosmetic dust · click a card to inspect it</span>`;
-      btns.innerHTML = `${col.packs > 0 ? `<button type="button" data-pk-again="1">Open another (${col.packs} left)</button>` : ""}<button type="button" data-pk-done="1">Done</button>`;
+      hint.innerHTML = p.test ? `<span class="pk-dust">Test pack: nothing was added to your collection · click a card to inspect it</span>`
+        : `<span class="pk-dust">+${p.dust.card} card dust · +${p.dust.cosmetic} cosmetic dust · click a card to inspect it</span>`;
+      btns.innerHTML = p.test ? `<button type="button" data-pk-again="test">Open another test pack</button><button type="button" data-pk-done="1">Done</button>`
+        : `${col.packs > 0 ? `<button type="button" data-pk-again="1">Open another (${col.packs} left)</button>` : ""}<button type="button" data-pk-done="1">Done</button>`;
     };
     const flip = (slot) => {
       if (!slot || slot.classList.contains("up")) return false;
@@ -627,7 +635,7 @@
         [...row.children].forEach((s) => { if (!s.classList.contains("up")) { const d = k++ * (motion() ? 380 : 0); setTimeout(() => flip(s), d); } });
         return;
       }
-      if (e.target.closest("[data-pk-again]")) { ov.remove(); startOpening(); return; }
+      if (e.target.closest("[data-pk-again]")) { const again = e.target.closest("[data-pk-again]").dataset.pkAgain === "test"; ov.remove(); startOpening(null, again); return; }
       if (e.target.closest("[data-pk-done]")) { ov.remove(); if ($("packsScreen") && !$("packsScreen").hidden) render(); }
     });
     pk.focus?.();
@@ -644,6 +652,13 @@
   }
   function badge() {
     const b = $("tsPacksBtn");
+    // v0.191.1: the badge's style lived with the Packs screen's styles, which load only when that
+    // screen opens, so the title showed "Collection7". It gets its own small style now.
+    if (b && !$("pkBadgeStyle")) {
+      const st = document.createElement("style"); st.id = "pkBadgeStyle";
+      st.textContent = `#titleScreen #tsPacksBtn .pk-b:not(#x) { display: inline-block; min-width: 18px; box-sizing: border-box; background: #b3261e !important; color: #fff !important; border-radius: 999px !important; padding: 1px 6px !important; margin-left: 7px !important; font: 700 11.5px/1.3 system-ui, sans-serif !important; text-shadow: none !important; vertical-align: 1px; box-shadow: 0 0 0 1px rgba(0,0,0,.35); }`;
+      document.head.appendChild(st);
+    }
     if (b) b.innerHTML = `Packs &amp; Collection${col.packs > 0 ? `<span class="pk-b">${col.packs}</span>` : ""}`;
   }
   function installTitleButton() {

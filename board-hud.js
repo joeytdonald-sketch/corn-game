@@ -117,7 +117,7 @@
 
   function keywordsOf(unit) {
     try { if (typeof v080Keywords === "function") return v080Keywords(unit); } catch {}
-    return Object.entries(unit?.keywords || {}).filter(([, v]) => !!v).map(([k, v]) => `${k}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
+    return Object.entries(unit?.keywords || {}).filter(([, v]) => !!v).map(([k, v]) => `${(window.cornKeywordName || String)(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
   }
 
   function statusesOf(unit) {

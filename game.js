@@ -1,3 +1,11 @@
+// v0.191.1: keyword ids are code names (LastWishBlast); players see "Last Wish Blast".
+// A KEYWORD_DB entry may give its own label. Tooltips match either form (they ignore spaces).
+function cornKeywordName(k) {
+  const label = (typeof window !== "undefined" && window.KEYWORD_DB?.[k]?.label) || null;
+  if (label) return label;
+  return String(k ?? "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Za-z])(\d)/g, "$1 $2");
+}
+if (typeof window !== "undefined") window.cornKeywordName = cornKeywordName;
 const HEX_SIZE = 36;
 const ORIGIN = { x: 520, y: 570 };
 const BOARD_RADIUS = 5;
@@ -1527,7 +1535,7 @@ function renderInspector() {
   }
   const statusList = Object.values(unit.statuses);
   const statuses = statusList.length ? statusList.map(s => `${statusText(s)} — ${statusRuleText(s.name)}`).join("<br>") : "—";
-  const keywords = Object.entries(unit.keywords).map(([k, v]) => v === 1 ? k : `${k} (${v})`).join(", ") || "—";
+  const keywords = Object.entries(unit.keywords).map(([k, v]) => v === 1 ? cornKeywordName(k) : `${cornKeywordName(k)} (${v})`).join(", ") || "—";
   const granted = [];
   if (auraGrantDetails(unit, "Shield").length) granted.push(`Shield from ${auraGrantDetails(unit, "Shield").map(g => g.source).join(", ")}`);
   if (auraGrantDetails(unit, "AttackAura").length) granted.push(`+Attack from ${auraGrantDetails(unit, "AttackAura").map(g => g.source).join(", ")}`);
@@ -1815,7 +1823,7 @@ function renderCardLibrary() {
     return;
   }
   el.innerHTML = cards.slice(0, 120).map(card => {
-    const kw = Object.entries(card.keywords || {}).map(([k,v]) => v === 1 ? k : `${k}(${v})`).join(", ") || "—";
+    const kw = Object.entries(card.keywords || {}).map(([k,v]) => v === 1 ? cornKeywordName(k) : `${cornKeywordName(k)} (${v})`).join(", ") || "—";
     const stats = (card.type === "Unit" || card.type === "Leader") ? ` · ${card.attack}/${card.health}/${card.move} R${card.range || 1}` : "";
     return `<div class="library-card-row ${escapeHtml(typeClass(card.type))}">
       <div class="library-card-head"><span>${escapeHtml(card.name)}</span><span>${escapeHtml(String(card.cost ?? 0))} Mana</span></div>
@@ -3169,7 +3177,7 @@ renderCardLibrary = function() {
     return;
   }
   el.innerHTML = cards.slice(0, 120).map(card => {
-    const kw = Object.entries(card.keywords || {}).map(([k,v]) => v === 1 ? k : `${k}(${v})`).join(", ") || "—";
+    const kw = Object.entries(card.keywords || {}).map(([k,v]) => v === 1 ? cornKeywordName(k) : `${cornKeywordName(k)} (${v})`).join(", ") || "—";
     const stats = (card.type === "Unit" || card.type === "Leader") ? ` · ${card.attack}/${card.health}/${card.move} R${card.range || 1}` : "";
     return `<div class="library-card-row ${escapeHtml(typeClass(card.type))}">
       <div class="library-card-head"><span>${escapeHtml(card.name)}</span><span>${escapeHtml(String(card.cost ?? 0))} Mana</span></div>
@@ -6926,7 +6934,7 @@ function v062InspectedEnemy() { return state?.units?.find(u => u.id === v062Insp
 function v062UnitInfoHtml(unit, emptyText) {
   if (!unit) return `<span class="kv">${escapeHtml(emptyText)}</span>`;
   const pos = `(${unit.pos.q},${unit.pos.r})`;
-  const kw = Object.entries(unit.keywords || {}).map(([k,v]) => v === 1 ? k : `${k} (${v})`).join(", ") || "—";
+  const kw = Object.entries(unit.keywords || {}).map(([k,v]) => v === 1 ? cornKeywordName(k) : `${cornKeywordName(k)} (${v})`).join(", ") || "—";
   const statuses = Object.values(unit.statuses || {}).map(s => statusText(s)).join(", ") || "—";
   return `<strong>${escapeHtml(unit.name)}</strong> <span class="kv">${escapeHtml(unit.owner)} ${escapeHtml(unit.type)}</span>
     <div class="v062-stat-grid">
@@ -9515,7 +9523,7 @@ function v072StatValue(unit, keyName) {
 
 function v072Keywords(unit) {
   if (!unit?.keywords) return [];
-  return Object.entries(unit.keywords).filter(([,v]) => !!v).map(([k,v]) => `${k}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
+  return Object.entries(unit.keywords).filter(([,v]) => !!v).map(([k,v]) => `${cornKeywordName(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
 }
 
 function v072Statuses(unit) {
@@ -10855,7 +10863,7 @@ function v080UnitCard(unit) {
 
 function v080Keywords(unit) {
   if (typeof v072Keywords === "function") return v072Keywords(unit);
-  return Object.entries(unit?.keywords || {}).filter(([,v]) => !!v).map(([k,v]) => `${k}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
+  return Object.entries(unit?.keywords || {}).filter(([,v]) => !!v).map(([k,v]) => `${cornKeywordName(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
 }
 
 function v080Statuses(unit) {
@@ -11656,7 +11664,7 @@ function v086BindBoardTokenInspection() {
 function v086KeywordList(unit) {
   if (typeof v080Keywords === "function") return v080Keywords(unit);
   if (typeof v072Keywords === "function") return v072Keywords(unit);
-  return Object.entries(unit?.keywords || {}).filter(([,v]) => !!v).map(([k,v]) => `${k}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
+  return Object.entries(unit?.keywords || {}).filter(([,v]) => !!v).map(([k,v]) => `${cornKeywordName(k)}${typeof v === "number" && v !== 1 ? ` (${v})` : ""}`);
 }
 
 function v086StatusList(unit) {

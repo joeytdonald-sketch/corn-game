@@ -69,13 +69,13 @@
 
     /* ---- the slate plaque: turn buttons ---- */
     /* (two ids: the dock's own "#boardActionDockV084 button" rule must lose) */
-    #boardActionDockV084 #boardEndTurnV072, #boardActionDockV084 #mulliganBtn, #b3dRow.docked #b3dToggle, #b3dRow.docked #b3dView, #mulliganBtn#mulliganBtn {
+    #boardActionDockV084 #boardEndTurnV072, #boardActionDockV084 #mulliganBtn, #b3dRow.docked:not(.in-bar) #b3dToggle, #b3dRow.docked:not(.in-bar) #b3dView, #mulliganBtn#mulliganBtn {
       background: var(--plaque) center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
       color: #f3dc95 !important; font-family: Georgia, "Times New Roman", serif !important; font-weight: 800 !important; letter-spacing: .06em;
       text-shadow: 0 1px 2px #000, 0 0 8px rgba(0,0,0,.8) !important; filter: drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
     #boardActionDockV084 #boardEndTurnV072 { text-transform: uppercase; padding: 0 22px !important; }
     #mulliganBtn#mulliganBtn { text-transform: uppercase; font-size: 12px !important; padding: 8px 18px !important; }
-    #b3dRow.docked #b3dToggle, #b3dRow.docked #b3dView { font-size: 11px !important; padding: 6px 14px !important; }
+    #b3dRow.docked:not(.in-bar) #b3dToggle, #b3dRow.docked:not(.in-bar) #b3dView { font-size: 11px !important; padding: 6px 14px !important; }
     @keyframes stEndGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(242,201,76,.95)) drop-shadow(0 0 12px rgba(242,201,76,.55)) drop-shadow(0 4px 6px rgba(0,0,0,.55)); }
       50% { filter: drop-shadow(0 0 7px rgba(255,214,90,1)) drop-shadow(0 0 22px rgba(242,201,76,.8)) drop-shadow(0 4px 6px rgba(0,0,0,.55)); } }
     html body.lb-my-turn #boardActionDockV084 #boardEndTurnV072:not(:disabled) { color: #ffe9a8 !important; animation: stEndGlow 2.4s ease-in-out infinite; }

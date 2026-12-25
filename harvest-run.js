@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.191.0";
+  const VERSION = "0.191.1";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2959,7 +2959,10 @@
       el = document.createElement("div");
       el.id = "hrHud";
       document.body.appendChild(el);
-      el.addEventListener("click", (e) => { if (e.target.closest("[data-hr-abandon]")) abandonFight(); });
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-hr-abandon]")) return abandonFight();
+        if (e.target.closest("[data-hr-fold]")) { hudFold.open = !hudIsOpen(); hud(); }
+      });
     }
     el.hidden = false;
     const title = `${{ fight: "Fight", elite: "Elite", boss: "Boss" }[hr.kind] || "Fight"}${hr.blighted ? " · ☣ Blighted" : ""}`;
@@ -2967,10 +2970,40 @@
     // browser's own layout. It used to measure the Leader banner inside every render, forcing a full
     // layout each time (about a third of a render in a Harvest Run fight).
     const html = `<div><b>Harvest Run</b> · Act ${hr.act} · ${title}${hr.ambush ? " (ambush)" : ""}${REGIONS[hr.region] ? ` · ${REGIONS[hr.region].name}` : ""}</div><div class="hr-goal">${goalText(hr, false)}</div>${questHud()}${ELITE_RULES[hr.rule] ? `<div class="hr-rule"><b>${ELITE_RULES[hr.rule].icon} ${esc(ELITE_RULES[hr.rule].name)}:</b> ${esc(ELITE_RULES[hr.rule].text)}</div>` : ""}<div>Leader Health carries to the next fight.</div>${hr.coop ? `<div>Co-op with <b>${esc(mateName())}</b>. If your Leader falls, your partner can still win.</div>` : `<button type="button" data-hr-abandon>Abandon fight</button>`}`;
-    if (el.__hrHtml !== html) { el.innerHTML = html; el.__hrHtml = html; }
+    // v0.191.1: the full box shows on your first turn (and whenever you open it); otherwise it
+    // folds to a small tab with the goal's progress, so it no longer covers the board's edge.
+    const key = `${state.matchSetup?.createdAt ?? ""}|${run.act}|${hr.kind}|${hr.objective}`;
+    if (hudFold.key !== key) { hudFold.key = key; hudFold.open = null; }
+    const open = hudIsOpen();
+    const q = questNow();
+    const qn = q ? (q.done ? q.goal : q.act ? q.n : questProgress()) : 0;
+    const full = `<button type="button" class="hr-fold" data-hr-fold aria-expanded="true" title="Fold this box">▴</button>` + html;
+    const tab = `<button type="button" class="hr-tab" data-hr-fold aria-expanded="false" title="Show the fight's goal, quest and rules">${shortGoal(hr)}${q ? ` <span class="hr-tab-q${q.done || qn >= q.goal ? " ok" : ""}">Quest ${Math.min(qn, q.goal)}/${q.goal}</span>` : ""}${ELITE_RULES[hr.rule] ? ` <span class="hr-tab-rule">${ELITE_RULES[hr.rule].icon}</span>` : ""} <span class="hr-tab-more">▾</span></button>`;
+    const out = open ? full : tab;
+    el.classList.toggle("folded", !open);
+    if (el.__hrHtml !== out) { el.innerHTML = out; el.__hrHtml = out; }
     queuePlaceHud(el);
   }
 
+  const hudFold = { key: null, open: null };
+  function hudIsOpen() {
+    if (hudFold.open != null) return hudFold.open;
+    return (Number(state?.players?.P1?.turnsTaken) || 0) < 1;
+  }
+  function shortGoal(hr) {
+    const taken = Math.min(hr.turns, Number(state.players.P1.turnsTaken) || 0);
+    const turn = hr.turns ? ` · turn ${Math.min(hr.turns, taken + 1)}/${hr.turns}` : "";
+    switch (hr.objective) {
+      case "rout": return hr.skirmish ? `<b>Skirmish</b> · ${enemyUnits().length} left` : `<b>Rout</b> · Standard ${leaderOf("P2")?.health ?? 0} · ${enemyUnits().length} Units`;
+      case "heartland": return `<b>Hold</b>${turn} · Resolve ${hr.resolve}`;
+      case "seize": return `<b>Seize</b> · held ${hr.held}/2${turn}`;
+      case "hunt": { const u = findUnit("rlQuarry"); return `<b>Hunt</b> · Quarry ${u?.health ?? 0}${turn}`; }
+      case "escort": { const c = findUnit("rlCaravan"); return `<b>Escort</b> · Caravan ${c?.health ?? 0}`; }
+      case "breach": return `<b>Breach</b> · ${state.units.filter((u) => u.rlTarget && u.alive).length} left`;
+      case "boss": { const u = state.units.find((x) => x.rlBoss); return `<b>${esc(BOSSES[hr.boss]?.name || "Boss")}</b>${u ? ` · ${u.health}/${u.maxHealth}` : ""}`; }
+      default: return "<b>Harvest Run</b>";
+    }
+  }
   // v0.173: on wide screens the box sits just under the enemy Leader's banner (top right) instead of
   // over it; narrow screens keep the centred strip from the stylesheet.
   let hudQueued = false;
@@ -3134,6 +3167,19 @@
     #hrHud .hr-rule { color: #ffc9b8; border-left: 3px solid #b8432f; padding-left: 7px; }
     @media (max-width: 900px) { #hrHud { right: auto; left: 50%; top: 4px; transform: translateX(-50%); flex-direction: row; flex-wrap: wrap; max-width: 96vw; padding: 5px 10px; font-size: 12px; } }
     #hrHud[hidden] { display: none; }
+    #hrHud { position: fixed; }
+    #hrHud .hr-fold { position: absolute; top: 4px; right: 6px; padding: 0 6px !important; font-size: 13px; line-height: 1.4; cursor: pointer; border: 0 !important; opacity: .75; }
+    #hrHud .hr-fold:hover { opacity: 1; }
+    #hrHud > div:first-of-type { padding-right: 18px; }
+    #hrHud.folded { padding: 0; background: none; border: 0; box-shadow: none; }
+    html body #hrHud button.hr-tab:not(#x) { display: flex; gap: 6px; align-items: center; padding: 6px 11px !important; border-radius: 999px !important; cursor: pointer; font: 13px/1.2 system-ui, sans-serif !important;
+      background: rgba(20, 14, 6, .92) !important; color: #f3e7c9 !important; border: 1px solid #8a6d33 !important; box-shadow: 0 2px 10px rgba(0,0,0,.4) !important; white-space: nowrap; text-shadow: none !important; }
+    html body #hrHud button.hr-tab:not(#x) b { color: #f6d77a; }
+    html body #hrHud button.hr-fold:not(#x) { background: none !important; box-shadow: none !important; color: #f3e7c9 !important; text-shadow: none !important; }
+    html body #hrHud button.hr-tab:not(#x):hover { border-color: #e9c25e !important; }
+    #hrHud .hr-tab-q { padding: 0 6px; border-radius: 8px; background: rgba(212,167,58,.2); color: #f6d77a; font-weight: 700; font-size: 12px; }
+    #hrHud .hr-tab-q.ok { background: rgba(111,191,90,.22); color: #9be08a; }
+    #hrHud .hr-tab-more { opacity: .7; font-size: 11px; }
     #hrHud b { color: #f6d77a; }
     #hrHud button { font: 600 12px system-ui; padding: 3px 9px; border-radius: 10px; border: 1px solid #8a6d33; cursor: pointer; }
     #hrEntry { background: linear-gradient(#e9c25e, #b98b2c); color: #1b1308; font-weight: 700; }

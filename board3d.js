@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.191.0";
+  const VERSION = "0.191.1";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1943,12 +1943,16 @@
   // v0.172: on the wide layout the buttons sit in the End Turn dock; elsewhere they keep to the
   // bottom-left corner of the board itself, above anything that slides over the board's box.
   function dockButtons() {
-    const row = document.getElementById("b3dRow"), dock = document.getElementById("boardActionDockV084");
+    // v0.191.1: on the wide layout they join the view buttons (Show ranges, Arrows) instead of
+    // sitting next to End Turn, so End Turn is the only big button in its corner.
+    const row = document.getElementById("b3dRow"), bar = document.getElementById("boardOverlayBar"), dock = document.getElementById("boardActionDockV084");
     if (!row) return false;
-    const wide = document.body.classList.contains("bf-wide") && dock;
-    if (wide && row.parentElement !== dock) dock.appendChild(row);
-    if (!wide && row.parentElement === dock) document.getElementById("boardSvg")?.parentElement.appendChild(row);
+    const wide = document.body.classList.contains("bf-wide") && (bar || dock);
+    const home = bar || dock;
+    if (wide && row.parentElement !== home) home.appendChild(row);
+    if (!wide && (row.parentElement === dock || row.parentElement === bar)) document.getElementById("boardSvg")?.parentElement.appendChild(row);
     row.classList.toggle("docked", !!wide);
+    row.classList.toggle("in-bar", !!(wide && bar));
     return !!wide;
   }
   function placeButton() {
@@ -1990,6 +1994,8 @@
     #b3dToggle:hover, #b3dView:hover { background: rgba(60,42,18,.92); }
     #b3dRow.docked { display: flex; flex-direction: column; gap: 4px; align-self: center; }
     #b3dRow.docked #b3dToggle, #b3dRow.docked #b3dView { position: static; white-space: nowrap; }
+    #b3dRow.in-bar { display: inline-flex; gap: 4px; margin-left: 4px; vertical-align: middle; }
+    #b3dRow.in-bar #b3dToggle, #b3dRow.in-bar #b3dView { position: static; white-space: nowrap; min-height: 24px; padding: 3px 10px; font-size: 12px; box-sizing: border-box; }
   `;
   document.head.appendChild(style);
 

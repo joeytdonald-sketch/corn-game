@@ -28,6 +28,24 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.191.1 — Clearer screens, less clutter
+
+- **Keyword names read as words:** "Last Wish Blast (1)", "Aura Shield", "First Strike" instead of
+  the code names (LastWishBlast…). Hovering still shows the rule.
+- **Harvest Run fight box** shows in full on your first turn, then folds to a small tab under the
+  enemy banner ("Seize · held 0/2 · turn 2/8 · Quest 0/3"). Click it to open or fold it again.
+  It no longer covers the board's edge.
+- **No "3 wasted" in the Mana bar** (it read like an error at the start of a turn). End Turn still
+  warns when Mana would be lost on cards you could play; the Mana bar's hover text still says it.
+- **One turn announcement:** the "P1 Action Phase — Turn 4. Mana 6/6." line is gone (the round
+  box, the banner and the Mana bar already say it). The turn splash says "Round", like the round box.
+- **3D view button** moved from beside End Turn to the view buttons (Show ranges, Arrows).
+- **Decks:** only a deck with a problem gets a badge (every official deck said "Legal").
+- **Unit Attack and Health numbers on the board** are about 25% bigger.
+- **Title screen:** the Packs counter is a proper red badge again ("Packs & Collection 7").
+- **🧪 Test pack** in the collection (the "Your collection" box and the card grids): open as many as you
+  like. It plays the full opening but uses no pack and adds nothing to your collection or dust.
 ## v0.191.0 — A shorter, clearer Match Setup
 
 - **Versus Bot:** you pick the opponent once, in "Choose your opponent". Player 2's full panel is
