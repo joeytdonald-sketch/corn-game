@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.189.7";
+  const VERSION = "0.190.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -2425,6 +2425,8 @@
     if (hr.kind === "elite") steps.push("enchant");
     if (hr.kind === "boss") {
       run.stats.bosses += 1;
+      // v0.190.0 card packs: every boss beaten gives a pack (saved in this browser).
+      try { window.CornPacks?.earn?.("boss"); } catch {}
       heal((run.maxHp - run.hp) / (heat() >= 2 ? 3 : 2));
       if (run.act < run.acts) steps.push("oath");
       steps.push("advance");

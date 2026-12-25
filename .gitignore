@@ -19,3 +19,10 @@ coverage/
 
 # Local Python tools (Pillow for WebP)
 tools/.venv/
+
+# Balance sim farm output (tests/farm)
+tests/farm/out*/
+tests/farm/prof*/
+tests/farm/*.log
+tests/farm/*.pid
+tests/farm/*.pids

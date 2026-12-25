@@ -26,6 +26,32 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.190.0 — Harvest Packs: open packs and build a collection (a first version)
+
+- **Harvest Packs.** A new **Packs & Collection** button on the title screen. A pack holds 5 cards:
+  - 3 Common;
+  - 1 foiled card that starts Common and can roll up (20% Renowned, 6% Fabled, 1.5% Legendary);
+  - 1 Renowned that can roll up (18% Fabled, 4% Legendary), with a 10% chance of being foiled;
+  - plus 5 to 15 card dust and up to 10 cosmetic dust (both for later: dust will buy a chosen card or looks).
+
+  The odds are shown on the packs screen. You keep every copy.
+- **Opening a pack.** Drag across the top of the pack to tear it open (or click it twice, or press Enter). The cards rise out face down; click each to turn it over, or turn them all over.
+  - Fabled and Legendary backs glow before you turn them; a Legendary's glows in its faction's colour and trembles.
+  - A foil card flashes a rainbow sweep and keeps a foil sheen.
+  - A Fabled card pops with gold light rays and sparks.
+  - A Legendary rises with spinning rays in its faction's colour, a flash, a shake and a "Legendary!" banner, and its painting loops.
+  - New cards are marked NEW.
+- **Full-art cards you can inspect.** Cards show their whole painting with the name over the foot, in their rarity frame. Click any card (in a pack or in the collection) for a big view with its rules, what its keywords mean, its flavour text and how many you own.
+- **Your collection.** By faction, rarest first, with how many of each you own and foil counts; cards not found yet show greyed out.
+- **Earning packs (a mix):**
+  - Every Harvest Run boss you beat gives a pack.
+  - A win against the bot or online gives 25 Seeds, up to 4 wins a day.
+  - A daily quest (win as a given faction) gives 50 Seeds.
+  - 100 Seeds buy a pack.
+
+  New players start with no packs or Seeds. Local 2-player games don't earn.
+- **A preview.** The collection is saved in this browser only, and every card stays free in deckbuilding for now. Collections move to the server when accounts come.
+
 ## v0.189.7 — Duneborn bring the desert, Leader fixes and pose holding
 
 - **Balance: the Duneborn start with Sand.** A Duneborn player begins with 3 tiles of Sand on the main board just in front of their zone, nearest their Leader, so their Sand cards work from the first turn. In a 31-game paired bot test (same seeds, rule off then on) Duneborn went from 28% to 47%. The gain was mostly Sehkara's (22% to 62%); Yusef was about level (a small sample). Approved 24 Dec.
