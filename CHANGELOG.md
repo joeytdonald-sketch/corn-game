@@ -26,6 +26,14 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## v0.190.2 — Turn timer: easier to find, more lengths, a warning bell
+
+- The **Turn timer** is now the first row of Match Setup's Rules, so you don't have to scroll for it.
+- New lengths: 30 seconds and 5 minutes, plus **Custom…** (10 seconds to 10 minutes).
+- When the timer turns red, two quick bell strikes ring. It rings once per turn, and online only
+  on the screen of the player whose turn it is. Red starts at 10 seconds left (on very short
+  turns, the last third, at least 5 seconds).
 ## v0.190.1 — a fairer blighted Heartland, and a painted Harvest Pack
 
 - **Blighted Heartland fights are fairer.** Measured: the 4 Blight tiles often landed inside the Heartland, so your defenders took 1 damage a turn for holding it. In a Heartland fight the Blight now lands 2 or more hexes from the centre, and a blighted Heartland starts with 1 more Resolve (7, or 6 at Mask Heat 1+) to make up for the Blighted Husk. Other blighted fights are unchanged.

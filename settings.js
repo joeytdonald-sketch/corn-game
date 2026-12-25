@@ -278,22 +278,47 @@
   // Chosen in Match Setup's Rules box and kept in the match setup, so online guests, Rematch and
   // the next game of a series use it too. When it runs out, the player whose screen it is (online,
   // the active player's own client) ends the turn. Bots are never timed.
+  // v0.190.2: first in the Rules box, with 30 s, 5 min and a custom length (10 s to 10 min).
+  const TIMER_PRESETS = [0, 30, 60, 90, 120, 180, 300];
+  const timerLabel = (s) => (s === 0 ? "Off" : s < 120 ? `${s} seconds` : `${s / 60} minutes`);
+  function timerSeconds() {
+    const sel = document.getElementById("setupTurnTimer");
+    if (!sel) return 0;
+    if (sel.value !== "custom") return Number(sel.value) || 0;
+    const n = Math.round(Number(document.getElementById("setupTurnTimerCustom")?.value) || 0);
+    return n > 0 ? Math.max(10, Math.min(600, n)) : 0;
+  }
   function addTimerOption() {
-    const anchor = document.getElementById("setupStartingMana")?.closest("label");
-    if (!anchor || document.getElementById("setupTurnTimer")) return;
-    const label = document.createElement("label");
-    label.innerHTML = `Turn timer <select id="setupTurnTimer"><option value="0">Off</option><option value="60">60 seconds</option><option value="90">90 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option></select>`;
-    // Not an advanced option: it sits after the other rules so it shows for everyone.
-    anchor.parentNode.appendChild(label);
-    const sel = label.querySelector("select");
-    sel.value = localStorage.getItem("cornTurnTimer") || "0";
-    sel.addEventListener("change", () => localStorage.setItem("cornTurnTimer", sel.value));
+    const rules = document.getElementById("setupStartingMana")?.closest("fieldset");
+    if (!rules) return;
+    let label = document.getElementById("setupTurnTimer")?.closest("label");
+    if (!label) {
+      label = document.createElement("label");
+      label.className = "st-timer-field";
+      label.innerHTML = `Turn timer <span class="st-timer-row"><select id="setupTurnTimer">${TIMER_PRESETS.map((s) => `<option value="${s}">${timerLabel(s)}</option>`).join("")}<option value="custom">Custom…</option></select>` +
+        `<span class="st-timer-custom" hidden><input id="setupTurnTimerCustom" type="number" min="10" max="600" step="5" inputmode="numeric" aria-label="Custom turn length in seconds"> seconds</span></span>`;
+      const sel = label.querySelector("select"), custom = label.querySelector("#setupTurnTimerCustom"), wrap = label.querySelector(".st-timer-custom");
+      const saved = localStorage.getItem("cornTurnTimer") || "0";
+      sel.value = TIMER_PRESETS.includes(Number(saved)) && saved !== "custom" ? String(Number(saved)) : "custom";
+      custom.value = localStorage.getItem("cornTurnTimerCustom") || (sel.value === "custom" && Number(saved) ? saved : "45");
+      const sync = () => { wrap.hidden = sel.value !== "custom"; };
+      sync();
+      sel.addEventListener("change", () => { localStorage.setItem("cornTurnTimer", sel.value); sync(); if (sel.value === "custom") custom.focus(); });
+      custom.addEventListener("change", () => {
+        const n = Math.max(10, Math.min(600, Math.round(Number(custom.value) || 45)));
+        custom.value = n; localStorage.setItem("cornTurnTimerCustom", String(n));
+      });
+    }
+    // Keep it first in Rules, right under the heading, even after other modules add their own rows.
+    const legend = rules.querySelector(":scope > legend");
+    const first = legend ? legend.nextElementSibling : rules.firstElementChild;
+    if (first !== label) (legend ? legend.after(label) : rules.prepend(label));
   }
   if (typeof readSetupConfig === "function" && !readSetupConfig.__timer) {
     const prev = readSetupConfig;
     window.readSetupConfig = function () {
       const cfg = prev.apply(this, arguments);
-      const sec = Number(document.getElementById("setupTurnTimer")?.value || 0);
+      const sec = timerSeconds();
       if (cfg && typeof cfg === "object") cfg.turnTimer = sec > 0 ? sec : 0;
       return cfg;
     };
@@ -329,7 +354,12 @@
     }
     el.hidden = false;
     el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-    el.classList.toggle("low", left <= 10);
+    // Red for the last 10 seconds (or the last third of a short turn), with one warning bell.
+    const lowAt = Math.min(10, Math.max(5, Math.floor(sec / 3)));
+    const low = left <= lowAt && left > 0;
+    el.classList.toggle("low", left <= lowAt);
+    const hears = online?.active ? online.assignedPlayer === seat : true;
+    if (low && turnClock.warned !== key && hears) { turnClock.warned = key; try { window.CornSoundMotion?.play?.("timerWarn"); } catch {} }
     if (left > 0) return;
     // Time's up. Online, only the active player's own client ends the turn (and sends it).
     const mine = online?.active ? online.roomStarted && online.assignedPlayer === seat && !online.pendingAction : true;
@@ -396,6 +426,7 @@
     #stTimer { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 4px 12px; border-radius: 14px; pointer-events: none;
       font: 700 15px/1.2 system-ui, sans-serif; color: #f6d77a; background: rgba(16,11,5,.85); border: 1px solid #8a6d33; }
     #stTimer[hidden] { display: none; }
+    .st-timer-row { display: flex; gap: 8px; align-items: center; } .st-timer-row select { flex: 1; } .st-timer-custom { display: flex; gap: 6px; align-items: center; white-space: nowrap; } .st-timer-custom[hidden] { display: none; } .st-timer-custom input { width: 78px; }
     #stTimer.low { color: #fff; background: #9b2b1d; border-color: #e0664f; animation: stPulse .8s ease-in-out infinite alternate; }
     @keyframes stPulse { to { transform: translateX(-50%) scale(1.08); } }
     /* v0.165 backdrops: Match Setup (a gathering when you're in an online room) and My Decks (a library). */
