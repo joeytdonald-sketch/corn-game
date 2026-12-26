@@ -180,7 +180,7 @@ test("what it learns from: both sides are seen the same way, and it can use what
     S.forEach((n, i) => { if (n.startsWith("my ")) { const j = S.indexOf("your " + n.slice(3)); if (Math.abs(a[i] - b[j]) > 1e-9 || Math.abs(b[i] - a[j]) > 1e-9) off.push(n); } if (n.startsWith("more ") && Math.abs(a[i] + b[i]) > 1e-9) off.push(n); });
     // A made-up judgement that only cares about having many Units: the bot must follow it.
     const zero = S.map(() => 0), want = [...S.map((n) => (n === "my units" ? 1 : 0)), 0], keep = CornStrategist.mind;
-    CornStrategist.learn({ points: 100, base: 0, b0: 0, b1: 0, early: want, late: want, hidden: [] }); T.bots("strategist");
+    CornStrategist.learn({ points: 100, base: 0, b0: 0, b1: 0, early: want, late: want }); T.bots("strategist");
     const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), plan = CornPlanner.lastPlan; CornStrategist.learn(keep); CornStrategist.reset();
     return { off, bad: [...a, ...b].filter((v) => !Number.isFinite(v)).length, plans: plan.plans, plan: plan.plan, first: plan.first, zero: zero.length }`);
   assert.deepEqual(r.off, []);

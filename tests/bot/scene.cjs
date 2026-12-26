@@ -47,7 +47,7 @@ function game() {
   return b;
 }
 // Adds a bot to the game and returns its level name. "strategist@<commit>" is the Strategist as it was in
-// that commit, "strategist?beam=8,look=0" has other settings, "strategist?brain=mind.json:net" another judgement. tag keeps two of the same apart.
+// that commit, "strategist?beam=8,look=0" has other settings, "strategist?brain=mind.json" another judgement. tag keeps two of the same apart.
 function load(g, spec, tag = "") {
   const [, name, commit, settings] = /^([^@?]+)(?:@([^?]+))?(?:\?(.*))?$/.exec(spec);
   if (name !== "strategist" || (!commit && !settings && !tag)) return name;
@@ -55,7 +55,7 @@ function load(g, spec, tag = "") {
   const code = commit ? require("child_process").execFileSync("git", ["show", commit + ":strategist-bot.js"], { cwd: __dirname }).toString() : fs.readFileSync(path.join(ROOT, "strategist-bot.js"), "utf8");
   g.run(`{ const keep = window.CornStrategist; ${code.replace('const LEVEL = "strategist"', "const LEVEL = " + JSON.stringify(level))}\n BOTS[${JSON.stringify(level)}] = window.CornStrategist; window.CornStrategist = keep; }`);
   for (const pair of (settings || "").split(",").filter(Boolean)) { const [k, v] = pair.split("=");
-    if (k === "brain") { const [file, kind] = v.split(":"), m = JSON.parse(fs.readFileSync(file, "utf8")); g.ctx.SET = { level, m: { points: m.points, ...m[kind || "net"] } }; g.run("BOTS[SET.level].learn(SET.m)"); continue; }
+    if (k === "brain") { g.ctx.SET = { level, m: JSON.parse(fs.readFileSync(v, "utf8").replace(/^[^{]*/, "").replace(/;\s*$/, "")) }; g.run("BOTS[SET.level].learn(SET.m)"); continue; }
     g.ctx.SET = { level, k, v: /^-?[\d.]+$/.test(v) ? Number(v) : v }; g.run("if (!(SET.k in BOTS[SET.level].tuning)) throw new Error('no setting ' + SET.k); BOTS[SET.level].tuning[SET.k] = SET.v"); }
   return level;
 }

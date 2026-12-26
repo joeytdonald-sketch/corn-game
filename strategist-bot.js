@@ -619,7 +619,7 @@
       }
       const hp = lead ? lead.hp : 0;
       let guards = 0;
-      if (lead) for (const r of units) if (B.gap[r.i * B.n + lead.i] <= 1) guards += 1;
+      if (lead && hurt > 0) for (const r of units) if (B.gap[r.i * B.n + lead.i] <= 1) guards += 1; // guarding a Leader nobody can reach is standing around
       const x = [units.length / 5, attack / 15, health / 20, move / 15, range / 4, army / 60, guard / 4, best / 20, bad / 3, stunned, poison / 4, hp / 10, Math.exp(-hp / 3), Math.exp(-hp / 7),
         Math.min(1.5, hurt / Math.max(1, hp)), hurt >= hp ? 1 : 0, Math.exp(-(clock - 1) / 2.4), Math.min(3, guards) / 3, lose / 20, held, close, heart / 3, advance / 40, near / 3, (14 - front) / 10,
         (s.players[seat]?.hand || []).length / 6, manaNext(seat) / 8, terrainScore(s, seat, own.map((r) => r.u), other.map((r) => r.u)) / 10, tough / 3, wide / 4];
@@ -639,18 +639,13 @@
 
   // The learned judgement: the chance of winning from here, as log odds (0 = even), from tests/bot/learn.
   // The hand-made score, corrected by a weighted sum of the senses, with separate weights for early and late in
-  // the match, plus a few hidden units for what only matters in combination.
+  // the match.
   let MIND = window.CORN_STRATEGIST_MIND || null;
   function odds(x, hand) {
     const p = Math.min(1, (x[SENSES.length - 1] * 20) / 24), q = 1 - p, m = MIND;
     x.push(hand / 100);
     let u = m.base + m.b0 * q + m.b1 * p;
     for (let i = 0; i < x.length; i++) u += x[i] * (m.early[i] * q + m.late[i] * p);
-    for (const h of m.hidden) {
-      let a = h.b;
-      for (let i = 0; i < x.length; i++) a += h.w[i] * x[i];
-      u += h.out * Math.tanh(a);
-    }
     return u;
   }
   // It has only seen matches of two Leaders with whole decks. Anything else is left to the hand-made score.
@@ -1344,7 +1339,10 @@
         if (x.l.unsure) x.value -= w.lethalRisk * 0.1 * Math.min(1, (x.l.facts.danger || 0) / Math.max(1, x.l.facts.health || 1));
       });
       finalists.sort((a, b) => b.value - a.value);
-      if (tuning.wander && Math.random() < tuning.wander) finalists.unshift(finalists.splice(Math.floor(Math.random() * finalists.length), 1)[0]);
+    }
+    if (tuning.wander && plans.length > 1 && Math.random() < tuning.wander) { // practice: one of the finalists, or any line at all, even doing nothing
+      const from = Math.random() < 0.5 ? finalists : lines.map((l) => ({ l, i: 0 }));
+      finalists.unshift(from[Math.floor(Math.random() * from.length)]);
     }
     const { l: best, i: won } = finalists[0];
     best.score = best.by[won];
