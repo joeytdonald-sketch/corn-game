@@ -20,6 +20,11 @@ g.run(`
   render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = 0.6;
   { const t = BOTS[Q.level].tuning; t.think = Q.think; t.wander = 0.15; }
 `);
+// ONLY=even: every Leader plays every other faction's Leaders equally often, once from each seat on the same map, with no taste and
+// more thinking: 120 games a round, 20 for each Leader. For win rates that can be compared.
+const EVEN = process.env.ONLY === "even", rota = [];
+for (let r = 0; r < 11; r++) for (let k = 0; k < 6; k++) { const at = (j) => (j === 0 ? 11 : (r + j - 1) % 11), p = [F[at(k)], F[at(11 - k)]]; if (p[0].split("_")[0] !== p[1].split("_")[0]) rota.push(p); }
+if (EVEN) g.run("BOTS[Q.level].tuning.think = 0.5; BOTS[Q.level].tuning.wander = 0");
 for (let n = first; n < first + games; n++) {
   let x = 77 + n * 7919;
   const rnd = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -27,8 +32,9 @@ for (let n = first; n < first + games; n++) {
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   let l1, l2;
   do { l1 = pick(F); l2 = pick(F.filter((l) => l.split("_")[0] !== l1.split("_")[0])); } while (Math.abs(STRONG[l1] - STRONG[l2]) > 1.3 && rnd() < 0.75);
-  const taste = () => Object.fromEntries(["myLeader", "enemyLeader", "material", "threat", "lethalRisk", "pressure", "advance", "wells", "heart", "hand", "mana", "kill", "trade"].map((k) => [k, Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.7)]));
-  g.ctx.Q = { level, l1, l2, seed: "learn-" + n, preset: pick(["balanced", "balanced", "watery", "forested", "rugged"]), taste: { P1: taste(), P2: taste() } };
+  if (EVEN) { const p = rota[(n >> 1) % rota.length]; [l1, l2] = n % 2 ? [p[1], p[0]] : p; }
+  const taste = () => Object.fromEntries(["myLeader", "enemyLeader", "material", "threat", "lethalRisk", "pressure", "advance", "wells", "heart", "hand", "mana", "kill", "trade"].map((k) => [k, EVEN ? 1 : Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.7)]));
+  g.ctx.Q = { level, l1, l2, seed: EVEN ? "even-" + (n >> 1) : "learn-" + n, preset: EVEN ? ["balanced", "watery", "forested", "rugged"][((n >> 1) + Math.floor(n / 120)) % 4] : pick(["balanced", "balanced", "watery", "forested", "rugged"]), taste: { P1: taste(), P2: taste() } };
   const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset); SEEN = []; usageStart();
     for (const p of ["P1", "P2"]) { const w = { ...CornPlanner.PERSONALITIES.tactician }; for (const k in Q.taste[p]) w[k] *= Q.taste[p][k]; CornPlanner.PERSONALITIES["taste" + p] = w; }
     CornPlanner.seatOverride = { P1: { level: Q.level, personality: "tasteP1" }, P2: { level: Q.level, personality: "tasteP2" } };
