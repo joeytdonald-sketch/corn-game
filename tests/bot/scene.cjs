@@ -3,8 +3,9 @@
 const path = require("path"), fs = require("fs");
 const { boot } = require("./harness.cjs");
 const ROOT = path.resolve(__dirname, "../..");
-function game() {
-  const b = boot(ROOT);
+// opts.fast: three times as fast, but only one game() per process (see harness.cjs).
+function game(opts) {
+  const b = boot(ROOT, opts);
   const real = b.errors.filter((e) => !e.startsWith("(inline)"));
   if (real.length) throw new Error("scripts failed to load:\n" + real.join("\n"));
   b.run(`

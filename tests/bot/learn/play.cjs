@@ -11,7 +11,7 @@ const F = ["daemon_karzul", "daemon_malgrith", "elphin_nyxa", "elphin_oakheart",
 // How strong each Leader is in the bot's hands (log odds, from the first 635 games). When one Leader wins whatever happens
 // there is little to learn, so most games are between Leaders that are closer than that.
 const STRONG = { sylph_zephyra: 1.7, sylph_voltaris: 1.35, elphin_nyxa: 0.9, humanum_seraphine: 0.63, daemon_karzul: 0.45, daemon_malgrith: -0.2, elphin_oakheart: -0.58, dune_yusef: -0.59, humanum_darius: -0.65, nereid_ondine: -0.88, nereid_leader: -1.58, dune_sehkara: -2.2 };
-const g = game();
+const g = game({ fast: process.env.SLOW !== "1" });
 const level = load(g, spec);
 record(g);
 usage.install(g);

@@ -4,7 +4,7 @@
 //   node tests/bot/sight.cjs [bot] [games] [first game] [every n-th turn] [thinking per ms]
 "use strict";
 const { game, load } = require("./scene.cjs");
-const g = game(), lv = load(g, process.argv[2] || "strategist");
+const g = game({ fast: true }), lv = load(g, process.argv[2] || "strategist");
 const GAMES = Number(process.argv[3] || 6), FIRST = Number(process.argv[4] || 0), EVERY = Number(process.argv[5] || 3), TPM = Number(process.argv[6] || 0.03);
 const PAIRS = [["dune_sehkara", "nereid_ondine"], ["sylph_zephyra", "daemon_karzul"], ["dune_yusef", "humanum_darius"], ["elphin_nyxa", "nereid_leader"], ["sylph_voltaris", "elphin_oakheart"], ["daemon_malgrith", "humanum_seraphine"],
   ["elphin_oakheart", "dune_sehkara"], ["humanum_darius", "sylph_zephyra"], ["nereid_leader", "dune_yusef"], ["daemon_karzul", "elphin_nyxa"], ["humanum_seraphine", "sylph_voltaris"], ["nereid_ondine", "daemon_malgrith"]];

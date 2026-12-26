@@ -35,7 +35,11 @@ function makeDom(html) {
   for (const e of ids.values()) document.body.appendChild(e);
   return { document, N, ids };
 }
-function boot(root, { extra = [], quiet = true } = {}) {
+// fast: loads the game into Node itself rather than into a separate context, whose global variables are slow to read:
+// the same games, about three times as fast. Once per process, because the game's globals then are Node's.
+let taken = false;
+function boot(root, { extra = [], quiet = true, fast = false } = {}) {
+  if (fast && taken) throw new Error("only one fast game per process");
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const { document, N } = makeDom(html);
   const store = new Map();
@@ -48,16 +52,27 @@ function boot(root, { extra = [], quiet = true } = {}) {
     fetch: () => new Promise(noop), URL, URLSearchParams, TextEncoder, TextDecoder, Blob, AbortController, Event, EventTarget, CustomEvent: globalThis.CustomEvent || Event, MessageChannel, WebSocket: class { addEventListener() {} send() {} close() {} }, crypto: globalThis.crypto, matchMedia: () => ({ matches: false, addEventListener: noop, removeEventListener: noop, addListener: noop }), getComputedStyle: () => new Proxy({}, { get: (_, k) => (k === "getPropertyValue" ? () => "" : "") }),
     HTMLElement: N, Element: N, Node: N, SVGElement: N, HTMLSelectElement: class {}, HTMLInputElement: class {}, HTMLImageElement: N, Image: N, Option: N, Audio: N, AudioContext: undefined, MutationObserver: class { observe() {} disconnect() {} takeRecords() { return []; } }, ResizeObserver: class { observe() {} disconnect() {} unobserve() {} }, IntersectionObserver: class { observe() {} disconnect() {} unobserve() {} }, DOMParser: class { parseFromString() { return document; } }, XMLSerializer: class { serializeToString() { return ""; } }, FileReader: class {}, CSS: { escape: (s) => s, supports: () => false }, KeyboardEvent: Event, MouseEvent: Event, PointerEvent: Event, innerWidth: 1280, innerHeight: 800, devicePixelRatio: 1, scrollTo: noop, scrollX: 0, scrollY: 0, open: noop, print: noop, alert: noop, confirm: () => true, prompt: () => null, btoa, atob, screen: { width: 1280, height: 800, orientation: {} }, getSelection: () => null, speechSynthesis: undefined, name: "" };
   Object.assign(g, { addEventListener: win.addEventListener.bind(win), removeEventListener: win.removeEventListener.bind(win), dispatchEvent: win.dispatchEvent.bind(win) });
-  const ctx = vm.createContext(g); g.window = g.self = g.globalThis = g.top = g.parent = ctx;
+  let ctx, evaluate;
+  if (fast) {
+    taken = true; ctx = globalThis;
+    const { console: hush, ...rest } = g, loud = console;
+    for (const k in rest) Object.defineProperty(globalThis, k, { value: rest[k], writable: true, configurable: true, enumerable: true });
+    for (const k of ["window", "self", "top", "parent"]) Object.defineProperty(globalThis, k, { value: globalThis, writable: true, configurable: true, enumerable: true });
+    // The game's messages are hushed, the test's own are not.
+    evaluate = (code, opts) => { globalThis.console = hush; try { return vm.runInThisContext(code, opts); } finally { globalThis.console = loud; } };
+  } else {
+    ctx = vm.createContext(g); g.window = g.self = g.globalThis = g.top = g.parent = ctx;
+    evaluate = (code, opts) => vm.runInContext(code, ctx, opts);
+  }
   const parts = [];
   for (const m of html.matchAll(/<script(?:\s+src="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g)) parts.push(m[1] ? { f: m[1].split("?")[0] } : { f: "(inline)", code: m[2] });
   for (const x of extra) parts.push({ f: x });
   for (const p of parts) {
     if (/^https?:/.test(p.f)) continue;
     const code = p.code ?? fs.readFileSync(path.isAbsolute(p.f) ? p.f : path.join(root, p.f), "utf8");
-    try { vm.runInContext(code, ctx, { filename: p.f, timeout: 8000 }); } catch (e) { errors.push(`${p.f}: ${String(e.stack).split("\n").slice(0, 4).join(" | ")}`); }
+    try { evaluate(code, { filename: p.f, timeout: 8000 }); } catch (e) { errors.push(`${p.f}: ${String(e.stack).split("\n").slice(0, 4).join(" | ")}`); }
   }
-  return { ctx, errors, run: (code) => vm.runInContext(code, ctx) };
+  return { ctx, errors, run: (code) => evaluate(code) };
 }
 module.exports = { boot };
 if (require.main === module) {

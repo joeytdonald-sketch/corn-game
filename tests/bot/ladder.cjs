@@ -10,7 +10,7 @@
 //                                                   every test here, and writes <name>.json, which "try":{"brain":"@mind8"} can then use
 //   {"name":"wells2","rule":"@best"}                a trial rule off and on (rule.cjs); always plays every game
 //   {"name":"soak","practice":true,"until":"09:00"} the filler: practice games until then, giving way to any new line
-// Settings: games 96, more 96 (extra games when a "try" is still in doubt), min 40 (before it may stop), tpm 0.15, first 0, close true
+// Settings: games 96, more 96 (extra games when a "try" is still in doubt), min 40 (before it may stop), tpm 0.3, first 0, close true
 // (only match-ups of about equal Leaders), only "daemon_karzul,nereid_ondine" (just these), root (a frozen copy of the project to play from).
 // Lines may be added while it runs. best.json holds the best bot. Results: <folder>/<name>.jsonl and ladder.txt.
 // Safety: with little memory left it plays one game at a time, or none (this Mac has 8 GB); a stuck game is ended; it stops with
@@ -127,7 +127,7 @@ const copy = () => { if (!safe) return; try { fs.mkdirSync(safe, { recursive: tr
       const fit = room();
       if (busy.size && fit === 0 && busy.size > 1) { const p = [...busy].pop(); p.kill(); todo.unshift(p.at); say("  low on memory: one game at a time for now"); }
       while (todo.length && busy.size < fit && fails < 6) {
-        const at = todo.shift(), count = String(Math.min(CH, first + pairs - at)), tpm = String(t.tpm || 0.15);
+        const at = todo.shift(), count = String(Math.min(CH, first + pairs - at)), tpm = String(t.tpm || 0.3);
         const args = t.practice ? [T("learn/play.cjs"), file, count, String(at), "0.25", t.A] : t.rule ? [T("rule.cjs"), count, t.rule, "40", tpm, String(at), file] : [T("games.cjs"), count, t.A, t.B, "40", tpm, String(at), file];
         const p = start(args, at, t.root, { CLOSE: t.close === false ? "" : "1", ONLY: t.only || "" }, file);
         p.on("exit", (code) => { fails = code ? fails + 1 : 0; });

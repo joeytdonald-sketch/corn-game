@@ -3,7 +3,7 @@
 //   node tests/bot/foresight.cjs [bot] [games] [first game] [thinking per ms]      UNTIL=<ms since 1970> starts no more games after that
 "use strict";
 const { game, load } = require("./scene.cjs");
-const g = game(), lv = load(g, process.argv[2] || "strategist");
+const g = game({ fast: true }), lv = load(g, process.argv[2] || "strategist");
 const GAMES = Number(process.argv[3] || 4), FIRST = Number(process.argv[4] || 0), TPM = Number(process.argv[5] || 0.15);
 const PAIRS = [["humanum_darius", "daemon_karzul"], ["elphin_nyxa", "nereid_ondine"], ["sylph_voltaris", "humanum_seraphine"], ["dune_yusef", "elphin_oakheart"], ["daemon_malgrith", "nereid_leader"], ["sylph_zephyra", "elphin_nyxa"], ["nereid_ondine", "humanum_darius"], ["daemon_karzul", "sylph_voltaris"]];
 g.run(`render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = ${TPM}`);

@@ -11,7 +11,7 @@ const arg = (i, d) => process.argv[i] ?? d;
 const pairs = Number(arg(2, 3)), A = arg(3, "strategist"), B = arg(4, "normal"), cap = Number(arg(5, 40)), tpm = Number(arg(6, 0.6)), first = Number(arg(7, 0)), out = arg(8, "");
 const LEADERS = ["humanum_darius", "sylph_zephyra", "daemon_karzul", "elphin_nyxa", "nereid_leader", "dune_sehkara", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "sylph_voltaris", "dune_yusef", "daemon_malgrith"];
 const PRESETS = ["balanced", "watery", "forested", "rugged"];
-const g = game();
+const g = game({ fast: process.env.SLOW !== "1" });
 const a = load(g, A), b = load(g, B, "B");
 if (out) record(g);
 habits.install(g);

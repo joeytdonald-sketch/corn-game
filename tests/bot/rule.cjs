@@ -32,7 +32,7 @@ const [n, spec, cap, tpm, first, file] = process.argv.slice(2);
 const LEADERS = ["humanum_darius", "sylph_zephyra", "daemon_karzul", "elphin_nyxa", "nereid_leader", "dune_sehkara", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "sylph_voltaris", "dune_yusef", "daemon_malgrith"], PRESETS = ["balanced", "watery", "forested", "rugged"];
 const list = [];
 for (let gap = 1; gap < 12; gap++) for (let i = 0; i < 12; i++) if (LEADERS[i].split("_")[0] !== LEADERS[(i + gap) % 12].split("_")[0] && i % 2 === (gap % 2 ? 0 : i % 2)) list.push([LEADERS[i], LEADERS[(i + gap) % 12]]);
-const g = game(), level = load(g, spec);
+const g = game({ fast: process.env.SLOW !== "1" }), level = load(g, spec);
 g.run("render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = " + Number(tpm));
 g.run(`window.TALLY = null; { const start = startTurn, end = endTurn;
   const army = (s) => Math.round(state.units.filter((u) => u.alive && u.owner === s && u.type !== "Leader").reduce((n, u) => n + u.attack * 2.2 + u.health * 1.4 + 2, 0));
