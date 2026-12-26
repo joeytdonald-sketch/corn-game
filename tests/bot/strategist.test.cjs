@@ -280,3 +280,13 @@ test("sight: a Sandbound Unit off the Sand reaches one hex less next turn, a hid
     B.tuning.sight = keep; return out`);
   assert.deepEqual(r, { before: true, off: false, sand: true, plain: true, far: true, hidden: false });
 });
+
+test("deepen: with time left more lines are played on into the reply, without time none are, and the turn still ends", () => {
+  const r = g.json(`T.start("humanum_darius", "daemon_karzul", "deepen"); T.bots("strategist"); const t = CornStrategist.tuning, keep = t.deepen, was = CornPlanner.trialsPerMs, out = {};
+    CornPlanner.trialsPerMs = 0.05; let n = 0; while (state.turnNumber < 7 && !state.winner && n++ < 900) v058RunBotStep();
+    const root = JSON.stringify(state), look = (deepen, speed) => { state = JSON.parse(root); clearSel(); CornStrategist.reset(); t.deepen = deepen; CornPlanner.trialsPerMs = speed; v058RunBotStep(); return CornPlanner.lastPlan.deepened || 0; };
+    out.off = look(0, 3); out.on = look(12, 3); out.hurried = look(12, 0.02);
+    let k = 0; const turn = state.turnNumber + state.activePlayer; while (state.turnNumber + state.activePlayer === turn && !state.winner && k++ < 60) v058RunBotStep();
+    out.ended = k < 60; t.deepen = keep; CornPlanner.trialsPerMs = was; return out`);
+  assert.equal(r.off, 0); assert.ok(r.on > 0 && r.on <= 12, JSON.stringify(r)); assert.ok(r.hurried <= 1, JSON.stringify(r)); assert.ok(r.ended);
+});

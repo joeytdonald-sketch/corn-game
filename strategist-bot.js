@@ -51,6 +51,7 @@
     sureTrials: 90,   // and how many tries a full check has at least
     plans: 3,         // plans that compete at the start of a turn
     finalists: 2,     // lines of each plan that are played on into your reply
+    deepen: 0,        // with time left, up to this many more lines are played on into your reply as well
     look: 0.5,        // how much the position after your reply counts against the one before it
     replyTries: 6,    // attacks tried for each step of your reply
     replySteps: 5,    // and how many of them you get to make
@@ -1582,6 +1583,22 @@
     }
     if (finalists.length > 1) {
       const after = finalists.map((x) => (tuning.look > 0 ? afterReply(x.l.node, me, w) : null));
+      // What looks best before your reply isn't always best after it. While there is time: the next best lines, and in
+      // between the best one that starts in a way none of these does.
+      if (tuning.deepen && tuning.look > 0 && !after.includes(null)) {
+        const order = plans.map((p, i) => lines.slice().sort((a, b) => b.by[i] - a.by[i])), used = new Set(finalists.map((x) => x.l)), begun = new Set(finalists.map((x) => x.l.choices[0]?.id));
+        for (let k = 0; k < tuning.deepen && clock() < replyBy; k++) {
+          const i = (k >> 1) % plans.length, fits = (l) => !used.has(l) && !l.dies && (k % 2 === 0 || !begun.has(l.choices[0]?.id)) && l.by[i] > finalists[0].l.by[i] - 60;
+          const l = order[i].find(fits);
+          if (!l) continue;
+          used.add(l);
+          if (l.dies === undefined) { checked = 0; if (!safe(l)) continue; }
+          const v = afterReply(l.node, me, w);
+          if (v === null) continue;
+          begun.add(l.choices[0]?.id);
+          finalists.push({ l, i }); after.push(v); report.deepened = (report.deepened || 0) + 1;
+        }
+      }
       const look = after.includes(null) ? 0 : tuning.look; // one reply couldn't be played out: compare them all without it
       report.look = look;
       finalists.forEach((x, k) => {
