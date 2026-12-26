@@ -62,6 +62,14 @@ export function redactSnapshot(snapshot, { viewer, botSeats }) {
     }
   }
 
+  // v0.192 Duneborn Glass Traps: a hidden trap is seen only by its maker (and, like a hand, by the
+  // host for bot seats). Everyone else's copy simply has no trap there.
+  if (state?.glassV160 && typeof state.glassV160 === "object") {
+    for (const [key, trap] of Object.entries(state.glassV160)) {
+      if (trap?.trap && !canSeeSeat({ viewer, seatId: trap.by, botSeats })) delete state.glassV160[key];
+    }
+  }
+
   // The active player's in-progress card choice (selected card, spell being
   // cast, its legal targets) belongs to their hand: keep it from other seats.
   if (view.interaction && typeof view.interaction === "object"
@@ -136,5 +144,70 @@ export function resolveHiddenCards(submittedSnapshot, previous, { committer, bot
       shuffle(player.deck);
     }
   }
+  resolveHiddenTraps(state, previous?.state, { committer, botSeats });
   return snapshot;
+}
+
+// v0.192: put back the Glass Traps the committer could not see, then do in their place what the
+// committer's browser could not: a Spell that hit a trap's tile shatters it, and an enemy that
+// stepped onto one sets it off (1 damage, its move ends, Fused). The browser notes every step
+// (stepsV192) and every tile a Spell hit (spellHitsV192) while online, without knowing about traps.
+const SEAT_ORDER = ["P1", "P2", "P3", "P4", "P5", "P6"];
+function addLog(state, line) {
+  for (const key of LOG_KEYS) if (Array.isArray(state[key])) state[key].push(line);
+}
+export function resolveHiddenTraps(state, previousState, { committer, botSeats }) {
+  if (!state || typeof state !== "object") return state;
+  const steps = Array.isArray(state.stepsV192) ? state.stepsV192 : [];
+  const hits = Array.isArray(state.spellHitsV192) ? state.spellHitsV192 : [];
+  delete state.stepsV192;
+  delete state.spellHitsV192;
+  const before = previousState?.glassV160;
+  if (!before || typeof before !== "object") return state;
+  const glass = state.glassV160 && typeof state.glassV160 === "object" ? state.glassV160 : (state.glassV160 = {});
+  const teamOf = (seat) => (state.teams && state.teams[seat]) || seat;
+  const foes = (a, b) => a !== b && teamOf(a) !== teamOf(b);
+  const restored = new Set();
+  for (const [key, trap] of Object.entries(before)) {
+    if (!trap?.trap || canSeeSeat({ viewer: committer, seatId: trap.by, botSeats })) continue;
+    if (glass[key]) continue;
+    if (state.terrain && state.terrain[key] != null && state.terrain[key] !== "Sand") continue;
+    glass[key] = trap;
+    restored.add(key);
+  }
+  if (!restored.size) return state;
+  for (const hit of hits) {
+    const key = `${hit?.q},${hit?.r}`;
+    if (!restored.has(key) || !foes(glass[key]?.by, hit.by)) continue;
+    delete glass[key];
+    restored.delete(key);
+    addLog(state, `A Spell shatters a hidden Glass Trap at (${key}).`);
+  }
+  const sprung = new Set();
+  for (const step of steps) {
+    const key = `${step?.q},${step?.r}`;
+    const trap = glass[key];
+    if (!restored.has(key) || !trap?.trap || sprung.has(step.id)) continue;
+    const unit = (state.units || []).find((u) => u && u.id === step.id && u.alive);
+    if (!unit || !foes(unit.owner, trap.by) || unit.keywords?.Flying) continue;
+    sprung.add(step.id);
+    restored.delete(key);
+    const mine = SEAT_ORDER.indexOf(trap.by), now = SEAT_ORDER.indexOf(state.activePlayer);
+    const turn = Number(state.turnNumber) || 1;
+    glass[key] = { until: mine > now ? turn : turn + 1, by: trap.by };
+    unit.pos = { q: step.q, r: step.r };
+    unit.health = (Number(unit.health) || 0) - 1;
+    addLog(state, `${unit.name} steps on a hidden Glass Trap at (${key}): it shatters.`);
+    addLog(state, `${unit.name} takes 1 Glass Trap damage (${Math.max(0, unit.health)}/${unit.maxHealth}).`);
+    if (unit.health <= 0) {
+      unit.alive = false;
+      addLog(state, `${unit.name} dies.`);
+      continue;
+    }
+    unit.remainingAP = 0;
+    unit.statuses = unit.statuses && typeof unit.statuses === "object" ? unit.statuses : {};
+    unit.statuses.Fused = { name: "Fused", value: 0, duration: null, byV192: trap.by, endsV192: state.activePlayer === trap.by ? 2 : 1 };
+    addLog(state, `Glass Trap: ${unit.name} is Fused in Glass (can't move; +1 damage from attacks and Spells until the end of ${trap.by}'s next turn).`);
+  }
+  return state;
 }

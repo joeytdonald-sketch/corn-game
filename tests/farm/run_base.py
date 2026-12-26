@@ -5,6 +5,8 @@
 import subprocess, sys, time, json, glob, os, shutil, re, datetime
 F = os.path.dirname(os.path.abspath(__file__)); C = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 N, T, STOP = int(sys.argv[1]), sys.argv[2], sys.argv[3]
+TEST = os.environ.get("TEST", "base")   # "dune": the 80-game Duneborn list, played in order
+TOTAL = 80 if TEST == "dune" else 480
 ROUND = 4   # short rounds, so the list of full factions is refreshed often
 stop_at = datetime.datetime.combine(datetime.date.today(), datetime.time(*map(int, STOP.split(":"))))
 log = open(F + "/run_base.log", "a")
@@ -21,7 +23,7 @@ def cpu(k):  # CPU % of this worker's busiest Chrome process
         return max([float(l.split()[0]) for l in out if f"prof-base-{k}" in l] or [0])
     except Exception: return 100
 def saved():  # every game index with a saved result, from any worker
-    return {g["i"] for f in glob.glob(f"{F}/out/base_result_w*r*.json") for g in json.load(open(f))["games"]}
+    return {g["i"] for f in glob.glob(f"{F}/out/{TEST}_result_w*r*.json") for g in json.load(open(f))["games"]}
 TARGET = int(os.environ.get("TARGET", 20))  # games per faction; a faction at the target stops being picked
 ALLL = ["daemon_karzul","daemon_malgrith","elphin_nyxa","elphin_oakheart","humanum_darius","humanum_seraphine","nereid_leader","nereid_ondine","sylph_voltaris","sylph_zephyra","dune_sehkara","dune_yusef"]
 PAIRS = [(ALLL[a], ALLL[b]) for rep in range(4) for a in range(12) for b in range(12) if a != b and ALLL[a].split("_")[0] != ALLL[b].split("_")[0]]
@@ -49,23 +51,23 @@ def pick(k):  # this worker's next games: emptiest faction pairing first, then t
         if len(chosen) >= ROUND: break
     return chosen
 def played(k):  # games this worker has finished, across its restarts
-    return sum(len(json.load(open(f))["games"]) for f in glob.glob(f"{F}/out/base_result_w{k}r*.json"))
+    return sum(len(json.load(open(f))["games"]) for f in glob.glob(f"{F}/out/{TEST}_result_w{k}r*.json"))
 total = {k: len(range(k, 480, N)) for k in range(N)}
 def next_round(k):  # never reuse a round number: a restarted watchdog must not overwrite saved results
-    ns = [int(m.group(1)) for f in glob.glob(f"{F}/out/base_*_w{k}r*.json") if (m := re.search(rf"_w{k}r(\d+)\.json$", f))]
+    ns = [int(m.group(1)) for f in glob.glob(f"{F}/out/{TEST}_*_w{k}r*.json") if (m := re.search(rf"_w{k}r(\d+)\.json$", f))]
     return max(ns) + 1 if ns else 0
 procs, rnd, started = {}, {k: next_round(k) for k in range(N)}, {}
 def launch(k):
-    mine = set(range(k, 480, N))   # which of these to play is pick()'s job
+    mine = set(range(k, TOTAL, N))   # which of these to play is pick()'s job
     left = mine - saved()
     if not left: return
     skip = len(mine) - len(left)
     prof = f"{F}/prof-base-{k}"; shutil.rmtree(prof, ignore_errors=True)
     have = ",".join(str(i) for i in sorted(mine & saved()))
-    pk = pick(k)
+    pk = pick(k) if TEST == "base" else sorted(mine - saved())[:ROUND]
     if not pk: return
     av = ",".join(map(str, pk))
-    url = f"http://127.0.0.1:5185/__run.html?test=base&from=0&to=480&every={N}&k={k}&pick={av}&quit={ROUND}&id=w{k}r{rnd[k]}&tpm={T}"
+    url = f"http://127.0.0.1:5185/__run.html?test={TEST}&from=0&to={TOTAL}&every={N}&k={k}&pick={av}&quit={ROUND}&id=w{k}r{rnd[k]}&tpm={T}"
     procs[k] = subprocess.Popen([C, "--headless=new", f"--user-data-dir={prof}", "--remote-debugging-port=0", "--no-first-run", "--no-default-browser-check",
         "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--window-size=1280,800", url],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -75,7 +77,7 @@ def stop(k, why):
     p = procs.pop(k, None)
     if p: p.terminate(); time.sleep(3); p.kill() if p.poll() is None else None
     rnd[k] += 1; say(f"stop w{k}: {why}")
-say(f"run_base: {N} workers, tpm {T}, stop at {STOP}")
+say(f"run_base {TEST}: {N} workers, tpm {T}, stop at {STOP}")
 dropped, soft = [], set()
 for k in range(N):  # extra workers start only while memory is comfortable; the loop adds them later
     if k >= 2 and (free_pct() < 30 or swap_mb() < 800): dropped.append(k); say(f"w{k} waits for memory"); continue
@@ -84,12 +86,12 @@ while datetime.datetime.now() < stop_at:
     time.sleep(30)
     fp, sw = free_pct(), swap_mb()
     for k in list(procs):
-        if os.path.exists(f"{F}/out/base_done_w{k}r{rnd[k]}.json") or os.path.exists(f"{F}/out/base_error_w{k}r{rnd[k]}.json"):
+        if os.path.exists(f"{F}/out/{TEST}_done_w{k}r{rnd[k]}.json") or os.path.exists(f"{F}/out/{TEST}_error_w{k}r{rnd[k]}.json"):
             if k in soft: soft.discard(k); stop(k, "stopped between games for memory"); dropped.append(k)
             else: stop(k, "round finished"); time.sleep(5); launch(k)
     # A worker whose page never starts (or hangs) reports nothing: restart it after 5 minutes.
     for k in list(procs):
-        live = f"{F}/out/base_live_w{k}r{rnd[k]}.json"
+        live = f"{F}/out/{TEST}_live_w{k}r{rnd[k]}.json"
         age = time.time() - (os.path.getmtime(live) if os.path.exists(live) else started[k])
         # Busy bots can go quiet for minutes (the report timer waits behind long thinking), so a
         # worker only counts as stuck when it is silent AND its Chrome is idle.
@@ -103,16 +105,16 @@ while datetime.datetime.now() < stop_at:
         if k not in procs and k not in dropped and k not in soft: launch(k)
     if dropped and fp > 35 and sw > 800:
         k = dropped.pop(); say(f"memory back (free {fp}%, swap free {sw:.0f} MB)"); launch(k)
-    if len(full()) >= 6:   # target reached: say so, then keep going toward the next 10 until the stop time
+    if TEST == "base" and len(full()) >= 6:   # target reached: say so, then keep going toward the next 10 until the stop time
         say(f"TARGET {TARGET} REACHED: every faction has {TARGET} games ({len(saved())} saved)"); TARGET += 10
-    if len(saved()) >= 480: say("all 480 games played"); break
+    if len(saved()) >= TOTAL: say(f"all {TOTAL} games played"); break
 # At the stop time, let each worker finish the game it is playing (up to 20 minutes), then stop.
 for k in list(procs): open(f"{F}/out/stop_w{k}r{rnd[k]}.flag", "w").close()
 end = time.time() + 1200
 while procs and time.time() < end:
     time.sleep(20)
     for k in list(procs):
-        if os.path.exists(f"{F}/out/base_done_w{k}r{rnd[k]}.json"): stop(k, "finished its last game")
+        if os.path.exists(f"{F}/out/{TEST}_done_w{k}r{rnd[k]}.json"): stop(k, "finished its last game")
     if free_pct() < 12: break
 for k in list(procs): stop(k, "stop time")
 say(f"finished: {len(saved())} games")

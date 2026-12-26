@@ -24,14 +24,14 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.161.0";
+  const VERSION = "0.192.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -95,7 +95,7 @@
     U("sun", "dune_salt_witch", "Salt Witch", 3, 2, 4, { Ranged: 2, Erode: 1, Sandbound: 1 },
       { text: "Ranged (2). Erode. Sandbound.", flavour: "She salts the earth so nothing grows back but her people." }),
     U("sun", "dune_glasswright", "Glasswright", 3, 2, 4, { Glassmaker: 1, Sandbound: 1 },
-      { text: "Glassmaker: when played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. Sandbound.", flavour: "He blows the desert into windows, with whoever is standing on it." }),
+      { text: "Glassmaker: when played, the weakest enemy standing on Sand within 3 is Fused (its tile turns to Glass). If there is none, hide a Glass Trap on empty Sand within 3. Sandbound.", flavour: "He blows the desert into windows, with whoever is standing on it." }),
     U("sun", "dune_seer", "Dune Seer", 4, 3, 5, { Ranged: 3, Erode: 1, Sandbound: 1 },
       { text: "Ranged (3). Erode. Sandbound.", flavour: "She sees three dunes ahead, and the bones beneath them." }),
     U("sun", "dune_colossus", "Sunscorched Colossus", 6, 5, 8, { Armour: 1, Erode: 1, Sandbound: 1 },
@@ -149,7 +149,7 @@
     U("sun", "dune_caravan_master", "Caravan Master", 4, 3, 5, { Sandbound: 1 },
       { drawRule: "caravanMaster", text: "When played, draw a card for each Sand tile next to it (up to 2). Sandbound.", flavour: "Forty camels, sixty guards and one ledger, which he never lets out of his sight." }),
     U("sun", "dune_glass_golem", "Glass Golem", 5, 4, 6, { Armour: 1, GlassGaze: 1, Sandbound: 1 },
-      { text: "Armour (1). Glass Gaze: when played, the Sand under each enemy next to it turns to Glass until your next turn. Sandbound.", flavour: "Lightning struck the dune and the dune got up." }),
+      { text: "Armour (1). Glass Gaze: when played, each enemy next to it standing on Sand is Fused (its tile turns to Glass). Sandbound.", flavour: "Lightning struck the dune and the dune got up." }),
     U("hydra", "dune_tomb_keeper", "Tomb Keeper", 5, 3, 7, { Taunt: 1, Deathsand: 1, Sandbound: 1 },
       { move: 1, text: "Taunt. Deathsand: when it dies, its tile and each tile next to it become Sand. Sandbound. Move 1.", flavour: "When the keeper falls, the tomb comes up to meet him." }),
     U("hydra", "dune_hydra_tyrant", "Hydra Tyrant", 6, 5, 8, { Heads: 2, Tyrant: 1, Sandbound: 1 },
@@ -163,7 +163,7 @@
     S("hydra", "dune_hydra_frenzy", "Hydra Frenzy", 3, "ally", { kind: "dune_frenzy", amount: 2 },
       { needsHeadsV161: true, text: "Target allied Unit with Heads gains +2 Attack this turn and can attack one more time this turn.", flavour: "Feed one head and the others get ideas." }),
     S("sun", "dune_glassfire", "Glassfire", 3, "tile", { kind: "dune_glassfire", amount: 2 },
-      { targetRange: 3, text: "Range 3. Target Sand tile turns to Glass until your next turn. An enemy standing on it takes 2 damage.", flavour: "The sun leans in close and the sand runs like water." }),
+      { targetRange: 3, text: "Range 3. Target Sand tile: an enemy standing on it takes 2 damage and is Fused. If the tile is empty, it becomes a hidden Glass Trap.", flavour: "The sun leans in close and the sand runs like water." }),
     S("hydra", "dune_buried_cache", "Buried Cache", 3, "ally", { kind: "dune_cache", amount: 2 },
       { text: "Draw 2. The tile under target allied Unit becomes Sand (not in a player zone).", flavour: "Dig where the scarab sleeps. Someone always buries something there." }),
     S("hydra", "dune_hydra_queens_clutch", "Hydra Queen's Clutch", 4, "ally", { kind: "dune_clutch", amount: 2, bonus: 3 },
@@ -171,7 +171,7 @@
     S("sun", "dune_drought", "Drought", 4, "tile", { kind: "dune_drought", radius: 2, amount: 2 },
       { targetRange: 3, text: "Range 3. Each Water and Flood tile within 2 of target tile becomes Sand. Each enemy on one of those tiles takes 2 damage.", flavour: "The river forgot its way to the sea." }),
     S("sun", "dune_sunfall", "Sunfall", 5, "enemy", { kind: "dune_sunfall", amount: 4, bonus: 7 },
-      { text: "Deal 4 damage to target enemy. If it stands on Glass, destroy it instead (a Leader takes 7).", flavour: "Look up. That is the last thing anyone does." }),
+      { text: "Deal 4 damage to target enemy. If it is Fused or stands on Glass, destroy it instead (a Leader takes 7).", flavour: "Look up. That is the last thing anyone does." }),
     A("hydra", "dune_glass_buckler", "Glass Buckler", 2, { health: 2, keywords: { Mirage: 1 } },
       { text: "Equipped Unit gains +2 Health and Mirage.", flavour: "Blown from a lightning strike. It shows the enemy a second target." }),
     A("sun", "dune_sun_disc_standard", "Sun-Disc Standard", 3, { keywords: { Watered: 1, SunDisc: 1 } },
@@ -198,11 +198,13 @@
     Mirage: ["Duneborn", "The first damage it would take each turn is ignored."],
     Swarm: ["Duneborn", "When played, a Scarab (1/1) joins it on an empty tile next to it, or two if it is played on Sand."],
     Clutch: ["Duneborn", "When played, a Hydra Hatchling hatches on an empty tile next to it."],
-    Glassmaker: ["Duneborn", "When played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn."],
-    Glass: ["Terrain", "Sand fused by the sun, until its maker's next turn. A Unit on Glass takes 1 damage at the start of its turn, and its maker's enemies can't Burrow on it."],
+    Glassmaker: ["Duneborn", "When played, the weakest enemy standing on Sand within 3 is Fused (its tile turns to Glass). If there is none, hide a Glass Trap on empty Sand within 3."],
+    Glass: ["Terrain", "Sand fused by the sun, until the end of its maker's next turn. The enemy standing on it is Fused. Its maker's enemies can't Burrow on Glass; its maker's own Units are unaffected. Glass is still Sand for every Sand card."],
+    GlassTrap: ["Terrain", "Glass hidden in the Sand. Only its maker can see it (a faint shimmer); to everyone else it is plain Sand. An enemy that steps on it shatters it: 1 damage, its move ends, and it is Fused. Flyers pass over a Glass Trap without setting it off. A Spell that hits the tile shatters the trap harmlessly. Each player can hide up to 3; a 4th replaces the oldest. Traps last until they are set off."],
+    Fused: ["Status", "Fused in Glass until the end of its maker's next turn: it can't move, and it takes +1 damage from every attack and Spell."],
     Watered: ["Duneborn", "Ignores Sandbound."],
     Brood: ["Leader", "At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her."],
-    SunGlass: ["Leader", "At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn."],
+    SunGlass: ["Leader", "At the start of your turn, the weakest enemy within 3 of Yusef is Fused: its tile turns to Sand, then Glass. If no enemy is within 3, hide a Glass Trap on a tile within 3 instead."],
     SandMend: ["Duneborn", "At the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it."],
     Reburrow: ["Duneborn", "When its attack destroys a Unit, it sinks back under the Sand at once (it can be hidden again)."],
     HydraHunter: ["Duneborn", "+1 Attack while an allied Unit with Heads is next to it."],
@@ -211,13 +213,13 @@
     Twin: ["Duneborn", "When played, a Heat Shade (1/1, Mirage) appears on an empty tile next to it."],
     Windworn: ["Duneborn", "On Sand, it takes 1 less damage from everything."],
     Quicksand: ["Duneborn", "An enemy that starts its turn on Sand next to it is Rooted (1)."],
-    GlassGaze: ["Duneborn", "When played, the Sand under each enemy next to it turns to Glass until your next turn."],
+    GlassGaze: ["Duneborn", "When played, each enemy next to it standing on Sand is Fused (its tile turns to Glass)."],
     Deathsand: ["Duneborn", "When it dies, its tile and each tile next to it become Sand."],
     Tyrant: ["Duneborn", "Whenever it grows a Head, it deals 1 damage to each enemy next to it."],
     Upheaval: ["Duneborn", "When played, its tile and each tile next to it become Sand."],
     SunDisc: ["Duneborn", "Allied Units next to it standing on Sand have +1 Attack."]
   };
-  const LABELS = { HundredHusbands: "A Hundred Husbands", SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
+  const LABELS = { GlassTrap: "Glass Trap", HundredHusbands: "A Hundred Husbands", SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
@@ -231,7 +233,7 @@
       "Spell Ward. Heads (1). Brood: at the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. A Hundred Husbands: when she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3).",
       "She has buried a hundred husbands. Each grew back as a son."),
     L("dune_yusef", "sun", "Yusef, Sand Seer", 2, 12, 2, 2, { SpellWard: 1, Ranged: 2, SunGlass: 1 },
-      "Spell Ward. Ranged (2). Sun-Glass: at the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn.",
+      "Spell Ward. Ranged (2). Sun-Glass: at the start of your turn, the weakest enemy within 3 of Yusef is Fused: its tile turns to Sand, then Glass. If no enemy is within 3, hide a Glass Trap on a tile within 3 instead (it turns to Sand).",
       "He has read every grain of this desert. It says you lose.")
   ];
   for (const leader of LEADERS) {
@@ -260,7 +262,7 @@
   function isGlass(h) {
     if (!live() || !h) return false;
     const g = state.glassV160?.[k(h)];
-    return !!g && state.turnNumber <= g.until && isSand(h);
+    return !!g && !g.trap && state.turnNumber <= g.until && isSand(h);
   }
 
   // v0.191.3: Glass stops Burrow only for its maker's enemies; the maker's own Units still Burrow on it.
@@ -301,14 +303,19 @@
     log(`${why}: ${card.name} appears at (${spot.q},${spot.r}).`);
     return unit;
   }
-  function fuseGlass(owner, from, reach, why) {
-    const picks = foesOf(owner).filter((u) => isSand(u.pos) && distance(u.pos, from) <= reach)
+  // v0.192: fusing an enemy's tile Fuses the enemy. anyTile (Yusef): its tile turns to Sand first.
+  // trap: with no enemy in reach, hide a Glass Trap instead.
+  function fuseGlass(owner, from, reach, why, { anyTile = false, trap = false } = {}) {
+    const picks = foesOf(owner).filter((u) => distance(u.pos, from) <= reach && !inZone(u.pos) && (isSand(u.pos) || (anyTile && isPlayableCell(u.pos) && isMainBoard(u.pos))))
       .sort((a, b) => a.health - b.health || (a.type === "Leader") - (b.type === "Leader"));
-    const target = picks[0];
-    if (!target) return false;
-    glass()[k(target.pos)] = { until: state.turnNumber + tuning.glassRounds, by: owner };
-    log(`${why}: the Sand under ${target.name} at (${target.pos.q},${target.pos.r}) fuses into Glass.`);
-    return true;
+    for (const target of picks) {
+      if (!isSand(target.pos)) makeSand(target.pos);
+      if (!isSand(target.pos)) continue;
+      fuseUnder(target, owner, why);
+      return true;
+    }
+    if (trap) return hideTrap(owner, from, reach, why, anyTile);
+    return false;
   }
 
   // ---- Erode: end of turn -------------------------------------------------------------------------
@@ -348,8 +355,7 @@
       const mine = state.units.filter((u) => u.alive && u.owner === playerId);
       for (const u of mine) { u.headsUsedV160 = 0; u.mirageUsedV160 = false; u.mirageVeilV160 = false; u.surfacedV160 = false; }
       // Glass that has cooled goes back to plain Sand.
-      for (const [kk, g] of Object.entries(glass())) if (state.turnNumber > g.until) delete glass()[kk];
-      for (const u of mine.filter((x) => isGlass(x.pos))) dealDamage(null, u, 1, "Glass burn");
+      for (const [kk, g] of Object.entries(glass())) if (!g.trap && state.turnNumber > g.until) delete glass()[kk];
       // Sandbound: slow off the Sand.
       const slowed = [];
       for (const u of mine) {
@@ -362,7 +368,7 @@
         const hatchlings = mine.filter((u) => u.cardId === "dune_hydra_hatchling").length;
         if (hatchlings < tuning.maxHatchlings) spawnToken("dune_hydra_hatchling", playerId, leader.pos, `${leader.name}'s Brood`);
       }
-      if (leader && hasKeyword(leader, "SunGlass")) fuseGlass(playerId, leader.pos, tuning.sunGlassReach, `${leader.name}'s Sun-Glass`);
+      if (leader && hasKeyword(leader, "SunGlass")) fuseGlass(playerId, leader.pos, tuning.sunGlassReach, `${leader.name}'s Sun-Glass`, { anyTile: true, trap: true });
       cleanupDead();
     } catch (error) { console.warn("Duneborn start of turn:", error); }
     return result;
@@ -500,7 +506,7 @@
           for (let i = 0; i < n; i++) spawnToken("dune_scarab", unit.owner, unit.pos, `${unit.name}'s Swarm`);
         }
         if (hasKeyword(unit, "Clutch")) spawnToken("dune_hydra_hatchling", unit.owner, unit.pos, `${unit.name}'s Clutch`);
-        if (hasKeyword(unit, "Glassmaker") && !fuseGlass(unit.owner, unit.pos, 3, `${unit.name}'s Glassmaker`)) log(`${unit.name}: no enemy stands on Sand within 3, so nothing turns to Glass.`);
+        if (hasKeyword(unit, "Glassmaker") && !fuseGlass(unit.owner, unit.pos, 3, `${unit.name}'s Glassmaker`, { trap: true })) log(`${unit.name}: no enemy on Sand and no empty Sand within 3, so nothing turns to Glass.`);
         if (db[unit.cardId]?.drawRule === "caravan") {
           const n = neighbors(unit.pos).some(isSand) ? 2 : 1;
           for (let i = 0; i < n; i++) drawCard(unit.owner);
@@ -803,7 +809,7 @@
         }
         if (hasKeyword(unit, "GlassGaze")) {
           const fused = foesOf(unit.owner).filter((e) => distance(e.pos, unit.pos) === 1 && isSand(e.pos));
-          for (const e of fused) glass()[k(e.pos)] = { until: state.turnNumber + tuning.glassRounds, by: unit.owner };
+          for (const e of fused) fuseUnder(e, unit.owner, `${unit.name}'s Glass Gaze`);
           log(fused.length ? `${unit.name}'s Glass Gaze fuses the Sand under ${fused.map((e) => e.name).join(", ")} into Glass.` : `${unit.name}: no enemy next to it stands on Sand, so nothing turns to Glass.`);
         }
         if (hasKeyword(unit, "Upheaval")) {
@@ -856,7 +862,7 @@
       const n = isSand(target.pos) ? bonus : amount;
       for (let i = 0; i < n; i++) spawnToken("dune_hydra_hatchling", owner, target.pos, card.name);
     } else if (kind === "dune_sunfall") {
-      if (isGlass(target.pos)) {
+      if (isGlass(target.pos) || target.statuses?.Fused) {
         if (target.type === "Leader") dealDamage(null, target, bonus, `${card.name} damage`);
         else { target.health = 0; log(`${card.name}: ${target.name} burns away on the Glass.`); }
       } else dealDamage(null, target, amount, `${card.name} damage`);
@@ -873,10 +879,16 @@
     const owner = state.activePlayer;
     for (const effect of normalizedSpellEffects(card)) {
       if (effect.kind === "dune_glassfire") {
-        glass()[k(tile)] = { until: state.turnNumber + tuning.glassRounds, by: owner };
-        log(`${card.name}: the Sand at (${tile.q},${tile.r}) fuses into Glass.`);
         const u = unitOn(tile);
-        if (u && isFoe(u.owner, owner)) dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
+        if (u && isFoe(u.owner, owner)) {
+          dealDamage(null, u, Number(effect.amount || 2), `${card.name} damage`);
+          if (u.alive && u.health > 0) fuseUnder(u, owner, card.name);
+        } else if (!u) {
+          placeTrap(owner, tile, card.name);
+        } else {
+          glass()[k(tile)] = { until: roundFor(owner), by: owner };
+          log(`${card.name}: the Sand at (${tile.q},${tile.r}) fuses into Glass.`);
+        }
       } else if (effect.kind === "dune_drought") {
         const wet = allCells().filter((h) => distance(h, tile) <= Number(effect.radius || 2) && (terrainAt(h) === Terrain.WATER || terrainAt(h) === Terrain.FLOOD));
         const hit = foesOf(owner).filter((u) => wet.some((h) => sameHex(h, u.pos)));
@@ -895,7 +907,7 @@
     if (!isTile161(card) || !source) return previousLegalTiles161.apply(this, arguments);
     const range = spellRangeFor(card, source);
     const glassfire = normalizedSpellEffects(card).some((e) => e.kind === "dune_glassfire");
-    return allCells().filter((h) => distance(source.pos, h) <= range && isMainBoard(h) && (!glassfire || (isSand(h) && !isGlass(h))));
+    return allCells().filter((h) => distance(source.pos, h) <= range && isMainBoard(h) && (!glassfire || (isSand(h) && !isGlass(h) && !glass()[k(h)]?.trap)));
   };
 
   // ---- faction data, archetypes, draft, sim ---------------------------------------------------------
@@ -1023,5 +1035,200 @@
   }
   tuning.startSand = 3;
 
-  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, sandShare, erodeFor };
+
+  // ---- v0.192 Glass Traps and Fused ------------------------------------------------------------
+  // Glass marks and pins instead of burning. A hidden Glass Trap is a glass() entry with trap: true:
+  // only its maker sees it; an enemy that steps on it sets it off. Online, the server strips other
+  // players' traps from each player's copy (server/hidden-cards.js) and sets them off itself.
+  const SEATS = ["P1", "P2", "P3", "P4", "P5", "P6"];
+  // The round in which `owner`'s next turn falls, for "until the end of its maker's next turn".
+  function roundFor(owner) {
+    const mine = SEATS.indexOf(owner), now = SEATS.indexOf(state.activePlayer);
+    return mine > now ? state.turnNumber : state.turnNumber + 1;
+  }
+  const trialHides = (g) => window.CORN_TRIAL_RUN && g && g.by !== state.activePlayer; // the bot can't see the other side's traps
+  function trapAt(h) {
+    const g = state.glassV160?.[k(h)];
+    return g && g.trap && isSand(h) && !trialHides(g) ? g : null;
+  }
+  function fuseUnit(u, by, why) {
+    if (!u?.alive) return;
+    u.statuses = u.statuses || {};
+    u.statuses.Fused = { name: "Fused", value: 0, duration: null, byV192: by, endsV192: state.activePlayer === by ? 2 : 1 };
+    log(`${why}: ${u.name} is Fused in Glass (can't move; +${tuning.fusedBonus} damage from attacks and Spells until the end of ${by}'s next turn).`);
+  }
+  // The tile under an enemy fuses into visible Glass and the enemy is Fused.
+  function fuseUnder(u, by, why) {
+    glass()[k(u.pos)] = { until: roundFor(by), by };
+    log(`${why}: the Sand under ${u.name} at (${u.pos.q},${u.pos.r}) fuses into Glass.`);
+    fuseUnit(u, by, why);
+  }
+  function trapsOf(owner) {
+    return Object.entries(glass()).filter(([, g]) => g.trap && g.by === owner).sort((a, b) => (a[1].placed || 0) - (b[1].placed || 0));
+  }
+  function placeTrap(owner, h, why) {
+    if (!isSand(h) && makeSand(h) !== true) return false;
+    const mine = trapsOf(owner);
+    while (mine.length >= tuning.trapCap) delete glass()[mine.shift()[0]];
+    state.trapSeqV192 = (state.trapSeqV192 || 0) + 1;
+    glass()[k(h)] = { trap: true, by: owner, until: 1e9, placed: state.trapSeqV192 };
+    log(`${why}: a Glass Trap is hidden in the Sand.`); // no tile: the log is shared with the other players
+    return true;
+  }
+  // Hide a trap on an empty tile within reach, as close to the nearest enemy as possible.
+  function hideTrap(owner, from, reach, why, anySand = false) {
+    const foes = foesOf(owner);
+    const near = (h) => foes.length ? Math.min(...foes.map((f) => distance(f.pos, h))) : 99;
+    const spots = allCells().filter((h) => distance(h, from) <= reach && isMainBoard(h) && !inZone(h) && !unitOn(h) && !glass()[k(h)]
+      && (isSand(h) || (anySand && terrainAt(h) !== Terrain.MOUNTAIN && isPlayableCell(h))))
+      .sort((a, b) => near(a) - near(b) || isSand(b) - isSand(a) || a.q - b.q || a.r - b.r);
+    for (const h of spots) if (placeTrap(owner, h, why)) return true;
+    return false;
+  }
+  function springTrap(u, h, g) {
+    glass()[k(h)] = { until: roundFor(g.by), by: g.by };
+    log(`${u.name} steps on a hidden Glass Trap at (${h.q},${h.r}): it shatters.`);
+    dealDamage(null, u, tuning.trapDamage, "Glass Trap damage");
+    if (u.alive && u.health > 0) { u.remainingAP = 0; fuseUnit(u, g.by, "Glass Trap"); }
+    cleanupDead();
+  }
+  function shatterTraps(tiles, caster, why) {
+    for (const h of tiles) {
+      const g = trapAt(h);
+      if (!g || !isFoe(g.by, caster)) continue;
+      delete glass()[k(h)];
+      log(`${why} shatters a hidden Glass Trap at (${h.q},${h.r}).`);
+    }
+  }
+  const onlineSession = () => { try { const o = window.CornOnline?.session; return o?.active ? o : null; } catch { return null; } };
+
+  // Fused: can't move.
+  const previousLegalMoves192 = legalMoves;
+  legalMoves = function (unit) {
+    if (unit?.statuses?.Fused) return [];
+    return previousLegalMoves192.apply(this, arguments);
+  };
+  // Fused: +1 damage from attacks and Spells (not from upkeep, Flame or the trap itself).
+  const previousDealDamage192 = dealDamage;
+  dealDamage = function (source, target, amount, sourceText) {
+    if (live() && target?.statuses?.Fused && amount > 0 && !(source && source.owner === target.owner)
+      && !/upkeep|Flame|Glass Trap/i.test(String(sourceText || ""))) {
+      return previousDealDamage192.call(this, source, target, amount + tuning.fusedBonus, `${sourceText} (+${tuning.fusedBonus} Fused)`);
+    }
+    return previousDealDamage192.apply(this, arguments);
+  };
+  // Fused ends at the end of its maker's next turn.
+  const previousEndTurn192 = endTurn;
+  endTurn = function () {
+    try {
+      if (live() && !state.winner) {
+        for (const u of state.units) {
+          const f = u.alive && u.statuses?.Fused;
+          if (!f || f.byV192 !== state.activePlayer) continue;
+          f.endsV192 = (Number(f.endsV192) || 1) - 1;
+          if (f.endsV192 <= 0) { delete u.statuses.Fused; log(`${u.name} is no longer Fused.`); }
+        }
+      }
+    } catch (error) { console.warn("Duneborn Fused:", error); }
+    return previousEndTurn192.apply(this, arguments);
+  };
+  // Stepping on a hidden trap (flyers pass over). Online, the step is also noted for the server,
+  // which sets off traps this browser was not allowed to see.
+  const previousMoveUnit192 = moveUnit;
+  moveUnit = function (unit, dest) {
+    const result = previousMoveUnit192.apply(this, arguments);
+    try {
+      if (live() && unit?.alive) {
+        if (onlineSession() && !window.CORN_TRIAL_RUN) (state.stepsV192 = state.stepsV192 || []).push({ id: unit.id, q: unit.pos.q, r: unit.pos.r });
+        const g = trapAt(unit.pos);
+        if (g && isFoe(g.by, unit.owner) && !hasKeyword(unit, "Flying")) springTrap(unit, { ...unit.pos }, g);
+      }
+    } catch (error) { console.warn("Duneborn Glass Trap:", error); }
+    return result;
+  };
+  // A Spell that hits a tile shatters a hidden trap there (harmlessly).
+  const spellRadius = (card) => Math.max(0, ...normalizedSpellEffects(card).map((e) => Number(e.radius || 0)));
+  const tilesNear = (c, r) => allCells().filter((h) => distance(h, c) <= r);
+  function noteSpell(tiles, caster) {
+    if (onlineSession() && !window.CORN_TRIAL_RUN) (state.spellHitsV192 = state.spellHitsV192 || []).push(...tiles.map((h) => ({ q: h.q, r: h.r, by: caster })));
+  }
+  const previousResolveSpell192 = resolveSpell;
+  resolveSpell = function (card, target) {
+    try {
+      const at = target?.pos || (target && Number.isFinite(target.q) ? target : null);
+      if (live() && at) { const tiles = tilesNear(at, spellRadius(card)); shatterTraps(tiles, state.activePlayer, card?.name || "A Spell"); noteSpell(tiles, state.activePlayer); }
+    } catch (error) { console.warn("Duneborn trap shatter:", error); }
+    return previousResolveSpell192.apply(this, arguments);
+  };
+  const previousResolveTile192 = resolveTileSpell;
+  resolveTileSpell = function (card, tile) {
+    try {
+      if (live() && tile) { const tiles = tilesNear(tile, spellRadius(card)); shatterTraps(tiles, state.activePlayer, card?.name || "A Spell"); noteSpell(tiles, state.activePlayer); }
+    } catch (error) { console.warn("Duneborn trap shatter:", error); }
+    return previousResolveTile192.apply(this, arguments);
+  };
+  if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Fused = KEYWORDS.Fused[1];
+
+  // Who is looking at this screen: online, your seat; against the bot, the human seat; otherwise the player to move.
+  function viewerSeat() {
+    const o = onlineSession();
+    if (o) return o.assignedPlayer;
+    try { const bots = typeof v058BotSeats === "function" ? v058BotSeats() : []; if (bots.length) return SEATS.find((p) => state.players?.[p] && !bots.includes(p)) || state.activePlayer; } catch {}
+    return state.activePlayer;
+  }
+  // The board: visible Glass gets a glassy sheen and cracks; your own hidden traps a faint shimmer.
+  function registerGlassTiles() {
+    const tl = window.CornTileLanguage;
+    if (!tl?.defineEffect) return false;
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs, parent) => { const n = document.createElementNS(NS, tag); for (const [a, v] of Object.entries(attrs)) n.setAttribute(a, v); parent.appendChild(n); return n; };
+    const hexPts = (c, f) => Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 180) * (60 * i - 30); const size = 36 * f; return `${(c.x + size * Math.cos(a)).toFixed(1)},${(c.y + size * Math.sin(a)).toFixed(1)}`; }).join(" ");
+    const info = (h) => {
+      if (!live()) return null;
+      const g = state.glassV160?.[k(h)];
+      if (!g || !isSand(h)) return null;
+      if (g.trap) return g.by === viewerSeat() ? { trap: true, by: g.by } : null;
+      return isGlass(h) ? { trap: false, by: g.by } : null;
+    };
+    const glassText = (g) => `Glass (made by ${g.by}) until the end of ${g.by}'s next turn. The enemy on it is Fused: it can't move and takes +1 damage from every attack and Spell. ${g.by}'s enemies can't Burrow here. It is still Sand. Flyers pass over Glass Traps, and a Spell that hits a hidden trap shatters it.`;
+    const trapText = () => `Your hidden Glass Trap. Your opponent sees plain Sand. An enemy that steps here takes 1 damage, stops, and is Fused (can't move; +1 damage from attacks and Spells). Flyers pass over it without setting it off, and a Spell that hits this tile shatters it.`;
+    tl.defineEffect({
+      id: "duneGlass",
+      at: info,
+      draw(layer, h, angle, g) {
+        const c = axialToPixel(h);
+        const grp = mk("g", { class: g.trap ? "dg-trap" : "dg-glass", "pointer-events": "none" }, layer);
+        mk("title", {}, grp).textContent = g.trap ? trapText() : glassText(g);
+        if (g.trap) { mk("polygon", { points: hexPts(c, 0.82), class: "dg-shimmer" }, grp); return; }
+        mk("polygon", { points: hexPts(c, 0.97), class: "dg-pane" }, grp);
+        const up = mk("g", { transform: `translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) rotate(${(-angle).toFixed(1)})` }, grp);
+        mk("path", { d: "M-20 -14 L-4 -26 M-24 2 L6 -24 M-14 18 L20 -12", class: "dg-glint" }, up);
+        mk("path", { d: "M-8 4 L2 -2 L10 6 M2 -2 L4 -14 M-8 4 L-16 10", class: "dg-crack" }, up);
+      },
+      badge: (h, g) => g.trap ? { cls: "glass trap", label: "◇ Trap", title: trapText() } : { cls: "glass", label: "◆ Glass", title: glassText(g) },
+      row: (h, g) => g.trap
+        ? `<div class="tl-row glass">◇ <b>Your Glass Trap</b> (hidden). An enemy that steps here takes <b>1 damage</b>, stops, and is <b>Fused</b>. Your opponent sees plain Sand. <i>Flyers pass over it; a Spell that hits this tile shatters it.</i></div>`
+        : `<div class="tl-row glass">◆ <b>Glass</b> (${g.by}) until the end of ${g.by}'s next turn. The enemy on it is <b>Fused</b>: it can't move and takes <b>+1 damage</b> from every attack and Spell. ${g.by}'s enemies can't Burrow here. Still Sand for Sand cards. <i>Flyers pass over Glass Traps; a Spell that hits a hidden trap shatters it.</i></div>`
+    });
+    if (!document.getElementById("dgStyle")) {
+      const st = document.createElement("style");
+      st.id = "dgStyle";
+      st.textContent = `
+        @keyframes dgShimmer { 0%, 100% { opacity: .25; } 50% { opacity: .6; } }
+        .dg-glass .dg-pane { fill: rgba(205, 240, 255, .42); stroke: #e6fbff; stroke-width: 2.4; filter: drop-shadow(0 0 5px rgba(170, 235, 255, .85)); }
+        .dg-glass .dg-glint { fill: none; stroke: rgba(255, 255, 255, .85); stroke-width: 2.2; stroke-linecap: round; }
+        .dg-glass .dg-crack { fill: none; stroke: rgba(40, 90, 120, .75); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+        .dg-trap .dg-shimmer { fill: rgba(205, 240, 255, .14); stroke: #bff3ff; stroke-width: 1.6; stroke-dasharray: 4 5; animation: dgShimmer 2.6s ease-in-out infinite; }
+        #tlLayer .tl-badge.glass rect { fill: rgba(8, 40, 60, .9); stroke: #bff3ff; stroke-width: 1.4; }
+        #tlLayer .tl-badge.glass text { fill: #e6fbff; }
+        #tlPanel .tl-row.glass { background: rgba(120, 200, 240, .14); border: 1px solid rgba(190, 240, 255, .45); }
+        #boardSvg polygon.hex.dune-glass { fill: inherit; filter: none; }
+        @media (prefers-reduced-motion: reduce) { .dg-trap .dg-shimmer { animation: none; } }`;
+      document.head.appendChild(st);
+    }
+    return true;
+  }
+  if (!registerGlassTiles()) window.addEventListener("load", registerGlassTiles, { once: true });
+
+  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor };
 })();

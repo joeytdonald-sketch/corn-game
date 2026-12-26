@@ -48,7 +48,7 @@
       };
       const prevRange = v065CallTheTideRange;
       v065CallTheTideRange = function () { return ON ? 3 : prevRange.apply(this, arguments); };
-    } else if (test === "base") {
+    } else if (test === "base" || test === "dune") {
       subject = null;
     } else if (test === "guard") {
       subject = ["humanum_darius"];
@@ -66,7 +66,13 @@
     const fac = (l) => LEADER_DB[l].faction;
     const PRE = ["balanced", "watery", "forested", "rugged"];
     const list = []; let k = 0;
-    if (subject === null) {
+    if (test === "dune") {
+      // v0.192 Duneborn test: each Duneborn Leader against each other faction's Leader, 2 games going
+      // first and 2 going second, on the default map (Balanced): 2 x 10 x 4 = 80.
+      for (const d of ["dune_sehkara", "dune_yusef"]) for (const o of ALL.filter((l) => !l.startsWith("dune_"))) for (let r = 0; r < 4; r++) {
+        list.push(r < 2 ? { p1: d, p2: o, side: "P1", preset: "balanced" } : { p1: o, p2: d, side: "P2", preset: "balanced" });
+      }
+    } else if (subject === null) {
       // Every pair of Leaders from different factions, both seat orders, on all 4 maps: 60 x 2 x 4 = 480.
       for (let rep = 0; rep < 4; rep++) for (let a = 0; a < ALL.length; a++) for (let b = 0; b < ALL.length; b++) {
         if (a === b || fac(ALL[a]) === fac(ALL[b])) continue;
@@ -95,7 +101,8 @@
     if (avoid.size) for (let j = idx.length - 1; j >= 0; j--) if (avoid.has(list[idx[j]].p1.split("_")[0]) || avoid.has(list[idx[j]].p2.split("_")[0])) idx.splice(j, 1);
     // pick: the watchdog's own list of games, in order (it fills the emptiest faction pairings first)
     if (base && q.get("pick")) { idx.length = 0; for (const n of String(q.get("pick")).split(",").filter(Boolean)) idx.push(Number(n)); }
-    const skip = q.get("mix") ? 0 : Number(q.get("skip") || 0); // a restarted worker carries on after the games it already played
+    if (test === "dune" && q.get("have")) { const have = new Set(String(q.get("have")).split(",").filter(Boolean).map(Number)); for (let j = idx.length - 1; j >= 0; j--) if (have.has(idx[j])) idx.splice(j, 1); }
+    const skip = (q.get("mix") || test === "dune") ? 0 : Number(q.get("skip") || 0); // a restarted worker carries on after the games it already played
     if (skip) idx.splice(0, skip);
     const quit = Number(q.get("quit") || 0); // play this many games, post done, and stop (the watchdog restarts it)
     if (quit) idx.splice(quit);
@@ -116,7 +123,11 @@
         const tRun = Math.round(performance.now() - tStart);
         const st1 = window.CornPlanner?.stats || {};
         const trials = (st1.trials || 0) - (st0.trials || 0), decisions = (st1.decisions || 0) - (st0.decisions || 0), thinkMs = Math.round((st1.ms || 0) - (st0.ms || 0));
-        out.push({ i, on: on ? 1 : 0, ...g, seed, winner: x.winner, pw: x.pointsWinner, ending: x.ending, turns: x.turns, lost: x.leaderLost, errors: x.errors, lastError: x.lastError, ms: x.ms, applied, gap, tRun, trials, decisions, thinkMs });
+        // v0.192: how often the new Duneborn rules fired in this game
+        const lines = (state?.fullLog || state?.log || []).map(String);
+        const fx = { traps: lines.filter((l) => /a Glass Trap is hidden/.test(l)).length, sprung: lines.filter((l) => /steps on a hidden Glass Trap/.test(l)).length,
+          fused: lines.filter((l) => /is Fused in Glass/.test(l)).length, husbands: lines.filter((l) => /A Hundred Husbands: she feeds/.test(l)).length, shattered: lines.filter((l) => /shatters a hidden Glass Trap/.test(l)).length };
+        out.push({ i, on: on ? 1 : 0, ...g, seed, winner: x.winner, pw: x.pointsWinner, ending: x.ending, turns: x.turns, lost: x.leaderLost, errors: x.errors, lastError: x.lastError, ms: x.ms, applied, gap, tRun, trials, decisions, thinkMs, fx });
         const tPost = performance.now();
         await post(`progress_${id}`, { done: out.length, of: (base ? 1 : 2) * idx.length, at: Date.now() });
         await post(`result_${id}`, { test, from, to, games: out, version: window.CORN_GAME_VERSION });

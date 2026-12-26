@@ -16,7 +16,7 @@
 //   (or in the collection) opens a big inspect view on click.
 (() => {
   "use strict";
-  const VERSION = "0.191.3";
+  const VERSION = "0.192.0";
   const KEY = "cornCollectionV1";
   const PACK_PRICE = 100, WIN_SEEDS = 25, WINS_PER_DAY = 4, QUEST_SEEDS = 50;
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];

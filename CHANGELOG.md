@@ -29,6 +29,17 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.192.0
+
+Duneborn: Glass Traps (approved 26 Dec, deliberately strong so it can be dialled back).
+
+- **Glass no longer burns. It traps and marks.** An enemy standing on Glass is **Fused** until the end of the Glass maker's next turn: it can't move and takes +1 damage from every attack and Spell. Your own Units on your Glass are unaffected (no more burning your own side), and Glass is still Sand for every Sand card.
+- **Glass Traps: hidden Glass in the Sand.** Only their maker sees them (a faint dashed shimmer and a "Trap" badge); everyone else sees plain Sand. An enemy that steps on one shatters it: 1 damage, its move ends, and it is Fused. **Flyers pass over traps** without setting them off, and **a Spell that hits a trap's tile shatters it** harmlessly. Up to 3 per player (a 4th replaces the oldest); they last until set off. Both points are in the Glass and Glass Trap hover text.
+- **Yusef, Sun-Glass:** at the start of your turn, the weakest enemy within 3 is Fused (its tile turns to Sand, then Glass, whatever it was). With no enemy in reach, he hides a Glass Trap within 3 instead, turning the tile to Sand. He now does something every turn.
+- **Glasswright:** Fuses the weakest enemy on Sand within 3; with none, hides a Glass Trap on empty Sand within 3. **Glass Golem:** Fuses each adjacent enemy on Sand. **Glassfire:** 2 damage and Fused to an enemy on the target Sand tile; an empty target becomes a hidden Glass Trap. **Sunfall:** destroys a Fused target (a Leader takes 7).
+- **The bot can't see your traps** (it plans as if they were plain Sand). **Online, the server keeps each player's traps out of the other players' copy of the game** and springs them itself when a Unit steps on one, the way it already hides hands.
+- Glass looks like glass now: a pale glazed sheen with glints and cracks, and a "Glass" badge with the rules on hover.
+
 ## v0.191.3
 
 - Balance (approved 26 Dec, deliberately strong so it can be dialled back): **Sehkara gains A Hundred Husbands.** When she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3 Hatchlings, one more than Brood allows). From her flavour: "Each grew back as a son."

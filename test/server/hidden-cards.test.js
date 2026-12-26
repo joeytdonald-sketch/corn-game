@@ -221,3 +221,53 @@ test("membership and duplicate replies carry the requesting seat's view", () => 
   assert.ok(rejoined.snapshot.state.players.P1.hand.every(isHiddenToken));
   assert.deepEqual(rejoined.snapshot.state.players.P2.hand, realState(manager).players.P2.hand);
 });
+
+// v0.192 Duneborn Glass Traps
+import { redactSnapshot, resolveHiddenTraps } from "../../server/hidden-cards.js";
+
+function trapSnapshot() {
+  const snap = dealtSnapshot({ activePlayer: "P2" });
+  snap.state.terrain = { "1,1": "Sand", "2,2": "Sand", "3,3": "Sand" };
+  snap.state.glassV160 = {
+    "1,1": { trap: true, by: "P1", until: 1e9, placed: 1 },
+    "2,2": { trap: true, by: "P1", until: 1e9, placed: 2 },
+    "3,3": { until: 2, by: "P1" }
+  };
+  snap.state.units = [
+    { id: 7, name: "Legionnaire", owner: "P2", alive: true, health: 3, maxHealth: 3, remainingAP: 2, pos: { q: 1, r: 1 }, keywords: {}, statuses: {} },
+    { id: 8, name: "Zephyr Sprite", owner: "P2", alive: true, health: 1, maxHealth: 1, remainingAP: 2, pos: { q: 2, r: 2 }, keywords: { Flying: 1 }, statuses: {} }
+  ];
+  return snap;
+}
+
+test("Glass Traps are hidden from other players but not from their maker", () => {
+  const snap = trapSnapshot();
+  const guest = redactSnapshot(snap, { viewer: "P2", botSeats: new Set() });
+  assert.deepEqual(Object.keys(guest.state.glassV160), ["3,3"]);
+  const host = redactSnapshot(snap, { viewer: "P1", botSeats: new Set() });
+  assert.equal(Object.keys(host.state.glassV160).length, 3);
+});
+
+test("the server sets off a hidden trap an enemy stepped on, and flyers pass over", () => {
+  const previous = trapSnapshot();
+  const submitted = redactSnapshot(previous, { viewer: "P2", botSeats: new Set() });
+  submitted.state.stepsV192 = [{ id: 7, q: 1, r: 1 }, { id: 8, q: 2, r: 2 }];
+  resolveHiddenTraps(submitted.state, previous.state, { committer: "P2", botSeats: new Set() });
+  const [walker, flyer] = submitted.state.units;
+  assert.equal(walker.health, 2);
+  assert.equal(walker.remainingAP, 0);
+  assert.equal(walker.statuses.Fused.byV192, "P1");
+  assert.equal(submitted.state.glassV160["1,1"].trap, undefined);
+  assert.equal(flyer.statuses.Fused, undefined);
+  assert.equal(submitted.state.glassV160["2,2"].trap, true);
+  assert.equal(submitted.state.stepsV192, undefined);
+});
+
+test("a Spell that hit a hidden trap's tile shatters it", () => {
+  const previous = trapSnapshot();
+  const submitted = redactSnapshot(previous, { viewer: "P2", botSeats: new Set() });
+  submitted.state.spellHitsV192 = [{ q: 2, r: 2, by: "P2" }];
+  resolveHiddenTraps(submitted.state, previous.state, { committer: "P2", botSeats: new Set() });
+  assert.equal(submitted.state.glassV160["2,2"], undefined);
+  assert.equal(submitted.state.glassV160["1,1"].trap, true);
+});

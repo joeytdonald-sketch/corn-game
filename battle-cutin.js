@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.191.3";
+  const VERSION = "0.192.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
