@@ -67,6 +67,8 @@
     replyMoves: 6,    // moves tried for each step of your reply
     follow: 3,        // and how many attacks of mine after it are played out
     together: 1,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
+    rear: 0,          // what it costs to leave Units standing far behind the fighting
+    sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     setup: 1,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
     draw: 1,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
@@ -540,6 +542,20 @@
     const net = cornered(v.mine, v.foeLeader, v, false), trap = cornered(v.foes, v.myLeader, v, true);
     return tuning.corner * ((net >= 1 ? 0.8 : 0.35 * net * net) - (trap >= 1 ? 0.6 : 0.2 * trap * trap));
   }
+  // Units five or more hexes from every enemy are out of the match: bring them up to where the others are. Not the one on a Well.
+  function rearOf(v) {
+    if (!tuning.rear || !v.foes.length) return 0;
+    let sum = 0, wells = null;
+    for (const r of v.mine) {
+      if (r.leader || r.i < 0 || r.stun) continue;
+      let g = 99;
+      for (const f of v.foes) if (f.i >= 0) g = Math.min(g, B.gap[r.i * B.n + f.i]);
+      if (g <= 4 || g === 99) continue;
+      try { wells ||= v061ManaWells().map((x) => cellOf(x.pos)); } catch { wells = []; }
+      if (!wells.includes(r.i)) sum += Math.min(6, g - 4);
+    }
+    return -0.012 * tuning.rear * sum;
+  }
   // Is the ground ready for my Leader, if it stood on cell `at`? Two kinds of tile matter:
   //   doors   where my Units can come into play away from home: empty Flame (Karzul), Flood (Ondine), and Forest beside
   //           Oakheart or my Tailwind beside Voltaris. Worth more the further forward they are, and with Units in hand to use them.
@@ -724,7 +740,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -1368,7 +1384,8 @@
       const plans = chosen.settled ? [chosen.plan] : contenders(chosen);
       Object.assign(report, { plan: chosen.plan, plans, mineClock: chosen.mineClock, foeClock: chosen.foeClock });
 
-      const kill = findKill(root, me, w, clock() + budget * tuning.killShare);
+      const by = clock() + budget * tuning.killShare, from = trials;
+      const kill = findKill(root, me, w, () => clock() > by && trials - from >= tuning.sureKill);
       if (kill) { report.kill = true; return { choices: kill, kill: true, score: 1e6 }; } // no choices left: end the turn and it falls
       const best = search(root, me, w, plans, budget * (1 + 0.25 * (plans.length - 1)), report, turn);
       chosen.plan = report.plan;
@@ -1572,6 +1589,7 @@
     sense: (seat) => sandbox(() => quickly(() => { board(true); state = rootCopy(); const v = survey(seat); return { x: sense(seat, v), hand: evaluate(seat, weightsFor({ personality: "tactician" }), JUDGE) }; })),
     // How cornered each Leader is: { mine: by the turn after next, theirs: next turn }.
     corner: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = weigh(survey(seat)); return { mine: cornered(v.foes, v.myLeader, v, true), theirs: cornered(v.mine, v.foeLeader, v, false) }; }),
+    rear: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = weigh(survey(seat)); return rearOf(v); }),
     choosePlan: (seat) => sandbox(() => { board(true); state = rootCopy(); return choosePlan(seat); }),
     survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
   };

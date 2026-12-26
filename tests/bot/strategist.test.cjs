@@ -235,6 +235,14 @@ test("it wants the ground ready for its Leader: Forest for Oakheart, Flame for K
   assert.ok(r.oakheart > 1 && r.karzul > 1 && r.sehkara > 1, JSON.stringify(r)); assert.equal(r.darius, 0);
 });
 
+test("Units far behind the fighting are worth bringing up, one near the enemy is not pushed", () => {
+  const r = g.json(`const t = CornStrategist.tuning, keep = t.rear, out = {};
+    const worth = (q, r) => { T.open("humanum_darius", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 4 }; T.leader("P2").pos = { q: 0, r: -4 }; T.put("P1", q, r); clearSel();
+      t.rear = 1; return Math.round(CornStrategist.rear("P1") * 1000) / 1000 + 0; };
+    out.back = worth(1, 4); out.middle = worth(1, 1); out.near = worth(1, -2); t.rear = keep; return out`);
+  assert.ok(r.back < r.middle && r.middle <= r.near, JSON.stringify(r)); assert.equal(r.near, 0);
+});
+
 test("the usage check reads Sand, Brood, Stoke, buttons and cards rightly", () => {
   const u = game(); require("./usage.cjs").install(u);
   const r = u.json(`T.open("dune_sehkara", "daemon_karzul"); usageStart();
