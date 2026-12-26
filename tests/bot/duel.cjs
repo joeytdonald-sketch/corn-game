@@ -30,8 +30,10 @@ const say = (code) => g.json(code);
 const hex = (s) => { const [q, r] = s.split(",").map(Number); return { q, r }; };
 for (const c of cmds[0] === "new" ? [] : cmds) {
   if (c === "end") {
+    save.before = g.run("endTurn(); JSON.stringify(state)"); // their turn, before they do anything: to study a mistake
     g.ctx.HP = 0;
-    const r = say(`const n = LOGN().length; endTurn(); let k = 0; while (!state.winner && state.activePlayer !== ME && k++ < 90) v058RunBotStep(); const L = LOGN(); return { log: (L.length >= n && state.fullLog?.length ? L.slice(n) : L.slice(0, 40)).map((x) => (typeof x === "string" ? x : x.text || x.message || JSON.stringify(x))) };`);
+    const r = say(`const n = LOGN().length; let k = 0, had = [], left = 0; const start = state.players.P2.manaCurrent; while (!state.winner && state.activePlayer !== ME && k++ < 90) { had = state.players.P2.hand.slice(); left = state.players.P2.manaCurrent; v058RunBotStep(); } const L = LOGN(); return { log: (L.length >= n && state.fullLog?.length ? L.slice(n) : L.slice(0, 40)).map((x) => (typeof x === "string" ? x : x.text || x.message || JSON.stringify(x))), diary: { round: state.turnNumber, mana: start, left, hand: had } };`);
+    (save.diary ||= []).push(r.diary); // what it held back: for afterwards, not for the one playing
     console.log("--- their turn\n" + r.log.map((x) => "  " + String(x).slice(0, 170)).join("\n"));
     continue;
   }

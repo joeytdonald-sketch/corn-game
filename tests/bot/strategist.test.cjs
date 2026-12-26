@@ -179,14 +179,28 @@ test("what it learns from: both sides are seen the same way, and it can use what
   const r = g.json(`const S = CornStrategist.SENSES, a = CornStrategist.sense("P1").x, b = CornStrategist.sense("P2").x, off = [];
     S.forEach((n, i) => { if (n.startsWith("my ")) { const j = S.indexOf("your " + n.slice(3)); if (Math.abs(a[i] - b[j]) > 1e-9 || Math.abs(b[i] - a[j]) > 1e-9) off.push(n); } if (n.startsWith("more ") && Math.abs(a[i] + b[i]) > 1e-9) off.push(n); });
     // A made-up judgement that only cares about having many Units: the bot must follow it.
-    const zero = S.map(() => 0), want = [...S.map((n) => (n === "my units" ? 1 : 0)), 0], keep = CornStrategist.mind;
+    const zero = S.map(() => 0), want = [...S.map((n) => (n === "my units" ? 1 : 0)), 0], keep = CornStrategist.mind, urges = { press: CornStrategist.tuning.press, corner: CornStrategist.tuning.corner };
+    Object.assign(CornStrategist.tuning, { press: 0, corner: 0 }); // they come on top of what it learned
     CornStrategist.learn({ points: 100, base: 0, b0: 0, b1: 0, early: want, late: want }); T.bots("strategist");
-    const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), plan = CornPlanner.lastPlan; CornStrategist.learn(keep); CornStrategist.reset();
+    const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), plan = CornPlanner.lastPlan; CornStrategist.learn(keep); Object.assign(CornStrategist.tuning, urges); CornStrategist.reset();
     return { off, bad: [...a, ...b].filter((v) => !Number.isFinite(v)).length, plans: plan.plans, plan: plan.plan, first: plan.first, zero: zero.length }`);
   assert.deepEqual(r.off, []);
   assert.equal(r.bad, 0);
   assert.equal(r.plans[0], "learned");
   assert.match(r.first, /^c:/, "it plays a Unit first: " + JSON.stringify(r));
+});
+
+test("a cornered Leader: it knows when theirs can't get away, and when its own can't", () => {
+  g.run("T.open('humanum_darius', 'humanum_seraphine')");
+  const r = g.json(`const L = T.leader("P2"), M = T.leader("P1"); L.health = 5; M.health = 13; const home = { q: L.pos.q, r: L.pos.r }, near = allCells().filter((c) => distance(c, home) === 1);
+    const far = CornStrategist.corner("P1").theirs;
+    const u = T.put("P1", 0, 0, { move: 3, health: 9 }); u.attack = 6; // one strong Unit in the middle of the board: the Leader can walk away from it
+    const middle = CornStrategist.corner("P1").theirs, open = CornStrategist.corner("P2").mine;
+    u.pos = { q: near[0].q, r: near[0].r }; // beside a Leader in its own corner
+    return { far, middle, beside: CornStrategist.corner("P1").theirs, ways: near.length, home }`);
+  assert.equal(r.far, 0);
+  assert.equal(r.middle, 0);
+  assert.ok(r.beside >= 1, JSON.stringify(r));
 });
 
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {

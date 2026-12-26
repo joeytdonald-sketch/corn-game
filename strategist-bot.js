@@ -61,6 +61,8 @@
     race: 70,         // worth of being one turn from killing the Leader
     press: 1,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
+    alarm: 2.5,       // thinking time when you can kill its Leader next turn, as a multiple
+    corner: 1,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
   const PLANS = {
@@ -493,6 +495,45 @@
   // Only bringing the Leader down wins. A bigger army is worth nothing until it does, so the further ahead the army is,
   // the more it counts to be close to the Leader, to threaten it, and to need fewer turns to finish it. (In games that
   // ended without a kill, one side nearly always had far more Units, and kept them out of reach.)
+  // A Leader walks out of danger, so what stands in reach of it now is only half the story. This is the share of its
+  // Health it would lose next turn on the best hex it can get to: 1 or more means it is cornered.
+  // approach: the attackers may walk first, then the Leader, then they strike (what I have to fear). Without it the
+  // Leader goes first (what I am threatening).
+  function cornered(from, lead, v, approach) {
+    if (!lead || lead.i < 0) return 0;
+    const n = B.n, near = from.filter((a) => !a.leader && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * n + lead.i] <= (a.u.move || 0) * (approach ? 2 : 1) + a.range + (approach ? 0 : (lead.u.move || 0)));
+    if (!near.length) return 0;
+    let power = 0;
+    for (const a of near) power += hit(a.atk, lead.guard) * a.strikes;
+    if (power < lead.hp * 0.5) return 0; // not enough to matter
+    const flee = lead.stun ? [lead.i] : reach(lead.u, Math.max(0, lead.u.move || 0), v.taken, v.ground).list.slice();
+    const pain = new Float32Array(flee.length);
+    for (const a of near) {
+      const step = Math.max(0, (a.u.move || 0) - 1), d = hit(a.atk, lead.guard) * (a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.u.move || 1)) : 1);
+      let on = null;
+      if (approach) { // the hex from which it covers most of the ways out
+        let most = 0;
+        for (const p of reach(a.u, a.u.move || 0, v.taken, v.ground).list) {
+          let k = 0;
+          for (const h of flee) if (B.gap[p * n + h] <= step + a.range) k += 1;
+          if (k > most) { most = k; on = p; }
+        }
+        if (on === null) continue;
+        for (let j = 0; j < flee.length; j++) if (B.gap[on * n + flee[j]] <= step + a.range) pain[j] += d;
+      } else {
+        const tiles = reach(a.u, step, v.taken, v.ground).list;
+        for (let j = 0; j < flee.length; j++) if (tiles.some((c) => B.gap[c * n + flee[j]] <= a.range)) pain[j] += d;
+      }
+    }
+    let least = Infinity;
+    for (const x of pain) least = Math.min(least, x);
+    return Math.min(1.2, least / lead.hp);
+  }
+  function cornerOf(v) {
+    if (!tuning.corner || !v.foeLeader || !v.myLeader) return 0;
+    const net = cornered(v.mine, v.foeLeader, v, false), trap = cornered(v.foes, v.myLeader, v, true);
+    return tuning.corner * ((net >= 1 ? 0.8 : 0.35 * net * net) - (trap >= 1 ? 0.6 : 0.2 * trap * trap));
+  }
   function pushOf(v) {
     if (!v.foeLeader || !tuning.press) return 0;
     const edge = Math.max(tuning.stir, Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1));
@@ -593,7 +634,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = pushOf(v) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + cornerOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -755,6 +796,8 @@
     const foeLeader = focus ? foes.find((r) => r.u.id === focus) : foes.filter((r) => r.leader).sort((a, b) => a.hp - b.hp)[0];
     const goal = foeLeader || foes[0] || null;
 
+    const myLead = mine.find((r) => r.leader);
+    const trapped = !focus && tuning.corner > 0 && !!myLead && cornered(foes, myLead, v, true) >= 1;
     for (const m of mine) {
       const u = m.u;
       const ap = Number(u.remainingAP) || 0;
@@ -826,14 +869,20 @@
           consider("heart", (c) => -distance(B.cells[c], { q: 0, r: 0 }) - danger[c]);
           consider("away", (c) => togo(c) - danger[c] * 0.5);
           consider("forward", (c) => -togo(c) - danger[c] * 0.7);
+          if (trapped) consider("open", (c) => { let ways = 0; for (let j = 0; j < n; j++) if (B.gap[c * n + j] <= 2) ways += 1; return ways - danger[c] * 5; }); // out of a corner
         } else {
           consider("forward", (c) => -togo(c));
           consider("careful", (c) => -togo(c) - hurt(c) * 6);
           consider("safe", (c) => -hurt(c) * 12 - togo(c) * 0.3);
           if (wells.length) consider("well", (c) => -Math.min(...wells.map((x) => B.gap[c * n + x])) - hurt(c) * 1.5);
           if (danger[m.i] > 0 || v.mine.some((r) => r.leader)) {
-            const lead = mine.find((r) => r.leader);
-            if (lead && lead.i >= 0 && danger[lead.i] > 0) consider("guard", (c) => -B.gap[c * n + lead.i] * 2 - togo(c) * 0.2);
+            const lead = myLead;
+            if (lead && lead.i >= 0 && (danger[lead.i] > 0 || trapped)) {
+              consider("guard", (c) => -B.gap[c * n + lead.i] * 2 - togo(c) * 0.2);
+              // In the way: on the hexes next to the Leader that the strongest attacker comes through.
+              const worst = foes.filter((f) => f.i >= 0 && f.atk > 0 && B.gap[f.i * n + lead.i] <= (f.u.move || 0) * (trapped ? 2 : 1) + f.range).sort((a, b) => b.atk - a.atk)[0];
+              if (worst) consider("block", (c) => -Math.abs(B.gap[c * n + lead.i] - 1) * 4 - B.gap[c * n + worst.i]);
+            }
           }
           consider("poise", (c) => { // in reach of as many Units as possible next turn, out of theirs
             let s = 0;
@@ -1210,7 +1259,7 @@
 
   // One search for all plans: every position is scored for each of them, and each keeps its own best lines going.
   function search(root, me, w, plans, budget, report, turn) {
-    const deadline = clock() + budget;
+    let deadline = clock() + budget;
     const rate = (leaf) => {
       state = leaf.node;
       const f = features(me, w, leaf.facts);
@@ -1223,6 +1272,9 @@
     const leaves = [];
     const endNow = rate({ node: root, choices: [], cost: 0, facts: {} });
     leaves.push(endNow);
+    // In check: if you can kill my Leader as things stand, this turn decides the match, so it gets more thought.
+    const alarm = tuning.alarm > 1 && endNow.facts.health !== undefined && endNow.facts.danger >= endNow.facts.health * 0.8 && theyKill(root, me, w, clock() + budget * 0.3);
+    if (alarm) { endNow.dies = true; deadline += budget * (tuning.alarm - 1); report.alarm = true; }
     const seen = new Set([keyOf(root)]);
     const add = (from, choice, after, into) => {
       const key = keyOf(after);
@@ -1310,19 +1362,20 @@
     // Your reply. First the safety check, always made (a pull or a push can bring a Leader that looks safe into reach):
     // a line after which you can kill my Leader is dropped as long as another is left. Then the best safe lines of each
     // plan are played on into your best attacks, and the one that leaves me best off wins.
-    const replyBy = Math.max(clock(), deadline) + budget * tuning.replyShare;
+    const replyLines = tuning.replyLines * (alarm ? 3 : 1);
+    const replyBy = Math.max(clock(), deadline) + budget * tuning.replyShare * (alarm ? tuning.alarm : 1);
     let checked = 0;
     const safe = (l) => {
       if (l.dies !== undefined) return !l.dies;
       if (l.facts.health === undefined) return !(l.dies = false); // no Leader to lose (a Skirmish)
       checked += 1;
       const start = trials, sure = checked <= tuning.sureLines ? tuning.sureTrials : 0;
-      const by = clock() + Math.max(1, (replyBy - clock()) / Math.max(1, Math.min(4, tuning.replyLines - checked + 1)));
+      const by = clock() + Math.max(1, (replyBy - clock()) / Math.max(1, Math.min(4, replyLines - checked + 1)));
       l.dies = theyKill(l.node, me, w, () => clock() > by && trials - start >= sure);
       l.unsure = cut;
       return !l.dies;
     };
-    const more = () => checked < tuning.replyLines && (checked < tuning.sureLines || clock() <= replyBy);
+    const more = () => checked < replyLines && (checked < tuning.sureLines || clock() <= replyBy);
     const lines = leaves.filter((l) => !l.lost);
     const finalists = [];
     plans.forEach((p, i) => {
@@ -1340,7 +1393,7 @@
       const spare = (l) => (l.facts.danger ?? 0) - (l.facts.health ?? 99);
       const calm = lines.filter((l) => !l.dies).sort((a, b) => spare(a) - spare(b) || b.by[0] - a.by[0]);
       checked = 0;
-      const l = calm.slice(0, tuning.sureLines).find(safe) || calm.find((x) => x.dies === undefined) || lines[0] || endNow;
+      const l = calm.slice(0, tuning.sureLines * (alarm ? 4 : 1)).find(safe) || calm.find((x) => x.dies === undefined) || lines[0] || endNow;
       finalists.push({ l, i: 0 });
     }
     if (finalists.length > 1) {
@@ -1381,6 +1434,8 @@
     get mind() { return MIND; },
     // For the learner: what it saw, and the hand-made score, of the match as it stands.
     sense: (seat) => sandbox(() => quickly(() => { board(true); state = rootCopy(); const v = survey(seat); return { x: sense(seat, v), hand: evaluate(seat, weightsFor({ personality: "tactician" }), JUDGE) }; })),
+    // How cornered each Leader is: { mine: by the turn after next, theirs: next turn }.
+    corner: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = weigh(survey(seat)); return { mine: cornered(v.foes, v.myLeader, v, true), theirs: cornered(v.mine, v.foeLeader, v, false) }; }),
     choosePlan: (seat) => sandbox(() => { board(true); state = rootCopy(); return choosePlan(seat); }),
     survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
   };
