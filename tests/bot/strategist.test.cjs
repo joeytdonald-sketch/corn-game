@@ -136,14 +136,46 @@ test("your reply counts: a Unit left where three of yours can kill it is worth l
   assert.ok(near.v < far.v - 3, `${near.v} near, ${far.v} far`);
 });
 
-test("the played-out reply uses your Units on the board, never the cards in your hand", () => {
+test("your reply is played with guessed cards: what you really hold makes no difference", () => {
   g.fixture("bot_stall_nereids_vs_daemons"); // P2 to move; P1 holds cards
-  const r = g.json(`const used = { cards: 0 }, names = ["playUnitCardAt", "playCardOnTarget"], real = names.map((n) => window[n] || eval(n));
-    playUnitCardAt = function () { used.cards++; return real[0].apply(this, arguments); }; playCardOnTarget = function () { used.cards++; return real[1].apply(this, arguments); };
-    try { CornStrategist.afterReply("P2"); } finally { playUnitCardAt = real[0]; playCardOnTarget = real[1]; }
-    return { used, hand: state.players.P1.hand.length }`);
-  assert.ok(r.hand > 0, "P1 has cards it could have played");
-  assert.equal(r.used.cards, 0);
+  const r = g.json(`const p = state.players.P1, w = {}, used = { cards: 0 }, real = playUnitCardAt; CornPlanner.trialsPerMs = 0.6;
+    playUnitCardAt = function () { used.cards++; return real.apply(this, arguments); };
+    try {
+      w.a = CornStrategist.afterReply("P2");
+      const n = p.hand.length, all = [...p.deck, ...p.hand]; p.hand = all.slice(0, n); p.deck = all.slice(n); // other cards in hand, the same cards unseen
+      w.b = CornStrategist.afterReply("P2");
+    } finally { playUnitCardAt = real; CornPlanner.trialsPerMs = 0; }
+    return { w, n: p.hand.length, used }`);
+  assert.ok(r.n > 0, "P1 holds cards");
+  assert.ok(r.used.cards > 0, "the reply tries cards");
+  assert.equal(r.w.a, r.w.b);
+});
+
+for (const name of FIXTURES) test(`the quick answers it uses while thinking are the real ones (${name})`, () => {
+  g.fixture(name);
+  const r = g.json(`const words = [...new Set(Object.values(CARD_DB).flatMap((c) => Object.keys(c.keywords || {})).concat(Object.values(LEADER_DB).flatMap((c) => Object.keys(c.keywords || {})), ["Cloak", "Shield", "AttackAura", "Silence"]))];
+    const ask = () => { const out = []; for (const turn of [1, 6, 14]) { state.turnNumber = turn; const cells = []; for (let q = -9; q <= 9; q++) for (let r = -9; r <= 9; r++) cells.push({ q, r });
+      out.push(allCells(), cells.map((h) => [isMainBoard(h), isPlayerZone(h, "P1"), isPlayerZone(h, "P2"), unitAt(h)?.id])); }
+      for (const u of state.units) for (const k of words) out.push([keywordValue(u, k), keywordValue(u, k, 0), hasKeyword(u, k)]);
+      for (const p of ["P1", "P2"]) for (const id of new Set(state.players[p].hand.concat(state.players[p].deck))) out.push(legalSpawns(id, p)); return JSON.stringify(out); };
+    state.units[0].statuses.Silence = { value: 1 }; // a silenced Unit too
+    const slow = ask(), quick = CornStrategist.quickly(ask), again = ask(); return { words: words.length, same: slow === quick, back: slow === again }`);
+  assert.ok(r.words > 50 && r.same && r.back, JSON.stringify(r));
+});
+
+test("what it learns from: both sides are seen the same way, and it can use what it learned", () => {
+  g.fixture("bot_stall_nereids_vs_daemons");
+  const r = g.json(`const S = CornStrategist.SENSES, a = CornStrategist.sense("P1").x, b = CornStrategist.sense("P2").x, off = [];
+    S.forEach((n, i) => { if (n.startsWith("my ")) { const j = S.indexOf("your " + n.slice(3)); if (Math.abs(a[i] - b[j]) > 1e-9 || Math.abs(b[i] - a[j]) > 1e-9) off.push(n); } if (n.startsWith("more ") && Math.abs(a[i] + b[i]) > 1e-9) off.push(n); });
+    // A made-up judgement that only cares about having many Units: the bot must follow it.
+    const zero = S.map(() => 0), want = S.map((n) => (n === "my units" ? 1 : 0)), keep = CornStrategist.mind;
+    CornStrategist.learn({ points: 100, base: 0, b0: 0, b1: 0, early: want, late: want, hidden: [] }); T.bots("strategist");
+    const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), plan = CornPlanner.lastPlan; CornStrategist.learn(keep); CornStrategist.reset();
+    return { off, bad: [...a, ...b].filter((v) => !Number.isFinite(v)).length, plans: plan.plans, plan: plan.plan, first: plan.first, zero: zero.length }`);
+  assert.deepEqual(r.off, []);
+  assert.equal(r.bad, 0);
+  assert.equal(r.plans[0], "learned");
+  assert.match(r.first, /^c:/, "it plays a Unit first: " + JSON.stringify(r));
 });
 
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {

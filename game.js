@@ -183,12 +183,14 @@ function enemies(owner) { return state.units.filter(u => u.alive && isFoe(u.owne
 function isSilenced(unit) { return !!(unit && (unit.statuses.Silence || unit.statuses.Nullify)); }
 function rawKeywordValue(unit, name) { return unit && unit.keywords ? (unit.keywords[name] || 0) : 0; }
 function auraGrantDetails(unit, name) {
+  // Only these two come from auras. Asked thousands of times a second while a bot thinks, so leave early.
+  if (name !== "Shield" && name !== "AttackAura") return [];
   if (!unit || !unit.alive || isSilenced(unit)) return [];
   // Card text says allied Units gain Shield. Leaders are not Units unless a card says Leader.
   if (unit.type !== "Unit") return [];
   const grants = [];
-  for (const ally of allies(unit.owner)) {
-    if (ally.id === unit.id || isSilenced(ally)) continue;
+  for (const ally of state.units) {
+    if (!ally.alive || ally.owner !== unit.owner || ally.id === unit.id || isSilenced(ally)) continue;
     if (name === "Shield" && rawKeywordValue(ally, "AuraShield")) {
       const range = rawKeywordValue(ally, "AuraShield") || 1;
       if (distance(ally.pos, unit.pos) <= range) grants.push({ source: ally.name, value: 1, keyword: "Shield" });

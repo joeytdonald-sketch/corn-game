@@ -1,36 +1,39 @@
-// Whole games, new bot against old, without a browser. Every match-up is played twice with the same
-// decks, map and seed and the bots swapping seats. Only a Leader kill counts; a game that reaches the
-// round cap is a draw. One process uses about 250 MB; it counts as a sim worker (2 at most on this Mac).
-// A level can be an older Strategist: strategist@4f510f7.
-//   node tests/bot/games.cjs [match-ups] [new level] [old level] [round cap] [trials per ms]
+// Whole games between two bots, without a browser. Every match-up is played twice with the same decks,
+// map and seed and the bots swapping seats. Only a Leader kill counts; a game that reaches the round
+// cap is a draw. One process uses about 250 MB and counts as a sim worker (2 at most on this Mac).
+//   node tests/bot/games.cjs [match-ups] [new] [old] [round cap] [trials per ms] [first match-up] [results file]
+// A bot is a level (normal, strategist), an older Strategist (strategist@4f510f7), or the Strategist with
+// other settings (strategist?think=4 or strategist?plans=1,look=0).
 "use strict";
-const { game } = require("./scene.cjs");
-const [pairs, A, B, cap, tpm] = [Number(process.argv[2] || 3), process.argv[3] || "strategist", process.argv[4] || "normal", Number(process.argv[5] || 40), Number(process.argv[6] || 0.6)];
+const fs = require("fs");
+const { game, load } = require("./scene.cjs");
+const arg = (i, d) => process.argv[i] ?? d;
+const pairs = Number(arg(2, 3)), A = arg(3, "strategist"), B = arg(4, "normal"), cap = Number(arg(5, 40)), tpm = Number(arg(6, 0.6)), first = Number(arg(7, 0)), out = arg(8, "");
 const LEADERS = ["humanum_darius", "sylph_zephyra", "daemon_karzul", "elphin_nyxa", "nereid_leader", "dune_sehkara", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "sylph_voltaris", "dune_yusef", "daemon_malgrith"];
+const PRESETS = ["balanced", "watery", "forested", "rugged"];
 const g = game();
-// "strategist@<commit>" plays the Strategist as it was in that commit.
-for (const level of new Set([A, B])) {
-  const [, commit] = level.split("@");
-  if (!commit) continue;
-  const code = require("child_process").execFileSync("git", ["show", commit + ":strategist-bot.js"], { cwd: __dirname }).toString();
-  g.run(code.replace('const LEVEL = "strategist"', `const LEVEL = "${level}"`).replace("window.CornStrategist = {", "window.CornStrategistOld = {"));
-}
+const a = load(g, A), b = load(g, B, "B");
 g.run("render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = " + tpm);
-const score = { [A]: 0, [B]: 0, draw: 0, P1: 0, P2: 0 };
-for (let i = 0; i < pairs; i++) {
-  const l1 = LEADERS[(i * 2) % 12], l2 = LEADERS[(i * 2 + 1 + 2 * Math.floor(i / 6)) % 12];
+const score = { [a]: 0, [b]: 0, draw: 0, P1: 0, P2: 0 };
+// Every Leader meets every other faction's Leaders before a pair comes round again.
+const list = [];
+for (let gap = 1; gap < 12; gap++) for (let i = 0; i < 12; i++) if (LEADERS[i].split("_")[0] !== LEADERS[(i + gap) % 12].split("_")[0] && i % 2 === (gap % 2 ? 0 : i % 2)) list.push([LEADERS[i], LEADERS[(i + gap) % 12]]);
+for (let i = first; i < first + pairs; i++) {
+  const [l1, l2] = list[i % list.length];
   for (const flip of [false, true]) {
-    const seats = flip ? { P1: B, P2: A } : { P1: A, P2: B };
-    g.ctx.Q = { l1, l2, seats, cap, seed: "games-" + i };
-    const r = g.json(`T.start(Q.l1, Q.l2, Q.seed); T.bots(Q.seats.P1, Q.seats.P2); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
-      while (!state.winner && state.turnNumber <= Q.cap && steps < 6000) { const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }
+    const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b };
+    g.ctx.Q = { l1, l2, seats, cap, seed: "games-" + i, preset: PRESETS[i % 4] };
+    const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset); T.bots(Q.seats.P1, Q.seats.P2); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
+      while (!state.winner && state.turnNumber <= Q.cap && steps < 8000) { const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }
       const hp = (p) => Math.max(0, T.leader(p)?.alive === false ? 0 : T.leader(p)?.health ?? 0);
       return { winner: state.winner, rounds: state.turnNumber, steps, used, hp: { P1: hp("P1"), P2: hp("P2") }, fallbacks: s.fallbacks - e0, errors: state.fullLog.filter((x) => /planner error/.test(x)).slice(0, 2), sec: Math.round((performance.now() - t0) / 1000) }`);
     const who = r.winner ? seats[r.winner] : "draw";
     score[who] += 1;
     if (r.winner) score[r.winner] += 1;
-    console.log(`${l1} (P1 ${seats.P1}) v ${l2} (P2 ${seats.P2}): ${r.winner ? `${who} wins as ${r.winner}` : "no kill"}, round ${r.rounds}, Leaders ${r.hp.P1}/${r.hp.P2}, thinking ${Math.round(r.used.P1 / 1000)}s/${Math.round(r.used.P2 / 1000)}s, ${r.sec}s${r.fallbacks ? `, ${r.fallbacks} fallbacks` : ""}${r.errors.length ? " " + r.errors.join(" ") : ""}`);
+    const label = (x) => (x === a ? A : B);
+    console.log(`${i} ${l1} (P1 ${label(seats.P1)}) v ${l2} (P2 ${label(seats.P2)}): ${r.winner ? `${label(who)} wins as ${r.winner}` : "no kill"}, round ${r.rounds}, Leaders ${r.hp.P1}/${r.hp.P2}, thinking ${Math.round(r.used.P1 / 1000)}s/${Math.round(r.used.P2 / 1000)}s, ${r.sec}s${r.fallbacks ? `, ${r.fallbacks} fallbacks` : ""}${r.errors.length ? " " + r.errors.join(" ") : ""}`);
+    if (out) fs.appendFileSync(out, JSON.stringify({ i, l1, l2, flip, a: A, b: B, won: who === a ? 1 : who === b ? 0 : null, ...r }) + "\n");
   }
 }
-console.log(`\n${A} ${score[A]} kills, ${B} ${score[B]} kills, ${score.draw} without a kill. By seat: P1 ${score.P1}, P2 ${score.P2}.`);
+console.log(`\n${A} ${score[a]} kills, ${B} ${score[b]} kills, ${score.draw} without a kill. By seat: P1 ${score.P1}, P2 ${score.P2}.`);
 process.exit(0);

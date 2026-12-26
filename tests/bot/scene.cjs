@@ -9,12 +9,13 @@ function game() {
   if (real.length) throw new Error("scripts failed to load:\n" + real.join("\n"));
   b.run(`
     v058BotSeats = () => ["P1", "P2"]; V058_PLAYTEST_BOT.delayMs = 1e9;
+    window.BOTS = window.CornStrategist ? { strategist: CornStrategist } : {};
     window.T = {
-      start(l1, l2, seed = "bot-test") {
+      start(l1, l2, seed = "bot-test", preset = "balanced") {
         const F = (l) => LEADER_DB[l].faction;
-        startConfiguredMatch({ version: "v0.66", createdAt: "test-" + seed, p1Faction: F(l1), p1Leader: l1, p2Faction: F(l2), p2Leader: l2, terrainPreset: "balanced", terrainSeed: seed,
+        startConfiguredMatch({ version: "v0.66", createdAt: "test-" + seed, p1Faction: F(l1), p1Leader: l1, p2Faction: F(l2), p2Leader: l2, terrainPreset: preset, terrainSeed: seed,
           includeFlood: false, startingHandSize: 5, startingMana: 3, devTerrain: false, opponentMode: "bot", botControls: "P1,P2", p1Deck: "leader_" + l1, p2Deck: "leader_" + l2, newTiles: false, heartland: true });
-        if (window.CornStrategist) CornStrategist.reset();
+        for (const bot of Object.values(window.BOTS)) bot.reset();
       },
       bots(a, b) { CornPlanner.seatOverride = { P1: { level: a, personality: "tactician" }, P2: { level: b || a, personality: "tactician" } }; },
       // An open board with both Leaders far apart and no hands.
@@ -45,4 +46,17 @@ function game() {
   b.json = (code) => JSON.parse(b.run(`JSON.stringify((() => { ${code} })() ?? null)`));
   return b;
 }
-module.exports = { game };
+// Adds a bot to the game and returns its level name. "strategist@<commit>" is the Strategist as it was in
+// that commit, "strategist?beam=8,look=0" has other settings, "strategist?brain=mind.json:net" another judgement. tag keeps two of the same apart.
+function load(g, spec, tag = "") {
+  const [, name, commit, settings] = /^([^@?]+)(?:@([^?]+))?(?:\?(.*))?$/.exec(spec);
+  if (name !== "strategist" || (!commit && !settings && !tag)) return name;
+  const level = spec + tag;
+  const code = commit ? require("child_process").execFileSync("git", ["show", commit + ":strategist-bot.js"], { cwd: __dirname }).toString() : fs.readFileSync(path.join(ROOT, "strategist-bot.js"), "utf8");
+  g.run(`{ const keep = window.CornStrategist; ${code.replace('const LEVEL = "strategist"', "const LEVEL = " + JSON.stringify(level))}\n BOTS[${JSON.stringify(level)}] = window.CornStrategist; window.CornStrategist = keep; }`);
+  for (const pair of (settings || "").split(",").filter(Boolean)) { const [k, v] = pair.split("=");
+    if (k === "brain") { const [file, kind] = v.split(":"), m = JSON.parse(fs.readFileSync(file, "utf8")); g.ctx.SET = { level, m: { points: m.points, ...m[kind || "net"] } }; g.run("BOTS[SET.level].learn(SET.m)"); continue; }
+    g.ctx.SET = { level, k, v: /^-?[\d.]+$/.test(v) ? Number(v) : v }; g.run("if (!(SET.k in BOTS[SET.level].tuning)) throw new Error('no setting ' + SET.k); BOTS[SET.level].tuning[SET.k] = SET.v"); }
+  return level;
+}
+module.exports = { game, load };
