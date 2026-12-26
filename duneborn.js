@@ -11,7 +11,7 @@
 //               +1 Attack for that strike, and it stays surfaced until its next turn.
 //   Parched     a Unit standing on Sand can't be healed unless it is Duneborn.
 //   Heads (X)   a Hydra attacks X times a turn (each attack costs AP). When damage
-//               doesn't kill it, it grows a Head, up to 3 (2 for a Leader).
+//               doesn't kill it, it grows a Head, up to 3.
 //   Sandbound   the price: off Sand and outside your zone, the Unit starts your turn
 //               with 1 less AP (never below 1). Duneborn are slow until the desert spreads.
 //   Mirage      the first damage it would take each turn is ignored.
@@ -31,7 +31,7 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, sunGlassReach: 3, maxHatchlings: 2, headCap: 3, leaderHeadCap: 2 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, sunGlassReach: 3, maxHatchlings: 2, headCap: 3, leaderHeadCap: 3 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -191,7 +191,7 @@
     Sand: ["Terrain", "A destroyed tile. It never burns, never floods, and never becomes Forest or a Mountain again. Parched: a Unit on Sand can't be healed unless it is Duneborn."],
     Erode: ["Duneborn", "At the end of your turn, one tile next to this Unit turns to Sand (it picks an enemy's tile, then Water, Forest or fire). A Mountain cracks on the first Erode and turns to Sand on the second."],
     Burrow: ["Duneborn", "On Sand it is Burrowed: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it anywhere). Its first attack from the Sand surfaces it: +1 Attack for that strike, and it can be seen until its next turn. Glass stops it Burrowing."],
-    Heads: ["Duneborn", "Heads (X): attacks up to X times a turn (each attack costs 1 AP). Whenever it takes damage and survives, it grows a Head, up to 3 (2 for a Leader)."],
+    Heads: ["Duneborn", "Heads (X): attacks up to X times a turn (each attack costs 1 AP). Whenever it takes damage and survives, it grows a Head, up to 3."],
     Sandbound: ["Duneborn", "Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1)."],
     Parched: ["Duneborn", "A Unit standing on Sand can't be healed unless it is Duneborn."],
     Mirage: ["Duneborn", "The first damage it would take each turn is ignored."],

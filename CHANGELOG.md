@@ -29,6 +29,10 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.191.2
+
+- Balance (approved 25 Dec from the Leader-kill baseline, docs/balance_report_2026-12-25.md): **Sehkara's Head cap rises from 2 to 3**, the same as other Hydras. She lost 11 of 17 games to a Leader kill and won none; as she survives hits she now grows into a third attack.
+
 ## v0.191.1 — Clearer screens, less clutter
 
 - **Keyword names read as words:** "Last Wish Blast (1)", "Aura Shield", "First Strike" instead of

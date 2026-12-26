@@ -8,7 +8,7 @@
 // Nothing plays for players who ask their system for reduced motion, or where WebM can't play.
 (() => {
   "use strict";
-  const VERSION = "0.191.1";
+  const VERSION = "0.191.2";
   const KEY = "cornLeaderVideo";
   const ALL = ["attack", "cast", "portrait"];
   const CLIPS = Object.fromEntries(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",

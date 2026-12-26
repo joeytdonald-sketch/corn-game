@@ -22,7 +22,7 @@ def cpu(k):  # CPU % of this worker's busiest Chrome process
     except Exception: return 100
 def saved():  # every game index with a saved result, from any worker
     return {g["i"] for f in glob.glob(f"{F}/out/base_result_w*r*.json") for g in json.load(open(f))["games"]}
-TARGET = 20  # games per faction; a faction at the target stops being picked
+TARGET = int(os.environ.get("TARGET", 20))  # games per faction; a faction at the target stops being picked
 ALLL = ["daemon_karzul","daemon_malgrith","elphin_nyxa","elphin_oakheart","humanum_darius","humanum_seraphine","nereid_leader","nereid_ondine","sylph_voltaris","sylph_zephyra","dune_sehkara","dune_yusef"]
 PAIRS = [(ALLL[a], ALLL[b]) for rep in range(4) for a in range(12) for b in range(12) if a != b and ALLL[a].split("_")[0] != ALLL[b].split("_")[0]]
 def full():  # factions with TARGET games saved
@@ -39,7 +39,7 @@ def pick(k):  # this worker's next games: emptiest faction pairing first, then t
     for i in range(k, 480, N):
         if i in sv: continue
         a, b = (l.split("_")[0] for l in PAIRS[i]); n = pair.get(frozenset((a, b)), 0)
-        if n > 0 and (tot.get(a, 0) >= TARGET or tot.get(b, 0) >= TARGET): continue   # a full faction plays only to fill an empty pairing
+        if n > 0 and tot.get(a, 0) >= TARGET and tot.get(b, 0) >= TARGET: continue   # two full factions play only to fill an empty pairing
         out.append((n, tot.get(a, 0) + tot.get(b, 0), (i * 7919) % 480, i))
     chosen, used = [], {}
     for n, t, _, i in sorted(out):   # spread a round over different pairings
@@ -56,8 +56,7 @@ def next_round(k):  # never reuse a round number: a restarted watchdog must not 
     return max(ns) + 1 if ns else 0
 procs, rnd, started = {}, {k: next_round(k) for k in range(N)}, {}
 def launch(k):
-    fu = set(full()); mine = {i for i in range(k, 480, N) if not any(l.split("_")[0] in fu for l in PAIRS[i])}
-    if len(fu) >= 6: return
+    mine = set(range(k, 480, N))   # which of these to play is pick()'s job
     left = mine - saved()
     if not left: return
     skip = len(mine) - len(left)
@@ -104,9 +103,9 @@ while datetime.datetime.now() < stop_at:
         if k not in procs and k not in dropped and k not in soft: launch(k)
     if dropped and fp > 35 and sw > 800:
         k = dropped.pop(); say(f"memory back (free {fp}%, swap free {sw:.0f} MB)"); launch(k)
-    if len(full()) >= 6 and TARGET < 30:   # 20 reached: say so, then keep going toward 30 until the stop time
-        say(f"TARGET {TARGET} REACHED: every faction has {TARGET} games ({len(saved())} saved)"); TARGET = 30
-    if len(full()) >= 6 or len(saved()) >= 480: say(f"every faction has {TARGET} games"); break
+    if len(full()) >= 6:   # target reached: say so, then keep going toward the next 10 until the stop time
+        say(f"TARGET {TARGET} REACHED: every faction has {TARGET} games ({len(saved())} saved)"); TARGET += 10
+    if len(saved()) >= 480: say("all 480 games played"); break
 # At the stop time, let each worker finish the game it is playing (up to 20 minutes), then stop.
 for k in list(procs): open(f"{F}/out/stop_w{k}r{rnd[k]}.flag", "w").close()
 end = time.time() + 1200
