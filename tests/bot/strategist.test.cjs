@@ -1,0 +1,113 @@
+// Position tests for the Strategist bot. No browser needed.
+//   node --test --test-force-exit tests/bot/strategist.test.cjs
+"use strict";
+const test = require("node:test"), assert = require("node:assert");
+const { game } = require("./scene.cjs");
+const g = game();
+const FIXTURES = ["bot_hard_sylphs_vs_elphin", "bot_stall_nereids_vs_daemons", "bot_stall_nereids_vs_humanum"];
+
+test("it registers beside the old levels, and the default is unchanged", () => {
+  assert.deepEqual(g.json("return Object.keys(CornPlanner.LEVELS)"), ["classic", "easy", "normal", "hard", "brutal", "strategist"]);
+  assert.equal(g.json("return CornPlanner.setting.level"), "normal");
+});
+
+for (const name of FIXTURES) test(`thinking never changes the real match (${name})`, () => {
+  g.fixture(name);
+  const r = g.json(`T.bots("strategist"); CornStrategist.reset(); const before = JSON.stringify(state), ref = state;
+    const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" });
+    return { same: before === JSON.stringify(state) && ref === state, trial: !!window.CORN_TRIAL_RUN, c: !!(c.end || c.steps), plan: CornPlanner.lastPlan }`);
+  assert.ok(r.same && !r.trial && r.c, JSON.stringify(r));
+});
+
+for (const name of FIXTURES) test(`its threat map matches the real rules (${name})`, () => {
+  g.fixture(name);
+  // The rules' own threat preview, for every enemy and every Unit of P2.
+  const r = g.json(`const s = CornStrategist.survey("P2"); let wrong = [], n = 0;
+    for (const e of state.units.filter((u) => u.alive && u.owner === "P1" && !u.statuses.Stun && attackValue(u) > 0)) for (const m of state.units.filter((u) => u.alive && u.owner === "P2" && !hasKeyword(u, "Cloak"))) {
+      const range = Math.max(1, e.range || 1), real = distance(e.pos, m.pos) <= range || v069ReachableTilesForPreview(e, Math.max(0, e.move - 1)).some((h) => distance(h, m.pos) <= range);
+      const bot = s.foes.find((f) => f.id === e.id).hits.includes(m.id); n++; if (real !== bot) wrong.push([e.name, m.name, real, bot]); }
+    return { n, wrong }`);
+  assert.deepEqual(r.wrong, [], `${r.n} pairs`);
+});
+
+test("it finds a Leader kill that needs three walks and three attacks", () => {
+  const set = `T.open(); const L = T.leader("P2"); L.pos = { q: 0, r: 0 }; L.health = 6; L.keywords = {}; T.leader("P1").pos = { q: -4, r: 6 };
+    T.put("P1", -3, 1, { attack: 2, move: 4, remainingAP: 4 }); T.put("P1", -1, 3, { attack: 2, move: 4, remainingAP: 4 }); T.put("P1", 2, 1, { attack: 2, move: 4, remainingAP: 4 });
+    T.put("P2", 1, 0, { attack: 5, health: 9 }); T.put("P2", -1, 0, { attack: 5, health: 9 });`;
+  const r = g.json(`${set} T.bots("strategist"); T.turn(); return { w: state.winner }`);
+  assert.equal(r.w, "P1");
+});
+
+test("a kill that needs a blocker removed first", () => {
+  const r = g.json(`T.open(); const L = T.leader("P2"); L.pos = { q: 4, r: -8 }; L.health = 3; L.keywords = {}; T.leader("P1").pos = { q: -4, r: 6 };
+    // The Leader sits in the tip of its zone: only (4,-7) and (3,-7) touch it, and both are held.
+    T.put("P2", 4, -7, { attack: 1, health: 2 }); T.put("P2", 3, -7, { attack: 1, health: 9 });
+    T.put("P1", 4, -5, { attack: 3, range: 2, move: 2, remainingAP: 2 }); T.put("P1", 3, -5, { attack: 4, move: 4, remainingAP: 4 });
+    T.bots("strategist"); T.turn(); return { w: state.winner, log: state.fullLog.slice(-8) }`);
+  assert.equal(r.w, "P1", r.log.join("\n"));
+});
+
+test("a kill that lands at the start of their turn: Poison finishes the Leader", () => {
+  const r = g.json(`T.open(); const L = T.leader("P2"); L.pos = { q: 0, r: 0 }; L.health = 3; L.keywords = {}; T.leader("P1").pos = { q: -4, r: 6 };
+    T.put("P1", 0, 3, { attack: 2, move: 3, keywords: { Poison: 1 } });
+    T.bots("strategist"); T.turn(); return { w: state.winner, log: state.fullLog.slice(-6) }`);
+  assert.equal(r.w, "P1", r.log.join("\n"));
+});
+
+test("a Hydra strikes once per Head: two strikes kill the Leader", () => {
+  const r = g.json(`T.open("dune_sehkara", "humanum_darius"); const L = T.leader("P2"); L.pos = { q: 0, r: 0 }; L.health = 4; L.keywords = {}; L.attack = 0; T.leader("P1").pos = { q: -4, r: 6 };
+    T.put("P1", 0, 2, { attack: 2, health: 6, move: 3, keywords: { Heads: 2 } });
+    T.bots("strategist"); T.turn(); return { w: state.winner, log: state.fullLog.slice(-6) }`);
+  assert.equal(r.w, "P1", r.log.join("\n"));
+});
+
+test("one open hex next to the Leader: strike, step aside, strike again", () => {
+  const r = g.json(`T.open(); const L = T.leader("P2"); L.pos = { q: 0, r: 0 }; L.health = 6; L.keywords = {}; L.attack = 0; T.leader("P1").pos = { q: -4, r: 6 };
+    for (const [q, r] of [[1, -1], [0, -1], [-1, 0], [1, 0], [-1, 1]]) state.terrain[q + "," + r] = Terrain.MOUNTAIN;
+    T.put("P1", 0, 1, { attack: 3, move: 2, remainingAP: 2 }); T.put("P1", 0, 2, { attack: 3, move: 2, remainingAP: 2 });
+    T.bots("strategist"); T.turn(); return { w: state.winner, log: state.fullLog.slice(-6) }`);
+  assert.equal(r.w, "P1", r.log.join("\n"));
+});
+
+test("it doesn't leave its Leader where it can be killed", () => {
+  const r = g.json(`T.open(); const L = T.leader("P1"); L.pos = { q: 0, r: 2 }; L.health = 5; L.keywords = {}; T.leader("P2").pos = { q: 4, r: -8 };
+    T.put("P1", 1, 2, { attack: 2 }); T.put("P1", -1, 2, { attack: 2 });
+    T.put("P2", 0, -1, { attack: 4, move: 3 }); T.put("P2", 2, -1, { attack: 4, move: 3 });
+    const before = (() => { state.activePlayer = "P2"; const k = !!CornStrategist.findKill("P2"); state.activePlayer = "P1"; return k; })();
+    T.bots("strategist"); T.turn(); return { before, after: !!CornStrategist.findKill("P2"), alive: T.leader("P1").alive, at: T.leader("P1").pos, turn: state.activePlayer }`);
+  assert.ok(r.before, "the position starts with a kill on offer");
+  assert.equal(r.turn, "P2");
+  assert.equal(r.after, false, JSON.stringify(r));
+});
+
+test("racing, defending and developing come from the clocks", () => {
+  const r = g.json(`const out = {};
+    T.open(); T.leader("P2").pos = { q: 0, r: -4 }; T.leader("P2").health = 6; T.put("P1", 0, -1, { attack: 4 }); T.put("P1", 1, -1, { attack: 4 }); CornStrategist.reset(); out.race = CornStrategist.choosePlan("P1").plan;
+    T.open(); T.leader("P1").pos = { q: 0, r: 4 }; T.leader("P1").health = 6; T.put("P2", 0, 1, { attack: 4 }); T.put("P2", 1, 1, { attack: 4 }); CornStrategist.reset(); out.defend = CornStrategist.choosePlan("P1").plan;
+    T.open(); CornStrategist.reset(); out.develop = CornStrategist.choosePlan("P1").plan; return out`);
+  assert.deepEqual(r, { race: "race", defend: "defend", develop: "develop" });
+});
+
+test("hidden traps: it avoids the Sand, and never peeks at where the trap is", () => {
+  const plan = (trap) => g.json(`T.open("humanum_darius", "dune_yusef"); T.leader("P2").pos = { q: 3, r: -5 };
+    for (const [q, r] of [[0, 1], [1, 0], [-1, 1]]) state.terrain[q + "," + r] = Terrain.SAND;
+    ${trap ? `state.glassV160["${trap}"] = { trap: true, by: "P2", until: 1e9, placed: 1 };` : ""}
+    T.put("P1", 0, 2, { move: 4, remainingAP: 4 }); CornPlanner.trialsPerMs = 0.6; T.bots("strategist");
+    const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), first = CornPlanner.lastPlan.first; CornStrategist.reset();
+    const path = []; T.turn(); for (const l of state.fullLog) { const m = /^Test Unit moves from .* to \\((-?\\d+),(-?\\d+)\\)/.exec(l); if (m) path.push(m[1] + "," + m[2]); }
+    CornPlanner.trialsPerMs = 0; return { first, path }`);
+  const a = plan("0,1"), b = plan("1,0");
+  assert.equal(a.first, b.first, "the same first choice wherever the trap is");
+  const sand = ["0,1", "1,0", "-1,1"];
+  assert.ok(!a.path.some((h) => sand.includes(h)), `walked ${a.path.join(" ")}`);
+});
+
+for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {
+  g.fixture(name);
+  const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;
+    const real = endTurn; endTurn = function () { if (!window.CORN_TRIAL_RUN) end = end || { mana: state.players.P2.manaCurrent, hand: state.players.P2.hand.length }; return real.apply(this, arguments); };
+    let n; try { n = T.turn(); } finally { endTurn = real; }
+    return { n, m, h, end, ms: Math.round(performance.now() - t0), fallbacks: CornPlanner.stats.fallbacks - f, errors: state.fullLog.filter((l) => /planner error|could not/.test(l)), over: state.activePlayer !== "P2" || !!state.winner }`);
+  assert.deepEqual([r.fallbacks, r.errors, r.over], [0, [], true], JSON.stringify(r));
+  console.log(`  ${name}: ${r.n} steps, ${r.ms} ms, Mana ${r.m} -> ${r.end?.mana}, hand ${r.h} -> ${r.end?.hand}`);
+});

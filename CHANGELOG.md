@@ -29,6 +29,18 @@ changes; the last number goes up for fixes only.
 
 
 
+
+## Unreleased: the Strategist bot
+
+- A new bot difficulty, **Strategist (new)**, beside the old levels in the setup screen. The default is unchanged.
+- It plans whole turns: a walk of several hexes with an attack at the end is one choice, and choices are strung together to the end of the turn. The old bot looked two hexes ahead.
+- It reads threats on the real board: attacking costs 1 AP, and terrain and other Units block the way. The old bot counted Move + Range in a straight line.
+- It looks for a Leader kill each turn, Spells included, and plays the whole line when it finds one.
+- Before it settles on a turn it looks for your kill on its Leader, and picks another line if there is one.
+- It races, sieges, defends or develops depending on how many turns each side needs for a kill, and keeps to that plan between turns.
+- It is wary of Sand that could hide a Glass Trap. It knows how many traps are out, never where.
+- Runs offline, no AI calls. Code: `strategist-bot.js`. Tests: `tests/bot/` (no browser needed).
+
 ## v0.192.0
 
 Duneborn: Glass Traps (approved 26 Dec, deliberately strong so it can be dialled back).

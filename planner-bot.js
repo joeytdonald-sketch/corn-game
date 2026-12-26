@@ -60,7 +60,11 @@
     seatConfig,
     evaluate: (seat) => evaluate(seat, weightsFor(seatConfig(seat))),
     plan: (seat) => plan(seatConfig(seat || state.activePlayer)),
-    label: brainLabel
+    label: brainLabel,
+    // v0.193: a level can bring its own planner (strategist-bot.js adds "strategist"). It gets the
+    // same helpers and returns the same { steps } or { end }, so the turn step below runs it as is.
+    planners: {},
+    internals: { sandbox, runStep, pending, clickTargets, attackOf, terrainScore, harvestScore, weightsFor, setUi, syncSetupControls: () => syncSetupControls() }
   };
 
   function loadSetting() {
@@ -669,7 +673,7 @@
         endTurn();
         return;
       }
-      const choice = plan(cfg);
+      const choice = (api.planners[cfg.level] || plan)(cfg);
       if (choice.end) {
         if (pending()) v058ResetSelectionIfNeeded();
         v058BotLog("has nothing better to do and ends turn.");
