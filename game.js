@@ -8382,6 +8382,7 @@ function v068DescribeTile(h) {
   if (typeof v061IsManaWell === "function" && v061IsManaWell(h)) {
     const well = typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null;
     objective = well ? `${well.name}: +1 Mana if occupied at start of turn.` : "Mana Well: +1 Mana if occupied at start of turn.";
+    if (window.CornWellDraw?.on()) objective += " Hold two or more: also draw 1 extra card (trial).";
   }
   const zone = isPlayerZone(h, "P1") ? "P1 spawn zone" : isPlayerZone(h, "P2") ? "P2 spawn zone" : "Main board";
   const control = occupant ? occupant.owner : "Unoccupied";

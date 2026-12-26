@@ -2,7 +2,8 @@
 //   node tests/bot/ladder.cjs <queue.jsonl> <results folder>
 // Each line of the queue is a test: {"name":"wells","A":"strategist?brain=new.json","B":"strategist?brain=old.json"}
 //   more settings: games 96 (at most), min 40 (before it may stop), tpm 0.15, first 0 (match-up), close true (only match-ups
-//   of about equal Leaders), root (a frozen copy of the project to play from). Lines may be added while it runs. Results and habits go to <folder>/<name>.jsonl and <folder>/ladder.txt.
+//   of about equal Leaders), root (a frozen copy of the project to play from). Lines may be added while it runs.
+//   {"name":"wells2","rule":"strategist?brain=mind.json"} plays a trial rule off and on instead (rule.cjs); it always plays every game. Results and habits go to <folder>/<name>.jsonl and <folder>/ladder.txt.
 // Memory: with little left it plays one game at a time, and waits when it gets worse (this Mac has 8 GB). Make <folder>/stop to end it.
 "use strict";
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
@@ -28,6 +29,7 @@ function judge(rows) {
 }
 const short = (s) => s.replace(/brain=\S*\/([^,/]*)/, "brain=$1");
 function summary(t, rows, why) {
+  if (t.rule) return say(`DONE ${t.name} (${why}) ${new Date().toTimeString().slice(0, 5)}\n  bot ${short(t.rule)}\n${require("./rule.cjs").report(rows)}\nErrors ${rows.filter((x) => x.errors.length).length}, odd ${rows.reduce((n, x) => n + x.fallbacks, 0)}\n`);
   const j = judge(rows), w = rows.filter((x) => x.won === 1).length, l = rows.filter((x) => x.won === 0).length, h = { A: [], B: [] };
   for (const x of rows) for (const s of ["P1", "P2"]) if (x.habits?.[s]) h[(s === "P1") !== !!x.flip ? "A" : "B"].push(x.habits[s]);
   const rounds = (v) => { const y = rows.filter((x) => x.won === v); return y.length ? (y.reduce((n, x) => n + x.rounds, 0) / y.length).toFixed(0) : "-"; };
@@ -40,18 +42,18 @@ function summary(t, rows, why) {
     const file = path.join(dir, t.name + ".jsonl"), pairs = Math.ceil((t.games || 96) / 2), min = t.min || 40, first = t.first || 0, root = t.root || path.resolve(__dirname, "../..");
     const have = new Set(read(file).map((x) => x.i)), todo = [];
     for (let i = first; i < first + pairs; i += CHUNK) if (!have.has(i)) todo.push(i);
-    say(`START ${t.name} ${new Date().toTimeString().slice(0, 5)}: ${short(t.A)} v ${short(t.B)}, up to ${pairs * 2} games${have.size ? `, ${read(file).length} played before` : ""}`);
+    say(`START ${t.name} ${new Date().toTimeString().slice(0, 5)}: ${t.rule ? "trial rule off v on, " + short(t.rule) : short(t.A) + " v " + short(t.B)}, up to ${pairs * 2} games${have.size ? `, ${read(file).length} played before` : ""}`);
     const busy = new Set();
     let why = "all played";
     for (;;) {
       const j = judge(read(file)), n = j.n * 2;
-      if (n >= min && j.sure > 0.99) why = "clearly better"; else if (n >= min && j.sure < 0.1) why = "not better";
+      if (t.rule) { /* no early end */ } else if (n >= min && j.sure > 0.99) why = "clearly better"; else if (n >= min && j.sure < 0.1) why = "not better";
       if (why !== "all played" || stopped()) { for (const p of busy) p.kill(); if (stopped()) why = "stopped"; break; }
       if (!todo.length && !busy.size) break;
       const fit = room();
       if (busy.size && fit === 0 && busy.size > 1) { const p = [...busy].pop(); p.kill(); todo.unshift(p.at); say("  low on memory: one game at a time for now"); }
       while (todo.length && busy.size < fit) {
-        const at = todo.shift(), p = spawn("nice", ["-n", "5", process.execPath, path.join(root, "tests/bot/games.cjs"), String(Math.min(CHUNK, first + pairs - at)), t.A, t.B, "40", String(t.tpm || 0.15), String(at), file], { stdio: ["ignore", "ignore", fs.openSync(path.join(dir, "errors.txt"), "a")], env: { ...process.env, CLOSE: t.close === false ? "" : "1" }, cwd: root });
+        const at = todo.shift(), p = spawn("nice", ["-n", "5", process.execPath, path.join(root, t.rule ? "tests/bot/rule.cjs" : "tests/bot/games.cjs"), String(Math.min(CHUNK, first + pairs - at)), ...(t.rule ? [t.rule] : [t.A, t.B]), "40", String(t.tpm || 0.15), String(at), file], { stdio: ["ignore", "ignore", fs.openSync(path.join(dir, "errors.txt"), "a")], env: { ...process.env, CLOSE: t.close === false ? "" : "1" }, cwd: root });
         p.at = at; busy.add(p); p.on("exit", () => busy.delete(p));
       }
       await wait(5000);

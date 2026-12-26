@@ -203,6 +203,24 @@ test("a cornered Leader: it knows when theirs can't get away, and when its own c
   assert.ok(r.beside >= 1, JSON.stringify(r));
 });
 
+test("trial rule: two Mana Wells draw one extra card, only when it is on", () => {
+  g.run("T.open('humanum_darius', 'nereid_leader')");
+  const r = g.json(`const [a, b] = v061ManaWells(), start = JSON.stringify(state), turn = (wells, on, extra = 0) => {
+      state = JSON.parse(start); CornWellDraw.set(on); state.activePlayer = "P2";
+      wells.forEach((w) => T.put("P1", w.pos.q, w.pos.r)); const n = state.players.P1.deck.length; if (extra) state.players.P1.deck.length = 1;
+      const m = state.players.P1.deck.length; endTurn(); return m - state.players.P1.deck.length; };
+    return { asked: CornWellDraw.asked, none: turn([], true), one: turn([a], true), two: turn([a, b], true), off: turn([a, b], false), last: turn([a, b], true, 1) }`);
+  assert.deepEqual(r, { asked: false, none: 1, one: 1, two: 2, off: 1, last: 1 });
+});
+
+test("your reply can be a step: it sees a Unit walk up to its Leader", () => {
+  g.run("T.open('humanum_darius', 'humanum_seraphine')");
+  const r = g.json(`const L = T.leader("P1"); L.health = 6; const far = allCells().filter((c) => distance(c, L.pos) === 5 && !unitAt(c))[0];
+    const u = T.put("P2", far.q, far.r, { move: 2, health: 12 }); u.attack = 9; state.activePlayer = "P1"; clearSel();
+    const t = CornStrategist.tuning, keep = t.ahead; t.ahead = 0; const blind = CornStrategist.afterReply("P1"); t.ahead = 1; const sees = CornStrategist.afterReply("P1"); t.ahead = keep; return { blind, sees }`);
+  assert.ok(Number.isFinite(r.blind) && Number.isFinite(r.sees) && r.sees < r.blind, JSON.stringify(r));
+});
+
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;

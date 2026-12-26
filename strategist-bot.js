@@ -63,6 +63,11 @@
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     alarm: 2.5,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 1,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
+    ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
+    replyMoves: 6,    // moves tried for each step of your reply
+    follow: 3,        // and how many attacks of mine after it are played out
+    together: 1,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
+    draw: 1,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
   const PLANS = {
@@ -534,6 +539,38 @@
     const net = cornered(v.mine, v.foeLeader, v, false), trap = cornered(v.foes, v.myLeader, v, true);
     return tuning.corner * ((net >= 1 ? 0.8 : 0.35 * net * net) - (trap >= 1 ? 0.6 : 0.2 * trap * trap));
   }
+  // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
+  function togetherOf(v) {
+    if (!tuning.together) return 0;
+    let sum = 0;
+    for (let j = 0; j < v.mine.length; j++) {
+      const r = v.mine[j];
+      if (r.leader || r.i < 0) continue;
+      let hurt = 0;
+      for (const f of v.foes) hurt += f.hits[j];
+      if (!hurt) continue;
+      let back = 0; // damage my others could deal to an attacker beside it
+      for (const a of v.mine) if (a !== r && !a.leader && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * B.n + r.i] <= Math.max(0, (a.u.move || 0) - 1) + a.range) back += a.atk * Math.min(a.strikes, 2);
+      const help = Math.min(1, back / 8), lost = r.worth / 20 * Math.min(1, hurt / r.hp);
+      sum += lost * (0.12 * help - 0.1 * (1 - help));
+    }
+    return tuning.together * Math.max(-0.6, Math.min(0.6, sum));
+  }
+  // Cards: every card drawn is worth something, whether it stays in hand or is played, so it is counted by how far my deck
+  // has gone down, never by how full my hand is (that taught it to hoard). With the trial rule, two Wells draw a card.
+  const CARD = 0.09;
+  function cardsOf(me, v) {
+    if (!tuning.draw) return 0;
+    const deck = state.players[me]?.deck?.length || 0;
+    let sum = -Math.max(5, deck) * CARD;
+    if (state.wellDraw) {
+      try {
+        const held = (seat) => v061ManaWellsControlledBy(seat).length, you = v.foeLeader?.u.owner, mine = held(me), yours = you ? held(you) : 0;
+        sum += (mine >= 2 ? CARD * 1.3 : mine === 1 ? CARD * 0.35 : 0) - (yours >= 2 ? CARD * 1.3 : 0);
+      } catch {}
+    }
+    return tuning.draw * sum;
+  }
   function pushOf(v) {
     if (!v.foeLeader || !tuning.press) return 0;
     const edge = Math.max(tuning.stir, Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1));
@@ -634,7 +671,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + cornerOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -933,7 +970,7 @@
         out.push({ id: `c:${id}`, kind: "card", card: id, open: true, cost: 0, parts: [{ steps: [{ t: "card", card: id }] }] });
         for (const o of opts) if (o.id !== "strain" || (card.cost || 0) <= mana) out.push({ id: `c:${id}:${o.id}`, kind: "card", card: id, open: true, cost: 0, parts: [{ steps: [{ t: "card", card: id }, { t: "opt", id: o.id }] }] });
       }
-      if (!focus && card.recycleV156 && mana >= card.recycleV156) out.push({ id: `r:${id}`, kind: "card", card: id, cost: 0, parts: [{ steps: [{ t: "recycle", card: id }] }] });
+      if (!focus && card.recycleV156 && mana >= card.recycleV156) out.push({ id: `r:${id}`, kind: "card", card: id, cost: tuning.draw ? tuning.draw * CARD * 0.7 * (MIND ? MIND.points : 100) : 0, parts: [{ steps: [{ t: "recycle", card: id }] }] }); // a card goes for the one that comes
     }
     return { wide, list: out, danger, goal: goal ? goal.i : -1, wells, foes: foes.map((f) => [f.i, f.u.id, f.leader]), mine: mine.map((m) => [m.i, m.u.id, m.leader, m.worth]) };
   }
@@ -1130,6 +1167,37 @@
     p.hand = pool;
   }
 
+  // The walks worth trying in your reply: your Leader out of danger, and your strongest Units forward or into position.
+  function replyWalks(info, moved) {
+    const rank = { safe: 3, open: 3, away: 2, block: 2, forward: 2, poise: 1.8, guard: 1.5, careful: 1.2 };
+    const worthOf = new Map(info.mine.map((m) => [m[1], m[2] ? (info.danger[m[0]] > 0 ? 60 : 0) : m[3]]));
+    return info.list.filter((c) => c.kind === "move" && rank[c.why] && !moved.has(c.uid) && worthOf.get(c.uid) > 0)
+      .map((c) => [worthOf.get(c.uid) * rank[c.why], c]).sort((a, b) => b[0] - a[0]).slice(0, tuning.replyMoves).map((x) => x[1]);
+  }
+  // My next turn has begun: my best few attacks, and then how do I stand?
+  function strikeBack(me, w) {
+    const read = () => { const f = features(me, w); return f.end > 0 ? null : judge(f, JUDGE); }; // null: I win
+    let at = trim(state), now = read();
+    const sure = (x) => (x === null ? (now ?? 0) + 150 : x); // your best defence may be one I didn't think of, so a win from here is only worth so much
+    if (now === null) return 150;
+    for (let i = 0; i < tuning.follow; i++) {
+      const info = choices(at, me, w, null);
+      let best = null;
+      for (const c of info.list.filter((c) => c.kind === "attack").sort((a, b) => b.rank - a.rank).slice(0, 5)) {
+        const r = attempt(at, c, me);
+        if (!r?.node) continue;
+        state = r.node;
+        const x = read();
+        if (x === null) return sure(null);
+        if (x > now + 0.5 && (!best || x > best.x)) best = { node: r.node, x };
+      }
+      if (!best) break;
+      at = best.node;
+      now = best.x;
+    }
+    return now;
+  }
+
   // Your likely reply, played on a copy, one step after another: at each step the attack or card that does most for
   // you, judged from your side. (replyCards 0: attacks only.) Then: how do I stand?
   function afterReply(node, me, w) {
@@ -1147,15 +1215,16 @@
         clearUi();
         const theirs = () => { const f = features(foe, w); return f.mind === undefined ? scoreOf(f, PLANS.siege) : judge(f, PLANS.siege); };
         let at = trim(state), now = theirs();
-        for (let i = 0; i < tuning.replySteps; i++) {
+        const moved = new Set(); // each Unit walks once
+        for (let i = 0; i < tuning.replySteps + (tuning.ahead ? 3 : 0); i++) {
           const info = choices(at, foe, w, null);
           const hits = info.list.filter((c) => c.kind === "attack").sort((a, b) => b.rank - a.rank).slice(0, tuning.replyTries);
           const cards = tuning.replyCards ? info.list.filter((c) => c.kind === "card" && c.open && !c.id.includes(":", 2)).slice(0, tuning.replyCards) : [];
           let best = null;
-          const weighUp = (after) => {
+          const weighUp = (after, uid) => {
             state = after;
             const score = theirs();
-            if (score > now + 0.5 && (!best || score > best.score)) best = { node: after, score };
+            if (score > now + 0.5 && (!best || score > best.score)) best = { node: after, score, uid };
           };
           for (const c of hits) {
             const r = attempt(at, c, foe);
@@ -1165,7 +1234,13 @@
             const count = trials;
             tryOut(at, c, info, foe, null, () => trials - count >= 7, (choice, after) => weighUp(after));
           }
+          // Moves too: a Unit that steps up beside my Leader has done nothing yet, and wins next turn. So does a Leader that gets away.
+          if (tuning.ahead) for (const c of replyWalks(info, moved)) {
+            const r = attempt(at, c, foe);
+            if (r?.node) weighUp(r.node, c.uid);
+          }
           if (!best) break;
+          if (best.uid) moved.add(best.uid);
           at = best.node;
           now = best.score;
           if (at.winner) break;
@@ -1181,6 +1256,7 @@
         }
       }
       clearUi();
+      if (tuning.ahead && !state.winner && state.activePlayer === me) return strikeBack(me, w);
       const f = features(me, w);
       if (mind !== undefined && !f.end) f.mind = mind;
       return judge(f, JUDGE_AFTER);
