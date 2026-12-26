@@ -661,7 +661,9 @@
   function cardsOf(me, v) {
     if (!tuning.draw) return 0;
     const deck = state.players[me]?.deck?.length || 0;
-    let sum = -Math.max(5, deck) * CARD;
+    let due = 0; // Bloom: cards on their way at the start of my next turn, some only if the Unit lives
+    for (const b of state.bloomsV156 || []) if (b.seat === me) due += !b.unitId ? b.n : v.mine.some((r) => r.u.id === b.unitId) ? b.n * 0.7 : 0;
+    let sum = -Math.max(5, deck - due) * CARD;
     if (state.wellDraw) {
       try {
         const held = (seat) => v061ManaWellsControlledBy(seat).length, you = v.foeLeader?.u.owner, mine = held(me), yours = you ? held(you) : 0;

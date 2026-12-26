@@ -290,3 +290,12 @@ test("deepen: with time left more lines are played on into the reply, without ti
     out.ended = k < 60; t.deepen = keep; CornPlanner.trialsPerMs = was; return out`);
   assert.equal(r.off, 0); assert.ok(r.on > 0 && r.on <= 12, JSON.stringify(r)); assert.ok(r.hurried <= 1, JSON.stringify(r)); assert.ok(r.ended);
 });
+
+test("draw: a card that draws next turn is worth casting when Mana is left, and a dead card is Recycled", () => {
+  const r = g.json(`const t = CornStrategist.tuning, keep = t.draw, was = CornPlanner.trialsPerMs, out = {}; CornPlanner.trialsPerMs = 0.6;
+    const left = (draw, card, mana) => { T.open("elphin_oakheart", "humanum_darius"); T.bots("strategist"); state.activePlayer = "P1"; T.put("P1", 0, 2); T.put("P2", 0, -4); state.players.P1.hand = [card]; state.players.P1.manaCurrent = mana; clearSel(); CornStrategist.reset(); t.draw = draw;
+      const deck = state.players.P1.deck.length; T.turn(); return { held: state.players.P1.hand.includes(card), log: state.fullLog.some((x) => /Bloom: P1 draws|Blooms: P1|Recycles/.test(x)) }; };
+    out.rite = left(1, "elphin_seedling_rite", 1); out.tree = left(1, "elphin_the_world_tree_awakens", 1); t.draw = keep; CornPlanner.trialsPerMs = was;
+    out.known = ["elphin_seedling_rite", "elphin_the_world_tree_awakens"].map((c) => !!CARD_DB[c]); return out`);
+  assert.deepEqual(r.known, [true, true]); assert.ok(r.rite.log && !r.rite.held, JSON.stringify(r)); assert.ok(r.tree.log && !r.tree.held, JSON.stringify(r));
+});
