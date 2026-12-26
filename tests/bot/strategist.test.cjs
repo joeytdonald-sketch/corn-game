@@ -266,3 +266,17 @@ for (const name of FIXTURES) test(`it plays a whole real turn without errors (${
   assert.deepEqual([r.fallbacks, r.errors, r.over], [0, [], true], JSON.stringify(r));
   console.log(`  ${name}: ${r.n} steps, ${r.ms} ms, Mana ${r.m} -> ${r.end?.mana}, hand ${r.h} -> ${r.end?.hand}`);
 });
+
+test("sight: a Sandbound Unit off the Sand reaches one hex less next turn, a hidden Unit is only reached from beside it", () => {
+  const r = g.json(`T.open("dune_sehkara", "humanum_darius"); const B = CornStrategist, keep = B.tuning.sight, out = {};
+    const u = T.put("P1", 0, 0, { move: 2, keywords: { Sandbound: 1 } }), t = T.put("P2", 0, 2), key = "0,0";
+    const reaches = () => (B.survey("P1").mine.find((x) => x.id === u.id).hits.includes(t.id));
+    B.tuning.sight = 0; out.before = reaches();
+    B.tuning.sight = 1; out.off = reaches();
+    state.terrain[key] = Terrain.SAND; out.sand = reaches();
+    delete state.terrain[key]; u.keywords = {}; out.plain = reaches();
+    u.range = 2; u.move = 1; u.keywords = { Ranged: 2 }; out.far = reaches();
+    state.terrain["0,2"] = Terrain.FOREST; t.keywords = { Forestwalk: 1 }; out.hidden = reaches();
+    B.tuning.sight = keep; return out`);
+  assert.deepEqual(r, { before: true, off: false, sand: true, plain: true, far: true, hidden: false });
+});

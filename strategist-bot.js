@@ -69,6 +69,7 @@
     together: 1,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
     rear: 0,          // what it costs to leave Units standing far behind the fighting
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
+    sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
     setup: 1,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
     draw: 1,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
@@ -275,6 +276,17 @@
   function strikesOf(u) {
     try { return hasKeyword(u, "Heads") ? Math.max(1, keywordValue(u, "Heads", 1)) : 1; } catch { return 1; }
   }
+  // AP a Unit starts its next turn with, standing on hex i. Sandbound: 1 less off the Sand and outside the zones.
+  // A friend with Tailwind next to it: 1 more.
+  function paceOf(u, i, winds) {
+    let n = Math.max(0, u.move || 0);
+    if (!tuning.sight || i < 0) return n;
+    if (winds && winds.length && winds.some((w) => w !== u && w.owner === u.owner && B.gap[cellOf(w.pos) * B.n + i] === 1)) n += 1;
+    if (n > 1 && hasKeyword(u, "Sandbound") && !hasKeyword(u, "Watered") && isMainBoard(B.cells[i]) && terrainAt(B.cells[i]) !== Terrain.SAND) n -= 1;
+    return n;
+  }
+  // Hidden in the Forest or under the Sand: only an enemy next to it can attack it.
+  const hidden = (u) => { try { return !!window.CornForestCover?.inForestCover(u); } catch { return false; } };
   const hit = (attack, guard) => (attack <= 0 ? 0 : Math.max(Math.ceil(attack / 2), attack - guard));
 
   // Damage already waiting at the start of its next turn: Poison, and Flame under it.
@@ -338,23 +350,35 @@
     }
     const taken = takenCells();
     const ground = groundKey();
+    const winds = tuning.sight ? units.filter((u) => u.keywords?.Tailwind && hasKeyword(u, "Tailwind")) : null;
+    for (const side of [mine, foes]) for (const a of side) {
+      a.pace = paceOf(a.u, a.i, winds);
+      a.free = 0; a.off = 0; a.hidden = false; a.fused = 0;
+      if (!tuning.sight || a.i < 0) continue;
+      a.hidden = hidden(a.u);
+      if (a.u.statuses?.Fused) a.fused = 1; // takes 1 more from every attack
+      if (a.range > 1 && !a.leader && (side === mine ? foes : mine).some((e) => e.i >= 0 && B.gap[a.i * B.n + e.i] === 1)) a.free = 1; // steps away from an enemy next to it for free
+      if (a.u.keywords?.Perch && hasKeyword(a.u, "Perch") && terrainAt(a.u.pos) === Terrain.MOUNTAIN) a.off = 1; // the +1 Attack stays on the Mountain
+    }
     const strike = (from, to) => {
       for (const a of from) {
         a.hits = new Array(to.length).fill(0);
         if (a.stun || a.atk <= 0 || a.i < 0) continue;
-        const move = Math.max(0, (a.u.move || 0) - 1);
+        const move = Math.max(0, a.pace - 1) + a.free;
         let tiles = null, spent = null;
         for (let j = 0; j < to.length; j++) {
           const t = to[j];
           if (t.cloak || t.i < 0) continue;
           const gap = B.gap[a.i * B.n + t.i];
-          if (gap > move + a.range) continue;
-          let ok = gap <= a.range, walked = 0;
+          const far = t.hidden ? 1 : a.range;
+          if (gap > move + far) continue;
+          let ok = gap <= far, walked = 0;
+          const still = ok;
           if (!ok) {
             if (!tiles) { const r = reach(a.u, move, taken, ground); tiles = r.list.slice(); if (a.strikes > 1) spent = r.cost.slice(0, B.n); }
-            for (const c of tiles) if (B.gap[c * B.n + t.i] <= a.range) { ok = true; if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c]; }
+            for (const c of tiles) if (B.gap[c * B.n + t.i] <= far) { ok = true; if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c]; }
           }
-          if (ok) a.hits[j] = hit(a.atk, t.guard) * (a.strikes > 1 ? Math.max(1, Math.min(a.strikes, (a.u.move || 0) - walked)) : 1);
+          if (ok) a.hits[j] = (hit(a.atk - (still ? 0 : a.off), t.guard) + t.fused) * (a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.pace - walked)) : 1);
         }
       }
     };
@@ -439,9 +463,9 @@
     const turns = [];
     for (const a of from) {
       if (a.leader || a.atk <= 0 || a.i < 0) continue;
-      const move = Math.max(1, a.u.move || 1);
+      const move = Math.max(1, a.pace || 1);
       const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + (a.stun ? 1 : 0);
-      turns.push([t, hit(a.atk, target.guard) * Math.min(a.strikes, Math.max(1, a.u.move || 1))]);
+      turns.push([t, hit(a.atk, target.guard) * Math.min(a.strikes, Math.max(1, a.pace || 1))]);
     }
     turns.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     let done = 0;
@@ -619,7 +643,7 @@
       for (const f of v.foes) hurt += f.hits[j];
       if (!hurt) continue;
       let back = 0; // damage my others could deal to an attacker beside it
-      for (const a of v.mine) if (a !== r && !a.leader && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * B.n + r.i] <= Math.max(0, (a.u.move || 0) - 1) + a.range) back += a.atk * Math.min(a.strikes, 2);
+      for (const a of v.mine) if (a !== r && !a.leader && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * B.n + r.i] <= Math.max(0, a.pace - 1) + a.range) back += a.atk * Math.min(a.strikes, 2);
       const help = Math.min(1, back / 8), lost = r.worth / 20 * Math.min(1, hurt / r.hp);
       sum += lost * (0.12 * help - 0.1 * (1 - help));
     }
@@ -893,9 +917,9 @@
     const danger = new Float32Array(n);
     for (const f of foes) {
       if (f.stun || f.atk <= 0 || f.i < 0) continue;
-      const tiles = reach(f.u, Math.max(0, (f.u.move || 0) - 1), taken, ground).list.slice();
+      const tiles = reach(f.u, Math.max(0, f.pace - 1) + f.free, taken, ground).list.slice();
       const lit = new Uint8Array(n);
-      for (const c of tiles) for (let j = 0; j < n; j++) if (!lit[j] && B.gap[c * n + j] <= f.range) { lit[j] = 1; danger[j] += f.atk * Math.min(f.strikes, Math.max(1, (f.u.move || 1) - 1)); }
+      for (const c of tiles) for (let j = 0; j < n; j++) if (!lit[j] && B.gap[c * n + j] <= f.range) { lit[j] = 1; danger[j] += f.atk * Math.min(f.strikes, Math.max(1, (f.pace || 1) - 1)); }
     }
     let wells = [];
     try { wells = v061ManaWells().map((x) => cellOf(x.pos)).filter((i) => i >= 0 && !taken[i]); } catch {}
@@ -990,13 +1014,14 @@
             if (lead && lead.i >= 0 && (danger[lead.i] > 0 || trapped)) {
               consider("guard", (c) => -B.gap[c * n + lead.i] * 2 - togo(c) * 0.2);
               // In the way: on the hexes next to the Leader that the strongest attacker comes through.
-              const worst = foes.filter((f) => f.i >= 0 && f.atk > 0 && B.gap[f.i * n + lead.i] <= (f.u.move || 0) * (trapped ? 2 : 1) + f.range).sort((a, b) => b.atk - a.atk)[0];
+              const worst = foes.filter((f) => f.i >= 0 && f.atk > 0 && B.gap[f.i * n + lead.i] <= f.pace * (trapped ? 2 : 1) + f.range).sort((a, b) => b.atk - a.atk)[0];
               if (worst) consider("block", (c) => -Math.abs(B.gap[c * n + lead.i] - 1) * 4 - B.gap[c * n + worst.i]);
             }
           }
           consider("poise", (c) => { // in reach of as many Units as possible next turn, out of theirs
             let s = 0;
-            for (const f of foes) if (f.i >= 0 && B.gap[c * n + f.i] <= Math.max(0, (u.move || 0) - 1) + m.range) s += hit(m.atk, f.guard) >= f.hp ? 3 : 1.2;
+            const step = Math.max(0, paceOf(u, c) - 1) + m.range;
+            for (const f of foes) if (f.i >= 0 && B.gap[c * n + f.i] <= step) s += hit(m.atk, f.guard) >= f.hp ? 3 : 1.2;
             return s - hurt(c) * 7;
           });
         }
@@ -1591,6 +1616,6 @@
     corner: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = weigh(survey(seat)); return { mine: cornered(v.foes, v.myLeader, v, true), theirs: cornered(v.mine, v.foeLeader, v, false) }; }),
     rear: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = weigh(survey(seat)); return rearOf(v); }),
     choosePlan: (seat) => sandbox(() => { board(true); state = rootCopy(); return choosePlan(seat); }),
-    survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
+    survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean), deals: Object.fromEntries(r.hits.map((d, j) => [v.foes[j].u.id, d]).filter((x) => x[1])) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
   };
 })();
