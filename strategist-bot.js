@@ -59,19 +59,19 @@
     exposure: 0.8,    // how much of a Unit that can be killed next turn is counted as lost
     menace: 0.3,      // how much of a kill threatened for next turn is counted as won
     race: 70,         // worth of being one turn from killing the Leader
-    press: 1,         // how hard it goes for the Leader once its army is the bigger one
+    press: 0,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
     replyMoves: 6,    // moves tried for each step of your reply
     follow: 3,        // and how many attacks of mine after it are played out
-    together: 1,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
+    together: 0,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
     rear: 0,          // what it costs to leave Units standing far behind the fighting
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
-    setup: 1,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
-    draw: 1,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
+    setup: 0,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
+    draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
   const PLANS = {
@@ -1306,6 +1306,7 @@
 
   // Your likely reply, played on a copy, one step after another: at each step the attack or card that does most for
   // you, judged from your side. (replyCards 0: attacks only.) Then: how do I stand?
+  let foreseen = null; // for tests: the match after the last reply it played out
   function afterReply(node, me, w) {
     const hold = state;
     try {
@@ -1351,7 +1352,7 @@
           now = best.score;
           if (at.winner) break;
         }
-        state = at;
+        state = foreseen = at;
         if (!state.winner) {
           const f = features(foe, w);
           if (f.mind !== undefined && !f.end) mind = -f.mind;
@@ -1612,6 +1613,8 @@
     findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : performance.now() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),
     choices: (seat, focus) => sandbox(() => { board(true); state = rootCopy(); const n = state; const info = choices(n, seat, weightsFor({ personality: "tactician" }), focus); return info.list.map((c) => ({ id: c.id, works: !!attempt(n, c, seat)?.node })); }),
     afterReply: (seat) => sandbox(() => { board(true); state = rootCopy(); return afterReply(state, seat, weightsFor({ personality: "tactician" })); }),
+    // The match it expects after your turn, if `seat` ended its turn now: the Health of every Unit still alive.
+    foresee: (seat) => sandbox(() => quickly(() => { board(true); state = rootCopy(); foreseen = null; const value = afterReply(state, seat, weightsFor({ personality: "tactician" })); return foreseen && { value, winner: foreseen.winner || null, health: Object.fromEntries(foreseen.units.filter((u) => u.alive).map((u) => [u.id, u.health])) }; })),
     SENSES, quickly,
     learn(mind) { MIND = mind; },
     get mind() { return MIND; },
