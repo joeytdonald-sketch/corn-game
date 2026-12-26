@@ -6,7 +6,7 @@
 // other settings (strategist?think=4 or strategist?plans=1,look=0).
 "use strict";
 const fs = require("fs");
-const { game, load, record } = require("./scene.cjs"), habits = require("./habits.cjs");
+const { game, load, record } = require("./scene.cjs"), habits = require("./habits.cjs"), usage = require("./usage.cjs");
 const arg = (i, d) => process.argv[i] ?? d;
 const pairs = Number(arg(2, 3)), A = arg(3, "strategist"), B = arg(4, "normal"), cap = Number(arg(5, 40)), tpm = Number(arg(6, 0.6)), first = Number(arg(7, 0)), out = arg(8, "");
 const LEADERS = ["humanum_darius", "sylph_zephyra", "daemon_karzul", "elphin_nyxa", "nereid_leader", "dune_sehkara", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "sylph_voltaris", "dune_yusef", "daemon_malgrith"];
@@ -15,6 +15,7 @@ const g = game();
 const a = load(g, A), b = load(g, B, "B");
 if (out) record(g);
 habits.install(g);
+usage.install(g);
 g.run("render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = " + tpm);
 const kept = { [A]: [], [B]: [] };
 const score = { [a]: 0, [b]: 0, draw: 0, P1: 0, P2: 0 };
@@ -29,11 +30,11 @@ for (let i = first; i < first + pairs; i++) {
   for (const flip of [false, true]) {
     const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b };
     g.ctx.Q = { l1, l2, seats, cap, seed: "games-" + i, preset: PRESETS[i % 4] };
-    const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset); T.bots(Q.seats.P1, Q.seats.P2); window.SEEN = []; watchStart(); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
-      while (!state.winner && state.turnNumber <= Q.cap && steps < 8000) { watchTurn(); const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }
+    const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset); T.bots(Q.seats.P1, Q.seats.P2); window.SEEN = []; watchStart(); usageStart(); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
+      while (!state.winner && state.turnNumber <= Q.cap && steps < 8000) { watchTurn(); usageTurn(); const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }
       const hp = (p) => Math.max(0, T.leader(p)?.alive === false ? 0 : T.leader(p)?.health ?? 0);
       const seen = SEEN; SEEN = null;
-      return { habits: HABITS, seen, winner: state.winner, rounds: state.turnNumber, steps, used, hp: { P1: hp("P1"), P2: hp("P2") }, fallbacks: s.fallbacks - e0, errors: state.fullLog.filter((x) => /planner error/.test(x)).slice(0, 2), sec: Math.round((performance.now() - t0) / 1000) }`);
+      return { habits: HABITS, use: usageEnd(), seen, winner: state.winner, rounds: state.turnNumber, steps, used, hp: { P1: hp("P1"), P2: hp("P2") }, fallbacks: s.fallbacks - e0, errors: state.fullLog.filter((x) => /planner error/.test(x)).slice(0, 2), sec: Math.round((performance.now() - t0) / 1000) }`);
     const who = r.winner ? seats[r.winner] : "draw";
     score[who] += 1;
     if (r.winner) score[r.winner] += 1;

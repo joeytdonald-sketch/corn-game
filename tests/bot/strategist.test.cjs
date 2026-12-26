@@ -221,6 +221,20 @@ test("your reply can be a step: it sees a Unit walk up to its Leader", () => {
   assert.ok(Number.isFinite(r.blind) && Number.isFinite(r.sees) && r.sees < r.blind, JSON.stringify(r));
 });
 
+test("the usage check reads Sand, Brood, Stoke, buttons and cards rightly", () => {
+  const u = game(); require("./usage.cjs").install(u);
+  const r = u.json(`T.open("dune_sehkara", "daemon_karzul"); usageStart();
+    const S = T.leader("P1"), K = T.leader("P2"); state.terrain[key(S.pos.q, S.pos.r)] = "Sand"; state.activePlayer = "P2"; clearSel();
+    const hatchlings = () => state.units.filter((x) => x.alive && x.cardId === "dune_hydra_hatchling").length;
+    usageTurn(); endTurn();                       // Karzul could Stoke and doesn't; then Sehkara wakes on Sand
+    state.players.P1.hand = ["dune_hydra_hatchling", "dune_the_desert_reclaims"].filter((c) => CARD_DB[c]); state.players.P1.manaCurrent = 2;
+    usageTurn(); endTurn();                       // she plays nothing
+    const born = hatchlings(), u = usageEnd(); return { born, s: u.P1, k: u.P2 }`);
+  assert.equal(r.born, 1); assert.equal(r.s.sand, 1); assert.equal(r.s.did["Brood hatches"], 1, JSON.stringify(r.s.did));
+  assert.equal(r.k.lit["@"], 1); assert.equal(r.k.unlit["@"], 1); assert.equal(r.k.pressed["@"], undefined);
+  assert.equal(r.s.cards.dune_hydra_hatchling.skipped, 1);
+});
+
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;
