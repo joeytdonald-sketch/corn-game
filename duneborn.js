@@ -31,7 +31,7 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, sunGlassReach: 3, maxHatchlings: 2, headCap: 3, leaderHeadCap: 3 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -192,13 +192,14 @@
     Erode: ["Duneborn", "At the end of your turn, one tile next to this Unit turns to Sand (it picks an enemy's tile, then Water, Forest or fire). A Mountain cracks on the first Erode and turns to Sand on the second."],
     Burrow: ["Duneborn", "On Sand it is Burrowed: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it anywhere). Its first attack from the Sand surfaces it: +1 Attack for that strike, and it can be seen until its next turn. Glass stops it Burrowing."],
     Heads: ["Duneborn", "Heads (X): attacks up to X times a turn (each attack costs 1 AP). Whenever it takes damage and survives, it grows a Head, up to 3."],
+    HundredHusbands: ["Leader", "When Sehkara destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3 Hatchlings)."],
     Sandbound: ["Duneborn", "Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1)."],
     Parched: ["Duneborn", "A Unit standing on Sand can't be healed unless it is Duneborn."],
     Mirage: ["Duneborn", "The first damage it would take each turn is ignored."],
     Swarm: ["Duneborn", "When played, a Scarab (1/1) joins it on an empty tile next to it, or two if it is played on Sand."],
     Clutch: ["Duneborn", "When played, a Hydra Hatchling hatches on an empty tile next to it."],
     Glassmaker: ["Duneborn", "When played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn."],
-    Glass: ["Terrain", "Sand fused by the sun, until its maker's next turn. A Unit on Glass takes 1 damage at the start of its turn and can't Burrow."],
+    Glass: ["Terrain", "Sand fused by the sun, until its maker's next turn. A Unit on Glass takes 1 damage at the start of its turn, and its maker's enemies can't Burrow on it."],
     Watered: ["Duneborn", "Ignores Sandbound."],
     Brood: ["Leader", "At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her."],
     SunGlass: ["Leader", "At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn."],
@@ -216,7 +217,7 @@
     Upheaval: ["Duneborn", "When played, its tile and each tile next to it become Sand."],
     SunDisc: ["Duneborn", "Allied Units next to it standing on Sand have +1 Attack."]
   };
-  const LABELS = { SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
+  const LABELS = { HundredHusbands: "A Hundred Husbands", SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
@@ -226,8 +227,8 @@
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction: F, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const LEADERS = [
-    L("dune_sehkara", "hydra", "Sehkara, Mother of Hydras", 3, 13, 2, 1, { SpellWard: 1, Heads: 1, Brood: 1 },
-      "Spell Ward. Heads (1). Brood: at the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her.",
+    L("dune_sehkara", "hydra", "Sehkara, Mother of Hydras", 3, 13, 2, 1, { SpellWard: 1, Heads: 1, Brood: 1, HundredHusbands: 1 },
+      "Spell Ward. Heads (1). Brood: at the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. A Hundred Husbands: when she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3).",
       "She has buried a hundred husbands. Each grew back as a son."),
     L("dune_yusef", "sun", "Yusef, Sand Seer", 2, 12, 2, 2, { SpellWard: 1, Ranged: 2, SunGlass: 1 },
       "Spell Ward. Ranged (2). Sun-Glass: at the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn.",
@@ -260,6 +261,13 @@
     if (!live() || !h) return false;
     const g = state.glassV160?.[k(h)];
     return !!g && state.turnNumber <= g.until && isSand(h);
+  }
+
+  // v0.191.3: Glass stops Burrow only for its maker's enemies; the maker's own Units still Burrow on it.
+  function glassBlocksBurrow(u) {
+    if (!u || !isGlass(u.pos)) return false;
+    const g = state.glassV160?.[k(u.pos)];
+    return !g?.by || isFoe(g.by, u.owner);
   }
 
   // Turn a tile to Sand. Spells turn Mountains straight to Sand; Erode cracks them first.
@@ -399,10 +407,38 @@
     return result;
   };
 
+  // v0.191.3 Sehkara, A Hundred Husbands: each kill feeds her (+1 max Health, heal 1) and grows back as a son.
+  if (typeof applySlayer === "function") {
+    const previousApplySlayer = applySlayer;
+    applySlayer = function (attacker, killedUnits = []) {
+      const result = previousApplySlayer.apply(this, arguments);
+      try {
+        if (live() && attacker?.alive && killedUnits.length && hasKeyword(attacker, "HundredHusbands")) {
+          for (const fallen of killedUnits) {
+            attacker.maxHealth += 1;
+            attacker.health = Math.min(attacker.maxHealth, attacker.health + 1);
+            log(`${attacker.name}'s A Hundred Husbands: she feeds on ${fallen.name} (+1 max Health, heals 1; ${attacker.health}/${attacker.maxHealth}).`);
+            if (fallen.type === "Leader") continue;
+            const mine = state.units.filter((u) => u.alive && u.owner === attacker.owner && u.cardId === "dune_hydra_hatchling").length;
+            if (mine >= tuning.killHatchlings) continue;
+            const card = db.dune_hydra_hatchling;
+            if (card && fallen.pos && isPlayableCell(fallen.pos) && !unitOn(fallen.pos)) {
+              const unit = makeUnitFromCard(card, attacker.owner, { ...fallen.pos });
+              unit.cardId = "dune_hydra_hatchling";
+              state.units.push(unit);
+              log(`A Hundred Husbands: ${fallen.name} grows back as a Hydra Hatchling at (${fallen.pos.q},${fallen.pos.r}).`);
+            } else spawnToken("dune_hydra_hatchling", attacker.owner, attacker.pos, `${attacker.name}'s A Hundred Husbands`);
+          }
+        }
+      } catch (error) { console.warn("Duneborn A Hundred Husbands:", error); }
+      return result;
+    };
+  }
+
   // ---- attacks: Burrow surfacing and extra Heads ----------------------------------------------------------
   const previousAttackUnit = attackUnit;
   attackUnit = function (attacker, target) {
-    const burst = !!attacker && hasKeyword(attacker, "Burrow") && isSand(attacker.pos) && !attacker.surfacedV160 && !isGlass(attacker.pos);
+    const burst = !!attacker && hasKeyword(attacker, "Burrow") && isSand(attacker.pos) && !attacker.surfacedV160 && !glassBlocksBurrow(attacker);
     if (burst) attacker.attack += 1;
     let ok = false;
     try {
@@ -430,7 +466,7 @@
     const previousForecast = v065CombatForecast;
     v065CombatForecast = function (attacker, target) {
       if (!attacker || !target) return previousForecast.apply(this, arguments);
-      const burst = hasKeyword(attacker, "Burrow") && isSand(attacker.pos) && !attacker.surfacedV160 && !isGlass(attacker.pos);
+      const burst = hasKeyword(attacker, "Burrow") && isSand(attacker.pos) && !attacker.surfacedV160 && !glassBlocksBurrow(attacker);
       const shielded = mirageReady(target);
       const health = target.health;
       if (burst) attacker.attack += 1;
@@ -987,5 +1023,5 @@
   }
   tuning.startSand = 3;
 
-  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, makeSand, sandShare, erodeFor };
+  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, sandShare, erodeFor };
 })();

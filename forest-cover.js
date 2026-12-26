@@ -20,7 +20,7 @@
     if (!unit.pos) return false;
     if (unit.statuses?.CloakSuppressed) return false;
     // v0.160: Duneborn Burrow is the same cover, under Sand; it breaks for a turn when the Unit surfaces to attack.
-    if (terrainAt(unit.pos) === Terrain.SAND) return hasKeyword(unit, "Burrow") && !unit.surfacedV160 && !window.CornDuneborn?.isGlass(unit.pos);
+    if (terrainAt(unit.pos) === Terrain.SAND) return hasKeyword(unit, "Burrow") && !unit.surfacedV160 && !(window.CornDuneborn?.glassBlocksBurrow ? window.CornDuneborn.glassBlocksBurrow(unit) : window.CornDuneborn?.isGlass(unit.pos));
     if (terrainAt(unit.pos) !== Terrain.FOREST) return false;
     return hasKeyword(unit, "Forestwalk");
   }

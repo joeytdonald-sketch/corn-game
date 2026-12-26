@@ -29,6 +29,11 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.191.3
+
+- Balance (approved 26 Dec, deliberately strong so it can be dialled back): **Sehkara gains A Hundred Husbands.** When she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3 Hatchlings, one more than Brood allows). From her flavour: "Each grew back as a son."
+- **Glass no longer stops your own Burrow.** A Glass tile now stops Burrow only for its maker's enemies, so Yusef's Glass works with Sehkara's Burrowing Units instead of against them.
+
 ## v0.191.2
 
 - Balance (approved 25 Dec from the Leader-kill baseline, docs/balance_report_2026-12-25.md): **Sehkara's Head cap rises from 2 to 3**, the same as other Hydras. She lost 11 of 17 games to a Leader kill and won none; as she survives hits she now grows into a third attack.
