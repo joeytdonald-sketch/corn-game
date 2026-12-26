@@ -221,6 +221,20 @@ test("your reply can be a step: it sees a Unit walk up to its Leader", () => {
   assert.ok(Number.isFinite(r.blind) && Number.isFinite(r.sees) && r.sees < r.blind, JSON.stringify(r));
 });
 
+test("it wants the ground ready for its Leader: Forest for Oakheart, Flame for Karzul, Sand for Sehkara, and nothing for Darius", () => {
+  const r = g.json(`const t = CornStrategist.tuning, keep = { ...t }, out = {};
+    const worth = (leader, change) => { T.open(leader, "humanum_seraphine"); const L = T.leader("P1"); L.pos = { q: 0, r: 1 }; T.leader("P2").pos = { q: 0, r: -4 };
+      state.players.P1.hand = [Object.keys(CARD_DB).find((k) => CARD_DB[k].name === "Knight Errant")]; state.activePlayer = "P1"; clearSel();
+      const read = () => { t.setup = 1; const a = CornStrategist.afterReply("P1"); t.setup = 0; return a - CornStrategist.afterReply("P1"); };
+      const before = read(); change(neighbors(L.pos).filter((c) => !unitAt(c)), L); return Math.round((read() - before) * 10) / 10; };
+    const forest = (near) => near.slice(0, 2).forEach((c) => { state.terrain[key(c.q, c.r)] = "Forest"; });
+    out.oakheart = worth("elphin_oakheart", forest); out.darius = worth("humanum_darius", forest);
+    out.karzul = worth("daemon_karzul", (near) => near.slice(0, 2).forEach((c) => CornDaemons.ignite(c, "test", "P1")));
+    out.sehkara = worth("dune_sehkara", (near, L) => { state.terrain[key(L.pos.q, L.pos.r)] = "Sand"; });
+    Object.assign(t, keep); return out`);
+  assert.ok(r.oakheart > 1 && r.karzul > 1 && r.sehkara > 1, JSON.stringify(r)); assert.equal(r.darius, 0);
+});
+
 test("the usage check reads Sand, Brood, Stoke, buttons and cards rightly", () => {
   const u = game(); require("./usage.cjs").install(u);
   const r = u.json(`T.open("dune_sehkara", "daemon_karzul"); usageStart();

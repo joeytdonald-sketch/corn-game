@@ -61,12 +61,13 @@
     race: 70,         // worth of being one turn from killing the Leader
     press: 1,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
-    alarm: 2.5,       // thinking time when you can kill its Leader next turn, as a multiple
-    corner: 1,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
+    alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
+    corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
     replyMoves: 6,    // moves tried for each step of your reply
     follow: 3,        // and how many attacks of mine after it are played out
     together: 1,      // Units within reach of yours count as less lost with friends near enough to hit back, and as more lost alone
+    setup: 1,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
     draw: 1,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
@@ -539,6 +540,58 @@
     const net = cornered(v.mine, v.foeLeader, v, false), trap = cornered(v.foes, v.myLeader, v, true);
     return tuning.corner * ((net >= 1 ? 0.8 : 0.35 * net * net) - (trap >= 1 ? 0.6 : 0.2 * trap * trap));
   }
+  // Is the ground ready for my Leader, if it stood on cell `at`? Two kinds of tile matter:
+  //   doors   where my Units can come into play away from home: empty Flame (Karzul), Flood (Ondine), and Forest beside
+  //           Oakheart or my Tailwind beside Voltaris. Worth more the further forward they are, and with Units in hand to use them.
+  //   footing Sand under Sehkara while she can still hatch, water under Thalassa while she is hurt.
+  let homeRows = null;
+  function homeGap(seat, target) { // how far my own Player Zone is from the enemy Leader
+    if (homeRows?.sig !== B.sig) homeRows = { sig: B.sig };
+    const rows = (homeRows[seat] ||= B.cells.map((c, i) => i).filter((i) => { try { return isPlayerZone(B.cells[i], seat); } catch { return false; } }));
+    let g = 99;
+    for (const i of rows) g = Math.min(g, B.gap[i * B.n + target]);
+    return g === 99 ? 10 : g;
+  }
+  const GROUND = { MoltenCrown: 1, Tidegate: 1, Rootcall: 1, Stormgate: 1, Brood: 1, TideSovereign: 1 };
+  const needsGround = (u) => { for (const k in GROUND) if (hasKeyword(u, k)) return true; return false; };
+  function groundAt(me, lead, foeLead, taken, at) {
+    const u = lead.u, n = B.n, terrain = (i) => terrainAt(B.cells[i]);
+    let sum = 0;
+    // Footing.
+    const stand = (good, on, step) => {
+      if (good(at)) { sum += on; return; }
+      let g = 9;
+      for (let i = 0; i < n; i++) if ((!taken[i] || i === lead.i) && good(i)) g = Math.min(g, B.gap[at * n + i]);
+      sum += step * Math.max(0, 1 - g / 5);
+    };
+    if (hasKeyword(u, "Brood")) {
+      let young = 0;
+      for (const x of state.units) if (x.alive && x.owner === me && x.cardId === "dune_hydra_hatchling") young += 1;
+      const egg = young >= 2 ? 0.01 : tuning.ahead ? 0.03 : 0.07; // looking ahead already sees the next one hatch
+      stand((i) => terrain(i) === Terrain.SAND, egg, egg / 2);
+    }
+    if (hasKeyword(u, "TideSovereign") && u.health < (u.maxHealth || u.health)) stand((i) => { const t = terrain(i); return t === Terrain.WATER || t === Terrain.FLOOD; }, tuning.ahead ? 0.015 : 0.04, 0.015);
+    // Doors.
+    const doors = [], free = (i) => i >= 0 && i !== at && (!taken[i] || i === lead.i);
+    const crown = hasKeyword(u, "MoltenCrown");
+    if (crown) for (const k in state.flames || {}) { const i = B.at.get(k); if (i !== undefined && free(i)) doors.push(i); }
+    if (hasKeyword(u, "Tidegate")) for (let i = 0; i < n; i++) if (free(i) && terrain(i) === Terrain.FLOOD) doors.push(i);
+    if (hasKeyword(u, "Rootcall")) for (const i of B.near[at]) if (free(i) && terrain(i) === Terrain.FOREST) doors.push(i);
+    if (hasKeyword(u, "Stormgate")) for (const t of Array.isArray(state.tailwindTiles) ? state.tailwindTiles : []) { const i = cellOf(t); if (t.owner === me && free(i) && B.gap[i * n + at] === 1) doors.push(i); }
+    if (doors.length) {
+      const mana = manaNext(me), fits = [];
+      for (const id of state.players[me]?.hand || []) { const c = CARD_DB[id]; if (c?.type === "Unit" && (c.cost || 0) <= mana && (!crown || doors.length >= (c.cost >= 7 ? 3 : c.cost >= 4 ? 2 : 1))) fits.push(id); }
+      const home = homeGap(me, foeLead.i);
+      const gain = doors.map((i) => Math.max(0, Math.min(1, (home - B.gap[i * n + foeLead.i]) / 8))).sort((a, b) => b - a);
+      const use = fits.length ? 1 : 0.3; // no Unit to send through it yet
+      sum += use * (0.015 + 0.07 * gain[0]) + (gain.length > 1 ? (fits.length > 1 || crown ? 0.5 : 0.2) * use * (0.015 + 0.07 * gain[1]) : 0);
+    }
+    return sum;
+  }
+  function groundOf(me, v) {
+    if (!tuning.setup || !v.myLeader || !v.foeLeader || v.myLeader.i < 0 || v.foeLeader.i < 0 || !needsGround(v.myLeader.u)) return 0;
+    return tuning.setup * groundAt(me, v.myLeader, v.foeLeader, v.taken || takenCells(), v.myLeader.i);
+  }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
     if (!tuning.together) return 0;
@@ -671,7 +724,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -906,6 +959,10 @@
           consider("heart", (c) => -distance(B.cells[c], { q: 0, r: 0 }) - danger[c]);
           consider("away", (c) => togo(c) - danger[c] * 0.5);
           consider("forward", (c) => -togo(c) - danger[c] * 0.7);
+          if (tuning.setup && goal && needsGround(u)) { // onto the Sand, beside the trees…
+            const was = groundAt(me, m, goal, taken, m.i), worth = (c) => 100 * tuning.setup * (groundAt(me, m, goal, taken, c) - was);
+            if (far.list.some((c) => c !== m.i && worth(c) > 0.5)) consider("ground", (c) => worth(c) - danger[c] * 2);
+          }
           if (trapped) consider("open", (c) => { let ways = 0; for (let j = 0; j < n; j++) if (B.gap[c * n + j] <= 2) ways += 1; return ways - danger[c] * 5; }); // out of a corner
         } else {
           consider("forward", (c) => -togo(c));
@@ -972,7 +1029,7 @@
       }
       if (!focus && card.recycleV156 && mana >= card.recycleV156) out.push({ id: `r:${id}`, kind: "card", card: id, cost: tuning.draw ? tuning.draw * CARD * 0.7 * (MIND ? MIND.points : 100) : 0, parts: [{ steps: [{ t: "recycle", card: id }] }] }); // a card goes for the one that comes
     }
-    return { wide, list: out, danger, goal: goal ? goal.i : -1, wells, foes: foes.map((f) => [f.i, f.u.id, f.leader]), mine: mine.map((m) => [m.i, m.u.id, m.leader, m.worth]) };
+    return { wide, list: out, needsGround: !!(tuning.setup && myLead && needsGround(myLead.u)), danger, goal: goal ? goal.i : -1, wells, foes: foes.map((f) => [f.i, f.u.id, f.leader]), mine: mine.map((m) => [m.i, m.u.id, m.leader, m.worth]) };
   }
   const hasCardKeyword = (card, k) => !!(card.keywords && card.keywords[k]);
 
@@ -1009,7 +1066,10 @@
     }
     // Hexes: near someone.
     const crowd = (i) => { let s = 0; for (const f of info.foes) if (f[0] >= 0) { const d = B.gap[i * n + f[0]]; s += d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 0.7 : 0; } for (const m of info.mine) if (m[0] >= 0) { const d = B.gap[i * n + m[0]]; s += d === 0 ? 1.4 : d === 1 ? 0.7 : 0; } return s; };
-    return rows.map((x) => [crowd(x.i), x]).sort((a, b) => b[0] - a[0]).slice(0, 2 + 5 * more).map((x) => x[1].c);
+    // And the tiles my Leader has a use for: its own, and those beside it.
+    const lead = tuning.setup ? info.mine.find((m) => m[2]) : null, wants = lead && lead[0] >= 0 && info.needsGround;
+    const mineToo = (i) => (wants ? [3.5, 2.5][B.gap[i * n + lead[0]]] || 0 : 0);
+    return rows.map((x) => [crowd(x.i) + mineToo(x.i), x]).sort((a, b) => b[0] - a[0]).slice(0, 2 + 5 * more).map((x) => x[1].c);
   }
 
   // Tries a choice; one that needs targets is opened up into one choice per target. each(choice, node).

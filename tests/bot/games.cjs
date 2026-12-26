@@ -25,6 +25,8 @@ const list = [];
 for (let gap = 1; gap < 12; gap++) for (let i = 0; i < 12; i++) if (LEADERS[i].split("_")[0] !== LEADERS[(i + gap) % 12].split("_")[0] && i % 2 === (gap % 2 ? 0 : i % 2)) list.push([LEADERS[i], LEADERS[(i + gap) % 12]]);
 const STRONG = { sylph_zephyra: 1.7, sylph_voltaris: 1.35, elphin_nyxa: 0.9, humanum_seraphine: 0.63, daemon_karzul: 0.45, daemon_malgrith: -0.2, elphin_oakheart: -0.58, dune_yusef: -0.59, humanum_darius: -0.65, nereid_ondine: -0.88, nereid_leader: -1.58, dune_sehkara: -2.2 };
 if (process.env.CLOSE) list.splice(0, list.length, ...list.filter(([x, y]) => Math.abs(STRONG[x] - STRONG[y]) <= 1.3));
+// ONLY=a,b,c plays only match-ups between these Leaders.
+if (process.env.ONLY) list.splice(0, list.length, ...list.filter((p) => p.every((x) => process.env.ONLY.split(",").includes(x)) && Math.abs(STRONG[p[0]] - STRONG[p[1]]) <= 1.7));
 for (let i = first; i < first + pairs; i++) {
   const [l1, l2] = list[i % list.length];
   for (const flip of [false, true]) {
