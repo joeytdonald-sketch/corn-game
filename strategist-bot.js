@@ -38,6 +38,7 @@
 
   const tuning = {
     mind: 1,          // how much the learned judgement counts against the hand-made score (0 to 1)
+    peek: 1,          // 1: it knows the cards you hold, and what each side draws next, like the old Planner. 0: it guesses
     think: 1,         // thinking time, as a multiple of the level's budget
     beam: 5,          // lines kept at each step
     maxDepth: 14,     // choices in one turn's line
@@ -579,7 +580,7 @@
     try { const f = mpForecast(me); if (f) keep = f.kept; } catch {}
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
-    if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v)) * MIND.points;
+    if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
     return f;
   }
 
@@ -637,11 +638,12 @@
   }
 
   // The learned judgement: the chance of winning from here, as log odds (0 = even), from tests/bot/learn.
-  // A weighted sum of the senses, with separate weights for early and late in the match, plus a few hidden
-  // units for what only matters in combination.
+  // The hand-made score, corrected by a weighted sum of the senses, with separate weights for early and late in
+  // the match, plus a few hidden units for what only matters in combination.
   let MIND = window.CORN_STRATEGIST_MIND || null;
-  function odds(x) {
-    const p = Math.min(1, (x[x.length - 1] * 20) / 24), q = 1 - p, m = MIND;
+  function odds(x, hand) {
+    const p = Math.min(1, (x[SENSES.length - 1] * 20) / 24), q = 1 - p, m = MIND;
+    x.push(hand / 100);
     let u = m.base + m.b0 * q + m.b1 * p;
     for (let i = 0; i < x.length; i++) u += x[i] * (m.early[i] * q + m.late[i] * p);
     for (const h of m.hidden) {
@@ -1058,13 +1060,15 @@
 
   // The cards you might hold: as many as you do, dealt from your hand and deck shuffled together, so the bot
   // never uses what you really have. The same guess for every line it compares in a turn.
-  function guessHand(seat) {
+  // own: only the order of the deck is unknown.
+  function guessHand(seat, own) {
     const p = state.players[seat];
     if (!p?.hand || !p.deck) return;
-    const pool = [...p.hand, ...p.deck].sort();
+    const pool = [...(own ? [] : p.hand), ...p.deck].sort();
     let x = 17;
     for (const c of `${state.matchSetup?.terrainSeed || ""}${state.turnNumber}${seat}`) x = (x * 31 + c.charCodeAt(0)) % 2147483647;
     for (let i = pool.length - 1; i > 0; i--) { x = (x * 48271) % 2147483647; const j = x % (i + 1); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    if (own) { p.deck = pool; return; }
     p.deck = pool.splice(p.hand.length);
     p.hand = pool;
   }
@@ -1163,6 +1167,7 @@
       board(true);
       const root = rootCopy();
       state = root;
+      if (!tuning.peek) for (const seat in state.players) guessHand(seat, seat === me); // from here on it only knows the guess
       clearUi();
       const mem = memory.get(me);
       const chosen = mem && mem.match === matchId() && mem.turn === `${state.turnNumber}:${me}` ? mem : choosePlan(me);

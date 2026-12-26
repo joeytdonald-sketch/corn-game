@@ -5,7 +5,7 @@
 "use strict";
 const fs = require("fs");
 const files = process.argv[2].split(","), out = process.argv[3] || "", HIDDEN = Number(process.argv[4] || 16);
-const games = files.flatMap((f) => fs.readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)));
+const games = files.flatMap((f) => fs.readFileSync(f, "utf8").trim().split("\n").map((l) => JSON.parse(l)).map((g) => (g.learn ? { ...g, ...g.learn } : g)).filter((g) => g.seen?.length)); // results of games.cjs count too
 const LEAD = [...new Set(games.flatMap((g) => [g.l1, g.l2]))].sort();
 let r0 = 12345;
 const rnd = () => (r0 = (r0 * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -15,13 +15,16 @@ const gauss = () => { let s = 0; for (let i = 0; i < 12; i++) s += rnd(); return
 // it doesn't mistake "this Leader is strong" for "this position is good"; the bot doesn't use that part.
 const rows = [];
 games.forEach((g, gi) => {
-  const test = (gi * 2654435761 % 4294967296) / 4294967296 < 0.2;
+  const slot = (gi * 2654435761 % 4294967296) / 4294967296; // spreads the games evenly over 0..1
   for (const [seat, turn, hand, ...x] of g.seen) {
+    x.push(hand / 100); // the hand-made score is one of the inputs: the rest is learned as corrections to it
     const me = LEAD.indexOf(seat === 1 ? g.l1 : g.l2), you = LEAD.indexOf(seat === 1 ? g.l2 : g.l1);
-    rows.push({ g: gi, test, turn, hand, x, me, you, seat, z: g.won === 0 ? 0.5 : g.won === seat ? 1 : 0, k: (g.won === 0 ? 0.5 : 1) / Math.sqrt(g.seen.length / 30) });
+    rows.push({ g: gi, test: slot < 0.2, stop: slot >= 0.2 && slot < 0.32, turn, hand, x, me, you, seat, z: g.won === 0 ? 0.5 : g.won === seat ? 1 : 0, k: (g.won === 0 ? 0.5 : 1) / Math.sqrt(g.seen.length / 30) });
   }
 });
-const N = rows[0].x.length, tr = rows.filter((r) => !r.test), te = rows.filter((r) => r.test);
+const N = rows[0].x.length, tr = rows.filter((r) => !r.test && !r.stop), te = rows.filter((r) => r.test);
+const inner = rows.filter((r) => r.stop); // decide when to stop, so the test games stay unseen
+if (!inner.length || !te.length || !tr.length) throw new Error("too few games to split");
 const mean = new Array(N).fill(0), sd = new Array(N).fill(0);
 for (const r of tr) r.x.forEach((v, i) => (mean[i] += v / tr.length));
 for (const r of tr) r.x.forEach((v, i) => (sd[i] += (v - mean[i]) ** 2 / tr.length));
@@ -53,14 +56,11 @@ function fit(size, start, grad, { epochs = 30, batch = 256, lr = 0.003, decay, c
       }
     }
     const l = check(w);
+    if (!Number.isFinite(l[0])) throw new Error("training went wrong: loss is not a number");
     if (l[0] < best[0] - 1e-5) { best = l; keep = w.slice(); bad = 0; } else if (++bad >= 5) break;
   }
   return { w: keep, best };
 }
-const inner = tr.filter((r) => (r.g * 40503) % 65536 / 65536 < 0.12); // for early stopping, so the test games stay unseen
-const innerSet = new Set(inner);
-for (let i = tr.length - 1; i >= 0; i--) if (innerSet.has(tr[i])) tr.splice(i, 1);
-
 const report = [];
 // 1. The hand-made score, only scaled.
 {
@@ -69,12 +69,18 @@ const report = [];
   report.push(["hand-made score", loss(te, (r) => f(h.w, r)), h.w]);
   var handScale = (h.w[0] + h.w[1]) / 2 / 100;
 }
-// 2. A weighted sum.
+// The same, told which Leaders are playing, and the Leaders alone: what the judges below have to beat.
+for (const useHand of [0, 1]) {
+  const f = (w, r) => useHand * (w[0] * (1 - phase(r.turn)) + w[1] * phase(r.turn)) * r.hand / 100 + w[2] + w[3 + r.me] - w[3 + LEAD.length + r.you];
+  const h = fit(3 + 2 * LEAD.length, new Float64Array(3 + 2 * LEAD.length), (w, r, g) => { const d = r.k * (sig(f(w, r)) - r.z), p = phase(r.turn); g[0] += useHand * d * r.hand / 100 * (1 - p); g[1] += useHand * d * r.hand / 100 * p; g[2] += d; g[3 + r.me] += d; g[3 + LEAD.length + r.you] -= d; }, { lr: 0.01, decay: (i) => (i < 3 ? 0 : 0.01), check: (w) => loss(inner, (r) => f(w, r)) });
+  report.push([useHand ? "hand-made score + Leaders" : "Leaders alone", loss(te, (r) => f(h.w, r)), null, (r) => f(h.w, r)]);
+}
+// 2. A weighted sum. Corrections are held back (l2) unless many games ask for them; the hand-made score and the Leaders are not.
 let linear;
 {
   const D = 2 * N, f = (w, r) => { let u = w[D + nuis - 1] + w[D + r.me] - w[D + LEAD.length + r.you]; const v = r.v; for (let i = 0; i < D; i++) u += w[i] * v[i]; return u; };
-  for (const l2 of [0.003, 0.01, 0.03]) {
-    const h = fit(D + nuis, new Float64Array(D + nuis), (w, r, g) => { const d = r.k * (sig(f(w, r)) - r.z), v = r.v; for (let i = 0; i < D; i++) g[i] += d * v[i]; g[D + nuis - 1] += d; g[D + r.me] += d; g[D + LEAD.length + r.you] -= d; }, { decay: () => l2, check: (w) => loss(inner, (r) => f(w, r)) });
+  for (const l2 of [0.01, 0.03, 0.1, 0.3]) {
+    const h = fit(D + nuis, new Float64Array(D + nuis), (w, r, g) => { const d = r.k * (sig(f(w, r)) - r.z), v = r.v; for (let i = 0; i < D; i++) g[i] += d * v[i]; g[D + nuis - 1] += d; g[D + r.me] += d; g[D + LEAD.length + r.you] -= d; }, { decay: (i) => (i % N === N - 1 && i < D ? 0 : i >= D ? 0.003 : l2), check: (w) => loss(inner, (r) => f(w, r)) });
     if (!linear || h.best[0] < linear.best[0]) linear = { ...h, l2, f };
   }
   report.push([`weighted sum (l2 ${linear.l2})`, loss(te, (r) => linear.f(linear.w, r)), null]);
@@ -85,11 +91,11 @@ let net;
   const H = HIDDEN, D = 2 * N, base = D + nuis, size = base + H * (N + 2);
   const act = new Float64Array(H);
   const f = (w, r) => { let u = linear.f(w, r); for (let h = 0; h < H; h++) { const o = base + h * (N + 2); let a = w[o + N]; for (let i = 0; i < N; i++) a += w[o + i] * r.n[i]; act[h] = Math.tanh(a); u += act[h] * w[o + N + 1]; } return u; };
-  for (const l2 of [0.002, 0.006, 0.02]) {
+  for (const l2 of [0.003, 0.01, 0.03]) {
     const w0 = new Float64Array(size); w0.set(linear.w);
     for (let i = base; i < size; i++) w0[i] = gauss() * 0.06;
     const h = fit(size, w0, (w, r, g) => { const d = r.k * (sig(f(w, r)) - r.z), v = r.v; for (let i = 0; i < D; i++) g[i] += d * v[i]; g[D + nuis - 1] += d; g[D + r.me] += d; g[D + LEAD.length + r.you] -= d;
-      for (let k = 0; k < H; k++) { const o = base + k * (N + 2); g[o + N + 1] += d * act[k]; const e = d * w[o + N + 1] * (1 - act[k] ** 2); g[o + N] += e; for (let i = 0; i < N; i++) g[o + i] += e * r.n[i]; } }, { lr: 0.0015, epochs: 40, decay: (i) => (i < base ? linear.l2 : l2), check: (w) => loss(inner, (r) => f(w, r)) });
+      for (let k = 0; k < H; k++) { const o = base + k * (N + 2); g[o + N + 1] += d * act[k]; const e = d * w[o + N + 1] * (1 - act[k] ** 2); g[o + N] += e; for (let i = 0; i < N; i++) g[o + i] += e * r.n[i]; } }, { lr: 0.0015, epochs: 40, decay: (i) => (i < base ? (i % N === N - 1 && i < D ? 0 : i >= D ? 0.003 : linear.l2) : l2), check: (w) => loss(inner, (r) => f(w, r)) });
     if (!net || h.best[0] < net.best[0]) net = { ...h, l2, f, H, base };
   }
   report.push([`small net (${HIDDEN} units, l2 ${net.l2})`, loss(te, (r) => net.f(net.w, r)), null]);
@@ -97,7 +103,8 @@ let net;
 const wins = games.filter((g) => g.won).length;
 console.log(`${games.length} games (${wins} won by a kill, P1 won ${games.filter((g) => g.won === 1).length}), ${rows.length} positions, ${te.length} kept aside to test.`);
 for (const [name, [l, ok]] of report) console.log(name.padEnd(34), "loss", l.toFixed(4), " right about the winner", (ok * 100).toFixed(1) + "%");
-for (const [a, b] of [[1, 6], [7, 12], [13, 18], [19, 40]]) { const part = te.filter((r) => r.turn >= a && r.turn <= b); if (part.length) console.log(`  rounds ${a}-${b}: hand ${loss(part, (r) => handScale * r.hand)[0].toFixed(3)}, sum ${loss(part, (r) => linear.f(linear.w, r))[0].toFixed(3)}, net ${loss(part, (r) => net.f(net.w, r))[0].toFixed(3)} (${part.length})`); }
+const more = report.find((r) => r[0].includes("+ Leaders"))[3];
+for (const [a, b] of [[1, 6], [7, 12], [13, 18], [19, 40]]) { const part = te.filter((r) => r.turn >= a && r.turn <= b); if (part.length) console.log(`  rounds ${a}-${b}: hand + Leaders ${loss(part, more)[0].toFixed(3)}, sum ${loss(part, (r) => linear.f(linear.w, r))[0].toFixed(3)}, net ${loss(part, (r) => net.f(net.w, r))[0].toFixed(3)} (${part.length})`); }
 if (out) {
   const D = 2 * N, r4 = (a) => Array.from(a, (v) => Math.round(v * 1e4) / 1e4);
   // Weights are saved for the raw numbers (scaling folded in).

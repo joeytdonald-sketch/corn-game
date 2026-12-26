@@ -5,17 +5,16 @@
 // Counts as one sim worker. Stop it at any time: every finished game is already saved.
 "use strict";
 const fs = require("fs");
-const { game, load } = require("../scene.cjs");
+const { game, load, record } = require("../scene.cjs");
 const [out, games, first, think, spec] = [process.argv[2], Number(process.argv[3] || 10), Number(process.argv[4] || 0), Number(process.argv[5] || 0.25), process.argv[6] || "strategist"];
 const F = ["daemon_karzul", "daemon_malgrith", "elphin_nyxa", "elphin_oakheart", "humanum_darius", "humanum_seraphine", "nereid_leader", "nereid_ondine", "sylph_voltaris", "sylph_zephyra", "dune_sehkara", "dune_yusef"];
 const g = game();
 const level = load(g, spec);
+record(g);
 g.ctx.Q = { level, think };
 g.run(`
   render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = 0.6;
   { const t = BOTS[Q.level].tuning; t.think = Q.think; t.wander = 0.15; }
-  window.SEEN = null;
-  { const before = endTurn; endTurn = function () { if (SEEN && !window.CORN_TRIAL_RUN && !state.winner) { const p = state.activePlayer, r = CornStrategist.sense(p); SEEN.push([p === "P1" ? 1 : 2, state.turnNumber, Math.round(r.hand * 10) / 10, ...r.x.map((v) => Math.round(v * 1000) / 1000)]); } return before.apply(this, arguments); }; }
 `);
 for (let n = first; n < first + games; n++) {
   let x = 77 + n * 7919;

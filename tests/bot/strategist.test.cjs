@@ -151,6 +151,17 @@ test("your reply is played with guessed cards: what you really hold makes no dif
   assert.equal(r.w.a, r.w.b);
 });
 
+test("playing fair (peek 0): the cards you really hold, and what comes next, change nothing it does", () => {
+  const turn = (swap, peek) => {
+    g.fixture("bot_stall_nereids_vs_daemons");
+    return g.json(`const p = state.players.P1, q = state.players.P2; if (${swap}) { const n = p.hand.length, all = [...p.deck, ...p.hand]; p.hand = all.slice(0, n); p.deck = all.slice(n); q.deck.reverse(); }
+      CornStrategist.reset(); CornStrategist.tuning.peek = ${peek}; CornPlanner.trialsPerMs = 0.6; T.bots("strategist"); let c;
+      try { c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }); } finally { CornStrategist.tuning.peek = 1; CornPlanner.trialsPerMs = 0; }
+      const l = CornPlanner.lastPlan; return { first: l.first, score: l.score, lines: l.lines, trials: l.trials, finalists: l.finalists }`);
+  };
+  assert.deepEqual(turn(true, 0), turn(false, 0));
+});
+
 for (const name of FIXTURES) test(`the quick answers it uses while thinking are the real ones (${name})`, () => {
   g.fixture(name);
   const r = g.json(`const words = [...new Set(Object.values(CARD_DB).flatMap((c) => Object.keys(c.keywords || {})).concat(Object.values(LEADER_DB).flatMap((c) => Object.keys(c.keywords || {})), ["Cloak", "Shield", "AttackAura", "Silence"]))];
@@ -168,7 +179,7 @@ test("what it learns from: both sides are seen the same way, and it can use what
   const r = g.json(`const S = CornStrategist.SENSES, a = CornStrategist.sense("P1").x, b = CornStrategist.sense("P2").x, off = [];
     S.forEach((n, i) => { if (n.startsWith("my ")) { const j = S.indexOf("your " + n.slice(3)); if (Math.abs(a[i] - b[j]) > 1e-9 || Math.abs(b[i] - a[j]) > 1e-9) off.push(n); } if (n.startsWith("more ") && Math.abs(a[i] + b[i]) > 1e-9) off.push(n); });
     // A made-up judgement that only cares about having many Units: the bot must follow it.
-    const zero = S.map(() => 0), want = S.map((n) => (n === "my units" ? 1 : 0)), keep = CornStrategist.mind;
+    const zero = S.map(() => 0), want = [...S.map((n) => (n === "my units" ? 1 : 0)), 0], keep = CornStrategist.mind;
     CornStrategist.learn({ points: 100, base: 0, b0: 0, b1: 0, early: want, late: want, hidden: [] }); T.bots("strategist");
     const c = CornPlanner.planners.strategist({ level: "strategist", personality: "tactician" }), plan = CornPlanner.lastPlan; CornStrategist.learn(keep); CornStrategist.reset();
     return { off, bad: [...a, ...b].filter((v) => !Number.isFinite(v)).length, plans: plan.plans, plan: plan.plan, first: plan.first, zero: zero.length }`);

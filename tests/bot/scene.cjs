@@ -59,4 +59,11 @@ function load(g, spec, tag = "") {
     g.ctx.SET = { level, k, v: /^-?[\d.]+$/.test(v) ? Number(v) : v }; g.run("if (!(SET.k in BOTS[SET.level].tuning)) throw new Error('no setting ' + SET.k); BOTS[SET.level].tuning[SET.k] = SET.v"); }
   return level;
 }
-module.exports = { game, load };
+// From now on SEEN (when it is an array) collects what the position looked like each time a side ended its turn:
+// [seat, round, hand-made score, ...CornStrategist.sense]. This is what tests/bot/learn/train.cjs learns from.
+function record(g) {
+  g.run(`window.SEEN = null; { const before = endTurn; endTurn = function () {
+    if (SEEN && !window.CORN_TRIAL_RUN && !state.winner) { const p = state.activePlayer, r = CornStrategist.sense(p); SEEN.push([p === "P1" ? 1 : 2, state.turnNumber, Math.round(r.hand * 10) / 10, ...r.x.map((v) => Math.round(v * 1000) / 1000)]); }
+    return before.apply(this, arguments); }; }`);
+}
+module.exports = { game, load, record };
