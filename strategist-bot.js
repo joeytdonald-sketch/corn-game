@@ -1159,6 +1159,7 @@
   }
 
   P.planners[LEVEL] = strategistPlan;
+  P.internals.levelAdded(); // puts it in the setup menu and reads the saved choice again
   window.CornStrategist = {
     LEVEL, PLANS, tuning, memory,
     plan: strategistPlan,
@@ -1171,10 +1172,4 @@
     choosePlan: (seat) => sandbox(() => { board(true); state = rootCopy(); return choosePlan(seat); }),
     survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
   };
-
-  // The saved difficulty is read before this file adds its level, so read it again.
-  try {
-    const saved = JSON.parse(localStorage.getItem("cornPlannerBotV153") || "null");
-    if (saved?.level === LEVEL && P.PERSONALITIES[saved.personality]) { P.setting = saved; P.internals.syncSetupControls(); }
-  } catch {}
 })();

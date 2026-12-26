@@ -64,7 +64,7 @@
     // v0.193: a level can bring its own planner (strategist-bot.js adds "strategist"). It gets the
     // same helpers and returns the same { steps } or { end }, so the turn step below runs it as is.
     planners: {},
-    internals: { sandbox, runStep, pending, clickTargets, attackOf, terrainScore, harvestScore, weightsFor, setUi, syncSetupControls: () => syncSetupControls() }
+    internals: { sandbox, runStep, pending, clickTargets, attackOf, terrainScore, harvestScore, weightsFor, setUi, levelAdded: () => levelAdded() }
   };
 
   function loadSetting() {
@@ -73,6 +73,14 @@
       if (saved && LEVELS[saved.level] && PERSONALITIES[saved.personality]) return saved;
     } catch {}
     return { level: "normal", personality: "tactician" };
+  }
+  // A level that registers after this file: the menu and the saved choice were read without it.
+  const levelOptions = () => Object.entries(LEVELS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+  function levelAdded() {
+    const menu = document.getElementById("setupBotLevelV153");
+    if (menu) menu.innerHTML = levelOptions();
+    api.setting = loadSetting();
+    syncSetupControls();
   }
   function seatConfig(seat) {
     const o = api.seatOverride && api.seatOverride[seat];
@@ -743,7 +751,7 @@
     row.className = "setup-bot-brain-v153";
     row.innerHTML = `
       <label>Bot difficulty <select id="setupBotLevelV153">
-        ${Object.entries(LEVELS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}
+        ${levelOptions()}
       </select></label>
       <label>Bot style <select id="setupBotPersonalityV153">
         ${Object.entries(PERSONALITIES).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("")}

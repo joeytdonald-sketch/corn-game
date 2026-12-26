@@ -11,6 +11,12 @@ test("it registers beside the old levels, and the default is unchanged", () => {
   assert.equal(g.json("return CornPlanner.setting.level"), "normal");
 });
 
+test("a saved choice of the Strategist survives a reload, though its file loads after the setting is read", () => {
+  const r = g.json(`const start = CornPlanner.setting; CornPlanner.setSetting({ level: "strategist" }); CornPlanner.setting = { level: "normal", personality: "tactician" };
+    CornPlanner.internals.levelAdded(); const after = CornPlanner.setting.level; CornPlanner.setSetting(start); return { after, start: start.level }`);
+  assert.deepEqual(r, { after: "strategist", start: "normal" });
+});
+
 for (const name of FIXTURES) test(`thinking never changes the real match (${name})`, () => {
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); CornStrategist.reset(); const before = JSON.stringify(state), ref = state;
