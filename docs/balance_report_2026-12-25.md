@@ -94,3 +94,27 @@ Kill rate by map: Balanced 78%, Forested 81%, Watery 54%, Rugged 45%.
 Suggested order: (1) the seat test, because it changes every other number; then (2) the two Duneborn
 tweaks as one paired test; then decide whether to push to 30 games.
 The run continues toward 30 games per faction until 22:00 (results added to this baseline).
+
+## Duneborn after v0.192 (26 Dec, old bot)
+Each Duneborn Leader against the 10 other Leaders, once going first and once going second, on the Balanced map:
+40 games, plus 5 extra Sehkara games (2 v Karzul, 2 v Malgrith, 1 v Nyxa) played before the test was shortened.
+Only a Leader kill is a win; round 40 is a draw. Bot errors: 0.
+
+| | Games | Won | Lost | Drawn | Score | Baseline score |
+|---|---|---|---|---|---|---|
+| Sehkara | 25 | 1 | 11 | 13 | 30% (±18) | 18% |
+| Yusef | 20 | 2 | 7 | 11 | 38% (±21) | 42% |
+| Duneborn | 45 | 3 | 18 | 24 | 33% (±14) | 31% |
+
+- **No measurable change.** The baseline also used other maps, so the comparison is not exact.
+- Going first / second: Sehkara 38% / 21%, Yusef 55% / 20%. The first player made 16 of the 21 kills.
+- Per game, Yusef hid 14.8 Glass Traps, 1.9 were sprung and 7.3 Units were Fused. Sehkara fed 0.3 times.
+- Over half the games were draws, so this bot may not show what the cards can do.
+
+**Second opinion, not a balance test:** 758 practice games of the new bot (Strategist, branch `bot/strategist`) against
+itself, with short thinking time, varied play styles, all maps and uneven match-up counts. Zephyra 89%, Voltaris 86%, Seraphine 70%,
+Nyxa 70%, Karzul 60%, Yusef 48%, Malgrith 44%, Oakheart 38%, Darius 34%, Ondine 31%, Thalassa 19%, Sehkara 12%.
+Player 1 won 355 and Player 2 won 338, with 65 undecided, so the first-player edge above may belong to the old bot.
+
+**Next:** no card changes from this. Rerun all 12 Leaders with `tests/farm/balance.cjs` once Strategist has beaten the
+old Normal bot in its 96-game match.

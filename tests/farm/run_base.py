@@ -7,6 +7,8 @@ F = os.path.dirname(os.path.abspath(__file__)); C = "/Applications/Google Chrome
 N, T, STOP = int(sys.argv[1]), sys.argv[2], sys.argv[3]
 TEST = os.environ.get("TEST", "base")   # "dune": the 80-game Duneborn list, played in order
 TOTAL = 80 if TEST == "dune" else 480
+# HALF=1 (dune only): 2 games per pairing instead of 4, one going first (r=0) and one going second (r=2)
+KEEP = {i for i in range(TOTAL) if TEST != "dune" or os.environ.get("HALF") != "1" or i % 4 in (0, 2)}
 ROUND = 4   # short rounds, so the list of full factions is refreshed often
 stop_at = datetime.datetime.combine(datetime.date.today(), datetime.time(*map(int, STOP.split(":"))))
 log = open(F + "/run_base.log", "a")
@@ -58,7 +60,7 @@ def next_round(k):  # never reuse a round number: a restarted watchdog must not 
     return max(ns) + 1 if ns else 0
 procs, rnd, started = {}, {k: next_round(k) for k in range(N)}, {}
 def launch(k):
-    mine = set(range(k, TOTAL, N))   # which of these to play is pick()'s job
+    mine = set(sorted(KEEP)[k::N]) if TEST == "dune" else set(range(k, TOTAL, N))   # which of these to play is pick()'s job
     left = mine - saved()
     if not left: return
     skip = len(mine) - len(left)
@@ -107,7 +109,7 @@ while datetime.datetime.now() < stop_at:
         k = dropped.pop(); say(f"memory back (free {fp}%, swap free {sw:.0f} MB)"); launch(k)
     if TEST == "base" and len(full()) >= 6:   # target reached: say so, then keep going toward the next 10 until the stop time
         say(f"TARGET {TARGET} REACHED: every faction has {TARGET} games ({len(saved())} saved)"); TARGET += 10
-    if len(saved()) >= TOTAL: say(f"all {TOTAL} games played"); break
+    if KEEP <= saved(): say(f"all {len(KEEP)} games played"); break
 # At the stop time, let each worker finish the game it is playing (up to 20 minutes), then stop.
 for k in list(procs): open(f"{F}/out/stop_w{k}r{rnd[k]}.flag", "w").close()
 end = time.time() + 1200
