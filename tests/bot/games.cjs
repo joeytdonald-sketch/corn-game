@@ -1,12 +1,20 @@
 // Whole games, new bot against old, without a browser. Every match-up is played twice with the same
 // decks, map and seed and the bots swapping seats. Only a Leader kill counts; a game that reaches the
 // round cap is a draw. One process uses about 250 MB; it counts as a sim worker (2 at most on this Mac).
+// A level can be an older Strategist: strategist@4f510f7.
 //   node tests/bot/games.cjs [match-ups] [new level] [old level] [round cap] [trials per ms]
 "use strict";
 const { game } = require("./scene.cjs");
 const [pairs, A, B, cap, tpm] = [Number(process.argv[2] || 3), process.argv[3] || "strategist", process.argv[4] || "normal", Number(process.argv[5] || 40), Number(process.argv[6] || 0.6)];
 const LEADERS = ["humanum_darius", "sylph_zephyra", "daemon_karzul", "elphin_nyxa", "nereid_leader", "dune_sehkara", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "sylph_voltaris", "dune_yusef", "daemon_malgrith"];
 const g = game();
+// "strategist@<commit>" plays the Strategist as it was in that commit.
+for (const level of new Set([A, B])) {
+  const [, commit] = level.split("@");
+  if (!commit) continue;
+  const code = require("child_process").execFileSync("git", ["show", commit + ":strategist-bot.js"], { cwd: __dirname }).toString();
+  g.run(code.replace('const LEVEL = "strategist"', `const LEVEL = "${level}"`).replace("window.CornStrategist = {", "window.CornStrategistOld = {"));
+}
 g.run("render = renderBoard = renderHand = function () {}; CornPlanner.trialsPerMs = " + tpm);
 const score = { [A]: 0, [B]: 0, draw: 0, P1: 0, P2: 0 };
 for (let i = 0; i < pairs; i++) {

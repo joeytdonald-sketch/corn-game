@@ -102,6 +102,44 @@ test("hidden traps: it avoids the Sand, and never peeks at where the trap is", (
   assert.ok(!a.path.some((h) => sand.includes(h)), `walked ${a.path.join(" ")}`);
 });
 
+const EXPOSED = `T.open(); const L = T.leader("P1"); L.pos = { q: 0, r: 2 }; L.health = 5; L.keywords = {}; T.leader("P2").pos = { q: 4, r: -8 };
+    T.put("P1", 1, 2, { attack: 2 }); T.put("P1", -1, 2, { attack: 2 }); T.put("P2", 0, -1, { attack: 4, move: 3 }); T.put("P2", 2, -1, { attack: 4, move: 3 });`;
+test("a slow computer: almost no thinking time, and its Leader is still not left open", () => {
+  const r = g.json(`${EXPOSED} T.bots("strategist"); CornPlanner.budgetScale = 0.05; try { T.turn(); } finally { CornPlanner.budgetScale = 1; }
+    return { after: !!CornStrategist.findKill("P2"), turn: state.activePlayer, at: T.leader("P1").pos }`);
+  assert.equal(r.turn, "P2");
+  assert.equal(r.after, false, JSON.stringify(r));
+});
+
+test("plans compete for the first choice of a turn, and the winner is kept for the rest of it", () => {
+  g.fixture("bot_stall_nereids_vs_daemons");
+  const r = g.json(`T.bots("strategist"); const seen = []; let n = 0;
+    while (state.activePlayer === "P2" && !state.winner && n++ < 60) { const d = CornPlanner.stats.decisions; v058RunBotStep(); if (CornPlanner.stats.decisions !== d) seen.push(CornPlanner.lastPlan); }
+    return seen.map((p) => ({ plan: p.plan, plans: p.plans, finalists: (p.finalists || []).length }))`);
+  assert.ok(r[0].plans.length > 1 && r[0].finalists > 1, JSON.stringify(r[0]));
+  assert.ok(r[0].plans.includes(r[0].plan));
+  for (const d of r.slice(1)) assert.deepEqual([d.plans, d.plan], [[r[0].plan], r[0].plan]);
+});
+
+test("your reply counts: a Unit left where three of yours can kill it is worth less afterwards", () => {
+  const value = (r) => g.json(`T.open(); T.leader("P1").pos = { q: -4, r: 8 }; T.leader("P2").pos = { q: 4, r: -8 };
+    T.put("P1", 0, ${r}, { attack: 1, health: 6 }); for (const q of [-1, 0, 1]) T.put("P2", q, -3, { attack: 3, move: 3, health: 12 });
+    const before = JSON.stringify(state); const v = CornStrategist.afterReply("P1"); return { v, same: before === JSON.stringify(state) }`);
+  const near = value(0), far = value(5);
+  assert.ok(near.same && far.same, "the real match is untouched");
+  assert.ok(near.v < far.v - 3, `${near.v} near, ${far.v} far`);
+});
+
+test("the played-out reply uses your Units on the board, never the cards in your hand", () => {
+  g.fixture("bot_stall_nereids_vs_daemons"); // P2 to move; P1 holds cards
+  const r = g.json(`const used = { cards: 0 }, names = ["playUnitCardAt", "playCardOnTarget"], real = names.map((n) => window[n] || eval(n));
+    playUnitCardAt = function () { used.cards++; return real[0].apply(this, arguments); }; playCardOnTarget = function () { used.cards++; return real[1].apply(this, arguments); };
+    try { CornStrategist.afterReply("P2"); } finally { playUnitCardAt = real[0]; playCardOnTarget = real[1]; }
+    return { used, hand: state.players.P1.hand.length }`);
+  assert.ok(r.hand > 0, "P1 has cards it could have played");
+  assert.equal(r.used.cards, 0);
+});
+
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;

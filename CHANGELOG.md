@@ -37,7 +37,8 @@ changes; the last number goes up for fixes only.
 - It reads threats on the real board: attacking costs 1 AP, and terrain and other Units block the way. The old bot counted Move + Range in a straight line.
 - It looks for a Leader kill each turn, Spells included, and plays the whole line when it finds one.
 - Before it settles on a turn it looks for your kill on its Leader, and picks another line if there is one.
-- It races, sieges, defends or develops depending on how many turns each side needs for a kill, and keeps to that plan between turns.
+- It races, sieges, defends or develops. At the start of a turn up to three of these plans compete: each finds its best lines, the best attacks your Units could answer with are played out, and the line that leaves it best off wins. The plan carries over between turns.
+- The check for your kill always gets a minimum of thinking, so a slow or busy computer doesn't make it careless.
 - It is wary of Sand that could hide a Glass Trap. It knows how many traps are out, never where.
 - Runs offline, no AI calls. Code: `strategist-bot.js`. Tests: `tests/bot/` (no browser needed).
 

@@ -13,9 +13,12 @@
 //      included, and plays the whole line it finds.
 //   4. No walking into a kill. Before it settles on a turn it looks for your kill on its Leader, and
 //      drops any line that allows one if there is another.
-//   5. A plan for the turn: race, siege, defend or develop, from how many turns each side needs to
-//      bring the other's Leader down. The plan carries over between turns.
-//   6. Trap sense: it can't see hidden Glass Traps. It knows how many are out (the log says so) and
+//   5. A plan for the turn: race, siege, defend or develop. How many turns each side needs to bring
+//      the other's Leader down points to one, but up to three compete: each finds its best lines, and
+//      those are played on into your reply before one is picked. The plan carries over between turns.
+//      (The idea is from Prismata's bot, which lets small rule sets propose and a search decide.)
+//   6. Your reply: the best attacks your Units on the board can make, not the cards in your hand.
+//   7. Trap sense: it can't see hidden Glass Traps. It knows how many are out (the log says so) and
 //      avoids walking over Sand that could hide one.
 //
 // Like the Planner, it plays with full knowledge of both hands, and the reply check draws your real
@@ -40,6 +43,14 @@
     killShare: 0.6,   // extra thinking time for a Leader kill, as a share of the budget
     replyShare: 1,  // and for checking your reply
     replyLines: 10,   // lines checked against your kill at most
+    sureLines: 3,     // of these, how many get a full check however slow the computer is
+    sureTrials: 90,   // and how many tries a full check has at least
+    plans: 3,         // plans that compete at the start of a turn
+    finalists: 2,     // lines of each plan that are played on into your reply
+    look: 0.5,        // how much the position after your reply counts against the one before it
+    replyTries: 6,    // attacks tried for each step of your reply
+    replySteps: 5,    // and how many of them you get to make
+    trust: 4,         // head start of the plan the clocks point to
     exposure: 0.8,    // how much of a Unit that can be killed next turn is counted as lost
     menace: 0.3,      // how much of a kill threatened for next turn is counted as won
     race: 70          // worth of being one turn from killing the Leader
@@ -50,6 +61,9 @@
     defend: { label: "Defend", aggr: 0.6, guard: 1.6, exposure: 0.9, wells: 0.7, myLeader: 1.3 },
     develop: { label: "Develop", aggr: 0.8, guard: 1, exposure: 1.1, wells: 1.3, myLeader: 1 }
   };
+  // What lines of different plans are compared by: no plan's own taste. After your reply it is my move, so less of my army is in danger.
+  const JUDGE = { aggr: 1, guard: 1, exposure: 1, wells: 1, myLeader: 1 };
+  const JUDGE_AFTER = { ...JUDGE, exposure: 0.5 };
   const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|fused/i;
 
   // ---- copies of the match ---------------------------------------------------------------------
@@ -384,6 +398,16 @@
     memory.set(me, out);
     return out;
   }
+  // The plans worth trying this turn: the one the clocks point to, then others that could be right.
+  function contenders(c) {
+    const out = [c.plan], round = state.turnNumber || 1;
+    const also = (name, ok) => { if (ok && !out.includes(name)) out.push(name); };
+    also("defend", c.foeClock <= 3.5);
+    also("race", c.mineClock <= 4);
+    also("siege", c.army >= c.foeArmy * 0.9 || round >= 8);
+    also("develop", round <= 12);
+    return out.slice(0, Math.max(1, tuning.plans));
+  }
   // Part of an army is spent on the other side's Units; a bigger one gets more hits through.
   function balance(a, b) { return Math.min(1, Math.max(0.35, (a + 4) / (a + b + 8) * 1.4)); }
 
@@ -392,22 +416,29 @@
   // Early Health is worth less than the last few points.
   const life = (h) => h + 5 * (1 - Math.exp(-h / 3));
 
-  // Higher is better for `me`. Reads `state`. facts (optional) gets the danger to my Leader.
-  function evaluate(me, w, plan, facts) {
+  // Higher is better for `me`. Reads `state`. A plan only changes five weights, so one look at a position
+  // (features) gives its score under every plan (scoreOf). facts (optional) gets the danger to my Leader.
+  const evaluate = (me, w, plan, facts) => scoreOf(features(me, w, facts), plan);
+  const scoreOf = (f, plan) => f.end || f.flat + f.aggr * plan.aggr + f.guard * plan.guard + f.exposure * plan.exposure + f.wells * plan.wells + f.myLeader * plan.myLeader;
+  function features(me, w, facts) {
     const s = state;
-    if (s.winner) return !isFoe(s.winner, me) ? 1e6 : -1e6;
+    if (s.winner) return { end: !isFoe(s.winner, me) ? 1e6 : -1e6 };
     const v = survey(me);
     const { mine, foes } = v;
     const myLeader = mine.find((r) => r.leader);
-    if (!myLeader && s.units.some((u) => u.owner === me && u.type === "Leader")) return -1e6;
+    if (!myLeader && s.units.some((u) => u.owner === me && u.type === "Leader")) return { end: -1e6 };
     const leaders = foes.filter((r) => r.leader);
     const seats = Object.keys(s.players || {}).filter((p) => isFoe(p, me));
     const late = Math.min(1.2, Math.max(0, ((s.turnNumber || 1) - 7) * 0.06));
-    const aggr = plan.aggr + late;
+    const f = { flat: 0, aggr: 0, guard: 0, exposure: 0, wells: 0, myLeader: 0 };
     let score = 0;
 
-    if (myLeader) score += life(myLeader.hp) * w.myLeader * plan.myLeader;
-    for (const l of leaders) score -= life(Math.max(0, l.hp - pendingDamage(l.u) * 0.8)) * w.enemyLeader * (0.8 + aggr * 0.3) / Math.max(1, leaders.length);
+    if (myLeader) f.myLeader += life(myLeader.hp) * w.myLeader;
+    for (const l of leaders) {
+      const left = life(Math.max(0, l.hp - pendingDamage(l.u) * 0.8)) * w.enemyLeader / Math.max(1, leaders.length);
+      score -= left * 0.8;
+      f.aggr -= left * 0.3;
+    }
     score += (seats.length - leaders.length) * w.kill * 6;
 
     let army = 0, foeArmy = 0;
@@ -416,7 +447,7 @@
     score += (army - foeArmy) * w.material;
 
     // Units they can kill next turn are mostly gone; Units I threaten are worth a little.
-    score -= harvestOf(foes, mine) * w.material * tuning.exposure * plan.exposure * (myLeader ? 1 : 0.5);
+    f.exposure -= harvestOf(foes, mine) * w.material * tuning.exposure * (myLeader ? 1 : 0.5);
     score += harvestOf(mine, foes) * w.material * tuning.menace;
 
     // Danger to my Leader next turn.
@@ -431,13 +462,13 @@
       }
       const danger = steel + fire + pendingDamage(myLeader.u);
       if (facts) { facts.danger = danger; facts.health = myLeader.hp; }
-      score -= danger * w.threat * 0.7 * plan.guard;
+      f.guard -= danger * w.threat * 0.7;
       if (danger >= myLeader.hp) score -= w.lethalRisk * (1 + Math.min(1, (danger - myLeader.hp) / myLeader.hp));
       else score -= w.lethalRisk * 0.5 * Math.pow(danger / myLeader.hp, 3);
       if (steel > 0) {
         let guards = 0;
         for (const r of mine) if (!r.leader && B.gap[r.i * B.n + myLeader.i] <= 1) guards += 1;
-        score += Math.min(3, guards) * w.threat * 0.6 * plan.guard;
+        f.guard += Math.min(3, guards) * w.threat * 0.6;
       }
     }
 
@@ -447,30 +478,30 @@
       const j = foes.indexOf(target);
       let pressure = leaderDamage(mine, target, j, v.taken, (r) => !r.leader);
       const spells = mine.some((r) => B.gap[r.i * B.n + target.i] <= (r.u.move || 0) + 3) ? burn(me, manaNext(me)) : 0;
-      score += Math.min(pressure, target.hp + 4) * w.pressure * aggr;
-      if (pressure + spells >= target.hp) score += w.kill * aggr;
+      f.aggr += Math.min(pressure, target.hp + 4) * w.pressure;
+      if (pressure + spells >= target.hp) f.aggr += w.kill;
       const mineClock = killClock(mine, target, balance(army, foeArmy));
-      score += tuning.race * aggr * Math.exp(-(mineClock - 1) / 2.4);
-      for (const r of mine) if (!r.leader) score += Math.max(0, 14 - B.gap[r.i * B.n + target.i]) * w.advance * aggr;
+      f.aggr += tuning.race * Math.exp(-(mineClock - 1) / 2.4);
+      for (const r of mine) if (!r.leader) f.aggr += Math.max(0, 14 - B.gap[r.i * B.n + target.i]) * w.advance;
     }
     if (myLeader) {
       const foeClock = killClock(foes, myLeader, balance(foeArmy, army));
-      score -= tuning.race * plan.guard * Math.exp(-(foeClock - 1) / 2.4);
+      f.guard -= tuning.race * Math.exp(-(foeClock - 1) / 2.4);
     }
 
     // Mana Wells and the Heartland.
     let wells = [];
     try { wells = v061ManaWells(); } catch {}
-    const well = w.wells * 3 * plan.wells * ((s.turnNumber || 1) <= 10 ? 1.3 : 0.8);
+    const well = w.wells * 3 * ((s.turnNumber || 1) <= 10 ? 1.3 : 0.8);
     const all = [...mine, ...foes];
     for (const x of wells) {
       const i = cellOf(x.pos);
       if (i < 0) continue;
       const on = s.units.find((u) => u.alive && u.pos.q === x.pos.q && u.pos.r === x.pos.r);
-      if (on) { score += (on.owner === me ? 1.6 : isFoe(on.owner, me) ? -1 : 0.8) * well; continue; }
+      if (on) { f.wells += (on.owner === me ? 1.6 : isFoe(on.owner, me) ? -1 : 0.8) * well; continue; }
       let near = 99;
       for (const r of mine) if (!r.leader && r.i >= 0) near = Math.min(near, B.gap[r.i * B.n + i]);
-      if (near < 9) score += (1 - near / 9) * well * 1.2;
+      if (near < 9) f.wells += (1 - near / 9) * well * 1.2;
     }
     for (const r of all) if (distance(r.u.pos, { q: 0, r: 0 }) <= 2) score += (r.u.owner === me ? 1 : -1 / Math.max(1, seats.length)) * w.heart;
 
@@ -483,7 +514,8 @@
     let keep = player.manaCurrent || 0;
     try { const f = mpForecast(me); if (f) keep = f.kept; } catch {}
     score += keep * w.mana;
-    return score;
+    f.flat = score + f.aggr * late;
+    return f;
   }
 
   // ---- choices --------------------------------------------------------------------------------------
@@ -620,7 +652,7 @@
           list.sort((a, b) => b[0] - a[0]);
           const top = focus ? (t.id === focus ? 5 : 1) : 2;
           for (const [, c] of list.slice(0, top)) {
-            out.push({ id: `a:${u.id}:${c}:${t.id}`, uid: u.id, kind: "attack", foe: t.id, cost: cost(c), parts: [...pathTo(c), hitPart(u, B.cells[c], t)] });
+            out.push({ id: `a:${u.id}:${c}:${t.id}`, uid: u.id, kind: "attack", foe: t.id, rank: list[0][0] + (t.type === "Leader" ? 4 : 0), cost: cost(c), parts: [...pathTo(c), hitPart(u, B.cells[c], t)] });
           }
         }
       }
@@ -809,8 +841,12 @@
   }
 
   // A line of choices that wins this turn, or as the next one starts; [] if ending the turn now wins; or null. Reads and leaves `state` alone (it works on copies).
-  function findKill(node, me, w, deadline) {
+  // until: a time on the clock, or a function that says when to stop. cut tells whether it stopped before it had looked at everything.
+  let cut = false;
+  function findKill(node, me, w, until) {
     const hold = state;
+    const late = typeof until === "function" ? until : () => clock() > until;
+    cut = false;
     try {
       state = node;
       const target = state.units.filter((u) => u.alive && u.type === "Leader" && isFoe(u.owner, me)).sort((a, b) => a.health - b.health)[0];
@@ -821,15 +857,15 @@
       for (let depth = 0; depth < 12 && beam.length; depth++) {
         const next = [];
         for (const b of beam) {
-          if (clock() > deadline) return null;
+          if (late()) { cut = true; return null; }
           const info = choices(b.node, me, w, target.id);
           // Attacks on the Leader first, then what clears the way or adds damage.
           const order = (c) => (c.foe === target.id ? 0 : c.kind === "card" ? 1 : c.kind === "ability" ? 2 : 3);
           info.list.sort((x, y) => order(x) - order(y));
           let win = null;
           for (const c of info.list) {
-            if (win || clock() > deadline) break;
-            tryOut(b.node, c, info, me, target.id, () => !!win || clock() > deadline, (choice, after) => {
+            if (win || late()) break;
+            tryOut(b.node, c, info, me, target.id, () => !!win || late(), (choice, after) => {
               state = after;
               const line = [...b.line, choice];
               if (after.winner) { if (!isFoe(after.winner, me)) win = line; return; }
@@ -854,8 +890,9 @@
   }
 
   // Ends my turn on a copy: can they kill my Leader? true / false.
-  function theyKill(node, me, w, deadline) {
+  function theyKill(node, me, w, until) {
     const hold = state;
+    cut = false;
     try {
       trials += 1;
       state = fork(node);
@@ -868,8 +905,50 @@
       if (!isFoe(foe, me)) return false;
       const there = trim(state);
       clearUi();
-      return !!findKill(there, foe, w, deadline);
+      return !!findKill(there, foe, w, until);
     } finally { state = hold; }
+  }
+
+  // Your likely reply, played on a copy: the best attacks your Units on the board can make, one after another,
+  // judged from your side. Cards in your hand are left out. Then it is my move again: how do I stand?
+  function afterReply(node, me, w) {
+    const hold = state;
+    try {
+      trials += 1;
+      state = fork(node);
+      clearUi();
+      runStep({ t: "end" });
+      const foe = state.activePlayer;
+      if (!state.winner && isFoe(foe, me)) {
+        clearUi();
+        let at = trim(state), now = evaluate(foe, w, PLANS.siege);
+        for (let i = 0; i < tuning.replySteps; i++) {
+          const info = choices(at, foe, w, null);
+          const hits = info.list.filter((c) => c.kind === "attack").sort((a, b) => b.rank - a.rank).slice(0, tuning.replyTries);
+          let best = null;
+          for (const c of hits) {
+            const r = attempt(at, c, foe);
+            if (!r || !r.node) continue;
+            state = r.node;
+            const score = evaluate(foe, w, PLANS.siege);
+            if (score > now + 0.5 && (!best || score > best.score)) best = { node: r.node, score };
+          }
+          if (!best) break;
+          at = best.node;
+          now = best.score;
+          if (at.winner) break;
+        }
+        state = at;
+        if (!state.winner) {
+          trials += 1;
+          state = fork(at);
+          clearUi();
+          runStep({ t: "end" });
+        }
+      }
+      clearUi();
+      return evaluate(me, w, JUDGE_AFTER);
+    } catch { return null; } finally { state = hold; }
   }
 
   // ---- the turn ---------------------------------------------------------------------------------------
@@ -912,12 +991,16 @@
       clearUi();
       const mem = memory.get(me);
       const chosen = mem && mem.match === matchId() && mem.turn === `${state.turnNumber}:${me}` ? mem : choosePlan(me);
-      const plan = PLANS[chosen.plan];
-      Object.assign(report, { plan: chosen.plan, mineClock: chosen.mineClock, foeClock: chosen.foeClock });
+      // The plans compete once, for the first choice of the turn. The winner is kept for the rest of it.
+      const plans = chosen.settled ? [chosen.plan] : contenders(chosen);
+      Object.assign(report, { plan: chosen.plan, plans, mineClock: chosen.mineClock, foeClock: chosen.foeClock });
 
       const kill = findKill(root, me, w, clock() + budget * tuning.killShare);
       if (kill) { report.kill = true; return { choices: kill, kill: true, score: 1e6 }; } // no choices left: end the turn and it falls
-      return search(root, me, w, plan, budget, report, turn);
+      const best = search(root, me, w, plans, budget * (1 + 0.25 * (plans.length - 1)), report, turn);
+      chosen.plan = report.plan;
+      chosen.settled = true;
+      return best;
     });
 
     const ms = performance.now() - started;
@@ -937,20 +1020,27 @@
     return { steps, score: line.score, ms };
   }
 
-  function search(root, me, w, plan, budget, report, turn) {
+  // One search for all plans: every position is scored for each of them, and each keeps its own best lines going.
+  function search(root, me, w, plans, budget, report, turn) {
     const deadline = clock() + budget;
-    const score = (node, facts) => { state = node; return evaluate(me, w, plan, facts); };
-    const facts0 = {};
-    const endNow = { node: root, choices: [], cost: 0, facts: facts0, score: score(root, facts0) };
-    const leaves = [endNow];
+    const rate = (leaf) => {
+      state = leaf.node;
+      const f = features(me, w, leaf.facts);
+      leaf.lost = f.end < 0;
+      leaf.fair = scoreOf(f, JUDGE) - leaf.cost;
+      leaf.by = plans.map((p) => scoreOf(f, PLANS[p]) - leaf.cost);
+      leaf.gain = Math.max(...leaf.by.map((x, i) => x - (leaves.length ? endNow.by[i] : x)));
+      return leaf;
+    };
+    const leaves = [];
+    const endNow = rate({ node: root, choices: [], cost: 0, facts: {} });
+    leaves.push(endNow);
     const seen = new Set([keyOf(root)]);
     const add = (from, choice, after, into) => {
       const key = keyOf(after);
       if (seen.has(key)) return null;
       seen.add(key);
-      const facts = {};
-      const cost = from.cost + (choice.cost || 0);
-      const leaf = { node: after, choices: [...from.choices, choice], cost, facts, score: score(after, facts) - cost };
+      const leaf = rate({ node: after, choices: [...from.choices, choice], cost: from.cost + (choice.cost || 0), facts: {} });
       leaves.push(leaf);
       into.push(leaf);
       return leaf;
@@ -1003,35 +1093,68 @@
         });
       }
       if (depth === 0) {
-        firsts.sort((a, b) => b.score - a.score);
-        repeat = firsts.filter((l) => l.score > endNow.score - 6).slice(0, tuning.reuse).map((l) => l.choices[0]);
+        firsts.sort((a, b) => b.gain - a.gain);
+        repeat = firsts.filter((l) => l.gain > -6).slice(0, tuning.reuse).map((l) => l.choices[0]);
       }
       next.push(...ahead.filter((l) => l.choices.length === depth + 1));
-      next.sort((a, b) => b.score - a.score);
-      frontier = next.slice(0, tuning.beam);
+      // The best line of each plan, then the second best of each...: whoever comes first gets the most time.
+      const ranked = plans.map((p, i) => next.slice().sort((a, b) => b.by[i] - a.by[i]));
+      const keep = new Set();
+      for (let k = 0; k < tuning.beam; k++) ranked.forEach((list, i) => { if (list[k] && (i === 0 ? k < tuning.beam - (plans.length > 1 ? 1 : 0) : k < 2)) keep.add(list[k]); });
+      frontier = [...keep];
     }
 
-    // Your reply (always looked at: a pull or a push can bring a Leader that looks safe into reach). Drop lines after which you can kill my Leader, as long as another line is left.
-    leaves.sort((a, b) => b.score - a.score);
+    // Your reply. First the safety check, always made (a pull or a push can bring a Leader that looks safe into reach):
+    // a line after which you can kill my Leader is dropped as long as another is left. Then the best safe lines of each
+    // plan are played on into your best attacks, and the one that leaves me best off wins.
     const replyBy = Math.max(clock(), deadline) + budget * tuning.replyShare;
-    let best = null, checked = 0;
-    for (const l of leaves) {
-      if (l.score <= -1e5) break;
-      if (l.facts.health === undefined) { best = l; break; } // no Leader to lose (a Skirmish)
-      if (checked >= tuning.replyLines || clock() > replyBy) break;
+    let checked = 0;
+    const safe = (l) => {
+      if (l.dies !== undefined) return !l.dies;
+      if (l.facts.health === undefined) return !(l.dies = false); // no Leader to lose (a Skirmish)
       checked += 1;
-      const left = Math.max(1, (replyBy - clock()) / Math.max(1, Math.min(4, tuning.replyLines - checked + 1)));
-      l.dies = theyKill(l.node, me, w, clock() + left);
-      if (!l.dies) { best = l; break; }
+      const start = trials, sure = checked <= tuning.sureLines ? tuning.sureTrials : 0;
+      const by = clock() + Math.max(1, (replyBy - clock()) / Math.max(1, Math.min(4, tuning.replyLines - checked + 1)));
+      l.dies = theyKill(l.node, me, w, () => clock() > by && trials - start >= sure);
+      l.unsure = cut;
+      return !l.dies;
+    };
+    const more = () => checked < tuning.replyLines && (checked < tuning.sureLines || clock() <= replyBy);
+    const lines = leaves.filter((l) => !l.lost);
+    const finalists = [];
+    plans.forEach((p, i) => {
+      let got = 0;
+      for (const l of lines.slice().sort((a, b) => b.by[i] - a.by[i])) {
+        if (got >= tuning.finalists || (l.dies === undefined && !more())) break;
+        if (l !== endNow && l.by[i] <= endNow.by[i] + 0.25 && !endNow.dies) { if (got) break; continue; } // no better than ending the turn now
+        if (!safe(l)) continue;
+        got += 1;
+        if (!finalists.some((x) => x.l === l)) finalists.push({ l, i });
+      }
+    });
+    // Nothing safe among the best: look at the lines with the least damage in reach before giving up.
+    if (!finalists.length) {
+      const spare = (l) => (l.facts.danger ?? 0) - (l.facts.health ?? 99);
+      const calm = lines.filter((l) => !l.dies).sort((a, b) => spare(a) - spare(b) || b.by[0] - a.by[0]);
+      checked = 0;
+      const l = calm.slice(0, tuning.sureLines).find(safe) || calm.find((x) => x.dies === undefined) || lines[0] || endNow;
+      finalists.push({ l, i: 0 });
     }
-    // Every line checked loses the Leader: take the one that leaves the least damage in reach.
-    if (!best) {
-      const open = leaves.filter((l) => l.score > -1e5);
-      const calm = open.filter((l) => !l.dies).sort((a, b) => (a.facts.danger - a.facts.health) - (b.facts.danger - b.facts.health) || b.score - a.score)[0];
-      best = calm || open[0] || endNow;
+    if (finalists.length > 1) {
+      const after = finalists.map((x) => (tuning.look > 0 ? afterReply(x.l.node, me, w) : null));
+      const look = after.includes(null) ? 0 : tuning.look; // one reply couldn't be played out: compare them all without it
+      report.look = look;
+      finalists.forEach((x, k) => {
+        x.value = x.l.fair * (1 - look) + (look ? (after[k] - x.l.cost) * look : 0) + (x.i === 0 ? tuning.trust : 0);
+        if (x.l.unsure) x.value -= w.lethalRisk * 0.1 * Math.min(1, (x.l.facts.danger || 0) / Math.max(1, x.l.facts.health || 1));
+      });
+      finalists.sort((a, b) => b.value - a.value);
     }
-    Object.assign(report, { lines: leaves.length, depth, checked, score: Math.round(best.score * 10) / 10, endScore: Math.round(endNow.score * 10) / 10, first: best.choices[0]?.id, length: best.choices.length });
-    if (best !== endNow && !endNow.dies && best.score <= endNow.score + 0.25) return null;
+    const { l: best, i: won } = finalists[0];
+    best.score = best.by[won];
+    const r1 = (x) => Math.round(x * 10) / 10;
+    Object.assign(report, { plan: plans[won], lines: leaves.length, depth, checked, score: r1(best.score), endScore: r1(endNow.by[won]), first: best.choices[0]?.id, length: best.choices.length,
+      finalists: finalists.map((x) => ({ plan: plans[x.i], first: x.l.choices[0]?.id || "end", value: x.value === undefined ? null : r1(x.value) })) });
     return best;
   }
 
@@ -1044,6 +1167,7 @@
     evaluate: (seat, planName = "siege", facts) => sandbox(() => { board(true); state = rootCopy(); return evaluate(seat, weightsFor({ personality: "tactician" }), PLANS[planName], facts); }),
     findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : performance.now() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),
     choices: (seat, focus) => sandbox(() => { board(true); state = rootCopy(); const n = state; const info = choices(n, seat, weightsFor({ personality: "tactician" }), focus); return info.list.map((c) => ({ id: c.id, works: !!attempt(n, c, seat)?.node })); }),
+    afterReply: (seat) => sandbox(() => { board(true); state = rootCopy(); return afterReply(state, seat, weightsFor({ personality: "tactician" })); }),
     choosePlan: (seat) => sandbox(() => { board(true); state = rootCopy(); return choosePlan(seat); }),
     survey: (seat) => sandbox(() => { board(true); state = rootCopy(); const v = survey(seat); return { mine: v.mine.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.foes[j].u.id : null)).filter(Boolean) })), foes: v.foes.map((r) => ({ id: r.u.id, hits: r.hits.map((d, j) => (d ? v.mine[j].u.id : null)).filter(Boolean) })) }; })
   };
