@@ -52,6 +52,7 @@
     plans: 3,         // plans that compete at the start of a turn
     finalists: 2,     // lines of each plan that are played on into your reply
     deepen: 0,        // with time left, up to this many more lines are played on into your reply as well
+    turnCap: 0,       // a long turn thinks less about its later choices: once half of this many ms is spent it slows down, to a quarter each at this many (0: never)
     look: 0.5,        // how much the position after your reply counts against the one before it
     replyTries: 6,    // attacks tried for each step of your reply
     replySteps: 5,    // and how many of them you get to make
@@ -1376,6 +1377,7 @@
   // ---- the turn ---------------------------------------------------------------------------------------
 
   let queue = null; // { turn, seat, parts, whole }: the rest of what was decided
+  let spent = { turn: "", ms: 0 }; // how long I have thought about this turn so far
   let carried = null; // { turn, line }: the line found last time, tried first next time
   const turnId = () => `${matchId()}|${state.turnNumber}|${state.activePlayer}`;
 
@@ -1402,9 +1404,11 @@
     const w = weightsFor(cfg);
     trials = 0;
     const scale = P.budgetScale || 1;
-    const budget = (P.LEVELS[LEVEL].budgetMs || 600) * scale * tuning.think;
     const report = { seat: me, bot: LEVEL };
     const turn = turnId();
+    if (spent.turn !== turn) spent = { turn, ms: 0 };
+    const cap = tuning.turnCap * scale * tuning.think, begun = clock();
+    const budget = (P.LEVELS[LEVEL].budgetMs || 600) * scale * tuning.think * (cap ? Math.max(0.25, Math.min(1, 2 - 2 * spent.ms / cap)) : 1);
 
     const line = sandbox(() => quickly(() => {
       board(true);
@@ -1428,6 +1432,7 @@
     }));
 
     const ms = performance.now() - started;
+    spent.ms += clock() - begun;
     P.stats.decisions += 1;
     P.stats.trials += trials;
     P.stats.ms += ms;
@@ -1626,7 +1631,7 @@
   window.CornStrategist = {
     LEVEL, PLANS, tuning, memory,
     plan: strategistPlan,
-    reset() { queue = null; carried = null; memory.clear(); },
+    reset() { queue = null; carried = null; spent = { turn: "", ms: 0 }; memory.clear(); },
     // For tests: each reads a copy of the match and changes nothing.
     evaluate: (seat, planName = "siege", facts) => sandbox(() => { board(true); state = rootCopy(); return evaluate(seat, weightsFor({ personality: "tactician" }), PLANS[planName], facts); }),
     findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : performance.now() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),

@@ -299,3 +299,12 @@ test("draw: a card that draws next turn is worth casting when Mana is left, and 
     out.known = ["elphin_seedling_rite", "elphin_the_world_tree_awakens"].map((c) => !!CARD_DB[c]); return out`);
   assert.deepEqual(r.known, [true, true]); assert.ok(r.rite.log && !r.rite.held, JSON.stringify(r)); assert.ok(r.tree.log && !r.tree.held, JSON.stringify(r));
 });
+
+test("turnCap: long turns take less thought, short ones the same, and every turn still ends", () => {
+  const r = g.json(`T.start("elphin_oakheart", "daemon_karzul", "cap"); T.bots("strategist"); const t = CornStrategist.tuning, keep = t.turnCap, was = CornPlanner.trialsPerMs, out = { ended: true, long: 0, off: 0, on: 0, same: 0 };
+    const play = (cap, root) => { state = JSON.parse(root); clearSel(); CornStrategist.reset(); t.turnCap = cap; const n = CornPlanner.stats.trials, k = T.turn(); if (k >= 80) out.ended = false; return CornPlanner.stats.trials - n; };
+    CornPlanner.trialsPerMs = 0.1; let n = 0; while (state.turnNumber < 7 && !state.winner && n++ < 900) v058RunBotStep();
+    for (let k = 0; k < 6 && !state.winner; k++) { const root = JSON.stringify(state), on = play(2000, root), big = play(1e9, root), off = play(0, root); if (big === off) out.same++; if (off > 400) { out.long++; out.off += off; out.on += on; } }
+    t.turnCap = keep; CornPlanner.trialsPerMs = was; return out`);
+  assert.ok(r.ended, JSON.stringify(r)); assert.equal(r.same, 6, JSON.stringify(r)); assert.ok(r.long > 0 && r.on < r.off * 0.85, JSON.stringify(r));
+});
