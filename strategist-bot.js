@@ -378,7 +378,12 @@
             if (!tiles) { const r = reach(a.u, move, taken, ground); tiles = r.list.slice(); if (a.strikes > 1) spent = r.cost.slice(0, B.n); }
             for (const c of tiles) if (B.gap[c * B.n + t.i] <= far) { ok = true; if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c]; }
           }
-          if (ok) a.hits[j] = (hit(a.atk - (still ? 0 : a.off), t.guard) + t.fused) * (a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.pace - walked)) : 1);
+          if (!ok) continue;
+          let times = a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.pace - walked)) : 1;
+          if (times > 1 && tuning.sight && t.atk > 0 && !t.stun) { // each strike it isn't dead from is answered: no more of them than it lives through
+            if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, a.guard)));
+          }
+          a.hits[j] = (hit(a.atk - (still ? 0 : a.off), t.guard) + t.fused) * times;
         }
       }
     };

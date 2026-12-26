@@ -35,7 +35,7 @@ g.run(`render = renderBoard = renderHand = function () {}; CornPlanner.trialsPer
           let most = 0;
           for (const c of from[t].slice(0, 2)) {
             state = JSON.parse(root); const m = me(), foe = state.units.find((x) => x.id === t); if (!foe) continue;
-            m.pos = { ...c.pos }; m.remainingAP = c.ap; m.health = 99; m.maxHealth = 99; foe.health = foe.maxHealth = 99;
+            m.pos = { ...c.pos }; m.remainingAP = c.ap; foe.health = foe.maxHealth = 99;
             for (let k = 0; k < 4; k++) { const mm = me(); clearSel(); if (!mm?.alive || mm.remainingAP < 1) break; try { selectUnit(id); if (!(legalCache?.attacks || []).some((x) => x.id === t)) break; onHexClick({ ...state.units.find((x) => x.id === t).pos }); } catch { break; } }
             most = Math.max(most, 99 - (state.units.find((x) => x.id === t)?.health ?? 99));
           }
