@@ -12,10 +12,10 @@ function game(opts) {
     v058BotSeats = () => ["P1", "P2"]; V058_PLAYTEST_BOT.delayMs = 1e9;
     window.BOTS = window.CornStrategist ? { strategist: CornStrategist } : {};
     window.T = {
-      start(l1, l2, seed = "bot-test", preset = "balanced") {
+      start(l1, l2, seed = "bot-test", preset = "balanced", more = null) {
         const F = (l) => LEADER_DB[l].faction;
         startConfiguredMatch({ version: "v0.66", createdAt: "test-" + seed, p1Faction: F(l1), p1Leader: l1, p2Faction: F(l2), p2Leader: l2, terrainPreset: preset, terrainSeed: seed,
-          includeFlood: false, startingHandSize: 5, startingMana: 3, devTerrain: false, opponentMode: "bot", botControls: "P1,P2", p1Deck: "leader_" + l1, p2Deck: "leader_" + l2, newTiles: false, heartland: true });
+          includeFlood: false, startingHandSize: 5, startingMana: 3, devTerrain: false, opponentMode: "bot", botControls: "P1,P2", p1Deck: "leader_" + l1, p2Deck: "leader_" + l2, newTiles: false, heartland: true, ...(more || {}) });
         for (const bot of Object.values(window.BOTS)) bot.reset();
       },
       bots(a, b) { CornPlanner.seatOverride = { P1: { level: a, personality: "tactician" }, P2: { level: b || a, personality: "tactician" } }; },
