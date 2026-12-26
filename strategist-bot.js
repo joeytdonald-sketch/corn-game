@@ -59,6 +59,8 @@
     exposure: 0.8,    // how much of a Unit that can be killed next turn is counted as lost
     menace: 0.3,      // how much of a kill threatened for next turn is counted as won
     race: 70,         // worth of being one turn from killing the Leader
+    press: 1,         // how hard it goes for the Leader once its army is the bigger one
+    stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
   const PLANS = {
@@ -487,9 +489,19 @@
   // Higher is better for `me`. Reads `state`. A plan only changes five weights, so one look at a position
   // (features) gives its score under every plan (scoreOf). facts (optional) gets the danger to my Leader.
   const evaluate = (me, w, plan, facts) => scoreOf(features(me, w, facts), plan);
-  const scoreOf = (f, plan) => f.end || (plan.mind && f.mind !== undefined) ? f.end || f.mind : f.flat + f.aggr * plan.aggr + f.guard * plan.guard + f.exposure * plan.exposure + f.wells * plan.wells + f.myLeader * plan.myLeader;
+  const scoreOf = (f, plan) => f.end || (plan.mind && f.mind !== undefined) ? f.end || f.mind + f.push : f.flat + f.aggr * plan.aggr + f.guard * plan.guard + f.exposure * plan.exposure + f.wells * plan.wells + f.myLeader * plan.myLeader;
+  // Only bringing the Leader down wins. A bigger army is worth nothing until it does, so the further ahead the army is,
+  // the more it counts to be close to the Leader, to threaten it, and to need fewer turns to finish it. (In games that
+  // ended without a kill, one side nearly always had far more Units, and kept them out of reach.)
+  function pushOf(v) {
+    if (!v.foeLeader || !tuning.press) return 0;
+    const edge = Math.max(tuning.stir, Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1));
+    let near = 0, n = 0;
+    for (const r of v.mine) if (!r.leader && r.i >= 0) { near += Math.max(0, 1 - B.gap[r.i * B.n + v.foeLeader.i] / 14); n += 1; }
+    return tuning.press * edge * (0.8 * Math.exp(-(v.mineClock - 1) / 3.5) + 0.6 * Math.min(1, v.pressure / v.foeLeader.hp) + (n ? 0.6 * near / n : 0));
+  }
   // What lines are compared by: experience if there is any, else (or mixed with) the hand-made score.
-  const judge = (f, plan) => (f.end || f.mind === undefined ? scoreOf(f, plan) : f.mind * tuning.mind + scoreOf(f, plan) * (1 - tuning.mind));
+  const judge = (f, plan) => (f.end ? f.end : f.push + (f.mind === undefined ? scoreOf(f, plan) : f.mind * tuning.mind + scoreOf(f, plan) * (1 - tuning.mind)));
   function features(me, w, facts) {
     const s = state;
     if (s.winner) return { end: !isFoe(s.winner, me) ? 1e6 : -1e6 };
@@ -581,6 +593,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
+    f.push = pushOf(v) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 

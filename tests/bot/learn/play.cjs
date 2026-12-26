@@ -8,6 +8,9 @@ const fs = require("fs");
 const { game, load, record } = require("../scene.cjs");
 const [out, games, first, think, spec] = [process.argv[2], Number(process.argv[3] || 10), Number(process.argv[4] || 0), Number(process.argv[5] || 0.25), process.argv[6] || "strategist"];
 const F = ["daemon_karzul", "daemon_malgrith", "elphin_nyxa", "elphin_oakheart", "humanum_darius", "humanum_seraphine", "nereid_leader", "nereid_ondine", "sylph_voltaris", "sylph_zephyra", "dune_sehkara", "dune_yusef"];
+// How strong each Leader is in the bot's hands (log odds, from the first 635 games). When one Leader wins whatever happens
+// there is little to learn, so most games are between Leaders that are closer than that.
+const STRONG = { sylph_zephyra: 1.7, sylph_voltaris: 1.35, elphin_nyxa: 0.9, humanum_seraphine: 0.63, daemon_karzul: 0.45, daemon_malgrith: -0.2, elphin_oakheart: -0.58, dune_yusef: -0.59, humanum_darius: -0.65, nereid_ondine: -0.88, nereid_leader: -1.58, dune_sehkara: -2.2 };
 const g = game();
 const level = load(g, spec);
 record(g);
@@ -21,7 +24,8 @@ for (let n = first; n < first + games; n++) {
   const rnd = () => (x = (x * 1103515245 + 12345) % 2147483648) / 2147483648;
   for (let i = 0; i < 5; i++) rnd();
   const pick = (a) => a[Math.floor(rnd() * a.length)];
-  const l1 = pick(F), l2 = pick(F.filter((l) => l.split("_")[0] !== l1.split("_")[0]));
+  let l1, l2;
+  do { l1 = pick(F); l2 = pick(F.filter((l) => l.split("_")[0] !== l1.split("_")[0])); } while (Math.abs(STRONG[l1] - STRONG[l2]) > 1.3 && rnd() < 0.75);
   const taste = () => Object.fromEntries(["myLeader", "enemyLeader", "material", "threat", "lethalRisk", "pressure", "advance", "wells", "heart", "hand", "mana", "kill", "trade"].map((k) => [k, Math.exp((rnd() + rnd() + rnd() - 1.5) * 0.7)]));
   g.ctx.Q = { level, l1, l2, seed: "learn-" + n, preset: pick(["balanced", "balanced", "watery", "forested", "rugged"]), taste: { P1: taste(), P2: taste() } };
   const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset); SEEN = [];

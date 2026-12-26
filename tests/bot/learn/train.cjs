@@ -25,6 +25,10 @@ let r0 = 12345;
 const rnd = () => (r0 = (r0 * 1103515245 + 12345) % 2147483648) / 2147483648;
 
 const at = (n) => SENSES.indexOf(n);
+// What a game was worth, seen from a turn in it. Only a Leader kill counts, and a kill soon is worth more than one far
+// off, so that it learns to finish. A game without a kill is a bad result for both, not half a win.
+const SOON = 0.97, NO_KILL = 0.25;
+const worth = (g, seat, turn) => (g.won ? 0.5 + (g.won === seat ? 0.5 : -0.5) * SOON ** Math.max(0, g.rounds - turn) : NO_KILL);
 // One example per turn end, seen by the side that just played.
 const rows = [];
 games.forEach((g, gi) => {
@@ -33,7 +37,7 @@ games.forEach((g, gi) => {
     for (const who of ["my ", "your "]) if (!(x[at(who + "danger")] > 0)) x[at(who + "guards")] = 0; // the first games counted guards of a Leader nobody threatened
     x.push(hand / 100); // the hand-made score is one of the inputs: the rest is learned as corrections to it
     rows.push({ g: gi, test: slot < 0.2, stop: slot >= 0.2 && slot < 0.32, turn, hand, x, me: LEAD.indexOf(seat === 1 ? g.l1 : g.l2), you: LEAD.indexOf(seat === 1 ? g.l2 : g.l1),
-      z: g.won === 0 ? 0.5 : g.won === seat ? 1 : 0, k: (g.won === 0 ? 0.5 : 1) / Math.sqrt(g.seen.length / 30) });
+      z: worth(g, seat, turn), k: 1 / Math.sqrt(g.seen.length / 30) });
   }
 });
 const N = SENSES.length + 1, train = rows.filter((r) => !r.test && !r.stop), test = rows.filter((r) => r.test), inner = rows.filter((r) => r.stop); // inner decides when to stop
@@ -47,7 +51,7 @@ const phase = (turn) => Math.min(1, turn / 24);
 // Every number twice, weighted for early and for late in the match, so its worth can change.
 for (const r of rows) { const p = phase(r.turn), v = (r.v = new Float64Array(N * 2)); for (let i = 0; i < N; i++) { const y = (r.x[i] - mean[i]) / sd[i]; v[i] = y * (1 - p); v[N + i] = y * p; } }
 const sig = (u) => 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, u))));
-const loss = (list, f) => { let s = 0, k = 0, ok = 0; for (const r of list) { const p = Math.min(0.999, Math.max(0.001, sig(f(r)))); s -= r.k * (r.z * Math.log(p) + (1 - r.z) * Math.log(1 - p)); k += r.k; ok += r.k * (r.z === 0.5 ? 0.5 : (p > 0.5) === (r.z === 1) ? 1 : 0); } return [s / k, ok / k]; };
+const loss = (list, f) => { let s = 0, k = 0, ok = 0, all = 0; for (const r of list) { const p = Math.min(0.999, Math.max(0.001, sig(f(r)))); s -= r.k * (r.z * Math.log(p) + (1 - r.z) * Math.log(1 - p)); k += r.k; if (games[r.g].won) { ok += r.k * ((p > 0.5) === (r.z > 0.5) ? 1 : 0); all += r.k; } } return [s / k, ok / all]; };
 
 // Weights: the senses early (N) and late (N), one constant, and how strong each Leader is, early and late, as mine
 // and as yours. The Leaders' part is only there so that the rest doesn't have to explain it; the bot doesn't use it.
