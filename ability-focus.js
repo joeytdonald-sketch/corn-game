@@ -16,7 +16,9 @@
     raise_armoury_v196: "Raise the Armoury",
     castellan_v197: "Terraform or Level",
     castellan_choice_v197: "Terraform or Level",
-    hero_blessing_v197: "Hero's Blessing"
+    hero_blessing_v197: "Hero's Blessing",
+    breath_v198: "Breath",
+    breath_sure_v198: "Breath"
   };
   let lastMessage = "";
   let aimMode = null;

@@ -38,10 +38,13 @@ if (trial) {
   console.log(g.json(`const d = DECK_DB[DECKTRIAL.id], list = d.cardIds.slice(), was = list.length; for (const [way, id, n] of DECKTRIAL.moves) { if (!CARD_DB[id]) throw new Error("no card " + id); for (let k = 0; k < n; k++) { if (way === "+") list.push(id); else { const at = list.indexOf(id); if (at < 0) throw new Error("not in the deck: " + id); list.splice(at, 1); } } }
     const most = Math.max(...list.map((id) => list.filter((x) => x === id).length)); if (list.length !== was || most > 2) throw new Error("not a legal deck: " + list.length + " cards, " + most + " copies"); d.cardIds = list; return "deck of " + list.length`));
 }
+// FOCUS=leader plays only that Leader, against every other faction's Leaders, from both seats.
+const focus = process.env.FOCUS;
+if (focus) list.splice(0, list.length, ...LEADERS.filter((l) => l.split("_")[0] !== focus.split("_")[0]).map((l) => [focus, l]));
 for (let i = first; i < first + pairs; i++) {
   const [x, y] = swap ? [swap[1 + (i % 2)], foes[(i >> 2) % foes.length]] : trial ? [trial[1], rivals[i % rivals.length]] : list[i % list.length], deck = swap ? swap[1 + ((i >> 1) % 2)] : x;
   for (const flip of [false, true]) {
-    const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b }, [l1, l2] = (swap || trial) && flip ? [y, x] : [x, y];
+    const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b }, [l1, l2] = (swap || trial || focus) && flip ? [y, x] : [x, y];
     g.ctx.Q = { l1, l2, seats, cap, seed: swap ? "swap-" + (i >> 2) : trial ? "swap-" + i : "games-" + i, preset: PRESETS[(swap ? i >> 2 : i) % 4], deck: swap ? { [l1 === x ? "p1Deck" : "p2Deck"]: "leader_" + deck } : null };
     const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset, Q.deck); T.bots(Q.seats.P1, Q.seats.P2); window.SEEN = []; watchStart(); usageStart(); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
       while (!state.winner && state.turnNumber <= Q.cap && steps < 8000) { watchTurn(); usageTurn(); const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }

@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.197.0";
+  const VERSION = "0.198.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -156,6 +156,7 @@
     const got = list.filter((u) => u.alive && plateOf(u) < tuning.cap);
     for (const u of got) setPlate(u, plateOf(u) + n);
     if (got.length) log(`${why}: Plate (${n}) for ${names(got)}.`);
+    window.CornDwarfDragons?.plated(got); // v0.198: it wakes them
   }
   // Losing Plate. At 0 it is broken, and Motsognir's Units feel lighter for it.
   function losePlate(u, n) {
@@ -474,5 +475,5 @@
     .vp-f-dwarves { --vp-faction: #d8925c; }`;
   document.head.appendChild(style);
 
-  window.CornDwarves = { version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, gloryOf, setPlate, rePlate, losePlate, remember, raiseBlocker, raiseArmoury, wronged };
+  window.CornDwarves = { version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, gloryOf, setPlate, addPlate, rePlate, losePlate, remember, raiseBlocker, raiseArmoury, wronged };
 })();

@@ -161,7 +161,13 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Forged Glory | Leader | Your Units add their Plate to their Attack (a Unit with 0 Attack stays at 0). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Unburdened | Leader | When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Raise the Armoury | Leader | Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
-| Bequest (X) | Death | When it dies, your Unit nearest to it gains +X Attack and +X Health. | Dwarves | 2 |  | Old Campaigner; Shield-Sister of the Long Table | 1 | New | v0.197 |
+| Bequest (X) | Death | When it dies, your Unit nearest to it gains +X Attack and +X Health. | Dwarves | 3 |  | Old Campaigner; Shield-Sister of the Long Table; Debt-Bearer | 1 | New | v0.197 |
+| Slumber (X) | Status | Asleep for its first X turns: can't move or attack. Counts down at the start of its owner's turn. | Dwarves, Titans | 4 |  | Cellar Drake; The Bellmouth | 1, 2, 3 | OK | Shown on the board since v0.198 |
+| Dragon | Type | May also be played on an empty Mountain next to your Unit; walks on Mountains, not on Watchtowers. Asleep it doesn't strike back; given Plate, or when another of your Units dies within 2, it wakes a turn sooner (each once a turn). Can't wear Skidbladnir. | Dwarves | 4 |  | Cellar Drake; The One We Dug Around | 1 | New | v0.198 |
+| Breath (X) | Combat | 1 AP, instead of attacking: X damage to each enemy on the 3 tiles in front of it, no strike back. Not on the turn it was played. | Dwarves | 2 |  | The Bellmouth; The One We Dug Around | 3, 4 | New | v0.198 |
+| Waking (X) | Trigger | When it wakes: X damage to each enemy next to it. | Dwarves | 1 |  | Sleeper Under the Ninth Stair | 3 | New | v0.198 |
+| Vigil | Card draw | At the start of your turn, draw 1 if one of your Dragons sleeps next to it. | Dwarves | 1 |  | Keeper of the Long Sleep | 1 | New | v0.198 |
+| Debt | Death | When it dies, your sleeping Dragons within 2 wake. | Dwarves | 1 |  | Debt-Bearer | 1 | New | v0.198 |
 | Double Strike | Combat | Each attack hits twice. The enemy strikes back once, after the second hit. | Dwarves | 0 | Skidbladnir (his wearer) |  | 1 | New | v0.197 |
 | Mountain Hold | Leader | Your Units (and she) can walk onto Mountains for 1 AP; your Units have +2/+2 while on one. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
 | Terraform / Level | Leader | Once a turn, 1 AP, within 3 of her or of a Watchtower her side holds: raise a Watchtower (Mountain, anyone climbs for 1 AP, +3 Range), or flatten a tile for 3 damage to each enemy on it or next to it. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |

@@ -1,5 +1,8 @@
 # Faction ideas (backlog)
 
+Update 2026-12-27: the user wants Undead, Frost and Beasts inside the factions we have, each as a Leader and a pack of cards
+(`docs/future_leaders.md`). Dwarves and Sand are built.
+
 Pitched 2026-12-22. Liked by the user; none approved to build yet. Each faction
 owns a terrain or theme, like the five in the game (Humanum: formations and
 Shields; Nereids: Water and Flood; Elphin: Forest and Poison; Daemons: fire and

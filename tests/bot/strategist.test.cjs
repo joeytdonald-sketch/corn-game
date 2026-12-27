@@ -365,3 +365,19 @@ test("dwarf leaders: Magda levels a tile between two weak Units, Skidbladnir is 
     CornPlanner.trialsPerMs = was; return out`);
   assert.deepEqual(r, { level: true, worn: true, winner: "P1" }, JSON.stringify(r));
 });
+
+test("dragons: the bot breathes on two weak Units at once, plays a Dragon and lets it sleep, and spends Plate on waking one", () => {
+  const r = g.json(`const out = {}, was = CornPlanner.trialsPerMs; CornPlanner.trialsPerMs = 0.3;
+    T.open("dwarf_motsognir", "humanum_darius"); state.activePlayer = "P1"; T.leader("P1").pos = { q: -4, r: 0 }; T.leader("P2").pos = { q: 4, r: 0 };
+    const d = T.put("P1", 0, 0, { attack: 3, health: 7, move: 2 }); d.keywords = { Dragon: 1, Breath: 3 };
+    const near = CornDwarfDragons.breathTiles(d, 0), a = T.put("P2", near[0].q, near[0].r, { health: 3 }), b = T.put("P2", near[1].q, near[1].r, { health: 3 });
+    a.health = b.health = 3; T.bots("strategist"); T.turn(); out.breath = [a.alive, b.alive];
+    T.open("dwarf_motsognir", "humanum_darius"); state.activePlayer = "P1"; state.players.P1.hand = ["dwarf_the_bellmouth"]; state.players.P1.manaCurrent = 5;
+    T.bots("strategist"); T.turn(); const bell = state.units.find((u) => u.name === "The Bellmouth"); out.played = !!bell && CornDwarfDragons.asleep(bell);
+    T.open("dwarf_motsognir", "humanum_darius"); state.activePlayer = "P1"; T.leader("P1").pos = { q: -4, r: 0 }; T.leader("P2").pos = { q: 4, r: 0 };
+    const z = makeUnitFromCard(CARD_DB.dwarf_the_bellmouth, "P1", { q: -1, r: 0 }); state.units.push(z); z.statuses.Slumber.value = 2;
+    T.put("P1", -3, 1, { attack: 1, health: 2 }); state.players.P1.hand = ["dwarf_quick_rivets"]; state.players.P1.manaCurrent = 1;
+    T.bots("strategist"); T.turn(); out.woken = z.statuses.Slumber?.value ?? -1;
+    CornPlanner.trialsPerMs = was; return out`);
+  assert.deepEqual(r, { breath: [false, false], played: true, woken: 1 }, JSON.stringify(r));
+});

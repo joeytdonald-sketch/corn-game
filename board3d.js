@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.197.0";
+  const VERSION = "0.198.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1457,8 +1457,8 @@
     return fig;
   }
   function drawPlate(fig, u) {
-    const atk = (() => { try { return attackValue(u); } catch { return u.attack ?? 0; } })(), worn = u.wornV197 ? Math.max(0, u.wornV197.hp) : null;
-    const sig = `${atk}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}|${worn}`;
+    const atk = (() => { try { return attackValue(u); } catch { return u.attack ?? 0; } })(), worn = u.wornV197 ? Math.max(0, u.wornV197.hp) : null, sleep = u.statuses?.Slumber ? (Number(u.statuses.Slumber.value) || 0) + 1 : 0; // v0.198: turns until it wakes
+    const sig = `${atk}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}|${worn}|${sleep}`;
     if (fig.plateSig === sig) return;
     fig.plateSig = sig;
     const c = document.createElement("canvas"); c.width = 192; c.height = 96;
@@ -1471,7 +1471,7 @@
     const hurt = u.health < u.maxHealth;
     if (worn != null) { pill(38, "#d1802a", String(atk)); pill(96, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); pill(154, "#8a5a34", String(worn)); } // Attack, his Health, his wearer's
     else if (fig.kind === "banner" || u.type === "Leader") pill(96, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health)));
-    else { pill(54, "#d1802a", String(atk)); pill(138, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); }
+    else { if (sleep) pill(96, "#3a5796", `z${sleep}`); pill(54, "#d1802a", String(atk)); pill(138, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); }
     const sh = shieldOf(u);
     if (sh) { x.fillStyle = "#3d7fd0"; x.fillRect(80, 2, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(sh), 96, 15); }
     const pl = u.keywords?.Plate || 0; // v0.196: a Dwarf's Plate, in copper

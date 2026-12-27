@@ -176,7 +176,7 @@
   const towerSpots = (lead) => inReach(lead).filter((h) => {
     if (isTower(h) || wet(h) || wellAt(h) || builtOn(h) || inZone(h)) return false;
     const on = state.units.find((u) => u.alive && sameHex(u.pos, h));
-    return !on || on.owner === lead.owner;
+    return !on || (on.owner === lead.owner && !on.keywords?.Dragon); // v0.198: no Watchtower carries a Dragon
   });
   const levelSpots = (lead) => inReach(lead).filter((h) => !sameHex(h, lead.pos));
   const levelHits = (h, owner) => foesOf(owner).filter((u) => distance(u.pos, h) <= 1);
@@ -370,7 +370,7 @@
     const unit = takeOff(lead);
     if (fight) fight.fell.push(unit);
     log(`${unit.name} falls wearing ${called(lead)}.`);
-    const next = nearestTo(unit.pos, state.units.filter((u) => u.alive && u !== unit && u.type === "Unit" && u.owner === lead.owner && u.health > 0));
+    const next = nearestTo(unit.pos, state.units.filter((u) => u.alive && u !== unit && u.type === "Unit" && u.owner === lead.owner && u.health > 0 && !u.keywords?.Dragon));
     if (next) { wear(lead, next); log(`${called(lead)} passes to ${next.name}.`); }
     else log(`${called(lead)} lies where ${unit.name} fell: nobody is left to carry him.`);
     addLegend(lead, 1, `${unit.name}'s death is worth a verse`);
@@ -556,7 +556,7 @@
 
   // ---- the two buttons -----------------------------------------------------------------------------------------------------------------------------
   const WEAR_MODE = "hero_blessing_v197";
-  const wearers = (owner) => state.units.filter((u) => u.alive && u.owner === owner && u.type === "Unit" && u.health > 0);
+  const wearers = (owner) => state.units.filter((u) => u.alive && u.owner === owner && u.type === "Unit" && u.health > 0 && !u.keywords?.Dragon); // v0.198: no Dragon wears him
   function wearBlocker(unit) {
     if (!unit?.alive || unit.owner !== state.activePlayer || !unit.keywords?.HeroBlessing) return "no";
     if (isSilenced(unit)) return `${unit.name} is Silenced.`;
@@ -731,6 +731,7 @@
       const mine = mineOf(owner).filter((u) => u.type === "Unit" || u.wornV197);
       for (const u of mine) D.setPlate(u, D.plateOf(u) + (terrainAt(u.pos) === Terrain.MOUNTAIN ? effect.bonus : amount));
       log(`${card.name}: ${plural(mine.length, "Unit")} gain${mine.length === 1 ? "s" : ""} Plate.`);
+      window.CornDwarfDragons?.plated(mine);
     } else if (kind === "dwarf_collapse") {
       const foes = foesOf(owner), falls = allCells().filter((h) => terrainAt(h) === Terrain.MOUNTAIN && foes.some((f) => distance(f.pos, h) <= 1));
       const count = new Map(foes.map((f) => [f, falls.filter((h) => distance(f.pos, h) <= 1).length]));
@@ -786,7 +787,7 @@
   document.head.appendChild(style);
 
   window.CornDwarfLeaders = {
-    version: "0.197.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
+    version: "0.198.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
     isTower, climbs, onPeak, settleGround, towerSpots, levelSpots, levelHits, raiseTower, level, buildBlocker, build,
     wear, takeOff, bless, wearBlocker, movedOn, wearerOf, reconcile, legendOf, addLegend
   };

@@ -2438,6 +2438,103 @@
     s.health = 2; g.ok(!W.v065CombatForecast(foe, s).targetDies || W.v065CombatForecast(foe, s).damage >= 4, "with 2 Health he falls to 4 or more, not to 3");
   });
 
+  // ---- v0.198: the dragons under the mountain ------------------------------------------------------------------------------
+  const DR = () => W.CornDwarfDragons;
+  const drake = (o = {}) => { const { value = 1, keywords = {}, ...more } = o; const u = unit("P1", C, { attack: 4, health: 9, ...more, keywords: { Dragon: 1, Slumber: 1, ...keywords } }); u.statuses.Slumber = { name: "Slumber", value, duration: null }; return u; };
+
+  test("Dwarves", "A Dragon is played asleep, in the zone or on a Mountain beside one of your Units, and sleeps through X of your turns", (g) => {
+    const state = scene(), p = state.players.P1;
+    plainLead(state);
+    state.terrain["1,0"] = "Mountain"; state.terrain["3,0"] = "Mountain";
+    p.manaCurrent = 9; p.hand = ["dwarf_cellar_drake", "dwarf_iron_ram"];
+    const at = (id, q, r) => W.legalSpawns(id, "P1").some((h) => h.q === q && h.r === r);
+    g.ok(!at("dwarf_cellar_drake", 1, 0), "no Unit beside that Mountain yet");
+    unit("P1", C, { move: 2 });
+    g.ok(at("dwarf_cellar_drake", 1, 0), "beside a Unit it can"); g.ok(!at("dwarf_cellar_drake", 3, 0), "not on one further off"); g.ok(!at("dwarf_iron_ram", 1, 0), "an ordinary Unit can't");
+    g.ok(W.legalSpawns("dwarf_cellar_drake", "P1").length > 1, "and its own zone, like any Unit");
+    W.playUnitCardAt(0, { q: 1, r: 0 });
+    const d = state.units.find((u) => u.cardId === "dwarf_cellar_drake" || u.name === "Cellar Drake");
+    g.ok(d && DR().asleep(d), "asleep on the Mountain"); g.eq(d.statuses.Slumber.value, 1, "Slumber (1)");
+    const next = () => { state.activePlayer = "P1"; state.turnNumber += 1; W.startTurn("P1"); };
+    next(); g.ok(DR().asleep(d) && !!W.canActWith(d), "it sleeps through the next turn");
+    next(); g.ok(!DR().asleep(d) && !W.canActWith(d), "and wakes at the one after"); g.ok(d.remainingAP > 0, "with AP to use");
+    g.eq(W.movementCost(d, { q: 3, r: 0 }), 1, "it walks on Mountains"); state.towersV197 = { "3,0": 1 }; g.eq(W.movementCost(d, { q: 3, r: 0 }), Infinity, "but climbs no Watchtower"); delete state.towersV197;
+  });
+
+  test("Dwarves", "Plate and a death nearby each wake a Dragon a turn sooner, once a turn; Motsognir's Forge-Aura doesn't", (g) => {
+    const state = scene();
+    leadWith(state, MOTSOGNIR).pos = { q: -3, r: 0 };
+    const d = drake({ value: 3 });
+    const v = () => (d.statuses.Slumber ? d.statuses.Slumber.value : "awake");
+    W.CornDwarves.rePlate("P1"); g.eq(plate(d), 1, "the Forge-Aura gives Plate"); g.eq(v(), 3, "and lets it sleep");
+    cast("dwarf_plate", d, { amount: 2 }); g.eq(v(), 2, "Plate from a Spell"); cast("dwarf_plate", d, { amount: 1 }); g.eq(v(), 2, "once a turn");
+    unit("P1", { q: 2, r: 0 }, { health: 0 }); W.cleanupDead(); g.eq(v(), 1, "a Unit of its side died 2 away");
+    unit("P1", { q: 0, r: 1 }, { health: 0 }); W.cleanupDead(); g.eq(v(), 1, "once a turn");
+    state.turnNumber += 1;
+    unit("P1", { q: 3, r: 0 }, { health: 0 }); unit("P2", { q: 1, r: 0 }, { health: 0 }); W.cleanupDead(); g.eq(v(), 1, "3 away is too far, and enemies don't count");
+    W.equipArtifact(W.CARD_DB.dwarf_kings_coat, d); g.eq(v(), 0, "a coat of Plate counts");
+    unit("P1", { q: 0, r: 1 }, { health: 0 }); W.cleanupDead(); g.eq(v(), "awake", "one more and it is up at once");
+  });
+
+  test("Dwarves", "Asleep, a Dragon doesn't strike back, and the forecast says so", (g) => {
+    const state = scene();
+    plainLead(state);
+    const d = drake(), foe = unit("P2", { q: 1, r: 0 }, { attack: 3, health: 9 });
+    state.activePlayer = "P2"; foe.remainingAP = 2;
+    g.eq(W.v065CombatForecast(foe, d).attackerDamageTaken, 0, "forecast: nothing back");
+    W.attackUnit(foe, d); g.eq(foe.health, 9, "nothing back"); g.eq(d.health, 6, "it was hit"); g.ok(DR().asleep(d), "and slept on");
+    delete d.statuses.Slumber; foe.attacksMade = 0; foe.remainingAP = 2;
+    g.eq(W.v065CombatForecast(foe, d).attackerDamageTaken, 4, "forecast: awake it does");
+    W.attackUnit(foe, d); g.eq(foe.health, 5, "4 back");
+  });
+
+  test("Dwarves", "Waking hits each enemy beside it, once; Debt-Bearer's death and Bang the Pots wake at once", (g) => {
+    const state = scene();
+    plainLead(state);
+    const d = drake({ value: 3, keywords: { Waking: 3 } }), near = unit("P2", { q: 1, r: 0 }, { health: 9 }), far = unit("P2", { q: 2, r: 0 }, { health: 9 });
+    unit("P1", { q: 0, r: 2 }, { health: 0, keywords: { Debt: 1 } }); W.cleanupDead();
+    g.ok(!DR().asleep(d), "the debt is paid"); g.eq(near.health, 6, "3 to the one beside it"); g.eq(far.health, 9, "none further off");
+    d.statuses.Slumber = { name: "Slumber", value: 0, duration: null };
+    const deck = state.players.P1.deck = ["dwarf_cog_hound", "dwarf_cog_hound"], hand = state.players.P1.hand.length;
+    cast("dragon_pots", d, { amount: 2, draw: 1 });
+    g.ok(!DR().asleep(d), "Bang the Pots"); g.eq(plate(d), 2, "Plate (2)"); g.eq(state.players.P1.hand.length, hand + 1, "draw 1"); g.eq(near.health, 6, "Waking happens once");
+    const e = unit("P1", { q: 0, r: -2 }, { keywords: { Dragon: 1, Waking: 3 } }), by = unit("P2", { q: 1, r: -3 }, { health: 9 });
+    e.statuses.Slumber = { name: "Slumber", value: 0, duration: null };
+    W.startTurn("P1"); g.ok(!DR().asleep(e), "waking by itself"); g.eq(by.health, 6, "hits as well");
+  });
+
+  test("Dwarves", "Breath: 3 tiles in front, for the attack and 1 AP, nothing back; two clicks, and a new direction only asks again", (g) => {
+    const state = scene();
+    plainLead(state);
+    const d = unit("P1", C, { attack: 5, health: 9, keywords: { Dragon: 1, Breath: 3 } }); d.remainingAP = 2;
+    const tiles = DR().breathTiles(d, 0), a = unit("P2", tiles[0], { attack: 9, health: 9 }), b = unit("P2", tiles[1], { attack: 9, health: 3 });
+    const behind = unit("P2", DR().breathTiles(d, 3)[1], { health: 9 });
+    G("selectUnit(" + JSON.stringify(d.id) + ")"); g.ok(W.v084AbilityInfo().enabled, "the button is lit");
+    W.expendSelected(); W.onHexClick({ ...behind.pos }); W.onHexClick({ ...tiles[1] });
+    g.eq(behind.health + a.health + b.health, 21, "aiming, and aiming again, does nothing"); g.eq(d.remainingAP, 2, "and costs nothing");
+    W.onHexClick({ ...tiles[1] });
+    g.eq(a.health, 6, "3 to the first"); g.ok(!b.alive, "the second dies"); g.eq(behind.health, 9, "behind it is safe"); g.eq(d.health, 9, "nothing back");
+    g.eq(d.remainingAP, 1, "1 AP"); g.ok(!!DR().breathBlocker(d), "not twice a turn"); g.eq(W.legalAttacks(d).length, 0, "and it was its attack");
+    d.attacksMade = 0; d.statuses.Slumber = { name: "Slumber", value: 0, duration: null }; g.ok(/asleep/.test(DR().breathBlocker(d)), "not in its sleep");
+    const born = W.makeUnitFromCard(W.CARD_DB.dwarf_the_bellmouth, "P1", { q: 0, r: 2 }); state.units.push(born); unit("P2", { q: 0, r: 3 }, { health: 9 });
+    if (born.arrivedV015812) { DR().wake(born); g.ok(/played this turn/.test(DR().breathBlocker(born)), "nor on the turn it is played, however it was woken"); }
+  });
+
+  test("Dwarves", "No Dragon wears Skidbladnir; the Keeper draws beside a sleeper; It Turns Over reaches 2 from a Dragon", (g) => {
+    const state = scene(), s = skid(state), d = drake({ value: 2 });
+    g.ok(/no Unit/.test(DL().wearBlocker(s)), "only a Dragon: nobody can wear him");
+    const ann = unit("P1", { q: 0, r: 1 }, { name: "Ann", health: 5, keywords: { Vigil: 1 } });
+    DL().bless(s, ann); s.wornV197.hp = 0; W.cleanupDead(); g.ok(!s.wornV197 && s.alive, "when Ann falls he passes the Dragon by"); g.eq(d.statuses.Slumber.value, 1, "and her death stirs it");
+    unit("P1", { q: 0, r: 1 }, { health: 5, keywords: { Vigil: 1 } });
+    state.players.P1.deck = Array(9).fill("dwarf_cog_hound"); state.turnNumber = 5;
+    const hand = () => state.players.P1.hand.length, turn = () => { const n = hand(); state.turnNumber += 1; W.startTurn("P1"); return hand() - n; };
+    const first = turn(), second = turn();
+    g.eq(first - second, 1, "1 more card while it sleeps");
+    const one = unit("P2", { q: 1, r: 0 }, { health: 9 }), two = unit("P2", { q: 2, r: 0 }, { health: 9 }), three = unit("P2", { q: 3, r: 0 }, { health: 9 });
+    cast("dragon_quake", d, { amount: 2 }); g.eq(`${one.health} ${two.health} ${three.health}`, "7 7 9", "2 to each within 2 of a Dragon");
+    cast("dragon_quake", unit("P1", { q: 1, r: -1 }), { amount: 2 }); g.eq(`${one.health} ${two.health}`, "5 7", "next to anyone else");
+  });
+
   // The server lets a screen into online rooms only if its version is the one in index.html's title (0.195 to 0.197 were first
   // built with an old title there: nobody could have made a room).
   test("Online", "The page title in index.html has the game's own version, so online rooms open", (g) => {

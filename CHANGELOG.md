@@ -12,22 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.198.0 (built, not deployed)
 
+Dragons under the Dwarf halls: the first 8 cards (4 Dragons, 2 Dwarves, 2 Spells). The proposal is `docs/dwarves_dragons_first8.md`.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+- **Dragon**: may also be played on an empty Mountain next to one of your Units, and walks on Mountains. Asleep it doesn't
+  strike back. It wakes a turn sooner when it is given Plate, and when another of your Units dies within 2 of it (each once a turn).
+- **Breath (X)**: 1 AP, instead of attacking. Pick a direction, see the 3 tiles and what it does to whom, then confirm. Not on the
+  turn the Dragon was played. The blast shows on both screens online.
+- **Waking**, **Vigil** and **Debt**: a Dragon's wake-up effect, the Keeper's card at a sleeping Dragon's side, and the Debt-Bearer's death.
+- Sleeping Units go dark on the board with a "zzz" label that counts the turns, in 2D and in the 3D view.
+- Mountains a Dragon can be played on light up when you pick it from your hand.
+- Motsognir's deck: ten cards out, all eight dragon cards in (the two smaller Dragons twice). Magda's and Skidbladnir's decks are unchanged.
+- The Strategist knows a sleeping Unit is no threat yet, counts the turns until it wakes, uses Breath, and spends Plate on waking a Dragon.
+- 6 new rules tests and 1 new bot test.
 
 ## v0.197.0 (built, not deployed)
 

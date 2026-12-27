@@ -267,10 +267,15 @@
 
   // ---- reading a position ------------------------------------------------------------------------
 
+  // v0.198: turns a sleeping Unit (a Dragon, the Old God) still has to sleep through; -1: awake.
+  const sleepOf = (u) => (u.statuses?.Slumber ? Math.max(0, Number(u.statuses.Slumber.value) || 0) : -1);
+  // Can it do nothing on its owner's next turn? A sleeper with 0 turns left wakes at the start of it.
+  const idle = (u) => !!u.statuses?.Stun || sleepOf(u) > 0;
+
   function worth(u) {
     let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
-    for (const s in u.statuses || {}) v += BAD_STATUS.test(s) ? -1.8 : 0.8;
+    for (const s in u.statuses || {}) if (s !== "Slumber") v += BAD_STATUS.test(s) ? -1.8 : 0.8;
     // v0.196: a wall or an Armoury, which can't move or strike, is worth less than a body that can. (Counting the Attack a
     // Dwarf has from its Plate for half was tried too: same wins, more stand-offs.)
     if (!u.move && !u.attack && u.keywords?.DwarvenConstruct) v -= (u.health || 0) * 0.8;
@@ -279,6 +284,8 @@
     if (u.towerV197) v -= u.towerV197 * 1.2;
     const poison = Number(u.statuses?.Poison?.value) || 0;
     if (poison) v -= Math.min(poison / Math.max(1, u.health || 1), 1) * 4;
+    const sleep = sleepOf(u); // asleep it is a promise: worth more with each turn it comes closer to waking
+    if (sleep >= 0) v *= 0.94 - 0.13 * Math.min(4, sleep);
     return Math.max(0.5, v);
   }
   // Damage a hit deals, before anyone has moved: Armour in full, Shield half the time (it only faces one way).
@@ -366,7 +373,7 @@
     for (const u of units) {
       const isMine = u.owner === me, isEnemy = isFoe(u.owner, me);
       if (!isMine && !isEnemy) continue;
-      const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: !!u.statuses?.Stun, range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
+      const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
       row.worth = worth(u);
       if (u.wornV197) { // a worn Leader fights like a Unit and takes half: what it can stand, and what its wearer is worth
         row.hp = Math.max(1, (u.health || 1) * 2);
@@ -497,7 +504,7 @@
     for (const a of from) {
       if ((a.leader && !a.worn) || a.atk <= 0 || a.i < 0) continue;
       const move = Math.max(1, a.pace || 1);
-      const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + (a.stun ? 1 : 0);
+      const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + Math.max(a.stun ? 1 : 0, sleepOf(a.u));
       turns.push([t, hit(a.atk, target.guard) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
     }
     turns.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
@@ -1197,7 +1204,7 @@
     const guard = Math.max(0, (() => { try { return armourReduction(target) || 0; } catch { return 0; } })());
     let total = 0, near = false, slack = 0;
     for (const u of state.units) {
-      if (!u.alive || u.owner !== me || u.statuses?.Stun) continue;
+      if (!u.alive || u.owner !== me || u.statuses?.Stun || u.statuses?.Slumber) continue;
       const i = cellOf(u.pos);
       if (i < 0) continue;
       const ap = Number(u.remainingAP) || 0;
@@ -1436,7 +1443,7 @@
     let ok = ready(part);
     if (ok && part.uid) {
       const u = state.units.find((x) => x.id === part.uid);
-      ok = !u.statuses?.Stun && (part.foe ? u.remainingAP >= 1 : !stuck(u));
+      ok = !u.statuses?.Stun && !u.statuses?.Slumber && (part.foe ? u.remainingAP >= 1 : !stuck(u));
     }
     let steps = null;
     try { steps = ok ? part.steps.map(resolve) : null; } catch {}

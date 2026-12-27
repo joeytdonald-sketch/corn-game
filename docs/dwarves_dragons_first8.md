@@ -1,6 +1,6 @@
 # Dragons in the Dwarf faction: the first 8 cards
 
-27 December 2026. A proposal: nothing here is built. The user's idea ("Dwarves and dragons as the one faction?"), and their
+27 December 2026. Built in v0.198.0, on the user's go-ahead. The user's idea ("Dwarves and dragons as the one faction?"), and their
 go-ahead to write up a first 8.
 
 **The idea.** The Dwarves dug too deep and found them asleep. They don't own the dragons; they woke them, and now they pay

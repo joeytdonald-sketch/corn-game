@@ -45,7 +45,7 @@
     Silence: () => "Silenced: loses its keywords and abilities.",
     Nullify: () => "Nullified: Silenced, and can't receive buffs.",
     CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted.",
-    Slumber: () => "Asleep: can't move or attack until it wakes."
+    Slumber: (v) => `Asleep: can't move or attack. It ${!(Number(v.value) > 0) ? "wakes at the start of its owner's next turn" : `sleeps through its owner's next ${Number(v.value) === 1 ? "turn" : `${Number(v.value)} turns`}, then wakes`}.`
   };
   const NAMES = { CloakSuppressed: "Revealed", Slumber: "Asleep" };
 
@@ -109,7 +109,7 @@
     const v = value && typeof value === "object" ? value : { value: typeof value === "number" ? value : 1 };
     const turns = Number.isFinite(Number(v.duration)) && v.duration != null ? Number(v.duration) : null;
     const help = STATUS_HELP[name] ? STATUS_HELP[name](v) : `${name}.`;
-    const count = name === "Poison" ? (v.value || 1) : turns;
+    const count = name === "Poison" ? (v.value || 1) : name === "Slumber" ? (Number(v.value) || 0) + 1 : turns; // Slumber: how many of its owner's turns begin until it wakes
     return { turns, count, tip: `${help}${turns != null ? ` ${turns} turn${turns === 1 ? "" : "s"} left.` : name === "Poison" ? " Lasts until removed." : ""}` };
   }
 
@@ -182,6 +182,9 @@
       #boardSvg .bp-status.bp-gear text { font-size: 9px; }
       #boardSvg .bp-status.bp-buff rect { fill: rgba(8, 40, 18, .95); stroke: #6fe08a; stroke-width: 1.8; }
       #boardSvg .bp-status.bp-buff text { font: 900 8px system-ui, sans-serif; fill: #8ff0a5 !important; text-anchor: middle; dominant-baseline: central; }
+      #boardSvg .bp-asleep image { filter: grayscale(.75) brightness(.55); }
+      #boardSvg .bp-sleep rect { fill: #24365f; stroke: #9fb8ff; stroke-width: 1.3; }
+      #boardSvg .bp-sleep text { fill: #eaf0ff !important; font: 700 10px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
       #boardSvg .bp-status text.bp-status-count { font: 900 7px system-ui, sans-serif; fill: #fff !important; paint-order: stroke; stroke: #b00; stroke-width: 2px; }
       #boardSvg .bp-debuff-ring { fill: none; stroke: #ff4d4d; stroke-width: 2; stroke-dasharray: 3 2.5; opacity: .9; pointer-events: none; }
     `;
@@ -426,6 +429,15 @@
       el("text", { x: p.x, y: p.y + 0.5 }, g).textContent = `♥${left}`;
       el("title", {}, g).textContent = `Worn by ${worn.unit.name}: ${left}/${worn.max} Health. ${worn.base.name.split(",")[0]} takes half of what it takes, rounded down; when it falls, he passes to the nearest Unit.`;
     }
+    // v0.198: asleep. The piece goes dark and a label under it counts the turns until it wakes.
+    const sleep = unit.statuses?.Slumber;
+    token.classList.toggle("bp-asleep", !!sleep);
+    if (sleep) {
+      const info = statusInfo("Slumber", sleep), p = at(0, c.r + 15), g = el("g", { class: "bp-piece bp-sleep", transform: upright(p.x, p.y, angle) }, token);
+      el("rect", { x: p.x - 18, y: p.y - 7.5, width: 36, height: 15, rx: 7.5 }, g);
+      el("text", { x: p.x, y: p.y + 0.5 }, g).textContent = `zzz ${info.count}`;
+      el("title", {}, g).textContent = info.tip;
+    }
     const legend = Number(unit.keywords?.Legend) || 0;
     if (legend) {
       const p = at(-c.r * 0.8, -c.r * 0.8), most = window.CornDwarfLeaders?.tuning.legend || 15, g = el("g", { class: "bp-piece bp-legend", transform: upright(p.x, p.y, angle) }, token);
@@ -436,7 +448,7 @@
 
     // Status icons down the left edge.
     const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v)
-      .sort(([a], [b]) => (DEBUFFS.has(b) ? 1 : 0) - (DEBUFFS.has(a) ? 1 : 0));
+      .filter(([name]) => name !== "Slumber").sort(([a], [b]) => (DEBUFFS.has(b) ? 1 : 0) - (DEBUFFS.has(a) ? 1 : 0));
     const debuffed = statuses.some(([name]) => DEBUFFS.has(name));
     token.classList.toggle("bp-debuffed", debuffed);
     if (debuffed) el("circle", { class: "bp-piece bp-debuff-ring", cx: c.x, cy: c.y, r: c.r + 3 }, token);

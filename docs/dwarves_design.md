@@ -82,3 +82,16 @@ Watchtowers can't be raised on Water, a Mana Well, a building, a player's zone o
 
 - **Heights**: Units that already climb (Stonewalk, Perch), and Spells that raise Mountains or bring them down. Saga: Bring Down the Mountain.
 - **Saga**: Units worth more dead than alive. **Bequest (X)**: when it dies, your nearest Unit gains +X/+X. A Good Death makes one happen on purpose, for a token.
+
+## Dragons (v0.198)
+
+The user's idea: dwarves and dragons as one faction. The Dwarves dug too deep and found them asleep. They don't own the dragons;
+they pay for them. The aim is 10 to 12 dragon cards of the 90. The first 8 and the reasons for each number are in
+`docs/dwarves_dragons_first8.md`; the code is in `dwarf-dragons.js`.
+
+- **What makes them Dwarf cards**: Plate wakes them, a Dwarf dying close by wakes them, and they sleep on Mountains.
+- **What balances them**: a big body for its cost that does nothing for one to three turns and doesn't strike back meanwhile.
+- **Settled while building**: Motsognir's Forge-Aura and the Armoury don't wake a Dragon (they fill Plate up to a line, every turn).
+  A Dragon woken on the turn it was played can't use its Breath that turn, the same as attacking.
+- **To watch**: Motsognir's Units add Plate to their Attack, Dragons too. The One We Dug Around (7/10) can reach 13 Attack that way,
+  more than most Leaders have Health.

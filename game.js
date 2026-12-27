@@ -546,6 +546,8 @@ function combatDamageAfterReductions(raw, reduction) {
   if (attack <= 0) return 0;
   return Math.max(combatFloor(attack), attack - (Number(reduction) || 0));
 }
+// v0.198: a Dragon that is still asleep doesn't strike back (the Titans do).
+function sleepsThroughV198(unit) { return !!(unit?.keywords?.Dragon && unit.statuses?.Slumber); }
 function resolveAttack(attacker, defender, opts = {}) {
   if (!attacker.alive || !defender.alive) return;
   const aliveEnemyIdsBefore = new Set(enemies(attacker.owner).map(u => u.id));
@@ -558,7 +560,7 @@ function resolveAttack(attacker, defender, opts = {}) {
   if (armourReduction(defender) > 0) log(`${defender.name}'s ${defender.keywords?.Plate && !defender.keywords.Armour ? "Plate" : "Armour"} reduces damage by ${armourReduction(defender)}.`);
   if (attackValue(attacker) - attackReduction < attackerDamage && attackerDamage > 0) log(`Half gets through: Shield and Armour block at most half, so the hit still deals ${attackerDamage}.`);
 
-  const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
+  const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun && !sleepsThroughV198(defender);
   let defenderDamage = 0;
   if (canRetaliate) {
     const defenderShieldInfo = shieldReductionDetail(attacker, defender);
@@ -6957,7 +6959,7 @@ function v062DamagePreview(attacker, defender) {
   const armour = armourReduction(defender);
   const raw = attackValue(attacker);
   const final = combatDamageAfterReductions(raw, shieldInfo.amount + armour);
-  const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
+  const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun && !sleepsThroughV198(defender);
   let retRaw = 0, retShield = 0, retArmour = 0, retFinal = 0;
   if (canRetaliate) {
     retRaw = attackValue(defender);
@@ -7569,7 +7571,7 @@ function v065CombatForecast(attacker, target) {
   const targetDies = target.health <= damage;
   const thorns = (!targetDies && hasKeyword(target, "Thorns")) ? keywordValue(target, "Thorns", 1) : 0;
   let retaliation = 0;
-  const canRetaliate = !targetDies && distance(target.pos, attacker.pos) <= target.range && !target.statuses.Stun && !hasKeyword(attacker, "FirstStrike");
+  const canRetaliate = !targetDies && distance(target.pos, attacker.pos) <= target.range && !target.statuses.Stun && !sleepsThroughV198(target) && !hasKeyword(attacker, "FirstStrike");
   if (canRetaliate) {
     const retShield = shieldReductionDetail(attacker, target);
     retaliation = combatDamageAfterReductions(attackValue(target), (retShield?.amount || 0) + armourReduction(attacker));
