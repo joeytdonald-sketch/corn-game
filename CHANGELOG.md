@@ -37,7 +37,8 @@ The other two Dwarf Leaders, both the user's designs. How each line was read is 
 - **Skidbladnir, Hero's Blessing** (1/15, Move 0). A Leader your Units wear: +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half his wearer's damage and passes on when it dies. 15 Legend Tokens win the game.
 - **15 cards** and two 50-card decks. New abilities: Double Strike and Bequest. One Saga (Bring Down the Mountain).
 - Watchtowers are drawn on the 2D and 3D boards and explained in the tile panel. The combat forecast knows Double Strike and a worn Leader.
-- The Strategist bot plays both.
+- The Strategist bot plays both, and counts Legend Tokens: its own as progress, yours as something to stop.
+- All 17 pictures painted (Midjourney, Relax mode). A sheet of the new cards is in `docs/dwarves_cards_v0_197.jpg`.
 - **Immolate** now also sets the Unit's tile and the tiles next to it aflame.
 - Harvest Run: the Harvest Mother's ending waits for the player, and the stats screen after a run is no longer covered.
 - Clicking a Leader in the deck preview shows Attack, Health and AP.
