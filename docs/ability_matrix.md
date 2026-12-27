@@ -15,6 +15,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 - DECIDED v0.140 - First Strike keeps the stronger rule; tooltip fixed. Was: the code means a First Strike attacker never takes retaliation. Every attacker already deals damage first, so the tooltip describes nothing extra. Decide which you want: keep the stronger rule and fix the text, or make it only matter when both would die.
 - DONE v0.141 - Spell range and Daemons: Pyre Zealot 2 -> 3 Mana, and the bot now avoids and steps out of enemy fire; Conduit added for Nereids and Elphin.
 - Floodwalk vs Waterwalk: nearly the same thing. Merge, or give Floodwalk something of its own (for example +1 Move on Flood).
+- New in v0.194: 21 rows (every faction to 90 cards).
 - Unused names: Double Strike and Onslaught are still scored by the bot but no card has them. Remove from the bot or add cards.
 
 ## Unit keywords
@@ -91,6 +92,27 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Tyrant | Attack | Whenever it grows a Head, it deals 1 damage to each enemy next to it. | Duneborn | 1 |  | Hydra Tyrant | 1 | New | v0.161 |
 | Upheaval | Terrain | When played, its tile and each tile next to it become Sand. | Duneborn | 1 |  | Elder Sand Wyrm | 1 | New | v0.161 |
 | Sandswift | Movement | If it starts your turn on Sand, it has 1 more AP that turn. | Duneborn | 2 |  | Sidewinder; Stampeding Hydra; Fanged Bridle (Artifact) | 1 | New | v0.193. The other side of Sandbound |
+| Banner | Support | Your Units next to it have +1 Attack (once, however many Banners are next to them). | Humanum | 3 |  | Banner Bearer; Longbow Captain; Captain's Colours | 1 | New | v0.194 |
+| Pike | Control | Pike (X): an enemy that moves next to it takes X damage. | Humanum | 5 |  | Pike Recruit; Pike Sergeant; Halberd Guard | 1 | New | v0.194 |
+| Last Rites | Support | Last Rites (X): when another of your Units dies within 2 of it, heal your Leader X. | Humanum | 1 |  | Gravewatch Chaplain | 1 | New | v0.194 |
+| Breaker | Movement | While it stands on Water or Flood, an enemy its attack damages is Pushed 1 tile away. | Nereids | 3 |  | Breakwater Guard; Surf Breaker; Coral Trident | 1 | New | v0.194 |
+| Wake | Terrain | When it moves, the tile it left becomes Flood (not Mountains or Sand). | Nereids | 4 |  | Foam Runner; Wake Dancer; Manta Glider | 1 | New | v0.194 |
+| Drown | Terrain | Drown (X): at the end of your turn, each enemy next to it standing on Water or Flood takes X damage. | Nereids | 2 |  | Gulper Eel; Drowned Matriarch | 1,2 | New | v0.194 |
+| Wildstrike | Terrain | +1 Attack while in Forest. | Elphin | 3 |  | Thicket Stalker; Owlfeather Hunter; Blackbough Panther | 1 | New | v0.194 |
+| Trailbloom | Terrain | When it moves, the tile it left becomes Forest (not Water, Flood, Mountains or Sand). | Elphin | 3 |  | Mossfoot Sprite; Trailwarden; Greenway Stag | 1 | New | v0.194 |
+| Festering | Combat | Its attacks deal 1 more damage to Poisoned enemies. | Elphin | 3 |  | Rotfang Viper; Plaguebow Ranger; Carrion Mantis | 1 | New | v0.194 |
+| Saproot | Death | When it dies, a Sapling (1/2, Taunt) grows on its tile. | Elphin | 3 |  | Acorn Guard; Hollow Oak; Rootmother | 1 | New | v0.194 |
+| Cinderwake | Flame | When it moves, the tile it left is set aflame. | Daemons | 3 |  | Soot Runner; Blazetrail Hound; Ember Collar | 1 | New | v0.194 |
+| Blood Price | Daemons | Blood Price (X): when played, your Leader takes X damage. | Daemons | 3 |  | Oathburned Thug; Pactbound Ravager; Debt Collector | 1,2,3 | New | v0.194 |
+| Rampage | Combat | When its attack destroys a Unit, it gains 1 AP and can attack again (once a turn). | Daemons | 4 |  | Carnage Imp; Gorehorn Berserker; Abattoir Lord | 1 | New | v0.194 |
+| Firefed | Flame | +1 Attack while on Flame. | Daemons | 3 |  | Furnace Whelp; Kiln Guardian; Forge Tyrant | 1 | New | v0.194 |
+| Slipstream | Movement | When it moves, it leaves a Tailwind on the tile it left: each of your Units can move onto it once a turn for 0 AP. | Sylphs | 5 |  | Breezeling; Slipstream Racer; Whirlwind Dervish | 1 | New | v0.194 |
+| Dive | Combat | On your turn, +1 Attack while it is 2 or more hexes from where it began the turn. | Sylphs | 5 |  | Fledgling Diver; Kestrel Lancer; Peregrine Captain | 1 | New | v0.194 |
+| Thermal | Movement | If it starts your turn on or next to a Mountain, it has 1 more AP that turn. | Sylphs | 5 |  | Ridge Glider; Rockhopper; High Pass Goatherd | 1 | New | v0.194 |
+| Charged | Storm | Whenever you cast a Spell, +1 Attack until the end of the turn. | Sylphs | 4 |  | Spark Apprentice; Livewire Duelist; Thunder Drummer | 1 | New | v0.194 |
+| Nest | Duneborn | At the start of your turn, if it stands on Sand and you have fewer than 2 Scarabs, a Scarab (1/1) crawls out next to it. | Duneborn | 2 |  | Scarab Nest; Scarab Queen | 1 | New | v0.194 |
+| Entombed | Duneborn | The first time it dies on Sand, it rises there at the start of your next turn with half its Health (rounded up). | Duneborn | 4 |  | Linen-Wrapped Dead; Tomb Legionary; The Buried King | 1 | New | v0.194 |
+| Retinue | Support | When played, the Units the card names join it on empty tiles next to it. | Daemons/Humanum | 3 |  | Recruiting Officer; Imp Wrangler; Brood Tyrant | 1 | New | v0.194 |
 | Charm | Aura | At the start of your turn, each allied Unit with Heads next to it has 1 more AP that turn (once, however many Charmers). | Duneborn | 1 |  | Hydra Charmer | 1 | New | v0.193 |
 | Furrow | Terrain | When it moves, the tile it left turns to Sand (not in a player zone). | Duneborn | 1 |  | Furrow Wyrm | 1 | New | v0.193 |
 | Broodburst | Last Wish | When it dies, 2 Hydra Hatchlings hatch: one on its tile, one next to it. | Duneborn | 1 |  | Egg-Laden Hydra | 1 | New | v0.193 |

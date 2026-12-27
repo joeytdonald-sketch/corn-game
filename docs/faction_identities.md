@@ -97,3 +97,15 @@ One alternative win card per faction, each built from its identity and each with
 | Humanum | Legion's March | 4 Shield, Taunt or Armour Units in a connected line (from v0.150.6) | The line marches 3 hexes and attacks | Break the line; block its path |
 | Sylphs | Heaven's Wrath | 8 Spells in the graveyard | Chain lightning for that much damage | Rush the fragile Sylphs early |
 
+## v0.194: every faction to 90 cards
+
+Each faction got its own way to leave a mark as it moves, and two or three abilities that lean into what it already does.
+
+| Faction | New cards | New abilities | What they are for |
+| --- | --- | --- | --- |
+| Humanum | 21 | Banner, Pike, Last Rites | Standing together, and punishing whoever walks up to the line |
+| Nereids | 22 | Wake, Breaker, Drown | Bringing the sea along, and making it dangerous to stand in |
+| Elphin | 28 | Trailbloom, Wildstrike, Festering, Saproot | A wood that spreads, bites from cover and finishes the Poisoned |
+| Daemons | 27 | Cinderwake, Firefed, Blood Price, Rampage | Strength now for blood, fire underfoot, and chained kills |
+| Sylphs | 37 | Slipstream, Dive, Thermal, Charged | Speed that turns into damage; still fragile bodies |
+| Duneborn | 30 (8 + 22) | Nest, Entombed (and Sandswift, Charm, Furrow, Broodburst) | Scarabs, mirrors for Yusef, and the dead who get up once |

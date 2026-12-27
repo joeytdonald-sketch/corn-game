@@ -29,6 +29,16 @@ changes; the last number goes up for fixes only.
 
 
 
+## Unreleased: 157 new cards (branch cards/sehkara, not deployed)
+
+- Every faction now has 90 cards: Humanum +21, Nereids +22, Elphin +28, Daemons +27, Sylphs +37, Duneborn +22 (on top of
+  the 8 made for Sehkara). They live in `cards-v0194.js`; the starter decks are unchanged.
+- 20 new abilities, each from its faction's identity. Humanum: Banner, Pike, Last Rites. Nereids: Breaker, Wake, Drown.
+  Elphin: Wildstrike, Trailbloom, Festering, Saproot. Daemons: Cinderwake, Blood Price, Rampage, Firefed. Sylphs:
+  Slipstream, Dive, Thermal, Charged. Duneborn: Nest, Entombed. Retinue (a Unit that brings friends) is shared.
+- Sehkara: a Duneborn player's own zone can turn to Sand and their Leader starts on it; extra Heads attack for no AP; a new
+  Head gives +1 max Health and heals 2; new 50-card deck. The attack preview and the battle close-up show the growth.
+
 ## v0.192.0
 
 Duneborn: Glass Traps (approved 26 Dec, deliberately strong so it can be dialled back).
