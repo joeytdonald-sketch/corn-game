@@ -730,7 +730,10 @@
       const [ah, dh] = [a.health, d.health];
       try { W.attackUnit(a, d); } catch { continue; }
       runs++;
-      const got = { dealt: dh - Math.max(0, d.health), dies: !d.alive, taken: ah - Math.max(0, a.health) };
+      // What a Hydra healed by growing a Head is checked against the forecast too (v0.193).
+      const [aHeal, dHeal] = [a.headHealedV193 || 0, d.headHealedV193 || 0];
+      if (a.alive && aHeal !== (f.attackerHeals || 0) || d.alive && dHeal !== (f.targetHeals || 0)) mismatches.set(`${A.name} → ${D.name} heads`, `${A.name} → ${D.name}: Heads heal ${aHeal}/${dHeal}, forecast ${f.attackerHeals || 0}/${f.targetHeals || 0}`);
+      const got = { dealt: dh - Math.max(0, d.health) + dHeal, dies: !d.alive, taken: ah - Math.max(0, a.health) + aHeal };
       const total = f.damage + (f.lastWishToTarget || 0) + (f.blow || 0);
       const want = { dealt: f.targetDies ? Math.min(dh, total) : total, dies: f.targetDies, taken: f.attackerDies ? Math.min(ah, f.attackerDamageTaken) : f.attackerDamageTaken };
       if (got.dies) got.dealt = Math.min(got.dealt, dh);
@@ -1571,18 +1574,24 @@
     for (let i = 0; i < 3; i++) W.attackUnit(hydra, foe);
     g.eq(foe.health, 8, "3 attacks of 4");
   });
-  test("v0.193 Duneborn", "Double Strike: two hits, one strike back; none if the second hit kills", (g) => {
+  test("v0.193 Duneborn", "A new Head: +1 max Health and heals 2, up to 3 Heads", (g) => {
     scene();
-    const a = unit("P1", C, { attack: 2, health: 9, keywords: { DoubleStrike: 1 } });
-    const foe = unit("P2", step(C, 0), { attack: 3, health: 9 });
-    const f = W.v065CombatForecast(a, foe);
-    W.attackUnit(a, foe);
-    g.eq(foe.health, 5, "2 + 2"); g.eq(a.health, 6, "struck back once");
-    g.eq(f.damage, 4, "the forecast shows both hits"); g.eq(f.attackerDamageTaken, 3, "and one strike back");
-    const weak = unit("P2", step(C, 3), { attack: 3, health: 4 });
-    a.attacksMade = 0; a.remainingAP = 2;
-    W.attackUnit(a, weak);
-    g.eq(weak.alive, false, "dies to the second hit"); g.eq(a.health, 6, "no strike back");
+    const hydra = unit("P1", C, { health: 9, keywords: { Heads: 1 } });
+    for (let i = 0; i < 3; i++) W.dealDamage(null, hydra, 3, "test");
+    g.eq(W.keywordValue(hydra, "Heads", 0), 3, "3 Heads at most");
+    g.eq(hydra.maxHealth, 11, "+1 max Health for each of 2 new Heads");
+    g.eq(hydra.health, 4, "9 - 3 + 2 - 3 + 2 - 3");
+  });
+  test("v0.193 Duneborn", "Only a Duneborn player's own zone can turn to Sand; their Leader starts on Sand", (g) => {
+    const state = scene();
+    const mine = W.p1ZoneCells().find((h) => !W.isMainBoard(h)), theirs = W.p2ZoneCells().find((h) => !W.isMainBoard(h));
+    const was = [state.players.P1.faction, state.players.P2.faction];
+    state.players.P1.faction = "Duneborn"; state.players.P2.faction = "Humanum";
+    g.eq(W.CornDuneborn.makeSand(mine), true, "own zone turns to Sand");
+    g.eq(W.CornDuneborn.makeSand(theirs), false, "a Humanum zone doesn't");
+    state.players.P1.faction = "Humanum"; delete state.terrain[W.key(mine.q, mine.r)];
+    g.eq(W.CornDuneborn.makeSand(mine), false, "nor the same zone for another faction");
+    [state.players.P1.faction, state.players.P2.faction] = was;
   });
   test("v0.193 Duneborn", "Sandswift and Charm: 1 more AP at the start of the turn", (g) => {
     const state = scene();

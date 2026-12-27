@@ -11,7 +11,7 @@
 //               +1 Attack for that strike, and it stays surfaced until its next turn.
 //   Parched     a Unit standing on Sand can't be healed unless it is Duneborn.
 //   Heads (X)   a Hydra attacks X times a turn; the extra attacks cost no AP (v0.193). When damage
-//               doesn't kill it, it grows a Head, up to 3.
+//               doesn't kill it, it grows a Head, up to 3: +1 max Health, heal 2.
 //   Sandbound   the price: off Sand and outside your zone, the Unit starts your turn
 //               with 1 less AP (never below 1). Duneborn are slow until the desert spreads.
 //   Mirage      the first damage it would take each turn is ignored.
@@ -31,7 +31,7 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1, headHealth: 1, headHeal: 2 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -75,7 +75,7 @@
     S("hydra", "dune_swallowing_sands", "Swallowing Sands", 2, "enemy", { kind: "dune_swallow", amount: 2, bonus: 4 },
       { text: "Deal 2 damage to target enemy. If it stands on Sand, deal 4 instead and Root it (1).", flavour: "The desert opens its mouth, and closes it." }),
     S("hydra", "dune_regrowth", "Regrowth", 2, "ally", { kind: "dune_regrowth", amount: 3 },
-      { text: "Heal (3) target allied Unit. If it has Heads, it grows another (up to 3).", flavour: "Cut one, two grow back. Heal one, three do." }),
+      { text: "Heal (3) target allied Unit. If it has Heads, it grows another (up to 3): +1 max Health and heal 2.", flavour: "Cut one, two grow back. Heal one, three do." }),
     S("hydra", "dune_entomb", "Entomb", 5, "enemy_unit", { kind: "dune_entomb", amount: 4 },
       { text: "Deal 4 damage to target enemy Unit (not a Leader). If it stands on Sand, destroy it instead.", flavour: "The sand keeps what it takes." }),
     A("hydra", "dune_scarab_amulet", "Scarab Amulet", 2, { health: 1, keywords: { Burrow: 1 } },
@@ -165,7 +165,7 @@
     S("sun", "dune_glassfire", "Glassfire", 3, "tile", { kind: "dune_glassfire", amount: 2 },
       { targetRange: 3, text: "Range 3. Target Sand tile: an enemy standing on it takes 2 damage and is Fused. If the tile is empty, it becomes a hidden Glass Trap.", flavour: "The sun leans in close and the sand runs like water." }),
     S("hydra", "dune_buried_cache", "Buried Cache", 3, "ally", { kind: "dune_cache", amount: 2 },
-      { text: "Draw 2. The tile under target allied Unit becomes Sand (not in a player zone).", flavour: "Dig where the scarab sleeps. Someone always buries something there." }),
+      { text: "Draw 2. The tile under target allied Unit becomes Sand (not in an enemy's zone).", flavour: "Dig where the scarab sleeps. Someone always buries something there." }),
     S("hydra", "dune_hydra_queens_clutch", "Hydra Queen's Clutch", 4, "ally", { kind: "dune_clutch", amount: 2, bonus: 3 },
       { leaderOnlyV161: true, text: "Target your Leader. 2 Hydra Hatchlings hatch on empty tiles next to it, or 3 if your Leader stands on Sand.", flavour: "She lays them in the warm sand at dusk. By dawn they are hungry." }),
     S("sun", "dune_drought", "Drought", 4, "tile", { kind: "dune_drought", radius: 2, amount: 2 },
@@ -206,10 +206,10 @@
 
   // ---- keywords --------------------------------------------------------------------------------
   const KEYWORDS = {
-    Sand: ["Terrain", "A destroyed tile. It never burns, never floods, and never becomes Forest or a Mountain again. Parched: a Unit on Sand can't be healed unless it is Duneborn."],
+    Sand: ["Terrain", "A destroyed tile. It never burns, never floods, and never becomes Forest or a Mountain again. The only player zone that can turn to Sand is a Duneborn player's own. Parched: a Unit on Sand can't be healed unless it is Duneborn."],
     Erode: ["Duneborn", "At the end of your turn, one tile next to this Unit turns to Sand (it picks an enemy's tile, then Water, Forest or fire). A Mountain cracks on the first Erode and turns to Sand on the second."],
     Burrow: ["Duneborn", "On Sand it is Burrowed: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it anywhere). Its first attack from the Sand surfaces it: +1 Attack for that strike, and it can be seen until its next turn. Glass stops it Burrowing."],
-    Heads: ["Duneborn", "Heads (X): attacks up to X times a turn, and the extra attacks cost no AP. Whenever it takes damage and survives, it grows a Head, up to 3."],
+    Heads: ["Duneborn", "Heads (X): attacks up to X times a turn, and the extra attacks cost no AP. Whenever it takes damage and survives, it grows a Head, up to 3: +1 max Health, and it heals 2."],
     HundredHusbands: ["Leader", "When Sehkara destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3 Hatchlings)."],
     Sandbound: ["Duneborn", "Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1)."],
     Parched: ["Duneborn", "A Unit standing on Sand can't be healed unless it is Duneborn."],
@@ -237,12 +237,11 @@
     Upheaval: ["Duneborn", "When played, its tile and each tile next to it become Sand."],
     Sandswift: ["Duneborn", "If it starts your turn on Sand, it has 1 more AP that turn."],
     Charm: ["Duneborn", "At the start of your turn, each allied Unit with Heads next to it has 1 more AP that turn (once, however many Charmers)."],
-    Furrow: ["Duneborn", "When it moves, the tile it left turns to Sand (not in a player zone)."],
+    Furrow: ["Duneborn", "When it moves, the tile it left turns to Sand (not in an enemy's zone)."],
     Broodburst: ["Duneborn", "When it dies, 2 Hydra Hatchlings hatch: one on its tile, one next to it."],
-    DoubleStrike: ["Combat", "Each of its attacks hits twice before the enemy can strike back."],
     SunDisc: ["Duneborn", "Allied Units next to it standing on Sand have +1 Attack."]
   };
-  const LABELS = { GlassTrap: "Glass Trap", HundredHusbands: "A Hundred Husbands", SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", DoubleStrike: "Double Strike", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
+  const LABELS = { GlassTrap: "Glass Trap", HundredHusbands: "A Hundred Husbands", SunGlass: "Sun-Glass", SandMend: "Sand-Mend", HydraHunter: "Hydra Hunter", GlassGaze: "Glass Gaze", SunDisc: "Sun-Disc" };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
@@ -277,6 +276,9 @@
   const isSand = (h) => !!h && terrainAt(h) === SAND;
   const inZone = (h) => { try { return isPlayableCell(h) && !isMainBoard(h); } catch { return false; } };
   const factionOf = (seat) => state.players?.[seat]?.faction;
+  // v0.193 (user): a Duneborn player's own zone can turn to Sand, as others' zones already take Water, Forest and fire.
+  const zoneOwner = (h) => ["P1", "P2", "P3", "P4", "P5", "P6"].find((seat) => { try { return isPlayerZone(h, seat); } catch { return false; } });
+  const canBeSand = (h) => !!h && isPlayableCell(h) && (!inZone(h) || factionOf(zoneOwner(h)) === F);
   const isDuneborn = (u) => !!u && (db[u.cardId]?.faction === F || window.LEADER_DB?.[u.cardId]?.faction === F || factionOf(u.owner) === F);
   const unitOn = (h) => state.units.find((u) => u.alive && sameHex(u.pos, h)) || null;
   const foesOf = (owner) => state.units.filter((u) => u.alive && isFoe(u.owner, owner));
@@ -297,7 +299,7 @@
 
   // Turn a tile to Sand. Spells turn Mountains straight to Sand; Erode cracks them first.
   function makeSand(h, { erode = false } = {}) {
-    if (!h || !isPlayableCell(h) || inZone(h) || isSand(h)) return false;
+    if (!canBeSand(h) || isSand(h)) return false;
     const kk = k(h);
     if (erode && terrainAt(h) === Terrain.MOUNTAIN && !cracked()[kk]) {
       cracked()[kk] = true;
@@ -329,7 +331,7 @@
   // v0.192: fusing an enemy's tile Fuses the enemy. anyTile (Yusef): its tile turns to Sand first.
   // trap: with no enemy in reach, hide a Glass Trap instead.
   function fuseGlass(owner, from, reach, why, { anyTile = false, trap = false } = {}) {
-    const picks = foesOf(owner).filter((u) => distance(u.pos, from) <= reach && !inZone(u.pos) && (isSand(u.pos) || (anyTile && isPlayableCell(u.pos) && isMainBoard(u.pos))))
+    const picks = foesOf(owner).filter((u) => distance(u.pos, from) <= reach && (isSand(u.pos) || (anyTile && canBeSand(u.pos))))
       .sort((a, b) => a.health - b.health || (a.type === "Leader") - (b.type === "Leader"));
     for (const target of picks) {
       if (!isSand(target.pos)) makeSand(target.pos);
@@ -344,7 +346,7 @@
   // ---- Erode: end of turn -------------------------------------------------------------------------
   function erodeScore(h, owner) {
     const u = unitOn(h);
-    let s = 1;
+    let s = inZone(h) ? 0.4 : 1; // the board first, its own zone after
     if (u && isFoe(u.owner, owner)) s += 5;
     const t = terrainAt(h);
     if (t === Terrain.WATER || t === Terrain.FLOOD) s += 4;
@@ -355,7 +357,7 @@
   }
   function erodeFor(seat) {
     for (const u of state.units.filter((x) => x.alive && x.owner === seat && hasKeyword(x, "Erode"))) {
-      const spot = neighbors(u.pos).filter((h) => isMainBoard(h) && !isSand(h))
+      const spot = neighbors(u.pos).filter((h) => canBeSand(h) && !isSand(h))
         .sort((a, b) => erodeScore(b, seat) - erodeScore(a, seat) || a.q - b.q || a.r - b.r)[0];
       if (!spot) continue;
       const done = makeSand(spot, { erode: true });
@@ -407,6 +409,17 @@
     return previousHeal.apply(this, arguments);
   };
 
+  // A new Head: one more attack a turn and, since v0.193, a tougher body.
+  function growHead(u) {
+    const now = keywordValue(u, "Heads", 1) + 1;
+    u.keywords = { ...(u.keywords || {}), Heads: now };
+    const was = u.health;
+    u.maxHealth += tuning.headHealth;
+    u.health = Math.min(u.maxHealth, u.health + tuning.headHeal);
+    u.headHealedV193 = (u.headHealedV193 || 0) + u.health - was; // the battle close-up adds it back to the damage shown
+    log(`${u.name} grows another Head (Heads ${now}): +${tuning.headHealth} max Health, heals ${tuning.headHeal}.`);
+  }
+
   // ---- Mirage and Heads: damage ------------------------------------------------------------------------
   const previousDealDamage = dealDamage;
   dealDamage = function (source, target, amount, sourceText) {
@@ -426,11 +439,7 @@
     try {
       if (result && target?.alive && target.health > 0 && hasKeyword(target, "Heads")) {
         const cap = target.type === "Leader" ? tuning.leaderHeadCap : tuning.headCap;
-        const now = keywordValue(target, "Heads", 1);
-        if (now < cap) {
-          target.keywords = { ...(target.keywords || {}), Heads: now + 1 };
-          log(`${target.name} grows another Head (Heads ${now + 1}).`);
-        }
+        if (keywordValue(target, "Heads", 1) < cap) growHead(target);
       }
     } catch (error) { console.warn("Duneborn Heads:", error); }
     return result;
@@ -559,11 +568,7 @@
       }
     } else if (kind === "dune_regrowth") {
       healUnit(target, amount);
-      const now = keywordValue(target, "Heads", 0);
-      if (hasKeyword(target, "Heads") && now < tuning.headCap) {
-        target.keywords = { ...(target.keywords || {}), Heads: now + 1 };
-        log(`${target.name} grows another Head (Heads ${now + 1}).`);
-      }
+      if (hasKeyword(target, "Heads") && keywordValue(target, "Heads", 0) < tuning.headCap) growHead(target);
     } else if (kind === "dune_entomb") {
       if (isSand(target.pos) && target.type !== "Leader") {
         target.health = 0;
@@ -631,7 +636,7 @@
     if (!isDuneTile(card) || !source) return previousLegalTiles.apply(this, arguments);
     const range = spellRangeFor(card, source);
     const onlyMakesSand = normalizedSpellEffects(card).every((e) => e.kind === "dune_desert" || e.kind === "draw");
-    return allCells().filter((h) => distance(source.pos, h) <= range && isMainBoard(h) && !(onlyMakesSand && Number(normalizedSpellEffects(card)[0]?.radius || 0) === 0 && isSand(h)));
+    return allCells().filter((h) => distance(source.pos, h) <= range && canBeSand(h) && !(onlyMakesSand && Number(normalizedSpellEffects(card)[0]?.radius || 0) === 0 && isSand(h)));
   };
 
   // The finisher needs 30% Sand and targets your own Leader.
@@ -942,38 +947,34 @@
     if (!isTile161(card) || !source) return previousLegalTiles161.apply(this, arguments);
     const range = spellRangeFor(card, source);
     const glassfire = normalizedSpellEffects(card).some((e) => e.kind === "dune_glassfire");
-    return allCells().filter((h) => distance(source.pos, h) <= range && isMainBoard(h) && (!glassfire || (isSand(h) && !isGlass(h) && !glass()[k(h)]?.trap)));
+    return allCells().filter((h) => distance(source.pos, h) <= range && canBeSand(h) && (!glassfire || (isSand(h) && !isGlass(h) && !glass()[k(h)]?.trap)));
   };
 
   // ---- v0.193 abilities ------------------------------------------------------------------------------
-  // Double Strike: the first hit lands on its own; the second is the normal attack, with the strike back.
-  const previousResolveAttack193 = resolveAttack;
-  resolveAttack = function (attacker, defender, opts = {}) {
-    if (live() && attacker?.alive && defender?.alive && !opts?.reactive && hasKeyword(attacker, "DoubleStrike")) {
-      const before = foesOf(attacker.owner);
-      const blow = combatDamageAfterReductions(attackValue(attacker), shieldReductionDetail(defender, attacker).amount + armourReduction(defender));
-      log(`${attacker.name}'s Double Strike:`);
-      dealDamage(attacker, defender, blow, "Double Strike damage");
-      cleanupDead();
-      const killed = before.filter((u) => !u.alive);
-      if (killed.length && attacker.alive) applySlayer(attacker, killed);
-      if (!defender.alive || !attacker.alive) return undefined;
+  // The forecast: what a Hydra hit by these blows heals back by growing Heads, and whether it lives.
+  function growsBack(u, blows) {
+    let hp = u.health, max = u.maxHealth, heads = keywordValue(u, "Heads", 1), healed = 0;
+    const cap = u.type === "Leader" ? tuning.leaderHeadCap : tuning.headCap;
+    for (const b of blows) {
+      if (!(b > 0)) continue;
+      hp -= b;
+      if (hp <= 0) return { healed, dies: true };
+      if (heads < cap) { heads += 1; max += tuning.headHealth; const n = Math.min(max, hp + tuning.headHeal); healed += n - hp; hp = n; }
     }
-    return previousResolveAttack193.apply(this, arguments);
-  };
+    return { healed, dies: false };
+  }
   if (typeof v065CombatForecast === "function") {
     const previousForecast193 = v065CombatForecast;
     v065CombatForecast = function (attacker, target) {
-      if (!attacker || !target || !hasKeyword(attacker, "DoubleStrike")) return previousForecast193.apply(this, arguments);
-      const first = previousForecast193.apply(this, arguments);
-      if (!first || first.targetDies) return first;
-      // The target as it stands after the first hit: hurt, or its Mirage spent.
-      const was = [target.health, target.mirageVeilV160, target.mirageUsedV160];
-      if (mirageReady(target)) { if (target.mirageVeilV160) target.mirageVeilV160 = false; else target.mirageUsedV160 = true; }
-      else target.health -= first.damage;
-      let f;
-      try { f = previousForecast193.apply(this, arguments); } finally { [target.health, target.mirageVeilV160, target.mirageUsedV160] = was; }
-      return f ? { ...f, damage: f.damage + first.damage } : first;
+      const f = previousForecast193.apply(this, arguments);
+      try {
+        if (f && target && hasKeyword(target, "Heads") && !f.targetDies && !mirageReady(target)) f.targetHeals = growsBack(target, [f.damage]).healed;
+        if (f && attacker && hasKeyword(attacker, "Heads") && f.attackerDamageTaken > 0) {
+          const g = growsBack(attacker, [f.thorns, f.retaliation, f.lastWishToAttacker]);
+          f.attackerHeals = g.healed; f.attackerDies = g.dies;
+        }
+      } catch {}
+      return f;
     };
   }
   // Sandswift and Charm: 1 more AP at the start of the turn.
@@ -1053,14 +1054,15 @@
   // ---- decks --------------------------------------------------------------------------------------------
   const x = (n, id) => Array(n).fill(`dune_${id}`);
   const DECKS = {
+    // v0.193: rebuilt round Hydras that arrive (ranged, Sandswift) after the old list lost 19 of 20 test games.
     dune_sehkara: [
-      ...x(2, "hydra_hatchling"), ...x(2, "skitter"), ...x(2, "scarab_swarm"), ...x(2, "sand_wurmling"), ...x(2, "sandstalker"),
-      ...x(2, "twin_hydra"), ...x(2, "warden"), ...x(2, "sand_hydra"), ...x(2, "three_hydra"), ...x(2, "burrowing_wyrm"),
-      ...x(2, "desertify"), ...x(2, "shifting_dunes"), ...x(2, "swallowing_sands"), ...x(2, "hydra_frenzy"), ...x(2, "hydra_queens_clutch"),
+      ...x(2, "hydra_hatchling"), ...x(2, "skitter"), ...x(2, "sidewinder"), ...x(2, "twin_hydra"), ...x(2, "egg_laden_hydra"),
+      ...x(2, "salt_witch"), ...x(2, "spitting_hydra"), ...x(2, "seer"), ...x(2, "sand_hydra"), ...x(2, "stampeding_hydra"),
+      ...x(2, "three_hydra"), ...x(2, "burrowing_wyrm"),
+      ...x(2, "desertify"), ...x(2, "shifting_dunes"), ...x(2, "swallowing_sands"), ...x(2, "every_mouth_open"), ...x(2, "hydra_queens_clutch"),
       ...x(2, "entomb"), ...x(2, "scarab_amulet"),
-      ...x(1, "hydra_hunter"), ...x(1, "quicksand_lurker"), ...x(1, "scarab_priest"), ...x(1, "scout"), ...x(1, "caravan_trader"),
-      ...x(1, "caravan_master"), ...x(1, "read_the_dunes"), ...x(1, "buried_cache"), ...x(1, "regrowth"), ...x(1, "sunsteel_khopesh"),
-      ...x(1, "tomb_keeper"), ...x(1, "hydra_broodmother"), ...x(1, "hydra_tyrant"), ...x(1, "elder_sand_wyrm"),
+      ...x(1, "hydra_charmer"), ...x(1, "furrow_wyrm"), ...x(1, "scout"), ...x(1, "caravan_trader"), ...x(1, "caravan_master"),
+      ...x(1, "hydra_broodmother"), ...x(1, "hydra_tyrant"), ...x(1, "elder_sand_wyrm"), ...x(1, "read_the_dunes"), ...x(1, "fanged_bridle"),
       ...x(1, "great_sandstorm"), ...x(1, "the_desert_reclaims")
     ],
     dune_yusef: [
@@ -1134,7 +1136,7 @@
 
   // ---- starting Sand (v0.189.7, user approved 24 Dec 2026 after a 31-game paired test: 28% -> 47%) ----
   // A Duneborn player starts with tuning.startSand (3) tiles of Sand, so their Sand cards work from turn 1.
-  // Player zones can't be Sand, so the tiles go on the main board just in front of a Duneborn zone:
+  // v0.193: and the tile under their Leader. The 3 go on the main board just in front of the zone:
   // the empty non-Mountain tiles touching it, nearest that seat's Leader first.
   function seedStartSand(count) {
     for (const seat of ["P1", "P2"]) {
@@ -1147,7 +1149,8 @@
       const near = (a, b) => (leader ? distance(a, leader.pos) - distance(b, leader.pos) : 0) || a.q - b.q || a.r - b.r;
       const picks = [...front.sort(near), ...ring2.sort(near)].slice(0, count);
       for (const h of picks) makeSand(h);
-      if (picks.length) log(`The Duneborn bring the desert: ${picks.length} tiles in front of ${seat}'s zone start as Sand.`);
+      if (leader) makeSand(leader.pos);
+      if (picks.length) log(`The Duneborn bring the desert: ${picks.length} tiles in front of ${seat}'s zone and the one under ${leader?.name || "their Leader"} start as Sand.`);
     }
   }
   if (typeof startConfiguredMatch === "function") {

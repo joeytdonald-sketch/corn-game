@@ -72,7 +72,7 @@
   function lines(attacker, target, f) {
     const top = f.targetDies
       ? (f.lastWishToTarget ? `Kills (${f.damage} + Last Wish ${f.lastWishToTarget})` : `Kills (${f.damage})`)
-      : `Deals ${f.damage}${f.floored ? " (half gets through)" : ""}`;
+      : `Deals ${f.damage}${f.floored ? " (half gets through)" : ""}${f.targetHeals ? ", it grows a Head" : ""}`;
     const cuts = [];
     if (f.shield) cuts.push(`Shield −${f.shield}`);
     if (f.armour) cuts.push(`Armour −${f.armour}`);

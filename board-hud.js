@@ -141,21 +141,21 @@
     let f = null;
     try { f = typeof v065CombatForecast === "function" ? v065CombatForecast(attacker, target) : null; } catch {}
     if (!f) return "";
-    const after = Math.max(0, target.health - f.damage);
-    const selfAfter = Math.max(0, attacker.health - f.attackerDamageTaken);
+    const after = Math.max(0, target.health - f.damage + (f.targetHeals || 0));
+    const selfAfter = Math.max(0, attacker.health - f.attackerDamageTaken + (f.attackerHeals || 0));
     const raw = typeof attackValue === "function" ? attackValue(attacker) : attacker.attack;
     let reduction = 0;
     try { reduction = (shieldReductionDetail(target, attacker)?.amount || 0) + armourReduction(target); } catch {}
     const floored = raw > 0 && raw - reduction < Math.ceil(raw / 2);
     const rows = [
       `<div class="bh-fc-row"><span>Deals</span><b>${f.damage}${floored ? " (half gets through)" : ""}</b></div>`,
-      `<div class="bh-fc-row"><span>${esc(target.name)}</span><b class="${f.targetDies ? "kill" : ""}">${f.targetDies ? "Destroyed" : `${target.health} → ${after}`}</b></div>`
+      `<div class="bh-fc-row"><span>${esc(target.name)}</span><b class="${f.targetDies ? "kill" : ""}">${f.targetDies ? "Destroyed" : `${target.health} → ${after}${f.targetHeals ? " (grows a Head)" : ""}`}</b></div>`
     ];
     if (f.attackerDamageTaken > 0) {
       const parts = [];
       if (f.retaliation) parts.push(`retaliation ${f.retaliation}`);
       if (f.thorns) parts.push(`Thorns ${f.thorns}`);
-      rows.push(`<div class="bh-fc-row"><span>You take ${parts.join(" + ")}</span><b class="${f.attackerDies ? "dies" : ""}">${f.attackerDies ? "Dies" : `${attacker.health} → ${selfAfter}`}</b></div>`);
+      rows.push(`<div class="bh-fc-row"><span>You take ${parts.join(" + ")}</span><b class="${f.attackerDies ? "dies" : ""}">${f.attackerDies ? "Dies" : `${attacker.health} → ${selfAfter}${f.attackerHeals ? " (grows a Head)" : ""}`}</b></div>`);
     } else {
       rows.push(`<div class="bh-fc-row"><span>You take</span><b>0</b></div>`);
     }

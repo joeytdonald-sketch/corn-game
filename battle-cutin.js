@@ -456,7 +456,7 @@
 
   function snap(u) {
     return {
-      hp: Number(u.health) || 0, pos: { ...u.pos }, alive: !!u.alive, atk: Number(u.attack) || 0, max: Number(u.maxHealth) || 0,
+      hp: Number(u.health) || 0, pos: { ...u.pos }, alive: !!u.alive, atk: Number(u.attack) || 0, max: Number(u.maxHealth) || 0, grown: Number(u.headHealedV193) || 0,
       kw: { ...(u.keywords || {}) }, st: Object.keys(u.statuses || {}).filter((k) => u.statuses[k])
     };
   }
@@ -512,7 +512,7 @@
       const aAfter = a.alive ? Math.max(0, Number(a.health) || 0) : 0, dAfter = d.alive ? Math.max(0, Number(d.health) || 0) : 0;
       const ev = {
         a, d, aBefore: ba.hp, aAfter, dBefore: bd.hp, dAfter,
-        aLost: Math.max(0, ba.hp - aAfter), dLost: Math.max(0, bd.hp - dAfter),
+        aLost: Math.max(0, ba.hp - aAfter + (Number(a.headHealedV193) || 0) - ba.grown), dLost: Math.max(0, bd.hp - dAfter + (Number(d.headHealedV193) || 0) - bd.grown),
         aDied: ba.alive && !a.alive, dDied: bd.alive && !d.alive
       };
       const me = mySeat();
