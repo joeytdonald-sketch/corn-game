@@ -79,8 +79,8 @@
       flavour: "Nothing grows here now. Nothing needs to."
     }),
     spell("daemon_immolate", "Immolate", 1, {
-      target: "ally", effects: [{ kind: "draw", amount: 1 }, { kind: "sacrifice" }], // draw first: effects stop once the target dies
-      text: "Destroy target allied Unit. Draw 1 card.",
+      target: "ally", effects: [{ kind: "draw", amount: 1 }, { kind: "ignite", radius: 1 }, { kind: "sacrifice" }], // the Unit last: effects stop once the target dies
+      text: "Destroy target allied Unit. Set its tile and each tile next to it aflame. Draw 1 card.", // v0.197.0: gives fire, where Blood for Fire gives Mana
       flavour: "A gift to the pyre is never wasted."
     }),
     spell("daemon_hellfire_bolt", "Hellfire Bolt", 2, {

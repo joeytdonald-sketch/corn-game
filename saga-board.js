@@ -1174,6 +1174,8 @@
   // Make a big deal like you won." Her painting fills the screen; three blows crack the Mask, light leaks
   // through the cracks, a shard breaks away (only light behind it, never her face), then "VICTORY".
   const CRACKS = [700, 1300, 1900], BREAK2 = 2650, FALLS = 3050, VIC = 3850, CRACK_MS = 6300;
+  // v0.197.0: the scene waits for the player to read it: from HOLD on it stays up until a click (30 s at most).
+  const HOLD = VIC + 900, HOLD_MAX = 30000, CLOSE = 500;
   // a crack: branches that wander out from a point on the Mask, in face units (the face is 2 wide, eyes at 0,0)
   function crackPaths(ox, oy, n) {
     const out = [];
@@ -1272,7 +1274,7 @@
   }
   function drawCrack(g, t, cx) {
     const W = innerWidth, H = innerHeight, { masks, main } = cx, top = masks[masks.length - 1];
-    const vis = seg(t, 0, 300) * (1 - seg(t, CRACK_MS - 500, CRACK_MS));
+    const vis = seg(t, 0, 300) * (1 - (cx.close || 0));
     if (vis <= 0) return;
     const hitAt = [...CRACKS, BREAK2].filter((c) => t >= c).pop();
     const sh = hitAt != null ? 1 - seg(t, hitAt, hitAt + (hitAt === BREAK2 ? 600 : 300)) : 0;
@@ -1363,13 +1365,17 @@
     g.textAlign = "center";
     const fa = seg(t, FALLS, FALLS + 300) * vis;
     if (fa > 0) {
-      const band = g.createLinearGradient(0, ty - big * 1.5, 0, ty + big * 1.1);
-      band.addColorStop(0, "rgba(4,3,5,0)"); band.addColorStop(.3, "rgba(4,3,5,.72)"); band.addColorStop(.8, "rgba(4,3,5,.72)"); band.addColorStop(1, "rgba(4,3,5,0)");
-      g.globalAlpha = fa; g.fillStyle = band; g.fillRect(0, ty - big * 1.5, W, big * 2.6);
+      const band = g.createLinearGradient(0, ty - big * 1.5, 0, ty + big * 1.6);
+      band.addColorStop(0, "rgba(4,3,5,0)"); band.addColorStop(.3, "rgba(4,3,5,.72)"); band.addColorStop(.85, "rgba(4,3,5,.72)"); band.addColorStop(1, "rgba(4,3,5,0)");
+      g.globalAlpha = fa; g.fillStyle = band; g.fillRect(0, ty - big * 1.5, W, big * 3.1);
       g.globalAlpha = fa * (1 - .35 * seg(t, VIC, VIC + 300)); g.font = `700 ${Math.round(big * .26)}px system-ui, sans-serif`; g.fillStyle = "#f0e2c4";
       g.fillText("THE HARVEST MOTHER FALLS", W / 2, ty - big * .95, W * .92);
-      g.font = `italic 500 ${Math.round(big * .19)}px Georgia, serif`; g.fillStyle = "rgba(240,226,196,.78)";
-      g.fillText("Her Mask cracked, but it held. No one has seen what lies beneath.", W / 2, ty + big * .62, W * .92);
+      // the lore, large enough to read at a glance; two lines on a narrow screen
+      const lf = Math.round(Math.max(18, big * .24)); g.globalAlpha = fa; g.font = `italic 600 ${lf}px Georgia, serif`; g.fillStyle = "#f6e9cb";
+      g.shadowColor = "rgba(0,0,0,.95)"; g.shadowBlur = 8;
+      const lore = ["Her Mask cracked, but it held.", "No one has seen what lies beneath."], one = lore.join(" ");
+      (g.measureText(one).width > W * .88 ? lore : [one]).forEach((l, i) => g.fillText(l, W / 2, ty + big * .68 + i * lf * 1.35, W * .92));
+      g.shadowBlur = 0;
     }
     const va = seg(t, VIC, VIC + 220) * vis;
     if (va > 0) {
@@ -1381,10 +1387,11 @@
       g.textBaseline = "alphabetic";
     }
     if (t > 900 && t < VIC) { g.globalAlpha = .5 * vis; g.font = "500 12px system-ui, sans-serif"; g.fillStyle = "#e8dcc0"; g.fillText("Click to skip", W / 2, H - 18); }
+    if (t > HOLD) { g.globalAlpha = vis * seg(t, HOLD, HOLD + 500) * (.7 + .3 * Math.sin(t / 420)); g.font = "600 15px system-ui, sans-serif"; g.fillStyle = "#f6e3b0"; g.fillText("Click to continue", W / 2, H - 24); }
     g.globalAlpha = 1; g.restore();
   }
   function hideHud() {
-    if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud{transition:opacity .25s}body.saga-mask-on #hrHud{opacity:0!important;pointer-events:none}</style>');
+    if (!document.getElementById("sagaMaskCss")) document.head.insertAdjacentHTML("beforeend", '<style id="sagaMaskCss">#hrHud,#cg77TurnMini,#winnerBanner{transition:opacity .25s}body.saga-mask-on :is(#hrHud,#cg77TurnMini,#winnerBanner){opacity:0!important;pointer-events:none}</style>');
     document.body.classList.add("saga-mask-on");
   }
   Object.assign(BUILD, {
@@ -1403,15 +1410,19 @@
         confetti: Array.from({ length: 90 }, (_, i) => ({ x: rnd(0, 1), dl: rnd(0, 900), sp: rnd(.8, 1.25), ph: rnd(0, TAU), r: rnd(0, TAU), vr: rnd(-8, 8), z: rnd(4, 8), col: i % 3 ? pick(["#f5c84a", "#ffe08a", "#e8b030"]) : pick(Object.values(MASK_LOOK)).col }))
       };
       motherArt(ev.art); masks.forEach(paintedMask); crackArt(1); crackArt(2); loadVideo();
-      let skip = 0;
-      const onSkip = (e) => { if (e.type === "keydown" && ![" ", "Escape", "Enter"].includes(e.key)) return; skip = 1; };
+      // A click before the words are up jumps to them; a click once they are up closes the scene.
+      let click = false, out = null;
+      const onClick = (e) => { if (e.type === "keydown" && (e.repeat || ![" ", "Escape", "Enter"].includes(e.key))) return; click = true; };
       return {
-        dur: CRACK_MS, sounds,
-        start() { addEventListener("pointerdown", onSkip, true); addEventListener("keydown", onSkip, true); hideHud(); },
-        end() { document.body.classList.remove("saga-mask-on"); removeEventListener("pointerdown", onSkip, true); removeEventListener("keydown", onSkip, true); },
+        dur: HOLD_MAX + CLOSE, sounds, shift: 0,
+        start() { addEventListener("pointerdown", onClick, true); addEventListener("keydown", onClick, true); hideHud(); },
+        end() { document.body.classList.remove("saga-mask-on"); removeEventListener("pointerdown", onClick, true); removeEventListener("keydown", onClick, true); try { ev.done?.(); } catch (e) { console.warn(e); } },
         draw(g, t0) {
-          if (skip === 1) { this.shift = Math.max(0, CRACK_MS - 500 - t0); skip = 2; }
-          drawCrack(g, t0 + (this.shift || 0), cx);
+          const t = t0 + this.shift;
+          if (click) { click = false; if (t < HOLD) this.shift += HOLD - t; else if (out === null) out = t0; }
+          if (out === null && t0 >= HOLD_MAX) out = t0;
+          if (out !== null) { cx.close = seg(t0, out, out + CLOSE); this.dur = out + CLOSE; }
+          drawCrack(g, t0 + this.shift, cx);
         }
       };
     }
@@ -1507,5 +1518,5 @@
   }
 
   // CornSagaBoard.play(kind, ev) plays one directly (tests); ev as update() builds it.
-  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); crackArt(1); crackArt(2); loadVideo(); }, crackMs: () => (motionOn() ? CRACK_MS : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
+  window.CornSagaBoard = { version: VERSION, FINISHERS, preloadMasks(art) { motherArt(art); Object.keys(PAINTED).forEach(paintedMask); crackArt(1); crackArt(2); loadVideo(); }, crackMs: () => (motionOn() ? HOLD_MAX + CLOSE : 0), busy: () => !!playing || queue.length > 0, playing: () => !!playing, play(kind, ev) { if (ev?.holdBot) holdBot(); queue.push({ kind, seat: "P1", units: [], flamesBefore: new Set(), ...ev }); pump(); }, update };
 })();

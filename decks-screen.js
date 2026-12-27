@@ -229,6 +229,7 @@
           <div class="dk-leader-info">
             <label>Deck name <input id="dkName" type="text" maxlength="40" value="${esc(edit.name)}"></label>
             <label>Leader <select id="dkLeader">${playable().map((id) => `<option value="${esc(id)}"${id === edit.leader ? " selected" : ""}>${esc(leaderOf(id).name)} (${esc(leaderOf(id).faction)})</option>`).join("")}</select></label>
+            ${leaderStats(leader)}
             <p class="dk-leader-text">${esc(leader.text || "")}</p>
           </div>
         </div>
@@ -438,7 +439,7 @@
       </div></div>`;
     box.hidden = false;
     box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
-    box.querySelector("[data-pv-close]").focus();
+    box.querySelector("[data-pv-close]").focus({ preventScroll: true });
   }
   // v0.184.3: your Leader in the card panel, as a living Legendary card, with a button to watch their strike.
   const LEADER_FOCUS = "@leader";
@@ -451,10 +452,16 @@
     const cardHtml = LC ? LC.leader(id, full) : `<img class="dk-leader-art" src="${esc(portrait(id))}" alt="">`;
     const canStrike = !!(window.CornCutins && LC?.posed(id));
     return `<div class="dk-lc">${cardHtml}</div>
+      ${leaderStats(ld)}
       ${canStrike ? `<button type="button" class="dk-primary dk-lc-strike" data-leader-strike="${esc(id)}">▶ Watch the strike <small>(sound on)</small></button>
       <p class="dk-lc-note">The card plays through their poses: portrait, wind-up, strike, cast. Click a dot on the card to hold it on that pose; click it again to let it cycle.</p>` : ""}
       <p class="dk-leader-text">${esc(ld.text || "")}</p>
       ${leaderKw(ld)}`;
+  }
+  // v0.197.0: a Leader's numbers, like a Unit's. AP is what it can spend on steps, attacks and abilities each turn.
+  function leaderStats(ld) {
+    const stat = (icon, n, label) => `<span class="pv-stat" title="${esc(label)}">${icon} ${esc(n)}</span>`;
+    return `<div class="pv-stats dk-leader-stats">${stat("⚔", ld.attack ?? 0, "Attack")}${stat("♥", ld.health ?? 0, "Health")}${stat("AP", ld.move ?? 2, "Action Points each turn: a step or an attack costs 1")}${(ld.range || 1) > 1 ? stat("Range", ld.range, "How many tiles away it can attack") : ""}</div>`;
   }
   // v0.189.7: what each of a Leader's keywords and terms means (Spell Ward, Ranged, Sand, Glass...).
   function leaderKw(ld) {
@@ -546,11 +553,11 @@
       // Card panel folded or on a phone: open it in the preview box instead.
       let box = root.querySelector("#dkPreviewModal");
       if (!box) { box = document.createElement("div"); box.id = "dkPreviewModal"; root.appendChild(box); }
-      box.innerHTML = `<div class="pv-shade" data-pv-close-shade></div><div class="pv-modal" role="dialog" aria-label="${esc(leaderOf(edit.leader).name)}">${leaderViewHtml()}
+      box.innerHTML = `<div class="pv-shade" data-pv-close-shade></div><div class="pv-modal pv-leader" role="dialog" aria-label="${esc(leaderOf(edit.leader).name)}">${leaderViewHtml()}
         <div class="pv-actions"><button type="button" data-pv-close class="ghost">Close</button></div></div>`;
       box.hidden = false;
       box.querySelector("[data-pv-close-shade]").addEventListener("click", closePreview);
-      box.querySelector("[data-pv-close]").focus();
+      box.querySelector("[data-pv-close]").focus({ preventScroll: true });
       return;
     }
     if (t.dataset.leaderStrike) { watchStrike(t.dataset.leaderStrike); return; }
@@ -743,11 +750,13 @@
     .dk-lc-strike { margin: 2px 6px 0; padding: 8px 10px !important; font-size: 14px !important; }
     .dk-lc-strike small { opacity: .75; font-size: 11px; margin-left: 4px; }
     .dk-lc-note { margin: 0 6px; font-size: 12px; color: #bfae86; }
-    #dkPreviewModal .dk-lc { width: min(78vw, 300px); margin: 0 auto; }
+    #dkPreviewModal .dk-lc { width: min(70vw, 240px); margin: 0 auto; }
     /* The battle close-up plays over the deckbuilder when a Leader's strike is watched from here. */
     body:has(#decksScreenV154:not([hidden])) #bciLayer { z-index: 9600; }
     .dk-leader-info { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; flex: 1; }
     .dk-leader-info label { display: flex; gap: 6px; align-items: center; }
+    #dkPreviewModal .pv-leader { background: #17110a; border: 1px solid #6b5426; border-radius: 14px; padding: 16px 18px; max-height: calc(100vh - 32px); overflow-y: auto; box-sizing: border-box; justify-content: flex-start; }
+    .dk-leader-stats { flex-basis: 100%; } .dk-lc ~ .dk-leader-stats { justify-content: center; } .dk-leader-stats .pv-stat { font-size: 15px; padding: 2px 10px; }
     .dk-leader-text { margin: 0; flex-basis: 100%; color: #d8c08a; font-size: 13px; }
     .dk-cards { display: flex; flex-direction: column; gap: 8px; }
     .dk-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

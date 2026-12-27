@@ -2393,9 +2393,12 @@
     const go = () => {
       // let the killing blow's close-up finish first
       if (window.CornCutins?.busy?.() && Date.now() - t0 < 4000) { setTimeout(go, 120); return; }
+      // v0.197.0: the scene stays until the player clicks on, then calls back; the timer is only a safety net.
       const ms = sb.crackMs?.() || 0;
-      try { sb.play("crack", { masks, art: boss.hrArt }); } catch (e) { console.warn(e); }
-      setTimeout(done, ms ? ms + 200 : 1200);
+      let told = false;
+      const once = () => { if (told) return; told = true; done(); };
+      try { sb.play("crack", { masks, art: boss.hrArt, done: once }); } catch (e) { console.warn(e); }
+      setTimeout(once, ms ? ms + 4000 : 1200);
     };
     setTimeout(go, 700);
     return true;
@@ -3220,14 +3223,16 @@
     #hrOverlay .hr-end { position: relative; overflow: hidden; }
     #hrOverlay .hr-vic { text-align: center; margin: 4px 0 10px; }
     #hrOverlay .hr-vic-word { font: 900 clamp(46px, 9vw, 92px)/1 Georgia, serif; letter-spacing: .06em; background: linear-gradient(#fff6c8, #f5c84a 55%, #b07818); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 18px rgba(255,200,90,.55)) drop-shadow(0 3px 0 rgba(30,15,0,.9)); animation: hrVicIn .7s cubic-bezier(.2,1.6,.4,1) both; }
-    #hrOverlay .hr-vic-sub { font: 700 13px system-ui; letter-spacing: .3em; color: #f0dfb4; text-transform: uppercase; margin-top: 6px; animation: hrFade .6s .5s both; }
+    #hrOverlay .hr-vic-sub { font: 700 13px/1.5 system-ui; letter-spacing: .16em; text-wrap: balance; color: #f0dfb4; text-transform: uppercase; margin-top: 6px; animation: hrFade .6s .5s both; }
+    #hrOverlay .hr-vic-lore { margin: 6px 0 0 !important; font: italic 16px/1.45 Georgia, serif; color: #f6e9cb; text-wrap: balance; }
+    #hrOverlay .hr-end .hr-scene { margin-top: 14px; border-radius: 0; }
     #hrOverlay .hr-end.lost .hr-vic-word { background: linear-gradient(#e8ddd0, #9a8a78); -webkit-background-clip: text; background-clip: text; filter: none; animation-duration: .9s; }
     @keyframes hrVicIn { from { transform: scale(2.4); opacity: 0; } to { transform: none; opacity: 1; } }
     @keyframes hrFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @keyframes hrPop { 0% { opacity: 0; transform: scale(.4) rotate(-8deg); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
-    @keyframes hrFall { from { transform: translateY(-40px) rotate(0); } to { transform: translateY(110vh) rotate(720deg); } }
+    @keyframes hrFall { from { transform: translateY(-40px) rotate(0); opacity: .95; } 70% { opacity: .95; } to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
     #hrOverlay .hr-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 3; }
-    #hrOverlay .hr-confetti i { position: absolute; top: -20px; width: 7px; height: 12px; border-radius: 50%; animation: hrFall linear forwards; opacity: .95; }
+    #hrOverlay .hr-confetti i { position: absolute; top: -20px; width: 7px; height: 12px; border-radius: 50%; animation: hrFall linear both; opacity: 0; }
     #hrOverlay .hr-hl { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin: 12px auto; max-width: 640px; }
     #hrOverlay .hr-hl > div { background: rgba(20,14,6,.78); border: 1px solid rgba(214,172,84,.4); border-radius: 10px; padding: 8px 6px; animation: hrFade .45s both; }
     #hrOverlay .hr-hl b { display: block; font: 800 22px Georgia, serif; color: #f6d77a; }
@@ -3810,9 +3815,8 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
     const epilogue = ep ? `<p class="hr-epilogue">${esc(ep.text(shortName(run.leader)))}</p>` : "";
     const anim = !run.celebrated;
     return `<div class="hr-wrap"><div class="hr-panel hr-end ${won ? "" : "lost"} ${anim ? "hr-anim" : ""}" style="max-width:760px">${won && anim ? confettiHtml() : ""}
-      <div class="hr-vic"><div class="hr-vic-word">${won ? "VICTORY" : "DEFEAT"}</div><div class="hr-vic-sub">${won ? (run.stats.mother ? "The Harvest Mother is broken. The harvest is in." : "The harvest is in.") : `Fallen in Act ${run.act}`}</div></div><img class="hr-scene" src="${ep ? storyArt(ep.art) : SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${ep ? esc(ep.title) : won ? "The harvest is in!" : "The run is over"}</h2>${epilogue}${ep ? `<h3 class="hr-epi-sub">The harvest is in!</h3>` : ""}
-      <p>${won ? `You cleared all ${plural(run.acts, "act")} with ${esc(LEADER_DB[run.leader]?.name)} and brought down the Harvest Mother.` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}.`}
-      Fights won: <b>${run.stats.fights}</b> (elites ${run.stats.elites}, bosses ${run.stats.bosses}). Cards added: ${run.stats.cardsAdded}. Enchants: ${run.stats.enchants}. Kernels left: ${run.kernels}.</p>
+      <div class="hr-vic"><div class="hr-vic-word">${won ? "VICTORY" : "DEFEAT"}</div><div class="hr-vic-sub">${won ? (run.stats.mother ? "The Harvest Mother is broken. The harvest is in." : "The harvest is in.") : `Fallen in Act ${run.act}`}</div>${won && run.stats.mother ? `<p class="hr-vic-lore">Her Mask cracked, but it held. No one has seen what lies beneath.</p>` : ""}</div><img class="hr-scene" src="${ep ? storyArt(ep.art) : SCENE(won ? "hr_scene_won" : "hr_scene_over")}" alt=""><h2>${ep ? esc(ep.title) : won ? "The harvest is in!" : "The run is over"}</h2>${epilogue}
+      <p class="hr-sub">${won ? `${esc(LEADER_DB[run.leader]?.name)} · ${plural(run.acts, "act")} cleared` : `${esc(LEADER_DB[run.leader]?.name)} fell in Act ${run.act}`} · ${plural(run.stats.cardsAdded || 0, "card")} added · ${plural(run.stats.enchants || 0, "enchant")}</p>
       ${run.coop?.note ? `<p><b>${esc(run.coop.note)}</b></p>` : ""}
       ${highlightsHtml()}
       ${scoreHtml(won)}
