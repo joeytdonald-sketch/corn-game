@@ -325,6 +325,23 @@
     };
     window.readSetupConfig.__timer = true;
   }
+  // v0.199.1: on wide screens the board (z-index 100) covered the clock, so it ran without being seen.
+  // It now sits above the board, beside the banner of the player whose turn it is.
+  function placeTimer(el) {
+    const wide = document.body.classList.contains("bf-wide");
+    const banner = wide ? document.querySelector("#leaderBanners .lb-banner.active") : null;
+    const r = banner?.getBoundingClientRect();
+    const beside = !!r && r.width > 0;
+    el.classList.toggle("beside", beside);
+    const right = beside && banner.classList.contains("right");
+    const left = !beside ? "" : right ? `${Math.round(r.left - 8)}px` : `${Math.round(r.right + 8)}px`;
+    // Bottom banners (3 or more players) stand next to their Leader's tile: there the clock goes by the lower edge.
+    const low = beside && r.top + r.height / 2 > window.innerHeight * 0.45;
+    const top = beside ? `${Math.round(low ? r.bottom - 40 : Math.max(4, r.top + 4))}px` : "";
+    el.classList.toggle("right", right);
+    if (el.style.left !== left) el.style.left = left;
+    if (el.style.top !== top) el.style.top = top;
+  }
   const turnClock = { key: null, endsAt: 0 };
   function botSeats() { return String(state?.matchSetup?.botControls || "").split(/[,\s]+/).filter(Boolean); }
   function timerTick() {
@@ -354,6 +371,7 @@
       document.body.appendChild(el);
     }
     el.hidden = false;
+    placeTimer(el);
     el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
     // Red for the last 10 seconds (or the last third of a short turn), with one warning bell.
     const lowAt = Math.min(10, Math.max(5, Math.floor(sec / 3)));
@@ -424,12 +442,14 @@
       fill: #fff !important; stroke: #000 !important; stroke-width: 3px !important; paint-order: stroke !important; pointer-events: none; }
     body.st-large-text :is(#cg77Rail, aside.side-panel, #message, #stDialog .st-card, #msHowTo > *, #vicScreen .vic-card, #hrOverlay .hr-panel, #setupScreen .setup-card, #decksScreenV154 > *, .op-bubble, #opGallery) { zoom: 1.15; }
     body.st-large-text #hand { zoom: 1.08; }
-    #stTimer { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60; padding: 4px 12px; border-radius: 14px; pointer-events: none;
+    #stTimer { --st-x: -50%; position: fixed; top: 64px; left: 50%; transform: translateX(var(--st-x)); z-index: 115; padding: 4px 12px; border-radius: 14px; pointer-events: none;
       font: 700 15px/1.2 system-ui, sans-serif; color: #f6d77a; background: rgba(16,11,5,.85); border: 1px solid #8a6d33; }
+    #stTimer.beside { --st-x: 0%; font-size: 20px; padding: 5px 14px; border-radius: 18px; font-variant-numeric: tabular-nums; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+    #stTimer.beside.right { --st-x: -100%; }
     #stTimer[hidden] { display: none; }
     .st-timer-row { display: flex; gap: 8px; align-items: center; } .st-timer-row select { flex: 1; } .st-timer-custom { display: flex; gap: 6px; align-items: center; white-space: nowrap; } .st-timer-custom[hidden] { display: none; } .st-timer-custom input { width: 78px; }
     #stTimer.low { color: #fff; background: #9b2b1d; border-color: #e0664f; animation: stPulse .8s ease-in-out infinite alternate; }
-    @keyframes stPulse { to { transform: translateX(-50%) scale(1.08); } }
+    @keyframes stPulse { to { transform: translateX(var(--st-x)) scale(1.08); } }
     /* v0.165 backdrops: Match Setup (a gathering when you're in an online room) and My Decks (a library). */
     #setupScreen { background: linear-gradient(rgba(10,8,4,.55), rgba(10,8,4,.8)), url("assets/harvest/hr_scene_camp.webp") center / cover no-repeat fixed !important; }
     body.v111-online-active #setupScreen { background: linear-gradient(rgba(10,8,4,.66), rgba(10,8,4,.84)), url("assets/harvest/hr_event_festival.webp") center / cover no-repeat fixed !important; }

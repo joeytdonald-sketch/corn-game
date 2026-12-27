@@ -2710,6 +2710,93 @@
     }
     backToHotseat();
   });
+  test("v0.199.1 Mirage shows", "A Mirage Veil and Heat Haze reach the badge and the preview, and go when they're used", (g) => {
+    const state = scene();
+    const u = unit("P1", C, { attack: 1, health: 5 });
+    g.eq(W.CornDuneborn.mirageOf(u), null, "nothing to show before");
+    W.resolveSingleSpellEffect(W.CARD_DB.dune_mirage_veil, { kind: "dune_veil" }, u, null);
+    g.eq(W.CornDuneborn.mirageOf(u)?.blocks, 1, "the veil ignores 1 hit");
+    g.ok(/Mirage Veil/.test(W.CornBoardPieces.buffBlock(u)), "the preview names it");
+    g.eq(W.CornBuffs.summary(u).attack, 0, "it isn't a stat");
+    W.dealDamage(null, u, 2, "test");
+    g.eq(u.health, 5, "the hit is ignored");
+    g.eq(W.CornDuneborn.mirageOf(u), null, "and the mark goes with it");
+    g.eq(W.CornBoardPieces.buffBlock(u), "", "nothing left in the preview");
+    u.mirageVeilV160 = true;
+    state.activePlayer = "P2"; W.endTurn();
+    g.eq(W.CornDuneborn.mirageOf(u), null, "an unused veil ends at its owner's next turn");
+  });
+  test("v0.199.1 Mirage shows", "A Unit's own Mirage reads ready, then used, then ready again next turn", (g) => {
+    const state = scene();
+    const u = unit("P1", C, { attack: 1, health: 5, keywords: { Mirage: 1 } });
+    g.ok(/Mirage: ready/.test(W.CornBoardPieces.buffBlock(u)), "ready");
+    u.mirageVeilV160 = true;
+    g.eq(W.CornDuneborn.mirageOf(u).blocks, 2, "with a veil on top: 2 hits");
+    u.mirageVeilV160 = false;
+    W.dealDamage(null, u, 2, "test");
+    g.ok(/Mirage: used/.test(W.CornBoardPieces.buffBlock(u)), "used");
+    g.eq(W.CornDuneborn.mirageOf(u).blocks, 0, "nothing more to ignore");
+    state.activePlayer = "P2"; W.endTurn();
+    g.ok(W.CornDuneborn.mirageOf(u).ready, "ready again");
+    u.statuses.Silence = { duration: 1 };
+    g.eq(W.CornDuneborn.mirageOf(u), null, "Silenced: no Mirage");
+  });
+  test("v0.199.1 Mirage shows", "+X Attack this turn shows as a buff until the turn ends", (g) => {
+    const state = scene();
+    const u = unit("P1", C, { attack: 2, health: 5, keywords: { Heads: 1 } });
+    W.resolveSingleSpellEffect(W.CARD_DB.dune_hydra_frenzy, { kind: "dune_frenzy", amount: 2 }, u, null);
+    g.eq(W.CornBuffs.summary(u).attack, 2, "+2 Attack in the badge");
+    g.ok(/This turn only/.test(W.CornBoardPieces.buffBlock(u)), "the preview says how long");
+    state.activePlayer = "P1"; W.endTurn();
+    g.eq(W.CornBuffs.summary(u).list.length, 0, "gone at the end of the turn");
+  });
+  test("v0.199.1 Glass", "Fused: can't move, takes 1 more damage, can still attack, and shows as a debuff", (g) => {
+    const state = scene();
+    const foe = unit("P2", C, { attack: 2, health: 9 });
+    const mine = unit("P1", step(C, 0), { attack: 2, health: 9 });
+    state.activePlayer = "P1";
+    W.CornDuneborn.fuseUnit(foe, "P1", "Test");
+    g.ok(/Fused/.test(W.CornBoardPieces.debuffBlock(foe)), "listed under Debuffs");
+    W.dealDamage(mine, foe, 2, "attack");
+    g.eq(foe.health, 6, "2 damage becomes 3");
+    W.endTurn();
+    g.eq(state.activePlayer, "P2", "P2's turn");
+    g.eq(W.legalMoves(foe).length, 0, "no move on its own turn");
+    g.eq(throws(() => W.attackUnit(foe, mine)), null, "it can still attack");
+    W.endTurn();
+    g.ok(foe.statuses.Fused, "still Fused on its maker's next turn");
+    W.endTurn();
+    g.eq(foe.statuses.Fused, undefined, "free at the end of it");
+    g.ok(W.legalMoves(foe).length > 0, "and it can move again");
+  });
+  test("v0.199.1 Glass", "A hidden Glass Trap: 1 damage, no AP left, Fused through its maker's next turn", (g) => {
+    const state = scene();
+    const foe = unit("P2", C, { attack: 2, health: 9, move: 3 });
+    const h = step(C, 0);
+    sandAt(h);
+    W.CornDuneborn.placeTrap("P1", h, "Test");
+    state.activePlayer = "P2";
+    W.moveUnit(foe, h);
+    g.eq(foe.health, 8, "1 damage");
+    g.eq(foe.remainingAP, 0, "no AP left: it can't move or attack this turn");
+    g.ok(foe.statuses.Fused, "Fused");
+    W.endTurn();
+    g.ok(foe.statuses.Fused, "through P1's turn");
+    W.endTurn();
+    g.eq(foe.statuses.Fused, undefined, "free again on its own next turn");
+  });
+  test("v0.199.1 Burrow", "A Burrowed Unit is called Burrowed, never hidden in the Forest", (g) => {
+    scene();
+    sandAt(C);
+    const wurm = unit("P1", C, { keywords: { Burrow: 1 } });
+    g.ok(W.CornForestCover.inForestCover(wurm), "it is hidden");
+    const words = W.CornForestCover.coverText(wurm);
+    g.ok(words.sand && !/forest/i.test(JSON.stringify(words)), "in Sand words only");
+    const f = step(C, 2);
+    G("state").terrain[W.key(f.q, f.r)] = "Forest";
+    const elf = unit("P1", f, { keywords: { Forestwalk: 1 } });
+    g.ok(W.CornForestCover.inForestCover(elf) && /forest/i.test(W.CornForestCover.coverText(elf).chip), "the Forest keeps its own");
+  });
   test("v0.199", "Card packs hold every Dwarf deck card and none of the tokens", (g) => {
     const pool = W.CornPacks.pool().all, want = Object.values(W.CARD_DB).filter((c) => c.faction === "Dwarves" && ["Unit", "Spell", "Artifact"].includes(c.type) && !c.token && !c.forgedFrom);
     g.eq(pool.filter((id) => W.CARD_DB[id].faction === "Dwarves").length, want.length, "all of them");

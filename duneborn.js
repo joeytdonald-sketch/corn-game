@@ -24,7 +24,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.199.0";
+  const VERSION = "0.199.1";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -503,6 +503,18 @@
 
   // The attack forecast (and the bots that use it) knows about Burrow's burst and Mirage.
   const mirageReady = (u) => !!u && (u.mirageVeilV160 || (hasKeyword(u, "Mirage") && !u.mirageUsedV160));
+  // v0.199.1: what the token and the previews show: own (the keyword), ready (it still ignores a hit),
+  // veil (a Mirage Veil or Heat Haze on top) and how many hits it ignores in all.
+  function mirageOf(u) {
+    if (!u?.alive) return null;
+    const own = hasKeyword(u, "Mirage"), ready = own && !u.mirageUsedV160, veil = !!u.mirageVeilV160;
+    if (!own && !veil) return null;
+    const blocks = (ready ? 1 : 0) + (veil ? 1 : 0);
+    const text = blocks === 2 ? "Mirage: ignores the next 2 hits it would take damage from."
+      : blocks ? "Mirage: ignores the next damage it would take."
+      : `Mirage used: it's back at the start of ${u.owner}'s next turn.`;
+    return { own, ready, veil, from: veil ? u.mirageFromV199 || "Mirage Veil" : "", blocks, text };
+  }
   if (typeof v065CombatForecast === "function") {
     const previousForecast = v065CombatForecast;
     v065CombatForecast = function (attacker, target) {
@@ -576,6 +588,7 @@
       } else dealDamage(null, target, amount, `${card.name} damage`);
     } else if (kind === "dune_veil") {
       target.mirageVeilV160 = true;
+      target.mirageFromV199 = card.name;
       log(`${target.name} shimmers behind a Mirage Veil.`);
     } else if (kind === "dune_read") {
       const n = isSand(target.pos) ? bonus : amount;
@@ -888,7 +901,7 @@
       if (changed >= 3) drawCard(owner);
     } else if (kind === "dune_haze") {
       const veiled = state.units.filter((u) => u.alive && u.owner === owner && isSand(u.pos));
-      for (const u of veiled) u.mirageVeilV160 = true;
+      for (const u of veiled) { u.mirageVeilV160 = true; u.mirageFromV199 = card.name; }
       log(`${card.name}: ${veiled.length ? veiled.map((u) => u.name).join(", ") : "nobody"} shimmer${veiled.length === 1 ? "s" : ""} in the heat.`);
     } else if (kind === "dune_frenzy") {
       target.attack += amount;
@@ -1359,5 +1372,5 @@
   }
   if (!registerGlassTiles()) window.addEventListener("load", registerGlassTiles, { once: true });
 
-  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor };
+  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor, mirageOf };
 })();

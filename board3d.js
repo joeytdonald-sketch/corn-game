@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.199.0";
+  const VERSION = "0.199.1";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1458,7 +1458,7 @@
   }
   function drawPlate(fig, u) {
     const atk = (() => { try { return attackValue(u); } catch { return u.attack ?? 0; } })(), worn = u.wornV197 ? Math.max(0, u.wornV197.hp) : null, sleep = u.statuses?.Slumber ? (Number(u.statuses.Slumber.value) || 0) + 1 : 0; // v0.198: turns until it wakes
-    const sig = `${atk}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}|${worn}|${sleep}`;
+    const sig = `${atk}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}|${worn}|${sleep}|${window.CornDuneborn?.mirageOf?.(u)?.blocks ?? "-"}`;
     if (fig.plateSig === sig) return;
     fig.plateSig = sig;
     const c = document.createElement("canvas"); c.width = 192; c.height = 96;
@@ -1476,6 +1476,12 @@
     if (sh) { x.fillStyle = "#3d7fd0"; x.fillRect(80, 2, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(sh), 96, 15); }
     const pl = u.keywords?.Plate || 0; // v0.196: a Dwarf's Plate, in copper
     if (pl) { x.fillStyle = "#a35a2b"; x.fillRect(80, 70, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(pl), 96, 83); }
+    const mir = window.CornDuneborn?.mirageOf?.(u); // v0.199.1: Mirage, two heat-haze waves; grey once used
+    if (mir) {
+      x.fillStyle = mir.blocks ? "#0f5a63" : "#4a4a4a"; x.fillRect(162, 0, 30, 24);
+      x.strokeStyle = mir.blocks ? "#c9fffb" : "#a5a5a5"; x.lineWidth = 3; x.lineCap = "round";
+      for (const y of [9, 17]) { x.beginPath(); x.moveTo(167, y); x.quadraticCurveTo(172, y - 6, 177, y); x.quadraticCurveTo(182, y + 6, 187, y); x.stroke(); }
+    }
     const old = fig.plate.material.map;
     fig.plate.material.map = new THREE.CanvasTexture(c);
     fig.plate.material.map.colorSpace = THREE.SRGBColorSpace;

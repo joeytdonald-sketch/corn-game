@@ -48,8 +48,20 @@
     };
   }
 
+  // v0.199.1: buffs that end by themselves are kept in their own fields on the Unit, so they never
+  // reached the badge or the previews: +X Attack this turn (Pounce, Blood Frenzy, Charged, Hydra
+  // Frenzy) and the one-hit veils (Mirage Veil, Heat Haze; `mirage` marks those, the token draws
+  // them with their own badge).
+  function shortLived(unit) {
+    const list = [];
+    const surge = (Number(unit?.surgeV194) || 0) + (Number(unit?.frenzyV161) || 0), more = Number(unit?.frenzyExtraV161) || 0;
+    if (surge || more) list.push({ from: "This turn only", attack: surge, health: 0, text: more ? `${more} more attack${more === 1 ? "" : "s"}` : "" });
+    if (unit?.mirageVeilV160) list.push({ from: unit.mirageFromV199 || "Mirage Veil", attack: 0, health: 0, mirage: true, text: `the next damage it would take before ${unit.owner}'s next turn is ignored` });
+    return list;
+  }
+
   function summary(unit) {
-    const list = (unit?.buffs || []).filter((b) => b && (b.attack || b.health || b.text));
+    const list = (unit?.buffs || []).filter((b) => b && (b.attack || b.health || b.text)).concat(shortLived(unit));
     const attack = list.reduce((n, b) => n + (b.attack || 0), 0);
     const health = list.reduce((n, b) => n + (b.health || 0), 0);
     return { list, attack, health };
@@ -60,5 +72,5 @@
     return [stats, b.text].filter(Boolean).join("; ");
   }
 
-  window.CornBuffs = { version: "0.158.8", note, summary, describe };
+  window.CornBuffs = { version: "0.199.1", note, summary, describe };
 })();

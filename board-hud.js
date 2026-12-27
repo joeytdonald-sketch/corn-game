@@ -74,6 +74,9 @@
       #bhUnitCard .bh-chip { font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: rgba(240, 209, 130, .14); border: 1px solid rgba(240, 209, 130, .25); }
       #bhUnitCard .bh-chip.status { background: rgba(200, 90, 70, .2); border-color: rgba(230, 120, 100, .45); }
       #bhUnitCard .bh-chip.cover { background: rgba(70, 160, 90, .25); border-color: rgba(110, 210, 130, .55); }
+      #bhUnitCard .bh-chip.cover.sand { background: rgba(200, 150, 70, .25); border-color: rgba(232, 184, 92, .6); }
+      #bhUnitCard .bh-chip.mirage { background: rgba(60, 170, 170, .25); border-color: rgba(127, 230, 224, .6); }
+      #bhUnitCard .bh-chip.buff { background: rgba(50, 150, 80, .28); border-color: rgba(111, 224, 138, .6); }
       #bhUnitCard .bh-text { padding: 0 10px 8px; color: #d8caa6; font-size: 11px;
         display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
       #bhUnitCard .bh-fc { padding: 8px 10px; border-top: 1px solid rgba(240, 209, 130, .25); background: rgba(0, 0, 0, .28); }
@@ -132,7 +135,7 @@
     const inRange = legal.some((t) => t && t.id === target.id);
     if (!inRange) {
       let why = "Not attackable from where it stands.";
-      if (window.CornForestCover?.inForestCover?.(target) && distance(attacker.pos, target.pos) > 1) why = "Hidden in the forest: only an adjacent unit can attack it.";
+      if (window.CornForestCover?.inForestCover?.(target) && distance(attacker.pos, target.pos) > 1) why = window.CornForestCover.coverText(target).why;
       else if (attacker.remainingAP < 1) why = `${attacker.name} has no AP left.`;
       else if (attacker.attacksMade >= 1) why = `${attacker.name} has already attacked this turn.`;
       else if (distance(attacker.pos, target.pos) > attacker.range) why = `Out of range (${distance(attacker.pos, target.pos)} > ${attacker.range}).`;
@@ -173,7 +176,13 @@
     const kws = keywordsOf(unit);
     const sts = statusesOf(unit);
     const chips = [];
-    if (window.CornForestCover?.inForestCover?.(unit)) chips.push(`<span class="bh-chip cover">Hidden in forest</span>`);
+    if (window.CornForestCover?.inForestCover?.(unit)) chips.push(`<span class="bh-chip cover${window.CornForestCover.coverText(unit).sand ? " sand" : ""}">${esc(window.CornForestCover.coverText(unit).chip)}</span>`);
+    // v0.199.1: buffs that end by themselves, and whether its Mirage is still up.
+    const mirage = window.CornDuneborn?.mirageOf?.(unit);
+    if (mirage?.veil) chips.push(`<span class="bh-chip mirage" title="${esc(mirage.text)}">${esc(mirage.from)}: ignores a hit</span>`);
+    if (mirage?.own && !mirage.ready) chips.push(`<span class="bh-chip" title="${esc(mirage.text)}">Mirage used</span>`);
+    const surge = (Number(unit.surgeV194) || 0) + (Number(unit.frenzyV161) || 0);
+    if (surge) chips.push(`<span class="bh-chip buff">+${surge} Attack this turn</span>`);
     kws.forEach((k) => chips.push(`<span class="bh-chip">${esc(k)}</span>`));
     sts.forEach((s) => chips.push(`<span class="bh-chip status">${esc(s)}</span>`));
     const text = card.text ? `<div class="bh-text">${esc(card.text)}</div>` : "";

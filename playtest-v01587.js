@@ -66,16 +66,18 @@
       try { box = token.getBBox(); } catch (error) { continue; }
       if (!box || !box.width) continue;
       leaf = document.createElementNS(SVG_NS, "g");
-      leaf.setAttribute("class", "fc-leaf");
+      // v0.199.1: a Burrowed Unit gets a sand mark, not the Forest's leaf.
+      const words = window.CornForestCover.coverText(unit);
+      leaf.setAttribute("class", `fc-leaf${words.sand ? " sand" : ""}`);
       const size = Math.max(9, Math.min(16, box.width * 0.3));
       const x = box.x + size * 0.55, y = box.y + size * 0.55;
       const disc = document.createElementNS(SVG_NS, "circle");
       disc.setAttribute("cx", x); disc.setAttribute("cy", y); disc.setAttribute("r", size * 0.62);
       const glyph = document.createElementNS(SVG_NS, "text");
       glyph.setAttribute("x", x); glyph.setAttribute("y", y);
-      glyph.setAttribute("font-size", size); glyph.textContent = "\u{1F33F}";
+      glyph.setAttribute("font-size", size); glyph.textContent = words.glyph;
       const title = document.createElementNS(SVG_NS, "title");
-      title.textContent = `${unit.name} is hidden in the Forest: only enemies next to it can attack it or target it with Spells.`;
+      title.textContent = `${unit.name}: ${words.tip}`;
       leaf.append(disc, glyph, title);
       token.appendChild(leaf);
     }
@@ -87,6 +89,8 @@
     style.id = "v01587Styles";
     style.textContent = `
       #boardSvg .fc-leaf circle { fill: rgba(18, 52, 22, .92); stroke: #9fdc7c; stroke-width: 1.2; }
+      #boardSvg .fc-leaf.sand circle { fill: rgba(70, 46, 14, .95); stroke: #e8b85c; }
+      #boardSvg .fc-leaf.sand text { fill: #ffe0a0 !important; font-weight: 900; }
       #boardSvg .fc-leaf text { text-anchor: middle; dominant-baseline: central; pointer-events: none; }
     `;
     document.head.appendChild(style);

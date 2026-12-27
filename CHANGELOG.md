@@ -12,6 +12,21 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.199.1
+
+Fixes from a live game.
+
+- **The Turn timer shows again.** On computer screens (and phones held sideways) the clock was drawn behind the board, so it counted down and
+  ended turns without being seen. It now sits beside the banner of the player whose turn it is, larger, and still turns red at the end.
+- **Beginner tips show again** on the same screens; they were behind the board too.
+- **Mirage shows on the Unit.** A Mirage Veil, Heat Haze or a Unit's own Mirage puts a shimmering ring and a wave badge on the token (a 2 when
+  it will ignore two hits, grey once its own Mirage is used). The card preview, the hover card, the 3D view and the phone panel say so too.
+- **"+X Attack this turn" shows as a buff** (Pounce, Blood Frenzy, Headlong, Charged, Hydra Frenzy): green badge and card preview.
+- **Burrow is no longer called "hidden in the forest".** A Burrowed Unit has a sand mark, a sand-coloured ring and its own words everywhere.
+- **Fused is marked as a debuff** like Root and Stun: a red-rimmed diamond on the token and an entry under Debuffs that says what it does.
+  The rule is unchanged: a Fused Unit can't move and takes 1 more damage, but it can still attack.
+- The stat tooltip in the card preview lists where a buff came from again (it said "[object Object]").
+
 ## v0.199.0
 
 The Dwarves join Harvest Run and the card packs.

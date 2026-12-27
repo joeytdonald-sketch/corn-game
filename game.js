@@ -6939,7 +6939,8 @@ function v062UnitInfoHtml(unit, emptyText) {
   if (!unit) return `<span class="kv">${escapeHtml(emptyText)}</span>`;
   const pos = `(${unit.pos.q},${unit.pos.r})`;
   const kw = Object.entries(unit.keywords || {}).map(([k,v]) => v === 1 ? cornKeywordName(k) : `${cornKeywordName(k)} (${v})`).join(", ") || "—";
-  const statuses = Object.values(unit.statuses || {}).map(s => statusText(s)).join(", ") || "—";
+  const mirage = window.CornDuneborn?.mirageOf?.(unit); // v0.199.1
+  const statuses = [...Object.values(unit.statuses || {}).map(s => statusText(s)), ...(mirage ? [mirage.text.replace(/\.$/, "")] : [])].join(", ") || "—";
   return `<strong>${escapeHtml(unit.name)}</strong> <span class="kv">${escapeHtml(unit.owner)} ${escapeHtml(unit.type)}</span>
     <div class="v062-stat-grid">
       <div class="v062-stat"><span>HP</span><strong>${unit.health}/${unit.maxHealth}</strong></div>

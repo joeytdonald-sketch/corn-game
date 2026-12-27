@@ -297,7 +297,7 @@
   setInterval(hintTick, 1200);
   const hintStyle = document.createElement("style");
   hintStyle.textContent = `
-    #msHint { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 80; width: min(440px, calc(100vw - 24px)); box-sizing: border-box;
+    #msHint { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 115; width: min(440px, calc(100vw - 24px)); box-sizing: border-box;
       padding: 12px 14px; border-radius: 12px; color: #f3e7c9 !important; font: 14px/1.45 system-ui, sans-serif; background: rgb(22,16,8) !important; border: 1px solid #c99a3a;
       box-shadow: 0 10px 34px rgba(0,0,0,.6); animation: msHintIn .35s ease-out; }
     @keyframes msHintIn { from { opacity: 0; transform: translate(-50%, 12px); } }

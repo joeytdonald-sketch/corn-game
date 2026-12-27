@@ -38,10 +38,20 @@
     return !(typeof v029CardHasCleanseOrPurge === "function" && v029CardHasCleanseOrPurge(card));
   }
 
+  // v0.199.1: one place for the words, so a Burrowed Unit is never called hidden in the Forest.
+  function coverText(unit) {
+    const sand = !!unit?.pos && terrainAt(unit.pos) === Terrain.SAND;
+    return sand
+      ? { sand, chip: "Burrowed under the Sand", short: "Burrowed under the Sand", glyph: "∴",
+        why: "Burrowed under the Sand: only an adjacent unit can attack it.",
+        tip: "Burrowed under the Sand: only adjacent enemies can attack it or target it with spells." }
+      : { sand, chip: "Hidden in forest", short: "hidden in the forest", glyph: "\u{1F33F}",
+        why: "Hidden in the forest: only an adjacent unit can attack it.",
+        tip: "Hidden in the forest: only adjacent enemies can attack it or target it with spells." };
+  }
+
   function coverMessage(target) {
-    return terrainAt(target.pos) === Terrain.SAND
-      ? `${target.name} is Burrowed under the Sand: only enemies next to it can attack it or target it with spells.`
-      : `${target.name} is hidden in the forest: only enemies next to it can attack it or target it with spells.`;
+    return `${target.name} is ${coverText(target).sand ? "Burrowed under the Sand" : "hidden in the forest"}: only enemies next to it can attack it or target it with spells.`;
   }
 
   function install() {
@@ -67,7 +77,7 @@
     const previousResolveAttack = resolveAttack;
     resolveAttack = function (attacker, defender, opts = {}) {
       if (opts?.reactive && defender && !coverAllowsAttack(attacker, defender)) {
-        log(`${attacker.name} can't see ${defender.name} in the forest; no Reactive attack.`);
+        log(`${attacker.name} can't see ${defender.name} ${coverText(defender).sand ? "under the Sand" : "in the forest"}; no Reactive attack.`);
         return;
       }
       return previousResolveAttack.apply(this, arguments);
@@ -101,17 +111,16 @@
   function markHiddenTokens() {
     const svg = document.getElementById("boardSvg");
     if (!svg || !state?.units) return;
-    const hidden = new Set(state.units.filter(inForestCover).map((unit) => unit.id));
+    const hidden = new Map(state.units.filter(inForestCover).map((unit) => [unit.id, coverText(unit)]));
     for (const token of svg.querySelectorAll("g.unit-token[data-v067-unit-id]")) {
       const isHidden = hidden.has(token.dataset.v067UnitId);
       token.classList.toggle("fc-hidden", isHidden);
+      token.classList.toggle("fc-sand", isHidden && hidden.get(token.dataset.v067UnitId).sand);
       const title = token.querySelector(":scope > title.fc-title");
       if (isHidden && !title) {
         const node = document.createElementNS("http://www.w3.org/2000/svg", "title");
         node.setAttribute("class", "fc-title");
-        node.textContent = terrainAt(state.units.find((u) => u.id === token.dataset.v067UnitId)?.pos || { q: 0, r: 0 }) === Terrain.SAND
-          ? "Burrowed under the Sand: only adjacent enemies can attack it or target it with spells."
-          : "Hidden in the forest: only adjacent enemies can attack it or target it with spells.";
+        node.textContent = hidden.get(token.dataset.v067UnitId).tip;
         token.prepend(node);
       } else if (!isHidden && title) {
         title.remove();
@@ -143,6 +152,8 @@
       #boardSvg g.unit-token.fc-hidden { filter: drop-shadow(0 0 4px rgba(126, 224, 106, .95)); }
       #boardSvg g.unit-token.fc-hidden .v067-token-ring { stroke: #8fe07a !important; stroke-dasharray: 4 3; }
       #boardSvg g.unit-token.fc-hidden .v067-token-art { opacity: .78; }
+      #boardSvg g.unit-token.fc-sand { filter: drop-shadow(0 0 4px rgba(232, 184, 92, .95)); }
+      #boardSvg g.unit-token.fc-sand .v067-token-ring { stroke: #e8b85c !important; }
     `;
     document.head.appendChild(style);
   }
@@ -150,5 +161,5 @@
   install();
   updateRulesText();
   installStyles();
-  window.CornForestCover = { version: VERSION, inForestCover, coverAllowsAttack };
+  window.CornForestCover = { version: VERSION, inForestCover, coverAllowsAttack, coverText };
 })();

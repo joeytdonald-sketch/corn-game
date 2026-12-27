@@ -31,17 +31,19 @@
     Silence: { glyph: "⊘", color: "#b9c2d0" },
     Nullify: { glyph: "∅", color: "#b9c2d0" },
     CloakSuppressed: { glyph: "◐", color: "#e0b0ff" },
-    Slumber: { glyph: "z", color: "#9fb8ff" }
+    Slumber: { glyph: "z", color: "#9fb8ff" },
+    Fused: { glyph: "◆", color: "#a8ecff" } // v0.199.1: it only showed a small "F", unlike every other debuff
   };
   // v0.143: debuffs are drawn larger with a red rim, a turns-left number, and a
   // plain tooltip (playtest: "debuffs need to be way clearer").
-  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Silence", "Nullify"]);
+  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Fused", "Silence", "Nullify"]);
   // v0.149.1: the card previews list these too (debuffBlock below).
   const PANEL_DEBUFFS = new Set([...DEBUFFS, "CloakSuppressed", "Slumber"]);
   const STATUS_HELP = {
     Poison: (v) => `Poisoned: takes ${v.value || 1} damage at the start of its owner's turn, ${v.duration != null ? `${v.duration} more turn${v.duration === 1 ? "" : "s"}` : "until Cleansed or Purged"}.`,
     Stun: () => "Stunned: can't move, attack or use actions.",
     Root: () => "Rooted: can't move, but can still attack.",
+    Fused: (v) => `Fused in Glass: can't move, and takes 1 more damage from every attack and Spell. It can still attack. Ends at the end of ${v.byV192 || "its maker"}'s ${v.byV192 && v.byV192 === state?.activePlayer && v.endsV192 === 1 ? "turn" : "next turn"}.`,
     Silence: () => "Silenced: loses its keywords and abilities.",
     Nullify: () => "Nullified: Silenced, and can't receive buffs.",
     CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted.",
@@ -74,11 +76,15 @@
   }
   // v0.158.8: a green "Buffs" block for the card previews, listing each ally that buffed it.
   function buffBlock(unit) {
-    const buffs = unit && window.CornBuffs?.summary(unit);
-    if (!buffs || !buffs.list.length) return "";
+    const buffs = (unit && window.CornBuffs?.summary(unit)) || { list: [] };
+    // v0.199.1: its own Mirage says whether it's ready or used this round.
+    const mirage = unit && window.CornDuneborn?.mirageOf?.(unit);
+    const own = mirage?.own ? `<div class="cg-buff${mirage.ready ? "" : " used"}"><span class="cg-buff-icon">≈</span><span class="cg-buff-body"><b>Mirage: ${mirage.ready ? "ready" : "used"}</b>` +
+      `<small>${mirage.ready ? "ignores the next damage it would take" : `back at the start of ${unit.owner}'s next turn`}</small></span></div>` : "";
+    if (!buffs.list.length && !own) return "";
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    return `<div class="cg-buffs"><div class="cg-buffs-head">Buffs from allies</div>${buffs.list.map((b) =>
-      `<div class="cg-buff"><span class="cg-buff-icon">▲</span><span class="cg-buff-body"><b>${esc(b.from)}</b><small>${esc(window.CornBuffs.describe(b))}</small></span></div>`).join("")}</div>`;
+    return `<div class="cg-buffs"><div class="cg-buffs-head">${buffs.list.length ? "Buffs from allies" : "Buffs"}</div>${own}${buffs.list.map((b) =>
+      `<div class="cg-buff"><span class="cg-buff-icon">${b.mirage ? "≈" : "▲"}</span><span class="cg-buff-body"><b>${esc(b.from)}</b><small>${esc(window.CornBuffs.describe(b))}</small></span></div>`).join("")}</div>`;
   }
   function installPanelStyles() {
     if (document.getElementById("cgDebuffStyles")) return;
@@ -96,6 +102,7 @@
       .cg-debuff-body small { flex-basis: 100%; color: #f3cfc6; font-size: 11px; line-height: 1.3; }
       .cg-buffs { margin: 6px 0; border: 1px solid rgba(111, 224, 138, .6); border-radius: 8px; background: rgba(10, 60, 25, .45); padding: 5px 7px; }
       .cg-buffs-head { font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #8ff0a5; margin-bottom: 3px; }
+      .cg-buff.used { opacity: .6; }
       .cg-buff { display: flex; gap: 7px; align-items: flex-start; padding: 3px 0; }
       .cg-buff + .cg-buff { border-top: 1px solid rgba(111, 224, 138, .2); }
       .cg-buff-icon { flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 5px; background: rgba(0, 0, 0, .45); border: 1.5px solid #6fe08a; color: #8ff0a5; font-size: 11px; }
@@ -108,7 +115,8 @@
   function statusInfo(name, value) {
     const v = value && typeof value === "object" ? value : { value: typeof value === "number" ? value : 1 };
     const turns = Number.isFinite(Number(v.duration)) && v.duration != null ? Number(v.duration) : null;
-    const help = STATUS_HELP[name] ? STATUS_HELP[name](v) : `${name}.`;
+    const rule = typeof STATUS_RULES === "object" && STATUS_RULES ? STATUS_RULES[name] : "";
+    const help = STATUS_HELP[name] ? STATUS_HELP[name](v) : rule ? `${name}: ${rule}` : `${name}.`;
     const count = name === "Poison" ? (v.value || 1) : name === "Slumber" ? (Number(v.value) || 0) + 1 : turns; // Slumber: how many of its owner's turns begin until it wakes
     return { turns, count, tip: `${help}${turns != null ? ` ${turns} turn${turns === 1 ? "" : "s"} left.` : name === "Poison" ? " Lasts until removed." : ""}` };
   }
@@ -182,6 +190,13 @@
       #boardSvg .bp-status.bp-gear text { font-size: 9px; }
       #boardSvg .bp-status.bp-buff rect { fill: rgba(8, 40, 18, .95); stroke: #6fe08a; stroke-width: 1.8; }
       #boardSvg .bp-status.bp-buff text { font: 900 8px system-ui, sans-serif; fill: #8ff0a5 !important; text-anchor: middle; dominant-baseline: central; }
+      #boardSvg .bp-mirage circle { fill: rgba(10, 44, 52, .95); stroke: #7fe6e0; stroke-width: 1.8; }
+      #boardSvg .bp-mirage path { fill: none; stroke: #c9fffb; stroke-width: 1.9; stroke-linecap: round; }
+      #boardSvg .bp-mirage text { font: 900 9px system-ui, sans-serif; fill: #fff !important; paint-order: stroke; stroke: #0a2c34; stroke-width: 2.4px; text-anchor: middle; dominant-baseline: central; }
+      #boardSvg .bp-mirage.used { opacity: .65; }
+      #boardSvg .bp-mirage.used circle { fill: rgba(30, 30, 30, .95); stroke: #8b8b8b; }
+      #boardSvg .bp-mirage.used path { stroke: #a5a5a5; }
+      #boardSvg .bp-mirage-ring { fill: none; stroke: #7fe6e0; stroke-width: 1.8; stroke-dasharray: 9 4 2 4; opacity: .85; pointer-events: none; }
       #boardSvg .bp-asleep image { filter: grayscale(.75) brightness(.55); }
       #boardSvg .bp-sleep rect { fill: #24365f; stroke: #9fb8ff; stroke-width: 1.3; }
       #boardSvg .bp-sleep text { fill: #eaf0ff !important; font: 700 10px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
@@ -487,8 +502,12 @@
 
     // v0.158.8: buffs from allies (Warcry, buff spells, Leader bonuses) as one green badge
     // below the Artifacts: a rounded square, so it reads apart from the gold Artifact circles.
+    // v0.199.1: a Mirage Veil isn't a stat, so it's left to the Mirage badge below.
     const buffs = window.CornBuffs?.summary(unit);
+    if (buffs) buffs.list = buffs.list.filter((b) => !b.mirage);
+    let rightSlot = Math.min(gear.length, 3);
     if (buffs && buffs.list.length) {
+      rightSlot += 1;
       const label = buffs.attack && buffs.health ? `+${buffs.attack}/+${buffs.health}`
         : buffs.attack ? `+${buffs.attack}` : buffs.health ? `+${buffs.health}` : "▲";
       const w = Math.max(14, label.length * 5 + 5);
@@ -498,6 +517,19 @@
       const t = el("text", { x: p.x, y: p.y + 0.4 }, g);
       t.textContent = label;
       el("title", {}, g).textContent = `Buffed by allies:\n${buffs.list.map((b) => `${b.from}: ${window.CornBuffs.describe(b)}`).join("\n")}`;
+    }
+
+    // v0.199.1: Mirage (its own, a Mirage Veil or Heat Haze). A shimmering ring while it will ignore
+    // a hit, and a badge with two heat-haze waves; grey once its own Mirage is used.
+    const mirage = window.CornDuneborn?.mirageOf?.(unit);
+    if (mirage) {
+      const p = at(c.r + 9, rightSlot ? -15 + rightSlot * 15 : -5); // clear of the corner mark when it is alone
+      if (mirage.blocks) el("circle", { class: "bp-piece bp-mirage-ring", cx: c.x, cy: c.y, r: c.r + 5.5 }, token);
+      const g = el("g", { class: `bp-piece bp-mirage${mirage.blocks ? "" : " used"}`, transform: upright(p.x, p.y, angle) }, token);
+      el("circle", { cx: p.x, cy: p.y, r: 9 }, g);
+      for (const dy of [-2.6, 2.4]) el("path", { d: `M${p.x - 5},${p.y + dy} q2.5,-3.4 5,0 t5,0` }, g);
+      if (mirage.blocks > 1) el("text", { x: p.x + 7, y: p.y + 7 }, g).textContent = String(mirage.blocks);
+      el("title", {}, g).textContent = mirage.text + (mirage.veil ? ` (${mirage.from})` : "");
     }
   }
 

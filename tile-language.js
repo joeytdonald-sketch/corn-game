@@ -954,7 +954,7 @@
     } catch {}
     if (unit?.alive) {
       let hidden = "";
-      try { if (window.CornForestCover?.inForestCover?.(unit)) hidden = " · hidden in the forest"; } catch {}
+      try { if (window.CornForestCover?.inForestCover?.(unit)) hidden = ` · ${window.CornForestCover.coverText(unit).short}`; } catch {}
       rows.push(`<div class="tl-row">Occupied by <b>${esc(unit.name)}</b> (${esc(unit.owner)}, ${Math.max(0, unit.health)}/${unit.maxHealth} Health${hidden}).</div>`);
     }
     // What it costs the selected unit to move here.
