@@ -323,3 +323,20 @@ test("slices: in play it thinks a little at a time, the match and the page are u
   assert.ok(r.slices > 5, JSON.stringify(r)); assert.deepEqual([r.touched, r.swapped, r.moved, r.finished, r.had, r.after, r.fallbacks], [0, 0, true, true, true, true, 0], JSON.stringify(r));
   console.log(`  ${r.slices} slices, the longest ${Math.round(r.longest)} ms`);
 });
+
+test("goals: switched on, both bots know what a Harvest Run fight is about; switched off, nothing changes", () => {
+  const r = g.json(`const H = CornHarvestRun, was = CornPlanner.goals, out = {}, S = CornPlanner.internals.harvestScore;
+    const fight = (objective) => { localStorage.removeItem("cornHarvestRun.v1"); H.newRun({ seed: "goals", faction: "Humanum", leader: "humanum_darius", radius: 4, acts: 1, perAct: 4, level: "normal" }); if (H.run.screen === "story") H.run.screen = "draft";
+      while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]); H.run.map[0][0][0] = { type: "fight", enemy: "Nereids", objective, next: H.run.map[0][0][0].next }; H.enterStop(0, 0); state.units = state.units.filter((u) => u.type === "Leader" || u.rlQuarry || u.rlCaravan || u.rlTarget); };
+    const see = (seat) => S(state, seat, [], []), gain = (seat, change) => { const a = see(seat); change(); return see(seat) - a; };
+    fight("heartland"); T.put("P2", 0, -4, {}); const foe = state.units.at(-1);
+    CornPlanner.goals = false; out.off = [see("P1"), see("P2")]; CornPlanner.goals = "P2"; out.seat = [see("P1") === 0, see("P2") !== 0]; CornPlanner.goals = true;
+    out.march = gain("P2", () => { foe.pos = { q: 0, r: -1 }; }); out.resolve = gain("P1", () => { state.matchSetup.harvestRun.resolve = 1; });
+    fight("seize"); T.put("P1", 0, 3); const mine = state.units.at(-1); out.hold = gain("P1", () => { mine.pos = { q: 0, r: 0 }; });
+    fight("hunt"); out.wound = gain("P1", () => { state.units.find((u) => u.rlQuarry).health -= 2; });
+    fight("escort"); out.wagon = gain("P2", () => { state.units.find((u) => u.rlCaravan).health -= 3; });
+    fight("breach"); out.shrine = gain("P1", () => { state.units.find((u) => u.rlShrine).alive = false; });
+    CornPlanner.goals = was; return out`);
+  assert.deepEqual(r.off, [0, 0]); assert.deepEqual(r.seat, [true, true]);
+  assert.ok(r.march > 5 && r.resolve < -10 && r.hold > 8 && r.wound > 3 && r.wagon > 5 && r.shrine > 8, JSON.stringify(r));
+});

@@ -49,6 +49,7 @@
   const api = window.CornPlanner = {
     LEVELS, PERSONALITIES,
     seatOverride: null,
+    goals: false, // Harvest Run: play for the fight's own goal (goalScore)
     stats: { decisions: 0, trials: 0, ms: 0, lastMs: 0, lastTrials: 0, fallbacks: 0 },
     setting: loadSetting(),
     setSetting(next) {
@@ -450,7 +451,43 @@
   // so the bot held every one of them. Corn near your own Units is cover; Blight under an enemy is a sure hit;
   // a boss Artifact is worth most on the boss it was made for.
   const HARVEST_ART = { hr_rotting_granary: [5, 5], hr_bell_rope: [4, 4], hr_lantern_field: [5, 1], hr_crown_ash: [5, 1] };
-  function harvestScore(s, me, mine, foes) {
+  // Harvest Run goals. Without this neither bot knows what the fight is about: in Hold the Heartland, Seize, Hunt, Escort
+  // and Breach it only fights the Units it sees. Off (false) until approved; true for everyone, or the seats it holds for ("P2").
+  // Counted from the player's side: holding the ground, the Quarry's wounds, the Caravan's road, the Shrine and the Nest.
+  function goalScore(s, me) {
+    const hr = s.matchSetup?.harvestRun;
+    if (!hr || !api.goals || (api.goals !== true && !String(api.goals).includes(me))) return 0;
+    const C = { q: 0, r: 0 }, alive = s.units.filter((u) => u.alive);
+    const them = alive.filter((u) => u.owner === "P2" && u.type !== "Leader" && !u.rlTarget), us = alive.filter((u) => u.owner !== "P2" && !u.rlCaravan);
+    const near = (list, h, n = 1) => { const d = list.map((u) => dist(u.pos, h)).sort((a, b) => a - b).slice(0, n); return d.length ? d.reduce((a, b) => a + b, 0) / d.length : 8; };
+    let v = 0;
+    if (hr.objective === "heartland") {
+      v -= 45 / ((Number(hr.resolve) || 0) + 0.5);
+      for (const u of them) { const d = dist(u.pos, C); v -= d <= 1 ? 9 : d === 2 ? 3 : d === 3 ? 1 : 0; }
+      for (const u of us) { const d = dist(u.pos, C); v += d <= 1 ? 2.5 : d === 2 ? 1 : 0; }
+    } else if (hr.objective === "seize") {
+      const on = alive.find((u) => dist(u.pos, C) === 0);
+      if (on) v += on.owner === "P2" ? -8 : 10 + 14 * (Number(hr.held) || 0);
+      v += Math.min(6, near(them, C)) * 0.8 - Math.min(6, near(us, C)) * 1.2;
+    } else if (hr.objective === "hunt") {
+      const q = alive.find((u) => u.rlQuarry);
+      if (q) v -= q.health * 2.2 + near(us, q.pos, 2) * 1.5;
+    } else if (hr.objective === "escort") {
+      const c = alive.find((u) => u.rlCaravan);
+      if (c) {
+        const tip = v025TipCell("P2"), left = dist(c.pos, tip);
+        v += c.health * 2.2 - left * 1.6 - Math.min(2, them.filter((u) => dist(u.pos, c.pos) === 1 && dist(u.pos, tip) < left).length) * 3 + Math.min(4, near(them, c.pos)) * 0.7;
+      }
+    } else if (hr.objective === "breach") {
+      const t = alive.filter((u) => u.rlTarget);
+      for (const u of t) v -= 6 + u.health * 1.6;
+      if (t.length) v -= Math.min(...t.map((u) => near(us, u.pos, 2)));
+    }
+    return me === "P2" ? -v : v;
+  }
+
+  function harvestScore(s, me, mine, foes) { return goalScore(s, me) + harvestCards(s, me, mine, foes); }
+  function harvestCards(s, me, mine, foes) {
     // v0.188.3: the Ash Tyrant's Fire Cage holds a Leader: worth keeping for its owner, breaking for the other side.
     let cageV = 0;
     for (const u of mine) if (u.rlCage) cageV += 6 + u.health * 0.8;
