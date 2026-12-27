@@ -217,6 +217,7 @@ window.CORN_ART = {
   "dwarf_motsognir": "assets/art/leaders/dwarf_motsognir.png",
   "dwarf_oathkeeper": "assets/art/dwarves/dwarf_oathkeeper.png",
   "dwarf_old_campaigner": "assets/art/dwarves/dwarf_old_campaigner.png",
+  "dwarf_one_more_verse": "assets/art/dwarves/dwarf_one_more_verse.png",
   "dwarf_quarry_foreman": "assets/art/dwarves/dwarf_quarry_foreman.png",
   "dwarf_quick_rivets": "assets/art/dwarves/dwarf_quick_rivets.png",
   "dwarf_raise_the_foothills": "assets/art/dwarves/dwarf_raise_the_foothills.png",
@@ -766,6 +767,7 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/dwarves/dwarf_master_builder.png",
     "assets/thumbnails/dwarves/dwarf_oathkeeper.png",
     "assets/thumbnails/dwarves/dwarf_old_campaigner.png",
+    "assets/thumbnails/dwarves/dwarf_one_more_verse.png",
     "assets/thumbnails/dwarves/dwarf_quarry_foreman.png",
     "assets/thumbnails/dwarves/dwarf_quick_rivets.png",
     "assets/thumbnails/dwarves/dwarf_raise_the_foothills.png",
@@ -1491,6 +1493,7 @@ window.CORN_ART_FILES = {
     "assets/art/dwarves/dwarf_master_builder.png",
     "assets/art/dwarves/dwarf_oathkeeper.png",
     "assets/art/dwarves/dwarf_old_campaigner.png",
+    "assets/art/dwarves/dwarf_one_more_verse.png",
     "assets/art/dwarves/dwarf_quarry_foreman.png",
     "assets/art/dwarves/dwarf_quick_rivets.png",
     "assets/art/dwarves/dwarf_raise_the_foothills.png",
@@ -1935,5 +1938,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "8087012500"
+  "thumbTag": "f62eeeeaeb"
 };
