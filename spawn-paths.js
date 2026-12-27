@@ -10,6 +10,8 @@
 //             to any other empty Forest tile. Card: Mistwalker (Rootgate).
 //   Sylphs    Aeris's Skydrop: your Flying Units may be played next to Aeris.
 //             Card: Second Wind, which returns a Unit from your graveyard.
+//   Duneborn  Tunnel (v0.201.0, tunnel.js): every Unit with Burrow, on Sand within 2 of one of
+//             your Units.
 //
 // The bot is not taught these; it uses them when they turn up among its legal tiles.
 (function () {
@@ -56,6 +58,7 @@
     const kw = card.keywords || {};
     if (kw.Surfacing && (t === Terrain.WATER || t === Terrain.FLOOD) && nearAlly(h, owner, 2)) return "Surfacing";
     if (kw.Rootgate && t === Terrain.FOREST && nearAlly(h, owner, 2)) return "Rootgate";
+    if (kw.Tunnel && t === "Sand" && nearAlly(h, owner, 2)) return "Tunnel";
     if (t === Terrain.FLOOD && leaderWith(owner, "Tidegate")) return "Tidegate";
     const aeris = kw.Flying && leaderWith(owner, "Skydrop");
     if (aeris && distance(aeris.pos, h) === 1) return "Skydrop";
@@ -78,7 +81,7 @@
   const previousPlay = playUnitCardAt;
   playUnitCardAt = function (cardIndex, pos) {
     const owner = state.activePlayer;
-    const card = CARD_DB[state.players[owner]?.hand?.[cardIndex]];
+    const cardId = state.players[owner]?.hand?.[cardIndex], card = CARD_DB[cardId];
     const outer = ctx;
     ctx = { card, owner };
     try {
@@ -96,6 +99,10 @@
         } else if (source === "Skydrop") log(`Skydrop: ${card.name} drops out of the sky beside Aeris.`);
         else if (source === "Surfacing") log(`${card.name} surfaces at (${pos.q},${pos.r}).`);
         else if (source === "Rootgate") log(`${card.name} steps out of the trees at (${pos.q},${pos.r}).`);
+        else if (source === "Tunnel") {
+          log(`Tunnel: ${card.name} comes up through the Sand at (${pos.q},${pos.r}).`);
+          window.CornDuneborn?.landed(state.units.find((u) => u.alive && u.owner === owner && u.cardId === cardId && sameHex(u.pos, pos)));
+        }
       }
       return result;
     } finally { ctx = outer; }

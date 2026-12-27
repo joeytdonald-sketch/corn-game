@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.201.0
+
+Tunnel: the Duneborn can get forward (they and the Dwarves were the only factions without a real way to).
+
+- **Every Duneborn Unit with Burrow has Tunnel** (Desert Fox, Sand Wurmling, Sandstalker, Sidewinder, Saltpan Scorpion, Sand Hydra, Mirage
+  Assassin, Burrowing Wyrm, Elder Sand Wyrm), and the Scarab Amulet gives it.
+  - **Play:** it can be played on any empty Sand within 2 of one of your Units.
+  - **Travel:** once each turn, while it is Burrowed, it can go under the Sand to any empty Sand within 3 for 1 AP, past Mountains, Water and
+    Units in between. Attacking surfaces it, so it can come up and strike, but not strike and slip away.
+  - It arrives like any other step: a hidden Glass Trap goes off (also under a Unit played onto one), and enemy Glass Fuses it.
+- Tiles a Unit can Tunnel to have a dashed ring and a TUNNEL label.
+- **Tiles outside your zone where a Unit can be played now have a cyan ring**, for every faction's forward summoning. They were hard to see.
+- The bot Tunnels too, plays Burrowers forward, and counts on yours coming.
+
 ## v0.200.0
 
 Yusef's Glass, after a live game in which most of it landed near his start.

@@ -158,6 +158,11 @@
       #boardSvg .bp-hidden-tag text { fill: #d9ffe0; font: 800 7.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
       #boardSvg .bp-hidden-tag.fuses rect { fill: #1d4a5c; stroke: #a8ecff; }
       #boardSvg .bp-hidden-tag.fuses text { fill: #e2fbff !important; }
+      #boardSvg .bp-way { fill: none; pointer-events: none; stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; }
+      #boardSvg .bp-way.play { stroke: #27c7ff; fill: rgba(39, 199, 255, .16); }
+      #boardSvg .bp-way.under { stroke: #7a4a08; stroke-dasharray: 7 4; fill: rgba(255, 214, 120, .22); }
+      #boardSvg .bp-hidden-tag.under rect { fill: #4a3210; stroke: #f0c878; }
+      #boardSvg .bp-hidden-tag.under text { fill: #fff0cf !important; }
 
       /* Unit tokens: replace the old HP plate, facing line and status letters. */
       #boardSvg g.unit-token rect.v067-hp-plate, #boardSvg g.unit-token text.v067-hp-text,
@@ -310,26 +315,42 @@
   }
 
   function decorateHiddenPreview(svg) {
-    svg.querySelectorAll(".bp-hidden-tag").forEach((n) => n.remove());
+    svg.querySelectorAll(".bp-hidden-tag, .bp-way").forEach((n) => n.remove());
+    if (typeof legalCache === "undefined") return;
+    // v0.201.0: a ring on the tiles a Unit can be played on away from its player zone (Tunnel, Rootgate, Muster…), and on
+    // the tiles a Burrowed Unit can Tunnel to. The board's own marks are hard to see on Sand.
+    const hexAt = (pos) => svg.querySelector(`polygon.hex[data-q="${pos.q}"][data-r="${pos.r}"]`);
+    const ring = (hex, cls) => {
+      const c = hexCentre(hex);
+      const points = String(hex.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number).map((n, i) => (i % 2 ? c.y + (n - c.y) * 0.84 : c.x + (n - c.x) * 0.84).toFixed(1));
+      el("polygon", { class: `bp-way ${cls}`, points: points.join(" ") }, hex.parentNode);
+    };
+    for (const pos of Array.isArray(legalCache?.spawns) ? legalCache.spawns : []) {
+      if (typeof isPlayerZone !== "function" || isPlayerZone(pos, state.activePlayer)) continue;
+      const hex = hexAt(pos);
+      if (hex) ring(hex, "play");
+    }
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
-    if (!unit || typeof legalCache === "undefined") return;
+    if (!unit) return;
     const hides = forestCoverEligible(unit);
     const moves = Array.isArray(legalCache?.moves) ? legalCache.moves : [];
     const forest = typeof Terrain !== "undefined" ? Terrain.FOREST : "Forest";
     for (const pos of moves) {
       // v0.199.1: a move onto an enemy's Glass is labelled too, so nobody is Fused by surprise.
       const fuses = !!window.CornDuneborn?.glassFuses?.(unit, pos);
-      if (!fuses && (!hides || typeof terrainAt !== "function" || terrainAt(pos) !== forest)) continue;
-      const hex = svg.querySelector(`polygon.hex[data-q="${pos.q}"][data-r="${pos.r}"]`);
+      const under = !fuses && !!window.CornTunnel?.hop(unit, pos); // v0.201.0: a move under the Sand
+      if (!fuses && !under && (!hides || typeof terrainAt !== "function" || terrainAt(pos) !== forest)) continue;
+      const hex = hexAt(pos);
       if (!hex) continue;
+      if (under) ring(hex, "under");
       const c = hexCentre(hex);
       const angle = screenAngle(hex);
       const o = local(0, -19, angle);
       const x = c.x + o.x;
       const y = c.y + o.y;
-      const tag = el("g", { class: `bp-hidden-tag${fuses ? " fuses" : ""}`, transform: upright(x, y, angle) }, hex.parentNode);
+      const tag = el("g", { class: `bp-hidden-tag${fuses ? " fuses" : under ? " under" : ""}`, transform: upright(x, y, angle) }, hex.parentNode);
       el("rect", { x: x - 16, y: y - 6, width: 32, height: 12, rx: 6 }, tag);
-      el("text", { x, y }, tag).textContent = fuses ? "FUSED" : "HIDDEN";
+      el("text", { x, y }, tag).textContent = fuses ? "FUSED" : under ? "TUNNEL" : "HIDDEN";
     }
   }
 

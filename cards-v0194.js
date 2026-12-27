@@ -30,7 +30,7 @@
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!addCard || !db || typeof makeUnitFromCard !== "function") return;
-  const VERSION = "0.200.0";
+  const VERSION = "0.201.0";
   const SAND = Terrain.SAND || "Sand";
   const H = "Humanum", N = "Nereids", E = "Elphin", D = "Daemons", Y = "Sylphs", B = "Duneborn";
 
@@ -204,13 +204,13 @@
     // ---- Duneborn (22): mirrors for Yusef, scarabs and the buried dead ----------------------------------------------------
     U(B, "sun", "dune_mirror_bearer", "Mirror-Bearer", 1, 1, 2, { Mirage: 1, Sandbound: 1 }, "Mirage. Sandbound.", "Hold it so. A little higher. Now tell me which of you is real."),
     U(B, "sun", "dune_water_seller", "Water-Seller", 1, 1, 2, { Watered: 1, SandMend: 1 }, "Watered: ignores Sandbound. Sand-Mend: at the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it.", "One coin a cup. Two, if he can see you need it."),
-    U(B, "hydra", "dune_desert_fox", "Desert Fox", 1, 2, 1, { Burrow: 1, Sandbound: 1 }, "Burrow. Sandbound.", "Ears like sails, and it has heard you since yesterday."),
+    U(B, "hydra", "dune_desert_fox", "Desert Fox", 1, 2, 1, { Burrow: 1, Tunnel: 1, Sandbound: 1 }, "Burrow. Tunnel. Sandbound.", "Ears like sails, and it has heard you since yesterday."),
     U(B, "sun", "dune_linen_dead", "Linen-Wrapped Dead", 2, 2, 3, { Entombed: 1, Sandbound: 1 }, `${TOMB} Sandbound.`, "Buried once with honour. Buried twice out of caution."),
     U(B, "sun", "dune_glass_dancer", "Glass Dancer", 2, 2, 2, { Glassmaker: 1, Sandbound: 1 }, "Glassmaker: when played, the weakest enemy standing on Sand within 3 is Fused. If there is none, hide a Glass Trap on empty Sand within 3. Sandbound.", "Where her feet turn, the sand sets hard and clear behind her."),
     U(B, "sun", "dune_noon_herald", "Noon Herald", 2, 1, 3, { Ranged: 2, Sunstrike: 1, Sandbound: 1 }, "Ranged (2). Sunstrike: its attacks deal 1 more damage to enemies standing on Sand. Sandbound.", "He announces the hour. The hour does the rest."),
     U(B, "hydra", "dune_scarab_nest", "Scarab Nest", 3, 1, 5, { Nest: 1, Sandbound: 1 }, `${NEST} Sandbound. Move 1.`, "Put your ear to it. No, on second thoughts, don't.", { move: 1 }),
     U(B, "hydra", "dune_jackal_pack", "Dust Jackal Pack", 3, 3, 3, { Sandswift: 1, Erode: 1, Sandbound: 1 }, "Sandswift: if it starts your turn on Sand, it has 1 more AP. Erode. Sandbound.", "They follow every caravan. They have learned which ones are late."),
-    U(B, "hydra", "dune_saltpan_scorpion", "Saltpan Scorpion", 3, 2, 4, { Burrow: 1, Quicksand: 1, Sandbound: 1 }, "Burrow. Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.", "The tail is for show. Watch the ground."),
+    U(B, "hydra", "dune_saltpan_scorpion", "Saltpan Scorpion", 3, 2, 4, { Burrow: 1, Tunnel: 1, Quicksand: 1, Sandbound: 1 }, "Burrow. Tunnel. Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.", "The tail is for show. Watch the ground."),
     U(B, "sun", "dune_tomb_legionary", "Tomb Legionary", 4, 3, 5, { Taunt: 1, Entombed: 1, Sandbound: 1 }, `Taunt. ${TOMB} Sandbound.`, "The order was to hold until relieved. Nobody remembered to relieve him."),
     U(B, "sun", "dune_sun_chariot", "Sun-Chariot", 4, 4, 4, { Sunstrike: 1, Sandbound: 1 }, "Sunstrike: its attacks deal 1 more damage to enemies standing on Sand. Sandbound. Move 3.", "Four white horses, one gold wheel, and the noon itself for a driver.", { move: 3 }),
     U(B, "sun", "dune_obelisk_caster", "Obelisk Caster", 5, 4, 5, { Ranged: 3, Sunstrike: 1, Sandbound: 1 }, "Ranged (3). Sunstrike: its attacks deal 1 more damage to enemies standing on Sand. Sandbound.", "He moves the shadow an inch, and a city goes blind."),

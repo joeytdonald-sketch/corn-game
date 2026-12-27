@@ -394,3 +394,14 @@ test("dragons: the bot breathes on two weak Units at once, plays a Dragon and le
     CornPlanner.trialsPerMs = was; return out`);
   assert.deepEqual(r, { breath: [false, false], played: true, woken: 1 }, JSON.stringify(r));
 });
+
+test("tunnel: the bot goes under the Sand to reach the enemy Leader, and plays a Burrower forward", () => {
+  const r = g.json(`const out = {}, was = CornPlanner.trialsPerMs; CornPlanner.trialsPerMs = 0.3; const sand = (...hs) => { for (const [q, r] of hs) state.terrain[key(q, r)] = "Sand"; }, mud = () => { for (const h of allCells()) state.terrain[key(h.q, h.r)] = "Plains"; };
+    T.open("dune_sehkara", "humanum_darius"); mud(); state.activePlayer = "P1"; T.leader("P1").pos = { q: -4, r: 0 }; const L = T.leader("P2"); L.pos = { q: 4, r: 0 }; L.health = 3; L.keywords = {};
+    T.put("P1", 0, 0, { attack: 5, health: 6, move: 2 }).keywords = { Burrow: 1, Tunnel: 1 }; sand([0, 0], [3, 0]); T.bots("strategist"); T.turn(); out.killed = state.winner; out.log = state.log.filter((x) => /Tunnel/.test(x)).length;
+    T.open("dune_sehkara", "humanum_darius"); mud(); state.activePlayer = "P1"; T.leader("P1").pos = { q: -4, r: 0 }; T.leader("P2").pos = { q: 4, r: 0 };
+    T.put("P1", 0, 0, { attack: 1, health: 6 }); sand([1, 0], [2, 0]); state.players.P1.hand = ["dune_sand_wurmling"]; state.players.P1.manaCurrent = 2;
+    T.bots("strategist"); T.turn(); const s = state.units.find((u) => u.cardId === "dune_sand_wurmling"); out.forward = !!s && s.pos.q;
+    CornPlanner.trialsPerMs = was; return out`);
+  assert.equal(r.killed, "P1", JSON.stringify(r)); assert.equal(r.log, 1, JSON.stringify(r)); assert.ok(r.forward >= 1, JSON.stringify(r));
+});

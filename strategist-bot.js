@@ -242,6 +242,13 @@
       const queue = [from];
       const seen = new Uint8Array(B.n);
       seen[from] = 1;
+      // v0.201.0: a Burrowed Unit can go under the Sand first (Tunnel): 1 AP to any empty Sand within 3.
+      const T = window.CornTunnel, later = u.owner !== state.activePlayer;
+      if (T && u.keywords?.Tunnel && T.ready(u, later)) for (let c = 0; c < B.n; c++) {
+        if (B.gap[from * B.n + c] > T.tuning.travel || taken[c] || enter[c] > budget || !T.hop(u, B.cells[c], later)) continue;
+        cost[c] = enter[c]; seen[c] = 1; list.push(c); queue.push(c);
+        if (hazard) { prev[c] = from; risk[c] = hazard[c]; }
+      }
       for (let i = 0; i < queue.length; i++) {
         const c = queue[i];
         for (const nx of B.near[c]) {
@@ -1089,7 +1096,7 @@
           let extra = 0;
           for (const h of legalMoves(u)) {
             const c = cellOf(h);
-            if (c < 0 || picks.has(c)) continue;
+            if (c < 0 || picks.has(c) || window.CornTunnel?.hop(u, h)) continue; // Tunnel is part of the walk above
             const special = distance(h, u.pos) > 1 || movementCost(u, h) === 0;
             if (!special || extra >= 4) continue;
             extra += 1;

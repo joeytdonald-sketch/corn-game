@@ -2895,6 +2895,65 @@
     g.eq(bad.length, 0, bad.slice(0, 3).join(" | ") || "none");
   });
 
+  // ---- v0.201.0: Tunnel ----------------------------------------------------------------------------
+  const sandy = (...hexes) => { for (const h of hexes) G("state").terrain[W.key(h.q, h.r)] = "Sand"; };
+  test("v0.201 Tunnel", "A Burrowed Unit goes under the Sand to any empty Sand within 3 for 1 AP, once a turn, past what is in between", (g) => {
+    scene(); G("state").glassV160 = {};
+    const near = step(C, 0), far = step(near, 0), far2 = step(far, 0), out = step(far2, 0);
+    sandy(C, far, far2, out);
+    G("state").terrain[W.key(near.q, near.r)] = "Mountain";
+    const worm = unit("P1", C, { move: 3, keywords: { Burrow: 1, Tunnel: 1 } }); worm.remainingAP = 3;
+    const at = (h) => W.legalMoves(worm).some((m) => W.sameHex(m, h));
+    g.ok(at(far) && at(far2) && !at(out), "2 and 3 away, not 4, and a Mountain in between doesn't matter");
+    W.moveUnit(worm, far2);
+    g.ok(W.sameHex(worm.pos, far2) && worm.remainingAP === 2, "it came up there for 1 AP");
+    g.ok(W.CornForestCover.inForestCover(worm), "still Burrowed");
+    g.ok(!at(C) && at(out), "no second Tunnel this turn, but it can still walk");
+    const plain = unit("P1", step(C, 3), { keywords: { Burrow: 1 } }); sandy(plain.pos); plain.remainingAP = 2;
+    g.ok(!W.legalMoves(plain).some((m) => W.distance(m, plain.pos) > 1), "Burrow without Tunnel can't");
+  });
+  test("v0.201 Tunnel", "It can't Tunnel once it has surfaced, off the Sand, Rooted, or from under enemy Glass", (g) => {
+    scene(); G("state").glassV160 = {};
+    const far = step(step(C, 0), 0); sandy(C, far);
+    const worm = unit("P1", C, { move: 3, keywords: { Burrow: 1, Tunnel: 1 } }); worm.remainingAP = 3;
+    const can = () => W.legalMoves(worm).some((m) => W.sameHex(m, far));
+    g.ok(can(), "it could");
+    worm.surfacedV160 = true; g.ok(!can(), "not after attacking"); worm.surfacedV160 = false;
+    worm.statuses.Root = { value: 1 }; g.ok(!can(), "not while Rooted"); delete worm.statuses.Root;
+    G("state").terrain[W.key(C.q, C.r)] = "Plains"; g.ok(!can(), "not off the Sand"); sandy(C);
+    G("state").glassV160 = { [W.key(C.q, C.r)]: { by: "P2", until: 99 } }; g.ok(!can(), "not from under enemy Glass");
+    G("state").glassV160 = {}; g.ok(can(), "and now it can again");
+  });
+  test("v0.201 Tunnel", "A hidden trap goes off under a Unit that Tunnels onto it, or is played onto it", (g) => {
+    scene(); const s = G("state"), far = step(step(C, 0), 0); s.glassV160 = {}; sandy(C, far);
+    const worm = unit("P1", C, { health: 5, move: 3, keywords: { Burrow: 1, Tunnel: 1 } }); worm.remainingAP = 3;
+    s.glassV160 = { [W.key(far.q, far.r)]: { by: "P2", trap: true, until: 999, n: 1 } };
+    g.ok(W.legalMoves(worm).some((m) => W.sameHex(m, far)), "the trapped tile looks like any other Sand");
+    W.moveUnit(worm, far);
+    g.ok(!!worm.statuses.Fused && worm.health === 4, "Fused, and 1 damage");
+    scene(); const t = G("state"); t.glassV160 = {}; const spot = step(C, 0); sandy(spot);
+    unit("P1", C, {}); t.activePlayer = "P1"; t.players.P1.hand = ["dune_burrowing_wyrm"]; t.players.P1.manaCurrent = 9; t.players.P1.mana = 9;
+    t.glassV160 = { [W.key(spot.q, spot.r)]: { by: "P2", trap: true, until: 999, n: 1 } };
+    W.playUnitCardAt(0, spot);
+    const wyrm = t.units.find((u) => u.alive && u.cardId === "dune_burrowing_wyrm");
+    g.ok(!!wyrm?.statuses.Fused, "a Unit played onto it is caught as well");
+    t.glassV160 = {};
+  });
+  test("v0.201 Tunnel", "It can be played on empty Sand within 2 of one of your Units, and only Units with Tunnel can", (g) => {
+    scene(); const s = G("state"); s.glassV160 = {}; s.activePlayer = "P1";
+    const one = step(C, 0), two = step(one, 0), three = step(two, 0); sandy(one, two, three);
+    unit("P1", C, {});
+    const on = (card, h) => W.legalSpawns(card, "P1").some((x) => W.sameHex(x, h));
+    g.ok(on("dune_desert_fox", one) && on("dune_desert_fox", two) && !on("dune_desert_fox", three), "within 2, not 3");
+    g.ok(!on("dune_skitter", one), "not a Unit without it");
+    g.ok(!on("dune_desert_fox", step(C, 3)), "not off the Sand");
+  });
+  test("v0.201 Tunnel", "Every Duneborn card with Burrow says Tunnel, and has it", (g) => {
+    const cards = Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && (c.keywords?.Burrow || /Burrow\b/.test(c.text || "")));
+    g.ok(cards.length >= 10, `${cards.length} cards`);
+    g.eq(cards.filter((c) => !/Tunnel/.test(c.text) || !/"Tunnel":1/.test(JSON.stringify(c))).map((c) => c.name).join(", "), "", "all of them");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

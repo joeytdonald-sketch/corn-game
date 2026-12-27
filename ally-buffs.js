@@ -72,5 +72,5 @@
     return [stats, b.text].filter(Boolean).join("; ");
   }
 
-  window.CornBuffs = { version: "0.200.0", note, summary, describe };
+  window.CornBuffs = { version: "0.201.0", note, summary, describe };
 })();

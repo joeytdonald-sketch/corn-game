@@ -1131,7 +1131,7 @@ function selectCard(index) {
     cardTargets: card.type === "Artifact" ? legalCardTargets(cardId, state.activePlayer) : [],
     cardSources: card.type === "Spell" ? legalSpellSources(cardId, state.activePlayer) : []
   };
-  if (card.type === "Unit") setMessage(`${card.name} selected. Click a cyan-highlighted player-zone tile or Encampment.`);
+  if (card.type === "Unit") setMessage(`${card.name} selected. ${legalCache.spawns.some((h) => !isPlayerZone(h, state.activePlayer)) ? "Click a tile in your player zone, or one ringed in cyan outside it." : "Click a highlighted tile in your player zone."}`);
   else if (card.type === "Spell") setMessage(`${card.name} selected. First click an allied Unit/Leader as the spell source.`);
   else setMessage(`${card.name} selected. Click a purple-highlighted target.`);
   bootRender();
@@ -5267,7 +5267,7 @@ function v052CurrentActionState() {
     if (!card) return { title: `${state.activePlayer} Action Phase`, detail: "Select a card or unit.", badges: [] };
     if (card.type === "Unit") {
       const n = legalCache.spawns?.length || 0;
-      return { title: `Play ${card.name}`, detail: "Choose a highlighted spawn tile in your player zone or allied Encampment.", badges: [`${n} legal spawn${n === 1 ? "" : "s"}`, `${card.cost} mana`] };
+      return { title: `Play ${card.name}`, detail: card.keywords?.Tunnel ? "Choose a highlighted tile: your player zone, or Sand within 2 of one of your Units." : "Choose a highlighted spawn tile in your player zone or allied Encampment.", badges: [`${n} legal spawn${n === 1 ? "" : "s"}`, `${card.cost} mana`] };
     }
     if (card.type === "Spell" && mode === "spell_source") {
       const n = legalCache.cardSources?.length || 0;

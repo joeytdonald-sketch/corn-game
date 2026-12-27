@@ -24,7 +24,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.200.0";
+  const VERSION = "0.201.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -56,8 +56,8 @@
       { text: "Erode. Sandbound.", flavour: "Where it scuttles, the ground forgets it was ever green." }),
     U("hydra", "dune_scarab_swarm", "Scarab Swarm", 2, 1, 3, { Swarm: 1, Sandbound: 1 },
       { text: "Swarm: when played, a Scarab (1/1) joins it on an empty tile next to it, or two if it is played on Sand. Sandbound.", flavour: "One beetle is a curiosity. The rest is weather." }),
-    U("hydra", "dune_sand_wurmling", "Sand Wurmling", 2, 2, 2, { Burrow: 1, Sandbound: 1 },
-      { text: "Burrow. Sandbound.", flavour: "You feel it before you see it. Then you don't see it at all." }),
+    U("hydra", "dune_sand_wurmling", "Sand Wurmling", 2, 2, 2, { Burrow: 1, Tunnel: 1, Sandbound: 1 },
+      { text: "Burrow. Tunnel. Sandbound.", flavour: "You feel it before you see it. Then you don't see it at all." }),
     U("hydra", "dune_strider", "Dune Strider", 2, 2, 3, { Erode: 1, Sandbound: 1 },
       { move: 3, text: "Erode. Sandbound. Move 3.", flavour: "Her mount has crossed the deep desert twice. She has never needed to." }),
     U("hydra", "dune_twin_hydra", "Twin-Headed Hydra", 3, 2, 5, { Heads: 2, Sandbound: 1 },
@@ -68,8 +68,8 @@
       { move: 1, text: "Taunt. Armour (1). Sandbound. Move 1.", flavour: "Kings sleep beneath the sand. Something has to watch the door." }),
     U("hydra", "dune_three_hydra", "Three-Headed Hydra", 5, 3, 7, { Heads: 3, Sandbound: 1 },
       { text: "Heads (3). Sandbound.", flavour: "Arguments between its heads end only when there is something else to bite." }),
-    U("hydra", "dune_burrowing_wyrm", "Burrowing Wyrm", 5, 5, 6, { Burrow: 1, Erode: 1, Sandbound: 1 },
-      { text: "Burrow. Erode. Sandbound.", flavour: "The dunes move at night. Now you know why." }),
+    U("hydra", "dune_burrowing_wyrm", "Burrowing Wyrm", 5, 5, 6, { Burrow: 1, Tunnel: 1, Erode: 1, Sandbound: 1 },
+      { text: "Burrow. Tunnel. Erode. Sandbound.", flavour: "The dunes move at night. Now you know why." }),
     U("hydra", "dune_hydra_broodmother", "Hydra Broodmother", 6, 4, 8, { Heads: 2, Clutch: 1, Sandbound: 1 },
       { text: "Heads (2). Clutch: when played, a Hydra Hatchling hatches on an empty tile next to it. Sandbound.", flavour: "Every egg is a promise. Every promise has teeth." }),
     S("hydra", "dune_swallowing_sands", "Swallowing Sands", 2, "enemy", { kind: "dune_swallow", amount: 2, bonus: 4 },
@@ -78,8 +78,8 @@
       { text: "Heal (3) target allied Unit. If it has Heads, it grows another (up to 3): +1 max Health and heal 2.", flavour: "Cut one, two grow back. Heal one, three do." }),
     S("hydra", "dune_entomb", "Entomb", 5, "enemy_unit", { kind: "dune_entomb", amount: 4 },
       { text: "Deal 4 damage to target enemy Unit (not a Leader). If it stands on Sand, destroy it instead.", flavour: "The sand keeps what it takes." }),
-    A("hydra", "dune_scarab_amulet", "Scarab Amulet", 2, { health: 1, keywords: { Burrow: 1 } },
-      { text: "Equipped Unit gains +1 Health and Burrow.", flavour: "The beetle on the clasp still digs, if you listen." }),
+    A("hydra", "dune_scarab_amulet", "Scarab Amulet", 2, { health: 1, keywords: { Burrow: 1, Tunnel: 1 } },
+      { text: "Equipped Unit gains +1 Health, Burrow and Tunnel.", flavour: "The beetle on the clasp still digs, if you listen." }),
     A("hydra", "dune_sunsteel_khopesh", "Sunsteel Khopesh", 2, { attack: 1, keywords: { Erode: 1 } },
       { text: "Equipped Unit gains +1 Attack and Erode.", flavour: "Forged in the noon sun. Every swing scatters sand." }),
 
@@ -128,8 +128,8 @@
       { move: 3, text: "Move 3. Not Sandbound: she carries her own water.", flavour: "The salt flats have no road. She is the road." }),
     U("hydra", "dune_scarab_priest", "Scarab Priest", 2, 1, 3, { SandMend: 1, Sandbound: 1 },
       { text: "Sand-Mend: at the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it. Sandbound.", flavour: "He prays to the beetle that rolls the sun. The sun has never once refused him." }),
-    U("hydra", "dune_sandstalker", "Sandstalker", 2, 2, 2, { Burrow: 1, Reburrow: 1, Sandbound: 1 },
-      { text: "Burrow. Reburrow: when its attack destroys a Unit, it sinks back under the Sand at once. Sandbound.", flavour: "It surfaces to eat. It never stays for the washing up." }),
+    U("hydra", "dune_sandstalker", "Sandstalker", 2, 2, 2, { Burrow: 1, Tunnel: 1, Reburrow: 1, Sandbound: 1 },
+      { text: "Burrow. Tunnel. Reburrow: when its attack destroys a Unit, it sinks back under the Sand at once. Sandbound.", flavour: "It surfaces to eat. It never stays for the washing up." }),
     U("hydra", "dune_hydra_hunter", "Hydra Hunter", 3, 3, 3, { HydraHunter: 1, Sandbound: 1 },
       { text: "Hydra Hunter: +1 Attack while an allied Unit with Heads is next to it. Sandbound.", flavour: "She raised the beasts from eggs. They still let her walk in front." }),
     U("sun", "dune_lancer", "Dune Lancer", 3, 3, 3, { Lance: 1, Sandbound: 1 },
@@ -138,10 +138,10 @@
       { text: "Ranged (2). Sunstrike: its attacks deal 1 more damage to enemies standing on Sand. Sandbound.", flavour: "He does not call the sun down. He simply points." }),
     U("sun", "dune_mirage_twins", "Mirage Twins", 3, 2, 2, { Mirage: 1, Twin: 1, Sandbound: 1 },
       { text: "Mirage. Twin: when played, a Heat Shade (1/1, Mirage) appears on an empty tile next to it. Sandbound.", flavour: "One of them is real. They have never agreed which." }),
-    U("hydra", "dune_sand_hydra", "Sand Hydra", 4, 3, 5, { Heads: 2, Burrow: 1, Sandbound: 1 },
-      { text: "Heads (2). Burrow. Sandbound.", flavour: "Two heads come up out of the dune. The rest of it stays down there, waiting." }),
-    U("sun", "dune_mirage_assassin", "Mirage Assassin", 4, 3, 3, { Mirage: 1, Burrow: 1, Sandbound: 1 },
-      { text: "Mirage. Burrow. Sandbound.", flavour: "You never see her. You only see the heat haze, briefly, and then the sky." }),
+    U("hydra", "dune_sand_hydra", "Sand Hydra", 4, 3, 5, { Heads: 2, Burrow: 1, Tunnel: 1, Sandbound: 1 },
+      { text: "Heads (2). Burrow. Tunnel. Sandbound.", flavour: "Two heads come up out of the dune. The rest of it stays down there, waiting." }),
+    U("sun", "dune_mirage_assassin", "Mirage Assassin", 4, 3, 3, { Mirage: 1, Burrow: 1, Tunnel: 1, Sandbound: 1 },
+      { text: "Mirage. Burrow. Tunnel. Sandbound.", flavour: "You never see her. You only see the heat haze, briefly, and then the sky." }),
     U("hydra", "dune_wind_carved_sentinel", "Wind-Carved Sentinel", 4, 3, 6, { Erode: 1, Windworn: 1, Sandbound: 1 },
       { text: "Erode. Windworn: on Sand, it takes 1 less damage from everything. Sandbound.", flavour: "The wind carved it a thousand years ago. It is still carving." }),
     U("hydra", "dune_quicksand_lurker", "Quicksand Lurker", 4, 2, 6, { Quicksand: 1, Sandbound: 1 },
@@ -154,8 +154,8 @@
       { move: 1, text: "Taunt. Deathsand: when it dies, its tile and each tile next to it become Sand. Sandbound. Move 1.", flavour: "When the keeper falls, the tomb comes up to meet him." }),
     U("hydra", "dune_hydra_tyrant", "Hydra Tyrant", 6, 5, 8, { Heads: 2, Tyrant: 1, Sandbound: 1 },
       { text: "Heads (2). Tyrant: whenever it grows a Head, it deals 1 damage to each enemy next to it. Sandbound.", flavour: "Every wound you give it comes back with teeth." }),
-    U("hydra", "dune_elder_sand_wyrm", "Elder Sand Wyrm", 7, 6, 8, { Burrow: 1, Erode: 1, Upheaval: 1, Sandbound: 1 },
-      { text: "Burrow. Erode. Upheaval: when played, its tile and each tile next to it become Sand. Sandbound.", flavour: "The oldest dune in the desert is not a dune." }),
+    U("hydra", "dune_elder_sand_wyrm", "Elder Sand Wyrm", 7, 6, 8, { Burrow: 1, Tunnel: 1, Erode: 1, Upheaval: 1, Sandbound: 1 },
+      { text: "Burrow. Tunnel. Erode. Upheaval: when played, its tile and each tile next to it become Sand. Sandbound.", flavour: "The oldest dune in the desert is not a dune." }),
     S("sun", "dune_wind_erosion", "Wind Erosion", 1, "ally", { kind: "dune_wind" },
       { text: "Target allied Unit and each of your Units with Erode Erode now. If 3 or more tiles changed, draw a card.", flavour: "The wind does in an hour what the years take a lifetime to do." }),
     S("sun", "dune_heat_haze", "Heat Haze", 2, "ally", { kind: "dune_haze" },
@@ -178,8 +178,8 @@
       { text: "Equipped Unit gains Watered (it ignores Sandbound) and Sun-Disc: allied Units next to it on Sand have +1 Attack.", flavour: "Where the disc goes, the noon follows." }),
 
     // ---- v0.193 Sehkara's reach: Hydras that arrive, and bite when they do ------------------------
-    U("hydra", "dune_sidewinder", "Sidewinder", 2, 2, 2, { Burrow: 1, Sandswift: 1, Sandbound: 1 },
-      { text: "Burrow. Sandswift: if it starts your turn on Sand, it has 1 more AP. Sandbound.", flavour: "It writes its name across the dune. By the time you can read it, it is behind you." }),
+    U("hydra", "dune_sidewinder", "Sidewinder", 2, 2, 2, { Burrow: 1, Tunnel: 1, Sandswift: 1, Sandbound: 1 },
+      { text: "Burrow. Tunnel. Sandswift: if it starts your turn on Sand, it has 1 more AP. Sandbound.", flavour: "It writes its name across the dune. By the time you can read it, it is behind you." }),
     U("hydra", "dune_hydra_charmer", "Hydra Charmer", 2, 1, 3, { Charm: 1, Sandbound: 1 },
       { text: "Charm: at the start of your turn, each allied Unit with Heads next to it has 1 more AP. Sandbound.", flavour: "Three heads, three tunes. She only has the one flute, so she plays quickly." }),
     U("hydra", "dune_furrow_wyrm", "Furrow Wyrm", 3, 3, 4, { Furrow: 1, Sandbound: 1 },
@@ -1275,9 +1275,7 @@
   };
   // Stepping on a hidden trap (flyers pass over). Online, the step is also noted for the server,
   // which sets off traps this browser was not allowed to see.
-  const previousMoveUnit192 = moveUnit;
-  moveUnit = function (unit, dest) {
-    const result = previousMoveUnit192.apply(this, arguments);
+  function landed(unit) { // v0.201.0: also for a Unit played onto Sand away from its zone (Tunnel)
     try {
       if (live() && unit?.alive) {
         if (onlineSession() && !window.CORN_TRIAL_RUN) (state.stepsV192 = state.stepsV192 || []).push({ id: unit.id, q: unit.pos.q, r: unit.pos.r });
@@ -1286,6 +1284,11 @@
         else if (!g && glassFuses(unit, unit.pos)) fuseUnit(unit, state.glassV160[k(unit.pos)].by, "Glass"); // v0.199.1
       }
     } catch (error) { console.warn("Duneborn Glass Trap:", error); }
+  }
+  const previousMoveUnit192 = moveUnit;
+  moveUnit = function (unit, dest) {
+    const result = previousMoveUnit192.apply(this, arguments);
+    landed(unit);
     return result;
   };
   // A Spell that hits a tile shatters a hidden trap there (harmlessly).
@@ -1372,6 +1375,6 @@
   }
   if (!registerGlassTiles()) window.addEventListener("load", registerGlassTiles, { once: true });
 
-  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor, mirageOf, glassFuses,
+  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor, mirageOf, glassFuses, landed,
     leaderGlass: { canBeSand, makeSand, fuseUnder, placeTrap, trapsOf, glassAt: (h) => state.glassV160?.[k(h)] || null } };
 })();
