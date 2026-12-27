@@ -73,7 +73,9 @@
     const top = f.targetDies
       ? (f.lastWishToTarget ? `Kills (${f.damage} + Last Wish ${f.lastWishToTarget})` : `Kills (${f.damage})`)
       : `Deals ${f.damage}${f.floored ? " (half gets through)" : ""}${f.targetHeals ? ", it grows a Head" : ""}`;
+    if (f.worn) return wornLines(f); // v0.197: Skidbladnir takes half of what his wearer takes
     const cuts = [];
+    if (f.strikes === 2) cuts.push("hits twice");
     if (f.shield) cuts.push(`Shield −${f.shield}`);
     if (f.armour) cuts.push(`Armour −${f.armour}`);
     let back;
@@ -89,7 +91,16 @@
       back = f.targetDies ? "No retaliation" : "Takes 0 back";
       backClass += " safe";
     }
+    if (f.wornBack && !f.attackerDies) back = f.wornBack.dies ? `${f.wornBack.name} dies` : `${back} (Leader ${f.wornBack.share})`;
     return { top, cuts: cuts.join(" · "), back, backClass };
+  }
+
+  function wornLines(f) {
+    const { name, lead, share, dies } = f.worn;
+    const top = f.targetDies ? `Kills ${lead}` : dies ? `Kills ${name}` : `Deals ${f.damage} to ${name}`;
+    const cuts = [f.targetDies ? "" : `${lead} takes ${share}`, f.strikes === 2 ? "hits twice" : ""].filter(Boolean).join(" · ");
+    const back = f.attackerDies ? "Your unit dies" : f.attackerDamageTaken > 0 ? `Takes ${f.attackerDamageTaken} back` : dies || f.targetDies ? "No retaliation" : "Takes 0 back";
+    return { top, cuts, back, backClass: `cf-back${f.attackerDies ? " dies" : f.attackerDamageTaken > 0 ? "" : " safe"}` };
   }
 
   function draw(layer) {

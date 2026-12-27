@@ -418,6 +418,22 @@
       el("title", {}, g).textContent = `Plate ${plate}: blocks ${plate} damage a hit (half of it at most) and wears down by ${window.CornDwarves.tuning.wear} after each fight`;
     }
 
+    // v0.197: Skidbladnir. His wearer's own Health under the token, and his Legend Tokens on the upper left.
+    const worn = unit.wornV197;
+    if (worn) {
+      const p = at(0, c.r + 9), left = Math.max(0, worn.hp), g = el("g", { class: "bp-piece bp-worn", transform: upright(p.x, p.y, angle) }, token);
+      el("rect", { x: p.x - 13, y: p.y - 7, width: 26, height: 14, rx: 7 }, g);
+      el("text", { x: p.x, y: p.y + 0.5 }, g).textContent = `♥${left}`;
+      el("title", {}, g).textContent = `Worn by ${worn.unit.name}: ${left}/${worn.max} Health. ${worn.base.name.split(",")[0]} takes half of what it takes; when it falls, he passes to the nearest Unit.`;
+    }
+    const legend = Number(unit.keywords?.Legend) || 0;
+    if (legend) {
+      const p = at(-c.r * 0.8, -c.r * 0.8), most = window.CornDwarfLeaders?.tuning.legend || 15, g = el("g", { class: "bp-piece bp-legend", transform: upright(p.x, p.y, angle) }, token);
+      el("circle", { cx: p.x, cy: p.y, r: 9 }, g);
+      el("text", { x: p.x, y: p.y + 0.5 }, g).textContent = String(legend);
+      el("title", {}, g).textContent = `${legend} of ${most} Legend Tokens: with ${most}, ${unit.owner} wins the game`;
+    }
+
     // Status icons down the left edge.
     const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v)
       .sort(([a], [b]) => (DEBUFFS.has(b) ? 1 : 0) - (DEBUFFS.has(a) ? 1 : 0));

@@ -249,7 +249,7 @@
       const p = state.players?.[seat] || {};
       let wells = 0;
       try { wells = typeof v061ManaWellsControlledBy === "function" ? v061ManaWellsControlledBy(seat).length : 0; } catch { wells = 0; }
-      const units = (state.units || []).filter((u) => u.alive && u.owner === seat && u.type !== "Leader").length;
+      const units = (state.units || []).filter((u) => u.alive && u.owner === seat && (u.type !== "Leader" || u.wornV197)).length;
       rows[seat] = { mana: p.manaMax || 0, manaNow: p.manaCurrent ?? 0, wells, units, hand: (p.hand || []).length };
     }
     const lead = {};
@@ -262,6 +262,13 @@
     return { rows, lead, multi: seats().length > 2 };
   }
 
+  // v0.197: Skidbladnir's second way to win, for both players to see.
+  function legendHtml(seat) {
+    const l = state.units.find((u) => u.owner === seat && u.type === "Leader" && u.keywords?.LivingLegend);
+    if (!l) return "";
+    const n = Number(l.keywords.Legend) || 0, all = window.CornDwarfLeaders?.tuning.legend || 15;
+    return `<span${n >= all - 4 ? ' class="lead"' : ""} title="Legend Tokens: with ${all}, ${seat} wins the game"><b>${n}/${all}</b> legend</span>`;
+  }
   function standHtml(seat, table) {
     const r = table.rows[seat];
     if (!r) return "";
@@ -271,6 +278,7 @@
       <span${cls("wells")} title="Mana Wells held (+1 mana each at the start of the turn)"><b>${r.wells}</b> well${r.wells === 1 ? "" : "s"}</span>
       <span${cls("units")} title="Units on the board"><b>${r.units}</b> unit${r.units === 1 ? "" : "s"}</span>
       <span title="Cards in hand"><b>${r.hand}</b> in hand</span>
+      ${legendHtml(seat)}
     </div>`;
   }
 
@@ -285,15 +293,16 @@
     lastHp[seat] = hp;
     const active = seat === state.activePlayer && !out;
     const cls = ["lb-banner", SIDE[seat], active ? "active" : "", out ? "out" : band === "low" ? "low" : "", hit ? "hit" : ""].filter(Boolean).join(" ");
-    const name = leader?.name || seat;
+    const worn = leader?.wornV197, legend = Number(leader?.keywords?.Legend) || 0; // v0.197: Skidbladnir keeps his own name here
+    const name = worn?.base.name || leader?.name || seat;
     const [short, ...rest] = String(name).split(/,\s*/);
     // v0.188.0: a Harvest Run boss shows its mood ("☾ Dormant", "↯ Fleeing") where a Leader shows its title.
-    const title = out ? "Knocked out" : leader?.hrMood || rest.join(", ") || `${state.players?.[seat]?.faction || ""} Leader`;
+    const title = out ? "Knocked out" : leader?.hrMood || (worn ? `Worn by ${worn.unit.name}` : rest.join(", ")) || `${state.players?.[seat]?.faction || ""} Leader`;
     const img = portraitUrl(leader);
     const faction = leader?.faction || state.players?.[seat]?.faction || "";
     const emb = window.CornEmblem?.svg(faction) || "";
     return `<div class="${cls}" data-seat="${seat}" data-faction="${esc(faction)}" style="--seat:${SEAT_COLORS[seat] || "#888"}"
-        title="${esc(name)}: ${hp}/${max} Health. Reduce a Leader to 0 Health to win.">
+        title="${esc(name)}: ${hp}/${max} Health. Reduce a Leader to 0 Health to win.${leader?.keywords?.LivingLegend ? ` ${legend} of ${window.CornDwarfLeaders?.tuning.legend || 15} Legend Tokens: with all of them ${seat} wins.` : ""}">
       ${active ? turnTag(seat) : ""}
       <div class="lb-portrait"><span class="lb-initial">${esc(short.charAt(0))}</span>${img ? `<img src="${esc(img)}" alt="" onerror="this.remove()">` : ""}<span class="lb-seat">${seat}</span></div>
       <div class="lb-body">

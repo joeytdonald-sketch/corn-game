@@ -210,7 +210,7 @@
 
   // What each hex costs this Unit to enter (99 = can't). Free steps (Tailwind, Skirmish) count as 1 here.
   function costsFor(u, ground) {
-    const key = `${u.cardId}|${hasKeyword(u, "Flying") ? 1 : 0}${hasKeyword(u, "Waterwalk") ? 1 : 0}${hasKeyword(u, "Floodwalk") ? 1 : 0}|${ground}`;
+    const key = `${u.cardId}|${hasKeyword(u, "Flying") ? 1 : 0}${hasKeyword(u, "Waterwalk") ? 1 : 0}${hasKeyword(u, "Floodwalk") ? 1 : 0}${hasKeyword(u, "Stonewalk") || window.CornDwarfLeaders?.climbs(u) ? 1 : 0}|${ground}`;
     let c = costCache.get(key);
     if (c) return c;
     if (costCache.size > 400) costCache.clear();
@@ -223,7 +223,7 @@
     costCache.set(key, c);
     return c;
   }
-  const groundKey = () => JSON.stringify(state.terrain) + (state.hrCorn ? JSON.stringify(state.hrCorn) : "");
+  const groundKey = () => JSON.stringify(state.terrain) + (state.towersV197 ? JSON.stringify(state.towersV197) : "") + (state.hrCorn ? JSON.stringify(state.hrCorn) : "");
   const stuck = (u) => !!(u.statuses?.Root || u.statuses?.Fused);
 
   // Every hex a Unit can stand on with `budget` AP: Map-like arrays { list, cost, prev }.
@@ -270,11 +270,12 @@
     let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
     for (const s in u.statuses || {}) v += BAD_STATUS.test(s) ? -1.8 : 0.8;
-    // v0.196: a Dwarf's Plate is gone after a fight or two, so the Attack it gives counts for about half,
-    // and a wall or an Armoury, which can't move or strike, is worth less than a body that can.
-    const passing = attackOf(u) > 0 ? window.CornDwarves?.gloryOf(u) || 0 : 0;
-    if (passing) v -= passing * 1.2;
+    // v0.196: a wall or an Armoury, which can't move or strike, is worth less than a body that can. (Counting the Attack a
+    // Dwarf has from its Plate for half was tried too: same wins, more stand-offs.)
     if (!u.move && !u.attack && u.keywords?.DwarvenConstruct) v -= (u.health || 0) * 0.8;
+    // v0.197: what a Mountain or a Watchtower gives stays behind when the Unit steps down, so it is not worth living on.
+    if (u.peakV197) v -= u.peakV197 * 3.6;
+    if (u.towerV197) v -= u.towerV197 * 1.2;
     const poison = Number(u.statuses?.Poison?.value) || 0;
     if (poison) v -= Math.min(poison / Math.max(1, u.health || 1), 1) * 4;
     return Math.max(0.5, v);
@@ -366,6 +367,10 @@
       if (!isMine && !isEnemy) continue;
       const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: !!u.statuses?.Stun, range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
       row.worth = worth(u);
+      if (u.wornV197) { // a worn Leader fights like a Unit and takes half: what it can stand, and what its wearer is worth
+        row.hp = Math.max(1, (u.health || 1) * 2 - 1);
+        row.worn = Math.max(1, row.worth * Math.min(1, 0.4 + u.wornV197.hp / 10));
+      }
       try { row.cloak = hasKeyword(u, "Cloak"); } catch { row.cloak = false; }
       (isMine ? mine : foes).push(row);
     }
@@ -380,6 +385,7 @@
       if (a.u.statuses?.Fused) a.fused = 1; // takes 1 more from every attack
       if (a.range > 1 && !a.leader && (side === mine ? foes : mine).some((e) => e.i >= 0 && B.gap[a.i * B.n + e.i] === 1)) a.free = 1; // steps away from an enemy next to it for free
       if (a.u.keywords?.Perch && hasKeyword(a.u, "Perch") && terrainAt(a.u.pos) === Terrain.MOUNTAIN) a.off = 1; // the +1 Attack stays on the Mountain
+      if (a.u.peakV197) a.off += a.u.peakV197; // and so does Magda's +2
     }
     const strike = (from, to) => {
       for (const a of from) {
@@ -420,12 +426,12 @@
     v.myLeader = mine.find((r) => r.leader);
     v.foeLeader = foes.filter((r) => r.leader).sort((a, b) => a.hp - b.hp)[0];
     v.army = 0; v.foeArmy = 0;
-    for (const r of mine) if (!r.leader) v.army += r.worth;
-    for (const r of foes) if (!r.leader) v.foeArmy += r.worth;
+    for (const r of mine) if (!r.leader || r.worn) v.army += r.worn || r.worth;
+    for (const r of foes) if (!r.leader || r.worn) v.foeArmy += r.worn || r.worth;
     v.lose = harvestOf(foes, mine);
     v.take = harvestOf(mine, foes);
     v.steel = v.myLeader ? leaderDamage(foes, v.myLeader, mine.indexOf(v.myLeader), taken) : 0;
-    v.pressure = v.foeLeader ? leaderDamage(mine, v.foeLeader, foes.indexOf(v.foeLeader), taken, (r) => !r.leader) : 0;
+    v.pressure = v.foeLeader ? leaderDamage(mine, v.foeLeader, foes.indexOf(v.foeLeader), taken, (r) => !r.leader || r.worn) : 0;
     v.mineClock = v.foeLeader ? killClock(mine, v.foeLeader, balance(v.army, v.foeArmy)) : 9;
     v.foeClock = v.myLeader ? killClock(foes, v.myLeader, balance(v.foeArmy, v.army)) : 9;
     return v;
@@ -488,7 +494,7 @@
     if (!target || target.i < 0) return 9;
     const turns = [];
     for (const a of from) {
-      if (a.leader || a.atk <= 0 || a.i < 0) continue;
+      if ((a.leader && !a.worn) || a.atk <= 0 || a.i < 0) continue;
       const move = Math.max(1, a.pace || 1);
       const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + (a.stun ? 1 : 0);
       turns.push([t, hit(a.atk, target.guard) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
@@ -559,7 +565,7 @@
   // Leader goes first (what I am threatening).
   function cornered(from, lead, v, approach) {
     if (!lead || lead.i < 0) return 0;
-    const n = B.n, near = from.filter((a) => !a.leader && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * n + lead.i] <= (a.u.move || 0) * (approach ? 2 : 1) + a.range + (approach ? 0 : (lead.u.move || 0)));
+    const n = B.n, near = from.filter((a) => (!a.leader || a.worn) && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * n + lead.i] <= (a.u.move || 0) * (approach ? 2 : 1) + a.range + (approach ? 0 : (lead.u.move || 0)));
     if (!near.length) return 0;
     let power = 0;
     for (const a of near) power += hit(a.atk, lead.guard) * a.strikes;
@@ -717,9 +723,9 @@
     const f = { flat: 0, aggr: 0, guard: 0, exposure: 0, wells: 0, myLeader: 0 };
     let score = 0;
 
-    if (myLeader) f.myLeader += life(myLeader.hp) * w.myLeader;
+    if (myLeader) f.myLeader += life(myLeader.u.health) * w.myLeader;
     for (const l of leaders) {
-      const left = life(Math.max(0, l.hp - pendingDamage(l.u) * 0.8)) * w.enemyLeader / Math.max(1, leaders.length);
+      const left = life(Math.max(0, l.u.health - pendingDamage(l.u) * (l.worn ? 0.4 : 0.8))) * w.enemyLeader / Math.max(1, leaders.length);
       score -= left * 0.8;
       f.aggr -= left * 0.3;
     }
@@ -762,7 +768,7 @@
       f.aggr += Math.min(pressure, target.hp + 4) * w.pressure;
       if (pressure + spells >= target.hp) f.aggr += w.kill;
       f.aggr += tuning.race * Math.exp(-(v.mineClock - 1) / 2.4);
-      for (const r of mine) if (!r.leader) f.aggr += Math.max(0, 14 - B.gap[r.i * B.n + target.i]) * w.advance;
+      for (const r of mine) if (!r.leader || r.worn) f.aggr += Math.max(0, 14 - B.gap[r.i * B.n + target.i]) * w.advance;
     }
     if (myLeader) {
       f.guard -= tuning.race * Math.exp(-(v.foeClock - 1) / 2.4);
@@ -1025,7 +1031,7 @@
         };
         const hurt = (c) => Math.min(1.3, danger[c] / m.hp);
         const togo = (c) => (goal ? B.gap[c * n + goal.i] : 0);
-        if (u.type === "Leader") {
+        if (u.type === "Leader" && !u.wornV197) {
           consider("safe", (c) => -danger[c] * 3 + togo(c) * 0.2);
           consider("heart", (c) => -distance(B.cells[c], { q: 0, r: 0 }) - danger[c]);
           consider("away", (c) => togo(c) - danger[c] * 0.5);
@@ -1074,7 +1080,7 @@
         const aside = far.list.filter((c) => c !== m.i && B.gap[c * n + foeLeader.i] > 1).sort((a, b) => far.cost[a] - far.cost[b] || danger[a] - danger[b])[0];
         if (aside !== undefined) out.push({ id: `m:${u.id}:${aside}`, uid: u.id, kind: "move", why: "aside", cost: cost(aside), parts: pathTo(aside) });
       }
-      if (ap >= 1) {
+      if (ap >= 1 || u.keywords?.HeroBlessing) {
         try {
           clearUi();
           selectUnit(u.id);

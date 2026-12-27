@@ -179,7 +179,7 @@
   });
   // v0.160: Duneborn Sand, the end state of a tile.
   defineTile("Sand", { icon: "∴", swatch: "#d9b46a", height: -1, wall: [160, 124, 70], cost: "1 AP", rule: "Destroyed ground. Never burns, never floods, never turns to Forest or Mountain. Parched: a Unit here can't be healed unless it is Duneborn. Duneborn Burrow hides here; Sandbound Duneborn keep their full AP here." });
-  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 10, block: true, cost: "Can't enter (Flying can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying. Blocks movement paths." });
+  defineTile("Mountain", { icon: "▲", swatch: "#6b6660", height: 10, block: true, cost: "Can't enter (Flying and Stonewalk can)", rule: "Impassable: no Unit can enter or stand here unless it has Flying or Stonewalk. Blocks movement paths." });
 
   // Planned tiles: pictures now so they are ready; no rules in normal matches yet.
   const preview = (id, spec) => defineTile(id, Object.assign({ preview: true, rule: "" }, spec));
@@ -933,7 +933,8 @@
 
   function tileHtml(h) {
     const t = terrainName(h) || "Plains";
-    const spec = tileSpec(t);
+    // v0.197: an effect can describe the whole tile (a Watchtower is a Mountain that isn't blocked).
+    const spec = Object.assign({}, tileSpec(t), ...EFFECTS.map((fx) => { try { const info = fx.tile && fx.at?.(h); return info ? fx.tile(h, info) : null; } catch { return null; } }));
     const rows = [];
     const unit = typeof unitAt === "function" ? unitAt(h) : null;
     if (spec.preview) rows.push(`<div class="tl-row preview"><b>Planned tile</b>: not used in normal matches yet.${spec.plan ? ` Intended for: ${esc(spec.plan)}` : ""}</div>`);

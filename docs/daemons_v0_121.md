@@ -36,7 +36,7 @@ He has 1 more Attack and 1 less Health than Darius and Thalassa, which fits an a
 |---|---|---|---|---|---|
 | 3 | Cinder Imp | 1 | Unit | 1/2 | Last Wish: deal 1 damage to each enemy next to it and set its tile aflame. |
 | 2 | Ember Whelp | 1 | Unit | 2/2 | Ignite. |
-| 2 | Immolate | 1 | Spell | — | Draw 1 card. Destroy target allied Unit (sets off its Last Wish). |
+| 2 | Immolate | 1 | Spell | — | Destroy target allied Unit (sets off its Last Wish). Set its tile and each tile next to it aflame. Draw 1 card. (Flames since v0.197.) |
 | 3 | Ashborn Thrall | 2 | Unit | 2/4 | Flameborn. |
 | 2 | Pyre Zealot | 2 | Unit | 2/3 | Last Wish: set its tile and every tile next to it aflame. |
 | 2 | Scorched Earth | 2 | Spell | — | Range 3. Set target tile and every tile next to it aflame. |

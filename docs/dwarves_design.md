@@ -45,9 +45,40 @@ Two limits were added: no Unit holds more than 6 Plate, and an Armoury can't be 
 
 ### Not in yet
 
-Dwarves can be played in Versus Bot, local and online matches and the deckbuilder. They are not in Harvest Run or the card packs: one Leader and 31 cards is too few to draft from.
+Dwarves can be played in Versus Bot, local and online matches and the deckbuilder. They are not in Harvest Run or the card packs: 46 cards is still few to draft from.
 
-### Open questions for the next two
+## Magda and Skidbladnir (v0.197)
 
-- **Magda**: "transform a tile into a ..." has a blank in the notes. A Watchtower or High Ground tile would fit "a regular mountain and also Range +3".
-- **Skidbladnir**: a Leader that is equipment has no body to attack while it is worn, so how it loses the game has to be decided. 15 Legend Tokens would be the first win in the game that isn't a Leader kill.
+The user's go-ahead: "Build both", on the rules proposed in chat. Both are in `dwarf-leaders.js`.
+
+### Magda, Castellan Creator (2/12, Move 2, Spell Ward)
+
+| The user's words | In the game |
+| --- | --- |
+| Allied units on mountain tiles gain +2/+2 | **Mountain Hold**. Her Units can also walk onto Mountains for 1 AP, or most of the faction could never use it. Stepping down takes the +2/+2 away but never kills |
+| Armor 1 | Plate (1) |
+| Once per turn, one of the following effects | 1 AP, once a turn, on a tile within 3 of her **or of a Watchtower one of her side's pieces holds** |
+| Terraform: transform a tile into a ... | A **Watchtower**. The blank in the notes was filled with this name. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range. The enemy can take it |
+| Level: turn a tile barren, 3 damage to all enemy units in radius +1 | As written, Leaders included. Mountains, Forest, Watchtowers and Flames go; Water stays |
+
+Watchtowers can't be raised on Water, a Mana Well, a building, a player's zone or under an enemy. The reach from held Watchtowers was added after the first test games: without it she had to walk to the front herself, or never built.
+
+### Skidbladnir, Hero's Blessing (1/10, Move 0, Spell Ward, Plate 2)
+
+| The user's words | In the game |
+| --- | --- |
+| This Unit is also an equipment, attached at no cost | **Hero's Blessing**: free, once a turn. He and the Unit become one piece on one tile |
+| +2/+2, Armor +2, Haste, Mountainwalker, Double Strike, Cleave | The same: +2/+2, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike, Cleave |
+| (the user asked) He still takes damage of the attached unit perhaps? | He takes **half** of what his wearer takes, rounded up |
+| When the unit dies, attach it to another and gain a Legend Token | As written: the nearest Unit, fighters before walls. He also gains one for each enemy Unit his wearer destroys, or 15 would be out of reach |
+| 15 Tokens, you win the game | **Living Legend**. The first win in the game that isn't a Leader kill |
+| (not in the notes) nobody left to wear him | He lies where the last one fell, can't move, and can be attacked directly |
+
+**Double Strike** hits twice; the enemy strikes back once, after the second hit, and Plate wears off once.
+
+### Their cards
+
+15 new ones, 8 for Magda (heights) and 7 for Skidbladnir (saga). Each deck is 50 cards built on Motsognir's 31.
+
+- **Heights**: Units that already climb (Stonewalk, Perch), and Spells that raise Mountains or bring them down. Saga: Bring Down the Mountain.
+- **Saga**: Units worth more dead than alive. **Bequest (X)**: when it dies, your nearest Unit gains +X/+X. A Good Death makes one happen on purpose, for a token.

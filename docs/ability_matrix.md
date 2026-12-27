@@ -121,7 +121,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Dwarven Construct | Type | Built, not born. Poison does nothing to it, and Motsognir can turn it into a Dwarven Armoury. | Dwarves | 6 |  | Cog-Hound; Iron Ram; Bolt Thrower | 1 | New | v0.196 |
 | Smith | Support | Smith (X): at the start of your turn, the Unit next to it with the least Plate gains Plate (X). | Dwarves | 2 |  | Bellows Apprentice; Anvil Smith | 1, 2 | New | v0.196 |
 | Refit | Support | Refit (X): when played, it and each of your Units within 2 gain Plate (X). | Dwarves | 1 |  | Forge Priest | 2 | New | v0.196 |
-| Reckoning | Attack | +1 Attack against an enemy that has destroyed one of your Units. | Dwarves | 3 |  | Hold Reckoner; Oathkeeper; The Iron Ancestor | 1 | New | v0.196 |
+| Reckoning | Attack | +1 Attack against an enemy that has destroyed one of your Units. | Dwarves | 3 |  | Hold Reckoner; Oathsworn Widow; The Iron Ancestor | 1 | New | v0.196 |
 | Stonewalk | Movement | It can walk onto Mountains, for 1 AP. | Dwarves | 2 |  | Tunnel Scout; Tunnel Fighter | 1 | New | v0.196 |
 | Well Miner | Mana | If it stands on a Mana Well at the start of your turn, you gain 1 more Mana. | Dwarves | 1 |  | Well Miner | 1 | New | v0.196 |
 | Heirloom | Artifact | When the Unit carrying it dies, the Artifact returns to your hand. | Dwarves | 2 |  | Grandmother's Axe; The Ninth King's Coat | 1 | New | v0.196 |
@@ -161,6 +161,12 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Forged Glory | Leader | Your Units add their Plate to their Attack (a Unit with 0 Attack stays at 0). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Unburdened | Leader | When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Raise the Armoury | Leader | Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
+| Bequest (X) | Death | When it dies, your Unit nearest to it gains +X Attack and +X Health. | Dwarves | 2 |  | Old Campaigner; Shield-Sister of the Long Table | 1 | New | v0.197 |
+| Double Strike | Combat | Each attack hits twice. The enemy strikes back once, after the second hit. | Dwarves | 0 | Skidbladnir (his wearer) |  | 1 | New | v0.197 |
+| Mountain Hold | Leader | Your Units (and she) can walk onto Mountains for 1 AP; your Units have +2/+2 while on one. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
+| Terraform / Level | Leader | Once a turn, 1 AP, within 3 of her or of a Watchtower her side holds: raise a Watchtower (Mountain, anyone climbs for 1 AP, +3 Range), or flatten a tile for 3 damage to each enemy on it or next to it. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
+| Hero's Blessing | Leader | Free, once a turn: a Unit wears him and they are one piece, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike, Cleave. He takes half its damage, rounded up. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
+| Living Legend | Leader | A Legend Token when his wearer dies and for each enemy Unit it destroys; 15 win the game. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
 
 ## Statuses
 

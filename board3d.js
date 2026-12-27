@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.196.0";
+  const VERSION = "0.197.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -302,7 +302,7 @@
         grp.add(tree);
       }
     } else if (tk === "mountain") {
-      const m = makeMassif(h);
+      const m = isTower(h) ? makeWatchtower(h) : makeMassif(h);
       m.position.set(w.x, top - 0.005, w.z);
       grp.add(m); grp.userData.massif = m;
     }
@@ -923,6 +923,24 @@
   const hexNorm = (x, z, R = 0.97) => Math.max(...HEX_N.map(([a, b]) => Math.abs(x * a + z * b))) / (R * Math.cos(Math.PI / 6));
   const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 
+  // v0.197: Magda's Watchtower stands where a massif would: a round keep with battlements, wide enough to stand on.
+  const isTower = (h) => { try { return !!window.CornDwarfLeaders?.isTower(h); } catch { return false; } };
+  function makeWatchtower(h) {
+    const grp = new THREE.Group(), H = 0.78;
+    propCache.keepMat ||= new THREE.MeshStandardMaterial({ map: bakedMap("mountain", 1.6), color: "#c9bda8", roughness: 0.95 });
+    propCache.keepDark ||= new THREE.MeshStandardMaterial({ color: "#4a4038", roughness: 1 });
+    propCache.keepCopper ||= new THREE.MeshStandardMaterial({ color: "#b8703a", metalness: 0.6, roughness: 0.4 });
+    const add = (geo, mat, x, y, z, turn = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = m.receiveShadow = true; grp.add(m); return m; };
+    add(new THREE.CylinderGeometry(0.84, 0.92, 0.12, 6), propCache.keepMat, 0, 0.06, 0);
+    add(new THREE.CylinderGeometry(0.66, 0.78, H, 14), propCache.keepMat, 0, H / 2, 0);
+    add(new THREE.CylinderGeometry(0.76, 0.7, 0.1, 14), propCache.keepMat, 0, H - 0.05, 0);
+    add(new THREE.CylinderGeometry(0.7, 0.7, 0.02, 14), propCache.keepDark, 0, H + 0.005, 0);
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.2832; add(new THREE.BoxGeometry(0.2, 0.17, 0.1), propCache.keepMat, Math.sin(a) * 0.7, H + 0.07, Math.cos(a) * 0.7, a); }
+    add(new THREE.TorusGeometry(0.735, 0.022, 6, 28), propCache.keepCopper, 0, H - 0.14, 0).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 3; i++) { const a = i * 2.0944 + ((h.q * 7 + h.r * 3) % 6); add(new THREE.BoxGeometry(0.07, 0.2, 0.05), propCache.keepDark, Math.sin(a) * 0.715, H * 0.5, Math.cos(a) * 0.715, a); }
+    grp.userData.centreH = H + 0.02;
+    return grp;
+  }
   // One sculpted massif per Mountain hex: ridged peaks, rock by slope, a ragged snow line.
   function makeMassif(h) {
     const seed = ((h.q * 31 + h.r * 17) % 97 + 97) % 97;
@@ -1439,7 +1457,8 @@
     return fig;
   }
   function drawPlate(fig, u) {
-    const sig = `${u.attack}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}`;
+    const atk = (() => { try { return attackValue(u); } catch { return u.attack ?? 0; } })(), worn = u.wornV197 ? Math.max(0, u.wornV197.hp) : null;
+    const sig = `${atk}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}|${worn}`;
     if (fig.plateSig === sig) return;
     fig.plateSig = sig;
     const c = document.createElement("canvas"); c.width = 192; c.height = 96;
@@ -1450,8 +1469,9 @@
       x.fillStyle = "#fff"; x.font = "700 40px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, cx, 50);
     };
     const hurt = u.health < u.maxHealth;
-    if (fig.kind === "banner" || u.type === "Leader") pill(96, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health)));
-    else { pill(54, "#d1802a", String(u.attack ?? 0)); pill(138, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); }
+    if (worn != null) { pill(38, "#d1802a", String(atk)); pill(96, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); pill(154, "#8a5a34", String(worn)); } // Attack, his Health, his wearer's
+    else if (fig.kind === "banner" || u.type === "Leader") pill(96, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health)));
+    else { pill(54, "#d1802a", String(atk)); pill(138, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); }
     const sh = shieldOf(u);
     if (sh) { x.fillStyle = "#3d7fd0"; x.fillRect(80, 2, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(sh), 96, 15); }
     const pl = u.keywords?.Plate || 0; // v0.196: a Dwarf's Plate, in copper
@@ -1619,7 +1639,7 @@
     const st = S();
     if (!enabled || !THREE || !st?.units) return;
     const cells = allCells();
-    const sig = `${cells.length}|${cells.map((h) => terrainKey(h)).join("")}|${mySeat()}`;
+    const sig = `${cells.length}|${cells.map((h) => terrainKey(h) + (isTower(h) ? "^" : "")).join("")}|${mySeat()}`;
     if (sig !== boardSig) { boardSig = sig; buildBoard(); }
     const fs = (() => { try { return JSON.stringify(st.flames || {}) + "|" + st.turnNumber; } catch { return ""; } })();
     if (fs !== fireSig) { fireSig = fs; buildFire(); }
@@ -1672,9 +1692,11 @@
     }
     for (const [id, u] of alive) {
       let fig = figures.get(id);
-      const at = standAt(u.pos);
+      const at = standAt(u.pos), look = u.wornV197?.unit.id || "";
+      if (fig && fig.look !== look) { figures.delete(id); disposeFigure(fig); fig = null; } // another hero wears Skidbladnir
       if (!fig) {
         fig = makeFigure(u);
+        fig.look = look;
         figures.set(id, fig);
         fig.root.position.copy(at);
         fig.root.rotation.y = facingYaw(u);
@@ -1700,7 +1722,7 @@
     for (const [id, fig] of figures) {
       if (alive.has(id)) continue;
       figures.delete(id);
-      if (firstSync) { disposeFigure(fig); continue; }
+      if (firstSync || st.units.some((u) => u.wornV197?.unit.id === id)) { disposeFigure(fig); continue; }
       const lost = fig.prev.health > 0 ? fig.prev.health : 0;
       if (lost) setTimeout(() => floatText(fig, `-${lost}`, "#ff5a4a"), (hitDelay.get(id) || 0) * 1000);
       animDeath(fig, hitDelay.get(id) || 0, hitFrom.get(id));

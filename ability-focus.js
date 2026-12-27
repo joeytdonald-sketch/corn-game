@@ -13,7 +13,10 @@
     absorb_target: "Absorb",
     call_tide_target_v065: "Call Tide",
     stoke_target_v0152: "Stoke",
-    raise_armoury_v196: "Raise the Armoury"
+    raise_armoury_v196: "Raise the Armoury",
+    castellan_v197: "Terraform or Level",
+    castellan_choice_v197: "Terraform or Level",
+    hero_blessing_v197: "Hero's Blessing"
   };
   let lastMessage = "";
   let aimMode = null;

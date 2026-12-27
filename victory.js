@@ -108,6 +108,8 @@
       }
     } catch { /* no analytics */ }
     const leader = leaderOf(winner);
+    const all = window.CornDwarfLeaders?.tuning.legend; // v0.197: Skidbladnir's other way to win
+    if (all && (leader?.keywords?.Legend || 0) >= all) out.push(`Won by legend: ${all} Legend Tokens`);
     if (leader) out.push(`Leader on ${Math.max(0, leader.health)}/${leader.maxHealth || leader.health} health`);
     return out;
   }

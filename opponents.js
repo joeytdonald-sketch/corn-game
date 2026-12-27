@@ -27,7 +27,9 @@
     sylph_voltaris: { style: "tactician", kill: "Struck. Next!", hurt: "Thunder answers thunder." },
     dune_sehkara: { style: "warden", kill: "Feed, my little ones.", hurt: "Every head you take, two grow back." },
     dune_yusef: { style: "tactician", kill: "The sand saw that coming.", hurt: "I foresaw this. Mostly." },
-    dwarf_motsognir: { style: "tactician", kill: "Struck once. That is all it takes.", hurt: "That dent goes in the book." }
+    dwarf_motsognir: { style: "tactician", kill: "Struck once. That is all it takes.", hurt: "That dent goes in the book." },
+    dwarf_magda: { style: "warden", kill: "I will build something nice on top of you.", hurt: "Cracks. I can fix cracks." },
+    dwarf_skidbladnir: { style: "rusher", kill: "That one will need its own verse.", hurt: "Good. A saga with no wounds is a shopping list." }
   };
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

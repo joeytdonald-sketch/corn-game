@@ -155,7 +155,7 @@
     try {
       const printed = Number(unit.keywords?.Armour) || 0;
       const total = typeof armourReduction === "function" ? Number(armourReduction(unit)) || 0 : printed;
-      armour += Math.max(0, total - printed);
+      armour += Math.max(0, total - printed - (Number(unit.keywords?.Plate) || 0)); // Plate has its own chip
     } catch { /* optional */ }
     if (armour > 0) out.Armour = armour;
     if (arriving(unit)) out.Arriving = 1;

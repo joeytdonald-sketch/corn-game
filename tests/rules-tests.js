@@ -732,6 +732,7 @@
       runs++;
       // What a Hydra healed by growing a Head is checked against the forecast too (v0.193).
       const [aHeal, dHeal] = [a.headHealedV193 || 0, d.headHealedV193 || 0];
+      if (!d.alive && a.alive && a.keywords.SlayerAttack) a.health -= 1; // Slayer's +1 Health for the kill is growth, not part of the fight
       if (a.alive && aHeal !== (f.attackerHeals || 0) || d.alive && dHeal !== (f.targetHeals || 0)) mismatches.set(`${A.name} → ${D.name} heads`, `${A.name} → ${D.name}: Heads heal ${aHeal}/${dHeal}, forecast ${f.attackerHeals || 0}/${f.targetHeals || 0}`);
       const got = { dealt: dh - Math.max(0, d.health) + dHeal, dies: !d.alive, taken: ah - Math.max(0, a.health) + aHeal };
       const total = f.damage + (f.lastWishToTarget || 0) + (f.blow || 0);
@@ -2346,6 +2347,150 @@
     const deck = W.DECK_DB.leader_dwarf_motsognir.cardIds, n = {};
     for (const id of deck) n[id] = (n[id] || 0) + 1;
     g.eq(deck.length, 50, "50 cards"); g.ok(Object.values(n).every((k) => k <= 2), "two copies at most"); g.ok(deck.every((id) => W.CARD_DB[id] && !W.CARD_DB[id].token), "real cards");
+  });
+
+  // ---- v0.197: Magda, Skidbladnir and the new Immolate --------------------------------------------------------
+  const DL = () => W.CornDwarfLeaders;
+  const bareLead = (state, owner, keywords, pos, more = {}) => {
+    const l = state.units.find((u) => u.owner === owner && u.type === "Leader");
+    Object.assign(l, { keywords: { ...keywords }, pos: { ...pos }, attack: 1, move: 2, range: 1, remainingAP: 2, maxHealth: 20, health: 20 }, more);
+    delete l.wornV197; delete l.builtV197; delete l.blessedV197;
+    return l;
+  };
+  const magda = (state) => { delete state.towersV197; return bareLead(state, "P1", { Mountainhold: 1, Terraform: 1, Level: 1 }, { q: -2, r: 0 }); };
+  const skid = (state) => { delete state.towersV197; return bareLead(state, "P1", { HeroBlessing: 1, LivingLegend: 1 }, { q: -3, r: 0 }, { move: 0, maxHealth: 10, health: 10 }); };
+
+  test("Dwarves", "Magda: her Units walk onto Mountains for 1 AP and have +2/+2 while they stand there", (g) => {
+    const state = scene();
+    magda(state);
+    state.terrain["1,0"] = "Mountain";
+    const u = unit("P1", C, { attack: 2, health: 5 }), foe = unit("P2", { q: 2, r: 0 }, {});
+    g.eq(W.movementCost(u, { q: 1, r: 0 }), 1, "her Unit climbs for 1 AP");
+    g.ok(!(W.movementCost(foe, { q: 1, r: 0 }) < 9), "an enemy without Stonewalk can't");
+    u.remainingAP = 2; W.moveUnit(u, { q: 1, r: 0 });
+    g.eq(W.attackValue(u), 4, "+2 Attack"); g.eq(u.health, 7, "+2 Health");
+    u.health = 1; W.moveUnit(u, { q: 1, r: -1 });
+    g.eq(W.attackValue(u), 2, "gone again on flat ground"); g.eq(u.health, 1, "stepping down never kills"); g.eq(u.maxHealth, 5, "back to 5 at most");
+  });
+
+  test("Dwarves", "Terraform: a Watchtower is a Mountain anyone can climb, with +3 Range, once a turn", (g) => {
+    const state = scene();
+    const m = magda(state), foe = unit("P2", { q: 1, r: 0 }, {});
+    g.eq(DL().buildBlocker(m), "", "she can build");
+    DL().build(m, { ...C }, "tower");
+    g.eq(W.terrainAt(C), "Mountain", "it counts as a Mountain"); g.eq(m.remainingAP, 1, "1 AP"); g.ok(DL().buildBlocker(m), "once a turn");
+    g.eq(W.movementCost(foe, C), 1, "the enemy can climb it too");
+    state.activePlayer = "P2"; foe.remainingAP = 2; W.moveUnit(foe, { ...C }); state.activePlayer = "P1";
+    g.eq(foe.range, 4, "+3 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +2/+2 is only for her side");
+  });
+
+  test("Dwarves", "Level: 3 damage to each enemy on or next to the tile, and the Watchtower falls", (g) => {
+    const state = scene();
+    const m = magda(state);
+    state.terrain["0,0"] = "Mountain"; state.towersV197 = { "0,0": 1 };
+    const on = unit("P2", C, { health: 9 }), by = unit("P2", { q: 1, r: 0 }, { health: 9 }), far = unit("P2", { q: 3, r: 0 }, { health: 9 }), mine = unit("P1", { q: 0, r: 1 }, { health: 9 });
+    DL().settleGround();
+    DL().build(m, { ...C }, "level");
+    g.eq(on.health, 6, "on it"); g.eq(by.health, 6, "next to it"); g.eq(far.health, 9, "2 tiles away"); g.eq(mine.health, 9, "her own Unit");
+    g.eq(W.terrainAt(C), "Plains", "flat ground"); g.ok(!DL().isTower(C), "no Watchtower"); g.eq(on.range, 1, "its Range is gone");
+  });
+
+  test("Dwarves", "Magda builds within 3 of herself, or of a Watchtower her side holds", (g) => {
+    const state = scene();
+    const m = magda(state), far = { q: 3, r: 0 }, can = () => DL().towerSpots(m).some((h) => h.q === far.q && h.r === far.r);
+    g.ok(!can(), "5 tiles away: no");
+    state.terrain["1,0"] = "Mountain"; state.towersV197 = { "1,0": 1 };
+    g.ok(!can(), "an empty Watchtower does not help");
+    unit("P1", { q: 1, r: 0 }, {});
+    g.ok(can(), "a held one does");
+  });
+
+  test("Dwarves", "Skidbladnir: he and his wearer are one piece with +2/+2, 2 Plate and Double Strike", (g) => {
+    const state = scene();
+    const s = skid(state), hero = unit("P1", C, { name: "Ann", attack: 3, health: 4 }), foe = unit("P2", { q: 1, r: 0 }, { attack: 4, health: 30 });
+    const n = state.units.length;
+    DL().bless(s, hero);
+    g.eq(state.units.length, n - 1, "one piece"); g.eq(s.pos.q, 0, "he stands where the hero stood"); g.eq(s.attack, 5, "3 + 2"); g.eq(s.wornV197.hp, 6, "4 + 2"); g.eq(plate(s), 2, "2 Plate");
+    s.remainingAP = 2; W.attackUnit(s, foe);
+    g.eq(foe.health, 20, "it hits twice"); g.eq(s.wornV197.hp, 4, "one blow back: 4, less 2 Plate"); g.eq(s.health, 9, "he takes half of it");
+    g.ok(DL().wearBlocker(s), "once a turn");
+  });
+
+  test("Dwarves", "Skidbladnir takes half his wearer's damage, rounded up, and passes on when it dies", (g) => {
+    const state = scene();
+    const s = skid(state), hero = unit("P1", C, { name: "Ann", health: 1 }), next = unit("P1", { q: 0, r: 2 }, { name: "Bo", health: 5 });
+    DL().bless(s, hero);
+    W.dealDamage(null, s, 3, "test"); W.cleanupDead();
+    g.eq(s.health, 8, "half of 3, rounded up"); g.ok(!hero.alive || hero.health <= 0, "the wearer died"); g.eq(DL().wearerOf(s), next, "the nearest Unit wears him now");
+    g.eq(DL().legendOf(s), 1, "a Legend Token"); g.ok(s.alive && !state.winner, "the game goes on");
+  });
+
+  test("Dwarves", "Skidbladnir with nobody left lies where the last one fell: no AP, no gifts", (g) => {
+    const state = scene();
+    const s = skid(state), hero = unit("P1", C, { health: 1 });
+    DL().bless(s, hero);
+    W.dealDamage(null, s, 3, "test"); W.cleanupDead();
+    g.eq(DL().wearerOf(s), null, "nobody"); g.eq(s.move, 0, "he can't move"); g.eq(s.pos.q, 0, "he lies there"); g.ok(!s.keywords.DoubleStrike, "no Double Strike");
+  });
+
+  test("Dwarves", "15 Legend Tokens win the game; a kill by the wearer gives one", (g) => {
+    const state = scene();
+    const s = skid(state), hero = unit("P1", C, { attack: 3 }), foe = unit("P2", { q: 1, r: 0 }, { health: 2 });
+    DL().bless(s, hero); s.keywords.Legend = 14; s.remainingAP = 2;
+    W.attackUnit(s, foe);
+    g.eq(DL().legendOf(s), 15, "15 tokens"); g.eq(state.winner, "P1", "the game is won");
+    state.winner = null;
+  });
+
+  test("Dwarves", "Changing wearer: the first one keeps its wounds and its growth, not his gifts", (g) => {
+    const state = scene();
+    const s = skid(state), a = unit("P1", C, { attack: 2, health: 6 }), b = unit("P1", { q: 0, r: 1 }, { attack: 1, health: 3 });
+    DL().bless(s, a);
+    s.attack += 1; W.dealDamage(null, s, 2, "test");
+    state.turnNumber += 2; delete s.blessedV197;
+    DL().bless(s, b);
+    g.eq(DL().wearerOf(s), b, "Bo wears him"); g.eq(a.attack, 3, "2 + the 1 it gained"); g.eq(a.health, 4, "6 less 2"); g.ok(!a.keywords.DoubleStrike && !a.keywords.Haste, "his gifts go with him");
+    g.ok(state.units.includes(a), "back on the board");
+  });
+
+  test("Dwarves", "Bequest, A Good Death and One More Verse", (g) => {
+    const state = scene();
+    const l = plainLead(state);
+    const old = unit("P1", C, { health: 2, keywords: { Bequest: 2 } }), heir = unit("P1", { q: 0, r: 1 }, { attack: 2, health: 3 }), foe = unit("P2", { q: 1, r: 0 }, { health: 9 });
+    cast("dwarf_gooddeath", old, { amount: 3 });
+    g.ok(!old.alive, "it dies"); g.eq(foe.health, 6, "3 to the enemy beside it"); g.eq(heir.attack, 4, "+2 Attack"); g.eq(heir.health, 5, "+2 Health");
+    const p = state.players.P1; p.hand = []; p.graveyard = ["dwarf_hammer_thane", "dwarf_cave_in"];
+    cast("dwarf_verse", l, { draw: 1 });
+    g.eq(p.hand[0], "dwarf_hammer_thane", "the last Unit to die comes back");
+  });
+
+  test("Dwarves", "Raise the Foothills and Bring Down the Mountain", (g) => {
+    const state = scene();
+    const l = plainLead(state), u = unit("P1", C, {}), foe = unit("P2", { q: 2, r: 0 }, { health: 20 }), away = unit("P2", { q: 0, r: -4 }, { health: 20 });
+    cast("dwarf_foothills", u, { amount: 2 });
+    g.eq(W.allCells().filter((h) => W.terrainAt(h) === "Mountain").length, 2, "two Mountains");
+    for (const h of W.allCells()) state.terrain[`${h.q},${h.r}`] = "Plains";
+    state.terrain["1,0"] = state.terrain["3,0"] = "Mountain";
+    cast("dwarf_collapse", l, { amount: 2, bonus: 2, most: 6 });
+    g.eq(foe.health, 14, "2 and 2 for each of 2 Mountains"); g.eq(away.health, 18, "2 elsewhere"); g.eq(W.terrainAt({ q: 1, r: 0 }), "Plains", "they fell");
+  });
+
+  test("Dwarves", "The two new decks: 50 cards, two copies at most, every card real", (g) => {
+    for (const id of ["dwarf_magda", "dwarf_skidbladnir"]) {
+      const deck = W.DECK_DB[`leader_${id}`].cardIds, n = {};
+      for (const c of deck) n[c] = (n[c] || 0) + 1;
+      g.eq(deck.length, 50, id); g.ok(Object.values(n).every((k) => k <= 2) && deck.every((c) => W.CARD_DB[c] && !W.CARD_DB[c].token), `${id}: real cards, two at most`);
+    }
+  });
+
+  test("v0.197", "Immolate: destroys an ally, sets its tile and the six around it aflame, and draws 1", (g) => {
+    const state = scene();
+    const card = Object.values(W.CARD_DB).find((c) => c.name === "Immolate"), p = state.players.P1;
+    const u = unit("P1", C, {});
+    p.deck = ["humanum_militia", "humanum_militia"]; p.hand = [];
+    W.resolveSpell(card, u, null, state.units.find((x) => x.owner === "P1" && x.type === "Leader")); W.cleanupDead();
+    g.ok(!u.alive, "the ally is gone"); g.eq(p.hand.length, 1, "1 card");
+    g.eq([C, ...W.neighbors(C)].filter((h) => state.flames[`${h.q},${h.r}`]).length, 7, "7 tiles burn");
   });
 
   // ---- runner -------------------------------------------------------------------------------------
