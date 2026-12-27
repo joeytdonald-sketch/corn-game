@@ -555,7 +555,7 @@ function resolveAttack(attacker, defender, opts = {}) {
   const attackReduction = shieldInfo.amount + armourReduction(defender);
   const attackerDamage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   if (shieldInfo.amount > 0) log(`${defender.name}'s ${shieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces damage by ${shieldInfo.amount}.`);
-  if (armourReduction(defender) > 0) log(`${defender.name}'s Armour reduces damage by ${armourReduction(defender)}.`);
+  if (armourReduction(defender) > 0) log(`${defender.name}'s ${defender.keywords?.Plate && !defender.keywords.Armour ? "Plate" : "Armour"} reduces damage by ${armourReduction(defender)}.`);
   if (attackValue(attacker) - attackReduction < attackerDamage && attackerDamage > 0) log(`Half gets through: Shield and Armour block at most half, so the hit still deals ${attackerDamage}.`);
 
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun;
@@ -587,7 +587,7 @@ function resolveAttack(attacker, defender, opts = {}) {
     const retShieldInfo = shieldReductionDetail(attacker, defender);
     const retArmour = armourReduction(attacker);
     if (retShieldInfo.amount > 0) log(`${attacker.name}'s ${retShieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces retaliation by ${retShieldInfo.amount}.`);
-    if (retArmour > 0) log(`${attacker.name}'s Armour reduces retaliation by ${retArmour}.`);
+    if (retArmour > 0) log(`${attacker.name}'s ${attacker.keywords?.Plate && !attacker.keywords.Armour ? "Plate" : "Armour"} reduces retaliation by ${retArmour}.`);
     const retaliationDidDamage = dealDamage(defender, attacker, defenderDamage, "combat retaliation damage");
     if (retaliationDidDamage && hasKeyword(defender, "Poison") && attacker.alive) applyStatus(attacker, "Poison", keywordValue(defender, "Poison", 1), defender.type === "Leader" ? null : 3);
   } else if (canRetaliate && hasKeyword(attacker, "FirstStrike") && !defender.alive) {
