@@ -71,7 +71,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Static | Spell | Static (X): whenever you cast a Spell, deal X damage to the nearest enemy within 2 of it. | Sylphs | 7 |  | Static Wisp; Stormcrow; Storm Acolyte | 1,2 | OK |  |
 | Erode | Terrain | At the end of your turn, one tile next to this Unit turns to Sand. It picks an enemy's tile first, then Water/Flood, Forest or a burning tile. Not zones. A Mountain cracks on the first Erode and turns to Sand on the second. | Duneborn | 8 |  | Dune Skitter; Salt Witch; Burrowing Wyrm | 1 | New | v0.160. The Duneborn engine: it slowly unmakes the board. |
 | Burrow | Movement | On Sand it is hidden: only adjacent enemies can attack it or target it with Spells (Cleanse and Purge reach it anywhere). Its first attack from Sand surfaces it: +1 Attack on that strike, and it can be seen until its next turn. Not on Glass. | Duneborn | 3 |  | Sand Wurmling; Burrowing Wyrm; Scarab Amulet | 1 | New | v0.160. Forestwalk's desert twin, with an ambush bonus and a price (it surfaces). |
-| Heads | Attack | Heads (X): attacks up to X times a turn, each attack costing 1 AP. Whenever it takes damage and survives, it grows a Head, up to 3 (2 for a Leader). | Duneborn | 4 | Sehkara, Mother of Hydras | Hydra Hatchling; Twin-Headed Hydra; Three-Headed Hydra; Hydra Broodmother | 1-3 | New | v0.160. Hydras get worse to leave wounded: kill them in one go. |
+| Heads | Attack | Heads (X): attacks up to X times a turn, and the extra attacks cost no AP (v0.193). Whenever it takes damage and survives, it grows a Head, up to 3. | Duneborn | 4 | Sehkara, Mother of Hydras | Hydra Hatchling; Twin-Headed Hydra; Three-Headed Hydra; Hydra Broodmother | 1-3 | New | v0.160. Hydras get worse to leave wounded: kill them in one go. |
 | Sandbound | Drawback | Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1). | Duneborn | 21 |  | Most Duneborn Units | 1 | New | v0.160. The faction's weakness: slow until the desert spreads. Dust Devil doesn't have it. |
 | Mirage | Defence | The first damage it would take each turn is ignored. Mirage Veil gives a one-time version until your next turn. | Duneborn | 1 |  | Mirage Dancer; Mirage Veil | 1 | New | v0.160. The attack forecast accounts for it. |
 | Swarm | Summon | When played, a Scarab (1/1, Sandbound) joins it on an empty tile next to it, or two if it is played on Sand. | Duneborn | 1 |  | Scarab Swarm | 1 | New | v0.160 |
@@ -90,6 +90,10 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Deathsand | Terrain | When it dies, its tile and each tile next to it become Sand. | Duneborn | 1 |  | Tomb Keeper | 1 | New | v0.161 |
 | Tyrant | Attack | Whenever it grows a Head, it deals 1 damage to each enemy next to it. | Duneborn | 1 |  | Hydra Tyrant | 1 | New | v0.161 |
 | Upheaval | Terrain | When played, its tile and each tile next to it become Sand. | Duneborn | 1 |  | Elder Sand Wyrm | 1 | New | v0.161 |
+| Sandswift | Movement | If it starts your turn on Sand, it has 1 more AP that turn. | Duneborn | 2 |  | Sidewinder; Stampeding Hydra; Fanged Bridle (Artifact) | 1 | New | v0.193. The other side of Sandbound |
+| Charm | Aura | At the start of your turn, each allied Unit with Heads next to it has 1 more AP that turn (once, however many Charmers). | Duneborn | 1 |  | Hydra Charmer | 1 | New | v0.193 |
+| Furrow | Terrain | When it moves, the tile it left turns to Sand (not in a player zone). | Duneborn | 1 |  | Furrow Wyrm | 1 | New | v0.193 |
+| Broodburst | Last Wish | When it dies, 2 Hydra Hatchlings hatch: one on its tile, one next to it. | Duneborn | 1 |  | Egg-Laden Hydra | 1 | New | v0.193 |
 | Sun-Disc | Aura | Allied Units next to it standing on Sand have +1 Attack. | Duneborn | 1 |  | Sun-Disc Standard (Artifact) | 1 | New | v0.161 |
 
 ## Leader abilities

@@ -546,3 +546,11 @@ cast_tinker_pleased_video,92018dc4-c6b4-4a37-972b-104662db7938,2,v0.189.7 road i
 cast_rival_pleased_video,6e3e5039-0f6b-4f53-992a-c3ba5251e890,0,v0.189.7 road idle loop (pleased) -> WebM VP9 700 kbps
 cast_scout_pleased_video,6120dafe-f1ea-4fad-91ed-7ac1a2d5fa84,0,v0.189.7 road idle loop (pleased) -> WebM VP9 700 kbps
 pack_harvest,25d3e5ce-45ce-41a0-bbef-17d2ab81f64c,3,v0.190.1 Harvest Pack front art (Relax mode) -> assets/art/harvest/pack_harvest.webp + thumbnail
+dune_sidewinder,3f8d7b8a-c281-4f88-accb-06b009ce5415,1,v0.193 batch
+dune_hydra_charmer,2a9711d7-8888-4d11-940d-6914f8b24c25,2,v0.193 batch
+dune_furrow_wyrm,8b6d6f97-31e0-4e0d-bd86-5b2a0b374d80,1,v0.193 batch
+dune_egg_laden_hydra,b42ff03a-5d1a-422c-b4a1-be5035e18470,2,v0.193 batch
+dune_spitting_hydra,d339fac4-f851-40ac-bbad-1bb08c7c8c18,0,v0.193 batch
+dune_stampeding_hydra,0ad6343e-811e-4dd7-a8c0-a33141b8beff,2,v0.193 batch
+dune_every_mouth_open,bb0d6b97-9b00-409e-8355-8d0ec19bf9a3,3,v0.193 batch
+dune_fanged_bridle,46647153-3622-4db0-9b34-07f0c0e46303,1,v0.193 batch

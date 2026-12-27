@@ -40,7 +40,7 @@ ELPHIN_BEAST_LINE = "Elphin forest creature: deep forest greens, moss and bark, 
 BEAST_LINES = [(NEREID_LINE, NEREID_BEAST_LINE), (ELPHIN_LINE, ELPHIN_BEAST_LINE), (DUNE_LINE, DUNE_BEAST_LINE)]
 # Beast cards: the people in the faction line turn the animal into an armoured
 # humanoid, so they get the palette only and an animal framing.
-BEASTS = {"Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
+BEASTS = {"Sidewinder", "Furrow Wyrm", "Egg-Laden Hydra", "Spitting Hydra", "Stampeding Hydra", "Ancient Kraken", "Kraken Spawn", "Shellback Turtle",
           "Blightfang Spider", "Deathcap Lurker", "Elder Ironbark",
           "Heartwood Colossus", "Mossback Treant",
           "Hydra Hatchling", "Dune Skitter", "Scarab Swarm", "Scarab", "Sand Wurmling", "Twin-Headed Hydra",

@@ -1386,7 +1386,7 @@
     W.attackUnit(hydra, a);
     g.eq(throws(() => W.attackUnit(hydra, b)), null, "second attack allowed");
     g.ok(throws(() => W.attackUnit(hydra, a)) !== null, "no third attack with 2 Heads");
-    g.eq(hydra.remainingAP, 1, "each attack cost 1 AP");
+    g.eq(hydra.remainingAP, 2, "only one of the two attacks cost AP (v0.193)");
     W.dealDamage(null, hydra, 2, "test damage");
     W.dealDamage(null, hydra, 2, "test damage");
     g.eq(W.keywordValue(hydra, "Heads", 0), 3, "grows a Head when it survives damage, capped at 3");
@@ -1549,7 +1549,66 @@
       for (const c of deck.cardIds) counts[c] = (counts[c] || 0) + 1;
       g.eq(Object.values(counts).filter((n) => n > 2).length, 0, `${id}: no card more than twice`);
     }
-    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 60, "60 Duneborn cards");
+    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 68, "68 Duneborn cards");
+  });
+
+  // ---- v0.193 Sehkara's new cards ---------------------------------------------------------------
+  test("v0.193 Duneborn", "Heads: the extra attacks cost no AP, so three Heads bite three times even after a move", (g) => {
+    scene();
+    const hydra = unit("P1", C, { attack: 1, health: 9, move: 2, keywords: { Heads: 3 } });
+    const foe = unit("P2", step(step(C, 0), 0), { attack: 0, health: 9 });
+    W.moveUnit(hydra, step(C, 0));
+    for (let i = 0; i < 3; i++) W.attackUnit(hydra, foe);
+    g.eq(foe.health, 6, "3 bites");
+    g.eq(hydra.remainingAP, 0, "1 AP to move, 1 AP to attack");
+    g.ok(throws(() => W.attackUnit(hydra, foe)) !== null, "no fourth");
+  });
+  test("v0.193 Duneborn", "Hydra Frenzy gives a two-headed Hydra a third attack on 2 AP", (g) => {
+    scene();
+    const hydra = unit("P1", C, { attack: 2, health: 9, move: 2, keywords: { Heads: 2 } });
+    const foe = unit("P2", step(C, 0), { attack: 0, health: 20 });
+    spell("dune_hydra_frenzy", hydra, null);
+    for (let i = 0; i < 3; i++) W.attackUnit(hydra, foe);
+    g.eq(foe.health, 8, "3 attacks of 4");
+  });
+  test("v0.193 Duneborn", "Double Strike: two hits, one strike back; none if the second hit kills", (g) => {
+    scene();
+    const a = unit("P1", C, { attack: 2, health: 9, keywords: { DoubleStrike: 1 } });
+    const foe = unit("P2", step(C, 0), { attack: 3, health: 9 });
+    const f = W.v065CombatForecast(a, foe);
+    W.attackUnit(a, foe);
+    g.eq(foe.health, 5, "2 + 2"); g.eq(a.health, 6, "struck back once");
+    g.eq(f.damage, 4, "the forecast shows both hits"); g.eq(f.attackerDamageTaken, 3, "and one strike back");
+    const weak = unit("P2", step(C, 3), { attack: 3, health: 4 });
+    a.attacksMade = 0; a.remainingAP = 2;
+    W.attackUnit(a, weak);
+    g.eq(weak.alive, false, "dies to the second hit"); g.eq(a.health, 6, "no strike back");
+  });
+  test("v0.193 Duneborn", "Sandswift and Charm: 1 more AP at the start of the turn", (g) => {
+    const state = scene();
+    const on = unit("P1", C, { move: 2, keywords: { Sandswift: 1 } }), off = unit("P1", step(step(C, 3), 3), { move: 2, keywords: { Sandswift: 1 } });
+    const charmer = unit("P1", step(step(C, 0), 0), { move: 2, keywords: { Charm: 1 } });
+    const hydra = unit("P1", step(C, 0), { move: 2, keywords: { Heads: 1 } });
+    sandAt(C);
+    state.activePlayer = "P2";
+    W.endTurn();
+    g.eq(on.remainingAP, 3, "Sandswift on Sand"); g.eq(off.remainingAP, 2, "not off it");
+    g.eq(hydra.remainingAP, 3, "charmed"); g.eq(charmer.remainingAP, 2, "the Charmer itself isn't");
+  });
+  test("v0.193 Duneborn", "Furrow leaves Sand behind; Broodburst hatches 2; Every Mouth Open counts Heads", (g) => {
+    const state = scene();
+    const wyrm = unit("P1", C, { move: 2, keywords: { Furrow: 1 } });
+    W.moveUnit(wyrm, step(C, 0));
+    g.eq(W.terrainAt(C), "Sand", "the tile it left");
+    const eggs = unit("P1", step(C, 3), { health: 2, keywords: { Broodburst: 1 } });
+    const young = () => state.units.filter((u) => u.alive && u.cardId === "dune_hydra_hatchling").length, before = young();
+    W.dealDamage(null, eggs, 5, "test"); W.cleanupDead();
+    g.eq(young() - before, 2, "2 Hatchlings");
+    unit("P1", step(step(C, 3), 3), { keywords: { Heads: 3 } });
+    const foe = unit("P2", step(step(C, 0), 0), { health: 9 });
+    state.activePlayer = "P1";
+    spell("dune_every_mouth_open", foe, null);
+    g.eq(foe.health, 4, "3 Heads: 5 damage");
   });
 
   // ---- v0.162 Harvest Run ----------------------------------------------------------------------------

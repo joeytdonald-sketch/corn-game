@@ -76,6 +76,7 @@ Duneborn,fabled,Hydra Queen's Clutch,Spell,4,,1,7.58,dune_hydra_queens_clutch,"T
 Duneborn,fabled,Wind-Carved Sentinel,Unit,4,,1,6.74,dune_wind_carved_sentinel,"Erode. Windworn: on Sand, it takes 1 less damage from everything. Sandbound."
 Duneborn,fabled,Drought,Spell,4,,1,6.69,dune_drought,Range 3. Each Water and Flood tile within 2 of target tile becomes Sand. Each enemy on one of those tiles takes 2 damage.
 Duneborn,fabled,Quicksand Lurker,Unit,4,,1,6.59,dune_quicksand_lurker,Quicksand: an enemy that starts its turn on Sand next to it is Rooted (1). Sandbound.
+Duneborn,fabled,Stampeding Hydra,Unit,5,,1,,dune_stampeding_hydra,"Heads (2). Sandswift: if it starts your turn on Sand, it has 1 more AP. Sandbound."
 Duneborn,renowned,Burrowing Wyrm,Unit,5,yes,1,6.61,dune_burrowing_wyrm,Burrow. Erode. Sandbound.
 Duneborn,renowned,Oasis Lost,Spell,3,yes,1,6.53,dune_oasis_lost,"Deal 3 damage to target enemy. If it stands on Water or Flood, deal 5 instead and that tile becomes Sand."
 Duneborn,renowned,Glasswright,Unit,3,,1,6.46,dune_glasswright,"Glassmaker: when played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. Sandbound."
@@ -94,6 +95,9 @@ Duneborn,renowned,Hydra Hunter,Unit,3,,1,5.5,dune_hydra_hunter,Hydra Hunter: +1 
 Duneborn,renowned,Sun-Disc Standard,Artifact,3,,1,5.49,dune_sun_disc_standard,Equipped Unit gains Watered (it ignores Sandbound) and Sun-Disc: allied Units next to it on Sand have +1 Attack.
 Duneborn,renowned,Mirage Dancer,Unit,2,yes,1,5.48,dune_mirage_dancer,Mirage: the first damage it would take each turn is ignored. Sandbound.
 Duneborn,renowned,Dune Lancer,Unit,3,,1,5.43,dune_lancer,"Move 3. Lance: attacking from Sand, it ignores the target's Armour. Sandbound."
+Duneborn,renowned,Egg-Laden Hydra,Unit,3,,1,,dune_egg_laden_hydra,"Heads (1). Broodburst: when it dies, 2 Hydra Hatchlings hatch where it fell. Sandbound."
+Duneborn,renowned,Spitting Hydra,Unit,4,,1,,dune_spitting_hydra,Ranged (2). Heads (2). Sandbound.
+Duneborn,renowned,Every Mouth Open,Spell,3,,1,,dune_every_mouth_open,"Deal 3 damage to target enemy, plus 1 for each Head after the first on your Unit with the most Heads (up to 5)."
 Duneborn,common,Scarab Priest,Unit,2,,1,5.41,dune_scarab_priest,"Sand-Mend: at the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it. Sandbound."
 Duneborn,common,Caravan Trader,Unit,2,,2,5.35,dune_caravan_trader,"When played, draw a card. If there is Sand next to it, draw 2 instead. Sandbound."
 Duneborn,common,Glassfire,Spell,3,,1,5.27,dune_glassfire,Range 3. Target Sand tile turns to Glass until your next turn. An enemy standing on it takes 2 damage.
@@ -122,6 +126,10 @@ Duneborn,common,Dust Devil,Unit,2,,1,2.66,dune_dust_devil,Erode. Move 3.
 Duneborn,common,Salt Flats Nomad,Unit,1,,1,2.09,dune_salt_flats_nomad,Move 3. Not Sandbound: she carries her own water.
 Duneborn,common,Dune Skitter,Unit,1,yes,2,2.08,dune_skitter,Erode. Sandbound.
 Duneborn,common,Desertify,Spell,1,yes,2,2.04,dune_desertify,Range 2. Target tile becomes Sand. Draw a card.
+Duneborn,common,Sidewinder,Unit,2,,1,,dune_sidewinder,"Burrow. Sandswift: if it starts your turn on Sand, it has 1 more AP. Sandbound."
+Duneborn,common,Hydra Charmer,Unit,2,,1,,dune_hydra_charmer,"Charm: at the start of your turn, each allied Unit with Heads next to it has 1 more AP. Sandbound."
+Duneborn,common,Furrow Wyrm,Unit,3,,1,,dune_furrow_wyrm,"Furrow: when it moves, the tile it left turns to Sand. Sandbound."
+Duneborn,common,Fanged Bridle,Artifact,2,,1,,dune_fanged_bridle,"Equipped Unit gains +1 Attack and Sandswift: if it starts your turn on Sand, it has 1 more AP."
 Elphin,legendary,The World Tree Awakens,Spell,10,,4,20.93,elphin_the_world_tree_awakens,"Saga. Finisher. Needs 30% of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible. Recycle (1)."
 Elphin,legendary,Elder Ironbark,Unit,7,,3,11.19,elphin_elder_ironbark,Taunt. Armour (2). Strain: you may pay 2 less; then start your next turn with 2 less Mana. Recycle (1).
 Elphin,legendary,Heart of the World Tree,Unit,7,,2,11.02,elphin_heart_of_the_world_tree,Taunt. Armour (1). Verdant (2). Overgrowth. Move 1. Recycle (1).
