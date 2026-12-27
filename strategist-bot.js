@@ -66,6 +66,7 @@
     press: 0,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     siege: 0,         // the same push, only for a side that is clearly ahead, growing from round 12 (a lead that never marches wins nothing)
+    legend: 1,        // what Skidbladnir's Legend Tokens are worth, 15 of them being the game (0: the bot doesn't see them)
     alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
@@ -708,6 +709,19 @@
     for (const r of v.mine) if (!r.leader && r.i >= 0) { near += Math.max(0, 1 - B.gap[r.i * B.n + v.foeLeader.i] / 14); n += 1; }
     return force * edge * (0.8 * Math.exp(-(v.mineClock - 1) / 3.5) + 0.6 * Math.min(1, v.pressure / v.foeLeader.hp) + (n ? 0.6 * near / n : 0));
   }
+  // v0.197: Skidbladnir also wins with 15 Legend Tokens. The experience above has never seen them, so they count here: from
+  // nothing to a won game, the first ones a little and the last ones a lot. Both sides look at it, so the other one tries to stop him.
+  function legendOf(v) {
+    const of = (r) => {
+      if (!r.leader || !r.u.keywords?.LivingLegend) return 0;
+      const part = Math.min(1, (Number(r.u.keywords.Legend) || 0) / (window.CornDwarfLeaders?.tuning.legend || 15));
+      return part * (0.3 + 0.7 * part);
+    };
+    let sum = 0;
+    for (const r of v.mine) sum += of(r);
+    for (const r of v.foes) sum -= of(r);
+    return tuning.legend * sum;
+  }
   // What lines are compared by: experience if there is any, else (or mixed with) the hand-made score.
   const judge = (f, plan) => (f.end ? f.end : f.push + (f.mind === undefined ? scoreOf(f, plan) : f.mind * tuning.mind + scoreOf(f, plan) * (1 - tuning.mind)));
   function features(me, w, facts) {
@@ -801,7 +815,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 

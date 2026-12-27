@@ -355,3 +355,13 @@ test("goals: switched on, both bots know what a Harvest Run fight is about; swit
   assert.deepEqual(r.off, [0, 0]); assert.deepEqual(r.seat, [true, true]);
   assert.ok(r.march > 5 && r.resolve < -10 && r.hold > 8 && r.wound > 3 && r.wagon > 5 && r.shrine > 8, JSON.stringify(r));
 });
+
+test("dwarf leaders: Magda levels a tile between two weak Units, Skidbladnir is worn on turn one, and at 14 Legend Tokens any kill wins", () => {
+  const r = g.json(`const out = {}, was = CornPlanner.trialsPerMs; CornPlanner.trialsPerMs = 0.3;
+    T.open("dwarf_magda", "humanum_darius"); state.activePlayer = "P1"; const m = T.leader("P1"); m.pos = { q: 0, r: 0 }; m.remainingAP = 1; const a = T.put("P2", 2, 0, { health: 3 }), b = T.put("P2", 2, 1, { health: 3 }); T.bots("strategist"); T.turn();
+    out.level = [a.alive, b.alive].filter(Boolean).length === 0 || state.units.filter((u) => u.alive && u.owner === "P2" && u.type !== "Leader").length === 0;
+    T.open("dwarf_skidbladnir", "humanum_darius"); state.activePlayer = "P1"; T.leader("P1").pos = { q: -3, r: 0 }; T.put("P1", 0, 0, { attack: 3, health: 5 }); T.bots("strategist"); T.turn(); out.worn = !!T.leader("P1").wornV197;
+    T.open("dwarf_skidbladnir", "humanum_darius"); state.activePlayer = "P1"; const s = T.leader("P1"); s.pos = { q: -3, r: 0 }; s.keywords.Legend = 14; T.put("P1", 0, 0, { attack: 3, health: 5 }); T.put("P2", 2, 0, { health: 4 }); T.bots("strategist"); T.turn(); out.winner = state.winner;
+    CornPlanner.trialsPerMs = was; return out`);
+  assert.deepEqual(r, { level: true, worn: true, winner: "P1" }, JSON.stringify(r));
+});

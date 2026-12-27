@@ -63,7 +63,7 @@ The user's go-ahead: "Build both", on the rules proposed in chat. Both are in `d
 
 Watchtowers can't be raised on Water, a Mana Well, a building, a player's zone or under an enemy. The reach from held Watchtowers was added after the first test games: without it she had to walk to the front herself, or never built.
 
-### Skidbladnir, Hero's Blessing (1/10, Move 0, Spell Ward, Plate 2)
+### Skidbladnir, Hero's Blessing (1/15, Move 0, Spell Ward, Plate 2)
 
 | The user's words | In the game |
 | --- | --- |

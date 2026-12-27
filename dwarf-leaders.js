@@ -78,7 +78,7 @@
     flavour: "Other queens inherit their castles. She looks at a hill and it sits up straight."
   };
   const SKID = {
-    id: "dwarf_skidbladnir", faction: F, archetype: "saga", name: "Skidbladnir, Hero's Blessing", type: "Leader", attack: 1, health: 10, move: 0, range: 1,
+    id: "dwarf_skidbladnir", faction: F, archetype: "saga", name: "Skidbladnir, Hero's Blessing", type: "Leader", attack: 1, health: 15, move: 0, range: 1,
     keywords: { SpellWard: 1, Plate: 2, HeroBlessing: 1, LivingLegend: 1 },
     text: "Spell Ward. Plate (2). Hero's Blessing (free, once a turn): any of your Units wears him and they fight as one, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes. When the wearer dies he passes to your nearest Unit. Living Legend: a Legend Token when his wearer dies or destroys an enemy Unit; 15 win the game.",
     flavour: "He was a ship, once, and then a sword, and then a coat. He has never once been out of a story."

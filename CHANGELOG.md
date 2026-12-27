@@ -34,7 +34,7 @@ changes; the last number goes up for fixes only.
 The other two Dwarf Leaders, both the user's designs. How each line was read is in `docs/dwarves_design.md`.
 
 - **Magda, Castellan Creator** (2/12, Move 2). Her Units climb Mountains for 1 AP and have +2/+2 there. Once a turn, for 1 AP: **Terraform** raises a Watchtower (a Mountain anyone can climb, +3 Range), or **Level** flattens a tile and deals 3 damage to each enemy on it or next to it.
-- **Skidbladnir, Hero's Blessing** (1/10, Move 0). A Leader your Units wear: +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half his wearer's damage and passes on when it dies. 15 Legend Tokens win the game.
+- **Skidbladnir, Hero's Blessing** (1/15, Move 0). A Leader your Units wear: +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half his wearer's damage and passes on when it dies. 15 Legend Tokens win the game.
 - **15 cards** and two 50-card decks. New abilities: Double Strike and Bequest. One Saga (Bring Down the Mountain).
 - Watchtowers are drawn on the 2D and 3D boards and explained in the tile panel. The combat forecast knows Double Strike and a worn Leader.
 - The Strategist bot plays both.
