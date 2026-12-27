@@ -989,6 +989,7 @@
     g.eq(p.hand.length, before + 2, "drew 2 with no target step");
     g.eq(G("mode") === "spell_target", false, "not left waiting for a target");
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.humanum_war_council), true, "War Council needs no target");
+    g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_devils_loan), true, "Devil's Loan needs no target");
     g.eq(W.CornPlaytestV01587.needsNoTarget(W.CARD_DB.daemon_dark_tidings), false, "Dark Tidings still targets (it hurts the Unit)");
   });
 

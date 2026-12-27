@@ -12,7 +12,7 @@
   const VERSION = "0.158.7";
 
   // Effects that act on the caster's player, never on the target Unit.
-  const PLAYER_ONLY = new Set(["draw", "gain_mana"]);
+  const PLAYER_ONLY = new Set(["draw", "gain_mana", "self_damage"]);
   function effectsOf(card) {
     if (Array.isArray(card?.effects)) return card.effects;
     return card?.effect ? [card.effect] : [];
