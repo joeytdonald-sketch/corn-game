@@ -95,3 +95,14 @@ they pay for them. The aim is 10 to 12 dragon cards of the 90. The first 8 and t
   A Dragon woken on the turn it was played can't use its Breath that turn, the same as attacking.
 - **To watch**: Motsognir's Units add Plate to their Attack, Dragons too. The One We Dug Around (7/10) can reach 13 Attack that way,
   more than most Leaders have Health.
+
+**Trial games** (27 Dec, bot against bot, all 12 usual opponents from both seats, 24 games, only Leader kills count):
+
+| Motsognir's deck | Won | Lost | No kill |
+| --- | --- | --- | --- |
+| Before the dragons | 5 | 5 | 14 |
+| With the dragons | 6 | 7 | 11 |
+
+No real difference at this number of games. Every dragon card gets played (The One We Dug Around in 19 of 24 games: 5 won, 3 lost, 11
+no kill), and the bot used Breath 20 times. The feared 13-Attack finish did not decide games. Unlucky match-ups stay the Sylphs and
+Nyx'a. Still open: almost half of his games end without a kill.
