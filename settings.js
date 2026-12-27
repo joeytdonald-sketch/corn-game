@@ -34,6 +34,7 @@
     Daemons: { root: 65.41, scale: [0, 1, 3, 5, 7, 8, 10], wave: "sawtooth", bell: "square", bar: 4.8, cut: 600 },     // C phrygian: smoke
     Sylphs: { root: 164.81, scale: [0, 2, 4, 6, 8, 10], wave: "sine", bell: "sine", bar: 3.6, cut: 2400, echo: 0.45 },  // E whole-tone: wind
     Duneborn: { root: 146.83, scale: [0, 1, 4, 5, 7, 8, 10], wave: "triangle", bell: "triangle", bar: 4.4, cut: 1200 }, // D Hijaz: desert
+    Dwarves: { root: 82.41, scale: [0, 2, 3, 5, 7, 9, 10], wave: "sawtooth", bell: "triangle", bar: 5.0, cut: 700, echo: 0.35 }, // E dorian: a deep stone hall
     // v0.189.6: Harvest Run plays its act's boss theme (on the map and in every fight of that act).
     scarecrow: { root: 146.83, scale: [0, 2, 3, 5, 7, 9, 10], wave: "triangle", bell: "triangle", bar: 5.0, cut: 1000, creak: true },   // D dorian: hollow fields, a creaking pole
     bell: { root: 98.0, scale: [0, 2, 3, 5, 7, 8, 10], wave: "sine", bell: "sine", bar: 6.0, cut: 900, echo: 0.6, toll: true },        // G minor: drowned, a bell tolls

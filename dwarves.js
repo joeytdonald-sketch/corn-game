@@ -187,12 +187,14 @@
   armourReduction = function (defender) {
     return previousArmour.apply(this, arguments) + kw(defender, "Plate");
   };
+  // The Attack a Unit has only because of its Plate (Forged Glory).
+  const gloryOf = (u) => (u?.keywords?.Plate && live() && lead(u.owner, "ForgedGlory") ? kw(u, "Plate") : 0);
   const previousAttackValue = attackValue;
   attackValue = function (unit) {
     let value = previousAttackValue.apply(this, arguments);
     if (!unit?.keywords || !live()) return value;
     if (unit.reckoningV196) value += 1;
-    if (unit.keywords.Plate && value > 0 && lead(unit.owner, "ForgedGlory")) value += kw(unit, "Plate");
+    if (value > 0) value += gloryOf(unit);
     return value;
   };
 
@@ -436,6 +438,7 @@
   // ---- faction data and the setup screens --------------------------------------------------------------------------------------------------------
   if (window.FACTION_DB && !window.FACTION_DB[F]) window.FACTION_DB[F] = { id: F, emblem: "⚒", colour: "#d8925c", theme: "Plate, Constructs, smiths and long memories" };
   if (window.CornLeaders?.ARCHETYPES) window.CornLeaders.ARCHETYPES[F] = { forge: { name: "Forge", leader: MOTSOGNIR.id, text: "Plate is both shield and hammer: hit hard while it lasts, step back to the Armoury, and go again." } };
+  if (window.CornDraft?.CORE) window.CornDraft.CORE[F] = "cog_hound cog_hound bellows_apprentice gate_warden hammer_thane reckoner tinkerer iron_ram quick_rivets cave_in".split(" ").map((id) => `dwarf_${id}`);
   if (Array.isArray(window.CornSim?.FACTIONS) && !window.CornSim.FACTIONS.includes(F)) window.CornSim.FACTIONS.push(F);
   function addFactionOption(select) {
     if (!select || [...select.options].some((o) => o.value === F)) return;
@@ -471,5 +474,5 @@
     .vp-f-dwarves { --vp-faction: #d8925c; }`;
   document.head.appendChild(style);
 
-  window.CornDwarves = { version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, setPlate, rePlate, losePlate, raiseBlocker, raiseArmoury, wronged };
+  window.CornDwarves = { version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, gloryOf, setPlate, rePlate, losePlate, raiseBlocker, raiseArmoury, wronged };
 })();

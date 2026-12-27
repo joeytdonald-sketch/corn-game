@@ -270,6 +270,11 @@
     let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
     for (const s in u.statuses || {}) v += BAD_STATUS.test(s) ? -1.8 : 0.8;
+    // v0.196: a Dwarf's Plate is gone after a fight or two, so the Attack it gives counts for about half,
+    // and a wall or an Armoury, which can't move or strike, is worth less than a body that can.
+    const passing = attackOf(u) > 0 ? window.CornDwarves?.gloryOf(u) || 0 : 0;
+    if (passing) v -= passing * 1.2;
+    if (!u.move && !u.attack && u.keywords?.DwarvenConstruct) v -= (u.health || 0) * 0.8;
     const poison = Number(u.statuses?.Poison?.value) || 0;
     if (poison) v -= Math.min(poison / Math.max(1, u.health || 1), 1) * 4;
     return Math.max(0.5, v);

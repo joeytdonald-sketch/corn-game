@@ -2337,6 +2337,11 @@
     g.eq(foe.health, 12, "12 Plate, 10 at most"); g.eq(plate(works), 0, "all of it breaks");
   });
 
+  test("Dwarves", "A drafted Dwarf deck is as big as any other: the shared base and 20 picks", (g) => {
+    const size = (f) => W.CornDraft.autoDraft(f, "rules-test").cardIds.length;
+    g.eq(size("Dwarves"), size("Duneborn"), "same size"); g.eq(size("Dwarves"), 30, "30 cards");
+  });
+
   test("Dwarves", "The deck: 50 cards, two copies at most, every card exists and nothing is a token", (g) => {
     const deck = W.DECK_DB.leader_dwarf_motsognir.cardIds, n = {};
     for (const id of deck) n[id] = (n[id] || 0) + 1;

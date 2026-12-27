@@ -38,8 +38,10 @@ A seventh faction begins: the Dwarves, with their first Leader. Design by the us
 - **31 cards and 3 tokens**, and a 50-card deck. New abilities: Smith, Refit, Reckoning, Stonewalk, Well Miner, Heirloom, Dwarven Construct, Armoury.
 - One Saga (The Hold Is Sealed) and one Finisher (Every Hammer at Once).
 - Playable in Versus Bot, local and online matches and the deckbuilder. Not in Harvest Run or the card packs yet.
+- All 35 pictures painted (Midjourney, Relax mode); music, battle close-ups, colours and an anvil emblem of their own.
 - The title screen copes with a faction that has one Leader.
-- Tests: 7 new Dwarf tests; the attack-forecast test now counts Health a Hydra regrows in the middle of a fight.
+- The Strategist knows that Plate wears off and that a wall or Armoury is worth less than a fighter (it was spending over 7 Constructs a game on Armouries).
+- Tests: 8 new Dwarf tests; the attack-forecast test now counts Health a Hydra regrows in the middle of a fight.
 
 ## v0.195.0 (built, not deployed)
 
