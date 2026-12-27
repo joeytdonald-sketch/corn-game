@@ -65,6 +65,7 @@
     race: 70,         // worth of being one turn from killing the Leader
     press: 0,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
+    siege: 0,         // the same push, only for a side that is clearly ahead, growing from round 12 (a lead that never marches wins nothing)
     alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
@@ -687,11 +688,14 @@
     return tuning.draw * sum;
   }
   function pushOf(v) {
-    if (!v.foeLeader || !tuning.press) return 0;
-    const edge = Math.max(tuning.stir, Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1));
+    // siege: the longer the game drags on, the more a clear lead is told to march. Without it a lead on round 12 and the
+    // same lead on round 35 look equally good, and an army twice as big can stand still until the game runs out.
+    const force = tuning.press + tuning.siege * Math.max(0, Math.min(1.5, ((state.turnNumber || 1) - 12) / 10));
+    if (!v.foeLeader || !force) return 0;
+    const edge = Math.max(tuning.press ? tuning.stir : 0, Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1));
     let near = 0, n = 0;
     for (const r of v.mine) if (!r.leader && r.i >= 0) { near += Math.max(0, 1 - B.gap[r.i * B.n + v.foeLeader.i] / 14); n += 1; }
-    return tuning.press * edge * (0.8 * Math.exp(-(v.mineClock - 1) / 3.5) + 0.6 * Math.min(1, v.pressure / v.foeLeader.hp) + (n ? 0.6 * near / n : 0));
+    return force * edge * (0.8 * Math.exp(-(v.mineClock - 1) / 3.5) + 0.6 * Math.min(1, v.pressure / v.foeLeader.hp) + (n ? 0.6 * near / n : 0));
   }
   // What lines are compared by: experience if there is any, else (or mixed with) the hand-made score.
   const judge = (f, plan) => (f.end ? f.end : f.push + (f.mind === undefined ? scoreOf(f, plan) : f.mind * tuning.mind + scoreOf(f, plan) * (1 - tuning.mind)));
