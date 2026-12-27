@@ -10,7 +10,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (BaseDocTemplate, Flowable, Frame, Image as RLImage, KeepTogether, PageTemplate, Paragraph,
-                                Spacer, Table, TableStyle, PageBreak)
+                                Spacer, Table, TableStyle, PageBreak, CondPageBreak)
 REPO = Path(__file__).resolve().parent.parent
 DATA, OUT = Path(sys.argv[1]), sys.argv[2]
 ART = REPO / "assets" / "art"
@@ -133,9 +133,9 @@ def page(c, doc):
     c.restoreState()
 
 
-ctx = dict(P=P, Paragraph=Paragraph, Spacer=Spacer, PageBreak=PageBreak, KeepTogether=KeepTogether, Table=Table, TableStyle=TableStyle, table=table, bullets=bullets, gallery=gallery,
+ctx = dict(P=P, Paragraph=Paragraph, Spacer=Spacer, PageBreak=PageBreak, CondPageBreak=CondPageBreak, KeepTogether=KeepTogether, Table=Table, TableStyle=TableStyle, table=table, bullets=bullets, gallery=gallery,
            art=art, picture=picture, Draw=Draw, text=text, bar=bar, key=key, body=body, small=small, h2=h2, h3=h3, cell=cell, cell_b=cell_b, D=D, CARDS=CARDS, RAR=RAR, FACTIONS=FACTIONS,
-           FW=FW, mm=mm, C=C, INK=INK, SOFT=SOFT, GOLD=GOLD, BLUE=BLUE, GREY=GREY, CARD=CARD, LINE=LINE, colors=colors, DATA=DATA, json=json, math=math, BAND=62 * mm - 16 * mm)
+           FW=FW, mm=mm, C=C, INK=INK, SOFT=SOFT, GOLD=GOLD, BLUE=BLUE, GREY=GREY, CARD=CARD, LINE=LINE, colors=colors, DATA=DATA, json=json, math=math, BAND=62 * mm - 11 * mm)
 doc = BaseDocTemplate(OUT, pagesize=A4, leftMargin=M, rightMargin=M, topMargin=16 * mm, bottomMargin=15 * mm, title="The Corn Game: night report, 27 December 2026", author="Claude")
 doc.addPageTemplates([PageTemplate("p", [Frame(M, 15 * mm, FW, H - 31 * mm, 0, 0, 0, 0)], onPage=page)])
 doc.build(T.story(ctx)); print("made", OUT, doc.page, "pages")
