@@ -78,6 +78,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/playtest-v015812.js",
   "/removal-v015815.js",
   "/duneborn.js",
+  "/cards-v0194.js",
   "/harvest-run.js", "/harvest-cards.js", "/harvest-boss-fx.js", "/saga-preview.js",
   "/title-screen.js", "/packs.js", "/setup-tidy.js",
   "/match-screens.js",

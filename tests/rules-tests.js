@@ -1552,7 +1552,7 @@
       for (const c of deck.cardIds) counts[c] = (counts[c] || 0) + 1;
       g.eq(Object.values(counts).filter((n) => n > 2).length, 0, `${id}: no card more than twice`);
     }
-    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 68, "68 Duneborn cards");
+    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 90, "90 Duneborn cards");
   });
 
   // ---- v0.193 Sehkara's new cards ---------------------------------------------------------------
@@ -1618,6 +1618,121 @@
     state.activePlayer = "P1";
     spell("dune_every_mouth_open", foe, null);
     g.eq(foe.health, 4, "3 Heads: 5 damage");
+  });
+
+  // ---- v0.194 every faction to 90 cards ----------------------------------------------------------------
+  const N = "v0.194 Ninety";
+  const flood = (h) => { G("state").terrain[W.key(h.q, h.r)] = W.Terrain ? W.Terrain.FLOOD : "Flood"; };
+  const forest = (h) => { G("state").terrain[W.key(h.q, h.r)] = "Forest"; };
+  const mountain = (h) => { G("state").terrain[W.key(h.q, h.r)] = "Mountain"; };
+  const named = (id) => G("state").units.filter((u) => u.alive && u.cardId === id).length;
+  test(N, "Every faction has 90 cards, each new card has a text, a flavour and known keywords", (g) => {
+    const count = {};
+    for (const c of Object.values(W.CARD_DB)) if (!c.token && !c.draftHidden && !c.harvestRun && !c.summonOnly) count[c.faction] = (count[c.faction] || 0) + 1;
+    for (const f of ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"]) g.eq(count[f], 90, f);
+    for (const id of W.CornNinety.ids) {
+      const c = W.CARD_DB[id];
+      g.ok(c.text && c.flavour, `${id} has words`);
+      for (const k of Object.keys({ ...c.keywords, ...c.grants?.keywords })) g.ok(W.KEYWORD_DB[k], `${id}: ${k} is explained`);
+    }
+  });
+  test(N, "Banner lifts neighbours once; Pike pricks whoever moves next to it", (g) => {
+    const state = scene();
+    unit("P1", C, { attack: 1, keywords: { Banner: 1 } }); unit("P1", step(step(C, 0), 0), { attack: 1, keywords: { Banner: 1 } });
+    const mid = unit("P1", step(C, 0), { attack: 2 }), far = unit("P1", step(step(step(C, 3), 3), 3), { attack: 2 });
+    g.eq(W.attackValue(mid), 3, "two Banners: still +1"); g.eq(W.attackValue(far), 2, "not next to one");
+    const state2 = scene();
+    unit("P1", C, { keywords: { Pike: 1 } });
+    const foe = unit("P2", step(step(C, 0), 0), { health: 5, move: 3 });
+    state2.activePlayer = "P2"; foe.remainingAP = 3;
+    W.moveUnit(foe, step(C, 0));
+    g.eq(foe.health, 4, "1 damage on arrival");
+    void state;
+  });
+  test(N, "Last Rites heals the Leader; Mercy Stroke destroys at 3 Health, not 4", (g) => {
+    const state = scene();
+    const lead = state.units.find((u) => u.type === "Leader" && u.owner === "P1"); lead.health = 5;
+    unit("P1", C, { keywords: { LastRites: 1 } }); const fallen = unit("P1", step(C, 0), { health: 1 });
+    W.dealDamage(null, fallen, 5, "test"); W.cleanupDead();
+    g.eq(lead.health, 6, "healed 1");
+    const weak = unit("P2", step(C, 3), { health: 3 }), sound = unit("P2", step(step(C, 3), 3), { health: 4 });
+    state.activePlayer = "P1";
+    spell("humanum_mercy_stroke", weak, null); spell("humanum_mercy_stroke", sound, null);
+    g.eq(weak.alive, false, "3 Health"); g.eq(sound.health, 3, "4 Health");
+  });
+  test(N, "The trails: Wake, Trailbloom, Cinderwake and Slipstream mark the tile left behind", (g) => {
+    for (const [k, check] of [["Wake", () => W.terrainAt(C) === "Flood"], ["Trailbloom", () => W.terrainAt(C) === "Forest"], ["Cinderwake", () => W.CornDaemons.isAflame(C)],
+      ["Slipstream", () => (G("state").tailwindTiles || []).some((t) => t.q === C.q && t.r === C.r && t.owner === "P1")]]) {
+      const state = scene(); state.activePlayer = "P1"; state.tailwindTiles = [];
+      const u = unit("P1", C, { move: 2, keywords: { [k]: 1 } }); u.remainingAP = 2;
+      W.moveUnit(u, step(C, 0));
+      g.ok(check(), k);
+    }
+  });
+  test(N, "Breaker Pushes only from water; Drown hurts only enemies on water", (g) => {
+    let state = scene(); state.activePlayer = "P1";
+    const a = unit("P1", C, { attack: 1, keywords: { Breaker: 1 } }), foe = unit("P2", step(C, 0), { health: 9, attack: 0 });
+    a.remainingAP = 2; W.attackUnit(a, foe);
+    g.eq(W.distance(C, foe.pos), 1, "dry: stays");
+    state = scene(); state.activePlayer = "P1"; flood(C);
+    const b = unit("P1", C, { attack: 1, keywords: { Breaker: 1 } }), foe2 = unit("P2", step(C, 0), { health: 9, attack: 0 });
+    b.remainingAP = 2; W.attackUnit(b, foe2);
+    g.eq(W.distance(C, foe2.pos), 2, "wet: pushed");
+    state = scene(); state.activePlayer = "P1";
+    unit("P1", C, { keywords: { Drown: 2 } });
+    const wet = unit("P2", step(C, 0), { health: 9 }), dry = unit("P2", step(C, 3), { health: 9 }); flood(step(C, 0));
+    W.endTurn();
+    g.eq(wet.health, 7, "on Flood"); g.eq(dry.health, 9, "on dry land");
+  });
+  test(N, "Wildstrike in Forest, Firefed on Flame, Festering on Poison (and in the preview), Dive after 2 hexes", (g) => {
+    const state = scene(); state.activePlayer = "P1"; forest(C);
+    const w = unit("P1", C, { attack: 2, keywords: { Wildstrike: 1 } }), f = unit("P1", step(C, 3), { attack: 2, keywords: { Firefed: 1 } });
+    g.eq(W.attackValue(w), 3, "in Forest"); g.eq(W.attackValue(f), 2, "no fire");
+    W.CornDaemons.ignite(f.pos, "test", "P1"); g.eq(W.attackValue(f), 3, "on Flame");
+    const foe = unit("P2", step(C, 0), { health: 9, attack: 0 }), r = unit("P1", step(step(C, 0), 0), { attack: 2, keywords: { Festering: 1 } });
+    g.eq(W.v065CombatForecast(r, foe).damage, 2, "not Poisoned"); W.applyStatus(foe, "Poison", 1);
+    g.eq(W.v065CombatForecast(r, foe).damage, 3, "Poisoned"); r.remainingAP = 2; W.attackUnit(r, foe); g.eq(foe.health, 6, "and for real"); g.eq(W.attackValue(r), 2, "back to normal");
+    const d = unit("P1", step(C, 2), { attack: 2, keywords: { Dive: 1 } }); d.beganV194 = { ...d.pos };
+    g.eq(W.attackValue(d), 2, "still where it began"); d.pos = step(step(d.pos, 2), 2); g.eq(W.attackValue(d), 3, "2 hexes away");
+  });
+  test(N, "Rampage attacks again once a turn; Saproot leaves a Sapling; Blood Price and Retinue on play", (g) => {
+    const state = scene(); state.activePlayer = "P1";
+    const r = unit("P1", C, { attack: 3, move: 3, keywords: { Rampage: 1 } }); r.remainingAP = 3;
+    const a = unit("P2", step(C, 0), { health: 1 }), b = unit("P2", step(C, 1), { health: 1 }), c = unit("P2", step(C, 2), { health: 1 });
+    W.attackUnit(r, a); W.attackUnit(r, b); g.ok(!a.alive && !b.alive, "two attacks");
+    g.throws ? g.throws(() => W.attackUnit(r, c), "no third") : g.eq(r.attacksMade, 1, "no third");
+    const oak = unit("P1", step(C, 4), { health: 1, keywords: { Saproot: 1 } }), before = named("elphin_sapling");
+    W.dealDamage(null, oak, 5, "test"); W.cleanupDead(); g.eq(named("elphin_sapling") - before, 1, "a Sapling");
+    const lead = state.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = lead.health, imps = named("daemon_cinder_imp");
+    playFromHand("daemon_debt_collector"); g.eq(was - lead.health, 3, "3 damage to its own Leader");
+    playFromHand("daemon_imp_wrangler"); g.eq(named("daemon_cinder_imp") - imps, 1, "an Imp joins");
+  });
+  test(N, "Thermal next to a Mountain; Charged wears off; Nest stops at 2 Scarabs; Entombed rises once at half Health", (g) => {
+    const state = scene(); mountain(step(C, 0));
+    const t = unit("P1", C, { move: 2, keywords: { Thermal: 1 } }), c = unit("P1", step(step(C, 3), 3), { attack: 1, keywords: { Charged: 1 } });
+    state.activePlayer = "P2"; W.endTurn();
+    g.eq(t.remainingAP, 3, "1 more AP");
+    W.spendManaForCard({ ...W.CARD_DB.sylph_grounded, cost: 0 }); g.eq(W.attackValue(c), 2, "Charged"); W.endTurn(); g.eq(W.attackValue(c), 1, "gone next turn");
+    const s2 = scene(); sandAt(C);
+    const nest = unit("P1", C, { keywords: { Nest: 1 } }), was = named("dune_scarab");
+    for (let i = 0; i < 4; i++) { s2.activePlayer = "P2"; W.endTurn(); }
+    g.eq(named("dune_scarab") - was, 2, "2 at most"); void nest;
+    const grave = step(step(C, 3), 3); sandAt(grave);
+    const king = W.makeUnitFromCard(W.CARD_DB.dune_tomb_legionary, "P1", grave); king.cardId = "dune_tomb_legionary"; s2.units.push(king);
+    W.dealDamage(null, king, 99, "test"); W.cleanupDead(); g.eq(named("dune_tomb_legionary"), 0, "dead");
+    s2.activePlayer = "P2"; W.endTurn();
+    const back = s2.units.find((u) => u.alive && u.cardId === "dune_tomb_legionary"); g.eq(back?.health, 3, "back with half of 5, rounded up");
+    W.dealDamage(null, back, 99, "test"); W.cleanupDead(); s2.activePlayer = "P2"; W.endTurn(); g.eq(named("dune_tomb_legionary"), 0, "only once");
+  });
+  test(N, "Strike, heal, bounty, recall and draw Spells do what they say", (g) => {
+    const state = scene(); state.activePlayer = "P1"; const p = state.players.P1;
+    const mine = unit("P1", C, { health: 5, maxHealth: 9 }), wet = unit("P2", step(C, 0), { health: 9 }), dry = unit("P2", step(C, 3), { health: 3 }); flood(step(C, 0));
+    spell("nereid_drowning_season", mine, null); g.eq(wet.health, 7, "on water"); g.eq(dry.health, 3, "dry");
+    let hand = p.hand.length; spell("nereid_salt_in_the_wound", dry, null); g.eq(dry.alive, false, "destroyed"); g.eq(p.hand.length - hand, 1, "and a card");
+    hand = p.hand.length; spell("nereid_salt_in_the_wound", wet, null); g.eq(p.hand.length - hand, 0, "no kill, no card");
+    const back = W.makeUnitFromCard(W.CARD_DB.nereid_wake_dancer, "P1", step(C, 2)); back.cardId = "nereid_wake_dancer"; state.units.push(back);
+    hand = p.hand.length; for (const e of W.CARD_DB.nereid_called_back.effects) W.resolveSingleSpellEffect(W.CARD_DB.nereid_called_back, e, back, null); g.ok(!state.units.includes(back), "off the board"); g.eq(p.hand[p.hand.length - 1], "nereid_wake_dancer", "in hand"); g.eq(p.hand.length - hand, 1, "one card");
+    p.hand.push("nereid_called_back"); g.ok(!W.legalSpellTargets("nereid_called_back", "P1", mine).some((u) => u.type === "Leader"), "never the Leader");
   });
 
   // ---- v0.162 Harvest Run ----------------------------------------------------------------------------
