@@ -66,7 +66,7 @@
     press: 0,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     siege: 0,         // the same push, only for a side that is clearly ahead, growing from round 12 (a lead that never marches wins nothing)
-    legend: 1,        // what Skidbladnir's Legend Tokens are worth, 15 of them being the game (0: the bot doesn't see them)
+    legend: 0,        // what Skidbladnir's Legend Tokens are worth before the 15th wins. Off: at 1 he won 2 of 12 test games, at 0 he won 4 of the same 12
     alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
     ahead: 1,         // 1: your reply also moves Units and your Leader about, and then I get to strike back. 0: attacks and cards only
