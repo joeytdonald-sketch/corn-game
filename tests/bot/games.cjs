@@ -26,15 +26,23 @@ for (let gap = 1; gap < 12; gap++) for (let i = 0; i < 12; i++) if (LEADERS[i].s
 const STRONG = { sylph_zephyra: 1.7, sylph_voltaris: 1.35, elphin_nyxa: 0.9, humanum_seraphine: 0.63, daemon_karzul: 0.45, daemon_malgrith: -0.2, elphin_oakheart: -0.58, dune_yusef: -0.59, humanum_darius: -0.65, nereid_ondine: -0.88, nereid_leader: -1.58, dune_sehkara: -2.2 };
 if (process.env.CLOSE) list.splice(0, list.length, ...list.filter(([x, y]) => Math.abs(STRONG[x] - STRONG[y]) <= 1.3));
 // ONLY=a,b,c plays only match-ups between these Leaders.
-if (process.env.ONLY && !process.env.ONLY.startsWith("decks:")) list.splice(0, list.length, ...list.filter((p) => p.every((x) => process.env.ONLY.split(",").includes(x)) && Math.abs(STRONG[p[0]] - STRONG[p[1]]) <= 1.7));
+if (process.env.ONLY && !/^decks?:/.test(process.env.ONLY)) list.splice(0, list.length, ...list.filter((p) => p.every((x) => process.env.ONLY.split(",").includes(x)) && Math.abs(STRONG[p[0]] - STRONG[p[1]]) <= 1.7));
 // ONLY=decks:x+y asks whether a Leader's results come from the deck or the Leader: Leaders x and y (same faction), each with both
 // decks, against every other faction's Leaders on the same maps, from both seats. Four match-ups an opponent; bot A plays x and y, and "won" is theirs.
 const swap = /^decks:(\w+)\+(\w+)$/.exec(process.env.ONLY || ""), foes = swap && LEADERS.filter((l) => l.split("_")[0] !== swap[1].split("_")[0]);
+// ONLY=deck:x-card*2+card*2 tries another deck list for Leader x, in this process only: cards out (-) and in (+). Every other faction's Leaders,
+// on the same maps as decks:x+y above, so the games can be laid side by side.
+const trial = /^deck:(\w+?)((?:[-+]\w+(?:\*\d)?)*)$/.exec(process.env.ONLY || ""), rivals = trial && LEADERS.filter((l) => l.split("_")[0] !== trial[1].split("_")[0]);
+if (trial) {
+  g.ctx.DECKTRIAL = { id: "leader_" + trial[1], moves: [...trial[2].matchAll(/([-+])(\w+)(?:\*(\d))?/g)].map((m) => [m[1], m[2], Number(m[3] || 1)]) };
+  console.log(g.json(`const d = DECK_DB[DECKTRIAL.id], list = d.cardIds.slice(), was = list.length; for (const [way, id, n] of DECKTRIAL.moves) { if (!CARD_DB[id]) throw new Error("no card " + id); for (let k = 0; k < n; k++) { if (way === "+") list.push(id); else { const at = list.indexOf(id); if (at < 0) throw new Error("not in the deck: " + id); list.splice(at, 1); } } }
+    const most = Math.max(...list.map((id) => list.filter((x) => x === id).length)); if (list.length !== was || most > 2) throw new Error("not a legal deck: " + list.length + " cards, " + most + " copies"); d.cardIds = list; return "deck of " + list.length`));
+}
 for (let i = first; i < first + pairs; i++) {
-  const [x, y] = swap ? [swap[1 + (i % 2)], foes[(i >> 2) % foes.length]] : list[i % list.length], deck = swap ? swap[1 + ((i >> 1) % 2)] : x;
+  const [x, y] = swap ? [swap[1 + (i % 2)], foes[(i >> 2) % foes.length]] : trial ? [trial[1], rivals[i % rivals.length]] : list[i % list.length], deck = swap ? swap[1 + ((i >> 1) % 2)] : x;
   for (const flip of [false, true]) {
-    const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b }, [l1, l2] = swap && flip ? [y, x] : [x, y];
-    g.ctx.Q = { l1, l2, seats, cap, seed: swap ? "swap-" + (i >> 2) : "games-" + i, preset: PRESETS[(swap ? i >> 2 : i) % 4], deck: swap ? { [l1 === x ? "p1Deck" : "p2Deck"]: "leader_" + deck } : null };
+    const seats = flip ? { P1: b, P2: a } : { P1: a, P2: b }, [l1, l2] = (swap || trial) && flip ? [y, x] : [x, y];
+    g.ctx.Q = { l1, l2, seats, cap, seed: swap ? "swap-" + (i >> 2) : trial ? "swap-" + i : "games-" + i, preset: PRESETS[(swap ? i >> 2 : i) % 4], deck: swap ? { [l1 === x ? "p1Deck" : "p2Deck"]: "leader_" + deck } : null };
     const r = g.json(`T.start(Q.l1, Q.l2, Q.seed, Q.preset, Q.deck); T.bots(Q.seats.P1, Q.seats.P2); window.SEEN = []; watchStart(); usageStart(); const t0 = performance.now(), used = { P1: 0, P2: 0 }, s = CornPlanner.stats, e0 = s.fallbacks; let steps = 0;
       while (!state.winner && state.turnNumber <= Q.cap && steps < 8000) { watchTurn(); usageTurn(); const who = state.activePlayer, ms = s.ms; v058RunBotStep(); used[who] += s.ms - ms; steps++; }
       const hp = (p) => Math.max(0, T.leader(p)?.alive === false ? 0 : T.leader(p)?.health ?? 0);
@@ -46,7 +54,7 @@ for (let i = first; i < first + pairs; i++) {
     const label = (x) => (x === a ? A : B);
     console.log(`${i} ${l1} (P1 ${label(seats.P1)}) v ${l2} (P2 ${label(seats.P2)}): ${r.winner ? `${label(who)} wins as ${r.winner}` : "no kill"}, round ${r.rounds}, Leaders ${r.hp.P1}/${r.hp.P2}, thinking ${Math.round(r.used.P1 / 1000)}s/${Math.round(r.used.P2 / 1000)}s, ${r.sec}s${r.fallbacks ? `, ${r.fallbacks} fallbacks` : ""}${r.errors.length ? " " + r.errors.join(" ") : ""}`);
     for (const p of ["P1", "P2"]) if (r.habits[p]) kept[label(seats[p])].push(r.habits[p]);
-    if (out) fs.appendFileSync(out, JSON.stringify({ i, l1, l2, flip, ...(swap ? { deck, leader: x } : {}), a: A, b: B, won: who === a ? 1 : who === b ? 0 : null, ...r, seen: undefined, learn: { won: r.winner === "P1" ? 1 : r.winner === "P2" ? 2 : 0, seen: r.seen } }) + "\n");
+    if (out) fs.appendFileSync(out, JSON.stringify({ i, l1, l2, flip, ...(swap ? { deck, leader: x } : trial ? { deck: process.env.ONLY, leader: x } : {}), a: A, b: B, won: who === a ? 1 : who === b ? 0 : null, ...r, seen: undefined, learn: { won: r.winner === "P1" ? 1 : r.winner === "P2" ? 2 : 0, seen: r.seen } }) + "\n");
   }
 }
 for (const x of [A, B]) console.log(habits.report(x, kept[x]));
