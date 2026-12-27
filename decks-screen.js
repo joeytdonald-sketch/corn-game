@@ -166,7 +166,7 @@
   }
 
   // v0.172: official decks grouped by faction, each under its carved emblem.
-  const FACTION_ORDER = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
+  const FACTION_ORDER = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
   function officialByFaction(official) {
     const known = FACTION_ORDER.filter((f) => official.some((d) => d.faction === f));
     const rest = official.filter((d) => !FACTION_ORDER.includes(d.faction));
@@ -443,7 +443,7 @@
   // v0.184.3: your Leader in the card panel, as a living Legendary card, with a button to watch their strike.
   const LEADER_FOCUS = "@leader";
   // Each Leader strikes a rival from another faction.
-  const RIVAL = { Humanum: "daemon_karzul", Daemons: "humanum_darius", Nereids: "dune_sehkara", Duneborn: "nereid_leader", Elphin: "sylph_voltaris", Sylphs: "elphin_oakheart" };
+  const RIVAL = { Humanum: "daemon_karzul", Daemons: "humanum_darius", Nereids: "dune_sehkara", Duneborn: "nereid_leader", Elphin: "sylph_voltaris", Sylphs: "elphin_oakheart", Dwarves: "daemon_karzul" };
   function leaderViewHtml() {
     const id = edit.leader, ld = leaderOf(id), LC = window.CornLivingCard;
     // The full painting (not the square portrait), so the card shows the whole figure.

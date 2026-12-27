@@ -117,6 +117,15 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Furrow | Terrain | When it moves, the tile it left turns to Sand (not in a player zone). | Duneborn | 1 |  | Furrow Wyrm | 1 | New | v0.193 |
 | Broodburst | Last Wish | When it dies, 2 Hydra Hatchlings hatch: one on its tile, one next to it. | Duneborn | 1 |  | Egg-Laden Hydra | 1 | New | v0.193 |
 | Sun-Disc | Aura | Allied Units next to it standing on Sand have +1 Attack. | Duneborn | 1 |  | Sun-Disc Standard (Artifact) | 1 | New | v0.161 |
+| Plate | Defence | Plate (X): each hit on it in combat does X less damage (like Armour, at most half a hit is blocked). After every fight, attacking or attacked, it loses 2 Plate; at 0 the Plate is broken. A Unit can hold 6 at most. | Dwarves | 9 | Motsognir, Forged Glory | Tunnel Scout; Gate Warden; Hammer Thane | 1, 2, 3 | New | v0.196 |
+| Dwarven Construct | Type | Built, not born. Poison does nothing to it, and Motsognir can turn it into a Dwarven Armoury. | Dwarves | 6 |  | Cog-Hound; Iron Ram; Bolt Thrower | 1 | New | v0.196 |
+| Smith | Support | Smith (X): at the start of your turn, the Unit next to it with the least Plate gains Plate (X). | Dwarves | 2 |  | Bellows Apprentice; Anvil Smith | 1, 2 | New | v0.196 |
+| Refit | Support | Refit (X): when played, it and each of your Units within 2 gain Plate (X). | Dwarves | 1 |  | Forge Priest | 2 | New | v0.196 |
+| Reckoning | Attack | +1 Attack against an enemy that has destroyed one of your Units. | Dwarves | 3 |  | Hold Reckoner; Oathkeeper; The Iron Ancestor | 1 | New | v0.196 |
+| Stonewalk | Movement | It can walk onto Mountains, for 1 AP. | Dwarves | 2 |  | Tunnel Scout; Tunnel Fighter | 1 | New | v0.196 |
+| Well Miner | Mana | If it stands on a Mana Well at the start of your turn, you gain 1 more Mana. | Dwarves | 1 |  | Well Miner | 1 | New | v0.196 |
+| Heirloom | Artifact | When the Unit carrying it dies, the Artifact returns to your hand. | Dwarves | 2 |  | Grandmother's Axe; The Ninth King's Coat | 1 | New | v0.196 |
+| Armoury | Aura | When it is raised and at the start of your turn, each of your Units within 2 is re-plated to 3 more than its own Plate. Two Armouries don't add up. | Dwarves | 0 |  | Dwarven Armoury | 3 | New | v0.196 |
 
 ## Leader abilities
 
@@ -148,6 +157,10 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
 | Brood | Leader | At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. | Duneborn | 0 | Sehkara, Mother of Hydras |  | 1 | New | v0.160. She wants Sand early: Desertify and Erode feed it. |
 | Sun-Glass | Leader | At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 0 | Yusef, Sand Seer |  | 1 | New | v0.160 |
+| Forge-Aura | Leader | Your Units enter play and start your turns with at least Plate (1). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
+| Forged Glory | Leader | Your Units add their Plate to their Attack (a Unit with 0 Attack stays at 0). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
+| Unburdened | Leader | When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
+| Raise the Armoury | Leader | Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 
 ## Statuses
 

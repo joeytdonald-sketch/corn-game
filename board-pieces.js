@@ -171,6 +171,8 @@
       #boardSvg .bp-shield-arc { fill: none !important; stroke: #d6ecff !important; stroke-width: 4.2 !important; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(120, 190, 255, .9)); }
       #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .9) !important; stroke-width: 7.5 !important; filter: none; }
       #boardSvg .bp-shield-badge path { fill: #24476e !important; stroke: #d6ecff !important; stroke-width: 1.6 !important; stroke-linejoin: round; }
+      #boardSvg .bp-plate path { fill: #8a4a22 !important; stroke: #ffd9b0 !important; stroke-width: 1.5 !important; stroke-linejoin: round; }
+      #boardSvg .bp-plate text { font: 900 10px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff !important; }
       #boardSvg .bp-shield-badge text { font: 900 9px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #fff !important; }
       #boardSvg .bp-status circle { fill: rgba(12, 10, 8, .92); stroke-width: 1.3; }
       #boardSvg .bp-status text { font: 800 8px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
@@ -406,6 +408,15 @@
     badge(token, "atk", atk, at(-15, c.r - 2), angle).appendChild(Object.assign(el("title"), { textContent: `Attack ${atk}` }));
     const hp = badge(token, `hp${unit.health < unit.maxHealth ? " hurt" : ""}`, Math.max(0, unit.health), at(15, c.r - 2), angle);
     hp.appendChild(Object.assign(el("title"), { textContent: `Health ${Math.max(0, unit.health)}/${unit.maxHealth}` }));
+
+    // v0.196: a Dwarf's Plate, in copper on the upper right of the ring: it changes with every fight, so it has to show.
+    const plate = window.CornDwarves?.plateOf(unit) || 0;
+    if (plate) {
+      const p = at(c.r * 0.74, -c.r * 0.74), g = el("g", { class: "bp-piece bp-plate", transform: upright(p.x, p.y, angle) }, token), { x, y } = p;
+      el("path", { d: `M${x},${y - 8.5} L${x + 7.5},${y - 4.2} L${x + 7.5},${y + 4.2} L${x},${y + 8.5} L${x - 7.5},${y + 4.2} L${x - 7.5},${y - 4.2} Z` }, g);
+      el("text", { x, y: y + 0.4 }, g).textContent = String(plate);
+      el("title", {}, g).textContent = `Plate ${plate}: blocks ${plate} damage a hit (half of it at most) and wears down by ${window.CornDwarves.tuning.wear} after each fight`;
+    }
 
     // Status icons down the left edge.
     const statuses = Object.entries(unit.statuses || {}).filter(([, v]) => !!v)

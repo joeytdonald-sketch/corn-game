@@ -29,6 +29,18 @@ changes; the last number goes up for fixes only.
 
 
 
+## v0.196.0 (built, not deployed)
+
+A seventh faction begins: the Dwarves, with their first Leader. Design by the user; how each line was read is in `docs/dwarves_design.md`.
+
+- **Motsognir, Forged Glory** (2/12, Move 2). Plate (3), Forge-Aura, Forged Glory, Unburdened, and Raise the Armoury for 1 AP.
+- **Plate** is armour that wears off: 2 after every fight. Under Motsognir it also adds to Attack, and a Unit whose Plate breaks gains 1 AP. Tokens show it as a copper number.
+- **31 cards and 3 tokens**, and a 50-card deck. New abilities: Smith, Refit, Reckoning, Stonewalk, Well Miner, Heirloom, Dwarven Construct, Armoury.
+- One Saga (The Hold Is Sealed) and one Finisher (Every Hammer at Once).
+- Playable in Versus Bot, local and online matches and the deckbuilder. Not in Harvest Run or the card packs yet.
+- The title screen copes with a faction that has one Leader.
+- Tests: 7 new Dwarf tests; the attack-forecast test now counts Health a Hydra regrows in the middle of a fight.
+
 ## v0.195.0 (built, not deployed)
 
 Approved 27 December: the new cards and their art, Sehkara's rework, the Strategist as the standard opponent, and six Leader changes.

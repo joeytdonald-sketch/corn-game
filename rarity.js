@@ -8,7 +8,7 @@
 //   (living-card.js), with the full ornamented frame.
 (() => {
   "use strict";
-  const VERSION = "0.195.0";
+  const VERSION = "0.196.0";
   const TIERS = ["common", "renowned", "fabled", "legendary"];
   const NAMES = { common: "Common", renowned: "Renowned", fabled: "Fabled", legendary: "Legendary" };
   const map = Object.create(null);
@@ -17,15 +17,15 @@
   const stamp = () => { try { for (const id of Object.keys(window.CARD_DB || {})) if (CARD_DB[id]) CARD_DB[id].rarity = of(id); } catch {} };
   stamp(); addEventListener("load", stamp); // cards added by later scripts get theirs too
 
-  const FAC = { Humanum: "#e7c76a", Nereids: "#5fd6e0", Elphin: "#8fe36a", Sylphs: "#a9c8ff", Daemons: "#ff6a3a", Duneborn: "#e8b864" };
+  const FAC = { Humanum: "#e7c76a", Nereids: "#5fd6e0", Elphin: "#8fe36a", Sylphs: "#a9c8ff", Daemons: "#ff6a3a", Duneborn: "#e8b864", Dwarves: "#e0935a" };
   const METAL = {
     Humanum: ["#fff1b8", "#c9a13b", "#6b4c12"], Nereids: ["#d6fbff", "#4fb3c8", "#14505e"], Elphin: ["#e9ffd8", "#6fae4e", "#24461a"],
-    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"]
+    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"], Dwarves: ["#ffe2c8", "#b8693a", "#4a2614"]
   };
 
   // Legendary frames carry an enamel line inside the metal band (Humanum royal blue, so its gold Legendary
   // reads apart from gold Fabled), a crest medallion with the faction emblem and a gem in each corner.
-  const ENAMEL = { Humanum: "#2b55b8", Nereids: "#0f5f7a", Elphin: "#2f6a1f", Daemons: "#7a1a0c", Sylphs: "#4a3aa0", Duneborn: "#8a3a16" };
+  const ENAMEL = { Humanum: "#2b55b8", Nereids: "#0f5f7a", Elphin: "#2f6a1f", Daemons: "#7a1a0c", Sylphs: "#4a3aa0", Duneborn: "#8a3a16", Dwarves: "#2e4a4a" };
   // Where card elements are and how to read their card id.
   const handId = (el) => {
     const i = Number(el.dataset.handIndex);

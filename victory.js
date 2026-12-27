@@ -10,7 +10,7 @@
   "use strict";
 
   const SEAT_NAMES = { P1: "Player 1", P2: "Player 2", P3: "Player 3", P4: "Player 4", P5: "Player 5", P6: "Player 6" };
-  const FACTION_COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff5a1a", Sylphs: "#b9a2ff", Elphin: "#86e36b", Duneborn: "#e8b85c" };
+  const FACTION_COLORS = { Humanum: "#ffd76a", Nereids: "#4fc3ff", Daemons: "#ff5a1a", Sylphs: "#b9a2ff", Elphin: "#86e36b", Duneborn: "#e8b85c", Dwarves: "#d8925c" };
   const PORTRAIT_DIR = "assets/art/leaders/portraits/";
 
   // {L} = the losers, {l} = one loser. Playful, never cruel.
@@ -38,6 +38,12 @@
       "{L}, that was a breeze. Literally. I barely tried.",
       "The storm passes. Your dignity does not come back with it.",
       "Struck down, {l}. And the forecast for your rematch? Also bad."
+    ],
+    Dwarves: [
+      "It is in the book now, {L}. Volume ten opens with your name.",
+      "{L}, I have fought doors that hit back harder.",
+      "Sturdy effort, {l}. Poor materials.",
+      "We were here before you, {L}, and we will be here after. Mind the step."
     ],
     Duneborn: [
       "Everything returns to the sand, {L}. You just got there early.",

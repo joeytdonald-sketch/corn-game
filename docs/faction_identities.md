@@ -10,7 +10,7 @@ Card design rules:
 - Keywords can overlap between factions when it makes sense for the card: an occasional, card-specific exception is fine. A keyword spread widely through another faction is not.
 - Example of thinking in identity (from the designer): Daemon Sacrifice Units are strong for their cost, but to play one you destroy one of your Units and it enters on that Unit's tile.
 
-## The six factions
+## The factions
 
 | Faction | Theme | How it plays | Strengths | Weaknesses | Its keywords | Doesn't get |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ Card design rules:
 | Daemons | Fire daemons from a burning pit: imps, pyromancers, molten brutes | Sets the board alight and fights in the fire. Ignite and Kindle spread Flame, Flameborn Units heal in it; Sacrifice Units explode when they die; Imps swarm | Area damage and Flame denial; aggression (highest Attack per Mana, 0.92); value from dying Units (Last Wish) | Almost no Ranged Units (2); no cleanse; card draw only by paying (Sacrifice); its own Flame blocks its paths too | Flameborn, Ignite, Kindle, Last Wish, Packfury, Soulfeed, Broodborn | Cloak, Shield, much healing, Flying |
 | Sylphs | Winged storm-folk of the mountain peaks | Owns the sky and the peaks. Flying Units cross Mountains; Gust blows enemies in a straight line into walls, Mountains and enemy Units, leaving Tailwinds behind; Static and Chain lightning reward casting Spells; Perch Units fight best on a Mountain | Mobility (Flying, Tailwind, the best Move at 2.2); displacement (Gust); Spell chains (Static, Chain) | Should be fragile: light bodies that fold when caught. Few Units (29); weak on flat ground with no Mountains | Flying, Gust, Static, Chain, Perch, Tailwind, Cragcall | Shield, Poison, Flame, much Armour |
 | Duneborn (v0.160) | Desert-folk of an endless sea of dunes: hydras, sand wyrms, seers and sun-priests | Unmakes the board. Erode and Sand Spells turn tiles to Sand, which never burns, floods or regrows; Burrow hides Units under it, Hydras (Heads) attack several times and grow heads when hurt, and Yusef's Sun-Glass burns enemies standing on it. Wins by burying the enemy (The Desert Reclaims at 30% Sand) | Board control that the other factions can't undo; multi-attack Hydras; bonus removal against anything on Sand; Parched shuts off enemy healing on Sand | Slow until the desert spreads (Sandbound: 1 less AP off Sand); weak on turn 1-3; few Ranged Units; Hydras must not be left wounded | Erode, Burrow, Heads, Sandbound, Mirage, Swarm, Glass | Flying, Shield, Poison, Flame, Water |
+| Dwarves (v0.196, one Leader so far) | Mountain-folk smiths, builders and keepers of old scores | Hammers its Units back into shape. Plate adds to Attack under Motsognir, wears off by 2 a fight and is put back by Smiths, Refit and Armouries. Dwarven Constructs hold the line, then become Armouries. Wins by breaking all its Plate at once (Every Hammer at Once) | Hits hard and blocks while the Plate lasts; Constructs ignore Poison; Artifacts that come back; remembers who killed its Units | Slow: many Units have Move 1; little reach; weak once the Plate is off and the Constructs are gone | Plate, Smith, Refit, Dwarven Construct, Reckoning, Stonewalk, Well Miner, Heirloom | Flying, Haste, healing, Poison, Cloak |
 
 ## Card pool numbers
 

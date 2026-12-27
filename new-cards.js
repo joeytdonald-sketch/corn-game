@@ -31,6 +31,7 @@
     Daemons: { sky: ["#1a0605", "#5a1409", "#ff6a1a"], ink: "#ffc48a", glow: "#ff8a2a" },
     Sylphs: { sky: ["#c9d6f2", "#5d64a8", "#1b1a3d"], ink: "#f2eeff", glow: "#d9ccff" },
     Duneborn: { sky: ["#f6d48a", "#c8843a", "#3d220c"], ink: "#fff1c8", glow: "#ffe08a" },
+    Dwarves: { sky: ["#3b3330", "#6b3a20", "#140d0a"], ink: "#ffdcc0", glow: "#ff9a4a" },
     Neutral: { sky: ["#555", "#2a2a2a", "#111"], ink: "#eee", glow: "#fff" }
   };
   function seeded(text) {
@@ -69,6 +70,11 @@
       const cracks = n(6, () => { let x = rand() * 400, y = 400; let d = `M${x} ${y}`; for (let i = 0; i < 5; i++) { x += rand() * 50 - 25; y -= 18 + rand() * 18; d += ` L${x} ${y}`; } return `<path d="${d}" stroke="#ffb347" stroke-width="${1.5 + rand() * 2}" fill="none" opacity=".75"/>`; });
       const embers = n(26, () => `<circle cx="${rand() * 400}" cy="${rand() * 360}" r="${1 + rand() * 2.6}" fill="#ffb066" opacity="${0.35 + rand() * 0.6}"/>`);
       return `<path d="M0 330 Q100 ${300 + rand() * 20} 200 325 T400 318 V400 H0Z" fill="#140403"/>${cracks}${embers}`;
+    }
+    if (faction === "Dwarves") {
+      const pillars = n(5, (i) => `<rect x="${i * 90 - 10 + rand() * 20}" y="${20 + rand() * 40}" width="${34 + rand() * 14}" height="400" fill="#1c1411" opacity=".85"/>`);
+      const sparks = n(28, () => `<circle cx="${rand() * 400}" cy="${160 + rand() * 230}" r="${0.8 + rand() * 1.8}" fill="#ffb066" opacity="${0.35 + rand() * 0.6}"/>`);
+      return `<circle cx="${150 + rand() * 100}" cy="320" r="90" fill="${look.glow}" opacity=".5"/>${pillars}${sparks}`;
     }
     if (faction === "Duneborn") {
       const dunes = n(4, (i) => { const y = 290 + i * 30 + rand() * 10; return `<path d="M0 ${y} Q${100 + rand() * 60} ${y - 40 - rand() * 20} ${220 + rand() * 40} ${y} T400 ${y - 10} V400 H0Z" fill="${["#a8662a", "#7e4718", "#5a3010", "#3a1d08"][i]}" opacity=".95"/>`; });

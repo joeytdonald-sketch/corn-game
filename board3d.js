@@ -16,12 +16,12 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.195.0";
+  const VERSION = "0.196.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
   const SEAT_COLORS = { P1: "#5ca8ff", P2: "#ff6b6b", P3: "#58c27d", P4: "#c58cff", P5: "#f39c4a", P6: "#46c8d4" };
-  const FACTION_COLORS = { Nereids: "#2f9e9a", Elphin: "#4f8a3a", Daemons: "#8a2430", Sylphs: "#a9c8e8", Duneborn: "#c9a15a", Humanum: "#9aa3ad" };
+  const FACTION_COLORS = { Nereids: "#2f9e9a", Elphin: "#4f8a3a", Daemons: "#8a2430", Sylphs: "#a9c8e8", Duneborn: "#c9a15a", Dwarves: "#a86a42", Humanum: "#9aa3ad" };
   const TERRAIN = {
     plains: { h: 0.22, color: "#7c8f45", tex: "plains" },
     forest: { h: 0.26, color: "#3f6b34", tex: "forest" },
@@ -537,8 +537,8 @@
     }
     return { cv, g, r };
   }
-  const EMBLEMS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
-  const EMBLEM_INLAY = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c" };
+  const EMBLEMS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
+  const EMBLEM_INLAY = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c", Dwarves: "#d8925c" };
   // The six faction symbols (♛ ≋ ♣ ♦ ᛋ ᛞ), drawn as carvings. R is the emblem's radius.
   function emblemPath(g, f, R) {
     const P = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x * R, y * R) : g.moveTo(x * R, y * R)); };
@@ -558,6 +558,8 @@
       P([[0.22, -0.6], [-0.3, -0.12], [0.3, 0.12], [-0.22, 0.6]]); g.stroke();
     } else if (f === "Duneborn") {
       P([[-0.45, -0.5], [-0.45, 0.5], [0.45, -0.5], [0.45, 0.5], [-0.45, -0.5]]); g.stroke();
+    } else if (f === "Dwarves") { // an anvil
+      P([[-0.62, -0.3], [0.5, -0.3], [0.62, -0.12], [0.2, 0.02], [0.2, 0.22], [0.42, 0.45], [-0.42, 0.45], [-0.2, 0.22], [-0.2, 0.02], [-0.45, -0.06]]); g.closePath(); g.stroke();
     }
   }
   function hexInside(x, z, R, pad) { // pointy hex along z, circumradius R
@@ -1437,7 +1439,7 @@
     return fig;
   }
   function drawPlate(fig, u) {
-    const sig = `${u.attack}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}`;
+    const sig = `${u.attack}|${u.health}|${u.maxHealth}|${u.kind}|${shieldOf(u)}|${u.keywords?.Plate || 0}`;
     if (fig.plateSig === sig) return;
     fig.plateSig = sig;
     const c = document.createElement("canvas"); c.width = 192; c.height = 96;
@@ -1452,6 +1454,8 @@
     else { pill(54, "#d1802a", String(u.attack ?? 0)); pill(138, hurt ? "#c0392b" : "#a23b2d", String(Math.max(0, u.health))); }
     const sh = shieldOf(u);
     if (sh) { x.fillStyle = "#3d7fd0"; x.fillRect(80, 2, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(sh), 96, 15); }
+    const pl = u.keywords?.Plate || 0; // v0.196: a Dwarf's Plate, in copper
+    if (pl) { x.fillStyle = "#a35a2b"; x.fillRect(80, 70, 32, 24); x.fillStyle = "#fff"; x.font = "700 20px system-ui"; x.textAlign = "center"; x.fillText(String(pl), 96, 83); }
     const old = fig.plate.material.map;
     fig.plate.material.map = new THREE.CanvasTexture(c);
     fig.plate.material.map.colorSpace = THREE.SRGBColorSpace;

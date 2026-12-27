@@ -10,7 +10,7 @@
   "use strict";
   if (!window.LEADER_DB || typeof startConfiguredMatch !== "function") return;
 
-  const FACTION_COLOUR = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c" };
+  const FACTION_COLOUR = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c", Dwarves: "#d8925c" };
   // Leaders without a flavour line get one here.
   const START = {
     humanum_darius: "Shields up. We march as one.",

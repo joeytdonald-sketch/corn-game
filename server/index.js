@@ -80,6 +80,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/playtest-v01589.js",
   "/playtest-v015812.js",
   "/removal-v015815.js",
+  "/dwarves.js",
   "/duneborn.js",
   "/cards-v0194.js",
   "/harvest-run.js", "/harvest-cards.js", "/harvest-boss-fx.js", "/saga-preview.js",

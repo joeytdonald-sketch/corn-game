@@ -13,12 +13,12 @@
 (() => {
   const V = "0.173.0";
   const art = (n) => `assets/ui/${n}.webp?v=${V}`;
-  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
-  const INLAY = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c" };
+  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
+  const INLAY = { Humanum: "#d8c27a", Nereids: "#69d4e8", Elphin: "#8ee08f", Daemons: "#d96855", Sylphs: "#b9a8ff", Duneborn: "#e8b85c", Dwarves: "#d8925c" };
   // light, mid and dark tone of each faction's metal (gold, sea-bronze, verdigris, iron-red, silver-violet, brass)
   const METAL = {
     Humanum: ["#fff1b8", "#c9a13b", "#6b4c12"], Nereids: ["#d6fbff", "#4fb3c8", "#14505e"], Elphin: ["#e9ffd8", "#6fae4e", "#24461a"],
-    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"],
+    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"], Dwarves: ["#ffe2c8", "#b8693a", "#4a2614"],
   };
 
   function marks(f, col) {
@@ -29,6 +29,7 @@
     if (f === "Daemons") return P([[0, -0.62], [0.44, 0], [0, 0.62], [-0.44, 0]], 1) + `<path d="M0,-.28 L.2,0 L0,.28 L-.2,0Z" fill="${col}" stroke="none"/>`;
     if (f === "Sylphs") return P([[0.22, -0.6], [-0.3, -0.12], [0.3, 0.12], [-0.22, 0.6]]);
     if (f === "Duneborn") return P([[-0.45, -0.5], [-0.45, 0.5], [0.45, -0.5], [0.45, 0.5], [-0.45, -0.5]]);
+    if (f === "Dwarves") return P([[-0.62, -0.3], [0.5, -0.3], [0.62, -0.12], [0.2, 0.02], [0.2, 0.22], [0.42, 0.45], [-0.42, 0.45], [-0.2, 0.22], [-0.2, 0.02], [-0.45, -0.06]], 1);
     return "";
   }
   // svg(f)                -> the emblem inlaid in its faction colour, for dark backgrounds

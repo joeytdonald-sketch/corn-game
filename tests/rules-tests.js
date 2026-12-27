@@ -735,7 +735,7 @@
       if (a.alive && aHeal !== (f.attackerHeals || 0) || d.alive && dHeal !== (f.targetHeals || 0)) mismatches.set(`${A.name} → ${D.name} heads`, `${A.name} → ${D.name}: Heads heal ${aHeal}/${dHeal}, forecast ${f.attackerHeals || 0}/${f.targetHeals || 0}`);
       const got = { dealt: dh - Math.max(0, d.health) + dHeal, dies: !d.alive, taken: ah - Math.max(0, a.health) + aHeal };
       const total = f.damage + (f.lastWishToTarget || 0) + (f.blow || 0);
-      const want = { dealt: f.targetDies ? Math.min(dh, total) : total, dies: f.targetDies, taken: f.attackerDies ? Math.min(ah, f.attackerDamageTaken) : f.attackerDamageTaken };
+      const want = { dealt: f.targetDies ? Math.min(dh, total) : total, dies: f.targetDies, taken: f.attackerDies ? Math.min(ah + aHeal, f.attackerDamageTaken) : f.attackerDamageTaken };
       if (got.dies) got.dealt = Math.min(got.dealt, dh);
       if (got.dealt !== want.dealt || got.dies !== want.dies || got.taken !== want.taken) {
         const k = `${A.name} → ${D.name}`;
@@ -2244,6 +2244,103 @@
     const deck = W.DECK_DB.leader_dune_sehkara.cardIds;
     g.eq(deck.length, 50, "50 cards"); g.eq(deck.filter((id) => id === "dune_desert_fox").length, 2, "two Desert Foxes");
     g.ok(deck.every((id) => W.CARD_DB[id]) && Object.values(deck.reduce((n, id) => ({ ...n, [id]: (n[id] || 0) + 1 }), {})).every((n) => n <= 2), "every card exists, two copies at most");
+  });
+
+  // ---- v0.196: the Dwarves ------------------------------------------------------------------------------
+  const MOTSOGNIR = { Plate: 3, ForgeAura: 1, ForgedGlory: 1, Unburdened: 1, RaiseArmoury: 1 };
+  const plate = (u) => u.keywords.Plate || 0;
+  const plainLead = (state) => { const l = leadWith(state, {}); for (const k of Object.keys(MOTSOGNIR)) delete l.keywords[k]; l.pos = { q: -3, r: 0 }; return l; };
+  const cast = (kind, target, more = {}) => W.resolveSingleSpellEffect({ name: "Test Spell", faction: "Dwarves" }, { kind, ...more }, target, null);
+
+  test("Dwarves", "Plate blocks, adds to Attack under Motsognir, wears off by 2 a fight, and breaking gives 1 AP", (g) => {
+    const state = scene();
+    leadWith(state, MOTSOGNIR).pos = { q: -3, r: 0 };
+    const u = unit("P1", C, { attack: 2, health: 9, keywords: { Plate: 3 } });
+    const foe = unit("P2", { q: 1, r: 0 }, { attack: 4, health: 20 });
+    g.eq(W.attackValue(u), 5, "2 Attack + 3 Plate");
+    u.remainingAP = 2;
+    W.attackUnit(u, foe);
+    g.eq(foe.health, 15, "the hit deals 5"); g.eq(u.health, 7, "4 back, half at most is blocked");
+    g.eq(plate(u), 1, "3 Plate wears to 1"); g.eq(u.remainingAP, 1, "not broken yet: no AP back");
+    state.activePlayer = "P2"; foe.remainingAP = 2; foe.attacksMade = 0;
+    W.attackUnit(foe, u);
+    g.eq(plate(u), 0, "the next fight breaks it"); g.eq(u.lighterV196, 1, "on the enemy's turn the AP waits");
+    state.activePlayer = "P1";
+    W.startTurn("P1");
+    g.eq(u.remainingAP, u.move + 1, "1 more AP next turn"); g.eq(plate(u), 1, "and the Forge-Aura gives it Plate (1) again");
+  });
+
+  test("Dwarves", "Plate without Motsognir only blocks; Silence takes it away", (g) => {
+    const state = scene();
+    plainLead(state);
+    const u = unit("P1", C, { attack: 2, health: 9, keywords: { Plate: 2 } });
+    g.eq(W.attackValue(u), 2, "no Attack from Plate"); g.eq(W.armourReduction(u), 2, "blocks 2");
+    u.statuses.Silence = { name: "Silence", value: 0, duration: 1 };
+    g.eq(W.armourReduction(u), 0, "Silenced: blocks nothing");
+  });
+
+  test("Dwarves", "Raise the Armoury: a Construct becomes an Armoury, once a turn for 1 AP, and re-plates within 2", (g) => {
+    const state = scene();
+    const lead = leadWith(state, MOTSOGNIR); lead.move = 2; lead.remainingAP = 2;
+    g.ok(/no Dwarven Construct/.test(W.CornDwarves.raiseBlocker(lead)), "needs a Construct");
+    const hound = unit("P1", { q: 1, r: 0 }, { keywords: { DwarvenConstruct: 1 } }), second = unit("P1", { q: 0, r: 3 }, { keywords: { DwarvenConstruct: 1 } });
+    const close = unit("P1", { q: 2, r: 0 }, { keywords: { Plate: 1 } }), far = unit("P1", { q: -3, r: 0 }, {});
+    g.eq(W.CornDwarves.raiseBlocker(lead), "", "ready");
+    W.CornDwarves.raiseArmoury(lead, hound);
+    const arm = state.units.find((u) => u.alive && u.cardId === "dwarf_dwarven_armoury");
+    g.ok(!hound.alive && arm && arm.pos.q === 1 && arm.pos.r === 0, "the Armoury stands where the Construct stood");
+    g.eq(lead.remainingAP, 1, "1 AP"); g.ok(W.CornDwarves.raiseBlocker(lead), "not twice a turn"); g.ok(second.alive, "the other Construct is untouched");
+    g.eq(plate(close), 3, "filled to 3 above its own (a test Unit has no card, so its own is 0)");
+    g.eq(plate(far), 1, "out of reach: only the Forge-Aura");
+  });
+
+  test("Dwarves", "Reckoning: +1 Attack against an enemy that destroyed one of your Units, and Settle the Score destroys it", (g) => {
+    const state = scene();
+    plainLead(state);
+    const u = unit("P1", C, { attack: 2, health: 9, keywords: { Reckoning: 1 } }), victim = unit("P1", { q: 2, r: -1 }, { health: 1 });
+    const foe = unit("P2", { q: 1, r: 0 }, { attack: 3, health: 20 });
+    g.eq(W.v065CombatForecast(u, foe).damage ?? 2, 2, "no score yet");
+    state.activePlayer = "P2"; foe.remainingAP = 2;
+    W.attackUnit(foe, victim);
+    g.ok(!victim.alive && W.CornDwarves.wronged(foe, "P1"), "the kill is remembered");
+    state.activePlayer = "P1"; u.remainingAP = 2;
+    const before = foe.health;
+    W.attackUnit(u, foe);
+    g.eq(before - foe.health, 3, "2 Attack + 1");
+    cast("dwarf_settle", foe, { amount: 3, bonus: 6 });
+    g.ok(!foe.alive, "Settle the Score destroys it");
+  });
+
+  test("Dwarves", "Stonewalk enters Mountains, Constructs shrug off Poison, an Heirloom comes back to hand", (g) => {
+    const state = scene();
+    state.terrain["1,0"] = "Mountain";
+    const u = unit("P1", C, { keywords: { Stonewalk: 1 } }), plain = unit("P1", { q: 0, r: 1 }, {});
+    g.eq(W.movementCost(u, { q: 1, r: 0 }), 1, "Stonewalk pays 1"); g.eq(W.movementCost(plain, { q: 1, r: 0 }), Infinity, "others can't");
+    const c = unit("P1", { q: 0, r: 2 }, { keywords: { DwarvenConstruct: 1 } });
+    W.applyStatus(c, "Poison", 2, 3); g.ok(!c.statuses.Poison, "no Poison on a Construct");
+    const hand = state.players.P1.hand.length;
+    W.equipArtifact(W.CARD_DB.dwarf_rune_axe, plain);
+    plain.health = 0; W.cleanupDead();
+    g.eq(state.players.P1.hand.length, hand + 1, "one more card"); g.eq(state.players.P1.hand.at(-1), "dwarf_rune_axe", "the axe");
+  });
+
+  test("Dwarves", "Shatterplate, The Hold Is Sealed and Every Hammer at Once", (g) => {
+    const state = scene();
+    plainLead(state);
+    const works = unit("P1", C, { health: 9, keywords: { Plate: 3, DwarvenConstruct: 1 } }), foe = unit("P2", { q: 1, r: 0 }, { health: 30 }), away = unit("P2", { q: 3, r: 0 }, { health: 30 });
+    cast("dwarf_shatter", foe, { amount: 2 });
+    g.eq(foe.health, 25, "2 + 3 Plate"); g.eq(plate(works), 0, "the Plate is gone");
+    cast("dwarf_seal", works, { amount: 1, bonus: 3 });
+    g.eq(foe.health, 22, "3 next to a Construct"); g.ok(foe.statuses.Root, "and Rooted"); g.eq(away.health, 29, "1 elsewhere"); g.ok(!away.statuses.Root, "not Rooted");
+    works.keywords.Plate = 6; unit("P1", { q: 0, r: 1 }, { keywords: { Plate: 6 } });
+    cast("dwarf_hammers", foe);
+    g.eq(foe.health, 12, "12 Plate, 10 at most"); g.eq(plate(works), 0, "all of it breaks");
+  });
+
+  test("Dwarves", "The deck: 50 cards, two copies at most, every card exists and nothing is a token", (g) => {
+    const deck = W.DECK_DB.leader_dwarf_motsognir.cardIds, n = {};
+    for (const id of deck) n[id] = (n[id] || 0) + 1;
+    g.eq(deck.length, 50, "50 cards"); g.ok(Object.values(n).every((k) => k <= 2), "two copies at most"); g.ok(deck.every((id) => W.CARD_DB[id] && !W.CARD_DB[id].token), "real cards");
   });
 
   // ---- runner -------------------------------------------------------------------------------------

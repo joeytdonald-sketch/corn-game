@@ -12,7 +12,8 @@
   const NAMES = {
     absorb_target: "Absorb",
     call_tide_target_v065: "Call Tide",
-    stoke_target_v0152: "Stoke"
+    stoke_target_v0152: "Stoke",
+    raise_armoury_v196: "Raise the Armoury"
   };
   let lastMessage = "";
   let aimMode = null;

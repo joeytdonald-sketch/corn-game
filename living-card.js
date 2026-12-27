@@ -5,11 +5,11 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.195.0";
+  const VERSION = "0.196.0";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
-    Sylphs: { c: "#a9c8ff", mote: "spark" }, Daemons: { c: "#ff6a3a", mote: "ember" }, Duneborn: { c: "#e8b864", mote: "sand" }
+    Sylphs: { c: "#a9c8ff", mote: "spark" }, Daemons: { c: "#ff6a3a", mote: "ember" }, Duneborn: { c: "#e8b864", mote: "sand" }, Dwarves: { c: "#e0935a", mote: "ember" }
   };
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
@@ -19,7 +19,7 @@
 
   const METAL = {
     Humanum: ["#fff1b8", "#c9a13b", "#6b4c12"], Nereids: ["#d6fbff", "#4fb3c8", "#14505e"], Elphin: ["#e9ffd8", "#6fae4e", "#24461a"],
-    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"]
+    Daemons: ["#ffd2c2", "#b8442c", "#4a120a"], Sylphs: ["#f1ebff", "#9c8ae0", "#3b2f70"], Duneborn: ["#ffe9c0", "#c98b3a", "#5a3610"], Dwarves: ["#ffe2c8", "#b8693a", "#4a2614"]
   };
   // The six faction marks, as on the board's stone tablet (ui-stone.js), in a -1..1 box.
   function marks(f, col) {
@@ -30,6 +30,7 @@
     if (f === "Daemons") return P([[0, -0.62], [0.44, 0], [0, 0.62], [-0.44, 0]], 1) + `<path d="M0,-.28 L.2,0 L0,.28 L-.2,0Z" fill="${col}" stroke="none"/>`;
     if (f === "Sylphs") return P([[0.22, -0.6], [-0.3, -0.12], [0.3, 0.12], [-0.22, 0.6]]);
     if (f === "Duneborn") return P([[-0.45, -0.5], [-0.45, 0.5], [0.45, -0.5], [0.45, 0.5], [-0.45, -0.5]]);
+    if (f === "Dwarves") return P([[-0.62, -0.3], [0.5, -0.3], [0.62, -0.12], [0.2, 0.02], [0.2, 0.22], [0.42, 0.45], [-0.42, 0.45], [-0.2, 0.22], [-0.2, 0.02], [-0.45, -0.06]], 1);
     return "";
   }
 

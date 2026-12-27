@@ -26,9 +26,10 @@
     sylph_zephyra: { style: "rusher", kill: "Blown away like chaff.", hurt: "Just a gust. Try harder." },
     sylph_voltaris: { style: "tactician", kill: "Struck. Next!", hurt: "Thunder answers thunder." },
     dune_sehkara: { style: "warden", kill: "Feed, my little ones.", hurt: "Every head you take, two grow back." },
-    dune_yusef: { style: "tactician", kill: "The sand saw that coming.", hurt: "I foresaw this. Mostly." }
+    dune_yusef: { style: "tactician", kill: "The sand saw that coming.", hurt: "I foresaw this. Mostly." },
+    dwarf_motsognir: { style: "tactician", kill: "Struck once. That is all it takes.", hurt: "That dent goes in the book." }
   };
-  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
+  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const $ = (id) => document.getElementById(id);
   const portrait = (id) => `assets/art/leaders/portraits/${id}.png`;

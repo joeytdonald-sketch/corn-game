@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.195.0";
+  const VERSION = "0.196.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -59,7 +59,8 @@
     Elphin: { col: "#7fcf62", glow: "rgba(110,200,90,.5)", bits: "leaf" },
     Daemons: { col: "#ff6a2a", glow: "rgba(255,90,30,.6)", bits: "ember" },
     Sylphs: { col: "#c9a8ff", glow: "rgba(190,160,255,.55)", bits: "feather" },
-    Duneborn: { col: "#e7b36a", glow: "rgba(230,170,90,.55)", bits: "sand" }
+    Duneborn: { col: "#e7b36a", glow: "rgba(230,170,90,.55)", bits: "sand" },
+    Dwarves: { col: "#f0a060", glow: "rgba(240,150,80,.55)", bits: "spark" }
   };
   const fxOf = (u) => FX[factionOf(u)] || FX.Humanum;
 
