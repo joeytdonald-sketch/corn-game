@@ -38,7 +38,7 @@ The other two Dwarf Leaders, both the user's designs. How each line was read is 
 - **15 cards** and two 50-card decks. New abilities: Double Strike and Bequest. One Saga (Bring Down the Mountain).
 - Watchtowers are drawn on the 2D and 3D boards and explained in the tile panel. The combat forecast knows Double Strike and a worn Leader.
 - The Strategist bot plays both. It takes a win by 15 Legend Tokens when it is one turn away, but doesn't plan towards it: a switch that made it do so (`legend`) didn't help in 12 test games and is off.
-- Skidbladnir's half is rounded down, so 1 damage does nothing to him. In bot test games he won 18 of 24 with that, 10 of them by 15 Legend Tokens (rounded up: 4 of 12). He may now be a little too strong; his Health is the first thing to lower. Magda won 2, lost 0 and drew out 9 of 11.
+- Skidbladnir's half is rounded down, so 1 damage does nothing to him. In bot test games he won 18 of 24 with that, 10 of them by 15 Legend Tokens (rounded up: 4 of 12). He may now be a little too strong. His Health hardly decides it (4 or more left in 17 of the 18 wins); the number of Legend Tokens is the first thing to try. Magda won 2, lost 0 and drew out 9 of 11.
 - The hover card before an attack takes only his share off his Health.
 - **Online rooms open again.** `index.html`'s title still said 0.192.0, and the server lets in only screens with the title's version, so nobody could have made or joined a room on 0.195 to 0.197. A rules test now compares the two. Tried in a real two-browser room: Skidbladnir v Magda, up to a win by 15 Legend Tokens.
 - All 17 pictures painted (Midjourney, Relax mode). A sheet of the new cards is in `docs/dwarves_cards_v0_197.jpg`.
