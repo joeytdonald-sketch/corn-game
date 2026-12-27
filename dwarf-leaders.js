@@ -8,7 +8,7 @@
 //   "This Unit is also an equipment"              His piece and his wearer's are one piece on the board (type Leader) while he is
 //                                                 worn. unit.wornV197 = { unit: the wearer as it was, hp, max: its own Health,
 //                                                 base: what he is without it, given: what the pair started with, last: his Health }.
-//   Health                                        He takes half of what his wearer takes, rounded up.
+//   Health                                        He takes half of what his wearer takes, rounded down.
 //   "gain a Legend Token … 15 Tokens, you win"    Also one for each enemy Unit his wearer destroys. Kept in keywords.Legend.
 //
 // Loads after cards-v0194.js, so that its rules sit outside all the others'.
@@ -58,7 +58,7 @@
     Mountainhold: ["Leader", "Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +2 Attack and +2 Health while they stand on one."],
     Terraform: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range."],
     Level: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals 3 damage to each enemy on it or next to it."],
-    HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded up. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
+    HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
     LivingLegend: ["Leader", "He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With 15 you win the game."],
     Legend: ["Leader", "Legend Tokens. With 15 of them, Skidbladnir's side wins the game."],
     DoubleStrike: ["Combat", "Each attack hits twice. The enemy strikes back once, after the second hit."],
@@ -80,7 +80,7 @@
   const SKID = {
     id: "dwarf_skidbladnir", faction: F, archetype: "saga", name: "Skidbladnir, Hero's Blessing", type: "Leader", attack: 1, health: 15, move: 0, range: 1,
     keywords: { SpellWard: 1, Plate: 2, HeroBlessing: 1, LivingLegend: 1 },
-    text: "Spell Ward. Plate (2). Hero's Blessing (free, once a turn): any of your Units wears him and they fight as one, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes. When the wearer dies he passes to your nearest Unit. Living Legend: a Legend Token when his wearer dies or destroys an enemy Unit; 15 win the game.",
+    text: "Spell Ward. Plate (2). Hero's Blessing (free, once a turn): any of your Units wears him and they fight as one, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down. When the wearer dies he passes to your nearest Unit. Living Legend: a Legend Token when his wearer dies or destroys an enemy Unit; 15 win the game.",
     flavour: "He was a ship, once, and then a sword, and then a coat. He has never once been out of a story."
   };
   for (const L of [MAGDA, SKID]) {
@@ -331,6 +331,7 @@
     state.units.push(unit);
     return unit;
   }
+  const shareOf = (n) => Math.floor(n / 2); // his part of one hit on his wearer (rounded up until 27 Dec: many small hits wore him down)
   // Health that changed without going through dealDamage or healUnit (upkeep, buffs, an Artifact's +1).
   function reconcile(lead) {
     const w = lead.wornV197;
@@ -343,7 +344,7 @@
       w.hp += more;
     }
     const lost = w.last - lead.health;
-    if (lost > 0) { lead.health = w.last - Math.ceil(lost / 2); w.hp -= lost; } else if (lost < 0) w.hp = Math.min(w.max, w.hp - lost);
+    if (lost > 0) { lead.health = w.last - shareOf(lost); w.hp -= lost; } else if (lost < 0) w.hp = Math.min(w.max, w.hp - lost);
     w.last = lead.health;
   }
   const nearestTo = (h, list) => list.sort((a, b) => (b.attack > 0 && b.move > 0) - (a.attack > 0 && a.move > 0) || distance(a.pos, h) - distance(b.pos, h) || b.health - a.health || (a.id < b.id ? -1 : 1))[0];
@@ -382,7 +383,12 @@
     }
     if (!target?.wornV197 || !(amount > 0)) return previousDealDamage.apply(this, arguments);
     reconcile(target);
-    const w = target.wornV197, half = Math.ceil(amount / 2), before = target.health, name = target.name;
+    const w = target.wornV197, half = shareOf(amount), before = target.health, name = target.name;
+    if (!half) { // 1 damage: all of it is the wearer's
+      w.hp -= amount;
+      log(`${w.unit.name}, wearing ${called(target)}, takes ${amount} ${text} (${Math.max(0, w.hp)}/${w.max}).`);
+      return true;
+    }
     let result;
     target.name = called(target);
     try { result = previousDealDamage.call(this, source, target, half, `${text} (half of ${amount})`); } finally { target.name = name; }
@@ -483,7 +489,9 @@
       const self = this, ask = () => previousForecast.call(self, attacker, target);
       const a = attacker.health, t = target.health;
       // A worn Leader only takes half, so he stands more than his Health says; the wearer may not.
-      const tough = (u) => (u.wornV197 ? Math.max(1, u.health * 2 - 1) : u.health);
+      const tough = (u) => (u.wornV197 ? Math.max(1, u.health * 2) : u.health);
+      const backOf = (x) => shareOf(x.retaliation || 0) + shareOf(x.thorns || 0) + shareOf(x.lastWishToAttacker || 0);
+      let share = null, backShare = null; // each hit is halved by itself
       let f;
       try {
         attacker.health = tough(attacker);
@@ -497,10 +505,12 @@
           if (down || first.attackerDies) f = first;
           else {
             const stood = attacker.health;
-            target.health -= first.damage;
-            attacker.health = Math.max(1, attacker.health - first.attackerDamageTaken);
+            target.health -= target.wornV197 ? shareOf(first.damage) * 2 : first.damage;
+            attacker.health = Math.max(1, attacker.health - (attacker.wornV197 ? backOf(first) * 2 : first.attackerDamageTaken));
             const second = ask();
             f = { ...second, damage: first.damage + second.damage, thorns: first.thorns + second.thorns, attackerDamageTaken: first.attackerDamageTaken + second.attackerDamageTaken };
+            share = shareOf(first.damage) + shareOf(second.damage);
+            backShare = backOf(first) + backOf(second);
             f.attackerDies = f.attackerDamageTaken >= stood;
           }
           f = { ...f, strikes: down ? 1 : 2 };
@@ -508,10 +518,11 @@
       } finally { attacker.health = a; target.health = t; }
       if (target.wornV197) {
         const w = target.wornV197;
-        f.worn = { name: w.unit.name, lead: called(target), share: Math.ceil(f.damage / 2), dies: w.hp <= f.damage };
-        if (f.worn.dies && f.retaliation) { f.attackerDamageTaken -= f.retaliation; f.retaliation = 0; f.attackerDies = f.attackerDamageTaken >= a; }
+        f.worn = { name: w.unit.name, lead: called(target), share: share ?? shareOf(f.damage), dies: w.hp <= f.damage };
+        if (f.worn.dies && f.retaliation) { f.attackerDamageTaken -= f.retaliation; if (backShare) backShare -= shareOf(f.retaliation); f.retaliation = 0; f.attackerDies = f.attackerDamageTaken >= a; }
       }
-      if (attacker.wornV197 && f.attackerDamageTaken > 0) f.wornBack = { name: attacker.wornV197.unit.name, share: Math.ceil(f.attackerDamageTaken / 2), dies: attacker.wornV197.hp <= f.attackerDamageTaken };
+      if (attacker.wornV197 && f.attackerDamageTaken > 0) f.wornBack = { name: attacker.wornV197.unit.name, share: backShare ?? backOf(f), dies: attacker.wornV197.hp <= f.attackerDamageTaken };
+      if (attacker.wornV197) f.attackerDies = (backShare ?? backOf(f)) >= a;
       return f;
     };
     for (const k of Object.keys(previousForecast)) v065CombatForecast[k] = previousForecast[k];

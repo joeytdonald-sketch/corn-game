@@ -141,8 +141,8 @@
     let f = null;
     try { f = typeof v065CombatForecast === "function" ? v065CombatForecast(attacker, target) : null; } catch {}
     if (!f) return "";
-    const after = Math.max(0, target.health - f.damage + (f.targetHeals || 0));
-    const selfAfter = Math.max(0, attacker.health - f.attackerDamageTaken + (f.attackerHeals || 0));
+    const after = Math.max(0, target.health - (f.worn ? f.worn.share : f.damage) + (f.targetHeals || 0));
+    const selfAfter = Math.max(0, attacker.health - (f.wornBack ? f.wornBack.share : f.attackerDamageTaken) + (f.attackerHeals || 0));
     const raw = typeof attackValue === "function" ? attackValue(attacker) : attacker.attack;
     let reduction = 0;
     try { reduction = (shieldReductionDetail(target, attacker)?.amount || 0) + armourReduction(target); } catch {}

@@ -165,7 +165,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Double Strike | Combat | Each attack hits twice. The enemy strikes back once, after the second hit. | Dwarves | 0 | Skidbladnir (his wearer) |  | 1 | New | v0.197 |
 | Mountain Hold | Leader | Your Units (and she) can walk onto Mountains for 1 AP; your Units have +2/+2 while on one. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
 | Terraform / Level | Leader | Once a turn, 1 AP, within 3 of her or of a Watchtower her side holds: raise a Watchtower (Mountain, anyone climbs for 1 AP, +3 Range), or flatten a tile for 3 damage to each enemy on it or next to it. | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
-| Hero's Blessing | Leader | Free, once a turn: a Unit wears him and they are one piece, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike, Cleave. He takes half its damage, rounded up. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
+| Hero's Blessing | Leader | Free, once a turn: a Unit wears him and they are one piece, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike, Cleave. He takes half its damage, rounded down. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
 | Living Legend | Leader | A Legend Token when his wearer dies and for each enemy Unit it destroys; 15 win the game. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
 
 ## Statuses

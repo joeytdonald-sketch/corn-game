@@ -34,11 +34,13 @@ changes; the last number goes up for fixes only.
 The other two Dwarf Leaders, both the user's designs. How each line was read is in `docs/dwarves_design.md`.
 
 - **Magda, Castellan Creator** (2/12, Move 2). Her Units climb Mountains for 1 AP and have +2/+2 there. Once a turn, for 1 AP: **Terraform** raises a Watchtower (a Mountain anyone can climb, +3 Range), or **Level** flattens a tile and deals 3 damage to each enemy on it or next to it.
-- **Skidbladnir, Hero's Blessing** (1/15, Move 0). A Leader your Units wear: +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half his wearer's damage and passes on when it dies. 15 Legend Tokens win the game.
+- **Skidbladnir, Hero's Blessing** (1/15, Move 0). A Leader your Units wear: +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half his wearer's damage, rounded down, and passes on when it dies. 15 Legend Tokens win the game.
 - **15 cards** and two 50-card decks. New abilities: Double Strike and Bequest. One Saga (Bring Down the Mountain).
 - Watchtowers are drawn on the 2D and 3D boards and explained in the tile panel. The combat forecast knows Double Strike and a worn Leader.
 - The Strategist bot plays both. It takes a win by 15 Legend Tokens when it is one turn away, but doesn't plan towards it: a switch that made it do so (`legend`) didn't help in 12 test games and is off.
-- In bot test games at 15 Health, Skidbladnir won 6 of 24, so he is probably still too weak. Magda won 2, lost 0 and drew out 9 of 11.
+- Skidbladnir's half is rounded down, so 1 damage does nothing to him. In bot test games he won 18 of 24 with that, 10 of them by 15 Legend Tokens (rounded up: 4 of 12). He may now be a little too strong; his Health is the first thing to lower. Magda won 2, lost 0 and drew out 9 of 11.
+- The hover card before an attack takes only his share off his Health.
+- **Online rooms open again.** `index.html`'s title still said 0.192.0, and the server lets in only screens with the title's version, so nobody could have made or joined a room on 0.195 to 0.197. A rules test now compares the two. Tried in a real two-browser room: Skidbladnir v Magda, up to a win by 15 Legend Tokens.
 - All 17 pictures painted (Midjourney, Relax mode). A sheet of the new cards is in `docs/dwarves_cards_v0_197.jpg`.
 - **Immolate** now also sets the Unit's tile and the tiles next to it aflame.
 - Harvest Run: the Harvest Mother's ending waits for the player, and the stats screen after a run is no longer covered.

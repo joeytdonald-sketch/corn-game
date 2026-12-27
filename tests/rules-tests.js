@@ -2416,13 +2416,35 @@
     g.ok(DL().wearBlocker(s), "once a turn");
   });
 
-  test("Dwarves", "Skidbladnir takes half his wearer's damage, rounded up, and passes on when it dies", (g) => {
+  test("Dwarves", "Skidbladnir takes half his wearer's damage, rounded down, and passes on when it dies", (g) => {
     const state = scene();
     const s = skid(state), hero = unit("P1", C, { name: "Ann", health: 1 }), next = unit("P1", { q: 0, r: 2 }, { name: "Bo", health: 5 });
     DL().bless(s, hero);
     W.dealDamage(null, s, 3, "test"); W.cleanupDead();
-    g.eq(s.health, 8, "half of 3, rounded up"); g.ok(!hero.alive || hero.health <= 0, "the wearer died"); g.eq(DL().wearerOf(s), next, "the nearest Unit wears him now");
+    g.eq(s.health, 9, "half of 3, rounded down"); g.ok(!hero.alive || hero.health <= 0, "the wearer died"); g.eq(DL().wearerOf(s), next, "the nearest Unit wears him now");
     g.eq(DL().legendOf(s), 1, "a Legend Token"); g.ok(s.alive && !state.winner, "the game goes on");
+  });
+
+  test("Dwarves", "Skidbladnir: 1 damage is all his wearer's, and the forecast knows his share of each hit", (g) => {
+    const state = scene();
+    const s = skid(state), hero = unit("P1", C, { name: "Ann", attack: 1, health: 20 }), foe = unit("P2", { q: 1, r: 0 }, { attack: 7, health: 40 });
+    DL().bless(s, hero);
+    for (let i = 0; i < 4; i++) W.dealDamage(null, s, 1, "test");
+    g.eq(s.health, 10, "four hits of 1 leave him whole"); g.eq(s.wornV197.hp, 18, "22 less 4");
+    const hit = W.v065CombatForecast(foe, s); W.dealDamage(foe, s, hit.damage, "test");
+    g.eq(10 - s.health, hit.worn.share, "his share when attacked"); g.eq(hit.worn.share, Math.floor(hit.damage / 2), "half, rounded down");
+    const was = s.health, wore = s.wornV197.hp; s.remainingAP = 2; const f = W.v065CombatForecast(s, foe); W.attackUnit(s, foe);
+    g.eq(was - s.health, f.wornBack ? f.wornBack.share : 0, "his share of the blow back"); g.eq(wore - s.wornV197.hp, f.attackerDamageTaken, "the wearer's");
+    s.health = 2; g.ok(!W.v065CombatForecast(foe, s).targetDies || W.v065CombatForecast(foe, s).damage >= 4, "with 2 Health he falls to 4 or more, not to 3");
+  });
+
+  // The server lets a screen into online rooms only if its version is the one in index.html's title (0.195 to 0.197 were first
+  // built with an old title there: nobody could have made a room).
+  test("Online", "The page title in index.html has the game's own version, so online rooms open", (g) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", `../index.html?x=${Date.now()}`, false);
+    xhr.send();
+    g.eq(/<title>The Corn Game v([0-9.]+)<\/title>/.exec(xhr.responseText)?.[1], W.CORN_GAME_VERSION, "index.html's title");
   });
 
   test("Dwarves", "Skidbladnir with nobody left lies where the last one fell: no AP, no gifts", (g) => {
