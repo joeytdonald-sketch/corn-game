@@ -15,23 +15,23 @@
 //   Sandbound   the price: off Sand and outside your zone, the Unit starts your turn
 //               with 1 less AP (never below 1). Duneborn are slow until the desert spreads.
 //   Mirage      the first damage it would take each turn is ignored.
-//   Glass       Yusef's Sun-Glass and the Glasswright fuse a Sand tile into Glass until
-//               the caster's next turn: a Unit on Glass takes 1 damage at the start of its
-//               turn and can't Burrow.
+//   Glass       Yusef's Sun-Glass (sun-glass.js: the player chooses the tile) and the Glasswright
+//               fuse a Sand tile into Glass until the end of the caster's next turn: an enemy on it,
+//               or one that walks onto it, is Fused. On empty Sand they hide a Glass Trap.
 // Two Leaders: Sehkara, Mother of Hydras (Hydras and Burrow) and Yusef, Sand Seer
 // (Sun, Glass and Mirages). 68 cards (v0.161 added 26, v0.193 added 8 for Sehkara), two 50-card Leader decks, a 30-card starter deck,
 // a draft core, two Saga Spells and a finisher, and bot support.
 (function () {
   "use strict";
 
-  const VERSION = "0.199.1";
+  const VERSION = "0.200.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1, headHealth: 1, headHeal: 2 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, sunGlassFar: true, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1, headHealth: 1, headHeal: 2 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -217,12 +217,12 @@
     Swarm: ["Duneborn", "When played, a Scarab (1/1) joins it on an empty tile next to it, or two if it is played on Sand."],
     Clutch: ["Duneborn", "When played, a Hydra Hatchling hatches on an empty tile next to it."],
     Glassmaker: ["Duneborn", "When played, the weakest enemy standing on Sand within 3 is Fused (its tile turns to Glass). If there is none, hide a Glass Trap on empty Sand within 3."],
-    Glass: ["Terrain", "Sand fused by the sun, until the end of its maker's next turn. The enemy standing on it is Fused. Its maker's enemies can't Burrow on Glass; its maker's own Units are unaffected. Glass is still Sand for every Sand card."],
+    Glass: ["Terrain", "Sand fused by the sun, until the end of its maker's next turn. The enemy standing on it is Fused, and so is an enemy that walks onto it (Flyers aren't). Its maker's enemies can't Burrow on Glass; its maker's own Units are unaffected. Glass is still Sand for every Sand card."],
     GlassTrap: ["Terrain", "Glass hidden in the Sand. Only its maker can see it (a faint shimmer); to everyone else it is plain Sand. An enemy that steps on it shatters it: 1 damage, its move ends, and it is Fused. Flyers pass over a Glass Trap without setting it off. A Spell that hits the tile shatters the trap harmlessly. Each player can hide up to 3; a 4th replaces the oldest. Traps last until they are set off."],
     Fused: ["Status", "Fused in Glass until the end of its maker's next turn: it can't move, and it takes +1 damage from every attack and Spell."],
     Watered: ["Duneborn", "Ignores Sandbound."],
     Brood: ["Leader", "At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her."],
-    SunGlass: ["Leader", "At the start of your turn, the weakest enemy within 3 of Yusef is Fused: its tile turns to Sand, then Glass. If no enemy is within 3, hide a Glass Trap on a tile within 3 instead."],
+    SunGlass: ["Leader", "Once each turn, choose any Sand tile, or any tile within 3 of Yusef (it turns to Sand). An enemy there is Fused: its tile turns to Glass. On an empty tile, hide a Glass Trap. It costs no AP. No Glass Traps in anybody's starting zone."],
     SandMend: ["Duneborn", "At the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it."],
     Reburrow: ["Duneborn", "When its attack destroys a Unit, it sinks back under the Sand at once (it can be hidden again)."],
     HydraHunter: ["Duneborn", "+1 Attack while an allied Unit with Heads is next to it."],
@@ -255,7 +255,7 @@
       "Spell Ward. Heads (1). Brood: at the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. A Hundred Husbands: when she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3).",
       "She has buried a hundred husbands. Each grew back as a son."),
     L("dune_yusef", "sun", "Yusef, Sand Seer", 2, 12, 2, 2, { SpellWard: 1, Ranged: 2, SunGlass: 1 },
-      "Spell Ward. Ranged (2). Sun-Glass: at the start of your turn, the weakest enemy within 3 of Yusef is Fused: its tile turns to Sand, then Glass. If no enemy is within 3, hide a Glass Trap on a tile within 3 instead (it turns to Sand).",
+      "Spell Ward. Ranged (2). Sun-Glass: once each turn, choose any Sand tile, or any tile within 3 of Yusef (it turns to Sand). An enemy there is Fused; on an empty tile, hide a Glass Trap.",
       "He has read every grain of this desert. It says you lose.")
   ];
   for (const leader of LEADERS) {
@@ -328,19 +328,13 @@
     log(`${why}: ${card.name} appears at (${spot.q},${spot.r}).`);
     return unit;
   }
-  // v0.192: fusing an enemy's tile Fuses the enemy. anyTile (Yusef): its tile turns to Sand first.
+  // v0.192: fusing an enemy's tile Fuses the enemy.
   // trap: with no enemy in reach, hide a Glass Trap instead.
-  function fuseGlass(owner, from, reach, why, { anyTile = false, trap = false } = {}) {
-    const picks = foesOf(owner).filter((u) => distance(u.pos, from) <= reach && (isSand(u.pos) || (anyTile && canBeSand(u.pos))))
-      .sort((a, b) => a.health - b.health || (a.type === "Leader") - (b.type === "Leader"));
-    for (const target of picks) {
-      if (!isSand(target.pos)) makeSand(target.pos);
-      if (!isSand(target.pos)) continue;
-      fuseUnder(target, owner, why);
-      return true;
-    }
-    if (trap) return hideTrap(owner, from, reach, why, anyTile);
-    return false;
+  function fuseGlass(owner, from, reach, why, { trap = false } = {}) {
+    const target = foesOf(owner).filter((u) => distance(u.pos, from) <= reach && isSand(u.pos))
+      .sort((a, b) => a.health - b.health || (a.type === "Leader") - (b.type === "Leader"))[0];
+    if (target) { fuseUnder(target, owner, why); return true; }
+    return trap ? hideTrap(owner, from, reach, why) : false;
   }
 
   // ---- Erode: end of turn -------------------------------------------------------------------------
@@ -393,7 +387,7 @@
         const hatchlings = mine.filter((u) => u.cardId === "dune_hydra_hatchling").length;
         if (hatchlings < tuning.maxHatchlings) spawnToken("dune_hydra_hatchling", playerId, leader.pos, `${leader.name}'s Brood`);
       }
-      if (leader && hasKeyword(leader, "SunGlass")) fuseGlass(playerId, leader.pos, tuning.sunGlassReach, `${leader.name}'s Sun-Glass`, { anyTile: true, trap: true });
+      // v0.200: Yusef's Sun-Glass is no longer automatic. The player chooses the tile (sun-glass.js).
       cleanupDead();
     } catch (error) { console.warn("Duneborn start of turn:", error); }
     return result;
@@ -1218,12 +1212,11 @@
     return true;
   }
   // Hide a trap on an empty tile within reach, as close to the nearest enemy as possible.
-  function hideTrap(owner, from, reach, why, anySand = false) {
+  function hideTrap(owner, from, reach, why) {
     const foes = foesOf(owner);
     const near = (h) => foes.length ? Math.min(...foes.map((f) => distance(f.pos, h))) : 99;
-    const spots = allCells().filter((h) => distance(h, from) <= reach && isMainBoard(h) && !inZone(h) && !unitOn(h) && !glass()[k(h)]
-      && (isSand(h) || (anySand && terrainAt(h) !== Terrain.MOUNTAIN && isPlayableCell(h))))
-      .sort((a, b) => near(a) - near(b) || isSand(b) - isSand(a) || a.q - b.q || a.r - b.r);
+    const spots = allCells().filter((h) => distance(h, from) <= reach && isMainBoard(h) && !inZone(h) && !unitOn(h) && !glass()[k(h)] && isSand(h))
+      .sort((a, b) => near(a) - near(b) || a.q - b.q || a.r - b.r);
     for (const h of spots) if (placeTrap(owner, h, why)) return true;
     return false;
   }
@@ -1243,6 +1236,12 @@
     }
   }
   const onlineSession = () => { try { const o = window.CornOnline?.session; return o?.active ? o : null; } catch { return null; } };
+
+  // v0.199.1 (user): visible Glass also Fuses an enemy that walks onto it, not only the one it was made
+  // under. Flyers pass over it, as they pass over traps. It keeps its AP, so it can still attack.
+  function glassFuses(u, h) {
+    return !!u && isGlass(h) && isFoe(state.glassV160[k(h)].by, u.owner) && !hasKeyword(u, "Flying");
+  }
 
   // Fused: can't move.
   const previousLegalMoves192 = legalMoves;
@@ -1284,6 +1283,7 @@
         if (onlineSession() && !window.CORN_TRIAL_RUN) (state.stepsV192 = state.stepsV192 || []).push({ id: unit.id, q: unit.pos.q, r: unit.pos.r });
         const g = trapAt(unit.pos);
         if (g && isFoe(g.by, unit.owner) && !hasKeyword(unit, "Flying")) springTrap(unit, { ...unit.pos }, g);
+        else if (!g && glassFuses(unit, unit.pos)) fuseUnit(unit, state.glassV160[k(unit.pos)].by, "Glass"); // v0.199.1
       }
     } catch (error) { console.warn("Duneborn Glass Trap:", error); }
     return result;
@@ -1332,7 +1332,7 @@
       if (g.trap) return g.by === viewerSeat() ? { trap: true, by: g.by } : null;
       return isGlass(h) ? { trap: false, by: g.by } : null;
     };
-    const glassText = (g) => `Glass (made by ${g.by}) until the end of ${g.by}'s next turn. The enemy on it is Fused: it can't move and takes +1 damage from every attack and Spell. ${g.by}'s enemies can't Burrow here. It is still Sand. Flyers pass over Glass Traps, and a Spell that hits a hidden trap shatters it.`;
+    const glassText = (g) => `Glass (made by ${g.by}) until the end of ${g.by}'s next turn. An enemy on it, or one that walks onto it, is Fused: it can't move and takes +1 damage from every attack and Spell. ${g.by}'s enemies can't Burrow here. It is still Sand. Flyers pass over Glass Traps, and a Spell that hits a hidden trap shatters it.`;
     const trapText = () => `Your hidden Glass Trap. Your opponent sees plain Sand. An enemy that steps here takes 1 damage, stops, and is Fused (can't move; +1 damage from attacks and Spells). Flyers pass over it without setting it off, and a Spell that hits this tile shatters it.`;
     tl.defineEffect({
       id: "duneGlass",
@@ -1350,7 +1350,7 @@
       badge: (h, g) => g.trap ? { cls: "glass trap", label: "◇ Trap", title: trapText() } : { cls: "glass", label: "◆ Glass", title: glassText(g) },
       row: (h, g) => g.trap
         ? `<div class="tl-row glass">◇ <b>Your Glass Trap</b> (hidden). An enemy that steps here takes <b>1 damage</b>, stops, and is <b>Fused</b>. Your opponent sees plain Sand. <i>Flyers pass over it; a Spell that hits this tile shatters it.</i></div>`
-        : `<div class="tl-row glass">◆ <b>Glass</b> (${g.by}) until the end of ${g.by}'s next turn. The enemy on it is <b>Fused</b>: it can't move and takes <b>+1 damage</b> from every attack and Spell. ${g.by}'s enemies can't Burrow here. Still Sand for Sand cards. <i>Flyers pass over Glass Traps; a Spell that hits a hidden trap shatters it.</i></div>`
+        : `<div class="tl-row glass">◆ <b>Glass</b> (${g.by}) until the end of ${g.by}'s next turn. An enemy on it, or one that walks onto it, is <b>Fused</b>: it can't move and takes <b>+1 damage</b> from every attack and Spell. ${g.by}'s enemies can't Burrow here. Still Sand for Sand cards. <i>Flyers pass over Glass Traps; a Spell that hits a hidden trap shatters it.</i></div>`
     });
     if (!document.getElementById("dgStyle")) {
       const st = document.createElement("style");
@@ -1372,5 +1372,6 @@
   }
   if (!registerGlassTiles()) window.addEventListener("load", registerGlassTiles, { once: true });
 
-  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor, mirageOf };
+  window.CornDuneborn = { version: VERSION, ids, leaders: LEADERS.map((l) => l.id), tuning, isSand, isGlass, glassBlocksBurrow, makeSand, trapAt, hideTrap, placeTrap, fuseUnit, viewerSeat, sandShare, erodeFor, mirageOf, glassFuses,
+    leaderGlass: { canBeSand, makeSand, fuseUnder, placeTrap, trapsOf, glassAt: (h) => state.glassV160?.[k(h)] || null } };
 })();

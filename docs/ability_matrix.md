@@ -156,7 +156,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Eyrie | Leader | At the start of your turn, if no Mountain is next to this Leader, raise one on an empty tile next to it. Then your Units on a Mountain heal 1. | Sylphs | 0 | Nimbus, Keeper of the Eyrie |  | 1 | OK |  |
 | Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
 | Brood | Leader | At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. | Duneborn | 0 | Sehkara, Mother of Hydras |  | 1 | New | v0.160. She wants Sand early: Desertify and Erode feed it. |
-| Sun-Glass | Leader | At the start of your turn, the Sand tile within 3 of Yusef with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 0 | Yusef, Sand Seer |  | 1 | New | v0.160 |
+| Sun-Glass | Leader | Once each turn, for no AP: choose any Sand tile, or any tile within 3 of Yusef (it turns to Sand). An enemy there is Fused; on an empty tile, hide a Glass Trap (v0.200; automatic before). | Duneborn | 0 | Yusef, Sand Seer |  | 1 | New | v0.160 |
 | Forge-Aura | Leader | Your Units enter play and start your turns with at least Plate (1). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Forged Glory | Leader | Your Units add their Plate to their Attack (a Unit with 0 Attack stays at 0). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Unburdened | Leader | When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |

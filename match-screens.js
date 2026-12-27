@@ -149,7 +149,7 @@
       if (!u.alive || u.owner !== seat || (u.attacksMade || 0) >= 1 || (u.remainingAP || 0) < 1) continue;
       try { if (typeof canActWith === "function" && canActWith(u)) continue; if (legalAttacks(u).length) attackers += 1; } catch {}
     }
-    return { lost: cards ? lost : 0, cards, attackers };
+    return { lost: cards ? lost : 0, cards, attackers, glass: window.CornSunGlass?.waiting()?.name || "" };
   }
   function humanTurn() {
     if (!state || state.winner || off()) return false;
@@ -161,12 +161,13 @@
   function guard(e) {
     if (localStorage.getItem(WARN_KEY) === "off" || !humanTurn() || document.getElementById("msWarn")) return;
     const left = leftover();
-    if (!left || (!left.cards && !left.attackers)) return;
+    if (!left || (!left.cards && !left.attackers && !left.glass)) return;
     e.stopImmediatePropagation();
     e.preventDefault();
     const bits = [];
     if (left.cards) bits.push(`${left.lost} Mana that won't carry over, and ${left.cards} card${left.cards === 1 ? "" : "s"} you can play`);
     if (left.attackers) bits.push(`${left.attackers} Unit${left.attackers === 1 ? "" : "s"} that can still attack`);
+    if (left.glass) bits.push(`${left.glass}'s Sun-Glass to use`);
     const box = document.createElement("div");
     box.id = "msWarn";
     box.setAttribute("role", "alertdialog");

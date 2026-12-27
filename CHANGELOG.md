@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.200.0
+
+Yusef's Glass, after a live game in which most of it landed near his start.
+
+- **Yusef chooses where his Glass goes.** Sun-Glass no longer happens by itself at the start of the turn. Once each turn, for no AP, choose any
+  Sand tile on the board, however far away, or any tile within 3 of him. An enemy there is Fused; an empty tile hides a Glass Trap. (Before: the
+  weakest enemy within 3, or a trap within 3, picked for you.) So he can move first, and he no longer has to walk up to spread Glass.
+- A "Sun-Glass" tag on Yusef shows it's ready; press it, or the ability button. The tiles you can choose light up, the first press shows what
+  will happen (who is Fused, which of your three traps goes, whether fresh Sand gives the trap away), the second one does it.
+- End Turn reminds you when it hasn't been used.
+- Bots choose too: an enemy worth Fusing (one that would reach Yusef, or that can be killed now), else a trap in somebody's way.
+- **Walking onto Glass Fuses.** Glass you can see now Fuses an enemy that walks onto it, not only the one it was made under (Flyers aren't
+  caught). When a Unit is selected, a move onto enemy Glass is labelled FUSED.
+
 ## v0.199.1
 
 Fixes from a live game.
@@ -24,7 +38,7 @@ Fixes from a live game.
 - **"+X Attack this turn" shows as a buff** (Pounce, Blood Frenzy, Headlong, Charged, Hydra Frenzy): green badge and card preview.
 - **Burrow is no longer called "hidden in the forest".** A Burrowed Unit has a sand mark, a sand-coloured ring and its own words everywhere.
 - **Fused is marked as a debuff** like Root and Stun: a red-rimmed diamond on the token and an entry under Debuffs that says what it does.
-  The rule is unchanged: a Fused Unit can't move and takes 1 more damage, but it can still attack.
+  A Fused Unit can't move and takes 1 more damage, but it can still attack.
 - The stat tooltip in the card preview lists where a buff came from again (it said "[object Object]").
 
 ## v0.199.0

@@ -123,6 +123,19 @@ test("hidden traps: it avoids the Sand, and never peeks at where the trap is", (
   assert.ok(!a.path.some((h) => sand.includes(h)), `walked ${a.path.join(" ")}`);
 });
 
+test("Yusef's Sun-Glass: a bot Fuses the enemy that would reach him, else hides a trap in its way, once a turn", () => {
+  const r = g.json(`T.open("dune_yusef", "humanum_darius"); const Y = T.leader("P1"); Y.pos = { q: 0, r: 2 }; T.leader("P2").pos = { q: 3, r: -7 };
+    const weak = T.put("P2", 2, 0, { attack: 1, health: 1, move: 1, name: "Weak" }), brute = T.put("P2", 0, -1, { attack: 5, health: 9, move: 3, name: "Brute" });
+    const first = CornSunGlass.auto("P1", false), fused = [!!weak.statuses.Fused, !!brute.statuses.Fused], again = CornSunGlass.auto("P1", true);
+    T.open("dune_yusef", "humanum_darius"); const Z = T.leader("P1"); Z.pos = { q: 0, r: 5 }; T.leader("P2").pos = { q: 3, r: -7 }; T.put("P2", 0, -1, { attack: 4, move: 3 });
+    for (let r = 4; r > -1; r--) state.terrain["0," + r] = Terrain.SAND;
+    const early = CornSunGlass.auto("P1", false), late = CornSunGlass.auto("P1", true), at = Object.entries(state.glassV160).filter(([, x]) => x.trap).map(([k]) => k);
+    return { first, fused, again, early, late, at }`);
+  assert.deepEqual([r.first, r.fused, r.again], [true, [false, true], false], JSON.stringify(r));
+  assert.deepEqual([r.early, r.late], [false, true], "nobody to Fuse: it waits for the end of the turn");
+  assert.match(r.at.join(), /^0,[0-4]$/, "on the way to Yusef");
+});
+
 const EXPOSED = `T.open(); const L = T.leader("P1"); L.pos = { q: 0, r: 2 }; L.health = 5; L.keywords = {}; T.leader("P2").pos = { q: 4, r: -8 };
     T.put("P1", 1, 2, { attack: 2 }); T.put("P1", -1, 2, { attack: 2 }); T.put("P2", 0, -1, { attack: 4, move: 3 }); T.put("P2", 2, -1, { attack: 4, move: 3 });`;
 test("a slow computer: almost no thinking time, and its Leader is still not left open", () => {

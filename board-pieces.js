@@ -156,6 +156,8 @@
       #boardSvg .bp-hidden-tag { pointer-events: none; }
       #boardSvg .bp-hidden-tag rect { fill: rgba(18, 60, 30, .92); stroke: #7ddc8f; stroke-width: 1; }
       #boardSvg .bp-hidden-tag text { fill: #d9ffe0; font: 800 7.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+      #boardSvg .bp-hidden-tag.fuses rect { fill: #1d4a5c; stroke: #a8ecff; }
+      #boardSvg .bp-hidden-tag.fuses text { fill: #e2fbff !important; }
 
       /* Unit tokens: replace the old HP plate, facing line and status letters. */
       #boardSvg g.unit-token rect.v067-hp-plate, #boardSvg g.unit-token text.v067-hp-text,
@@ -310,11 +312,14 @@
   function decorateHiddenPreview(svg) {
     svg.querySelectorAll(".bp-hidden-tag").forEach((n) => n.remove());
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
-    if (!forestCoverEligible(unit) || typeof legalCache === "undefined") return;
+    if (!unit || typeof legalCache === "undefined") return;
+    const hides = forestCoverEligible(unit);
     const moves = Array.isArray(legalCache?.moves) ? legalCache.moves : [];
     const forest = typeof Terrain !== "undefined" ? Terrain.FOREST : "Forest";
     for (const pos of moves) {
-      if (typeof terrainAt !== "function" || terrainAt(pos) !== forest) continue;
+      // v0.199.1: a move onto an enemy's Glass is labelled too, so nobody is Fused by surprise.
+      const fuses = !!window.CornDuneborn?.glassFuses?.(unit, pos);
+      if (!fuses && (!hides || typeof terrainAt !== "function" || terrainAt(pos) !== forest)) continue;
       const hex = svg.querySelector(`polygon.hex[data-q="${pos.q}"][data-r="${pos.r}"]`);
       if (!hex) continue;
       const c = hexCentre(hex);
@@ -322,9 +327,9 @@
       const o = local(0, -19, angle);
       const x = c.x + o.x;
       const y = c.y + o.y;
-      const tag = el("g", { class: "bp-hidden-tag", transform: upright(x, y, angle) }, hex.parentNode);
+      const tag = el("g", { class: `bp-hidden-tag${fuses ? " fuses" : ""}`, transform: upright(x, y, angle) }, hex.parentNode);
       el("rect", { x: x - 16, y: y - 6, width: 32, height: 12, rx: 6 }, tag);
-      el("text", { x, y }, tag).textContent = "HIDDEN";
+      el("text", { x, y }, tag).textContent = fuses ? "FUSED" : "HIDDEN";
     }
   }
 

@@ -18,7 +18,9 @@
     castellan_choice_v197: "Terraform or Level",
     hero_blessing_v197: "Hero's Blessing",
     breath_v198: "Breath",
-    breath_sure_v198: "Breath"
+    breath_sure_v198: "Breath",
+    sun_glass_v200: "Sun-Glass",
+    sun_glass_sure_v200: "Sun-Glass"
   };
   let lastMessage = "";
   let aimMode = null;
@@ -66,6 +68,24 @@
     return el;
   }
 
+  // v0.200.0: on wide screens the Leader banners covered the start of the line, so it sits in the gap between them
+  // (and beside the Turn timer, when there is one).
+  function place(el) {
+    const host = (el.offsetParent || el.parentElement)?.getBoundingClientRect();
+    const tops = document.body.classList.contains("bf-wide") && host ? [...document.querySelectorAll("#leaderBanners .lb-banner")].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.width > 0 && r.top + r.height / 2 < window.innerHeight * 0.45;
+    }) : [];
+    let from = Math.max(host?.left || 0, ...tops.filter((b) => !b.classList.contains("right")).map((b) => b.getBoundingClientRect().right));
+    let to = Math.min(host?.right || 0, ...tops.filter((b) => b.classList.contains("right")).map((b) => b.getBoundingClientRect().left));
+    const clock = document.getElementById("stTimer"), c = clock && !clock.hidden && clock.classList.contains("beside") ? clock.getBoundingClientRect() : null;
+    if (c && c.width && c.top < 80) { if (clock.classList.contains("right")) to = Math.min(to, c.left); else from = Math.max(from, c.right); }
+    const fits = tops.length > 0 && to - from > 240;
+    el.style.left = fits ? `${Math.round((from + to) / 2 - host.left)}px` : "";
+    el.style.width = fits ? "max-content" : "";
+    el.style.maxWidth = fits ? `${Math.round(to - from - 16)}px` : "";
+  }
+
   function update() {
     if (window.CORN_TRIAL_RUN) return;
     const a = aiming();
@@ -76,6 +96,7 @@
     if (!a) return;
     const hint = lastMessage && !/selected\.$/.test(lastMessage) ? lastMessage.replace(/^[^:]*:\s*/, "") : "Click a highlighted target.";
     el.querySelector(".aim-text").innerHTML = `<b>${escape(a.unit.name)} — ${escape(a.name)}</b> <span>${escape(a.tiles ? hint : "No legal target. Cancel to go back.")}</span>`;
+    place(el);
     const svg = document.getElementById("boardSvg");
     svg?.querySelectorAll("polygon.hex.aim-actor-v153").forEach((p) => p.classList.remove("aim-actor-v153"));
     svg?.querySelectorAll("polygon.hex.selected").forEach((p) => p.classList.add("aim-actor-v153"));
