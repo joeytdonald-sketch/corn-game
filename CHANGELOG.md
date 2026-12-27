@@ -12,7 +12,7 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## v0.198.0 (built, not deployed)
+## v0.198.0
 
 Dragons under the Dwarf halls: the first 8 cards (4 Dragons, 2 Dwarves, 2 Spells). The proposal is `docs/dwarves_dragons_first8.md`.
 
@@ -27,7 +27,7 @@ Dragons under the Dwarf halls: the first 8 cards (4 Dragons, 2 Dwarves, 2 Spells
 - The Strategist knows a sleeping Unit is no threat yet, counts the turns until it wakes, uses Breath, and spends Plate on waking a Dragon.
 - 6 new rules tests and 1 new bot test.
 
-## v0.197.0 (built, not deployed)
+## v0.197.0
 
 The other two Dwarf Leaders, both the user's designs. How each line was read is in `docs/dwarves_design.md`.
 
@@ -45,7 +45,7 @@ The other two Dwarf Leaders, both the user's designs. How each line was read is 
 - Clicking a Leader in the deck preview shows Attack, Health and AP.
 - The Dwarf Unit Oathkeeper is now **Oathsworn Widow** (a Humanum Unit already had the name).
 
-## v0.196.0 (built, not deployed)
+## v0.196.0
 
 A seventh faction begins: the Dwarves, with their first Leader. Design by the user; how each line was read is in `docs/dwarves_design.md`.
 
@@ -59,7 +59,7 @@ A seventh faction begins: the Dwarves, with their first Leader. Design by the us
 - The Strategist knows that Plate wears off and that a wall or Armoury is worth less than a fighter (it was spending over 7 Constructs a game on Armouries).
 - Tests: 8 new Dwarf tests; the attack-forecast test now counts Health a Hydra regrows in the middle of a fight.
 
-## v0.195.0 (built, not deployed)
+## v0.195.0
 
 Approved 27 December: the new cards and their art, Sehkara's rework, the Strategist as the standard opponent, and six Leader changes.
 
