@@ -43,9 +43,21 @@ Two limits were added: no Unit holds more than 6 Plate, and an Armoury can't be 
 - **Reckoning**: Units that hit harder at whoever has killed one of yours, and Settle the Score, which finishes them.
 - **Hold**: walls, tunnels and Wells. Stonewalk Units go over Mountains, which is where Magda wants them.
 
-### Not in yet
+### Where they can be played
 
-Dwarves can be played in Versus Bot, local and online matches and the deckbuilder. They are not in Harvest Run or the card packs: 46 cards is still few to draft from.
+Everywhere since v0.199.0: Versus Bot, local and online matches, the deckbuilder, Harvest Run and the card packs.
+
+In Harvest Run:
+
+- **Patron:** the Grandmother of Mountains. **Quest:** settle 2 scores in an act (destroy an enemy that has destroyed one of your Units).
+- **Faction Enchant:** Hearthforged, +2 Plate.
+- **Story:** the scythes the harvest country never paid for come home by themselves; the corn has been copying Dwarf tunnels; a Dwarf door with
+  its bolts on the outside stands under the storm. The Dwarves never gave the Harvest Mother a Mask: they made the pins that hold the six on,
+  and charged for them. So there are still six Masks, and "Wearer of All Masks" still asks for the six factions that gave one.
+- **Boss Saga:** Every Hammer at Once for Motsognir and Skidbladnir, Bring Down the Mountain for Magda.
+- **Skidbladnir:** the Oaths of Might, the Road and Reach go to whoever wears him. The Ash Tyrant's cage takes him off his wearer.
+  His fifteenth Legend Token brings the boss down, so its ending plays.
+- **As enemies:** Dragons in a warband sleep as usual, an Elite's Champion never does, and no Dragon is picked as the quarry of a Hunt.
 
 ## Magda and Skidbladnir (v0.197)
 

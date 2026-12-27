@@ -92,6 +92,11 @@
     #titleScreen .ts-factions button[aria-pressed="true"], #titleScreen .ts-factions button:hover {
       box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.45), 0 0 0 2px var(--m2), 0 0 0 4px var(--m3), 0 0 20px var(--m2) !important; }
     #titleScreen .ts-factions button .cg-emb { width: 64%; height: 64%; }
+    /* v0.199: seven factions: on a phone the row has to shrink, or the first and last run off the screen. */
+    @media (max-width: 460px) {
+      #titleScreen .ts-factions { gap: min(6px, 1.6vw) !important; }
+      #titleScreen .ts-factions button { width: min(42px, 11.4vw) !important; height: min(42px, 11.4vw) !important; }
+    }
     #titleScreen .ts-mode { border: 0 !important; box-shadow: 0 0 0 3px #8c8f94, 0 0 0 5px #3c3e42, 0 0 0 6px #c9a13b, 0 10px 22px rgba(0,0,0,.6) !important; }
     #titleScreen .ts-mode:hover, #titleScreen .ts-mode:focus-visible { box-shadow: 0 0 0 3px #a9adb3, 0 0 0 5px #3c3e42, 0 0 0 6px #f2c94c, 0 12px 30px rgba(0,0,0,.7), 0 0 24px color-mix(in srgb, var(--tf, #f2c94c) 40%, transparent) !important; }
 

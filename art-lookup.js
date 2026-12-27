@@ -36,6 +36,7 @@
     const path = clean(src);
     if (path.startsWith("assets/thumbnails/")) return !thumbs.has(path);
     if (path.startsWith("assets/cards/")) return !renders.has(path);
+    if (path.startsWith("assets/runtime_previews/")) return true; // a folder from before v0.130, never shipped
     if (files.art && path.startsWith("assets/art/") && !path.startsWith("assets/art/leaders/portraits/")) return !paintings().has(path);
     return false;
   }
@@ -56,9 +57,24 @@
   guard("v072ThumbSrc", idFrom);
   guard("v073ThumbForCard", idFrom);
   guard("v070FullCardRenderSrc", idFrom);
+  guard("v072FullCardSrc", idFrom);
   guard("v050CardImageSrc", idFrom);
   // Board tokens: a Unit whose painting isn't saved yet shows its placeholder.
   guard("v067ArtPathForUnit", idFrom);
+
+  // v0.199: the card previews try a list of pictures in turn. Drop the ones known to be missing, so the
+  // browser doesn't ask for assets/cards/<folder>/<id>.png and get a 404 before it reaches the painting.
+  for (const name of ["v091FullCardCandidates", "v092CardCandidates", "v097CardCandidates", "v100PreviewCandidates", "v101PreviewCandidates", "v103PreviewCandidates"]) {
+    const previous = window[name];
+    if (typeof previous !== "function") continue;
+    window[name] = function (info) {
+      const list = previous.apply(this, arguments);
+      const real = list.filter((src) => !missing(src));
+      if (real.length || !list.length) return real;
+      const art = painting(idFrom(arguments), info?.card);
+      return art ? [art] : list;
+    };
+  }
 
   // Cards were given render and thumbnail paths when the game loaded.
   function fixCard(id, card) {

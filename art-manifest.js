@@ -923,6 +923,7 @@ window.CORN_ART_FILES = {
     "assets/thumbnails/harvest/hr_shrine.png",
     "assets/thumbnails/harvest/hr_standard_daemons.png",
     "assets/thumbnails/harvest/hr_standard_duneborn.png",
+    "assets/thumbnails/harvest/hr_standard_dwarves.png",
     "assets/thumbnails/harvest/hr_standard_elphin.png",
     "assets/thumbnails/harvest/hr_standard_humanum.png",
     "assets/thumbnails/harvest/hr_standard_nereids.png",
@@ -1657,6 +1658,7 @@ window.CORN_ART_FILES = {
     "assets/art/harvest/hr_shrine.png",
     "assets/art/harvest/hr_standard_daemons.png",
     "assets/art/harvest/hr_standard_duneborn.png",
+    "assets/art/harvest/hr_standard_dwarves.png",
     "assets/art/harvest/hr_standard_elphin.png",
     "assets/art/harvest/hr_standard_humanum.png",
     "assets/art/harvest/hr_standard_nereids.png",
@@ -1962,5 +1964,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "0fabc26df5"
+  "thumbTag": "aed11598bf"
 };

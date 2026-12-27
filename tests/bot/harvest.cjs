@@ -1,11 +1,12 @@
 // Harvest Run fights in Node. The same player bot against each enemy bot level, on the same fights.
 //   node tests/bot/harvest.cjs <results.jsonl> <fights> <first> <enemy levels, comma separated> [player level] [thinking]
+// LEADERS=dwarf_magda,... plays only those Leaders; ENEMY=Dwarves fights only that faction.
 // Levels like normal or normal+goals (knows what the fight is about). Counts as one sim worker.
 "use strict";
 const fs = require("fs");
 const { game, load } = require("./scene.cjs");
 const [out, N, first, levels, me, think] = [process.argv[2], Number(process.argv[3] || 8), Number(process.argv[4] || 0), (process.argv[5] || "normal").split(","), process.argv[6] || "strategist", Number(process.argv[7] || 0.3)];
-const L = ["humanum_darius", "nereid_leader", "elphin_nyxa", "daemon_karzul", "sylph_zephyra", "dune_yusef", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "daemon_malgrith", "sylph_voltaris", "dune_sehkara"];
+const L = process.env.LEADERS ? process.env.LEADERS.split(",") : ["humanum_darius", "nereid_leader", "elphin_nyxa", "daemon_karzul", "sylph_zephyra", "dune_yusef", "humanum_seraphine", "nereid_ondine", "elphin_oakheart", "daemon_malgrith", "sylph_voltaris", "dune_sehkara"];
 const FAC = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
 const GOALS = ["rout", "heartland", "seize", "hunt", "escort", "breach", "elite", "boss"];
 const g = game({ fast: true });
@@ -15,9 +16,9 @@ g.run(`render = renderBoard = renderHand = function () {}; CornPlanner.trialsPer
 const have = new Set((fs.existsSync(out) ? fs.readFileSync(out, "utf8").split("\n").filter(Boolean).map(JSON.parse) : []).map((x) => x.n + x.level));
 for (let n = first; n < first + N; n++) for (const level of levels) {
   if (have.has(n + level)) continue;
-  const goal = GOALS[n % 8], leader = L[(n + Math.floor(n / 8)) % 12], act = 1 + (Math.floor(n / 8) % 2);
-  const mine = { h: 0, n: 1, e: 2, d: 3, s: 4 }[leader[0]], fac = leader.startsWith("dune") ? 5 : mine, enemy = FAC[(fac + 1 + (Math.floor(n / 8) + n) % 5) % 6];
-  g.ctx.Q = { goal, leader, fac: FAC[fac], enemy, act, level: plain(level), goals: (process.env.BLIND ? "" : "P1") + (level.includes("+goals") ? "P2" : "") || false, me, n, think };
+  const goal = GOALS[n % 8], leader = L[(n + Math.floor(n / 8)) % L.length], act = 1 + (Math.floor(n / 8) % 2);
+  const mine = { h: 0, n: 1, e: 2, d: 3, s: 4 }[leader[0]], fac = leader.startsWith("dune") ? 5 : mine, own = leader.startsWith("dwarf") ? "Dwarves" : FAC[fac], enemy = process.env.ENEMY || FAC[own === "Dwarves" ? (Math.floor(n / 8) + n) % 6 : (fac + 1 + (Math.floor(n / 8) + n) % 5) % 6];
+  g.ctx.Q = { goal, leader, fac: own, enemy, act, level: plain(level), goals: (process.env.BLIND ? "" : "P1") + (level.includes("+goals") ? "P2" : "") || false, me, n, think };
   let r;
   try {
     r = g.json(`

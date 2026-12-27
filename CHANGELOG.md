@@ -12,6 +12,26 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.199.0
+
+The Dwarves join Harvest Run and the card packs.
+
+- **Harvest Run:** all three Dwarf Leaders can start a run, and Dwarf warbands can stand in your way. New: the Grandmother of Mountains
+  (patron), her quest (settle 2 scores in an act), the Hearthforged Enchant (+2 Plate), four story pictures with their texts, a War Standard,
+  and what the Harvest Mother has to say about Dwarves.
+- **Skidbladnir in a run:** the Oaths of Might, the Road and Reach go to whoever wears him. The Ash Tyrant's Fire Cage takes him off his
+  wearer. The fifteenth Legend Token brings a boss down with it, so the boss's ending plays.
+- **Dwarf enemies:** a warband's deck leaves out cards that need a Leader to target (Duneborn too). Sleeping Dragons don't march, an Elite's
+  Champion is always awake, and a Dragon is never the quarry of a Hunt.
+- "Wearer of All Masks" asks for the six factions that gave the Harvest Mother a Mask, as before.
+- The Leaders' own four cards that target a Leader (and Sehkara's one) can now be drafted, offered as rewards and found in packs.
+- Today's daily run and older run codes give different enemies than before, since there are now seven factions. A run you have already started
+  keeps its map.
+- **Card packs:** all 54 Dwarf cards, with their own tab in the collection and their own turn in the daily quest.
+- **Fixed:** the card preview asked for pictures in an old folder before finding the right one, for the Dwarves and every other newer card.
+- **Fixed:** on a phone, the seven faction badges on the title screen ran off both edges.
+- 9 new rules tests.
+
 ## v0.198.0
 
 Dragons under the Dwarf halls: the first 8 cards (4 Dragons, 2 Dwarves, 2 Spells). The proposal is `docs/dwarves_dragons_first8.md`.

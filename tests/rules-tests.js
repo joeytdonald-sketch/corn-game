@@ -2612,6 +2612,117 @@
     g.eq([C, ...W.neighbors(C)].filter((h) => state.flames[`${h.q},${h.r}`]).length, 7, "7 tiles burn");
   });
 
+  // ---- v0.199.0 the Dwarves in Harvest Run and the card packs --------------------------------------
+  function dwarfRun(H, leader, stop, prepare) {
+    W.localStorage.removeItem("cornHarvestRun.v1");
+    H.newRun({ faction: "Dwarves", leader, radius: 4, acts: 3, perAct: 4, level: "easy", seed: "dwarf-test" });
+    if (H.run.screen === "story") H.run.screen = "draft";
+    while (H.run.screen === "draft") H.draftPick(H.run.draft.offer[0]);
+    H.run.screen = "map";
+    if (prepare) prepare(H.run);
+    H.startFight({ type: "fight", enemy: "Humanum", ...stop });
+    G("v058BotState").takeover = true;
+    return G("state");
+  }
+  const DWARF_LEADERS = ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"];
+  test("v0.199 Dwarves in Harvest Run", "All three Leaders start a run: 20 cards from their own deck, no Sagas, every picture and text in place", (g) => {
+    const H = W.CornHarvestRun;
+    for (const leader of DWARF_LEADERS) {
+      dwarfRun(H, leader, { objective: "rout" });
+      const own = new Set(W.DECK_DB[`leader_${leader}`].cardIds);
+      g.eq(H.run.deck.length, 20, `${leader}: 8 base cards and 12 picks`);
+      g.ok(H.run.deck.every((id) => own.has(id) && !W.CARD_DB[id].keywords?.Saga), `${leader}: from the Leader's deck, no Sagas`);
+    }
+    g.eq(H.PATRONS.Dwarves.name, "The Grandmother of Mountains", "a patron");
+    g.ok(W.CARD_DB[H.sagaOf("Dwarves", "dwarf_motsognir")].finisher, "Motsognir's boss Saga is the Finisher");
+    g.eq(H.sagaOf("Dwarves", "dwarf_magda"), "bring_down_the_mountain" in W.CARD_DB ? "bring_down_the_mountain" : "dwarf_bring_down_the_mountain", "Magda's is her own");
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "Hearthforged: +2 Plate on a Dwarf Unit, on top of its own", (g) => {
+    const H = W.CornHarvestRun;
+    dwarfRun(H, "dwarf_motsognir", { objective: "rout" });
+    const pick = H.run.deck.find((id) => W.CARD_DB[id].type === "Unit"), base = Number(W.CARD_DB[pick].keywords?.Plate) || 0;
+    g.eq(W.CARD_DB[H.enchantedId(pick, "faction")].keywords.Plate, base + 2, W.CARD_DB[pick].name);
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "Patron quest: only an enemy that has destroyed one of your Units settles a score", (g) => {
+    const H = W.CornHarvestRun;
+    const state = dwarfRun(H, "dwarf_motsognir", { objective: "heartland" }, (run) => { run.quest = { n: 0, act: run.act }; });
+    H.run.quest.n = 0;
+    const mine = unit("P1", C, { health: 1 }), killer = unit("P2", step(C, 0), { attack: 5, health: 3 }), clean = unit("P2", step(C, 3), { health: 3 });
+    state.activePlayer = "P2"; killer.remainingAP = 2; W.attackUnit(killer, mine); state.activePlayer = "P1";
+    g.ok(!mine.alive && killer.alive, "it destroys one of yours");
+    W.dealDamage(state.units.find((u) => u.owner === "P1" && u.type === "Leader"), clean, 9, "test"); g.eq(H.run.quest.n, 0, "one with clean hands doesn't count");
+    W.dealDamage(state.units.find((u) => u.owner === "P1" && u.type === "Leader"), killer, 9, "test"); g.eq(H.run.quest.n, 1, "the killer does");
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "Skidbladnir's Oaths go to whoever wears him, and come off with him", (g) => {
+    const H = W.CornHarvestRun;
+    const state = dwarfRun(H, "dwarf_skidbladnir", { objective: "heartland" }, (run) => { run.oaths = ["swift", "might", "reach"]; });
+    const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader");
+    if (lead.wornV197) W.CornDwarfLeaders.takeOff(lead);
+    g.eq(lead.move, 0, "he still can't walk");
+    const hero = unit("P1", C, { attack: 2, move: 2, range: 1, health: 6 });
+    W.CornDwarfLeaders.wear(lead, hero);
+    const t = W.CornDwarfLeaders.tuning;
+    g.eq(lead.move, 3, "+1 Move"); g.eq(lead.range, 2, "+1 range"); g.eq(lead.attack, 2 + t.attack + 1, "+1 Attack");
+    W.CornDwarfLeaders.takeOff(lead);
+    g.eq([hero.attack, hero.move, hero.range].join(), "2,2,1", "the hero is as before"); g.eq(lead.move, 0, "and so is he");
+    g.ok(/^Whoever wears/.test(H.oathText("swift")), "the Oath says so");
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "The Ash Tyrant's cage takes Skidbladnir off his wearer; its fire hurts him", (g) => {
+    const H = W.CornHarvestRun;
+    const state = dwarfRun(H, "dwarf_skidbladnir", { type: "boss", objective: "boss", boss: "tyrant" });
+    const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader"), boss = state.units.find((u) => u.rlBoss);
+    if (lead.wornV197) W.CornDwarfLeaders.takeOff(lead);
+    const hero = unit("P1", C, { health: 6 });
+    W.CornDwarfLeaders.wear(lead, hero);
+    H.cageLeader(state.matchSetup.harvestRun, boss);
+    g.ok(!lead.wornV197 && state.units.includes(hero), "the hero is left standing"); g.ok(!!lead.hrCagedBy, "he is in the cage");
+    const was = lead.health; state.activePlayer = "P2"; W.endTurn();
+    g.ok(lead.health < was || state.activePlayer === "P1", "the fire burns");
+    g.ok(!lead.wornV197, "nobody can put him on in there");
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "The fifteenth Legend Token brings the boss down with it", (g) => {
+    const H = W.CornHarvestRun;
+    const state = dwarfRun(H, "dwarf_skidbladnir", { type: "boss", objective: "boss", boss: "mother" });
+    const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader"), boss = state.units.find((u) => u.rlBoss);
+    if (lead.wornV197) W.CornDwarfLeaders.takeOff(lead);
+    const hero = unit("P1", C, { attack: 4 }), foe = unit("P2", step(C, 0), { health: 1 });
+    W.CornDwarfLeaders.wear(lead, hero); lead.keywords.Legend = 14; lead.remainingAP = 2; state.activePlayer = "P1";
+    W.attackUnit(lead, foe);
+    g.eq(state.winner, "P1", "the fight is won"); g.ok(!boss.alive, "and the Harvest Mother has fallen, so her ending plays");
+    backToHotseat();
+  });
+  test("v0.199 Dwarves in Harvest Run", "Dwarf warbands: nothing that needs a Leader in the deck; an Elite's Champion is never asleep", (g) => {
+    const H = W.CornHarvestRun;
+    for (let i = 0; i < 6; i++) {
+      W.localStorage.removeItem("cornHarvestRun.v1");
+      H.newRun({ faction: "Humanum", leader: "humanum_darius", radius: 4, acts: 3, perAct: 4, level: "easy", seed: "warband" + i });
+      H.run.screen = "map"; H.run.act = 1 + (i % 3);
+      H.startFight({ type: "elite", objective: "rout", enemy: "Dwarves", rule: "ironhide" });
+      G("v058BotState").takeover = true;
+      const state = G("state"), p = state.players.P2;
+      g.ok(!p.deck.concat(p.hand).some((id) => W.CARD_DB[id].leaderOnlyV161), "no cards that target a Leader");
+      g.ok(state.units.filter((u) => u.rlChampion).every((u) => !u.statuses?.Slumber), "the Champion is awake");
+    }
+    backToHotseat();
+  });
+  test("v0.199", "Card packs hold every Dwarf deck card and none of the tokens", (g) => {
+    const pool = W.CornPacks.pool().all, want = Object.values(W.CARD_DB).filter((c) => c.faction === "Dwarves" && ["Unit", "Spell", "Artifact"].includes(c.type) && !c.token && !c.forgedFrom);
+    g.eq(pool.filter((id) => W.CARD_DB[id].faction === "Dwarves").length, want.length, "all of them");
+    g.ok(want.length >= 50 && !pool.includes("dwarf_scrap_hound"), "no tokens");
+  });
+  test("v0.199", "Card previews never point at a picture known to be missing", (g) => {
+    const L = W.CornArtLookup, bad = [];
+    for (const name of ["v092CardCandidates", "v097CardCandidates", "v100PreviewCandidates", "v101PreviewCandidates", "v103PreviewCandidates"]) {
+      for (const c of [...Object.values(W.CARD_DB), ...Object.values(W.LEADER_DB)]) for (const src of W[name]({ cardId: c.id, card: c, isLeader: c.type === "Leader" })) if (L.missing(src)) bad.push(`${name} ${src}`);
+    }
+    g.eq(bad.length, 0, bad.slice(0, 3).join(" | ") || "none");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

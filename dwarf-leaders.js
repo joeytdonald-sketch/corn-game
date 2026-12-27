@@ -277,9 +277,10 @@
     lead.name = `${unit.name} & ${lead.name.split(",")[0]}`; // the hero fights; the Leader is what he wears
     lead.pos = { ...unit.pos };
     lead.facing = unit.facing;
-    lead.attack = unit.attack + tuning.attack;
-    lead.move = unit.move;
-    lead.range = unit.range;
+    const gift = lead.wearGiftV199 || {}; // Harvest Run Oaths: what he passes on to whoever wears him
+    lead.attack = unit.attack + tuning.attack + (gift.attack || 0);
+    lead.move = unit.move + (gift.move || 0);
+    lead.range = unit.range + (gift.range || 0);
     lead.remainingAP = unit.remainingAP;
     lead.attacksMade = unit.attacksMade;
     lead.expended = unit.expended;
@@ -356,6 +357,8 @@
     if (legendOf(lead) < tuning.legend) return;
     const owner = lead.owner;
     log(`${called(lead)}'s legend is complete. ${owner} wins!`);
+    // v0.199: in a Harvest Run the last verse brings the boss down, so its ending plays as it should.
+    for (const u of state.units) if (u.alive && u.rlBoss && isFoe(u.owner, owner)) { u.health = 0; u.alive = false; log(`${u.name} falls to the last verse.`); }
     if (typeof msIsMulti === "function" && msIsMulti()) {
       for (const seat of seatsIn()) if (isFoe(seat, owner)) msEliminate(seat, "the legend is complete");
       msCheckLastStanding([]);
@@ -787,7 +790,7 @@
   document.head.appendChild(style);
 
   window.CornDwarfLeaders = {
-    version: "0.198.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
+    version: "0.199.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
     isTower, climbs, onPeak, settleGround, towerSpots, levelSpots, levelHits, raiseTower, level, buildBlocker, build,
     wear, takeOff, bless, wearBlocker, movedOn, wearerOf, reconcile, legendOf, addLegend
   };

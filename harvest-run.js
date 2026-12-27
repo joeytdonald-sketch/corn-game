@@ -15,10 +15,10 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.198.0";
+  const VERSION = "0.199.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
-  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
+  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
   const SIZES = { 3: "Small", 4: "Medium", 5: "Large" };
   const LEVELS = { easy: "Easy", normal: "Normal", hard: "Hard", brutal: "Brutal" };
   const DRAFT_PICKS = 12;
@@ -89,7 +89,7 @@
   // ---- card pools -----------------------------------------------------------------------
   const isSaga = (c) => !!(c && (c.finisher || c.finisherV160));
   function playable(c) {
-    return !!c && ["Unit", "Spell", "Artifact"].includes(c.type) && !c.token && !c.draftHidden && !c.forgedFrom && !c.leaderOnlyV161 && !isSaga(c);
+    return !!c && ["Unit", "Spell", "Artifact"].includes(c.type) && !c.token && !c.draftHidden && !c.forgedFrom && !isSaga(c);
   }
   function factionCards(faction) {
     return Object.values(CARD_DB).filter((c) => c.faction === faction && playable(c));
@@ -100,7 +100,12 @@
   }
   const costOf = (id) => Number(CARD_DB[id]?.cost) || 0;
   const copies = (deck, id) => deck.filter((x) => x === id).length;
-  const sagaOf = (faction) => Object.values(CARD_DB).find((c) => c.faction === faction && isSaga(c))?.id || null;
+  // The Saga a boss can offer: the faction's Finisher, or the Leader's own when their deck has only that one (Magda).
+  function sagaOf(faction, leaderId) {
+    const own = (DECK_DB[`leader_${leaderId}`]?.cardIds || []).map((id) => CARD_DB[id]).filter((c) => c?.keywords?.Saga);
+    if (own.length && !own.some(isSaga)) return own[0].id;
+    return Object.values(CARD_DB).find((c) => c.faction === faction && isSaga(c))?.id || null;
+  }
   // Offer `n` distinct cards from `ids` that the deck can still take.
   function offerFrom(ids, deck, n, rand) {
     return shuffle([...new Set(ids)].filter((id) => copies(deck, id) < MAX_COPIES), rand).slice(0, n);
@@ -116,7 +121,8 @@
     Elphin: { name: "Rootborn", text: "When it enters on Plains, Forest grows under it." },
     Humanum: { name: "Shieldbearer", text: "+1 Shield." },
     Sylphs: { name: "Windborne", text: "Gains Flying." },
-    Daemons: { name: "Bloodpact", text: "+1 Attack and +1 Health; your Leader takes 1 damage when it enters." }
+    Daemons: { name: "Bloodpact", text: "+1 Attack and +1 Health; your Leader takes 1 damage when it enters." },
+    Dwarves: { name: "Hearthforged", text: "+2 Plate." }
   };
   const ENCHANTS = {
     lighter: { name: "Lighter", text: "Costs 1 less Mana.", fits: (c) => (Number(c.cost) || 0) >= 1, bake: (c) => { c.cost = Math.max(0, (Number(c.cost) || 0) - 1); } },
@@ -135,6 +141,7 @@
         c.keywords = { ...(c.keywords || {}) };
         if (faction === "Humanum") c.keywords.Shield = (Number(c.keywords.Shield) || 0) + 1;
         if (faction === "Sylphs") c.keywords.Flying = 1;
+        if (faction === "Dwarves") c.keywords.Plate = (Number(c.keywords.Plate) || 0) + 2;
         if (faction === "Daemons") { c.attack = (Number(c.attack) || 0) + 1; c.health = (Number(c.health) || 0) + 1; }
       }
     }
@@ -174,7 +181,8 @@
     Elphin: { name: "The World Tree", art: "hr_patron_elphin", text: "Its roots hold up the world and its crown holds the stars. A single golden leaf drifts down, and every branch above you whispers at once." },
     Daemons: { name: "The Elder Daemon", art: "hr_patron_daemons", text: "The ground splits and the air turns to ash. The eldest of all daemons, first-born of the fire, leans out of the dark and smiles with too many teeth." },
     Sylphs: { name: "The True Seraph", art: "hr_patron_sylphs", text: "Six wings of white flame unfold across the sky. The True Seraph, whom every Sylph sings of and none has seen, turns its burning gaze on you." },
-    Duneborn: { name: "The Faceless Eroded One", art: "hr_patron_duneborn", text: "The dunes rise and become a shape: a giant of drifting sand with no face, worn smooth by ten thousand years of wind. It does not speak. You simply understand." }
+    Duneborn: { name: "The Faceless Eroded One", art: "hr_patron_duneborn", text: "The dunes rise and become a shape: a giant of drifting sand with no face, worn smooth by ten thousand years of wind. It does not speak. You simply understand." },
+    Dwarves: { name: "The Grandmother of Mountains", art: "hr_patron_dwarves", text: "The lamps go out one by one, and the rock clears its throat. A hillside turns over, and it has a face: snow for hair, a seam of gold in every wrinkle. \"You're late,\" says the Grandmother of Mountains. \"Eat something. Then go.\"" }
   };
 
   // ---- the road: travel encounters and the recurring cast (v0.189.3) -------------------------------
@@ -385,7 +393,8 @@
     Elphin: { text: "Win a fight with 3 of your Units standing in Forest.", goal: 3 },
     Daemons: { text: "Burn 3 enemy Units to death with fire this act.", goal: 3, act: true },
     Sylphs: { text: "Make 4 kills with Flying Units this act.", goal: 4, act: true },
-    Duneborn: { text: "Turn 8 tiles to Sand in one fight, and win it.", goal: 8 }
+    Duneborn: { text: "Turn 8 tiles to Sand in one fight, and win it.", goal: 8 },
+    Dwarves: { text: "Settle 2 scores this act: destroy an enemy that has destroyed one of your Units.", goal: 2, act: true }
   };
   // What completing the quest does for each blessing.
   const FAVOURS = {
@@ -414,9 +423,9 @@
     plenty: { name: "Oath of Plenty", text: "Start every fight with 1 extra Mana (maximum and current)." },
     vanguard: { name: "Oath of the Vanguard", text: "Your first Unit each fight enters with +1 Health." },
     mending: { name: "Oath of Mending", text: "Heal 2 after every fight you win." },
-    reach: { name: "Oath of Reach", text: "Your Leader's attack range is 1 more." },
-    swift: { name: "Oath of the Road", text: "Your Leader has +1 Move." },
-    might: { name: "Oath of Might", text: "Your Leader has +1 Attack." },
+    reach: { name: "Oath of Reach", text: "Your Leader's attack range is 1 more.", worn: "Whoever wears your Leader has 1 more attack range." },
+    swift: { name: "Oath of the Road", text: "Your Leader has +1 Move.", worn: "Whoever wears your Leader has +1 Move." },
+    might: { name: "Oath of Might", text: "Your Leader has +1 Attack.", worn: "Whoever wears your Leader has +1 Attack." },
     plunder: { name: "Oath of Plunder", text: "Earn half as many Kernels again from fights." },
     foresight: { name: "Oath of Foresight", text: "Draw 1 extra card at the start of every fight." },
     // v0.167 unlocks
@@ -445,6 +454,8 @@
   }
   const unlockedNow = () => UNLOCKS.filter((u) => u.need(profile)).map((u) => u.id);
   const hasOath = (key) => !!run?.oaths?.includes(key);
+  // Skidbladnir passes these Oaths on to whoever wears him (v0.199).
+  const oathText = (key) => (OATHS[key].worn && LEADER_DB[run?.leader]?.keywords?.HeroBlessing ? OATHS[key].worn : OATHS[key].text);
 
   // ---- bosses ---------------------------------------------------------------------------------
   const BOSSES = {
@@ -885,7 +896,7 @@
       if (blighted) { const strong = ids.filter((id) => costOf(id) >= (kind === "elite" ? 5 : 3)); if (strong.length >= 4) ids = strong; }
       offer = offerFrom(ids, run.deck, blighted ? 4 : 3, r);
       // A boss can offer your faction's Saga.
-      const saga = sagaOf(run.faction);
+      const saga = sagaOf(run.faction, run.leader);
       if (kind === "boss" && saga && !run.deck.includes(saga)) offer = [saga, ...offer.slice(0, 2)];
     }
     const kernels = ["fight", "elite", "boss"].includes(kind) ? Number(run.lastKernels) || 0 : 0;
@@ -1155,7 +1166,7 @@
   }
   function enemyDeck(faction, act, size, r) {
     const cap = 3 + act;
-    const cards = factionCards(faction).filter((c) => (Number(c.cost) || 0) <= cap && c.type !== "Artifact");
+    const cards = factionCards(faction).filter((c) => (Number(c.cost) || 0) <= cap && c.type !== "Artifact" && !c.leaderOnlyV161); // a warband has no Leader to target
     const units = shuffle(cards.filter((c) => c.type === "Unit"), r);
     const spells = shuffle(cards.filter((c) => c.type === "Spell"), r);
     const deck = [];
@@ -1296,6 +1307,12 @@
     return unit;
   }
   const spawnEnemy = (cardId, cells) => spawn(cardId, "P2", cells);
+  // v0.199: an Elite's Champion doesn't sleep through its own fight.
+  function wideAwake(u) {
+    if (!u?.statuses?.Slumber) return;
+    delete u.statuses.Slumber;
+    log(`${u.name} is already awake.`);
+  }
   function enemyUnitIds(faction, cap) {
     return factionCards(faction).filter((c) => c.type === "Unit" && (Number(c.cost) || 0) <= cap).map((c) => c.id);
   }
@@ -1334,8 +1351,10 @@
         me.maxHealth = side.maxHp;
         me.health = Math.max(1, Math.min(side.hp, side.maxHp));
         if (oath("reach")) me.range = (Number(me.range) || 1) + 1;
-        if (oath("swift")) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
+        if (oath("swift") && !me.keywords?.HeroBlessing) { me.move = (Number(me.move) || 2) + 1; me.remainingAP = me.move; }
         if (oath("might")) me.attack = (Number(me.attack) || 0) + 1;
+        // v0.199: Skidbladnir's numbers are his wearer's while he is worn, so these Oaths go to whoever wears him (dwarf-leaders.js).
+        if (me.keywords?.HeroBlessing) me.wearGiftV199 = { attack: oath("might") ? 1 : 0, move: oath("swift") ? 1 : 0, range: oath("reach") ? 1 : 0 };
         if (oath("bulwark")) me.keywords = { ...(me.keywords || {}), Armour: (Number(me.keywords?.Armour) || 0) + 1 };
       }
       const pl = state.players[side.seat];
@@ -1447,7 +1466,7 @@
     if (hr.kind === "elite") {
       const top = factionCards(hr.enemy).filter((c) => c.type === "Unit").sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
       const champion = spawnEnemy(pickOne(top, r).id, cells);
-      if (champion) { champion.maxHealth += 2; champion.health += 2; champion.name = `${champion.name} (Elite)`; champion.rlChampion = true; }
+      if (champion) { champion.maxHealth += 2; champion.health += 2; champion.name = `${champion.name} (Elite)`; champion.rlChampion = true; wideAwake(champion); }
       if (hr.rule === "swift") for (const u of enemyUnits()) swiftUp(u);
       if (ELITE_RULES[hr.rule]) { log(`Elite rule: ${ELITE_RULES[hr.rule].name}. ${ELITE_RULES[hr.rule].text}`); }
     }
@@ -1455,7 +1474,7 @@
       if ([Terrain.MOUNTAIN, Terrain.WATER].includes(terrainAt(CENTRE))) state.terrain[key(0, 0)] = Terrain.PLAINS;
     }
     if (hr.objective === "hunt") {
-      const pool = factionCards(hr.enemy).filter((c) => c.type === "Unit" && (Number(c.cost) || 0) <= 3 + hr.act).sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
+      const pool = factionCards(hr.enemy).filter((c) => c.type === "Unit" && !c.keywords?.Slumber && (Number(c.cost) || 0) <= 3 + hr.act).sort((a, b) => (Number(b.cost) || 0) - (Number(a.cost) || 0)).slice(0, 4);
       const quarry = spawnEnemy(pickOne(pool, r).id, cells);
       if (quarry) { quarry.rlQuarry = true; quarry.maxHealth += 3; quarry.health += 3; quarry.name = `${quarry.name} (Quarry)`; }
     }
@@ -1514,7 +1533,7 @@
     const order = enemyUnits().filter((u) => !u.rlTarget).sort((a, b) => distance(a.pos, CENTRE) - distance(b.pos, CENTRE));
     for (const u of order) {
       if (u.attacksMade > 0 || inHeart(u.pos) || !(Number(u.move) > 0)) continue;
-      if (u.statuses?.Root || u.statuses?.Stun || u.statuses?.Freeze) continue;
+      if (u.statuses?.Root || u.statuses?.Stun || u.statuses?.Freeze || u.statuses?.Slumber) continue;
       const here = distance(u.pos, CENTRE);
       const step = neighbors(u.pos).filter((h) => isMainBoard(h) && freeCell(h) && distance(h, CENTRE) < here)[0];
       if (step) { u.pos = { ...step }; moved++; }
@@ -1880,6 +1899,10 @@
     const spots = neighbors(boss.pos).filter((h) => freeCell(h) || (h.q === leader.pos.q && h.r === leader.pos.r)).sort((a, b) => a.r - b.r);
     const cell = spots[0];
     if (!cell) return;
+    if (leader.wornV197) { // v0.199: Skidbladnir is torn off his wearer; the hero stays where he stood
+      const hero = window.CornDwarfLeaders.takeOff(leader);
+      log(`${boss.name} tears ${leader.name} from ${hero.name}'s back.`);
+    }
     leader.pos = { q: cell.q, r: cell.r };
     const around = neighbors(cell).filter(freeCell).sort((a, b) => distance(b, boss.pos) - distance(a, boss.pos));
     const cage = spawnEnemy("hr_fire_cage", around);
@@ -1988,6 +2011,7 @@
     const fire = /flame|fire|burn|ember|ignite|inferno|blaze|cinder|magma|ash/i.test(String(sourceText || "")) || /flame|fire|burn|ember|inferno|blaze|cinder|magma/i.test(String(sourceText?.name || ""));
     if (run.faction === "Daemons" && fire) run.quest.n += 1;
     if (run.faction === "Sylphs" && source && typeof source === "object" && source.owner === ME() && hasKeyword(source, "Flying")) run.quest.n += 1;
+    if (run.faction === "Dwarves" && target.slewV196?.[ME()]) run.quest.n += 1;
     if (run.quest.n >= q.goal && !run.quest.ready) { run.quest.ready = true; log(`Patron quest complete: ${q.text}`); try { setMessage(`${PATRONS[run.faction]?.name || "Your patron"} is pleased: quest complete.`); } catch {} }
   }
   // Called when you win a fight: returns the queue step for a Favour that needs a choice.
@@ -2534,7 +2558,7 @@
     { id: "daily", icon: "📅", name: "Daily Bread", text: "Win a daily run.", ok: (r, w) => w && r.daily },
     { id: "coop", icon: "🤝", name: "Side by Side", text: "Win a co-op run.", ok: (r, w) => w && r.coop },
     ...FACTIONS.map((f) => ({ id: `win_${f}`, icon: "👑", name: `Champion of the ${f}`, text: `Win a run as the ${f}.`, ok: (r, w) => w && factionOf(r) === f })),
-    { id: "allsix", icon: "✨", name: "Wearer of All Masks", text: "Win a run with every faction.", ok: () => FACTIONS.every((f) => profile.ach?.[`win_${f}`]) }
+    { id: "allsix", icon: "✨", name: "Wearer of All Masks", text: "Win a run with each of the six factions that gave her a Mask.", ok: () => MASKS.every((f) => profile.ach?.[`win_${f}`]) }
   ];
   function checkAch(won) {
     profile.ach = profile.ach || {};
@@ -3481,7 +3505,7 @@
     return `<div class="hr-bar"><span><b>${esc(L?.name || run.leader)}</b> · ${esc(run.faction)}</span>
       <span class="hr-hp">Health <b>${run.hp}/${run.maxHp}</b><i><i style="width:${Math.round(100 * run.hp / Math.max(1, run.maxHp))}%"></i></i></span><span>Kernels <b>${run.kernels}</b></span><span>Act <b>${run.act}/${run.acts}</b></span>
       <span>Deck <b>${run.deck.length}</b></span>${run.blessing && BLESSINGS[run.blessing] ? `<span title="${esc(BLESSINGS[run.blessing].text)}">Blessing <b>${esc(BLESSINGS[run.blessing].name)}</b>${run.favour ? ` +${run.favour}` : ""}</span>` : ""}${run.blessing && questNow() && ["map", "road", "reward", "camp", "event", "shop", "pick", "enchant", "oath"].includes(run.screen) ? `<span title="${esc(questNow().text)}">Quest <b>${questNow().done ? "done ✓" : questNow().act ? `${Math.min(questNow().n, questNow().goal)}/${questNow().goal}` : "open"}</b></span>` : ""}<span>Board ${SIZES[run.radius]}</span><span>${LEVELS[run.level]} bot${run.heat ? ` · Mask Heat ${run.heat}` : ""}</span>
-      <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(OATHS[k].text)}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
+      <span>Fights won <b>${run.stats.fights}</b></span>${run.oaths.length ? `<span>Oaths: ${run.oaths.map((k) => `<b title="${esc(oathText(k))}">${esc(OATHS[k].name)}</b>`).join(", ")}</span>` : ""}${mateChip()}</div>`;
   }
 
   // Setup screen state (not saved until the run starts).
@@ -3755,7 +3779,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
   function viewOath() {
     return `<div class="hr-wrap">${statusBar()}<div class="hr-panel"><h2>Swear an Oath</h2>
       <p>The boss is beaten. Your Leader swears an Oath that holds for the rest of the run.</p>
-      <div class="hr-opt">${run.oathOffer.map((k) => `<button type="button" data-hr-oath="${k}">${esc(OATHS[k].name)}<small>${esc(OATHS[k].text)}</small></button>`).join("")}</div></div></div>`;
+      <div class="hr-opt">${run.oathOffer.map((k) => `<button type="button" data-hr-oath="${k}">${esc(OATHS[k].name)}<small>${esc(oathText(k))}</small></button>`).join("")}</div></div></div>`;
   }
   function viewPatron() {
     const pt = PATRONS[run.faction] || PATRONS.Humanum;
@@ -3884,9 +3908,9 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
     2: { art: SCENE("hr_event_mill"), title: "The Deeper Fields", text: "The corn goes quiet for one night. Further in, the fields are older and stranger: mills turn with no wind, wells whisper, and the warbands march in step. The road splits more often here, and Elites guard the best of it." },
     3: { art: SCENE("hr_event_storm"), title: "The Last Field", text: "A storm sits over the heart of the harvest and never moves. Every faction's banners are here, torn and mixed together, as if one hand gathered them all. Spend your Kernels; there is nothing to save them for after this." }
   };
-  // v0.174: each faction starts its run with its own reason to ride out. All six threads lead to the
+  // v0.174: each faction starts its run with its own reason to ride out. All the threads lead to the
   // same place: whatever is wrong with the harvest has taken something from every faction (the
-  // Harvest Mother wears all six of their faces).
+  // Harvest Mother wears six of their faces; the Dwarves only made the pins).
   const FACTION_OPENINGS = {
     Humanum: { art: "hr_open_humanum", title: "The Empty Wagons",
       text: (who) => `The Empire's granaries feed half the world, and every autumn the grain wagons roll home along the old road. This year they came back empty, or not at all. The cohort sent to find them returned marching in perfect step, with nothing under their helms but straw. ${who} gathers the shields and rides out to bring the harvest home.` },
@@ -3898,6 +3922,8 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
       text: (who) => `Every death feeds the pyre, and the pyre answers to its priests. This autumn the flames lean toward the fields, and the offerings burn for someone else. Something out in the corn is taking what was promised. ${who} goes to take it back.` },
     Sylphs: { art: "hr_open_sylphs", title: "The Dead Calm",
       text: (who) => `The wind has always come when the Sylphs call it. This autumn it stopped. Feathers fall straight down from the peaks, and far out over the harvest country a storm that should be theirs sits fixed in the sky, answering another voice. ${who} comes down from the peaks to find whose.` },
+    Dwarves: { art: "hr_open_dwarves", title: "The Scythes Come Home",
+      text: (who) => `Half the scythes in the harvest country were forged under the mountain, and half of those were never paid for. This autumn they came home by themselves. The gate wardens found them at dawn, hundreds of them, standing upright in the snow with nobody holding them, every blade turned toward the door. ${who} takes the ledger and goes to ask who sent them.` },
     Duneborn: { art: "hr_open_duneborn", title: "Corn in the Dunes",
       text: (who) => `The desert has never had a harvest. This year the dunes grew corn: neat rows of it, overnight, marching out of the sand toward the old caravan roads. The sand remembers every footprint, and these lead east, into the fields. ${who} turns the caravan to follow them.` }
   };
@@ -3940,6 +3966,13 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
         text: (who) => `The storm is the Sylphs' own, stolen and wound tight around the heart of the fields, and every gale that was taken is waiting inside it. ${who} flies straight into the eye.` },
       end: { art: "hr_end_sylphs", title: "The Wind Comes Home",
         text: (who) => `When the Harvest Mother falls, the storm comes apart and every stolen wind goes howling home to the peaks. Feathers lift again. Across the harvest country the corn bows all at once, in a wind that is finally free, and ${who} rides it home.` } },
+    Dwarves: {
+      mid: { art: "hr_act2_dwarves", title: "The Borrowed Tunnels",
+        text: (who) => `Under the deeper fields ${who} finds tunnels, and they are good tunnels: square corners, sound props, drains that drain. Only the props are corn stalks, thick as oaks, and it is the roots that are digging. Somebody has been taking lessons from the mountain, and the work gets better the further in it goes.` },
+      last: { art: "hr_act3_dwarves", title: "The Door in the Storm",
+        text: (who) => `Under the storm a stone door stands alone in the middle of a field, with no wall around it. The hinges are Dwarf work. So are the bolts, and all of them are on the outside. ${who} knows the maker's mark. Long ago somebody paid the Dwarves to keep something in.` },
+      end: { art: "hr_end_dwarves", title: "Paid in Full",
+        text: (who) => `When the Harvest Mother falls, the tunnels under the corn settle with a sigh and the fields lie level again. By morning the farmers are coming up the mountain road with what their grandfathers owed. ${who} draws one line under a very long column, and every scythe goes home sharpened.` } },
     Duneborn: {
       mid: { art: "hr_act2_duneborn", title: "Sand Under the Soil",
         text: (who) => `The tracks go deeper into the fields and stop in the middle of a row, as if whoever made them sank. ${who} digs, and finds sand under the soil: a desert buried under the harvest. The fields are drinking the dunes.` },
@@ -3966,7 +3999,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
         { art, video: window.CornLeaderVideo?.boss?.("mother") || "", portrait: true, title: "The Harvest Mother",
           text: `"So, ${who}. You followed the corn all the way to its root." The stalks lean toward her as she speaks, and the masks circling her head turn to look at you. "Every warband you broke on the road was mine. Every banner was one of my faces."` },
         { art, portrait: true, title: "\u201cYou will see every one\u201d",
-          text: `"The ${factionOf(run)} gave me one of these, in a hungry year, and were glad to." She lifts the first mask to her face, and the field goes silent. "Six faces, ${who}. You will meet them all before the end."`,
+          text: `${factionOf(run) === "Dwarves" ? `"The Dwarves never gave me a face. They made the pins that hold the others on, and they charged for them."` : `"The ${factionOf(run)} gave me one of these, in a hungry year, and were glad to."`} She lifts the first mask to her face, and the field goes silent. "Six faces, ${who}. You will meet them all before the end."`,
           tip: BOSS_TIPS.mother }
       ];
     }
@@ -3995,7 +4028,7 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
       { art: SCENE("hr_scene_merchant"), title: "Kernels and strangers", text: "Every win pays Kernels. The Merchant sells cards, Enchants and removals for them, and travellers on the road sometimes offer cards from other factions: a Trader, an Envoy, a Deserter, an exiled scholar." },
       bossSlide(bosses[0], `${run.acts === 1 ? "Waiting at the end" : "Waiting at the end of the first field"}: ${BOSSES[bosses[0]].name}`)
     ];
-    if (run.acts > 1) slides.push({ ...bossSlide("mother", "Beyond them all: the Harvest Mother"), text: "Whatever is wrong with the harvest began with her. She wears the faces of all six factions, and when she is wounded she wears them all at once." });
+    if (run.acts > 1) slides.push({ ...bossSlide("mother", "Beyond them all: the Harvest Mother"), text: "Whatever is wrong with the harvest began with her. She wears the faces of six factions, and when she is wounded she wears them all at once." });
     slides.push({ howTo: true, art: SCENE("hr_scene_title"), title: "How to play", items: [
       "<b>Draft</b> 12 cards from your Leader's deck, 1 of 3 at a time.",
       "<b>The map:</b> click a glowing stop. ⚔ Fight · ☠ Elite · 🔥 Camp · ? Event · ⚖ Merchant · ♛ Boss. The label under a fight is its objective. Every Elite bends one rule around its Champion (Iron Hide, Bodyguard, Rally and more), shown under the stop before you choose your road.",
@@ -4201,6 +4234,6 @@ ${esc(BLIGHT_TEXT)}` : ""}</title>
     draftPick, enterStop, claimReward, reachable, afterStop, startFight, startEnchant, applyEnchant, takeOath, pickCard, startPicking, buy, openShop,
     onCoopMessage, get lobby() { return lobby; },
     finishFight, fightCfg, factionCards, spawn, enchantedId, buildAct, bossOrder, endRun, scoreOf, dailyOpts, runCode, parseCode, REGIONS,
-    EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES
+    EVENTS, ENCHANTS, OATHS, BOSSES, OBJECTIVES, PATRONS, sagaOf, oathText, cageLeader
   };
 })();

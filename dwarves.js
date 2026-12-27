@@ -12,11 +12,11 @@
 //
 // Plate lives in unit.keywords.Plate, so chips, Silence, saves, replays and online matches handle it like any other ability.
 // Loads before duneborn.js, so a Lance that ignores Armour ignores Plate as well.
-// Not in Harvest Run or packs yet: one Leader and 31 cards are too few for either.
+// In Harvest Run and the card packs since v0.199.0.
 (function () {
   "use strict";
 
-  const VERSION = "0.198.0";
+  const VERSION = "0.199.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;

@@ -16,13 +16,13 @@
 //   (or in the collection) opens a big inspect view on click.
 (() => {
   "use strict";
-  const VERSION = "0.198.0";
+  const VERSION = "0.199.0";
   const KEY = "cornCollectionV1";
   const PACK_PRICE = 100, WIN_SEEDS = 25, WINS_PER_DAY = 4, QUEST_SEEDS = 50;
-  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
+  const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn", "Dwarves"];
   const TIERS = ["common", "renowned", "fabled", "legendary"];
   const TIER_NAME = { common: "Common", renowned: "Renowned", fabled: "Fabled", legendary: "Legendary" };
-  const FAC_COLOR = { Humanum: "#e7c76a", Nereids: "#5fd6e0", Elphin: "#8fe36a", Sylphs: "#a9c8ff", Daemons: "#ff6a3a", Duneborn: "#e8b864" };
+  const FAC_COLOR = { Humanum: "#e7c76a", Nereids: "#5fd6e0", Elphin: "#8fe36a", Sylphs: "#a9c8ff", Daemons: "#ff6a3a", Duneborn: "#e8b864", Dwarves: "#e0935a" };
   // Published odds (the plan: odds are shown to players).
   const ODDS = {
     foiled: { legendary: 0.015, fabled: 0.06, renowned: 0.2 },   // else Common; always foiled
@@ -46,13 +46,13 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(col)); } catch {} badge(); };
   const fresh = () => { if (col.day.key !== today()) { col.day = { key: today(), wins: 0, quest: false }; save(); } };
 
-  // ---- the card pool: every deck card of the six factions ------------------------------------
+  // ---- the card pool: every deck card of the seven factions ------------------------------------
   let poolCache = null;
   function pool() {
     if (poolCache) return poolCache;
     const db = window.CARD_DB || {};
     const all = Object.values(db).filter((c) => c && FACTIONS.includes(c.faction) && ["Unit", "Spell", "Artifact"].includes(c.type)
-      && !c.token && !c.summonOnly && !c.draftHidden && !c.harvestRun && !c.forgedFrom && !c.leaderOnlyV161);
+      && !c.token && !c.summonOnly && !c.draftHidden && !c.harvestRun && !c.forgedFrom);
     const byTier = { common: [], renowned: [], fabled: [], legendary: [] };
     for (const c of all) (byTier[tierOf(c.id)] || byTier.common).push(c.id);
     return (poolCache = { all: all.map((c) => c.id), byTier });
@@ -108,7 +108,7 @@
   }
 
   // ---- earning -----------------------------------------------------------------------------------
-  const QUESTS = FACTIONS.map((f) => ({ faction: f, text: `Win a match as ${["Nereids", "Sylphs", "Daemons", "Duneborn"].includes(f) ? "the " : ""}${f}` }));
+  const QUESTS = FACTIONS.map((f) => ({ faction: f, text: `Win a match as ${["Nereids", "Sylphs", "Daemons", "Duneborn", "Dwarves"].includes(f) ? "the " : ""}${f}` }));
   function quest() { const d = new Date(); const n = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); return QUESTS[n % QUESTS.length]; }
   // A win against the bot or online. Returns what it earned, for the Victory screen.
   function rewardWin(faction) {

@@ -106,7 +106,7 @@ run. A card carries at most one Enchant, shown as a gold mark on the card.
 | Swift | +1 Move (Units) |
 | Kindred | When you play it, draw a card if you control another Unit of your faction |
 | Rooted | Always starts in your opening hand |
-| Faction Enchant (Units) | Duneborn *Sandborn*: its tile turns to Sand as it enters. Nereids *Tideborn*: its tile floods. Elphin *Rootborn*: Plains under it becomes Forest. Humanum *Shieldbearer*: +1 Shield. Sylphs *Windborne*: Flying. Daemons *Bloodpact*: +1 Attack and +1 Health, your Leader takes 1 as it enters |
+| Faction Enchant (Units) | Duneborn *Sandborn*: its tile turns to Sand as it enters. Nereids *Tideborn*: its tile floods. Elphin *Rootborn*: Plains under it becomes Forest. Humanum *Shieldbearer*: +1 Shield. Sylphs *Windborne*: Flying. Daemons *Bloodpact*: +1 Attack and +1 Health, your Leader takes 1 as it enters. Dwarves *Hearthforged*: +2 Plate |
 
 In a fight an enchanted card is a copy with the Enchant baked in (marked ✦), so every rule
 treats it as the card it came from.
