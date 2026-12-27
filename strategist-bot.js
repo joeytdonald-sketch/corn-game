@@ -53,6 +53,8 @@
     finalists: 2,     // lines of each plan that are played on into your reply
     deepen: 0,        // with time left, up to this many more lines are played on into your reply as well
     turnCap: 0,       // a long turn thinks less about its later choices: once half of this many ms is spent it slows down, to a quarter each at this many (0: never)
+    slice: 16,        // in play it thinks for this many ms at a time and lets the page draw in between (0: all in one go)
+    early: 1,         // and starts on its next choice while the last one is still being shown
     look: 0.5,        // how much the position after your reply counts against the one before it
     replyTries: 6,    // attacks tried for each step of your reply
     replySteps: 5,    // and how many of them you get to make
@@ -178,7 +180,11 @@
   // ---- the clock ---------------------------------------------------------------------------------
   // The same clock as the Planner: milliseconds in play, a fixed number of trials in sims.
   let trials = 0;
-  const clock = () => (P.trialsPerMs > 0 ? trials / P.trialsPerMs : performance.now());
+  let away = 0; // ms spent between slices of thinking, which don't count
+  const clock = () => (P.trialsPerMs > 0 ? trials / P.trialsPerMs : performance.now() - away);
+  // The searches below are generators: they stop at every `yield`, so that thinking can be spread over many frames.
+  // drain() runs one to its end in one go.
+  function drain(steps) { for (;;) { const r = steps.next(); if (r.done) return r.value; } }
 
   // ---- the board as numbers -----------------------------------------------------------------------
 
@@ -1196,7 +1202,8 @@
   // A line of choices that wins this turn, or as the next one starts; [] if ending the turn now wins; or null. Reads and leaves `state` alone (it works on copies).
   // until: a time on the clock, or a function that says when to stop. cut tells whether it stopped before it had looked at everything.
   let cut = false;
-  function findKill(node, me, w, until) {
+  const findKill = (node, me, w, until) => drain(killSteps(node, me, w, until));
+  function* killSteps(node, me, w, until) {
     const hold = state;
     const late = typeof until === "function" ? until : () => clock() > until;
     cut = false;
@@ -1232,6 +1239,7 @@
               if (room < t.health) return;
               next.push({ node: after, line, rank: room - t.health - t.health * 0.6 });
             });
+            yield;
           }
           if (win) return win;
         }
@@ -1243,7 +1251,7 @@
   }
 
   // Ends my turn on a copy: can they kill my Leader? true / false.
-  function theyKill(node, me, w, until) {
+  function* theyKill(node, me, w, until) {
     const hold = state;
     cut = false;
     try {
@@ -1258,7 +1266,8 @@
       if (!isFoe(foe, me)) return false;
       const there = trim(state);
       clearUi();
-      return !!findKill(there, foe, w, until);
+      yield;
+      return !!(yield* killSteps(there, foe, w, until));
     } finally { state = hold; }
   }
 
@@ -1311,7 +1320,8 @@
   // Your likely reply, played on a copy, one step after another: at each step the attack or card that does most for
   // you, judged from your side. (replyCards 0: attacks only.) Then: how do I stand?
   let foreseen = null; // for tests: the match after the last reply it played out
-  function afterReply(node, me, w) {
+  const afterReply = (node, me, w) => drain(replySteps(node, me, w));
+  function* replySteps(node, me, w) {
     const hold = state;
     try {
       trials += 1;
@@ -1340,15 +1350,18 @@
           for (const c of hits) {
             const r = attempt(at, c, foe);
             if (r?.node) weighUp(r.node);
+            yield;
           }
           for (const c of cards) {
             const count = trials;
             tryOut(at, c, info, foe, null, () => trials - count >= 7, (choice, after) => weighUp(after));
+            yield;
           }
           // Moves too: a Unit that steps up beside my Leader has done nothing yet, and wins next turn. So does a Leader that gets away.
           if (tuning.ahead) for (const c of replyWalks(info, moved)) {
             const r = attempt(at, c, foe);
             if (r?.node) weighUp(r.node, c.uid);
+            yield;
           }
           if (!best) break;
           if (best.uid) moved.add(best.uid);
@@ -1396,61 +1409,115 @@
     return steps;
   }
 
-  function strategistPlan(cfg) {
-    const started = performance.now();
-    const queued = nextQueued();
-    if (queued) return { steps: queued, queued: true };
-    const me = state.activePlayer;
-    const w = weightsFor(cfg);
+  // One decision. begin() starts it, work() goes on with it until it is done or `stop` says it is time for a break.
+  function begin(cfg) {
+    const me = state.activePlayer, w = weightsFor(cfg), scale = P.budgetScale || 1, turn = turnId(), report = { seat: me, bot: LEVEL };
     trials = 0;
-    const scale = P.budgetScale || 1;
-    const report = { seat: me, bot: LEVEL };
-    const turn = turnId();
     if (spent.turn !== turn) spent = { turn, ms: 0 };
-    const cap = tuning.turnCap * scale * tuning.think, begun = clock();
+    const cap = tuning.turnCap * scale * tuning.think;
     const budget = (P.LEVELS[LEVEL].budgetMs || 600) * scale * tuning.think * (cap ? Math.max(0.25, Math.min(1, 2 - 2 * spent.ms / cap)) : 1);
-
-    const line = sandbox(() => quickly(() => {
-      board(true);
-      const root = rootCopy();
-      state = root;
-      if (!tuning.peek) for (const seat in state.players) guessHand(seat, seat === me); // from here on it only knows the guess
-      clearUi();
-      const mem = memory.get(me);
-      const chosen = mem && mem.match === matchId() && mem.turn === `${state.turnNumber}:${me}` ? mem : choosePlan(me);
-      // The plans compete once, for the first choice of the turn. The winner is kept for the rest of it.
-      const plans = chosen.settled ? [chosen.plan] : contenders(chosen);
-      Object.assign(report, { plan: chosen.plan, plans, mineClock: chosen.mineClock, foeClock: chosen.foeClock });
-
-      const by = clock() + budget * tuning.killShare, from = trials;
-      const kill = findKill(root, me, w, () => clock() > by && trials - from >= tuning.sureKill);
-      if (kill) { report.kill = true; return { choices: kill, kill: true, score: 1e6 }; } // no choices left: end the turn and it falls
-      const best = search(root, me, w, plans, budget * (1 + 0.25 * (plans.length - 1)), report, turn);
-      chosen.plan = report.plan;
-      chosen.settled = true;
-      return best;
+    return { turn, me, report, match: state, from: clock(), steps: thinking(me, w, budget, report, turn), node: null, left: 0, ms: 0, used: 0, done: false, line: null };
+  }
+  function work(job, stop) {
+    const now = performance.now();
+    if (job.left) away += now - job.left;
+    sandbox(() => quickly(() => {
+      if (job.node) { state = job.node; clearUi(); }
+      for (;;) {
+        const r = job.steps.next();
+        if (r.done) { job.done = true; job.line = r.value; job.used = clock() - job.from; job.trials = trials; return; }
+        if (stop && stop()) { job.node = state; return; }
+      }
     }));
+    job.left = performance.now();
+    job.ms += job.left - now;
+  }
+  function* thinking(me, w, budget, report, turn) {
+    board(true);
+    const root = rootCopy();
+    state = root;
+    if (!tuning.peek) for (const seat in state.players) guessHand(seat, seat === me); // from here on it only knows the guess
+    clearUi();
+    const mem = memory.get(me);
+    const chosen = mem && mem.match === matchId() && mem.turn === `${state.turnNumber}:${me}` ? mem : choosePlan(me);
+    // The plans compete once, for the first choice of the turn. The winner is kept for the rest of it.
+    const plans = chosen.settled ? [chosen.plan] : contenders(chosen);
+    Object.assign(report, { plan: chosen.plan, plans, mineClock: chosen.mineClock, foeClock: chosen.foeClock });
+    yield;
+    const by = clock() + budget * tuning.killShare, from = trials;
+    const kill = yield* killSteps(root, me, w, () => clock() > by && trials - from >= tuning.sureKill);
+    if (kill) { report.kill = true; return { choices: kill, kill: true, score: 1e6 }; } // no choices left: end the turn and it falls
+    const best = yield* search(root, me, w, plans, budget * (1 + 0.25 * (plans.length - 1)), report, turn);
+    chosen.plan = report.plan;
+    chosen.settled = true;
+    return best;
+  }
 
-    const ms = performance.now() - started;
-    spent.ms += clock() - begun;
+  function strategistPlan(cfg) {
+    const queued = nextQueued();
+    if (queued) { thought = null; return { steps: queued, queued: true }; }
+    const job = thought?.done && thought.key === keyOf(state) && thought.turn === turnId() ? thought : begin(cfg);
+    thought = null;
+    if (!job.done) work(job);
+    const { line, turn, ms } = job;
+    spent.ms += job.used;
     P.stats.decisions += 1;
-    P.stats.trials += trials;
+    P.stats.trials += job.trials;
     P.stats.ms += ms;
     P.stats.lastMs = Math.round(ms);
-    P.stats.lastTrials = trials;
-    P.lastPlan = { ...report, trials, ms: Math.round(ms) };
+    P.stats.lastTrials = job.trials;
+    P.lastPlan = { ...job.report, trials: job.trials, ms: Math.round(ms) };
 
     if (!line || !line.choices.length) { carried = null; return { end: true, ms }; }
     carried = { turn, line: line.choices.slice(1) };
     // A kill is played to the end; otherwise finish this walk or card, then think again.
-    queue = { turn, seat: me, parts: (line.kill ? line.choices : line.choices.slice(0, 1)).flatMap((c) => c.parts) };
+    queue = { turn, seat: job.me, parts: (line.kill ? line.choices : line.choices.slice(0, 1)).flatMap((c) => c.parts) };
     const steps = nextQueued();
     if (!steps) { queue = null; return { end: true, ms }; }
     return { steps, score: line.score, ms };
   }
 
+  // ---- thinking without holding up the page ------------------------------------------------------------
+  // In a match on this device the bot's step is called again and again: each call thinks for a few ms and hands the page back,
+  // and the one after the last of them makes the move. Sims, online rooms and hidden tabs (whose timers hardly run) think in one go.
+  let thought = null; // the decision being worked on
+  let actAt = 0;      // it may not move before this: the last move is still being shown
+  let straight = "";  // this turn it doesn't think in slices any more (Classic has taken over, or the match changed under it)
+  const sliced = () => tuning.slice > 0 && !(P.trialsPerMs > 0) && !document.hidden && !window.CORN_TRIAL_RUN && !window.CornOnline?.session?.active && !!state && !state.winner
+    && typeof v058IsBotTurn === "function" && v058IsBotTurn() && !v058BotState.paused && P.seatConfig(state.activePlayer).level === LEVEL && straight !== turnId();
+  const decided = () => !!queue && queue.turn === turnId() && queue.parts.length > 0; // the rest of a walk or a card
+  const again = (ms) => { clearTimeout(v058BotState.timer); v058BotState.timer = setTimeout(() => v058RunBotStep(), ms); };
+  const step = v058RunBotStep, schedule = v058MaybeScheduleBot;
+  v058RunBotStep = function () {
+    if (!sliced() || decided()) { thought = null; return step.apply(this, arguments); }
+    const turn = turnId();
+    if (thought && (thought.turn !== turn || thought.match !== state)) thought = null;
+    try {
+      if (!thought) { thought = begin(P.seatConfig(state.activePlayer)); thought.key = keyOf(state); }
+      if (!thought.done) {
+        const until = performance.now() + tuning.slice;
+        work(thought, () => performance.now() >= until);
+        if (!thought.done) return void again(0);
+      }
+    } catch { thought = null; straight = turn; return step.apply(this, arguments); } // thinks once more in one go; if that fails too, Classic takes over
+    const wait = actAt - performance.now();
+    if (wait > 1) return void again(wait);
+    if (thought.key !== keyOf(state)) { thought = null; straight = turn; } // something changed while it was thinking
+    const result = step.apply(this, arguments);
+    if (thought) { thought = null; straight = turn; } // nobody asked for it: Classic is playing this turn
+    return result;
+  };
+  v058MaybeScheduleBot = function () {
+    const had = v058BotState.timer, result = schedule.apply(this, arguments);
+    if (tuning.early && !had && v058BotState.timer && sliced() && !decided()) { // think while the last move is being shown
+      actAt = performance.now() + V058_PLAYTEST_BOT.delayMs;
+      again(Math.min(60, V058_PLAYTEST_BOT.delayMs));
+    }
+    return result;
+  };
+
   // One search for all plans: every position is scored for each of them, and each keeps its own best lines going.
-  function search(root, me, w, plans, budget, report, turn) {
+  function* search(root, me, w, plans, budget, report, turn) {
     let deadline = clock() + budget;
     const rate = (leaf) => {
       state = leaf.node;
@@ -1465,7 +1532,7 @@
     const endNow = rate({ node: root, choices: [], cost: 0, facts: {} });
     leaves.push(endNow);
     // In check: if you can kill my Leader as things stand, this turn decides the match, so it gets more thought.
-    const alarm = tuning.alarm > 1 && endNow.facts.health !== undefined && endNow.facts.danger >= endNow.facts.health * 0.8 && theyKill(root, me, w, clock() + budget * 0.3);
+    const alarm = tuning.alarm > 1 && endNow.facts.health !== undefined && endNow.facts.danger >= endNow.facts.health * 0.8 && (yield* theyKill(root, me, w, clock() + budget * 0.3));
     if (alarm) { endNow.dies = true; deadline += budget * (tuning.alarm - 1); report.alarm = true; }
     const seen = new Set([keyOf(root)]);
     const add = (from, choice, after, into) => {
@@ -1529,9 +1596,9 @@
           list = list.filter((c) => !done.has(c.open ? c.id + "*" + wide : c.id)); // a card is opened again for more targets
           const share = depth === 0 ? Math.max(1, (deadline - clock()) * 0.6) : Math.max(1, (deadline - clock()) / 2);
           const stopAt = Math.min(deadline, clock() + share);
-          list.forEach((c, i) => {
-            if (clock() > deadline) return;
-            if (depth > 0 && clock() > stopAt) return;
+          for (let i = 0; i < list.length; i++) {
+            const c = list[i];
+            if (clock() > deadline || (depth > 0 && clock() > stopAt)) break;
             const slot = depth === 0 ? clock() + Math.max(budget * 0.02, (stopAt - clock()) / (list.length - i) * 3) : stopAt;
             const count = trials;
             fresh += 1;
@@ -1540,7 +1607,8 @@
               const leaf = add(from, choice, after, next);
               if (depth === 0) { tried.add(choice.id); if (leaf) firsts.push(leaf); }
             }, c.open ? done : null);
-          });
+            yield;
+          }
         }
         if (depth === 0) {
           firsts.sort((a, b) => b.gain - a.gain);
@@ -1557,39 +1625,42 @@
     const replyLines = tuning.replyLines * (alarm ? 3 : 1);
     const replyBy = Math.max(clock(), deadline) + budget * tuning.replyShare * (alarm ? tuning.alarm : 1);
     let checked = 0;
-    const safe = (l) => {
+    const safe = function* (l) {
       if (l.dies !== undefined) return !l.dies;
       if (l.facts.health === undefined) return !(l.dies = false); // no Leader to lose (a Skirmish)
       checked += 1;
       const start = trials, sure = checked <= tuning.sureLines ? tuning.sureTrials : 0;
       const by = clock() + Math.max(1, (replyBy - clock()) / Math.max(1, Math.min(4, replyLines - checked + 1)));
-      l.dies = theyKill(l.node, me, w, () => clock() > by && trials - start >= sure);
+      l.dies = yield* theyKill(l.node, me, w, () => clock() > by && trials - start >= sure);
       l.unsure = cut;
       return !l.dies;
     };
     const more = () => checked < replyLines && (checked < tuning.sureLines || clock() <= replyBy);
     const lines = leaves.filter((l) => !l.lost);
     const finalists = [];
-    plans.forEach((p, i) => {
+    for (let i = 0; i < plans.length; i++) {
       let got = 0;
       for (const l of lines.slice().sort((a, b) => b.by[i] - a.by[i])) {
         if (got >= tuning.finalists || (l.dies === undefined && !more())) break;
         if (l !== endNow && l.by[i] <= endNow.by[i] + 0.25 && !endNow.dies) { if (got) break; continue; } // no better than ending the turn now
-        if (!safe(l)) continue;
+        if (!(yield* safe(l))) continue;
         got += 1;
         if (!finalists.some((x) => x.l === l)) finalists.push({ l, i });
       }
-    });
+    }
     // Nothing safe among the best: look at the lines with the least damage in reach before giving up.
     if (!finalists.length) {
       const spare = (l) => (l.facts.danger ?? 0) - (l.facts.health ?? 99);
       const calm = lines.filter((l) => !l.dies).sort((a, b) => spare(a) - spare(b) || b.by[0] - a.by[0]);
       checked = 0;
-      const l = calm.slice(0, tuning.sureLines * (alarm ? 4 : 1)).find(safe) || calm.find((x) => x.dies === undefined) || lines[0] || endNow;
+      let found = null;
+      for (const c of calm.slice(0, tuning.sureLines * (alarm ? 4 : 1))) if (yield* safe(c)) { found = c; break; }
+      const l = found || calm.find((x) => x.dies === undefined) || lines[0] || endNow;
       finalists.push({ l, i: 0 });
     }
     if (finalists.length > 1) {
-      const after = finalists.map((x) => (tuning.look > 0 ? afterReply(x.l.node, me, w) : null));
+      const after = [];
+      for (const x of finalists) after.push(tuning.look > 0 ? yield* replySteps(x.l.node, me, w) : null);
       // What looks best before your reply isn't always best after it. While there is time: the next best lines, and in
       // between the best one that starts in a way none of these does.
       if (tuning.deepen && tuning.look > 0 && !after.includes(null)) {
@@ -1599,8 +1670,8 @@
           const l = order[i].find(fits);
           if (!l) continue;
           used.add(l);
-          if (l.dies === undefined) { checked = 0; if (!safe(l)) continue; }
-          const v = afterReply(l.node, me, w);
+          if (l.dies === undefined) { checked = 0; if (!(yield* safe(l))) continue; }
+          const v = yield* replySteps(l.node, me, w);
           if (v === null) continue;
           begun.add(l.choices[0]?.id);
           finalists.push({ l, i }); after.push(v); report.deepened = (report.deepened || 0) + 1;
@@ -1631,10 +1702,10 @@
   window.CornStrategist = {
     LEVEL, PLANS, tuning, memory,
     plan: strategistPlan,
-    reset() { queue = null; carried = null; spent = { turn: "", ms: 0 }; memory.clear(); },
+    reset() { queue = null; carried = null; thought = null; straight = ""; actAt = 0; spent = { turn: "", ms: 0 }; memory.clear(); },
     // For tests: each reads a copy of the match and changes nothing.
     evaluate: (seat, planName = "siege", facts) => sandbox(() => { board(true); state = rootCopy(); return evaluate(seat, weightsFor({ personality: "tactician" }), PLANS[planName], facts); }),
-    findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : performance.now() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),
+    findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : clock() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),
     choices: (seat, focus) => sandbox(() => { board(true); state = rootCopy(); const n = state; const info = choices(n, seat, weightsFor({ personality: "tactician" }), focus); return info.list.map((c) => ({ id: c.id, works: !!attempt(n, c, seat)?.node })); }),
     afterReply: (seat) => sandbox(() => { board(true); state = rootCopy(); return afterReply(state, seat, weightsFor({ personality: "tactician" })); }),
     // The match it expects after your turn, if `seat` ended its turn now: the Health of every Unit still alive.

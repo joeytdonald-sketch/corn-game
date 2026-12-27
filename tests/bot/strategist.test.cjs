@@ -261,7 +261,7 @@ for (const name of FIXTURES) test(`it plays a whole real turn without errors (${
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;
     const real = endTurn; endTurn = function () { if (!window.CORN_TRIAL_RUN) end = end || { mana: state.players.P2.manaCurrent, hand: state.players.P2.hand.length }; return real.apply(this, arguments); };
-    let n; try { n = T.turn(); } finally { endTurn = real; }
+    let n; try { n = T.turn(20000); } finally { endTurn = real; } // in play one step is many slices of thinking
     return { n, m, h, end, ms: Math.round(performance.now() - t0), fallbacks: CornPlanner.stats.fallbacks - f, errors: state.fullLog.filter((l) => /planner error|could not/.test(l)), over: state.activePlayer !== "P2" || !!state.winner }`);
   assert.deepEqual([r.fallbacks, r.errors, r.over], [0, [], true], JSON.stringify(r));
   console.log(`  ${name}: ${r.n} steps, ${r.ms} ms, Mana ${r.m} -> ${r.end?.mana}, hand ${r.h} -> ${r.end?.hand}`);
@@ -307,4 +307,19 @@ test("turnCap: long turns take less thought, short ones the same, and every turn
     for (let k = 0; k < 6 && !state.winner; k++) { const root = JSON.stringify(state), on = play(2000, root), big = play(1e9, root), off = play(0, root); if (big === off) out.same++; if (off > 400) { out.long++; out.off += off; out.on += on; } }
     t.turnCap = keep; CornPlanner.trialsPerMs = was; return out`);
   assert.ok(r.ended, JSON.stringify(r)); assert.equal(r.same, 6, JSON.stringify(r)); assert.ok(r.long > 0 && r.on < r.off * 0.85, JSON.stringify(r));
+});
+
+test("slices: in play it thinks a little at a time, the match and the page are untouched in between, and a changed match is noticed", () => {
+  const r = g.json(`const t = CornStrategist.tuning, was = CornPlanner.trialsPerMs, keep = t.slice, out = { slices: 0, touched: 0, swapped: 0, longest: 0 };
+    T.start("humanum_darius", "daemon_karzul", "slices"); T.bots("strategist"); CornPlanner.trialsPerMs = 0.1; let n = 0; while (state.turnNumber < 5 && !state.winner && n++ < 600) v058RunBotStep();
+    CornPlanner.trialsPerMs = 0; t.slice = 5; clearSel(); CornStrategist.reset(); const real = { render, unitAt, allCells, v058MaybeScheduleBot }, match = state, before = JSON.stringify(state), d = CornPlanner.stats.decisions;
+    while (CornPlanner.stats.decisions === d && out.slices < 5000) { const t0 = performance.now(); v058RunBotStep(); if (CornPlanner.stats.decisions !== d) break; out.slices++; out.longest = Math.max(out.longest, performance.now() - t0);
+      if (state !== match || JSON.stringify(state) !== before) out.touched++; if (render !== real.render || unitAt !== real.unitAt || allCells !== real.allCells || v058MaybeScheduleBot !== real.v058MaybeScheduleBot || window.CORN_TRIAL_RUN) out.swapped++; }
+    out.moved = JSON.stringify(state) !== before; const turn = state.turnNumber + state.activePlayer; out.finished = T.turn(20000) < 20000;
+    // The match changes while it thinks: it must not play what it had in mind for the old one, and still finish its turn.
+    clearSel(); CornStrategist.reset(); v058RunBotStep(); const mine = state.units.find((u) => u.alive && u.owner === state.activePlayer && u.type !== "Leader"); if (mine) mine.alive = false; const f = CornPlanner.stats.fallbacks;
+    out.after = T.turn(20000) < 20000; out.fallbacks = CornPlanner.stats.fallbacks - f; out.had = !!mine;
+    t.slice = keep; CornPlanner.trialsPerMs = was; return out`);
+  assert.ok(r.slices > 5, JSON.stringify(r)); assert.deepEqual([r.touched, r.swapped, r.moved, r.finished, r.had, r.after, r.fallbacks], [0, 0, true, true, true, true, 0], JSON.stringify(r));
+  console.log(`  ${r.slices} slices, the longest ${Math.round(r.longest)} ms`);
 });
