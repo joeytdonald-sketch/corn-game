@@ -1,6 +1,8 @@
 # Future Leaders and card packs for the factions we have
 
-27 December 2026. Proposals: nothing here is built, and names and numbers are first tries. The user's direction: Undead go into
+**Status, 27 December 2026: the user likes all seven. On hold: noted for later, not to be built until they say so.**
+
+Nothing here is built, and names and numbers are first tries. The user's direction: Undead go into
 Humanum as a necromancer Leader, Frost probably into the Nereids, Beasts perhaps into the Elphin; then "What ideas do you have
 for the other factions?"
 
@@ -180,7 +182,7 @@ and only once the dragon cards have been played for a while.
 
 ---
 
-## Questions for the user
+## Questions for when we pick this up
 
 1. **Which first?** Suggested: Cassia, then Nazir.
 2. **Over 90 cards?** Each pack takes its faction from about 90 to about 98. Suggested: let it grow; the packs are tied to one
