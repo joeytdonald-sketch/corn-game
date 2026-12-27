@@ -51,14 +51,12 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
 ## Deployment
 
 ### Muster (Darius) — `spawn-paths.js`
-- Legal: a Unit card on an empty tile at distance 1 from a living own Leader with Muster,
-  **only while that Leader is "fresh"**: `remainingAP >= move` **and** he has not attacked
-  this turn **and** is not expended.
-- Cost: playing through Muster sets the Leader's `remainingAP = 0`. It is not once per turn
-  by itself, but after one use he is no longer fresh, so effectively once.
+- Legal (v0.195): a Unit card on an empty tile at distance 1 from a living own Leader with Muster
+  who has `remainingAP >= 1`, is not expended and has mustered fewer than 2 times this turn.
+- Cost: 1 AP of the Leader. The count is kept on him (`musterTurn`, `musterCount`).
 - Not consumed if the tile was already legal by the normal zone rule.
-- Scenarios: (1) fresh Darius → tile next to him legal, after the play his AP is 0;
-  (2) Darius moved 1 step → tile next to him not legal; (3) Darius attacked → not legal;
+- Scenarios: (1) Darius with 2 AP → tile next to him legal, after the play his AP is 1, after a second 0;
+  (2) Darius moved 1 step → still legal while he has 1 AP; (3) 0 AP, or a third time in a turn → not legal;
   (4) tile in own zone and next to Darius → play does not spend his AP.
 
 ### Tidegate (Ondine) — `spawn-paths.js`
@@ -79,10 +77,10 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   Tailwind next to him → not legal; own Tailwind at distance 2 → not legal.
 
 ### Rootcall (Oakheart) — `roster-v0152.js`
-- Legal: a Unit card on an **empty Forest** tile at distance 1 from a living own Leader
+- Legal (v0.195): a Unit card on an **empty Forest** tile within 2 of a living own Leader
   with Rootcall. No cost, no per-turn limit.
 - Checked only if no earlier source (zone, Stormgate, …) already makes the tile legal.
-- Scenarios: Forest next to Oakheart legal; Plains next to him not; Forest at distance 2 not.
+- Scenarios: Forest at distance 1 or 2 from Oakheart legal; Plains next to him not; Forest at distance 3 not.
 
 ### Surfacing (card keyword, Pearl Diver) — `spawn-paths.js`
 - Legal: this card on an empty **Water or Flood** tile within **2** of any of your living
@@ -149,7 +147,7 @@ amount > 0** (even one that restores nothing because it is at full Health):
 - It gains **Shield** if it doesn't already have it.
 - **Overheal:** if the heal amount is greater than its missing Health, then after the normal
   heal it gains **+1 Attack, +1 max Health and +1 Health**. Once per turn per Unit
-  (`graceKey = turnKey()`).
+  (`graceKey = turnKey()`), and at most twice in the match (v0.195, `graceCount`).
 - Holyfire (below) triggers only on Health actually restored (> 0).
 
 ### Eclipse (Seraphine) — `playtest-v0151.js`

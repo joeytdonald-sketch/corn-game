@@ -123,7 +123,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Ability | Group | Rules (as the game plays it) | Factions | Cards | Leaders | Examples | X values | Audit | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Spellveil | Leader | Can't be targeted by enemy Spells; can still be attacked. Silence and Nullify get through. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
-| Tide-Sovereign | Leader | At the start of your turn, if this Leader is on Water or Flood, heal 1. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
+| Tide-Sovereign | Leader | At the start of your turn, if this Leader is on Water or Flood, heal 2. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
 | Call the Tide | Leader | Expend: Flood a non-Mountain tile within range 2. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 2 | OK |  |
 | Brimstone Throne | Leader | At the start of your turn, set a tile within 2 of this Leader aflame, preferring one with an enemy on it. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
 | Benediction | Leader | At the start of your turn, heal X to your two most damaged Units. | Humanum | 0 | Seraphine, High Priestess |  | 2 | OK |  |

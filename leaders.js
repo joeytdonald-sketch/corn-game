@@ -109,7 +109,7 @@
     ({ id, faction, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const NEW_LEADERS = [
     L("humanum_seraphine", "Humanum", "healing", "Seraphine, High Priestess", 2, 11, 2, 1, { Benediction: 2 },
-      "Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her, herself included. Grace: any healing you do gives the Unit Shield, and healing past full Health gives +1 Attack and +1 Health (once a turn per Unit). Eclipse (10 Mana, once): her healing Spells can target enemies, dealing double.", "Her prayers are answered before they are finished."),
+      "Benediction: at the start of your turn, heal 2 to your two most damaged Units within 2 of her, herself included. Grace: any healing you do gives the Unit Shield, and healing past full Health gives +1 Attack and +1 Health (once a turn, and twice at most, per Unit). Eclipse (10 Mana, once): her healing Spells can target enemies, dealing double.", "Her prayers are answered before they are finished."),
     L("humanum_corwin", "Humanum", "archery", "Marshal Corwin", 2, 11, 2, 2, { Ranged: 2, VolleyCommand: 1 },
       "Ranged (2). Volley Command: your Ranged (2) Units that cost 3 or less enter play with Ranged (3).", "Loose on my mark. My mark is now."),
     L("humanum_aldreth", "Humanum", "knights", "Queen Aldreth, Forgemother", 2, 12, 2, 1, { Armour: 1, Forgemother: 2 },

@@ -2191,6 +2191,61 @@
     } finally { corners = null; }
   });
 
+  // ---- v0.195: the approved Leader changes ----------------------------------------------------------
+  const leadWith = (state, keywords) => { const l = state.units.find((u) => u.owner === "P1" && u.type === "Leader"); l.keywords = Object.assign({}, l.keywords, keywords); l.pos = { q: 0, r: 0 }; return l; };
+  const canPlay = (h) => W.legalSpawns("humanum_militia", "P1").some((t) => t.q === h.q && t.r === h.r);
+
+  test("v0.195", "Muster: a Unit beside Darius costs him 1 AP, twice a turn at most", (g) => {
+    const state = scene();
+    const lead = leadWith(state, { Muster: 1 });
+    lead.move = 3; lead.remainingAP = 3;
+    const p = state.players.P1, spots = W.neighbors(C).filter((h) => W.isPlayableCell(h) && !W.isPlayerZone(h, "P1"));
+    p.hand = ["humanum_militia", "humanum_militia", "humanum_militia"]; p.manaCurrent = 9;
+    g.ok(canPlay(spots[0]), "the tile beside him is open");
+    W.playUnitCardAt(0, spots[0]);
+    g.eq(lead.remainingAP, 2, "the first costs 1 AP");
+    g.ok(canPlay(spots[1]), "a second may follow");
+    W.playUnitCardAt(0, spots[1]);
+    g.eq(lead.remainingAP, 1, "the second costs 1 AP");
+    g.ok(!canPlay(spots[2]), "a third may not, though he has 1 AP left");
+    state.turnNumber += 1;
+    g.ok(canPlay(spots[2]), "next turn he can muster again");
+    lead.remainingAP = 0;
+    g.ok(!canPlay(spots[2]), "without AP he can't");
+  });
+
+  test("v0.195", "Rootcall reaches Forests within 2 of Oakheart", (g) => {
+    const state = scene();
+    leadWith(state, { Rootcall: 1 });
+    const one = { q: 1, r: -1 }, two = { q: 2, r: -2 }, three = { q: 3, r: -3 };
+    for (const h of [one, two, three]) state.terrain[`${h.q},${h.r}`] = "Forest";
+    g.ok(canPlay(one) && canPlay(two), "Forest at 1 and at 2");
+    g.ok(!canPlay(three), "not at 3");
+    state.terrain["2,-2"] = "Plains";
+    g.ok(!canPlay(two), "not without trees");
+  });
+
+  test("v0.195", "Grace grows a Unit twice at most; Shield keeps coming", (g) => {
+    const state = scene();
+    leadWith(state, { Grace: 1 });
+    const u = unit("P1", { q: 1, r: 0 }, { attack: 2, health: 5 });
+    for (let i = 0; i < 4; i++) { u.keywords.Shield = 0; W.healUnit(u, 2); state.turnNumber += 1; }
+    g.eq(u.attack, 4, "+2 Attack in all"); g.eq(u.maxHealth, 7, "+2 Health in all"); g.ok(u.keywords.Shield, "the fourth heal still gives Shield");
+  });
+
+  test("v0.195", "Tide-Sovereign heals 2; Zephyra and Voltaris have 11 Health; Sehkara starts with her new deck", (g) => {
+    const state = scene();
+    const lead = leadWith(state, { TideSovereign: 1 });
+    lead.health = lead.maxHealth - 5; state.terrain["0,0"] = "Water";
+    const before = lead.health;
+    W.v065TideSovereignHeal("P1");
+    g.eq(lead.health, before + 2, "heals 2 on Water");
+    g.eq(W.LEADER_DB.sylph_zephyra.health, 11, "Zephyra"); g.eq(W.LEADER_DB.sylph_voltaris.health, 11, "Voltaris");
+    const deck = W.DECK_DB.leader_dune_sehkara.cardIds;
+    g.eq(deck.length, 50, "50 cards"); g.eq(deck.filter((id) => id === "dune_desert_fox").length, 2, "two Desert Foxes");
+    g.ok(deck.every((id) => W.CARD_DB[id]) && Object.values(deck.reduce((n, id) => ({ ...n, [id]: (n[id] || 0) + 1 }), {})).every((n) => n <= 2), "every card exists, two copies at most");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

@@ -155,10 +155,10 @@
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction: F, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const LEADERS = [
-    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 13, 2, 2, { Ranged: 2, Flying: 1, Gust: 1, Galeforce: 1 },
+    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 11, 2, 2, { Ranged: 2, Flying: 1, Gust: 1, Galeforce: 1 },
       "Ranged (2). Flying. Gust (1). Galeforce: your blows deal 2 damage instead of 1, and every Gust leaves a Tailwind on each tile it blows an enemy off.",
       "She doesn't fight the wind. She is the wind."),
-    L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 13, 2, 2, { Ranged: 2, Flying: 1, Conductor: 1 },
+    L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 11, 2, 2, { Ranged: 2, Flying: 1, Conductor: 1 },
       "Ranged (2). Flying. Conductor: your Chain spells jump one extra time, and your Static Units deal 1 more damage.",
       "Thunder is just the sky clearing its throat before he speaks."),
     L("sylph_aeris", "wings", "Aeris, Wing-Marshal", 3, 11, 3, 1, { Flying: 1, Skyhost: 1 },

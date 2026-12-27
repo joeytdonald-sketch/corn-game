@@ -34,7 +34,7 @@
   kwText("SlayerAttack", "Slayer: Attack (X): +X Attack and +1 Health each time it kills.");
   kwText("Taunted", "Taunted: an enemy Taunt Unit is in range, so this Unit may only attack a Taunt Unit (it can still move and use abilities). Cleanse or Purge frees it for the rest of the turn.");
   kwText("Holyfire", "Holyfire: when this Unit is healed, it deals that much damage to an enemy within 2 that you choose.");
-  kwText("Grace", "Grace (Seraphine): any healing on your Units gives them Shield; healing past full Health gives +1 Attack and +1 Health, once a turn per Unit.");
+  kwText("Grace", "Grace (Seraphine): any healing on your Units gives them Shield; healing past full Health gives +1 Attack and +1 Health, once a turn and twice a match at most per Unit.");
   kwText("Eclipse", "Eclipse (Seraphine, 10 Mana, once a match): your healing Spells can also target enemies, dealing double their healing as damage.");
   kwText("Skirmish", "Skirmish (every Ranged Unit except Leaders): once a turn, if it starts a step next to an enemy, that step costs 0 AP.");
   if (window.LEADER_DB?.humanum_seraphine) {
@@ -92,6 +92,7 @@
   }
 
   // ---- Seraphine: Grace, Holyfire, Eclipse --------------------------------------------
+  const GRACE_MOST = 2; // v0.195: a Unit grows this many times at most; Shield and Holyfire have no limit
   const graceOn = (owner) => { const l = leaderOf(owner); return !!l && (l.keywords?.Grace || l.cardId === "humanum_seraphine"); };
   const eclipseOn = (owner) => !!state?.players?.[owner]?.eclipse;
   if (typeof healUnit === "function") {
@@ -109,11 +110,11 @@
         if (graceOn(unit.owner) && Number(amount) > 0) {
           unit.keywords = unit.keywords || {};
           if (!unit.keywords.Shield) { unit.keywords.Shield = 1; window.CornBuffs?.note(unit, "Seraphine's Grace", { text: "Shield" }); log(`${unit.name} gains Shield from Seraphine's Grace.`); }
-          if (Number(amount) > missing && unit.graceKey !== turnKey()) {
-            unit.graceKey = turnKey();
+          if (Number(amount) > missing && unit.graceKey !== turnKey() && (unit.graceCount || 0) < GRACE_MOST) {
+            unit.graceKey = turnKey(); unit.graceCount = (unit.graceCount || 0) + 1;
             unit.attack += 1; unit.maxHealth += 1; unit.health += 1;
             window.CornBuffs?.note(unit, "Seraphine's Grace", { attack: 1, health: 1 });
-            log(`${unit.name} is overhealed: Grace gives +1 Attack and +1 Health (${unit.health}/${unit.maxHealth}).`);
+            log(`${unit.name} is overhealed: Grace gives +1 Attack and +1 Health (${unit.health}/${unit.maxHealth}; ${unit.graceCount} of ${GRACE_MOST}).`);
           }
         }
         // v0.180.5: under Grace, healing past full Health counts as healing, so it fires Holyfire too

@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.192.0";
+  const VERSION = "0.195.0";
   const STORE = "cornHarvestRun.v1";
   const PROFILE = "cornHarvestProfile.v1";
   const FACTIONS = ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"];
@@ -1253,7 +1253,14 @@
     if (box) box.checked = true;
     // v0.183: enemies keep their own style whatever the player last picked in Versus Bot (a saved
     // "Warden" made every warband sit back). Warbands press in; the Quarry plays it careful.
-    if (window.CornPlanner) window.CornPlanner.seatOverride = { P2: { level: run.level, personality: objective === "hunt" ? "tactician" : "rusher" } };
+    // v0.195: enemies are played by the Strategist and know what the fight is about. Easy keeps the old gentle bot. The difficulty
+    // is how long it thinks: Normal 0.5, Hard 1, Brutal 1.5 times its usual time.
+    const strong = { normal: 0.5, hard: 1, brutal: 1.5 }[run.level];
+    if (window.CornPlanner) {
+      const style = objective === "hunt" ? "tactician" : "rusher";
+      window.CornPlanner.seatOverride = { P2: strong && window.CornPlanner.LEVELS.strategist ? { level: "strategist", think: strong, personality: style } : { level: run.level, personality: style } };
+      window.CornPlanner.goals = "P2";
+    }
     hideOverlay();
     try {
       startConfiguredMatch(cfg);

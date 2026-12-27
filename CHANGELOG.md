@@ -29,15 +29,46 @@ changes; the last number goes up for fixes only.
 
 
 
-## Unreleased: 157 new cards (branch cards/sehkara, not deployed)
+## v0.195.0 (built, not deployed)
+
+Approved 27 December: the new cards and their art, Sehkara's rework, the Strategist as the standard opponent, and six Leader changes.
+
+### Leaders
+
+- **Darius:** Muster costs 1 AP for each Unit played next to him, twice a turn at most. It took all his AP, so once a turn.
+- **Voltaris, Zephyra:** 13 → 11 Health.
+- **Seraphine:** Grace grows a Unit twice at most (+1 Attack, +1 Health each time, still once a turn). Shield has no limit.
+- **Thalassa:** Tide-Sovereign heals 2 (was 1) at the start of her turn on Water or Flood.
+- **Oakheart:** Rootcall reaches any empty Forest within 2 of him, not only next to him.
+- **Sehkara:** her tested deck is her starter deck (8 of the new cards in it). Every other starter deck is unchanged.
+
+### Opponents
+
+- **Versus Bot: the Strategist is the standard opponent.** A saved Normal moves over once; Easy, Hard, Brutal and Classic stay as picked.
+- It thinks a little less about the later moves of a long turn, so turns stay near 8 seconds. In online rooms, where it can't think in the background, it thinks half as long.
+- **Harvest Run:** enemies are played by the Strategist and know what the fight is about (hold the ground, chase the Caravan, guard the Shrine). Difficulty is how long it thinks: Normal half its usual time, Hard all of it, Brutal one and a half times. Easy keeps the old gentle bot. Hold the Heartland's rules are unchanged.
+
+### New cards
 
 - Every faction now has 90 cards: Humanum +21, Nereids +22, Elphin +28, Daemons +27, Sylphs +37, Duneborn +22 (on top of
-  the 8 made for Sehkara). They live in `cards-v0194.js`; the starter decks are unchanged.
+  the 8 made for Sehkara). They live in `cards-v0194.js`.
 - 20 new abilities, each from its faction's identity. Humanum: Banner, Pike, Last Rites. Nereids: Breaker, Wake, Drown.
   Elphin: Wildstrike, Trailbloom, Festering, Saproot. Daemons: Cinderwake, Blood Price, Rampage, Firefed. Sylphs:
   Slipstream, Dive, Thermal, Charged. Duneborn: Nest, Entombed. Retinue (a Unit that brings friends) is shared.
 - Sehkara: a Duneborn player's own zone can turn to Sand and their Leader starts on it; extra Heads attack for no AP; a new
   Head gives +1 max Health and heals 2; new 50-card deck. The attack preview and the battle close-up show the growth.
+
+### How the Strategist plays
+
+- A new bot difficulty, **Strategist**, beside the old levels in the setup screen.
+- It plans whole turns: a walk of several hexes with an attack at the end is one choice, and choices are strung together to the end of the turn. The old bot looked two hexes ahead.
+- It reads threats on the real board: attacking costs 1 AP, and terrain and other Units block the way. The old bot counted Move + Range in a straight line.
+- It looks for a Leader kill each turn, Spells included, and plays the whole line when it finds one.
+- Before it settles on a turn it looks for your kill on its Leader, and picks another line if there is one.
+- It races, sieges, defends or develops. At the start of a turn up to three of these plans compete: each finds its best lines, the best attacks your Units could answer with are played out, and the line that leaves it best off wins. The plan carries over between turns.
+- The check for your kill always gets a minimum of thinking, so a slow or busy computer doesn't make it careless.
+- It is wary of Sand that could hide a Glass Trap. It knows how many traps are out, never where.
+- Runs offline, no AI calls. Code: `strategist-bot.js`. Tests: `tests/bot/` (no browser needed).
 
 ## v0.192.0
 

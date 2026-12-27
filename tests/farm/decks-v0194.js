@@ -24,8 +24,7 @@
       "windcaller_adept crag_hermit gale_lancer wind_runner windwall_guardian skyguard_captain peak_warden*2 swooping_harrier eyrie_sniper*2 cyclone_elemental*2 hurricane_djinn great_roc updraft gale_shear zephyr_mending whirlwind_blades*2 galeforce skyfall"],
     sylph_voltaris: ["spark_apprentice*2 livewire_duelist*2 rockhopper high_pass_goatherd storm_petrel*2 thunder_drummer*2 copper_sentinel cliff_sniper cloudbreaker_ram stormcaller_oracle walking_thundercloud skyshard_golem grounded high_vantage ball_lightning*2 rockslide thunder_on_the_peaks spark_quiver skyhook_harness",
       "cloud_sentinel*2 gale_dancer*2 storm_acolyte spark_sentry thunderhawk*2 windborne_herald*2 crag_archer tempest_mage windwall_guardian thunderbird_matriarch storm_titan raise_the_crag thunderclap stormfeather_cloak*2 thunder_aegis avalanche eye_of_the_storm skyreading wind_scout"],
-    dune_sehkara: ["desert_fox*2 scarab_nest jackal_pack saltpan_scorpion scarab_queen shed_skin plague_of_scarabs",
-      "skitter scout furrow_wyrm scarab_amulet shifting_dunes burrowing_wyrm sand_hydra caravan_trader"],
+    // dune_sehkara: her test deck became her starter deck in v0.195 (cards-v0194.js).
     dune_yusef: ["mirror_bearer water_seller linen_dead*2 glass_dancer*2 noon_herald*2 tomb_legionary*2 sun_chariot obelisk_caster buried_king safe_passage sand_in_the_eyes grave_goods open_the_tomb judgement_of_noon canopic_charm",
       "salt_flats_nomad dust_devil*2 lancer*2 mirage_twins wind_carved_sentinel*2 colossus mirage_veil wind_erosion heat_haze waterskin sandstorm oasis_lost sun_disc_standard drought scout sunfall"]
   };
@@ -38,6 +37,6 @@
     deck.cardIds = list;
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = list;
   }
-  const used = new Set(Object.keys(MOVES).flatMap((l) => window.DECK_DB["leader_" + l].cardIds));
+  const used = new Set([...Object.keys(MOVES), "dune_sehkara"].flatMap((l) => window.DECK_DB["leader_" + l].cardIds));
   window.CORN_TEST_DECKS = { version: "0.194", missing: (window.CornNinety?.ids || []).filter((id) => !used.has(id) && !window.CARD_DB[id].token) };
 })();

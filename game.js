@@ -183,12 +183,14 @@ function enemies(owner) { return state.units.filter(u => u.alive && isFoe(u.owne
 function isSilenced(unit) { return !!(unit && (unit.statuses.Silence || unit.statuses.Nullify)); }
 function rawKeywordValue(unit, name) { return unit && unit.keywords ? (unit.keywords[name] || 0) : 0; }
 function auraGrantDetails(unit, name) {
+  // Only these two come from auras. Asked thousands of times a second while a bot thinks, so leave early.
+  if (name !== "Shield" && name !== "AttackAura") return [];
   if (!unit || !unit.alive || isSilenced(unit)) return [];
   // Card text says allied Units gain Shield. Leaders are not Units unless a card says Leader.
   if (unit.type !== "Unit") return [];
   const grants = [];
-  for (const ally of allies(unit.owner)) {
-    if (ally.id === unit.id || isSilenced(ally)) continue;
+  for (const ally of state.units) {
+    if (!ally.alive || ally.owner !== unit.owner || ally.id === unit.id || isSilenced(ally)) continue;
     if (name === "Shield" && rawKeywordValue(ally, "AuraShield")) {
       const range = rawKeywordValue(ally, "AuraShield") || 1;
       if (distance(ally.pos, unit.pos) <= range) grants.push({ source: ally.name, value: 1, keyword: "Shield" });
@@ -7372,7 +7374,7 @@ const V065_THALASSA_SPELLVEIL_TEST = {
 };
 
 function v065ApplyThalassaData() {
-  const text = "Spellveil. Tide-Sovereign: At the start of your turn, if Thalassa is on Water or Flood, heal 1. Expend — Call the Tide: Flood a non-Mountain tile within Range 2.";
+  const text = "Spellveil. Tide-Sovereign: At the start of your turn, if Thalassa is on Water or Flood, heal 2. Expend — Call the Tide: Flood a non-Mountain tile within Range 2.";
   const keywords = { Spellveil: 1, TideSovereign: 1, CallTheTide: 2 };
   if (window.LEADER_DB && LEADER_DB.nereid_leader) {
     LEADER_DB.nereid_leader.name = "Thalassa, Tide-Sovereign";
@@ -7386,11 +7388,11 @@ function v065ApplyThalassaData() {
   }
   if (window.KEYWORD_DB) {
     KEYWORD_DB.Spellveil = { group: "Status", text: "Cannot be targeted by enemy Spells. Can still be attacked normally. Silence and Nullify bypass/suppress this." };
-    KEYWORD_DB.TideSovereign = { group: "Leader", text: "At the start of your turn, if this Leader is on Water or Flood, heal 1." };
+    KEYWORD_DB.TideSovereign = { group: "Leader", text: "At the start of your turn, if this Leader is on Water or Flood, heal 2." };
     KEYWORD_DB.CallTheTide = { group: "Leader", text: "Expend: Flood a non-Mountain tile within range 2." };
   }
   STATUS_RULES.Spellveil = "Cannot be targeted by enemy Spells. Can still be attacked normally. Silence and Nullify bypass/suppress this.";
-  STATUS_RULES.TideSovereign = "At the start of your turn, if on Water or Flood, heal 1.";
+  STATUS_RULES.TideSovereign = "At the start of your turn, if on Water or Flood, heal 2.";
   STATUS_RULES.CallTheTide = "Expend: Flood a non-Mountain tile within range 2.";
 }
 
@@ -7451,7 +7453,7 @@ function v065TideSovereignHeal(playerId) {
   const t = terrainAt(leader.pos);
   if (t !== Terrain.WATER && t !== Terrain.FLOOD) return false;
   if (leader.health >= leader.maxHealth) return false;
-  healUnit(leader, 1);
+  healUnit(leader, 2); // v0.195: was 1
   log(`${leader.name}'s Tide-Sovereign heals her while on ${t}.`);
   return true;
 }
@@ -8380,6 +8382,7 @@ function v068DescribeTile(h) {
   if (typeof v061IsManaWell === "function" && v061IsManaWell(h)) {
     const well = typeof v061ManaWellAt === "function" ? v061ManaWellAt(h) : null;
     objective = well ? `${well.name}: +1 Mana if occupied at start of turn.` : "Mana Well: +1 Mana if occupied at start of turn.";
+    if (window.CornWellDraw?.on()) objective += " Hold two or more: also draw 1 extra card (trial).";
   }
   const zone = isPlayerZone(h, "P1") ? "P1 spawn zone" : isPlayerZone(h, "P2") ? "P2 spawn zone" : "Main board";
   const control = occupant ? occupant.owner : "Unoccupied";

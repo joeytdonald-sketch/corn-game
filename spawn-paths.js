@@ -2,8 +2,8 @@
 // Units into play away from the Player Zone.
 //
 //   Daemons   Karzul's Molten Crown and Hellgate Units (hellfire.js, unchanged)
-//   Humanum   Darius's Muster: while Darius has all his AP, your Units may be played
-//             next to him. That uses up all of his AP. Card: War Engineer (Encampment).
+//   Humanum   Darius's Muster: your Units may be played next to him, for 1 of his AP each,
+//             twice a turn at most (v0.195; it took all his AP). Card: War Engineer (Encampment).
 //   Nereids   Ketos's Tidegate: your Units may be played on any empty Flood tile,
 //             which drains back to its old terrain. Card: Pearl Diver (Surfacing).
 //   Elphin    Sylvae's Moonpath: once a turn, one of your Units in a Forest can step
@@ -17,7 +17,7 @@
   if (typeof legalSpawns !== "function" || !window.CARD_DB || !window.LEADER_DB) return;
 
   const TEXT = {
-    Muster: "While this Leader has all its AP, your Units may be played on an empty tile next to it. That uses up all of its AP.",
+    Muster: "Your Units may be played on an empty tile next to this Leader. Each one costs it 1 AP; twice a turn at most.",
     Tidegate: "Your Units may be played on any empty Flood tile. The Flood drains back to its old terrain.",
     Moonpath: "Once each turn, one of your Units standing in a Forest can step to any other empty Forest tile, paying that tile's AP cost.",
     Skydrop: "Your Flying Units may be played on an empty tile next to this Leader.",
@@ -34,7 +34,7 @@
     c.keywords = { ...(c.keywords || {}), [keyword]: 1 };
     c.text = `${(c.text || "").trim()} ${sentence}`.trim();
   }
-  grant(window.LEADER_DB, "humanum_darius", "Muster", "Muster: while Darius has all his AP, your Units may be played next to him, using up all his AP.");
+  grant(window.LEADER_DB, "humanum_darius", "Muster", "Muster: your Units may be played next to him, for 1 of his AP each. Twice a turn at most.");
   grant(window.LEADER_DB, "nereid_ketos", "Tidegate", "Tidegate: your Units may be played on any empty Flood tile, draining it.");
   grant(window.LEADER_DB, "elphin_sylvae", "Moonpath", "Moonpath: once a turn, one of your Units in a Forest can step to any other empty Forest tile.");
   grant(window.LEADER_DB, "sylph_aeris", "Skydrop", "Skydrop: your Flying Units may be played next to Aeris.");
@@ -43,7 +43,10 @@
 
   const leaderWith = (owner, kw) => state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, kw));
   const nearAlly = (h, owner, reach) => state.units.some((u) => u.alive && u.owner === owner && distance(u.pos, h) <= reach);
-  const fresh = (u) => u.remainingAP >= u.move && !u.attacksMade && !u.expended;
+  // Muster: 1 AP a Unit, MUSTERS a turn. The count lives on the Leader, so it travels with the match (online, replays, the bot's trials).
+  const MUSTERS = 2, turnNow = () => `${state.turnNumber}:${state.activePlayer}`;
+  const mustered = (u) => (u.musterTurn === turnNow() ? u.musterCount || 0 : 0);
+  const canMuster = (u) => u.remainingAP >= 1 && !u.expended && mustered(u) < MUSTERS;
 
   // ---- where a Unit may enter -----------------------------------------------------------
   let ctx = null;
@@ -57,7 +60,7 @@
     const aeris = kw.Flying && leaderWith(owner, "Skydrop");
     if (aeris && distance(aeris.pos, h) === 1) return "Skydrop";
     const darius = leaderWith(owner, "Muster");
-    if (darius && fresh(darius) && distance(darius.pos, h) === 1) return "Muster";
+    if (darius && canMuster(darius) && distance(darius.pos, h) === 1) return "Muster";
     return null;
   }
   const previousSource = spawnSourceFor;
@@ -88,8 +91,8 @@
           log(`Tidegate: ${card.name} rises out of the Flood at (${pos.q},${pos.r}), and the water drains away.`);
         } else if (source === "Muster") {
           const darius = leaderWith(owner, "Muster");
-          if (darius) darius.remainingAP = 0;
-          log(`Muster: ${card.name} answers ${darius?.name || "the Leader"}'s call, using up all of his AP.`);
+          if (darius) { darius.musterCount = mustered(darius) + 1; darius.musterTurn = turnNow(); darius.remainingAP = Math.max(0, darius.remainingAP - 1); }
+          log(`Muster: ${card.name} answers ${darius?.name || "the Leader"}'s call for 1 AP (${darius?.musterCount || 1} of ${MUSTERS} this turn).`);
         } else if (source === "Skydrop") log(`Skydrop: ${card.name} drops out of the sky beside Aeris.`);
         else if (source === "Surfacing") log(`${card.name} surfaces at (${pos.q},${pos.r}).`);
         else if (source === "Rootgate") log(`${card.name} steps out of the trees at (${pos.q},${pos.r}).`);

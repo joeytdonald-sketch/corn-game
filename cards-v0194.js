@@ -30,7 +30,7 @@
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!addCard || !db || typeof makeUnitFromCard !== "function") return;
-  const VERSION = "0.194.0";
+  const VERSION = "0.195.0";
   const SAND = Terrain.SAND || "Sand";
   const H = "Humanum", N = "Nereids", E = "Elphin", D = "Daemons", Y = "Sylphs", B = "Duneborn";
 
@@ -528,6 +528,19 @@
     const out = previousSpellTargets.apply(this, arguments);
     return db[cardId]?.unitOnlyV194 && Array.isArray(out) ? out.filter((u) => u.type !== "Leader") : out;
   };
+
+  // Sehkara's starter deck with this set's cards in it (v0.195; the deck that won 56% of its test games). duneborn.js, which
+  // builds her deck, loads before these cards exist, so the swap is made here. The other starter decks are as they were.
+  const swap = (leader, cut, add) => {
+    const deck = window.DECK_DB[`leader_${leader}`]; if (!deck) return;
+    const list = deck.cardIds.slice();
+    for (const id of cut) { const at = list.indexOf(id); if (at >= 0) list.splice(at, 1); }
+    deck.cardIds = list.concat(add.filter((id) => db[id])); deck.targetSize = deck.cardIds.length;
+    if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = deck.cardIds;
+  };
+  swap("dune_sehkara",
+    ["dune_skitter", "dune_scout", "dune_furrow_wyrm", "dune_scarab_amulet", "dune_shifting_dunes", "dune_burrowing_wyrm", "dune_sand_hydra", "dune_caravan_trader"],
+    ["dune_desert_fox", "dune_desert_fox", "dune_scarab_nest", "dune_jackal_pack", "dune_saltpan_scorpion", "dune_scarab_queen", "dune_shed_skin", "dune_plague_of_scarabs"]);
 
   window.CornNinety = { version: VERSION, ids, keywords: Object.keys(KEYWORDS) };
 })();
