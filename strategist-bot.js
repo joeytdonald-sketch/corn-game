@@ -280,9 +280,16 @@
     try { if (hasKeyword(u, "Shield")) g += keywordValue(u, "Shield", 1); } catch {}
     return g;
   }
-  // Hydras strike once per Head, and each strike costs 1 AP.
+  // Hydras strike once per Head. Each strike costs 1 AP, unless the rules make the extra Heads free (Duneborn freeHeads).
   function strikesOf(u) {
     try { return hasKeyword(u, "Heads") ? Math.max(1, keywordValue(u, "Heads", 1)) : 1; } catch { return 1; }
+  }
+  // Hits a Unit lands with this much AP left to attack with. Double Strike: each attack hits twice.
+  function bitesOf(u, ap) {
+    const n = strikesOf(u);
+    let twice = 1;
+    try { if (hasKeyword(u, "DoubleStrike")) twice = 2; } catch {}
+    return twice * (window.CornDuneborn?.tuning?.freeHeads ? n : Math.max(1, Math.min(n, ap)));
   }
   // AP a Unit starts its next turn with, standing on hex i. Sandbound: 1 less off the Sand and outside the zones.
   // A friend with Tailwind next to it: 1 more.
@@ -351,7 +358,7 @@
     for (const u of units) {
       const isMine = u.owner === me, isEnemy = isFoe(u.owner, me);
       if (!isMine && !isEnemy) continue;
-      const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: !!u.statuses?.Stun, range: Math.max(1, u.range || 1), strikes: strikesOf(u), hits: null };
+      const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: !!u.statuses?.Stun, range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
       row.worth = worth(u);
       try { row.cloak = hasKeyword(u, "Cloak"); } catch { row.cloak = false; }
       (isMine ? mine : foes).push(row);
@@ -387,7 +394,7 @@
             for (const c of tiles) if (B.gap[c * B.n + t.i] <= far) { ok = true; if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c]; }
           }
           if (!ok) continue;
-          let times = a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.pace - walked)) : 1;
+          let times = a.strikes > 1 ? bitesOf(a.u, a.pace - walked) : 1;
           if (times > 1 && tuning.sight && t.atk > 0 && !t.stun) { // each strike it isn't dead from is answered: no more of them than it lives through
             if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, a.guard)));
           }
@@ -478,7 +485,7 @@
       if (a.leader || a.atk <= 0 || a.i < 0) continue;
       const move = Math.max(1, a.pace || 1);
       const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + (a.stun ? 1 : 0);
-      turns.push([t, hit(a.atk, target.guard) * Math.min(a.strikes, Math.max(1, a.pace || 1))]);
+      turns.push([t, hit(a.atk, target.guard) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
     }
     turns.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     let done = 0;
@@ -554,7 +561,7 @@
     const flee = lead.stun ? [lead.i] : reach(lead.u, Math.max(0, lead.u.move || 0), v.taken, v.ground).list.slice();
     const pain = new Float32Array(flee.length);
     for (const a of near) {
-      const step = Math.max(0, (a.u.move || 0) - 1), d = hit(a.atk, lead.guard) * (a.strikes > 1 ? Math.max(1, Math.min(a.strikes, a.u.move || 1)) : 1);
+      const step = Math.max(0, (a.u.move || 0) - 1), d = hit(a.atk, lead.guard) * (a.strikes > 1 ? bitesOf(a.u, a.u.move || 1) : 1);
       let on = null;
       if (approach) { // the hex from which it covers most of the ways out
         let most = 0;
@@ -934,7 +941,7 @@
       if (f.stun || f.atk <= 0 || f.i < 0) continue;
       const tiles = reach(f.u, Math.max(0, f.pace - 1) + f.free, taken, ground).list.slice();
       const lit = new Uint8Array(n);
-      for (const c of tiles) for (let j = 0; j < n; j++) if (!lit[j] && B.gap[c * n + j] <= f.range) { lit[j] = 1; danger[j] += f.atk * Math.min(f.strikes, Math.max(1, (f.pace || 1) - 1)); }
+      for (const c of tiles) for (let j = 0; j < n; j++) if (!lit[j] && B.gap[c * n + j] <= f.range) { lit[j] = 1; danger[j] += f.atk * bitesOf(f.u, Math.max(1, (f.pace || 1) - 1)); }
     }
     let wells = [];
     try { wells = v061ManaWells().map((x) => cellOf(x.pos)).filter((i) => i >= 0 && !taken[i]); } catch {}
@@ -1171,7 +1178,7 @@
       if (B.gap[i * B.n + ti] > ap - 1 + range + 1) continue; // +1: a push, a pull or a kill can open the way
       const list = reach(u, ap - 1, taken, ground).list;
       const direct = list.some((c) => B.gap[c * B.n + ti] <= range);
-      total += hit(attackOf(u), guard) * Math.min(strikesOf(u), ap) * (direct ? 1 : 0.6);
+      total += hit(attackOf(u), guard) * bitesOf(u, ap) * (direct ? 1 : 0.6);
     }
     const mana = state.players[me]?.manaCurrent || 0;
     if (near) {
