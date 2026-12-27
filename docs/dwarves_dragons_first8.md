@@ -65,7 +65,7 @@ for it. It stays a Dwarf faction: 10 to 12 dragon cards of the 90 in the end, th
 - **One blow on a Leader.** With Motsognir and 5 or more Plate, The One We Dug Around hits for 12 or 13, and 19 of the 25 Leaders have
   12 Health or less. The Iron Ancestor can reach 12 today. If it is too much, a dragon's Plate shouldn't add to its Attack.
 - **No Watchtowers for dragons.** With Magda's +2/+2 and +3 Range, a 9/12 would attack from 4 tiles away.
-- **Slow games.** The Keeper pays you to wait. A dragon sleeps 3 turns at most, so that is 3 cards at most.
+- **Slow games.** The Keeper pays you to wait. A dragon sleeps 3 turns at most, so that is 3 cards a dragon at most.
 
 ## If approved
 
