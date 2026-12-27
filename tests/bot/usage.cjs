@@ -63,12 +63,14 @@ function install(g) {
     const card = (s, id) => (USAGE[s].cards[id] ||= { played: 0, recycled: 0, left: 0, held: 0, short: 0, noTarget: 0, passed: 0, skipped: 0 });
     const byName = {}; for (const id in CARD_DB) byName[CARD_DB[id].name] ||= id;
     const idOf = (s, name) => { for (const id in USAGE[s].cards) if (CARD_DB[id].name === name) return id; const p = state.players[s]; return [...p.deck, ...p.hand, ...(p.graveyard || []), ...(p.discard || [])].find((id) => CARD_DB[id]?.name === name) || byName[name]; };
+    // The card a log line starts with: the longest name that fits, as names can hold "to" and "from" (Call to Arms).
+    const cardNamed = (rest) => { let best = ""; for (const n in byName) if (n.length > best.length && rest.startsWith(n) && !/\\w/.test(rest[n.length] || "")) best = n; return best; };
     const says = log;
     log = function (text) {
       const r = says.apply(this, arguments);
       if (USAGE && !window.CORN_TRIAL_RUN && typeof text === "string") {
         for (const s of ["P1", "P2"]) for (const [n, re] of signs[s]) if (re.test(text) && !(n.startsWith("enemy") && state.activePlayer !== s && !/Poison/.test(n))) USAGE[s].did[n] = (USAGE[s].did[n] || 0) + 1;
-        const m = /^(P[12]) (plays|casts|equips|Recycles) (.+?)(?: at \\(| from | to |, | \\(1 Mana\\))/.exec(text);
+        const m = /^(P[12]) (plays|casts|equips|Recycles) (.+)/.exec(text); if (m) m[3] = cardNamed(m[3]);
         if (m && USAGE[m[1]]) { const id = idOf(m[1], m[3]); if (id) card(m[1], id)[m[2] === "Recycles" ? "recycled" : "played"]++; }
       }
       return r;
