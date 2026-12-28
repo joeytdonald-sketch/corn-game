@@ -20,7 +20,7 @@
   const F = "Dwarves";
   const tuning = {
     peak: 1, towerRange: 2, reach: 3, level: 1,          // Magda (v0.203: with +2/+2, +3 Range and 3 damage she lost none of her first 35 games)
-    attack: 2, health: 2, plate: 2, legend: 17           // Skidbladnir (v0.203: with 15 Tokens he scored 75%, with 20 only 41%)
+    attack: 2, health: 2, plate: 2, legend: 16           // Skidbladnir (v0.203: with 15 Tokens he scored 73%, with 17 39%, with 20 41%)
   };
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------
