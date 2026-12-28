@@ -37,13 +37,13 @@
       nightblade_huntress:2 longshot_veteran:2 heartwood_colossus:2 starfall_archer:2 rootmother elder_ironbark:2
       heart_of_the_world_tree the_world_tree_awakens
     `,
-    // Malgrith: deaths that hurt. Units that bite on the way out, Soulfeed Units that grow from it, Rampage Units that keep going; eight fewer Spells.
+    // Malgrith: deaths that hurt. Units that bite on the way out, Soulfeed Units that grow from it, Rampage Units that keep going; seven fewer Spells.
     daemon_malgrith: `
-      blood_for_fire bloodbound_cultist:2 ember_sprite:2 oathburned_thug:2 immolate ash_oracle:2 bomb_belly_imp:2 carnage_imp:2
-      ashborn_thrall dark_pact:2 pyre_cultist soulfeeder:2 flame_warlock:2 pactbound_ravager:2 siphon_soul:2 soul_rend:2 hellbrand:2
-      gravecoal_ghoul:2 gorehorn_berserker:2 infernal_martyr into_the_furnace hellfire_lance magma_hulk elder_of_embers elder_of_ash
-      debt_collector:2 elder_of_cinders doom_harbinger abattoir_lord:2 elder_of_brimstone the_burning_pact elder_of_the_abyss
-      elder_of_the_pyre
+      blood_for_fire bloodbound_cultist:2 ember_sprite:2 gibbering_imp searing_brand immolate ash_oracle:2 bomb_belly_imp:2
+      carnage_imp:2 ashborn_thrall dark_pact:2 pyre_cultist soulfeeder:2 flame_warlock:2 hellhound:2 siphon_soul:2 soul_rend:2
+      hellbrand:2 gravecoal_ghoul:2 gorehorn_berserker:2 infernal_martyr into_the_furnace hellfire_lance magma_hulk elder_of_embers
+      elder_of_ash inferno_drake:2 elder_of_cinders doom_harbinger abattoir_lord:2 elder_of_brimstone the_burning_pact
+      elder_of_the_abyss elder_of_the_pyre
     `,
     // Seraphine: her best healers behind a line that can hold. Field Surgeons, better archers, four fewer Spells.
     humanum_seraphine: `
