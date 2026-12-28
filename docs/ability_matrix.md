@@ -145,7 +145,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Venomweaver | Leader | Poison your side applies deals 1 more damage each turn. | Elphin | 0 | Nyx'a, Venomweaver |  | 1 | OK |  |
 | Grovewarden | Leader | Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack. | Elphin | 0 | Oakheart the Elder |  | 1 | OK |  |
 | Ambush | Leader | Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack. | Elphin | 0 | Sylvae, Moonshadow |  | 1 | OK |  |
-| Pyre Rite | Leader | Whenever one of your Units dies, deal 2 damage to an enemy next to it. | Daemons | 0 | Malgrith, the Pyre Priest |  | 1 | OK |  |
+| Pyre Rite | Leader | Whenever one of your Units dies, deal 2 damage to an enemy next to it and set its tile aflame. | Daemons | 0 | Malgrith, the Pyre Priest |  | 1 | OK | v0.203 (was 1 damage) |
 | Broodmother | Leader | At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none. | Daemons | 0 | Vex, Mother of Imps |  | 1 | OK |  |
 | Imperial Guard | Leader | Your Units with Shield or Taunt enter play with +1 Attack and +1 Health. | Humanum | 0 | Emperor Darius |  | 1 | OK | v0.203 (was +1 Health) |
 | Tide Surge | Leader | Your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK | v0.203 (was +1 Attack) |

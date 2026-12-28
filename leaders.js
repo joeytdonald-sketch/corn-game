@@ -127,7 +127,7 @@
     L("elphin_sylvae", "Elphin", "ambush", "Sylvae, Moonshadow", 3, 10, 3, 1, { Forestwalk: 1, Ambush: 1 },
       "Forestwalk. Ambush: your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.", "You will see the leaves move. That is all."),
     L("daemon_malgrith", "Daemons", "sacrifice", "Malgrith, the Pyre Priest", 2, 11, 2, 1, { Flameborn: 1, PyreRite: 1 },
-      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.", "Every death is a prayer."),
+      "Flameborn. Pyre Rite: whenever one of your Units dies, deal 2 damage to an enemy next to it and set its tile aflame.", "Every death is a prayer."),
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
       "Flameborn. Broodmother: at the start of every third turn, a Cinder Imp appears next to Vex, if you have none.", "She has never once been alone."),
     L("daemon_karzul", "Daemons", "molten", "Karzul, the Molten King", 3, 13, 2, 1, { Flameborn: 1, Ignite: 1, MoltenCrown: 1 },
@@ -154,7 +154,7 @@
     Venomweaver: "Poison your side applies is 1 stronger.",
     Grovewarden: "Your Units with Taunt, and your Units in Forest, gain Armour (1). Your Units with Taunt have +1 Attack.",
     Ambush: "Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
-    PyreRite: "Whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.",
+    PyreRite: "Whenever one of your Units dies, deal 2 damage to an enemy next to it and set its tile aflame.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Attack and +1 Health.",
     TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health.",
@@ -378,7 +378,7 @@
           .filter((u) => u.alive && isFoe(u.owner, d.owner) && distance(u.pos, d.pos) <= 1)
           .sort((a, b) => distance(a.pos, d.pos) - distance(b.pos, d.pos) || a.health - b.health)[0];
         if (!target) continue;
-        dealDamage(null, target, 1, `${lead.name}'s Pyre Rite (for ${d.name})`);
+        dealDamage(null, target, 2, `${lead.name}'s Pyre Rite (for ${d.name})`); // v0.203: 2, not 1 (21 to 41% in the test games)
         // v0.151: and the tile it stands on catches fire.
         try { window.CornDaemons?.ignite?.(target.pos, `${lead.name}'s Pyre Rite`, d.owner); } catch {}
       }

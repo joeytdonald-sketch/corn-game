@@ -2208,6 +2208,13 @@
     const u = W.makeUnitFromCard(W.CARD_DB.nereid_wavewalker, "P1", C), c = W.CARD_DB.nereid_wavewalker, dry = W.makeUnitFromCard(W.CARD_DB.humanum_volley_master, "P1", C);
     g.eq(u.attack, c.attack + 1, "+1 Attack"); g.eq(u.health, c.health + 1, "+1 Health"); g.eq(u.maxHealth, u.health, "and it can be healed back"); g.eq(dry.health, W.CARD_DB.humanum_volley_master.health, "no Waterwalk, no bonus");
   });
+  test("v0.203", "Pyre Rite: when one of Malgrith's Units dies, an enemy next to it takes 2 damage", (g) => {
+    const state = scene();
+    leadWith(state, { PyreRite: 1 });
+    const own = unit("P1", C, { health: 1 }), by = unit("P2", step(C, 0), { health: 9 }), far = unit("P2", step(step(C, 3), 3), { health: 9 });
+    W.dealDamage(by, own, 5, "test"); W.cleanupDead();
+    g.ok(!own.alive, "it dies"); g.eq(by.health, 7, "2 damage"); g.eq(far.health, 9, "not to one 2 tiles away");
+  });
   test("v0.195", "Muster: a Unit beside Darius costs him 1 AP, twice a turn at most", (g) => {
     const state = scene();
     const lead = leadWith(state, { Muster: 1 });
