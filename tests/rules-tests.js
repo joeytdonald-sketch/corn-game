@@ -2638,13 +2638,14 @@
     return G("state");
   }
   const DWARF_LEADERS = ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"];
-  test("v0.199 Dwarves in Harvest Run", "All three Leaders start a run: 20 cards from their own deck, no Sagas, every picture and text in place", (g) => {
+  test("v0.199 Dwarves in Harvest Run", "All three Leaders start a run: 20 cards from their own deck, no Finishers, every picture and text in place", (g) => {
     const H = W.CornHarvestRun;
     for (const leader of DWARF_LEADERS) {
       dwarfRun(H, leader, { objective: "rout" });
       const own = new Set(W.DECK_DB[`leader_${leader}`].cardIds);
       g.eq(H.run.deck.length, 20, `${leader}: 8 base cards and 12 picks`);
-      g.ok(H.run.deck.every((id) => own.has(id) && !W.CARD_DB[id].keywords?.Saga), `${leader}: from the Leader's deck, no Sagas`);
+      // Finishers are kept for the bosses. An ordinary Saga in the Leader's deck (The Hold Is Sealed) can be offered like any card.
+      g.ok(H.run.deck.every((id) => own.has(id) && !W.CARD_DB[id].finisher), `${leader}: from the Leader's deck, no Finishers`);
     }
     g.eq(H.PATRONS.Dwarves.name, "The Grandmother of Mountains", "a patron");
     g.ok(W.CARD_DB[H.sagaOf("Dwarves", "dwarf_motsognir")].finisher, "Motsognir's boss Saga is the Finisher");
