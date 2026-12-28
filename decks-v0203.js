@@ -38,9 +38,8 @@
       heart_of_the_world_tree the_world_tree_awakens
     `,
   };
-  const PREFIX = { nereid_leader: "nereid_" };
   for (const [leader, text] of Object.entries(LISTS)) {
-    const deck = decks[`leader_${leader}`], prefix = PREFIX[leader] || `${leader.split("_")[0]}_`;
+    const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
     const ids = text.trim().split(/\s+/).flatMap((w) => { const [id, n] = w.split(":"); return Array(Number(n) || 1).fill(prefix + id); });
     const lost = ids.filter((id) => !db[id]);
     if (!deck || lost.length) { console.error(`decks-v0203: ${leader} keeps its old deck`, lost); continue; }

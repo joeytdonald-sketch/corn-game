@@ -237,12 +237,12 @@
   // The first time each turn her side Pushes or Pulls an enemy, the tile it
   // lands on becomes Flood (already Water or Flood: nothing changes, and the
   // once-a-turn use is kept).
-  const UNDERTOW_TEXT = "An enemy your spell Pushes or Pulls takes 1 damage. The first time each turn, the tile it lands on becomes Flood.";
+  const UNDERTOW_TEXT = "An enemy your Spells or Units Push or Pull takes 1 damage. The first time each turn, the tile it lands on becomes Flood.";
   addKeyword("Undertow", UNDERTOW_TEXT);
   const ondine = LEADER_DB.nereid_ondine;
   if (ondine && typeof ondine.text === "string" && !/becomes Flood/.test(ondine.text)) {
     ondine.text = ondine.text.replace("an enemy your spell Pushes or Pulls takes 1 damage.",
-      "an enemy your spell Pushes or Pulls takes 1 damage; the first time each turn, the tile it lands on becomes Flood.");
+      "an enemy your Spells or Units Push or Pull takes 1 damage; the first time each turn, the tile it lands on becomes Flood.");
   }
   if (typeof moveTargetByForce === "function" && typeof floodTile === "function") {
     const previousForce = moveTargetByForce;
