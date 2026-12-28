@@ -15,6 +15,13 @@
       phalanx_sergeant:2 volley_master:2 longbow_captain:2 halberd_guard:2 knight_commander royal_commander shield_wall
       iron_centurion:2 tower_warden:2 master_arbalester:2 royal_execution praetorian:2 legions_march grand_paladin
     `,
+    // Thalassa: everything walks on water, so everything gets Tide Surge. Wake and Drown Units make and use their own Flood; 8 Ranged Units (3 before).
+    nereid_leader: `
+      foam_runner:2 reef_scout shoal_skirmisher wavewalker:2 wake_dancer:2 pearl_diver:2 tide_augury:2 tide_scryer siren_song
+      moon_tide floodtide_runner:2 manta_glider:2 flood_priestess:2 drowned_sentry:2 gulper_eel:2 salt_in_the_wound:2 tidal_lancer:2
+      surf_breaker:2 water_wraith:2 harpoon_siren:2 brine_serpent drag_under:2 drowning_season trench_witch:2 drowned_matriarch:2
+      tidebreaker maelstrom reef_colossus:2 leviathan barnacled_whale call_of_the_old_god
+    `,
   };
   const PREFIX = { nereid_leader: "nereid_" };
   for (const [leader, text] of Object.entries(LISTS)) {
