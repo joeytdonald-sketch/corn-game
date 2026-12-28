@@ -35,6 +35,9 @@ window.CornHarvestSim = async function (opts) {
   window.confirm = () => true; window.alert = () => {};
   const savedSeats = v058BotSeats;
   const savedDelay = V058_PLAYTEST_BOT.delayMs;
+  // The Strategist (v0.195) thinks in slices and lets the page draw in between; this loop needs its turns in one go.
+  const T = window.CornStrategist?.tuning, savedSlice = T?.slice;
+  if (T) T.slice = 0;
   document.getElementById("titleScreen")?.remove();
   HR.open();
   HR.newRun({ faction: opts.faction, leader: opts.leader, seed: opts.seed });
@@ -67,6 +70,11 @@ window.CornHarvestSim = async function (opts) {
         const btns = [...document.querySelectorAll("[data-hr-event]")].filter((b) => !b.disabled);
         note(`event ${run.event.id}: option ${btns[0]?.dataset.hrEvent} (${(btns[0]?.textContent || "").trim().slice(0, 50)})`);
         if (btns[0]) btns[0].click(); else click('[data-hr-go="map"]');
+      }
+      else if (s === "road") { // an encounter on the road (v0.189.3): the first choice that is open, then on
+        const b = [...document.querySelectorAll("[data-hr-road]")].find((x) => !x.disabled);
+        note(`road: ${(b?.textContent || "onward").trim().slice(0, 50)}`);
+        if (b && !run.road?.result) b.click(); else click('[data-hr-go="map"]');
       }
       else if (s === "pick") { if (!click("[data-hr-pick]")) click('[data-hr-go="map"]'); }
       else if (s === "enchant") {
@@ -120,5 +128,6 @@ window.CornHarvestSim = async function (opts) {
   const run = HR.run;
   for (const [k, v] of Object.entries(keep)) { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }
   if (window.CornPlanner) CornPlanner.seatOverride = null;
+  if (T) T.slice = savedSlice;
   return { screen: run?.screen, act: run?.act, acts: run?.acts, hp: run?.hp, maxHp: run?.maxHp, kernels: run?.kernels, deck: run?.deck?.length, oaths: run?.oaths, history: run?.history, fights, log, errors };
 };
