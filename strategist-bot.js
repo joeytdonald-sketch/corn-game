@@ -83,6 +83,10 @@
     kingFar: 1,       // v0.205: how much he marches towards enemies that are still far away
     king: 5,          // v0.205: how much Karzul wants to be where he can fight
     moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
+    plate: 1.1,       // v0.206: what each Plate on a Unit is worth (a point of Health is 1.4)
+    wearing: 1,       // v0.206: 1: it knows that Plate wears off with every fight. 0: it takes it for Armour that lasts
+    plateWears: 0.5,  // v0.206: how much less than Armour it counts for in the learned judgement, which knows only Armour that lasts
+    forge: 13,        // v0.206: the most a Construct may be worth (Attack x 2.2 + Health x 1.4) to be melted into an Armoury
     draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
@@ -285,6 +289,7 @@
   // Can it do nothing on its owner's next turn? A sleeper with 0 turns left wakes at the start of it.
   const idle = (u) => !!u.statuses?.Stun || sleepOf(u) > 0;
 
+  const plateOn = (u) => Number(u.keywords?.Plate) || 0;
   function worth(u) {
     let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
@@ -292,6 +297,9 @@
     // v0.196: a wall or an Armoury, which can't move or strike, is worth less than a body that can. (Counting the Attack a
     // Dwarf has from its Plate for half was tried too: same wins, more stand-offs.)
     if (!u.move && !u.attack && u.keywords?.DwarvenConstruct) v -= (u.health || 0) * 0.8;
+    // v0.206: Plate soaks up damage like Health does, until it is worn off. Left out, Motsognir never thought his army the
+    // bigger one, and it stood at home.
+    v += plateOn(u) * tuning.plate;
     // v0.197: what a Mountain or a Watchtower gives stays behind when the Unit steps down, so it is not worth living on.
     if (u.peakV197) v -= u.peakV197 * 3.6;
     if (u.towerV197) v -= u.towerV197 * 1.2;
@@ -399,7 +407,7 @@
     for (const u of units) {
       const isMine = u.owner === me, isEnemy = isFoe(u.owner, me);
       if (!isMine && !isEnemy) continue;
-      const row = { u, i: cellOf(u.pos), atk: attackOf(u), blade: bladed(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
+      const row = { u, i: cellOf(u.pos), atk: attackOf(u), blade: bladed(u), guard: guardOf(u), plate: plateOn(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
       row.worth = worth(u);
       if (u.wornV197) { // a worn Leader fights like a Unit and takes half: what it can stand, and what its wearer is worth
         row.hp = Math.max(1, (u.health || 1) * 2);
@@ -445,6 +453,7 @@
             if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, guardVs(t, a.guard))));
           }
           a.hits[j] = (hit(a.atk - (still ? 0 : a.off), guardVs(a, t.guard)) + t.fused) * times;
+          if (t.plate) (a.times ||= {})[j] = times;
         }
       }
     };
@@ -471,18 +480,28 @@
     return v;
   }
 
+  // v0.206: every fight wears 2 Plate off, so the second and third to strike a Dwarf hit it harder. Counted as Armour that
+  // lasts, a Unit with 3 Plate looked safe among enemies that could kill it, to its own side and to theirs.
+  // k: how many have struck it before `a` does.
+  function hitAfter(a, j, t, k) {
+    const d = a.hits[j];
+    if (!k || !t.plate || !d || a.blade || !tuning.wearing) return d;
+    return d + (hit(a.atk, t.guard - Math.min(t.plate, k * 2)) - hit(a.atk, t.guard)) * (a.times?.[j] || 1);
+  }
+
   // The most damage `from` can put on the Leader at index j next turn: melee attackers need a hex each.
   function leaderDamage(from, target, j, taken, count) {
     const spots = target.i < 0 ? [] : B.near[target.i];
     const beside = from.filter((a) => a.range === 1 && a.i >= 0 && B.gap[a.i * B.n + target.i] === 1).length;
     let melee = Math.min(6, spots.filter((c) => !taken[c]).length + beside);
     const hits = [];
-    for (const a of from) if (a.hits[j] > 0 && !(count && !count(a))) hits.push([a.hits[j], a.range]);
+    for (const a of from) if (a.hits[j] > 0 && !(count && !count(a))) hits.push([a.hits[j], a.range, a]);
     hits.sort((a, b) => b[0] - a[0]);
-    let total = 0;
-    for (const [d, range] of hits) {
+    let total = 0, struck = 0;
+    for (const [, range, a] of hits) {
       if (range === 1) { if (melee <= 0) continue; melee -= 1; }
-      total += d;
+      total += hitAfter(a, j, target, struck);
+      struck += 1;
     }
     return total;
   }
@@ -502,7 +521,7 @@
         list.sort((x, y) => from[y].hits[j] - from[x].hits[j]);
         let sum = 0;
         const team = [];
-        for (const a of list) { if (team.length >= 5) break; team.push(a); sum += from[a].hits[j]; if (sum >= t.hp) break; }
+        for (const a of list) { if (team.length >= 5) break; sum += hitAfter(from[a], j, t, team.length); team.push(a); if (sum >= t.hp) break; }
         if (sum < t.hp) continue;
         const rate = t.worth / team.length;
         if (!best || rate > best.rate) best = { rate, j, team };
@@ -531,12 +550,13 @@
       if ((a.leader && !a.worn) || a.atk <= 0 || a.i < 0) continue;
       const move = Math.max(1, a.pace || 1);
       const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + Math.max(a.stun ? 1 : 0, sleepOf(a.u));
-      turns.push([t, hit(a.atk, guardVs(a, target.guard)) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
+      const bites = bitesOf(a.u, Math.max(1, a.pace || 1)), soft = target.plate && tuning.wearing ? target.plate : 0;
+      turns.push([t, hit(a.atk, guardVs(a, target.guard)) * bites, soft ? (k) => hit(a.atk, guardVs(a, target.guard - Math.min(soft, k * 2))) * bites : null]);
     }
     turns.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     let done = 0;
     for (let t = 1; t <= 8; t++) {
-      const now = turns.filter((x) => x[0] <= t).slice(0, 6).reduce((n, x) => n + x[1], 0) * power;
+      const now = turns.filter((x) => x[0] <= t).slice(0, 6).reduce((n, x, k) => n + (x[2] ? x[2](k) : x[1]), 0) * power;
       if (done + now >= target.hp) return t - 1 + (target.hp - done) / Math.max(0.01, now);
       done += now;
     }
@@ -981,7 +1001,7 @@
         // v0.202: Magda's +2/+2 on a Mountain and a Watchtower's +3 Range stay behind when the Unit goes. Counted as the Unit's
         // own they kept her whole army on its towers: stepping down looked like losing 160 of 200 points.
         const peak = r.u.peakV197 || 0, own = Math.max(1, r.hp - peak);
-        attack += Math.max(0, r.atk - peak) * r.strikes; health += own; move += r.u.move || 0; range += Math.max(0, r.range - 1 - (r.u.towerV197 || 0)); guard += r.guard; best = Math.max(best, r.worth);
+        attack += Math.max(0, r.atk - peak) * r.strikes; health += own; move += r.u.move || 0; range += Math.max(0, r.range - 1 - (r.u.towerV197 || 0)); guard += r.guard - plateOn(r.u) * tuning.plateWears; best = Math.max(best, r.worth);
         for (const k in r.u.statuses || {}) if (BAD_STATUS.test(k)) bad += 1;
         if (r.stun) stunned += 1;
         poison += Number(r.u.statuses?.Poison?.value) || 0;
@@ -1332,6 +1352,12 @@
     if (card?.type === "Spell" && depth === 0) { // who casts it: whoever stands closest to the target side
       const aim = focus ? info.foes.find((f) => f[1] === focus)?.[0] : null;
       return rows.sort((a, b) => (aim != null ? B.gap[a.i * n + aim] - B.gap[b.i * n + aim] : toFoe(a.i) - toFoe(b.i))).slice(0, 3 + more).map((x) => x.c);
+    }
+    // v0.206 Raise the Armoury: this one is a sacrifice, so the poorest Construct first, and never a good one. (Best first, as for
+    // a gift, it fed The Iron Ancestor to the forge.)
+    if (choice.kind === "ability" && state.units.some((u) => u.id === choice.uid && u.keywords?.RaiseArmoury)) {
+      const price = (x) => { const u = state.units.find((k) => k.id === myAt.get(x.i)?.[1]); return u ? (u.attack || 0) * 2.2 + (u.health || 0) * 1.4 : 99; };
+      return rows.map((x) => [price(x), x]).filter((x) => x[0] <= tuning.forge).sort((a, b) => a[0] - b[0]).slice(0, 3 + more).map((x) => x[1].c);
     }
     if (onUnits.length === rows.length) {
       const value = (x) => (foeAt.has(x.i) ? (foeAt.get(x.i)[2] ? 30 : 10) - toFoe(x.i) : myAt.get(x.i)[3] - toFoe(x.i));
