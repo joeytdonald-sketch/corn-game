@@ -705,10 +705,13 @@
     const k = v.mine.find((r) => r.leader);
     if (!k || k.i < 0 || !k.u.keywords?.KingsHeat || !v.foes.length) return 0;
     weigh(v);
-    const safe = Math.max(0, 1 - (v.steel || 0) / Math.max(1, k.hp - 1));
-    let near = 99;
+    // Only as far as he would live there, only with his army about him, and mostly for an enemy he can strike next turn.
+    const safe = Math.max(0, 1 - 1.4 * (v.steel || 0) / Math.max(1, k.hp));
+    let near = 99, friends = 0;
     for (const f of v.foes) if (f.i >= 0) near = Math.min(near, B.gap[k.i * B.n + f.i]);
-    return tuning.king * safe * (0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
+    for (const r of v.mine) if (r !== k && r.i >= 0 && B.gap[k.i * B.n + r.i] <= 2) friends += 1;
+    const strike = near <= Math.max(1, k.pace) ? Math.min(1, k.atk / 8) : 0;
+    return tuning.king * safe * Math.min(1, 0.3 + 0.35 * friends) * (0.006 * (6 - Math.min(6, Math.max(0, near - 2))) + 0.06 * strike);
   }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
@@ -1191,7 +1194,7 @@
           if (lava) consider("forge", (c) => { // fire on every side, and an enemy to use it on next turn
             const at = u.pos;
             u.pos = { ...B.cells[c] };
-            const hot = trailed(c, () => CornMoltenKing.fires(u.pos));
+            const hot = trailed(c, () => CornMoltenKing.heatOf(u));
             u.pos = at;
             return hot * 2 - Math.max(0, togo(c) - 2) * 0.7 - danger[c] * (1 - hot / 12) * 0.8;
           });

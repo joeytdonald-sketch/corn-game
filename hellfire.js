@@ -161,6 +161,7 @@
           if (state.units.length > before) {
             for (const h of [pos, ...out]) delete state.flames[key(h)];
             log(`Molten Crown: ${card.name} rises from the fire, putting out ${toll} Flame tile${toll === 1 ? "" : "s"}.`);
+            if (window.CornMoltenKing?.tuning.relight && hasKeyword(state.units[state.units.length - 1], "Flameborn")) window.CornDaemons.ignite(pos, null, owner);
           }
           return r;
         }, pos, "Molten Crown");

@@ -13,7 +13,7 @@
   if (typeof moveUnit !== "function" || typeof shieldReductionDetail !== "function" || !D) return;
 
   const VERSION = "0.204.0";
-  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0 };
+  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 0, relight: 0, kin: 0, mend: 0 };
   const KEYWORDS = {
     LavaStride: ["When he moves, the tile he left catches fire (not in a player zone, and not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],
     KingsHeat: ["+1 Attack for each burning tile next to him.", "King's Heat"],
@@ -30,7 +30,13 @@
   // Which of the six sides burn, in the order of DIRECTIONS.
   const sides = (pos) => (pos ? beside(pos).map((h) => D.isAflame(h)) : []);
   const fires = (pos) => sides(pos).filter(Boolean).length;
-  const heatOf = (unit) => (unit?.pos && hasKeyword(unit, "KingsHeat") ? Math.min(tuning.heatCap, fires(unit.pos) * tuning.heat) : 0);
+  // A tile next to him counts once: if it burns, or (kin) if one of his own Flameborn Units stands there.
+  const warm = (unit) => sides(unit.pos).map((burning, i) => {
+    if (burning || !tuning.kin) return burning;
+    const u = unitAt(add(unit.pos, DIRECTIONS[i]));
+    return !!u && u !== unit && u.owner === unit.owner && hasKeyword(u, "Flameborn");
+  });
+  const heatOf = (unit) => (unit?.pos && hasKeyword(unit, "KingsHeat") ? Math.min(tuning.heatCap, warm(unit).filter(Boolean).length * tuning.heat) : 0);
 
   // Too hot to walk out of: fire he trailed this turn.
   const hot = (h) => !!tuning.hotTrail && state.flames?.[keyOf(h)]?.hotV205 === turnNow();
@@ -48,6 +54,7 @@
       const burning = D.isAflame(from), ready = burning && !hot(from); // fire that was already there can still be used
       if (D.ignite(from, burning ? null : `${unit.name}'s Lava Stride`, unit.owner) && !ready) state.flames[keyOf(from)].hotV205 = turnNow();
     }
+    if (tuning.arrive && from && unit.alive && !sameHex(from, unit.pos) && hasKeyword(unit, "LavaStride") && lights(unit.pos)) D.ignite(unit.pos, null, unit.owner);
     return result;
   };
 
@@ -56,6 +63,18 @@
   attackValue = function (unit) {
     const value = previousAttackValue.apply(this, arguments);
     return state && unit?.keywords?.KingsHeat ? value + heatOf(unit) : value;
+  };
+
+  // And at the start of your turn it heals him: mend for each burning tile next to him (Flameborn heals 1 more if he stands in fire).
+  const previousStartTurn = startTurn;
+  startTurn = function () {
+    const result = previousStartTurn.apply(this, arguments);
+    if (tuning.mend && state && !state.winner) for (const u of state.units) {
+      if (!u.alive || u.owner !== state.activePlayer || !u.keywords?.KingsHeat || u.health >= u.maxHealth) continue;
+      const n = Math.min(u.maxHealth - u.health, fires(u.pos) * tuning.mend);
+      if (n > 0) { u.health += n; log(`${u.name}'s King's Heat heals ${n}.`); }
+    }
+    return result;
   };
 
   // ---- Molten Shield ----------------------------------------------------------------------------
