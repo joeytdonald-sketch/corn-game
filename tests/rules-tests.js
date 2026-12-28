@@ -2196,6 +2196,12 @@
   const leadWith = (state, keywords) => { const l = state.units.find((u) => u.owner === "P1" && u.type === "Leader"); l.keywords = Object.assign({}, l.keywords, keywords); l.pos = { q: 0, r: 0 }; return l; };
   const canPlay = (h) => W.legalSpawns("humanum_militia", "P1").some((t) => t.q === h.q && t.r === h.r);
 
+  test("v0.203", "Imperial Guard: Darius's Shield and Taunt Units enter play with +1 Attack and +1 Health, the others don't", (g) => {
+    const state = scene();
+    leadWith(state, { ImperialGuard: 1 });
+    const made = (id, owner = "P1") => { const u = W.makeUnitFromCard(W.CARD_DB[id], owner, C), c = W.CARD_DB[id]; return [u.attack - c.attack, u.health - c.health, u.maxHealth - c.health].join(); };
+    g.eq(made("humanum_legionnaire"), "1,1,1", "Shield"); g.eq(made("humanum_pike_sergeant"), "1,1,1", "Taunt"); g.eq(made("humanum_volley_master"), "0,0,0", "neither"); g.eq(made("humanum_legionnaire", "P2"), "0,0,0", "not the enemy's");
+  });
   test("v0.195", "Muster: a Unit beside Darius costs him 1 AP, twice a turn at most", (g) => {
     const state = scene();
     const lead = leadWith(state, { Muster: 1 });

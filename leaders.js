@@ -87,7 +87,7 @@
   // Darius, Thalassa and Azhkar were built for starter decks and fell to about
   // 25-35% in draft, so each gets a whole-board power that fits its archetype.
   const ORIGINAL_POWERS = {
-    humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Health." },
+    humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Attack and +1 Health." },
     nereid_leader: { keyword: "TideSurge", append: " Tide Surge: your Units with Waterwalk or Floodwalk enter play with +1 Attack." },
     daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Health." }
   };
@@ -156,7 +156,7 @@
     Ambush: "Your Units with Forestwalk enter play with +1 Health. On your turn, your Units with Forestwalk, and your Units in Forest, have +1 Attack.",
     PyreRite: "Whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
-    ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Health.",
+    ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Attack and +1 Health.",
     TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack.",
     PyreLegion: "Your Units with Ignite enter play with +1 Health.",
     MoltenCrown: "Your Units can be played on any empty Flame tile. That puts out Flame tiles: 1 for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+ (the tile it enters first, then the nearest). Your Flameborn Units relight the tile they are played on and have +1 Attack while on Flame."
@@ -237,6 +237,7 @@
       unit.keywords.Ranged = 3;
     }
     if (unit.type !== "Leader" && (hasKeyword(unit, "Shield") || hasKeyword(unit, "Taunt")) && leaderWith(owner, "ImperialGuard")) {
+      unit.attack += 1; // v0.203: Health alone left him at 14% against the other Leaders
       unit.health += 1;
       unit.maxHealth += 1;
     }
