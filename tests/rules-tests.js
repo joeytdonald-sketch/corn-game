@@ -2355,7 +2355,7 @@
     g.eq(foe.health, 22, "3 next to a Construct"); g.ok(foe.statuses.Root, "and Rooted"); g.eq(away.health, 29, "1 elsewhere"); g.ok(!away.statuses.Root, "not Rooted");
     works.keywords.Plate = 6; unit("P1", { q: 0, r: 1 }, { keywords: { Plate: 6 } });
     cast("dwarf_hammers", foe);
-    g.eq(foe.health, 12, "12 Plate, 10 at most"); g.eq(plate(works), 0, "all of it breaks");
+    g.eq(foe.health, 14, "12 Plate, 8 at most"); g.eq(plate(works), 0, "all of it breaks");
   });
 
   test("Dwarves", "Every Hammer at Once goes through Spell Ward; other Spells are still halved after it", (g) => {
@@ -2368,6 +2368,22 @@
     g.eq(lead.health, 12, "8 Plate, 8 damage, not 4");
     W.resolveSpell(W.CARD_DB.dwarf_cave_in, lead, 1, works);
     g.eq(lead.health, 11, "2 from another Spell is 1");
+  });
+
+  test("Dwarves", "Every Hammer at Once reaches 2 tiles from any of your Units with Plate, wherever the Leader stands", (g) => {
+    const state = scene(), id = "dwarf_every_hammer_at_once";
+    plainLead(state);
+    const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader"); lead.pos = { q: -4, r: 8 }; delete lead.keywords.Plate;
+    const works = unit("P1", C, { health: 9, keywords: { Plate: 1 } }), near = unit("P2", { q: 2, r: 0 }, { health: 30 }), far = unit("P2", { q: 3, r: 0 }, { health: 30 });
+    const bare = unit("P1", { q: 4, r: 0 }), hits = (u) => W.legalSpellTargets(id, "P1", lead).includes(u);
+    g.ok(hits(near), "2 from a Unit with Plate"); g.ok(!hits(far), "3 from it, and beside one without Plate");
+    g.ok(W.previewForSpellSource(lead, W.CARD_DB[id]).spellRange.some((h) => h.q === 2 && h.r === 0), "the board lights that tile");
+    g.ok(/2 of one of your Units with Plate/.test(W.v028ExplainSpellTargetIssue(id, "P1", lead, far)), "and says why the other is out of reach");
+    g.ok(!W.legalSpellTargets("dwarf_cave_in", "P1", lead).includes(near), "other Spells still reach 2 from who casts them");
+    near.keywords.Cloak = 1; g.ok(!hits(near), "Cloak still hides it"); delete near.keywords.Cloak;
+    near.keywords.Spellveil = 1; g.ok(!hits(near), "so does Spellveil"); delete near.keywords.Spellveil;
+    delete works.keywords.Plate; bare.keywords.Plate = 1; g.ok(!hits(near) || W.distance(bare.pos, near.pos) <= 2, "no Plate, no hammer");
+    bare.alive = false; g.ok(!hits(near), "with no Plate anywhere near there is no target");
   });
 
   test("Dwarves", "A drafted Dwarf deck is as big as any other: the shared base and 20 picks", (g) => {

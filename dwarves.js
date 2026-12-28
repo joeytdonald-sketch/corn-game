@@ -22,7 +22,7 @@
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Dwarves";
-  const tuning = { wear: 2, cap: 6, glory: 3, aura: 1, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 10, hammersReach: 0 }; // hammersReach: a trial, off (see legalSpellTargets)
+  const tuning = { wear: 2, cap: 6, glory: 3, aura: 1, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 8, hammersReach: 2 }; // hammersReach: see legalSpellTargets
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, move, keywords, text, flavour, extra = {}) => ({
@@ -73,7 +73,7 @@
     S("hold", "cave_in", "Cave-In", 3, "enemy", { kind: "damage_status", amount: 2, status: "Root", duration: 1 }, "Deal 2 damage. Root (1).", "The mountain was not consulted. It has made its feelings clear."),
     S("reckoning", "settle_the_score", "Settle the Score", 4, "enemy", { kind: "dwarf_settle", amount: 3, bonus: 6 }, "Deal 3 damage to target enemy. If it has destroyed one of your Units, destroy it instead (a Leader takes 6).", "He crosses the name out. He sharpens the pencil. He turns the page."),
     S("works", "the_hold_is_sealed", "The Hold Is Sealed", 6, "ally", { kind: "dwarf_seal", amount: 1, bonus: 3 }, "Saga. Target your Leader. Each enemy takes 1 damage. Those next to one of your Dwarven Constructs take 3 instead and are Rooted (1).", "The doors shut. Then the ones you had not noticed shut.", { leaderOnlyV161: true, keywords: { Saga: 1 } }),
-    S("forge", "every_hammer_at_once", "Every Hammer at Once", 6, "enemy", { kind: "dwarf_hammers", throughWard: true }, "Saga. Finisher. All the Plate on your Units breaks. Target enemy takes that much damage (10 at most). Spell Ward doesn't halve it.", "For a thousand years they struck in turn. Tonight he raised his hand, and they struck together.", { finisher: "hammers", keywords: { Saga: 1 } }),
+    S("forge", "every_hammer_at_once", "Every Hammer at Once", 6, "enemy", { kind: "dwarf_hammers", throughWard: true }, "Saga. Finisher. All the Plate on your Units breaks. Target enemy within 2 of one of your Units with Plate takes that much damage (8 at most). Spell Ward doesn't halve it.", "For a thousand years they struck in turn. Tonight he raised his hand, and they struck together.", { finisher: "hammers", keywords: { Saga: 1 } }),
 
     // ---- Artifacts --------------------------------------------------------------------------------------------------------------
     A("reckoning", "rune_axe", "Grandmother's Axe", 2, { attack: 1, health: 1, keywords: { Heirloom: 1 } }, `Equipped Unit gains +1 Attack and +1 Health. ${HEIR}`, "The head was replaced twice and the handle five times. It is the same axe. Do not argue."),
@@ -377,16 +377,44 @@
   }
 
   // ---- Spells --------------------------------------------------------------------------------------------------------------------------------
+  const hammersOf = (owner) => mineOf(owner).filter((u) => plateOf(u) > 0);
   const previousSpellTargets = legalSpellTargets;
   legalSpellTargets = function (cardId) {
     const out = previousSpellTargets.apply(this, arguments);
-    // Trial: Motsognir still casts Every Hammer at Once, but at an enemy near any of his Units with Plate: they are the hammers.
+    // v0.206 (the user's call): the Leader still casts Every Hammer at Once, but at an enemy near any of its Units with Plate,
+    // for they are the hammers. Cloak, Spellveil and cover count as if that Unit were casting.
     if (tuning.hammersReach && db[cardId]?.effect?.kind === "dwarf_hammers" && Array.isArray(out)) {
-      const [, owner] = arguments, hands = mineOf(owner).filter((u) => plateOf(u) > 0);
-      return foesOf(owner).filter((f) => out.includes(f) || (!hasKeyword(f, "Cloak") && hands.some((u) => distance(u.pos, f.pos) <= tuning.hammersReach)));
+      const [, owner, source] = arguments, found = new Set(out);
+      for (const u of source ? hammersOf(owner) : []) if (u !== source) for (const f of previousSpellTargets.call(this, cardId, owner, u)) if (distance(u.pos, f.pos) <= tuning.hammersReach) found.add(f);
+      return state.units.filter((u) => found.has(u));
     }
     return db[cardId]?.constructOnlyV196 && Array.isArray(out) ? out.filter((u) => isConstruct(u) && u.type !== "Leader") : out;
   };
+  // The board shows it: every tile within reach of a hammer lights up, and the messages say what counts.
+  const isHammers = (card) => !!tuning.hammersReach && card?.effect?.kind === "dwarf_hammers";
+  if (typeof previewForSpellSource === "function") {
+    const previousPreview = previewForSpellSource;
+    previewForSpellSource = function (source, card) {
+      const cache = previousPreview.apply(this, arguments);
+      if (source && isHammers(card)) for (const u of hammersOf(source.owner)) for (const h of cellsWithinRange(u.pos, tuning.hammersReach)) if (!cache.spellRange.some((c) => sameHex(c, h))) cache.spellRange.push(h);
+      return cache;
+    };
+  }
+  if (typeof chooseSpellSource === "function") {
+    const previousSource = chooseSpellSource;
+    chooseSpellSource = function (cardIndex) {
+      const result = previousSource.apply(this, arguments), card = db[activePlayer()?.hand?.[cardIndex]];
+      if (mode === "spell_target" && isHammers(card)) setMessage(`${card.name}: choose an enemy within ${tuning.hammersReach} of one of your Units with Plate.`);
+      return result;
+    };
+  }
+  if (typeof v028ExplainSpellTargetIssue === "function") {
+    const previousExplain = v028ExplainSpellTargetIssue;
+    v028ExplainSpellTargetIssue = function (cardId, owner, source, target) {
+      const said = previousExplain.apply(this, arguments);
+      return isHammers(db[cardId]) && /outside|range/i.test(said) ? `${target.name} is out of reach: it must stand within ${tuning.hammersReach} of one of your Units with Plate.` : said;
+    };
+  }
   const previousResolve = resolveSingleSpellEffect;
   resolveSingleSpellEffect = function (card, effect, target) {
     const kind = effect?.kind || "";

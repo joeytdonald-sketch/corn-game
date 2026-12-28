@@ -307,10 +307,17 @@ test("Karzul: he strikes down the enemy beside him instead of standing next to i
 });
 
 test("Motsognir: he steps up and casts Every Hammer at Once when it kills the Leader through Spell Ward", () => {
-  const r = g.json(`T.open("dwarf_motsognir", "humanum_seraphine"); const M = T.leader("P1"), F = T.leader("P2"); M.pos = { q: 0, r: 3 }; M.remainingAP = 2; F.pos = { q: 0, r: 0 }; F.health = 9; state.activePlayer = "P1";
+  const r = g.json(`T.open("dwarf_motsognir", "humanum_seraphine"); const M = T.leader("P1"), F = T.leader("P2"); M.pos = { q: 0, r: 3 }; M.remainingAP = 2; F.pos = { q: 0, r: 0 }; F.health = 7; state.activePlayer = "P1";
     for (const [id, q, r, n] of [["dwarf_deep_thane", -3, 7, 6], ["dwarf_hammer_thane", -3, 6, 4]]) { const u = makeUnitFromCard(CARD_DB[id], "P1", { q, r }); u.keywords.Plate = n; delete u.arrivedV015812; state.units.push(u); }
     state.players.P1.manaCurrent = 6; state.players.P1.manaMax = 6; state.players.P1.hand = ["dwarf_every_hammer_at_once"]; clearSel(); T.bots("strategist"); T.turn(60); return { winner: state.winner, health: F.health, hand: state.players.P1.hand.length }`);
   assert.equal(r.winner, "P1", JSON.stringify(r));
+});
+
+test("Motsognir: from home, a Unit with Plate walks up so that Every Hammer at Once reaches their Leader", () => {
+  const r = g.json(`T.open("dwarf_motsognir", "humanum_seraphine"); const M = T.leader("P1"), F = T.leader("P2"); M.pos = { q: -4, r: 8 }; M.remainingAP = 2; F.pos = { q: 0, r: -2 }; F.health = 7; state.activePlayer = "P1";
+    for (const [id, q, r, n, ap] of [["dwarf_deep_thane", 0, 2, 4, 2], ["dwarf_hammer_thane", -3, 6, 6, 0]]) { const u = makeUnitFromCard(CARD_DB[id], "P1", { q, r }); u.keywords.Plate = n; delete u.arrivedV015812; u.remainingAP = ap; state.units.push(u); }
+    state.players.P1.manaCurrent = 6; state.players.P1.manaMax = 6; state.players.P1.hand = ["dwarf_every_hammer_at_once"]; clearSel(); T.bots("strategist"); T.turn(60); return { winner: state.winner, health: F.health, at: M.pos }`);
+  assert.equal(r.winner, "P1", JSON.stringify(r)); assert.deepEqual(r.at, { q: -4, r: 8 });
 });
 
 test("Motsognir: only a cheap Construct goes to the forge, never The Iron Ancestor", () => {

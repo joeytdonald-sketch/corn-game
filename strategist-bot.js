@@ -1276,7 +1276,7 @@
         const aside = far.list.filter((c) => c !== m.i && B.gap[c * n + foeLeader.i] > 1).sort((a, b) => far.cost[a] - far.cost[b] || danger[a] - danger[b])[0];
         if (aside !== undefined) out.push({ id: `m:${u.id}:${aside}`, uid: u.id, kind: "move", why: "aside", cost: cost(aside), parts: pathTo(aside) });
       }
-      // v0.206: Every Hammer at Once is cast by the Leader, from 2 tiles at most: he steps up for it when it can finish theirs.
+      // v0.206: Every Hammer at Once lands within 2 tiles of the Leader or of a Unit with Plate: one of them steps up for it when it can finish theirs.
       if (focus && ap >= 1 && hammering(me)) {
         const aim = foes.find((f) => f.u.id === focus), long = Number(window.CornDwarves?.tuning?.hammersReach) || 0;
         const need = u.type === "Leader" ? 2 : long && CornDwarves.plateOf(u) > 0 ? long : 0;
