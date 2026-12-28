@@ -3034,6 +3034,43 @@
     kingDone(K);
   });
 
+  // ---- v0.205.0: Moult -------------------------------------------------------------------------------
+  const HATCH = "dune_hydra_hatchling";
+  const hatchling = (pos, extra = {}) => {
+    const s = G("state"), u = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...pos });
+    delete u.arrivedV015812; u.remainingAP = u.move; Object.assign(u, extra); s.units.push(u); return u;
+  };
+  const ready = (hand, mana) => { scene(); const s = G("state"); s.flames = {}; s.glassV160 = {}; s.activePlayer = "P1"; s.players.P1.hand = hand; s.players.P1.manaCurrent = mana; s.players.P1.mana = mana; return s; };
+  const at205 = (h) => G("state").units.find((u) => u.alive && W.sameHex(u.pos, h));
+  test("v0.205 Moult", "A Unit with Heads goes onto your Hatchling anywhere, for 2 less Mana, and can attack at once", (g) => {
+    const s = ready(["dune_twin_hydra"], 1); hatchling(C); const foe = unit("P2", step(C, 0), { attack: 0, health: 12 });
+    g.eq(W.v027CardCannotPlayReason(W.CARD_DB.dune_twin_hydra, "P1"), "", "1 Mana is enough for a 3 Mana Hydra");
+    g.eq(W.legalSpawns("dune_twin_hydra", "P1").length, 1, "only onto the Hatchling, not the player zone");
+    const graves = JSON.stringify(s.players.P1.graveyard || []);
+    W.playUnitCardAt(0, C); const h = at205(C);
+    g.eq(h.cardId, "dune_twin_hydra", "the Hydra stands there"); g.eq(s.players.P1.manaCurrent, 0, "paid 1"); g.eq(h.remainingAP, 2, "the Hatchling's AP");
+    g.eq(s.units.filter((u) => u.cardId === HATCH).length, 0, "the Hatchling is gone"); g.eq(JSON.stringify(s.players.P1.graveyard || []), graves, "and did not die");
+    W.attackUnit(h, foe); g.ok(foe.health < 12, "it attacks the same turn");
+  });
+  test("v0.205 Moult", "It keeps Attack, Health, grown Heads and Artifacts, enters at full Health, with only the AP that was left", (g) => {
+    ready(["dune_egg_laden_hydra"], 9);
+    const y = hatchling(C, { health: 1, remainingAP: 1 }); y.attack += 2; y.maxHealth += 3; y.keywords = { ...y.keywords, Heads: 2 }; W.CornBuffs.note(y, "a friend", { attack: 2, health: 3 });
+    y.artifacts = ["Rune Axe"]; y.artifactCardIds = ["dwarf_rune_axe"]; y.statuses = { Poison: { name: "Poison", value: 2, duration: 2 } };
+    const card = W.CARD_DB.dune_egg_laden_hydra; W.playUnitCardAt(0, C); const h = at205(C);
+    g.eq(h.attack, card.attack + 2, "Attack"); g.eq(h.maxHealth, card.health + 3, "Health"); g.eq(h.health, h.maxHealth, "unhurt"); g.eq(h.keywords.Heads, card.keywords.Heads + 1, "its own Heads and the one the Hatchling grew");
+    g.eq(h.artifacts.join(), "Rune Axe", "Artifact"); g.eq(h.remainingAP, 1, "1 AP left"); g.ok(!h.statuses.Poison, "Poison shed"); g.eq(W.CornBuffs.summary(h).attack, 2, "the badge still names the buff");
+  });
+  test("v0.205 Moult", "Not onto a Hatchling played this turn, an enemy's, or another Unit; and only Units with Heads", (g) => {
+    const s = ready(["dune_twin_hydra", "dune_desert_fox"], 9); const on = (card, h) => W.legalSpawns(card, "P1").some((x) => W.sameHex(x, h));
+    const fresh = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...C }); s.units.push(fresh); g.ok(!on("dune_twin_hydra", C), "it hatched this turn");
+    delete fresh.arrivedV015812; g.ok(on("dune_twin_hydra", C), "next turn it can"); g.ok(!on("dune_desert_fox", C), "a Fox can't"); g.ok(!on(HATCH, C), "nor another Hatchling");
+    fresh.owner = "P2"; g.ok(!on("dune_twin_hydra", C), "not the enemy's"); fresh.owner = "P1"; fresh.cardId = "dune_skitter"; g.ok(!on("dune_twin_hydra", C), "not another Unit");
+  });
+  test("v0.205 Moult", "On an empty tile a Hydra still costs its full Mana and waits a turn", (g) => {
+    const s = ready(["dune_twin_hydra"], 9); hatchling(C); const home = W.allCells().find((h) => W.isPlayerZone(h, "P1") && !W.unitAt(h));
+    W.playUnitCardAt(0, home); g.eq(s.players.P1.manaCurrent, 6, "3 Mana"); g.ok(at205(home).arrivedV015812, "played this turn"); g.eq(at205(C).cardId, HATCH, "the Hatchling is untouched");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

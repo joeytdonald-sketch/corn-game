@@ -161,6 +161,9 @@
       #boardSvg .bp-way { fill: none; pointer-events: none; stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; }
       #boardSvg .bp-way.play { stroke: #27c7ff; fill: rgba(39, 199, 255, .16); }
       #boardSvg .bp-way.under { stroke: #7a4a08; stroke-dasharray: 7 4; fill: rgba(255, 214, 120, .22); }
+      #boardSvg .bp-way.moult { stroke: #b6f04a; stroke-width: 5; }
+      #boardSvg .bp-hidden-tag.moult rect { fill: #2f4708; stroke: #b6f04a; }
+      #boardSvg .bp-hidden-tag.moult text { fill: #f1ffd2 !important; }
       #boardSvg .bp-hidden-tag.under rect { fill: #4a3210; stroke: #f0c878; }
       #boardSvg .bp-hidden-tag.under text { fill: #fff0cf !important; }
 
@@ -184,7 +187,6 @@
       #boardSvg .bp-badge.hp circle { fill: #2c1414; stroke: #e2685c; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp.hurt circle { fill: #9c2a22; stroke: #ffb3a8; }
       #boardSvg .bp-shield-arc { fill: none !important; stroke: #d6ecff !important; stroke-width: 4.2 !important; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(120, 190, 255, .9)); }
-      #boardSvg .bp-shield-arc.molten { stroke: #ff9a2e !important; filter: drop-shadow(0 0 4px rgba(255, 90, 20, .95)); }
       #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .9) !important; stroke-width: 7.5 !important; filter: none; }
       #boardSvg .bp-shield-badge path { fill: #24476e !important; stroke: #d6ecff !important; stroke-width: 1.6 !important; stroke-linejoin: round; }
       #boardSvg .bp-plate path { fill: #8a4a22 !important; stroke: #ffd9b0 !important; stroke-width: 1.5 !important; stroke-linejoin: round; }
@@ -331,6 +333,18 @@
       const hex = hexAt(pos);
       if (hex) ring(hex, "play");
     }
+    // v0.205.0 Moult: the Hatchlings a Hydra can grow out of, with the Attack and Health it would have there.
+    const moult = window.CornMoult, inHand = moult && typeof mode !== "undefined" && mode === "card" && selectedCardIndex != null ? CARD_DB[state.players[state.activePlayer]?.hand?.[selectedCardIndex]] : null;
+    if (inHand && moult.fits(inHand, state.activePlayer)) for (const young of moult.hosts(state.activePlayer)) {
+      const hex = hexAt(young.pos);
+      if (!hex) continue;
+      ring(hex, "moult");
+      const c = hexCentre(hex), angle = screenAngle(hex), o = local(0, -25, angle), x = c.x + o.x, y = c.y + o.y, p = moult.preview(inHand, young);
+      const above = svg.querySelector("g.unit-token")?.parentNode || hex.parentNode;
+      const tag = el("g", { class: "bp-hidden-tag moult", transform: upright(x, y, angle) }, above);
+      el("rect", { x: x - 27, y: y - 7, width: 54, height: 14, rx: 7 }, tag);
+      el("text", { x, y }, tag).textContent = `MOULT ${p.attack}/${p.health}`;
+    }
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
     if (!unit) return;
     const hides = forestCoverEligible(unit);
@@ -395,15 +409,15 @@
     const at = (dx, dy) => { const o = local(dx, dy, angle); return { x: c.x + o.x, y: c.y + o.y }; };
     const seatColor = SEAT_COLORS[unit.owner] || "#ddd";
 
-    // v0.205.0 Karzul's Molten Shield: an ember arc over each side that has fire next to it.
+    // v0.205.0 Karzul's Molten Shield: a Shield arc over each side that has fire next to it.
     const king = window.CornMoltenKing;
     if (king && unit.keywords?.MoltenShield && hasKeyword(unit, "MoltenShield")) king.sides(unit.pos).forEach((burning, i) => {
       if (!burning) return;
-      const a = axialToPixel(unit.pos), b = axialToPixel(add(unit.pos, DIRECTIONS[i])), turn = Math.atan2(b.y - a.y, b.x - a.x), r = c.r + 5, half = Math.PI / 6 - 0.05;
+      const a = axialToPixel(unit.pos), b = axialToPixel(add(unit.pos, DIRECTIONS[i])), turn = Math.atan2(b.y - a.y, b.x - a.x), r = c.r + 7, half = Math.PI / 6 - 0.07;
       const pt = (t) => `${(c.x + r * Math.cos(t)).toFixed(2)},${(c.y + r * Math.sin(t)).toFixed(2)}`;
       const d = `M${pt(turn - half)} A${r} ${r} 0 0 1 ${pt(turn + half)}`;
       el("path", { class: "bp-piece bp-shield-arc under", d }, token);
-      el("path", { class: "bp-piece bp-shield-arc molten", d }, token).appendChild(Object.assign(el("title"), { textContent: `Molten Shield: attacks from this side deal ${king.blocks()} less, while the tile here burns` }));
+      el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: `Molten Shield: attacks from this side deal ${king.blocks()} less, while the tile here burns` }));
     });
 
     // Facing: a wedge on the ring, and the Shield front arc.

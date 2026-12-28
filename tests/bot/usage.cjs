@@ -15,7 +15,7 @@ const SIGNS = {
   elphin_oakheart: [["Rootcall: Unit from Forest", "^Rootcall: "]],
   nereid_leader: [["Call the Tide", "^{L} expends all AP to Call the Tide"], ["healed on water", "^{L}'s Tide-Sovereign heals"]],
   nereid_ondine: [["Undertow floods a tile", "^{L}'s Undertow floods"], ["Undertow damage", "{L}'s Undertow damage"], ["Tidegate: Unit from Flood", "^Tidegate: "]],
-  dune_sehkara: [["Brood hatches", "{L}'s Brood"], ["A Hundred Husbands feeds her", "^{L}'s A Hundred Husbands"], ["husband grows back", "^A Hundred Husbands: "]],
+  dune_sehkara: [["Brood hatches", "{L}'s Brood"], ["A Hundred Husbands feeds her", "^{L}'s A Hundred Husbands"], ["husband grows back", "^A Hundred Husbands: "], ["Moult: Hydra out of a Hatchling", "^Moult: "]],
   dune_yusef: [["enemy Fused", "^{L}'s Sun-Glass: .* is Fused"], ["Glass Trap hidden", "^{L}'s Sun-Glass: a Glass Trap"], ["trap sprung by an enemy", " steps on a hidden Glass Trap"]]
 };
 function install(g) {

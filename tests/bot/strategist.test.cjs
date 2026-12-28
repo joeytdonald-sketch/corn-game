@@ -285,6 +285,28 @@ test("the usage check reads Sand, Brood, buttons and cards rightly", () => {
   assert.equal(r.s.cards.dune_hydra_hatchling.skipped, 1);
 });
 
+test("Karzul: it counts the fire his own steps light, so he walks up and hits harder", () => {
+  const r = g.json(`T.open("daemon_karzul", "humanum_seraphine"); const K = T.leader("P1"), foe = T.leader("P2"); K.pos = { q: 0, r: 2 }; K.remainingAP = 2; foe.pos = { q: 0, r: 0 }; foe.keywords = {}; foe.health = 4; state.activePlayer = "P1"; clearSel();
+    T.bots("strategist"); T.turn(40); return { over: state.winner, hp: foe.health, flames: JSON.stringify(state.flames) }`);
+  assert.equal(r.over, "P1", JSON.stringify(r)); // 3 Attack and +1 for the tile he came from
+});
+
+test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
+  const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
+    const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);
+    state.players.P1.hand = ["dune_three_hydra"]; state.players.P1.manaCurrent = 3; clearSel();
+    T.bots("strategist"); T.turn(40); return { over: state.winner, hp: foe.health, log: state.log.slice(-6) }`);
+  assert.equal(r.over, "P1", JSON.stringify(r)); // 3 Heads of 3
+});
+
+test("Moult: a Hatchling is worth more to Sehkara with a Hydra in hand for it", () => {
+  const r = g.json(`const t = CornStrategist.tuning, keep = { ...t }; T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 4 }; T.leader("P2").pos = { q: 0, r: -4 };
+    state.units.push(makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: 0 })); state.activePlayer = "P1"; clearSel();
+    const read = (card) => { state.players.P1.hand = [card]; t.moult = 1; const a = CornStrategist.afterReply("P1"); t.moult = 0; return Math.round((a - CornStrategist.afterReply("P1")) * 100) / 100; };
+    const out = { hydra: read("dune_twin_hydra"), fox: read("dune_desert_fox") }; Object.assign(t, keep); return out`);
+  assert.ok(r.hydra > 1, JSON.stringify(r)); assert.equal(r.fox, 0);
+});
+
 for (const name of FIXTURES) test(`it plays a whole real turn without errors (${name})`, () => {
   g.fixture(name);
   const r = g.json(`T.bots("strategist"); const f = CornPlanner.stats.fallbacks, h = state.players.P2.hand.length, m = state.players.P2.manaCurrent, t0 = performance.now(); let end = null;

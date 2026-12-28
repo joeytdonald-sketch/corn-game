@@ -139,7 +139,7 @@
     if (lost > 0) {
       for (const id of new Set(p.hand || [])) {
         const c = CARD_DB[id];
-        if (!c || (c.cost || 0) > (p.manaCurrent || 0)) continue;
+        if (!c || ((c.cost || 0) > (p.manaCurrent || 0) && !window.CornMoult?.fits(c, seat))) continue;
         if (c.type === "Unit") { try { if (!legalSpawns(id, seat).length) continue; } catch { continue; } }
         cards += (p.hand || []).filter((x) => x === id).length;
       }

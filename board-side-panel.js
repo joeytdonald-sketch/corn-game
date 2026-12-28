@@ -392,6 +392,7 @@
       play = cost <= have
         ? `<div class="bs-play ok">Playable: costs ${cost}, you have ${have} mana.</div>`
         : `<div class="bs-play no">Needs ${cost} mana; you have ${have}.</div>`;
+      if (src.seat === state.activePlayer && window.CornMoult?.fits(card, src.seat)) play = `<div class="bs-play ok">Playable: costs ${cost <= have ? `${cost}, or ${CornMoult.costOf(card)}` : CornMoult.costOf(card)} on a Hydra Hatchling (Moult), you have ${have} mana.</div>`;
     }
     const flavour = card.flavour || card.flavor;
     return `<div class="bs-preview-label"><span>Card preview</span><span>${esc(src.label)}</span></div>

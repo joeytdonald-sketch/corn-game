@@ -79,6 +79,7 @@
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
     setup: 0,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
+    moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
     draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
   };
@@ -683,6 +684,19 @@
     if (!tuning.setup || !v.myLeader || !v.foeLeader || v.myLeader.i < 0 || v.foeLeader.i < 0 || !needsGround(v.myLeader.u)) return 0;
     return tuning.setup * groundAt(me, v.myLeader, v.foeLeader, v.taken || takenCells(), v.myLeader.i);
   }
+  // v0.205 Moult: a Hatchling that is still there next turn is a door for a Hydra in hand: cheaper, further forward, and it attacks at once.
+  function moultOf(me, v) {
+    const moult = window.CornMoult;
+    if (!tuning.moult || !moult || !v.foeLeader || v.foeLeader.i < 0) return 0;
+    const young = v.mine.filter((r) => r.i >= 0 && r.u.keywords?.Moult);
+    if (!young.length) return 0;
+    const mana = manaNext(me), hydras = (state.players[me]?.hand || []).filter((id) => { const c = CARD_DB[id]; return moult.hydra(c) && moult.costOf(c) <= mana; }).length;
+    if (!hydras) return 0;
+    const home = homeGap(me, v.foeLeader.i);
+    let sum = 0;
+    young.map((r) => Math.max(0, Math.min(1, (home - B.gap[r.i * B.n + v.foeLeader.i]) / 8))).sort((a, b) => b - a).slice(0, Math.min(hydras, 3)).forEach((gain, k) => { sum += tuning.moult * (0.03 + 0.05 * gain) / (k + 1); });
+    return sum;
+  }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
     if (!tuning.together) return 0;
@@ -909,7 +923,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + moultOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -1093,6 +1107,15 @@
         return cells.map((c) => { const p = walkPart(u, at, B.cells[c]); at = B.cells[c]; return p; });
       };
       const cost = (i) => (flying ? 0 : far.risk[i] * (8 + m.worth * 0.5)); // a trap costs Health and two turns of movement
+      // v0.205 Karzul: his steps light the tiles behind him, so he hits harder where he arrives than the board says now.
+      const lava = !!window.CornMoltenKing && !!u.keywords?.LavaStride;
+      const trailed = (i, fn) => {
+        const lit = [];
+        for (let c = far.prev[i]; c !== undefined && c >= 0; c = far.prev[c]) { const k = K(B.cells[c]), t = terrainAt(B.cells[c]); if (!state.flames?.[k] && t !== Terrain.WATER && t !== Terrain.MOUNTAIN && t !== Terrain.SAND) lit.push(k); if (c === m.i) break; }
+        state.flames = state.flames || {};
+        for (const k of lit) state.flames[k] = { until: state.turnNumber + 2, by: me };
+        try { return fn(); } finally { for (const k of lit) delete state.flames[k]; }
+      };
 
       // Attacks: the best two hexes to hit each enemy from (one more for the Leader being hunted).
       if (ap >= 1 && !(u.attacksMade >= 1) && m.atk > 0) {
@@ -1107,7 +1130,7 @@
           try { targets = legalAttacks(u); } catch {}
           for (const t of targets) {
             let f = null;
-            try { f = v065CombatForecast(u, t); } catch {}
+            try { f = lava && c !== m.i ? trailed(c, () => v065CombatForecast(u, t)) : v065CombatForecast(u, t); } catch {}
             const dealt = f ? f.damage : m.atk;
             const pain = f ? (f.attackerDies ? m.worth : m.worth * 0.5 * Math.min(1, (f.attackerDamageTaken || 0) / m.hp)) : 0;
             const rank = dealt * 3 - pain - m.worth * 0.6 * Math.min(1, danger[c] / m.hp) - cost(c) - far.cost[c] * 0.1;
@@ -1152,6 +1175,13 @@
             const was = groundAt(me, m, goal, taken, m.i), worth = (c) => 100 * tuning.setup * (groundAt(me, m, goal, taken, c) - was);
             if (far.list.some((c) => c !== m.i && worth(c) > 0.5)) consider("ground", (c) => worth(c) - danger[c] * 2);
           }
+          if (lava) consider("forge", (c) => { // fire on every side, and an enemy to use it on next turn
+            const at = u.pos;
+            u.pos = { ...B.cells[c] };
+            const hot = trailed(c, () => CornMoltenKing.fires(u.pos));
+            u.pos = at;
+            return hot * 2 - Math.max(0, togo(c) - 2) * 0.7 - danger[c] * (1 - hot / 12) * 0.8;
+          });
           if (trapped) consider("open", (c) => { let ways = 0; for (let j = 0; j < n; j++) if (B.gap[c * n + j] <= 2) ways += 1; return ways - danger[c] * 5; }); // out of a corner
         } else {
           consider("forward", (c) => -togo(c));
@@ -1212,10 +1242,11 @@
       const card = CARD_DB[id];
       if (!card || seen.has(id)) continue;
       seen.add(id);
-      if (focus && card.type === "Unit" && !hasCardKeyword(card, "Haste")) continue;
+      const moults = card.type === "Unit" && !!window.CornMoult?.fits(card, me); // v0.205: onto a Hatchling, for less, and it attacks at once
+      if (focus && card.type === "Unit" && !hasCardKeyword(card, "Haste") && !moults) continue;
       const opts = window.CornMechanics156?.optionsOf(card) || [];
       const strain = opts.some((o) => o.id === "strain");
-      if ((card.cost || 0) - (strain ? 2 : 0) <= mana) {
+      if (moults || (card.cost || 0) - (strain ? 2 : 0) <= mana) {
         out.push({ id: `c:${id}`, kind: "card", card: id, open: true, cost: 0, parts: [{ steps: [{ t: "card", card: id }] }] });
         for (const o of opts) if (o.id !== "strain" || (card.cost || 0) <= mana) out.push({ id: `c:${id}:${o.id}`, kind: "card", card: id, open: true, cost: 0, parts: [{ steps: [{ t: "card", card: id }, { t: "opt", id: o.id }] }] });
       }
@@ -1245,6 +1276,13 @@
       best((i) => -(info.goal >= 0 ? B.gap[i * n + info.goal] : 0) - info.danger[i]);
       if (info.wells.length) best((i) => -Math.min(...info.wells.map((x) => B.gap[i * n + x])));
       if (lead && info.danger[lead[0]] > 0) best((i) => -B.gap[i * n + lead[0]]);
+      // v0.205 Moult: growing a Hatchling is a different play from an empty tile. The one nearest the enemy, and the one with most to keep.
+      const young = window.CornMoult?.fits(card, state.activePlayer) ? rows.filter((x) => myAt.has(x.i)) : [];
+      if (young.length) {
+        const kept = (x) => { const u = state.units.find((k) => k.id === myAt.get(x.i)[1]); return u ? (u.remainingAP || 0) * 2 + (u.attack || 0) + (u.maxHealth || 0) + (u.keywords?.Heads || 0) * 2 : 0; };
+        const spare = more > 1 ? more : 1;
+        for (const f of [(x) => -toFoe(x.i), kept]) for (const x of young.slice().sort((a, b) => f(b) - f(a)).slice(0, spare)) pick.add(x);
+      }
       return [...pick].map((x) => x.c);
     }
     const onUnits = rows.filter((x) => foeAt.has(x.i) || myAt.has(x.i));
@@ -1316,6 +1354,11 @@
       let left = mana;
       for (const id of state.players[me]?.hand || []) { // buffs, extra AP, Haste Units
         const card = CARD_DB[id];
+        if (card?.type === "Unit" && window.CornMoult?.fits(card, me)) { // a Hydra grown out of a Hatchling hits this turn
+          const cost = CornMoult.costOf(card), near = CornMoult.hosts(me).filter((u) => u.remainingAP > 0 && B.gap[cellOf(u.pos) * B.n + ti] <= u.remainingAP - 1 + Math.max(1, card.range || 1) + 1);
+          if (cost <= left && near.length) { total += Math.max(...near.map((u) => { const p = CornMoult.preview(card, u); return hit(p.attack, guard) * p.heads; })); left -= cost; }
+          continue;
+        }
         if (!card || (card.cost || 0) > left || (card.type === "Spell" && burnOf(card))) continue;
         if (card.type === "Unit" && !hasCardKeyword(card, "Haste")) continue;
         slack += 1.5; left -= card.cost || 0;

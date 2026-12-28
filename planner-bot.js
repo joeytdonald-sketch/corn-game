@@ -274,7 +274,7 @@
         seenCards.add(id);
         const opts = window.CornMechanics156?.optionsOf(card) || [];
         const strainable = opts.some((o) => o.id === "strain");
-        const cost = (card.cost || 0) - (strainable ? 2 : 0);
+        const cost = window.CornMoult?.fits(card, me) ? 0 : (card.cost || 0) - (strainable ? 2 : 0);
         if (cost <= (player.manaCurrent || 0)) {
           roots.push([{ t: "card", index }]);
           for (const o of opts) if (o.id !== "strain" || (card.cost || 0) <= (player.manaCurrent || 0)) roots.push([{ t: "card", index }, { t: "opt", id: o.id }]);
