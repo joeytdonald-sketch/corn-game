@@ -16,7 +16,7 @@
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Moult = TEXT;
   const base = db[HATCHLING];
   base.keywords = { ...base.keywords, Moult: 1 };
-  base.text = "Haste. Heads (1). Moult: if this started your turn on the board, you can play a Unit with Heads onto it for 2 less Mana. It keeps this Unit's buffs and can attack at once. Sandbound.";
+  base.text = "Haste. Heads (1). Sandbound. Moult: if this started your turn on the board, you can play a Unit with Heads onto it for 2 less Mana. It keeps this Unit's buffs and can attack at once.";
   const headsText = window.KEYWORD_DB?.Heads;
   if (headsText?.text) headsText.text += " You can play a Unit with Heads onto one of your Hydra Hatchlings (Moult).";
 
