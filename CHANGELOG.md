@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.206.0
+
+Motsognir's finisher finds its target, and the bot learns to play Dwarves (28 Dec).
+
+- **Every Hammer at Once** (6 Mana, Saga, Finisher), the user's calls:
+  - Spell Ward no longer halves it.
+  - Your Leader still casts it, from anywhere, but the target only has to be within 2 of one of your Units with Plate (it was within 2 of the Leader). Cloak, Spellveil and cover count as if that Unit were casting.
+  - 8 damage at most (was 10).
+  - The board lights every tile it can reach, and the messages say why a target is out of reach.
+- **The Strategist bot and Plate:**
+  - It knows Plate wears off by 2 with every fight. It took it for Armour that lasts, and sent Dwarves into fights they couldn't survive. This also counts when it plays against them.
+  - It counts Plate as army strength when it decides whether to march.
+  - Raise the Armoury only melts cheap Constructs. It used to try the best one first, and fed The Iron Ancestor to the forge.
+  - Motsognir, or a Unit with Plate, steps up when Every Hammer at Once would finish the enemy Leader.
+- In bot games Motsognir went from 40% to 54% (56 games each). Magda and Skidbladnir are unchanged (22 games each).
+
 ## v0.205.0
 
 Karzul fights, and Sehkara's Hatchlings grow up (28 Dec). Both ideas are the user's.
