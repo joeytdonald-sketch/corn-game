@@ -2259,6 +2259,7 @@
     const u = unit("P1", C, { attack: 2, health: 9, keywords: { Plate: 3 } });
     const foe = unit("P2", { q: 1, r: 0 }, { attack: 4, health: 20 });
     g.eq(W.attackValue(u), 5, "2 Attack + 3 Plate");
+    u.keywords.Plate = 6; g.eq(W.attackValue(u), 5, "6 Plate still adds only 3"); g.eq(W.armourReduction(u), 6, "and blocks with all 6"); u.keywords.Plate = 3;
     u.remainingAP = 2;
     W.attackUnit(u, foe);
     g.eq(foe.health, 15, "the hit deals 5"); g.eq(u.health, 7, "4 back, half at most is blocked");
@@ -2817,7 +2818,7 @@
     g.ok(SG.choiceAt(y, near.pos)?.fuse, "an enemy within 3, on any ground");
     g.eq(SG.choiceAt(y, far.pos), null, "not one 4 away on plain ground");
     sandAt(far.pos);
-    g.eq(SG.choiceAt(y, far.pos), null, "nor on Sand (v0.202.0)");
+    g.eq(SG.choiceAt(y, far.pos), null, "nor on Sand (v0.202.1)");
     g.ok(/only Fuse an enemy within 3/.test(SG.whyNot(y, far.pos)), "and it says why");
     const dune = step(far.pos, 3);
     sandAt(dune);

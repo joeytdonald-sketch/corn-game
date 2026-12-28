@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.202.1
+
+- **Motsognir's Forged Glory gives at most +3 Attack** (approved 28 Dec). Plate itself still goes to 6 and all of it blocks. Until
+  now a Unit with 6 Plate had +6 Attack: a 2-Mana Hammer Thane could hit a Leader for 7. In 12 trial games with the cap he won 7,
+  lost 2 and had 3 without a result (7, 3 and 2 before), the biggest hit went from 13 to 10, and no Unit of 4 Mana or less hit for 8.
+
 ## v0.202.0
 
 - **The bot marches.** With clearly the bigger army it now brings all of it forward, as one move, instead of building up at home until the game

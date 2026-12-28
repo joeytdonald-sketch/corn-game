@@ -5,14 +5,14 @@
 //   an enemy within 3 of Yusef        its tile turns to Glass and it is Fused
 //   an empty tile within 3, or any    a hidden Glass Trap (it turns to Sand first)
 //   empty Sand, however far away
-// v0.202.0: Fusing needs him within 3 (user: "we do not want to encourage playing from the player zone"). In v0.200 an enemy
+// v0.202.1: Fusing needs him within 3 (user: "we do not want to encourage playing from the player zone"). In v0.200 an enemy
 // on Sand could be Fused from anywhere: 21 times a game in trials, and his traps hardly mattered.
 // People see what will happen and say yes before anything does. Bots, which used to get it at the start of their turn,
 // choose by themselves: an enemy worth Fusing at the start of the turn, else a trap at the end, in somebody's way.
 (function () {
   "use strict";
 
-  const VERSION = "0.202.0";
+  const VERSION = "0.202.1";
   const D = window.CornDuneborn;
   if (!D?.leaderGlass || typeof onHexClick !== "function") return;
   const { tuning, isSand, isGlass } = D;

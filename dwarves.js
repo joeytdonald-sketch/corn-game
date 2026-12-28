@@ -4,7 +4,7 @@
 // in dwarf-leaders.js). How it was read into the game's rules:
 //   "Armor 3"                                        Plate (3). The game's Armour never wears off, so this one has its own name.
 //   "Aura: 1 Armor"                                  Forge-Aura: his Units start each turn with at least Plate (1).
-//   "Units can use armor additive to their strength" Forged Glory: they add their Plate to their Attack.
+//   "Units can use armor additive to their strength" Forged Glory: they add their Plate to their Attack, +3 at most (v0.202.1).
 //   "Each time a unit engages combat, reduce armor -2"  Plate wears off by 2 after every fight, attacking or attacked.
 //   "When a unit's armor is broken, give +1 movement"   Unburdened: at 0 Plate it gains 1 AP (now, or at the start of its next turn).
 //   "Sacrifice Dwarven Construct and create Dwarven Armory (Aura: radius 2, all Units have +3 Armor)"
@@ -16,13 +16,13 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.202.0";
+  const VERSION = "0.202.1";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Dwarves";
-  const tuning = { wear: 2, cap: 6, aura: 1, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 10 };
+  const tuning = { wear: 2, cap: 6, glory: 3, aura: 1, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 10 };
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, move, keywords, text, flavour, extra = {}) => ({
@@ -99,7 +99,7 @@
     Heirloom: ["Dwarves", "When the Unit carrying it dies, the Artifact returns to your hand."],
     Armoury: ["Dwarves", "When it is raised and at the start of your turn, each of your Units within 2 is re-plated to 3 more than its own Plate. Two Armouries don't add up."],
     ForgeAura: ["Leader", "Your Units enter play and start your turns with at least Plate (1)."],
-    ForgedGlory: ["Leader", "Your Units add their Plate to their Attack (a Unit with 0 Attack stays at 0)."],
+    ForgedGlory: ["Leader", "Your Units add their Plate to their Attack, +3 at most (a Unit with 0 Attack stays at 0). Plate above 3 still blocks."],
     Unburdened: ["Leader", "When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn."],
     RaiseArmoury: ["Leader", "Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile."]
   };
@@ -113,7 +113,7 @@
   const MOTSOGNIR = {
     id: "dwarf_motsognir", faction: F, archetype: "forge", name: "Motsognir, Forged Glory", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
     keywords: { SpellWard: 1, Plate: 3, ForgeAura: 1, ForgedGlory: 1, Unburdened: 1, RaiseArmoury: 1 },
-    text: "Spell Ward. Plate (3). Forge-Aura: your Units start your turn with at least Plate (1). Forged Glory: your Units add their Plate to their Attack. Unburdened: when a Unit's Plate breaks, it gains 1 AP. Raise the Armoury (1 AP, once a turn): turn one of your Dwarven Constructs into a Dwarven Armoury, which re-plates your Units within 2 every turn.",
+    text: "Spell Ward. Plate (3). Forge-Aura: your Units start your turn with at least Plate (1). Forged Glory: your Units add their Plate to their Attack (+3 at most). Unburdened: when a Unit's Plate breaks, it gains 1 AP. Raise the Armoury (1 AP, once a turn): turn one of your Dwarven Constructs into a Dwarven Armoury, which re-plates your Units within 2 every turn.",
     flavour: "The first of them all. He made himself, he says, and nobody has found the seam."
   };
   {
@@ -188,8 +188,9 @@
   armourReduction = function (defender) {
     return previousArmour.apply(this, arguments) + kw(defender, "Plate");
   };
-  // The Attack a Unit has only because of its Plate (Forged Glory).
-  const gloryOf = (u) => (u?.keywords?.Plate && live() && lead(u.owner, "ForgedGlory") ? kw(u, "Plate") : 0);
+  // The Attack a Unit has only because of its Plate (Forged Glory). At most 3 since v0.202.1: with 5 or 6 Plate a 2-Mana Unit
+  // hit a Leader for 7 or 8. In 12 trial games with the cap he won as often (7), and no Unit of 4 Mana or less hit for 8.
+  const gloryOf = (u) => (u?.keywords?.Plate && live() && lead(u.owner, "ForgedGlory") ? Math.min(tuning.glory, kw(u, "Plate")) : 0);
   const previousAttackValue = attackValue;
   attackValue = function (unit) {
     let value = previousAttackValue.apply(this, arguments);
