@@ -1488,7 +1488,11 @@
     fig.plate.material.needsUpdate = true;
     old?.dispose();
   }
-  function shieldOf(u) { const v = u.keywords?.Shield; return typeof v === "number" ? v : v ? 1 : 0; }
+  function shieldOf(u) {
+    const sides = u.keywords?.MoltenShield && u.pos ? window.CornMoltenKing?.fires(u.pos) || 0 : 0; // v0.205 Karzul: how many of his six sides are covered
+    if (sides) return `${sides}/6`;
+    const v = u.keywords?.Shield; return typeof v === "number" ? v : v ? 1 : 0;
+  }
   function standAt(h) {
     const t = tiles.get(`${h.q},${h.r}`);
     const w = world(h);

@@ -94,11 +94,24 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   living Leader with MoltenCrown **and** the number of burning tiles on the board is at least
   the card's toll.
 - Toll by the card's Mana cost: **1–3 → 1, 4–6 → 2, 7+ → 3.**
+- Not legal on fire Karzul trailed this turn (Lava Stride; `flames[k].hotV205`). Fire that burned before he walked off it is fine.
 - Effect, only if the play succeeds: put out the entered tile, then the `toll − 1` other
-  burning tiles nearest to it (ties: lower q, then lower r). Then, if the new Unit has
-  **Flameborn**, it relights its own tile (owner = you, normal duration).
+  burning tiles nearest to **him** (ties: nearest the entered tile, lower q, lower r). v0.205: the
+  new Unit does not relight its tile, Flameborn or not.
 - Scenarios: 5-cost Unit with only 1 burning tile on the board → not legal; with 2 → legal,
-  both put out; a Flameborn Unit ends on a burning tile, a non-Flameborn one does not.
+  both put out; three fires next to him and one far off, 5-cost Unit onto one of the three → two of his go, the far one stays.
+
+### Karzul fights (Lava Stride, King's Heat, Molten Shield) — `molten-king.js`
+- Lava Stride: after any move of his, the tile he left is lit (normal duration) if it is empty and can burn.
+- King's Heat: Attack + number of the 6 tiles next to him that burn (cap 6), whoever lit or stands on them.
+- Molten Shield: each of the 6 sides is a 60° wedge from his centre. If the tile next to him on that side burns, a hit from inside
+  the wedge, at any range, is reduced like Shield (1). On the line between two sides either will do. Retaliation counts too.
+
+### Moult (Hydra Hatchling) — `moult.js`
+- Legal: a Unit card with Heads onto your own living Hydra Hatchling that was not made this turn. Cost: card − 2, at least 1.
+- Effect: the Hatchling leaves the board (no death, no graveyard, no Last Wish). The new Unit enters on its tile at full Health with:
+  extra Attack, Health, Move, Range and keywords the Hatchling had over its card; Heads + what it had grown (at most 3, or the card's own);
+  its Artifacts and buff notes; its remaining AP; its facing. It can attack this turn. Statuses are gone.
 
 ### Hellgate (card keyword) — `hellfire.js`
 - Legal: an empty tile with **at least 3 burning neighbours**; Water and Mountain neighbours

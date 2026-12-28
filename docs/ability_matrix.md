@@ -77,6 +77,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Sandbound | Drawback | Off Sand and outside your player zone, this Unit starts your turn with 1 less AP (never below 1). | Duneborn | 21 |  | Most Duneborn Units | 1 | New | v0.160. The faction's weakness: slow until the desert spreads. Dust Devil doesn't have it. |
 | Mirage | Defence | The first damage it would take each turn is ignored. Mirage Veil gives a one-time version until your next turn. | Duneborn | 1 |  | Mirage Dancer; Mirage Veil | 1 | New | v0.160. The attack forecast accounts for it. |
 | Swarm | Summon | When played, a Scarab (1/1, Sandbound) joins it on an empty tile next to it, or two if it is played on Sand. | Duneborn | 1 |  | Scarab Swarm | 1 | New | v0.160 |
+| Moult | Summon | If it started your turn on the board, you can play a Unit with Heads onto it for 2 less Mana (at least 1). The Unit keeps its buffs, grown Heads and Artifacts, enters at full Health, and can attack at once with the AP it had left. Not a death. | Duneborn | 1 |  | Hydra Hatchling | 1 | New | v0.205 |
 | Clutch | Summon | When played, a Hydra Hatchling hatches on an empty tile next to it. | Duneborn | 1 |  | Hydra Broodmother | 1 | New | v0.160 |
 | Glassmaker | Terrain | When played, the Sand tile within 3 with the weakest enemy on it turns to Glass until your next turn. | Duneborn | 1 |  | Glasswright | 1 | New | v0.160 |
 | Watered | Drawback removal | Ignores Sandbound. | Duneborn | 1 |  | Last Waterskin | 1 | New | v0.160 |
@@ -150,7 +151,10 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Imperial Guard | Leader | Your Units with Shield or Taunt enter play with +1 Attack and +1 Health. | Humanum | 0 | Emperor Darius |  | 1 | OK | v0.203 (was +1 Health) |
 | Tide Surge | Leader | Your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK | v0.203 (was +1 Attack) |
 | Pyre Legion | Leader | Your Units with Ignite enter play with +1 Health. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
-| Molten Crown | Leader | Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK |  |
+| Molten Crown | Leader | Your Units can be played on any empty Flame tile (not one Karzul trailed this turn). That puts out 1 Flame tile (1-3 Mana), 2 (4-6) or 3 (7+): the one it enters, then the fire nearest him. Your Flameborn Units light their tile when played anywhere else, and have +1 Attack on Flame. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK | v0.205 (a Flameborn Unit out of the fire no longer relights it) |
+| Lava Stride | Leader | When he moves, the tile he left catches fire (not Water, Mountains or Sand). Units can't be played on that fire until your next turn. | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205, for Stoke |
+| King's Heat | Leader | +1 Attack for each burning tile next to him (up to 6). | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205 |
+| Molten Shield | Leader | Shield (1) toward each burning tile next to him, against attacks from that side at any range. | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205 |
 | Galeforce | Leader | An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1. | Sylphs | 0 | Zephyra, the Gale Queen |  | 1 | OK |  |
 | Conductor | Leader | Your Chain spells jump one extra time, and your Static Units deal 1 more damage. | Sylphs | 0 | Voltaris, Storm Herald |  | 1 | OK |  |
 | Skyhost | Leader | Your Flying Units enter play with +1 Attack. | Sylphs | 0 | Aeris, Wing-Marshal |  | 1 | OK |  |
