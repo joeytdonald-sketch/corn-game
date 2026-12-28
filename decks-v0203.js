@@ -45,6 +45,14 @@
       debt_collector:2 elder_of_cinders doom_harbinger abattoir_lord:2 elder_of_brimstone the_burning_pact elder_of_the_abyss
       elder_of_the_pyre
     `,
+    // Seraphine: her best healers behind a line that can hold. Field Surgeons, better archers, four fewer Spells.
+    humanum_seraphine: `
+      tower_shield shieldwall_recruit:2 dawn_cleric holy_light:2 war_council:2 crossbowman:2 longbowman crossbow_volley:2 mercy_stroke
+      call_to_arms paladin:2 sister_of_mercy:2 watchtower_archer:2 eagle_eye_arbalest knight_errant:2 shrine_guardian vigil_of_candles
+      prayer_of_mending field_surgeon:2 arbalest_squad:2 volley_master:2 phalanx_sergeant:2 hymn_of_renewal longbow_captain
+      master_arbalester:2 templar iron_centurion tower_warden royal_execution divine_blessing saint_of_the_vigil lionheart_champion:2
+      judgement_of_dawn legions_march grand_paladin
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
