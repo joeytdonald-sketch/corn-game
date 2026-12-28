@@ -131,7 +131,7 @@
     L("daemon_vex", "Daemons", "swarm", "Vex, Mother of Imps", 2, 11, 2, 1, { Flameborn: 1, Broodmother: 1 },
       "Flameborn. Broodmother: at the start of every third turn, a Cinder Imp appears next to Vex, if you have none.", "She has never once been alone."),
     L("daemon_karzul", "Daemons", "molten", "Karzul, the Molten King", 3, 13, 2, 1, { Flameborn: 1, Ignite: 1, LavaStride: 1, KingsHeat: 1, MoltenShield: 1, MoltenCrown: 1 },
-      "Flameborn. Ignite. Lava Stride: when he moves, the tile he left catches fire. King's Heat: +1 Attack for each burning tile next to him. Molten Shield: Shield (1) toward each burning tile next to him. Molten Crown: your Units can be played on fire (not on fire he trailed this turn), putting out 1 burning tile for a 1-3 Mana Unit, 2 for 4-6 or 3 for 7+, the fire nearest him first. Your Flameborn Units light their tile when played anywhere else, and have +1 Attack on fire.", "His throne is still liquid.")
+      "Flameborn. Ignite. Lava Stride: when he moves outside a player zone, the tile he left catches fire. King's Heat: +1 Attack for each burning tile next to him. Molten Shield: Shield (1) toward each burning tile next to him. Molten Crown: your Units can be played on fire (not on fire he trailed this turn), putting out 1 burning tile for a 1-3 Mana Unit, 2 for 4-6 or 3 for 7+, the fire nearest him first. Your Flameborn Units light their tile when played anywhere else, and have +1 Attack on fire.", "His throne is still liquid.")
   ];
   for (const leader of NEW_LEADERS) {
     const art = helpers.placeholderArt(leader);

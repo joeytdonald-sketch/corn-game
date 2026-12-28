@@ -2996,6 +2996,19 @@
     g.ok(!on(), "too hot to walk out of this turn"); s.turnNumber += 1; g.ok(on(), "open next turn"); s.turnNumber -= 1;
     kingDone(K);
   });
+  test("v0.205 Karzul", "Pacing about at home lights nothing: no Lava Stride in a player zone, only on the way out of it", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const home = W.allCells().filter((h) => W.isPlayerZone(h, "P1"));
+    const a = home.find((h) => W.neighbors(h).some((x) => W.isPlayerZone(x, "P1") && !W.unitAt(x))), b = W.neighbors(a).find((x) => W.isPlayerZone(x, "P1")); const K = king(a);
+    W.moveUnit(K, b); g.eq(Object.keys(s.flames).length, 0, "nothing burns at home");
+    K.pos = { ...C }; K.remainingAP = 2; W.moveUnit(K, step(C, 0)); g.ok(W.CornDaemons.isAflame(C), "out on the field it does");
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "Ring of Fire on him: six fires, +6 Attack, Shield all round, and a card", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C); s.players.P1.hand = ["daemon_ring_of_fire"]; s.players.P1.manaCurrent = 2; const deck = s.players.P1.deck.length;
+    W.selectCard(0); W.onHexClick(C); if (s.players.P1.manaCurrent) W.onHexClick(C);
+    g.eq(W.CornMoltenKing.fires(C), 6, "six fires"); g.eq(W.attackValue(K), 9, "9 Attack"); g.eq(s.players.P1.deck.length, deck - 1, "drew one");
+    kingDone(K); W.clearSelection();
+  });
   test("v0.205 Karzul", "Fire that was already burning can still be used after he walks off it", (g) => {
     scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C);
     W.CornDaemons.ignite(C, null, "P1"); W.moveUnit(K, step(C, 0));

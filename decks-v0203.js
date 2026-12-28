@@ -45,14 +45,14 @@
       elder_of_ash inferno_drake:2 elder_of_cinders doom_harbinger abattoir_lord:2 elder_of_brimstone the_burning_pact
       elder_of_the_abyss elder_of_the_pyre
     `,
-    // Karzul (v0.205): the Molten King fights in his own fire. Units that burn, breathe and hold the line with him, for the Spells that
-    // killed his own side (Dark Pact, Soul Rend: those are Malgrith's) and the small draw: 8 cards.
+    // Karzul (v0.205): the Molten King fights in his own fire. Ring of Fire lights all six tiles next to him and draws; Units that burn,
+    // breathe and hold the line with him, for the Spells that killed his own side (Dark Pact, Soul Rend: those are Malgrith's): 9 cards.
     daemon_karzul: `
-      dark_tidings:2 lava_bath:2 cinderhide_brute:2 slag_brute:2 inferno_drake:2 fire_dancer:2 hellhound:2 pyroclast_shaman:2
-      hellfire_bolt:2 scorched_earth:2 imp_swarm:2 cinderbound_zealot:2 hellbrand:2 molten_carapace hellfire_lance magma_hulk
+      dark_tidings:2 ring_of_fire:2 ash_oracle:2 lava_bath:2 cinderhide_brute:2 slag_brute:2 inferno_drake:2 fire_dancer:2 hellhound:2
+      pyroclast_shaman:2 hellfire_bolt:2 imp_swarm:2 cinderbound_zealot:2 hellbrand:2 molten_carapace hellfire_lance magma_hulk
       molten_warden abyssal_pyrelord obsidian_golem pit_fiend magma_titan the_burning_pact elder_of_cinders elder_of_ash
-      elder_of_embers elder_of_the_pyre elder_of_brimstone elder_of_the_abyss gibbering_imp
-      flame_warlock:2 blazetrail_hound:2 furnace_whelp:2 kiln_guardian forge_tyrant
+      elder_of_embers elder_of_the_pyre elder_of_brimstone elder_of_the_abyss
+      flame_warlock:2 blazetrail_hound:2 furnace_whelp:2 forge_tyrant
     `,
     // Seraphine: her best healers behind a line that can hold. Field Surgeons, better archers, four fewer Spells.
     humanum_seraphine: `

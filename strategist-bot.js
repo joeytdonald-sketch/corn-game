@@ -79,6 +79,7 @@
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
     setup: 0,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
+    king: 1,          // v0.205: how much Karzul wants to be where he can fight
     moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
     draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
@@ -697,6 +698,18 @@
     young.map((r) => Math.max(0, Math.min(1, (home - B.gap[r.i * B.n + v.foeLeader.i]) / 8))).sort((a, b) => b - a).slice(0, Math.min(hydras, 3)).forEach((gain, k) => { sum += tuning.moult * (0.03 + 0.05 * gain) / (k + 1); });
     return sum;
   }
+  // v0.205 Karzul is made to fight: he belongs within reach of an enemy, with fire about him, while they can't kill him there.
+  // (Left to the rest of the judgement he paced about in his own corner with 6 Attack and never used it.)
+  function kingOf(v) {
+    if (!tuning.king) return 0;
+    const k = v.mine.find((r) => r.leader);
+    if (!k || k.i < 0 || !k.u.keywords?.KingsHeat || !v.foes.length) return 0;
+    weigh(v);
+    const safe = Math.max(0, 1 - (v.steel || 0) / Math.max(1, k.hp - 1));
+    let near = 99;
+    for (const f of v.foes) if (f.i >= 0) near = Math.min(near, B.gap[k.i * B.n + f.i]);
+    return tuning.king * safe * (0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
+  }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
     if (!tuning.together) return 0;
@@ -923,7 +936,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + moultOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + moultOf(me, v) + kingOf(v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -1111,7 +1124,7 @@
       const lava = !!window.CornMoltenKing && !!u.keywords?.LavaStride;
       const trailed = (i, fn) => {
         const lit = [];
-        for (let c = far.prev[i]; c !== undefined && c >= 0; c = far.prev[c]) { const k = K(B.cells[c]), t = terrainAt(B.cells[c]); if (!state.flames?.[k] && t !== Terrain.WATER && t !== Terrain.MOUNTAIN && t !== Terrain.SAND) lit.push(k); if (c === m.i) break; }
+        for (let c = far.prev[i]; c !== undefined && c >= 0; c = far.prev[c]) { const k = K(B.cells[c]), t = terrainAt(B.cells[c]); if (!state.flames?.[k] && CornMoltenKing.lights(B.cells[c]) && t !== Terrain.WATER && t !== Terrain.MOUNTAIN && t !== Terrain.SAND) lit.push(k); if (c === m.i) break; }
         state.flames = state.flames || {};
         for (const k of lit) state.flames[k] = { until: state.turnNumber + 2, by: me };
         try { return fn(); } finally { for (const k of lit) delete state.flames[k]; }
