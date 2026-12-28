@@ -2384,6 +2384,7 @@
     near.keywords.Spellveil = 1; g.ok(!hits(near), "so does Spellveil"); delete near.keywords.Spellveil;
     delete works.keywords.Plate; bare.keywords.Plate = 1; g.ok(!hits(near) || W.distance(bare.pos, near.pos) <= 2, "no Plate, no hammer");
     bare.alive = false; g.ok(!hits(near), "with no Plate anywhere near there is no target");
+    g.ok(/within 2 of one of your Units with Plate/.test(W.CornDwarves.outOfReach(W.CARD_DB[id])) && !W.CornDwarves.outOfReach(W.CARD_DB.dwarf_cave_in), "the hint talks about Plate, for this card only");
   });
 
   test("Dwarves", "A drafted Dwarf deck is as big as any other: the shared base and 20 picks", (g) => {

@@ -110,7 +110,8 @@
         const tiles = legalCache?.spellTileTargets || [];
         if (card && !units.length && !tiles.length) {
           const range = spellRangeFor(card, source);
-          notice(`${card.name} has no legal target within range ${range} of ${source.name}. Move closer, or cast it from a Unit with more range.`);
+          const own = window.CornDwarves?.outOfReach?.(card); // Every Hammer at Once reaches from any Unit with Plate, not from its caster
+          notice(own || `${card.name} has no legal target within range ${range} of ${source.name}. Move closer, or cast it from a Unit with more range.`);
         }
       } catch (error) { /* preview only */ }
       return result;

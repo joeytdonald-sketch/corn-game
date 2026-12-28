@@ -20,7 +20,7 @@ Motsognir's finisher finds its target, and the bot learns to play Dwarves (28 De
   - Spell Ward no longer halves it.
   - Your Leader still casts it, from anywhere, but the target only has to be within 2 of one of your Units with Plate (it was within 2 of the Leader). Cloak, Spellveil and cover count as if that Unit were casting.
   - 8 damage at most (was 10).
-  - The board lights every tile it can reach, and the messages say why a target is out of reach.
+  - The target lights up when it is in reach. With "Show ranges" on, so does every tile the hammers reach, as for any Spell. The messages say why a target is out of reach.
 - **The Strategist bot and Plate:**
   - It knows Plate wears off by 2 with every fight. It took it for Armour that lasts, and sent Dwarves into fights they couldn't survive. This also counts when it plays against them.
   - It counts Plate as army strength when it decides whether to march.

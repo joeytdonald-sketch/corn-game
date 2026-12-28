@@ -392,6 +392,7 @@
   };
   // The board shows it: every tile within reach of a hammer lights up, and the messages say what counts.
   const isHammers = (card) => !!tuning.hammersReach && card?.effect?.kind === "dwarf_hammers";
+  const outOfReach = (card) => isHammers(card) ? `${card.name} has no target yet: an enemy must stand within ${tuning.hammersReach} of one of your Units with Plate.` : "";
   if (typeof previewForSpellSource === "function") {
     const previousPreview = previewForSpellSource;
     previewForSpellSource = function (source, card) {
@@ -510,5 +511,5 @@
     .vp-f-dwarves { --vp-faction: #d8925c; }`;
   document.head.appendChild(style);
 
-  window.CornDwarves = { version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, gloryOf, setPlate, addPlate, rePlate, losePlate, remember, raiseBlocker, raiseArmoury, wronged };
+  window.CornDwarves = { outOfReach, version: VERSION, ids, tuning, keywords: Object.keys(KEYWORDS), plateOf, gloryOf, setPlate, addPlate, rePlate, losePlate, remember, raiseBlocker, raiseArmoury, wronged };
 })();
