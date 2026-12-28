@@ -12,6 +12,22 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.205.0
+
+Karzul fights, and Sehkara's Hatchlings grow up (28 Dec). Both ideas are the user's.
+
+- **Karzul, the Molten King** 3/18 (was 3/13) is a fighter now. Stoke is gone. In its place:
+  - **Lava Stride:** when he moves outside a player zone, the tile he left and the tile he reaches catch fire. Units can't be played on that fire until your next turn.
+  - **King's Heat:** +1 Attack for each burning tile next to him.
+  - **Molten Blade:** his hits go through Armour, Shield and Plate, when he attacks and when he strikes back.
+  - **Molten Shield:** Shield (1) toward each burning tile next to him.
+  - **Molten Crown** still plays Units on fire, and now puts out the fire nearest him first: his Units or his own strength.
+- **Karzul's starter deck** has more Units that burn and hold the line, and two Rings of Fire, for the Spells that killed his own side.
+- **Moult (new, Hydra Hatchling):** play a Unit with Heads onto a Hatchling for 1 less Mana. It keeps everything on it, good and bad, and can attack
+  at once unless the Hatchling arrived this turn.
+- **The bot** knows both: it brings Karzul to the fight and has him strike, and it grows Hydras where they are needed.
+- Bot games: Karzul 55% in 56 (37% before), Sehkara 47% in 52 (about 38% before).
+
 ## v0.204.0
 
 Four follow-ups to the balance pass (28 Dec), tested in 200 games on the same match-ups as before. Each is a commit of its own.

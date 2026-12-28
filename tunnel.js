@@ -9,7 +9,7 @@
   "use strict";
   if (typeof legalMoves !== "function" || typeof moveUnit !== "function" || !window.CornDuneborn) return;
 
-  const VERSION = "0.204.0";
+  const VERSION = "0.205.0";
   const tuning = { travel: 3 };
   const D = window.CornDuneborn;
   const TEXT = `It can be played on any empty Sand within 2 of one of your Units. Once each turn, while it is Burrowed, it can go under the Sand to any empty Sand within ${tuning.travel} for 1 AP, past anything in between.`;

@@ -1,6 +1,6 @@
 // v0.205.0 — Moult: a Hydra grows out of a Hatchling (the user's idea, 28 Dec), Sehkara's way forward.
 //
-// A Unit with Heads can be played onto one of your Hydra Hatchlings, wherever it stands, for 2 less Mana (never below 1). The
+// A Unit with Heads can be played onto one of your Hydra Hatchlings, wherever it stands, for 1 less Mana (never below 1). The
 // Hatchling doesn't die: it grows, and whatever is on it stays, good and bad (the user, 28 Dec: "that gives some clarity and
 // fairness"): Attack, Health, Heads it grew, Artifacts and what they gave, Poison, Stun, Root, Fused, lost Attack, the AP it has
 // left. If it came this turn, the Hydra is Arriving like any new Unit; if not, it can attack at once. Only wounds don't carry:
@@ -10,7 +10,7 @@
   const db = window.CARD_DB, HATCHLING = "dune_hydra_hatchling";
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
-  const VERSION = "0.204.0";
+  const VERSION = "0.205.0";
   const tuning = { discount: 1, headCap: 3 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
   const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
