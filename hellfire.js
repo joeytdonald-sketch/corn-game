@@ -9,8 +9,10 @@
 //   but at least 3 neighbours must be burning.
 // Molten Crown (Karzul): your Units may be played on any empty Flame tile.
 //   That puts out Flame tiles: 1 for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+
-//   (the tile it enters first, then the nearest others). Flameborn Units
-//   relight the tile they land on (leaders.js) and get +1 Attack on Flame.
+//   (the tile it enters first, then the fire nearest him: he fights with it,
+//   molten-king.js, so commanding costs him). Not on fire he trailed this turn.
+//   v0.205: the fire a Unit came out of stays out, Flameborn or not. Played
+//   anywhere else they light their tile (leaders.js); +1 Attack on Flame.
 //
 // Loads after leaders.js and finishers.js. The bot is not taught these; it
 // only uses them when they happen to be among its legal spawn tiles.
@@ -70,7 +72,7 @@
     if (forced && forced.pos.q === h.q && forced.pos.r === h.r) return forced.source;
     if (!ctx || ctx.owner !== owner) return null;
     if (cardKw(ctx.card, "Hellgate") && hellgateOpen(h)) return "Hellgate";
-    if (leaderHas(owner, "MoltenCrown") && aflame(h) && burningTiles().length >= crownToll(ctx.card.cost)) return "Molten Crown";
+    if (leaderHas(owner, "MoltenCrown") && aflame(h) && !window.CornMoltenKing?.hot(h) && burningTiles().length >= crownToll(ctx.card.cost)) return "Molten Crown";
     return null;
   };
 
@@ -148,8 +150,9 @@
       try { source = spawnSourceFor(pos, owner); } finally { ctx = null; }
       if (source === "Molten Crown") {
         const toll = crownToll(card.cost);
+        const king = state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "MoltenCrown"))?.pos || pos;
         const out = burningTiles().filter((h) => !(h.q === pos.q && h.r === pos.r))
-          .sort((a, b) => distance(a, pos) - distance(b, pos) || a.q - b.q || a.r - b.r)
+          .sort((a, b) => distance(a, king) - distance(b, king) || distance(a, pos) - distance(b, pos) || a.q - b.q || a.r - b.r)
           .slice(0, toll - 1);
         result = playThrough(() => {
           // The play is checked first (Mana, legal tile), then the fire is spent.
@@ -158,8 +161,6 @@
           if (state.units.length > before) {
             for (const h of [pos, ...out]) delete state.flames[key(h)];
             log(`Molten Crown: ${card.name} rises from the fire, putting out ${toll} Flame tile${toll === 1 ? "" : "s"}.`);
-            const unit = state.units[state.units.length - 1];
-            if (hasKeyword(unit, "Flameborn") && window.CornDaemons) window.CornDaemons.ignite(pos, `${unit.name}'s Molten Crown`, owner);
           }
           return r;
         }, pos, "Molten Crown");

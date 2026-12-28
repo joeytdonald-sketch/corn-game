@@ -184,6 +184,7 @@
       #boardSvg .bp-badge.hp circle { fill: #2c1414; stroke: #e2685c; stroke-width: 1.6; }
       #boardSvg .bp-badge.hp.hurt circle { fill: #9c2a22; stroke: #ffb3a8; }
       #boardSvg .bp-shield-arc { fill: none !important; stroke: #d6ecff !important; stroke-width: 4.2 !important; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(120, 190, 255, .9)); }
+      #boardSvg .bp-shield-arc.molten { stroke: #ff9a2e !important; filter: drop-shadow(0 0 4px rgba(255, 90, 20, .95)); }
       #boardSvg .bp-shield-arc.under { stroke: rgba(8, 20, 40, .9) !important; stroke-width: 7.5 !important; filter: none; }
       #boardSvg .bp-shield-badge path { fill: #24476e !important; stroke: #d6ecff !important; stroke-width: 1.6 !important; stroke-linejoin: round; }
       #boardSvg .bp-plate path { fill: #8a4a22 !important; stroke: #ffd9b0 !important; stroke-width: 1.5 !important; stroke-linejoin: round; }
@@ -393,6 +394,17 @@
     const angle = screenAngle(token);
     const at = (dx, dy) => { const o = local(dx, dy, angle); return { x: c.x + o.x, y: c.y + o.y }; };
     const seatColor = SEAT_COLORS[unit.owner] || "#ddd";
+
+    // v0.205.0 Karzul's Molten Shield: an ember arc over each side that has fire next to it.
+    const king = window.CornMoltenKing;
+    if (king && unit.keywords?.MoltenShield && hasKeyword(unit, "MoltenShield")) king.sides(unit.pos).forEach((burning, i) => {
+      if (!burning) return;
+      const a = axialToPixel(unit.pos), b = axialToPixel(add(unit.pos, DIRECTIONS[i])), turn = Math.atan2(b.y - a.y, b.x - a.x), r = c.r + 5, half = Math.PI / 6 - 0.05;
+      const pt = (t) => `${(c.x + r * Math.cos(t)).toFixed(2)},${(c.y + r * Math.sin(t)).toFixed(2)}`;
+      const d = `M${pt(turn - half)} A${r} ${r} 0 0 1 ${pt(turn + half)}`;
+      el("path", { class: "bp-piece bp-shield-arc under", d }, token);
+      el("path", { class: "bp-piece bp-shield-arc molten", d }, token).appendChild(Object.assign(el("title"), { textContent: `Molten Shield: attacks from this side deal ${king.blocks()} less, while the tile here burns` }));
+    });
 
     // Facing: a wedge on the ring, and the Shield front arc.
     const line = token.querySelector("line.facing");

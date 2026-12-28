@@ -271,12 +271,12 @@ test("Units far behind the fighting are worth bringing up, one near the enemy is
   assert.ok(r.back < r.middle && r.middle <= r.near, JSON.stringify(r)); assert.equal(r.near, 0);
 });
 
-test("the usage check reads Sand, Brood, Stoke, buttons and cards rightly", () => {
+test("the usage check reads Sand, Brood, buttons and cards rightly", () => {
   const u = game(); require("./usage.cjs").install(u);
-  const r = u.json(`T.open("dune_sehkara", "daemon_karzul"); usageStart();
+  const r = u.json(`T.open("dune_sehkara", "dwarf_magda"); usageStart();
     const S = T.leader("P1"), K = T.leader("P2"); state.terrain[key(S.pos.q, S.pos.r)] = "Sand"; state.activePlayer = "P2"; clearSel();
     const hatchlings = () => state.units.filter((x) => x.alive && x.cardId === "dune_hydra_hatchling").length;
-    usageTurn(); endTurn();                       // Karzul could Stoke and doesn't; then Sehkara wakes on Sand
+    usageTurn(); endTurn();                       // Magda could Terraform and doesn't; then Sehkara wakes on Sand
     state.players.P1.hand = ["dune_hydra_hatchling", "dune_the_desert_reclaims"].filter((c) => CARD_DB[c]); state.players.P1.manaCurrent = 2;
     usageTurn(); endTurn();                       // she plays nothing
     const born = hatchlings(), u = usageEnd(); return { born, s: u.P1, k: u.P2 }`);

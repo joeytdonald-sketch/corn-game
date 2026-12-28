@@ -2979,6 +2979,61 @@
     g.eq(cards.filter((c) => !/Tunnel/.test(c.text) || !/"Tunnel":1/.test(JSON.stringify(c))).map((c) => c.name).join(", "), "", "all of them");
   });
 
+  // ---- v0.205.0: Karzul, the Molten King -------------------------------------------------------------
+  const KING = { Flameborn: 1, Ignite: 1, LavaStride: 1, KingsHeat: 1, MoltenShield: 1, MoltenCrown: 1 };
+  const king = (pos, extra = {}) => {
+    const lead = G("state").units.find((u) => u.type === "Leader" && u.owner === "P1");
+    Object.assign(lead, { pos: { ...pos }, attack: 3, health: 13, maxHealth: 13, move: 2, remainingAP: 2, range: 1, attacksMade: 0, ...extra });
+    lead.keywordsBefore205 ||= lead.keywords; lead.keywords = { ...KING };
+    return lead;
+  };
+  const kingDone = (lead) => { lead.keywords = lead.keywordsBefore205; delete lead.keywordsBefore205; G("state").flames = {}; };
+  test("v0.205 Karzul", "Lava Stride: the tile he left burns, and no Unit can be played on it until your next turn", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C), to = step(C, 0);
+    W.moveUnit(K, to);
+    g.ok(W.CornDaemons.isAflame(C), "his old tile burns"); g.ok(!W.CornDaemons.isAflame(to), "not the one he is on");
+    const on = () => W.legalSpawns("daemon_slag_brute", "P1").some((h) => W.sameHex(h, C));
+    g.ok(!on(), "too hot to walk out of this turn"); s.turnNumber += 1; g.ok(on(), "open next turn"); s.turnNumber -= 1;
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "Fire that was already burning can still be used after he walks off it", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C);
+    W.CornDaemons.ignite(C, null, "P1"); W.moveUnit(K, step(C, 0));
+    g.ok(W.legalSpawns("daemon_slag_brute", "P1").some((h) => W.sameHex(h, C)), "still a door");
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "King's Heat: +1 Attack for each burning tile next to him, up to all six", (g) => {
+    scene(); G("state").flames = {}; const K = king(C); g.eq(W.attackValue(K), 3, "no fire");
+    W.neighbors(C).forEach((h, i) => { W.CornDaemons.ignite(h, null, "P1"); g.eq(W.attackValue(K), 4 + i, `${i + 1} burning`); });
+    g.eq(W.CornBuffs.summary(K).attack, 6, "the badge says +6");
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "Molten Shield: only the sides that burn are covered, near or far", (g) => {
+    scene(); const s = G("state"); s.flames = {}; const K = king(C), side = step(C, 0), other = step(C, 3);
+    W.CornDaemons.ignite(side, null, "P1");
+    const from = (h) => W.shieldReductionDetail(K, { pos: h, keywords: {}, statuses: {} }).amount;
+    g.eq(from(side), 2, "through the fire"); g.eq(from(step(side, 0)), 2, "an archer behind the fire"); g.eq(from(other), 0, "from behind"); g.eq(from(step(C, 1)), 0, "from the next side");
+    W.neighbors(C).forEach((h) => W.CornDaemons.ignite(h, null, "P1"));
+    g.ok(W.neighbors(C).every((h) => from(h) === 2), "six fires: all the way round");
+    const foe = unit("P2", other, { attack: 5, health: 9 }); s.activePlayer = "P2"; W.attackUnit(foe, K);
+    g.eq(K.health, 10, "a hit of 5 does 3"); s.activePlayer = "P1";
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "Commanding costs him: a Unit out of the fire puts it out, and the fire nearest him goes next", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C), near = [step(C, 0), step(C, 2), step(C, 4)], far = step(step(step(C, 3), 3), 3);
+    near.concat([far]).forEach((h) => W.CornDaemons.ignite(h, null, "P1")); g.eq(W.attackValue(K), 6, "three fires next to him");
+    s.players.P1.hand = ["daemon_slag_brute", "daemon_molten_warden"]; s.players.P1.manaCurrent = 8;
+    W.playUnitCardAt(0, near[0]); g.ok(!W.CornDaemons.isAflame(near[0]), "the Brute's fire is out, Flameborn or not"); g.eq(W.attackValue(K), 5, "one less");
+    W.playUnitCardAt(0, near[1]); g.eq(W.attackValue(K), 3, "5 Mana: two more go"); g.ok(W.CornDaemons.isAflame(far), "the far one still burns");
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "He heals 1 in fire at the start of your turn, and Stoke is gone", (g) => {
+    scene(); const s = G("state"); s.flames = {}; const K = king(C, { health: 9 }); W.CornDaemons.ignite(C, null, "P2");
+    s.activePlayer = "P2"; W.endTurn(); g.eq(K.health, 10, "healed 1");
+    g.ok(!W.LEADER_DB.daemon_karzul.keywords.Stoke && !/Stoke/.test(W.LEADER_DB.daemon_karzul.text), "no Stoke");
+    kingDone(K);
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

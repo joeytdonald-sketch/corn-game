@@ -9,7 +9,7 @@ const SIGNS = {
   humanum_seraphine: [["Benediction heals", "^{L}'s Benediction heals"], ["Grace gives Shield", "gains Shield from Seraphine's Grace"], ["Grace +1/+1", "is overhealed: Grace"], ["Eclipse", "^{S}'s Seraphine enters Eclipse"]],
   sylph_zephyra: [["enemy blown back", " is blown to "], ["Tailwind made", "^A Tailwind blows across .* for {S}"], ["Tailwind ridden", " rides the Tailwind"]],
   sylph_voltaris: [["Stormgate: Unit rides in", "^Stormgate: "], ["Static zap", "'s Static damage"]],
-  daemon_karzul: [["Molten Crown: Unit from fire", "^Molten Crown: "], ["Stoke", "{L}'s Stoke"]],
+  daemon_karzul: [["Molten Crown: Unit from fire", "^Molten Crown: "], ["Lava Stride lights a tile", "^{L}'s Lava Stride"]],
   daemon_malgrith: [["Pyre Rite burns an enemy", "Pyre Rite"]],
   elphin_nyxa: [["enemy hurt by Poison", " suffers Poison "]],
   elphin_oakheart: [["Rootcall: Unit from Forest", "^Rootcall: "]],

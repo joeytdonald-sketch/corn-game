@@ -1,6 +1,6 @@
 // v0.153 — make it obvious when a Unit ability is waiting for its target.
 //
-// Pressing Stoke, Call Tide, Absorb or an Expend ability puts the game in a
+// Pressing Call Tide, Absorb or an Expend ability puts the game in a
 // targeting mode that used to look much like plain selection. While one is
 // active: a banner on the board names the Unit and ability and says what to
 // click, with a Cancel button (Esc also cancels); the legal tiles pulse while
@@ -12,7 +12,6 @@
   const NAMES = {
     absorb_target: "Absorb",
     call_tide_target_v065: "Call Tide",
-    stoke_target_v0152: "Stoke",
     raise_armoury_v196: "Raise the Armoury",
     castellan_v197: "Terraform or Level",
     castellan_choice_v197: "Terraform or Level",

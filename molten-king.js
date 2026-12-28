@@ -1,0 +1,86 @@
+// v0.205.0 — Karzul, the Molten King: fire and fighting (the user's design, 28 Dec). Malgrith keeps the sacrifices.
+//
+//   Lava Stride    When he moves, the tile he left catches fire. Units can't be played on that fire until your next turn
+//                  (or it would be Darius's Muster).
+//   King's Heat    +1 Attack for each burning tile next to him, whoever lit it and whoever stands on it.
+//   Molten Shield  Shield (1) toward each burning tile next to him: one fire covers one of his six sides, six cover them all.
+//   Molten Crown   (hellfire.js) Your Units can be played on fire, and that puts fire out, the fire nearest him first. So each
+//                  turn he chooses: command (spend the fire on Units) or fight (keep it for his Attack and his Shield).
+// Flameborn heals him 1 at the start of your turn if he stands in fire, as before. It replaces Stoke (1 AP: light a tile next to him).
+(function () {
+  "use strict";
+  const D = window.CornDaemons;
+  if (typeof moveUnit !== "function" || typeof shieldReductionDetail !== "function" || !D) return;
+
+  const VERSION = "0.204.0";
+  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1 };
+  const KEYWORDS = {
+    LavaStride: ["When he moves, the tile he left catches fire (not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],
+    KingsHeat: ["+1 Attack for each burning tile next to him.", "King's Heat"],
+    MoltenShield: ["Shield (1) toward each burning tile next to him: attacks from that side deal 2 less damage. Six burning tiles cover him all the way round.", "Molten Shield"]
+  };
+  for (const [name, [text, label]] of Object.entries(KEYWORDS)) {
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text, label };
+    if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
+  }
+
+  const keyOf = (h) => `${h.q},${h.r}`;
+  const turnNow = () => `${state.turnNumber}:${state.activePlayer}`;
+  const beside = (h) => DIRECTIONS.map((d) => add(h, d));
+  // Which of the six sides burn, in the order of DIRECTIONS.
+  const sides = (pos) => (pos ? beside(pos).map((h) => D.isAflame(h)) : []);
+  const fires = (pos) => sides(pos).filter(Boolean).length;
+  const heatOf = (unit) => (unit?.pos && hasKeyword(unit, "KingsHeat") ? Math.min(tuning.heatCap, fires(unit.pos) * tuning.heat) : 0);
+
+  // Too hot to walk out of: fire he trailed this turn.
+  const hot = (h) => !!tuning.hotTrail && state.flames?.[keyOf(h)]?.hotV205 === turnNow();
+
+  // ---- Lava Stride ------------------------------------------------------------------------------
+  const previousMoveUnit = moveUnit;
+  moveUnit = function (unit) {
+    const from = unit?.pos ? { ...unit.pos } : null;
+    const result = previousMoveUnit.apply(this, arguments);
+    if (from && unit.alive && !sameHex(from, unit.pos) && hasKeyword(unit, "LavaStride") && !unitAt(from)) {
+      const burning = D.isAflame(from), ready = burning && !hot(from); // fire that was already there can still be used
+      if (D.ignite(from, burning ? null : `${unit.name}'s Lava Stride`, unit.owner) && !ready) state.flames[keyOf(from)].hotV205 = turnNow();
+    }
+    return result;
+  };
+
+  // ---- King's Heat ------------------------------------------------------------------------------
+  const previousAttackValue = attackValue;
+  attackValue = function (unit) {
+    const value = previousAttackValue.apply(this, arguments);
+    return state && unit?.keywords?.KingsHeat ? value + heatOf(unit) : value;
+  };
+
+  // ---- Molten Shield ----------------------------------------------------------------------------
+  const angle = (from, to) => { const a = axialToPixel(from), b = axialToPixel(to); return Math.atan2(b.y - a.y, b.x - a.x); };
+  const TURN = Math.PI * 2, SIDE = Math.PI / 6 + 1e-6; // half of the 60 degrees one side covers; exactly between two sides, either will do
+  function shielded(unit, from) {
+    if (!unit?.pos || !from || sameHex(unit.pos, from) || !hasKeyword(unit, "MoltenShield")) return false;
+    const at = angle(unit.pos, from), burning = sides(unit.pos);
+    return beside(unit.pos).some((h, i) => {
+      if (!burning[i]) return false;
+      const gap = Math.abs(angle(unit.pos, h) - at) % TURN;
+      return Math.min(gap, TURN - gap) <= SIDE;
+    });
+  }
+  const previousShield = shieldReductionDetail;
+  shieldReductionDetail = function (defender, source) {
+    const base = previousShield.apply(this, arguments);
+    if (!defender?.keywords?.MoltenShield || !source?.pos || !shielded(defender, source.pos)) return base;
+    const amount = tuning.shield * SHIELD_BLOCK_PER_LEVEL;
+    return base.amount >= amount ? base : { amount, fromAura: false };
+  };
+  if (typeof previewForUnit === "function") {
+    const previousPreview = previewForUnit;
+    previewForUnit = function (unit) {
+      const cache = previousPreview.apply(this, arguments);
+      if (cache && unit?.pos && hasKeyword(unit, "MoltenShield")) cache.shieldArc = [...(cache.shieldArc || []), ...beside(unit.pos).filter((h) => D.isAflame(h))];
+      return cache;
+    };
+  }
+
+  window.CornMoltenKing = { version: VERSION, tuning, sides, fires, heatOf, hot, shielded, blocks: () => tuning.shield * SHIELD_BLOCK_PER_LEVEL };
+})();

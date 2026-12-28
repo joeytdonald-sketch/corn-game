@@ -302,6 +302,8 @@
     let g = 0;
     try { g = armourReduction(u) || 0; } catch {}
     try { if (hasKeyword(u, "Shield")) g += keywordValue(u, "Shield", 1); } catch {}
+    const king = u.keywords?.MoltenShield && window.CornMoltenKing; // v0.205: Karzul is covered on the sides that burn
+    if (king) g += king.blocks() * king.fires(u.pos) / 6;
     return g;
   }
   // Hydras strike once per Head. Each strike costs 1 AP, unless the rules make the extra Heads free (Duneborn freeHeads).
@@ -1305,7 +1307,8 @@
       if (B.gap[i * B.n + ti] > ap - 1 + range + 1) continue; // +1: a push, a pull or a kill can open the way
       const list = reach(u, ap - 1, taken, ground).list;
       const direct = list.some((c) => B.gap[c * B.n + ti] <= range);
-      total += hit(attackOf(u), guard) * bitesOf(u, ap) * (direct ? 1 : 0.6);
+      const heat = u.keywords?.LavaStride ? Math.max(0, ap - 1) : 0; // v0.205: each step Karzul takes lights a tile behind him
+      total += hit(attackOf(u) + heat, guard) * bitesOf(u, ap) * (direct ? 1 : 0.6);
     }
     const mana = state.players[me]?.manaCurrent || 0;
     if (near) {

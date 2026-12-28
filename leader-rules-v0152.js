@@ -1,8 +1,7 @@
 // v0.152.11 balance pass (from a Voltaris vs Karzul playtest):
 // - Spell Ward: every Leader takes half damage from Spells, rounded up. It is a
 //   keyword on every Leader so it shows on the Leader like any other.
-// - Stoke (Karzul): once per turn, spend 1 AP to set an empty tile next to him
-//   aflame, so Molten Crown has Flame tiles to use.
+// - Stoke (Karzul) was here until v0.205; molten-king.js took its place.
 // - Heartland terrain: Mountains and Water near the Heartland that touch another
 //   Mountain or Water are usually turned back into Plains, so clusters that force
 //   a long detour are rarer. Lone tiles are untouched.
@@ -10,24 +9,19 @@
   "use strict";
   if (typeof LEADER_DB === "undefined") return;
 
+  const turnKey = () => `${state.turnNumber}:${state.activePlayer}`;
+
   // ---- keywords on Leaders -----------------------------------------------------------
   const WARD_TEXT = "Takes half damage from Spells, rounded up. Poison from a Spell deals half each turn, rounded up.";
-  const STOKE_TEXT = "Once per turn, spend 1 AP: set an empty tile next to this Leader aflame.";
   const addKeyword = (name, text) => {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
   };
   addKeyword("SpellWard", WARD_TEXT);
-  addKeyword("Stoke", STOKE_TEXT);
   for (const leader of Object.values(LEADER_DB)) {
     if (!leader || typeof leader !== "object") continue;
     leader.keywords = { SpellWard: 1, ...(leader.keywords || {}) };
     if (typeof leader.text === "string" && !/^Spell Ward\./.test(leader.text)) leader.text = `Spell Ward. ${leader.text}`;
-  }
-  const karzul = LEADER_DB.daemon_karzul;
-  if (karzul) {
-    karzul.keywords = { ...karzul.keywords, Stoke: 1 };
-    if (!/Stoke:/.test(karzul.text || "")) karzul.text = `${karzul.text} Stoke: once per turn, spend 1 AP to set an empty tile next to him aflame.`;
   }
 
   // ---- Spell Ward ------------------------------------------------------------------------
@@ -79,77 +73,6 @@
     }
     return previousDealDamage.apply(this, arguments);
   };
-
-  // ---- Stoke -------------------------------------------------------------------------------
-  const STOKE_MODE = "stoke_target_v0152";
-  const turnKey = () => `${state.turnNumber}:${state.activePlayer}`;
-  const occupied = (h) => state.units.some((u) => u.alive && sameHex(u.pos, h)) ||
-    (state.buildings || []).some((b) => b && b.pos && sameHex(b.pos, h) && b.alive !== false);
-  function stokeTiles(unit) {
-    const D = window.CornDaemons;
-    if (!D) return [];
-    return neighbors(unit.pos).filter((h) =>
-      (typeof isPlayableCell !== "function" || isPlayableCell(h)) && !occupied(h) && !D.isAflame(h) &&
-      terrainAt(h) !== Terrain.WATER && terrainAt(h) !== Terrain.MOUNTAIN);
-  }
-  function stokeBlocker(unit) {
-    if (!unit || !unit.alive || unit.owner !== state.activePlayer || !hasKeyword(unit, "Stoke")) return "no";
-    if (typeof isSilenced === "function" && isSilenced(unit)) return `${unit.name} is Silenced and cannot Stoke.`;
-    if (unit.statuses?.Stun) return `${unit.name} is Stunned.`;
-    if (unit.stokedOn === turnKey()) return `${unit.name} has already Stoked this turn.`;
-    if ((unit.remainingAP || 0) < 1) return "Stoke needs 1 AP.";
-    if (!stokeTiles(unit).length) return "No empty tile next to him can burn.";
-    return "";
-  }
-  let stokeCache = null;
-  function beginStoke(unit) {
-    const blocker = stokeBlocker(unit);
-    if (blocker) { setMessage(blocker); return render(); }
-    const tiles = stokeTiles(unit);
-    mode = STOKE_MODE;
-    stokeCache = { ...emptyLegalCache(), spellRange: cellsWithinRange(unit.pos, 1), spellTileTargets: tiles };
-    legalCache = stokeCache;
-    setMessage(`${unit.name}: choose an empty tile next to him to set aflame (1 AP).`);
-    render();
-  }
-  const previousOnHexClick = onHexClick;
-  onHexClick = function (h) {
-    if (mode !== STOKE_MODE) return previousOnHexClick.apply(this, arguments);
-    const unit = selectedUnit();
-    mode = "unit";
-    stokeCache = null;
-    if (!unit || stokeBlocker(unit) || !stokeTiles(unit).some((t) => sameHex(t, h))) {
-      setMessage("Stoke cancelled: that tile cannot be set aflame.");
-      return render();
-    }
-    unit.remainingAP -= 1;
-    unit.stokedOn = turnKey();
-    window.CornDaemons.ignite(h, `${unit.name}'s Stoke`, unit.owner);
-    render();
-  };
-  // render() rebuilds legalCache for known modes only; keep Stoke's targets lit.
-  const previousRenderBoard = renderBoard;
-  renderBoard = function () {
-    if (mode === STOKE_MODE && stokeCache) legalCache = stokeCache;
-    return previousRenderBoard.apply(this, arguments);
-  };
-  const previousExpendSelected = expendSelected;
-  expendSelected = function () {
-    const unit = selectedUnit();
-    if (unit && hasKeyword(unit, "Stoke")) return beginStoke(unit);
-    return previousExpendSelected.apply(this, arguments);
-  };
-  if (typeof v084AbilityInfo === "function") {
-    const previousAbilityInfo = v084AbilityInfo;
-    v084AbilityInfo = function () {
-      const unit = typeof v084SelectedFriendlyUnit === "function" ? v084SelectedFriendlyUnit() : null;
-      if (unit && hasKeyword(unit, "Stoke")) {
-        const blocker = stokeBlocker(unit);
-        return { label: "Stoke", enabled: !blocker, hint: blocker || `${unit.name}: set an empty tile next to him aflame (1 AP).`, kind: "expend" };
-      }
-      return previousAbilityInfo.apply(this, arguments);
-    };
-  }
 
   // ---- Heartland terrain weighting -----------------------------------------------------------
   const AREA = 3;          // the Heartland (radius 2) and the ring around it
@@ -263,5 +186,5 @@
     };
   }
 
-  window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, stoke: STOKE_TEXT, heartlandClearChance: CLEAR_CHANCE };
+  window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, heartlandClearChance: CLEAR_CHANCE };
 })();
