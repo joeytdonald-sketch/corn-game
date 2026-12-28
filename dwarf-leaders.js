@@ -19,7 +19,7 @@
   if (!D || !helpers || !addCard || !db || !window.DECK_DB || !window.LEADER_DB) return;
   const F = "Dwarves";
   const tuning = {
-    peak: 2, towerRange: 3, reach: 3, level: 3,          // Magda
+    peak: 1, towerRange: 3, reach: 3, level: 2,          // Magda (v0.203: +2/+2 and 3 damage won her 27 of 29 games)
     attack: 2, health: 2, plate: 2, legend: 15           // Skidbladnir
   };
 
@@ -55,9 +55,9 @@
   for (const card of CARDS) addCard(card, "dwarves-v0.197");
 
   const KEYWORDS = {
-    Mountainhold: ["Leader", "Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +2 Attack and +2 Health while they stand on one."],
+    Mountainhold: ["Leader", `Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +${tuning.peak} Attack and +${tuning.peak} Health while they stand on one.`],
     Terraform: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range."],
-    Level: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals 3 damage to each enemy on it or next to it."],
+    Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
     HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
     LivingLegend: ["Leader", "He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With 15 you win the game."],
     Legend: ["Leader", "Legend Tokens. With 15 of them, Skidbladnir's side wins the game."],
@@ -74,7 +74,7 @@
   const MAGDA = {
     id: "dwarf_magda", faction: F, archetype: "heights", name: "Magda, Castellan Creator", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
     keywords: { SpellWard: 1, Plate: 1, Mountainhold: 1, Terraform: 1, Level: 1 },
-    text: "Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +2/+2 while on one. Once a turn (1 AP, within 3 of her or of a Watchtower you hold): Terraform raises a Watchtower, a Mountain anyone can climb that gives +3 Range; or Level flattens a tile and deals 3 damage to each enemy on it or next to it.",
+    text: `Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +${tuning.peak}/+${tuning.peak} while on one. Once a turn (1 AP, within 3 of her or of a Watchtower you hold): Terraform raises a Watchtower, a Mountain anyone can climb that gives +${tuning.towerRange} Range; or Level flattens a tile and deals ${tuning.level} damage to each enemy on it or next to it.`,
     flavour: "Other queens inherit their castles. She looks at a hill and it sits up straight."
   };
   const SKID = {

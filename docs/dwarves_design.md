@@ -67,7 +67,7 @@ The user's go-ahead: "Build both", on the rules proposed in chat. Both are in `d
 
 | The user's words | In the game |
 | --- | --- |
-| Allied units on mountain tiles gain +2/+2 | **Mountain Hold**. Her Units can also walk onto Mountains for 1 AP, or most of the faction could never use it. Stepping down takes the +2/+2 away but never kills |
+| Allied units on mountain tiles gain +2/+2 | **Mountain Hold**. Her Units can also walk onto Mountains for 1 AP, or most of the faction could never use it. Stepping down takes the bonus away but never kills. **v0.203: +1/+1**, because +2/+2 with a 3-damage Level won her 27 of 29 test games |
 | Armor 1 | Plate (1) |
 | Once per turn, one of the following effects | 1 AP, once a turn, on a tile within 3 of her **or of a Watchtower one of her side's pieces holds** |
 | Terraform: transform a tile into a ... | A **Watchtower**. The blank in the notes was filled with this name. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range. The enemy can take it |

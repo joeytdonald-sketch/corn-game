@@ -2361,7 +2361,7 @@
   const magda = (state) => { delete state.towersV197; return bareLead(state, "P1", { Mountainhold: 1, Terraform: 1, Level: 1 }, { q: -2, r: 0 }); };
   const skid = (state) => { delete state.towersV197; return bareLead(state, "P1", { HeroBlessing: 1, LivingLegend: 1 }, { q: -3, r: 0 }, { move: 0, maxHealth: 10, health: 10 }); };
 
-  test("Dwarves", "Magda: her Units walk onto Mountains for 1 AP and have +2/+2 while they stand there", (g) => {
+  test("Dwarves", "Magda: her Units walk onto Mountains for 1 AP and have +1/+1 while they stand there", (g) => {
     const state = scene();
     magda(state);
     state.terrain["1,0"] = "Mountain";
@@ -2369,7 +2369,7 @@
     g.eq(W.movementCost(u, { q: 1, r: 0 }), 1, "her Unit climbs for 1 AP");
     g.ok(!(W.movementCost(foe, { q: 1, r: 0 }) < 9), "an enemy without Stonewalk can't");
     u.remainingAP = 2; W.moveUnit(u, { q: 1, r: 0 });
-    g.eq(W.attackValue(u), 4, "+2 Attack"); g.eq(u.health, 7, "+2 Health");
+    g.eq(W.attackValue(u), 3, "+1 Attack"); g.eq(u.health, 6, "+1 Health");
     u.health = 1; W.moveUnit(u, { q: 1, r: -1 });
     g.eq(W.attackValue(u), 2, "gone again on flat ground"); g.eq(u.health, 1, "stepping down never kills"); g.eq(u.maxHealth, 5, "back to 5 at most");
   });
@@ -2382,17 +2382,17 @@
     g.eq(W.terrainAt(C), "Mountain", "it counts as a Mountain"); g.eq(m.remainingAP, 1, "1 AP"); g.ok(DL().buildBlocker(m), "once a turn");
     g.eq(W.movementCost(foe, C), 1, "the enemy can climb it too");
     state.activePlayer = "P2"; foe.remainingAP = 2; W.moveUnit(foe, { ...C }); state.activePlayer = "P1";
-    g.eq(foe.range, 4, "+3 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +2/+2 is only for her side");
+    g.eq(foe.range, 4, "+3 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +1/+1 is only for her side");
   });
 
-  test("Dwarves", "Level: 3 damage to each enemy on or next to the tile, and the Watchtower falls", (g) => {
+  test("Dwarves", "Level: 2 damage to each enemy on or next to the tile, and the Watchtower falls", (g) => {
     const state = scene();
     const m = magda(state);
     state.terrain["0,0"] = "Mountain"; state.towersV197 = { "0,0": 1 };
     const on = unit("P2", C, { health: 9 }), by = unit("P2", { q: 1, r: 0 }, { health: 9 }), far = unit("P2", { q: 3, r: 0 }, { health: 9 }), mine = unit("P1", { q: 0, r: 1 }, { health: 9 });
     DL().settleGround();
     DL().build(m, { ...C }, "level");
-    g.eq(on.health, 6, "on it"); g.eq(by.health, 6, "next to it"); g.eq(far.health, 9, "2 tiles away"); g.eq(mine.health, 9, "her own Unit");
+    g.eq(on.health, 7, "on it"); g.eq(by.health, 7, "next to it"); g.eq(far.health, 9, "2 tiles away"); g.eq(mine.health, 9, "her own Unit");
     g.eq(W.terrainAt(C), "Plains", "flat ground"); g.ok(!DL().isTower(C), "no Watchtower"); g.eq(on.range, 1, "its Range is gone");
   });
 
