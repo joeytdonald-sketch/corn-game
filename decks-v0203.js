@@ -90,6 +90,13 @@
       judgement_of_noon:2 mirage_assassin seer:2 sun_scorch:2 wind_carved_sentinel:2 glass_golem obelisk_caster:2 sunfall:2 colossus
       great_sandstorm the_desert_reclaims
     `,
+    // Karzul (v0.204): Soulfeed Units that grow from his own sacrifices, for his Ash Oracles, the slow Golem and the Chains: 4 cards.
+    daemon_karzul: `
+      dark_tidings:2 gibbering_imp immolate cinderbound_zealot:2 dark_pact:2 fire_dancer:2 hellfire_bolt:2 imp_swarm:2 lava_bath:2
+      molten_carapace scorched_earth:2 cinderhide_brute:2 hellbrand:2 hellhound:2 slag_brute:2 soul_rend:2 soulfeeder:2 gravecoal_ghoul:2
+      hellfire_lance magma_hulk pyroclast_shaman:2 elder_of_ash elder_of_cinders elder_of_embers inferno_drake:2 molten_warden
+      abyssal_pyrelord elder_of_brimstone the_burning_pact elder_of_the_abyss pit_fiend elder_of_the_pyre magma_titan
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
