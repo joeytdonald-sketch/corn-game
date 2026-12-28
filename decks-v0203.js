@@ -22,6 +22,13 @@
       surf_breaker:2 water_wraith:2 harpoon_siren:2 brine_serpent drag_under:2 drowning_season trench_witch:2 drowned_matriarch:2
       tidebreaker maelstrom reef_colossus:2 leviathan barnacled_whale call_of_the_old_god
     `,
+    // Ondine: Undertow also counts her Units' pushes, so Drag and Breaker Units replace six of her 21 Spells.
+    nereid_ondine: `
+      undertow reef_scout tidecaller:2 whirlpool_adept:2 riptide_lure:2 tide_augury:2 siren_song wavewalker:2 tidal_bolt
+      undertow_adept:2 undertow_siren:2 nautilus_sage breakwater_guard:2 salt_in_the_wound:2 whirlpool flood_priestess:2
+      harpoon_siren:2 surf_breaker:2 water_wraith:2 wreck_siren:2 tide_hexer:2 drag_under:2 drowning_season maelstrom_caller:2
+      trench_witch:2 maelstrom reef_colossus leviathan:2 ancient_kraken barnacled_whale call_of_the_old_god
+    `,
   };
   const PREFIX = { nereid_leader: "nereid_" };
   for (const [leader, text] of Object.entries(LISTS)) {
