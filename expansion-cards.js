@@ -91,7 +91,7 @@
       { text: "Waterwalk. Poison (1). Cloak (1).", flavour: "It lives in the crack between two rocks, and it is always hungry." }),
     U(N, "leviathans", "nereid_brine_serpent", "Brine Serpent", 4, 4, 5, { Waterwalk: 1, Tidebound: 1, Tidemend: 1 },
       { text: "Waterwalk. Tidebound. Tidemend (1).", flavour: "Coil after coil after coil." }),
-    U(N, "leviathans", "nereid_reef_colossus", "Reef Colossus", 6, 5, 8, { Waterwalk: 1, Taunt: 1, Tidemend: 2 },
+    U(N, "leviathans", "nereid_reef_colossus", "Reef Colossus", 6, 5, 7, { Waterwalk: 1, Taunt: 1, Tidemend: 2 },
       { text: "Waterwalk. Taunt. Tidemend (2).", flavour: "An island that walks, and it isn't friendly." }),
     S(N, "leviathans", "nereid_call_of_the_deep", "Call of the Deep", 5, "ally",
       [{ kind: "heal", amount: 4 }, { kind: "buff", attack: 1, keywords: { Tidemend: 1 } }],
