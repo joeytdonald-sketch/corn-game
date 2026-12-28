@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.204.0
+
+Four follow-ups to the balance pass (28 Dec), tested in 200 games on the same match-ups as before. Each is a commit of its own.
+
+- **Yusef's starter deck:** two Obelisk Casters, two Noon Heralds and two Judgements of Noon, for two Skitters, Heat Haze, Mirage Veil, Wind Erosion
+  and the Caravan Master (39% to 54%).
+- **Sehkara's starter deck:** two Hydra Hunters, Hydra Frenzy, Regrowth, and a second Hydra Tyrant and Hydra Broodmother, for her Scarabs, a Skitter,
+  the Hydra Charmer and the Caravan Master (33% to 40%, still weak).
+- **Reef Colossus** 5/7 (was 5/8), for Thalassa (62% to 54%).
+- **Call of the Old God and The World Tree Awakens cost 8 Mana** (was 10). Mana stops at 8 without Mana Wells, so they were almost never played.
+- Tried and taken back: Gravecoal Ghouls and Soulfeeders for Karzul (43% to 34%).
+
 ## v0.203.0
 
 A balance pass on all 15 Leaders (28 Dec, a night of test games, the bot against itself). Each change is a commit of its own, so any of them can be
