@@ -405,3 +405,25 @@ test("tunnel: the bot goes under the Sand to reach the enemy Leader, and plays a
     CornPlanner.trialsPerMs = was; return out`);
   assert.equal(r.killed, "P1", JSON.stringify(r)); assert.equal(r.log, 1, JSON.stringify(r)); assert.ok(r.forward >= 1, JSON.stringify(r));
 });
+
+test("the march: with a far bigger army it goes for their Leader, with an even one it doesn't rush, and nobody leaves a Well for it", () => {
+  const r = g.json(`const was = CornPlanner.trialsPerMs, t = CornStrategist.tuning, keep = t.march; CornPlanner.trialsPerMs = 0.6;
+    const stand = (foes) => { T.open("humanum_darius", "humanum_seraphine"); for (const h of allCells()) state.terrain[key(h.q, h.r)] = "Plains"; state.turnNumber = 16; state.activePlayer = "P1"; const L = T.leader("P1").pos, M = T.leader("P2").pos;
+      const line = (seat, from, to, n) => allCells().filter((h) => isPlayableCell(h) && isMainBoard(h) && !unitAt(h) && distance(h, to) > distance(from, to) - 5).sort((a, b) => distance(a, from) - distance(b, from)).slice(0, n).forEach((h) => T.put(seat, h.q, h.r, { move: 2 }));
+      line("P1", L, M, 12); line("P2", M, L, foes); clearSel(); T.bots("strategist"); };
+    const gap = () => { const L = T.leader("P2"), d = state.units.filter((u) => u.alive && u.owner === "P1" && u.type !== "Leader").map((u) => distance(u.pos, L.pos)); return d.reduce((a, b) => a + b, 0) / d.length; };
+    const walk = (foes, m) => { t.march = m; stand(foes); const from = gap(); let took = false; const now = state.turnNumber + state.activePlayer; for (let n = 0; n < 80 && state.turnNumber + state.activePlayer === now; n++) { v058RunBotStep(); took ||= CornPlanner.lastPlan?.march?.took === 0; } return { came: Math.round((from - gap()) * 10) / 10, took }; };
+    const out = { ahead: walk(1, keep), off: walk(1, 0), even: walk(12, keep) };
+    stand(1); const well = v061ManaWells()[0].pos, holder = state.units.find((u) => u.alive && u.owner === "P1" && u.type !== "Leader"); holder.pos = { ...well }; t.march = keep; const at = state.turnNumber + state.activePlayer; for (let n = 0; n < 80 && state.turnNumber + state.activePlayer === at; n++) v058RunBotStep();
+    out.well = sameHex(holder.pos, well);
+    stand(1); state.matchSetup = { ...state.matchSetup, harvestRun: { objective: "heartland", resolve: 3 } }; CornPlanner.lastPlan = null; v058RunBotStep(); out.goal = CornPlanner.lastPlan?.march ?? null; t.march = keep; CornPlanner.trialsPerMs = was; return out`);
+  assert.ok(r.ahead.took && r.ahead.came >= 1.5, JSON.stringify(r)); assert.equal(r.even.took, false, JSON.stringify(r)); assert.ok(r.well, JSON.stringify(r));
+  assert.equal(r.goal, null, "a Harvest Run fight for the Heartland is no march on a Leader");
+});
+
+test("what a Mountain or a Watchtower lends a Unit isn't counted as its own: stepping down is no loss", () => {
+  const r = g.json(`const see = (lent) => { T.open("dwarf_magda", "humanum_darius"); const u = T.put("P1", 0, 2, { attack: 3, health: 4, range: 1 }); if (lent) { u.attack += 2; u.health += 2; u.maxHealth += 2; u.range += 3; u.peakV197 = 2; u.towerV197 = 3; }
+      const x = CornStrategist.sense("P1").x, at = (k) => x[CornStrategist.SENSES.indexOf("my " + k)]; return ["attack", "health", "range", "tough", "worth"].map((k) => Math.round(at(k) * 1000) / 1000); };
+    return { own: see(false), lent: see(true) }`);
+  assert.deepEqual(r.lent, r.own);
+});

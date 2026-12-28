@@ -12,6 +12,15 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.202.0
+
+- **The bot marches.** With clearly the bigger army it now brings all of it forward, as one move, instead of building up at home until the game
+  runs out. Units on a Mana Well stay, and it still doesn't leave its Leader open. On screen a march of 16 Units takes a few seconds.
+- **The bot plays Magda.** She drew every trial game: the bot counted a Watchtower's +3 Range and a Mountain's +2/+2 as its Units' own, so
+  stepping down to attack looked like a loss, and her army never left its towers.
+- **Yusef Fuses only what he is near.** Sun-Glass Fuses an enemy within 3 of him (v0.200 let him Fuse any enemy on Sand, from anywhere). A Glass
+  Trap can still go on any empty Sand. In trials he Fused 21 times a game from his own zone and his traps hardly mattered.
+
 ## v0.201.0
 
 Tunnel: the Duneborn can get forward (they and the Dwarves were the only factions without a real way to).

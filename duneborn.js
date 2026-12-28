@@ -24,14 +24,14 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.201.0";
+  const VERSION = "0.202.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Duneborn";
   const SAND = Terrain.SAND || "Sand";
-  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, sunGlassFar: true, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1, headHealth: 1, headHeal: 2 };
+  const tuning = { sandShare: 0.3, glassRounds: 1, trapCap: 3, trapDamage: 1, fusedBonus: 1, sunGlassReach: 3, maxHatchlings: 2, killHatchlings: 3, headCap: 3, leaderHeadCap: 3, freeHeads: 1, headHealth: 1, headHeal: 2 };
 
   // ---- cards -----------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, keywords, extra = {}) => ({
@@ -222,7 +222,7 @@
     Fused: ["Status", "Fused in Glass until the end of its maker's next turn: it can't move, and it takes +1 damage from every attack and Spell."],
     Watered: ["Duneborn", "Ignores Sandbound."],
     Brood: ["Leader", "At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her."],
-    SunGlass: ["Leader", "Once each turn, choose any Sand tile, or any tile within 3 of Yusef (it turns to Sand). An enemy there is Fused: its tile turns to Glass. On an empty tile, hide a Glass Trap. It costs no AP. No Glass Traps in anybody's starting zone."],
+    SunGlass: ["Leader", "Once each turn, for no AP: Fuse an enemy within 3 of Yusef (its tile turns to Glass), or hide a Glass Trap on an empty tile within 3 (it turns to Sand) or on any empty Sand. No Glass Traps in anybody's starting zone."],
     SandMend: ["Duneborn", "At the start of your turn, if it stands on Sand, heal (1) the most wounded Duneborn ally next to it."],
     Reburrow: ["Duneborn", "When its attack destroys a Unit, it sinks back under the Sand at once (it can be hidden again)."],
     HydraHunter: ["Duneborn", "+1 Attack while an allied Unit with Heads is next to it."],
@@ -255,7 +255,7 @@
       "Spell Ward. Heads (1). Brood: at the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. A Hundred Husbands: when she destroys an enemy Unit with an attack, she gains +1 max Health and heals 1, and the fallen grows back as a Hydra Hatchling on its tile (up to 3).",
       "She has buried a hundred husbands. Each grew back as a son."),
     L("dune_yusef", "sun", "Yusef, Sand Seer", 2, 12, 2, 2, { SpellWard: 1, Ranged: 2, SunGlass: 1 },
-      "Spell Ward. Ranged (2). Sun-Glass: once each turn, choose any Sand tile, or any tile within 3 of Yusef (it turns to Sand). An enemy there is Fused; on an empty tile, hide a Glass Trap.",
+      "Spell Ward. Ranged (2). Sun-Glass: once each turn, Fuse an enemy within 3 of Yusef, or hide a Glass Trap on an empty tile within 3 or on any empty Sand.",
       "He has read every grain of this desert. It says you lose.")
   ];
   for (const leader of LEADERS) {

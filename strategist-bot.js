@@ -18,7 +18,8 @@
 //      those are played on into your reply before one is picked. The plan carries over between turns.
 //      (The idea is from Prismata's bot, which lets small rule sets propose and a search decide.)
 //   6. Your reply: the best attacks your Units on the board can make, not the cards in your hand.
-//   7. Trap sense: it can't see hidden Glass Traps. It knows how many are out (the log says so) and
+//   7. The march (v0.202): with clearly the bigger army it brings all of it forward, as one choice, to where it can win.
+//   8. Trap sense: it can't see hidden Glass Traps. It knows how many are out (the log says so) and
 //      avoids walking over Sand that could hide one.
 //
 // Like the Planner, it plays with full knowledge of both hands, and the reply check draws your real
@@ -66,6 +67,7 @@
     press: 0,         // how hard it goes for the Leader once its army is the bigger one
     stir: 0.1,        // and how much of that it does anyway, so Units don't stand about
     siege: 0,         // the same push, only for a side that is clearly ahead, growing from round 12 (a lead that never marches wins nothing)
+    march: 1.5,       // v0.202: what each hex nearer to their Leader is worth to each of my Units, once my army is clearly the bigger one
     legend: 0,        // what Skidbladnir's Legend Tokens are worth before the 15th wins. Off: at 1 he won 2 of 12 test games, at 0 he won 4 of the same 12 (his half was still rounded up)
     alarm: 1,       // thinking time when you can kill its Leader next turn, as a multiple
     corner: 0,        // how much a Leader counts that can't get away: theirs next turn, or mine the turn after
@@ -723,6 +725,82 @@
     for (const r of v.mine) if (!r.leader && r.i >= 0) { near += Math.max(0, 1 - B.gap[r.i * B.n + v.foeLeader.i] / 14); n += 1; }
     return force * edge * (0.8 * Math.exp(-(v.mineClock - 1) / 3.5) + 0.6 * Math.min(1, v.pressure / v.foeLeader.hp) + (n ? 0.6 * near / n : 0));
   }
+  // v0.202: the march. (In 23 bot games as Magda 21 had no result: in one she stood at home with 31 Units against 4. The
+  // experience above counts an army, hardly where it stands, and siege shares its reward out over the army, so the more
+  // Units, the less each step was worth.) Here every hex a Unit comes nearer to their Leader counts by itself, measured
+  // from where it stood when I began to think: playing or losing a Unit changes nothing, only walking does.
+  // Not in a Harvest Run fight about something else than a Leader: there the goal says where to stand.
+  const ELSEWHERE = new Set(["heartland", "seize", "hunt", "escort", "breach", "rout"]);
+  let marching = null; // { me, force, from: Unit id → { way: hexes to walk from each cell, reach, at: how many when I began } }
+  function marchFrom(me) {
+    marching = null;
+    if (!tuning.march || ELSEWHERE.has(state.matchSetup?.harvestRun?.objective)) return;
+    const v = weigh(survey(me)), round = state.turnNumber || 1;
+    if (!v.foeLeader || v.foeLeader.i < 0) return;
+    const edge = Math.min(1, (v.army - v.foeArmy) / (v.foeArmy + 12) - 0.1), force = tuning.march * Math.max(0, edge) * Math.max(0, Math.min(1, (round - 5) / 5));
+    if (force <= 0) return;
+    let wells = [];
+    try { wells = v061ManaWells().map((x) => cellOf(x.pos)); } catch {}
+    const from = new Map(), ways = new Map();
+    for (const r of v.mine) {
+      if ((r.leader && !r.worn) || r.i < 0 || r.atk <= 0 || !r.u.move || wells.includes(r.i)) continue; // walls, smiths without a hammer, and whoever holds a Well stay
+      const enter = costsFor(r.u, v.ground);
+      if (!ways.has(enter)) ways.set(enter, wayTo(v.foeLeader.i, enter));
+      const way = ways.get(enter);
+      from.set(r.u.id, { way, reach: r.range, at: Math.max(r.range, way[r.i]) });
+    }
+    marching = { me, force, from };
+  }
+  // AP it takes to walk from each hex to this one, round Mountains and through Water, whoever stands in the way.
+  function wayTo(target, enter) {
+    const d = new Int16Array(B.n).fill(99), queue = [target];
+    d[target] = 0;
+    for (let k = 0; k < queue.length; k++) {
+      const c = queue[k], step = d[c] + (c === target ? 1 : enter[c]);
+      if (step >= 99) continue;
+      for (const nx of B.near[c]) if (step < d[nx]) { d[nx] = step; queue.push(nx); }
+    }
+    return d;
+  }
+  function marchOf(me, v) {
+    if (!marching || marching.me !== me) return 0;
+    let sum = 0;
+    for (const r of v.mine) {
+      const m = r.i >= 0 && marching.from.get(r.u.id);
+      if (m) sum += m.at - Math.max(m.reach, m.way[r.i]);
+    }
+    return 0.01 * marching.force * sum;
+  }
+  // The whole army goes forward as one choice. Step by step a big army runs the clock out before half of it has been looked
+  // at, and the first one down from its hill looks like a mistake until the others come too. Twice: as far as they can, and
+  // only where little can hit them. Whoever has somebody to hit is left out: the search has attacks for that.
+  function advances(v, danger, trap) {
+    const out = [], n = B.n;
+    const rows = v.mine.filter((r) => marching.from.has(r.u.id) && !r.stun && (Number(r.u.remainingAP) || 0) >= 1 && (r.u.attacksMade >= 1 || !r.hits.some((d) => d > 0)))
+      .map((r) => ({ r, m: marching.from.get(r.u.id) })).filter((x) => x.m.way[x.r.i] > x.m.reach).sort((a, b) => a.m.way[a.r.i] - b.m.way[b.r.i]);
+    if (rows.length < 2) return out;
+    for (const [name, fear] of [["all", 0.5], ["careful", 5]]) {
+      const taken = v.taken.slice(), parts = [], uids = [];
+      for (const { r, m } of rows) {
+        const u = r.u;
+        try { if (canActWith(u)) continue; } catch { continue; }
+        const flying = hasKeyword(u, "Flying");
+        const far = reach(u, Number(u.remainingAP) || 0, taken, v.ground, flying ? new Float32Array(n) : trap);
+        const price = (c) => Math.max(m.reach, m.way[c]) + Math.min(1.3, danger[c] / r.hp) * fear + (flying ? 0 : far.risk[c] * 6);
+        let best = r.i, low = price(r.i) - 0.01;
+        for (const c of far.list) { const x = price(c) + far.cost[c] * 0.01; if (x < low) { low = x; best = c; } }
+        if (best === r.i) continue;
+        const cells = [];
+        for (let c = best; c !== r.i && c >= 0; c = far.prev[c]) cells.unshift(c);
+        let at = u.pos;
+        for (const c of cells) { parts.push(walkPart(u, at, B.cells[c])); at = B.cells[c]; }
+        taken[r.i] = 0; taken[best] = 1;
+        uids.push(u.id);
+      }
+      if (uids.length >= 2 && !out.some((x) => x.parts.length === parts.length && x.parts.every((q, i) => q.uid === parts[i].uid && q.from === parts[i].from))) out.push({ id: `march:${name}`, kind: "march", why: name, cost: 0, parts });
+    }
+    return out;
+  }
   // v0.197: Skidbladnir also wins with 15 Legend Tokens. The experience above has never seen them, so they count here: from
   // nothing to a won game, the first ones a little and the last ones a lot. Both sides look at it, so the other one tries to stop him.
   function legendOf(v) {
@@ -829,7 +907,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
@@ -850,11 +928,14 @@
       const units = own.filter((r) => !r.leader);
       let attack = 0, health = 0, move = 0, range = 0, guard = 0, best = 0, bad = 0, stunned = 0, poison = 0, heart = 0, advance = 0, near = 0, front = 14, tough = 0, wide = 0, held = 0, close = 0;
       for (const r of units) {
-        attack += r.atk * r.strikes; health += r.hp; move += r.u.move || 0; range += r.range - 1; guard += r.guard; best = Math.max(best, r.worth);
+        // v0.202: Magda's +2/+2 on a Mountain and a Watchtower's +3 Range stay behind when the Unit goes. Counted as the Unit's
+        // own they kept her whole army on its towers: stepping down looked like losing 160 of 200 points.
+        const peak = r.u.peakV197 || 0, own = Math.max(1, r.hp - peak);
+        attack += Math.max(0, r.atk - peak) * r.strikes; health += own; move += r.u.move || 0; range += Math.max(0, r.range - 1 - (r.u.towerV197 || 0)); guard += r.guard; best = Math.max(best, r.worth);
         for (const k in r.u.statuses || {}) if (BAD_STATUS.test(k)) bad += 1;
         if (r.stun) stunned += 1;
         poison += Number(r.u.statuses?.Poison?.value) || 0;
-        if (r.hp >= 5) tough += 1;
+        if (own >= 5) tough += 1;
         if (distance(r.u.pos, { q: 0, r: 0 }) <= 2) heart += 1;
         if (target && r.i >= 0) { const g = B.gap[r.i * B.n + target.i]; advance += Math.max(0, 14 - g); if (g <= 4) near += 1; front = Math.min(front, g); }
         if (r.hits.some((d) => d > 0)) wide += 1;
@@ -934,6 +1015,7 @@
       for (const part of choice.parts) {
         if (!ready(part)) {
           if (part.foe) return null;
+          if (choice.kind === "march") continue; // the others go on without it
           break;
         }
         for (const step of part.steps) {
@@ -1117,6 +1199,8 @@
         clearUi();
       }
     }
+
+    if (!focus && marching?.me === me) for (const c of advances(v, danger, trap)) out.push(c);
 
     // Cards.
     const player = state.players[me];
@@ -1523,6 +1607,7 @@
     carried = { turn, line: line.choices.slice(1) };
     // A kill is played to the end; otherwise finish this walk or card, then think again.
     queue = { turn, seat: job.me, parts: (line.kill ? line.choices : line.choices.slice(0, 1)).flatMap((c) => c.parts) };
+    if (!line.kill && line.choices[0].kind === "march") queue.steps = queue.parts.length;
     const steps = nextQueued();
     if (!steps) { queue = null; return { end: true, ms }; }
     return { steps, score: line.score, ms };
@@ -1559,7 +1644,8 @@
     return result;
   };
   v058MaybeScheduleBot = function () {
-    const had = v058BotState.timer, result = schedule.apply(this, arguments);
+    const had = v058BotState.timer, result = schedule.apply(this, arguments), beat = V058_PLAYTEST_BOT.delayMs;
+    if (!had && v058BotState.timer && queue?.steps && decided() && beat < 5000) again(Math.min(beat, Math.max(beat * 0.18, beat * 5 / queue.steps))); // an army on the march: all of it in the time of about five moves
     if (tuning.early && !had && v058BotState.timer && sliced() && !decided()) { // think while the last move is being shown
       actAt = performance.now() + V058_PLAYTEST_BOT.delayMs;
       again(Math.min(60, V058_PLAYTEST_BOT.delayMs));
@@ -1580,6 +1666,8 @@
       return leaf;
     };
     const leaves = [];
+    state = root;
+    marchFrom(me);
     const endNow = rate({ node: root, choices: [], cost: 0, facts: {} });
     leaves.push(endNow);
     // In check: if you can kill my Leader as things stand, this turn decides the match, so it gets more thought.
@@ -1635,14 +1723,14 @@
           const info = choices(from.node, me, w, null, wide);
           let list = info.list;
           // Each starting choice gets a share of the time; attacks and cards go first.
-          const order = { attack: 0, card: 1, ability: 2, move: 3 };
+          const order = { march: 0, attack: 0, card: 1, ability: 2, move: 3 };
           if (depth === 0) list.sort((a, b) => order[a.kind] - order[b.kind]);
           else {
             // Later in the line: the choices that looked good at first, and new attacks for whoever just moved.
             const good = new Set(repeat.map((c) => c.id0 || c.id));
             const last = from.choices[from.choices.length - 1];
             const direct = repeat.filter((c) => c.id0); // cards with their targets already picked
-            list = [...direct, ...list.filter((c) => !c.open && (good.has(c.id) || (c.kind === "attack" && !tried.has(c.id)) || (last && c.uid === last.uid)))];
+            list = [...list.filter((c) => c.kind === "march" && last?.kind !== "march"), ...direct, ...list.filter((c) => !c.open && c.kind !== "march" && (good.has(c.id) || (c.kind === "attack" && !tried.has(c.id)) || (last && c.uid === last.uid)))];
           }
           list = list.filter((c) => !done.has(c.open ? c.id + "*" + wide : c.id)); // a card is opened again for more targets
           const share = depth === 0 ? Math.max(1, (deadline - clock()) * 0.6) : Math.max(1, (deadline - clock()) / 2);
@@ -1743,6 +1831,7 @@
     const { l: best, i: won } = finalists[0];
     best.score = best.by[won];
     const r1 = (x) => Math.round(x * 10) / 10;
+    if (marching) report.march = { force: r1(marching.force), units: marching.from.size, all: leaves.filter((l) => l.choices.length === 1 && l.choices[0].kind === "march").map((l) => [l.choices[0].why, r1(l.fair - endNow.fair), !!l.dies]), took: best.choices.findIndex((c) => c.kind === "march") };
     Object.assign(report, { plan: plans[won], lines: leaves.length, depth: deepest, wide: Math.min(wide, tuning.widest), checked, score: r1(best.score), endScore: r1(endNow.by[won]), first: best.choices[0]?.id, length: best.choices.length,
       finalists: finalists.map((x) => ({ plan: plans[x.i], first: x.l.choices[0]?.id || "end", value: x.value === undefined ? null : r1(x.value) })) });
     return best;
@@ -1753,7 +1842,7 @@
   window.CornStrategist = {
     LEVEL, PLANS, tuning, memory,
     plan: strategistPlan,
-    reset() { queue = null; carried = null; thought = null; straight = ""; actAt = 0; spent = { turn: "", ms: 0 }; memory.clear(); },
+    reset() { queue = null; carried = null; thought = null; straight = ""; actAt = 0; spent = { turn: "", ms: 0 }; marching = null; memory.clear(); },
     // For tests: each reads a copy of the match and changes nothing.
     evaluate: (seat, planName = "siege", facts) => sandbox(() => { board(true); state = rootCopy(); return evaluate(seat, weightsFor({ personality: "tactician" }), PLANS[planName], facts); }),
     findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : clock() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),

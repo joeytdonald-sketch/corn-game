@@ -2807,7 +2807,7 @@
     g.eq(own.statuses.Fused, undefined, "so is its maker's own Unit");
   });
   const yusef = (at) => unit("P1", at, { type: "Leader", name: "Yusef, Sand Seer", attack: 2, health: 12, move: 2, range: 2, keywords: { SunGlass: 1 } });
-  test("v0.200.0 Sun-Glass", "Yusef chooses: any tile within 3, or any Sand on the board, once a turn and for no AP", (g) => {
+  test("v0.200.0 Sun-Glass", "Yusef Fuses an enemy within 3, or traps any empty Sand, once a turn and for no AP", (g) => {
     const state = scene(), SG = W.CornSunGlass, D = W.CornDuneborn;
     state.glassV160 = {};
     const y = yusef(C);
@@ -2817,18 +2817,22 @@
     g.ok(SG.choiceAt(y, near.pos)?.fuse, "an enemy within 3, on any ground");
     g.eq(SG.choiceAt(y, far.pos), null, "not one 4 away on plain ground");
     sandAt(far.pos);
-    g.ok(SG.choiceAt(y, far.pos)?.fuse, "but one on Sand, however far");
+    g.eq(SG.choiceAt(y, far.pos), null, "nor on Sand (v0.202.0)");
+    g.ok(/only Fuse an enemy within 3/.test(SG.whyNot(y, far.pos)), "and it says why");
+    const dune = step(far.pos, 3);
+    sandAt(dune);
+    g.ok(SG.choiceAt(y, dune)?.trap, "but a trap can go on empty Sand, however far");
     g.eq(SG.choiceAt(y, y.pos), null, "not his own tile");
     const ap = y.remainingAP;
-    g.ok(SG.use(y, far.pos), "used");
-    g.ok(far.statuses.Fused, "Fused");
-    g.ok(D.isGlass(far.pos), "on Glass");
+    g.ok(SG.use(y, near.pos), "used");
+    g.ok(near.statuses.Fused, "Fused");
+    g.ok(D.isGlass(near.pos), "on Glass");
     g.eq(y.remainingAP, ap, "no AP spent");
     g.ok(/already been used/.test(SG.blocker(y)), "once a turn");
-    g.eq(SG.use(y, near.pos), false, "a second one is refused");
+    g.eq(SG.use(y, dune), false, "a second one is refused");
     W.endTurn(); W.endTurn();
     g.eq(SG.blocker(y), "", "back on his next turn");
-    g.eq(near.statuses.Fused, undefined, "and nothing happened by itself");
+    g.eq(D.trapAt(dune), null, "and nothing happened by itself");
   });
   test("v0.200.0 Sun-Glass", "On an empty tile it hides a trap; at most 3 out, the oldest goes; never in a starting zone", (g) => {
     const state = scene(), SG = W.CornSunGlass, D = W.CornDuneborn;

@@ -1,15 +1,18 @@
 // v0.200.0 Yusef's Sun-Glass is a choice (user, after a live game: "a lot of the glass he makes is near the start as he
 // moves and he puts himself at risk pushing up to spread glass"; "yusef should get to choose where to place the glass").
 //
-// Once each turn, for no AP: choose a tile within 3 of Yusef, or any Sand tile on the board, however far away.
-//   an enemy stands there  its tile turns to Glass and it is Fused
-//   the tile is empty      a hidden Glass Trap (it turns to Sand first)
+// Once each turn, for no AP, one of:
+//   an enemy within 3 of Yusef        its tile turns to Glass and it is Fused
+//   an empty tile within 3, or any    a hidden Glass Trap (it turns to Sand first)
+//   empty Sand, however far away
+// v0.202.0: Fusing needs him within 3 (user: "we do not want to encourage playing from the player zone"). In v0.200 an enemy
+// on Sand could be Fused from anywhere: 21 times a game in trials, and his traps hardly mattered.
 // People see what will happen and say yes before anything does. Bots, which used to get it at the start of their turn,
 // choose by themselves: an enemy worth Fusing at the start of the turn, else a trap at the end, in somebody's way.
 (function () {
   "use strict";
 
-  const VERSION = "0.201.0";
+  const VERSION = "0.202.0";
   const D = window.CornDuneborn;
   if (!D?.leaderGlass || typeof onHexClick !== "function") return;
   const { tuning, isSand, isGlass } = D;
@@ -27,7 +30,7 @@
   function choiceAt(unit, h) {
     if (!isPlayableCell(h) || (distance(unit.pos, h) > tuning.sunGlassReach && !isSand(h))) return null;
     const on = unitAt(h);
-    if (on) return isFoe(on.owner, unit.owner) && (isSand(h) || G.canBeSand(h)) && (tuning.sunGlassFar || distance(unit.pos, h) <= tuning.sunGlassReach) ? { fuse: on } : null;
+    if (on) return isFoe(on.owner, unit.owner) && (isSand(h) || G.canBeSand(h)) && distance(unit.pos, h) <= tuning.sunGlassReach ? { fuse: on } : null;
     let zone = true;
     try { zone = !isMainBoard(h); } catch {}
     if (zone || (!isSand(h) && terrainAt(h) === Terrain.MOUNTAIN) || !(isSand(h) || G.canBeSand(h))) return null; // no traps in anybody's zone
@@ -37,6 +40,7 @@
   function whyNot(unit, h) {
     const on = isPlayableCell(h) ? unitAt(h) : null;
     if (on && !isFoe(on.owner, unit.owner)) return "Your own Unit stands there. Choose an enemy or an empty tile.";
+    if (on && distance(unit.pos, h) > tuning.sunGlassReach) return `Too far: he can only Fuse an enemy within ${tuning.sunGlassReach}.`;
     if (isGlass(h)) return "That tile is Glass already.";
     if (G.glassAt(h)?.trap && G.glassAt(h).by === unit.owner) return "You already have a Glass Trap there.";
     if (distance(unit.pos, h) > tuning.sunGlassReach && !isSand(h)) return `Too far: only Sand can be chosen more than ${tuning.sunGlassReach} tiles away.`;
@@ -131,7 +135,7 @@
     mode = AIM_MODE;
     aimed = null;
     light(choices(unit));
-    setMessage(`Choose any Sand, or a tile within ${tuning.sunGlassReach}. An enemy there is Fused; an empty tile gets a trap.`); // no colon: the banner drops what's before one
+    setMessage(`Choose an enemy within ${tuning.sunGlassReach} to Fuse it, or an empty tile within ${tuning.sunGlassReach} or any empty Sand for a trap.`); // no colon: the banner drops what's before one
     render();
   }
   const previousOnHexClick = onHexClick;
@@ -167,7 +171,7 @@
       const unit = typeof v084SelectedFriendlyUnit === "function" ? v084SelectedFriendlyUnit() : null;
       if (!holder(unit)) return previousAbilityInfo.apply(this, arguments);
       const why = people() ? blocker(unit) : "The bot uses it by itself."; // so its search doesn't spend time on it
-      return { label: "Sun-Glass", enabled: !why, hint: why || "Once a turn, no AP: choose any Sand, or a tile within 3 of him. An enemy there is Fused; an empty tile hides a Glass Trap.", kind: "expend" };
+      return { label: "Sun-Glass", enabled: !why, hint: why || "Once a turn, no AP: Fuse an enemy within 3 of him, or hide a Glass Trap on an empty tile within 3 or on any empty Sand.", kind: "expend" };
     };
   }
 
