@@ -79,7 +79,7 @@
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
     setup: 0,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
-    king: 1,          // v0.205: how much Karzul wants to be where he can fight
+    king: 5,          // v0.205: how much Karzul wants to be where he can fight
     moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
     draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
     wander: 0         // practice games only: how often to play another good line, to see more kinds of position
@@ -705,13 +705,11 @@
     const k = v.mine.find((r) => r.leader);
     if (!k || k.i < 0 || !k.u.keywords?.KingsHeat || !v.foes.length) return 0;
     weigh(v);
-    // Only as far as he would live there, only with his army about him, and mostly for an enemy he can strike next turn.
-    const safe = Math.max(0, 1 - 1.4 * (v.steel || 0) / Math.max(1, k.hp));
-    let near = 99, friends = 0;
+    // Forward, and next to someone he can strike, for as long as he would live there. (Told to wait for his army he never left home.)
+    const safe = Math.max(0, 1 - (v.steel || 0) / Math.max(1, k.hp - 1));
+    let near = 99;
     for (const f of v.foes) if (f.i >= 0) near = Math.min(near, B.gap[k.i * B.n + f.i]);
-    for (const r of v.mine) if (r !== k && r.i >= 0 && B.gap[k.i * B.n + r.i] <= 2) friends += 1;
-    const strike = near <= Math.max(1, k.pace) ? Math.min(1, k.atk / 8) : 0;
-    return tuning.king * safe * Math.min(1, 0.3 + 0.35 * friends) * (0.006 * (6 - Math.min(6, Math.max(0, near - 2))) + 0.06 * strike);
+    return tuning.king * safe * (0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
   }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {

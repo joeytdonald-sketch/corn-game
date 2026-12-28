@@ -94,15 +94,15 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   living Leader with MoltenCrown **and** the number of burning tiles on the board is at least
   the card's toll.
 - Toll by the card's Mana cost: **1–3 → 1, 4–6 → 2, 7+ → 3.**
-- Not legal on fire Karzul trailed this turn (Lava Stride; `flames[k].hotV205`). Fire that burned before he walked off it is fine.
+- Not legal on fire Karzul lit by moving this turn (Lava Stride; `flames[k].hotV205`). Fire that burned before he walked there is fine.
 - Effect, only if the play succeeds: put out the entered tile, then the `toll − 1` other
   burning tiles nearest to **him** (ties: nearest the entered tile, lower q, lower r). v0.205: the
-  new Unit does not relight its tile, Flameborn or not.
+  new Unit then lights its own tile again if it is Flameborn; the other tiles stay out.
 - Scenarios: 5-cost Unit with only 1 burning tile on the board → not legal; with 2 → legal,
-  both put out; three fires next to him and one far off, 5-cost Unit onto one of the three → two of his go, the far one stays.
+  both put out; three fires next to him and one far off, 5-cost Unit onto one of the three → two of his go (one is back if the Unit is Flameborn), the far one stays.
 
 ### Karzul fights (Lava Stride, King's Heat, Molten Shield) — `molten-king.js`
-- Lava Stride: after any move of his, the tile he left is lit (normal duration) if it is empty, can burn and is not in any player zone.
+- Lava Stride: after any move of his, the tile he left (if empty) and the tile he reaches are lit (normal duration) if they can burn and are not in any player zone. Both are too hot to play Units on until his next turn, unless they burned before.
 - King's Heat: Attack + number of the 6 tiles next to him that burn (cap 6), whoever lit or stands on them.
 - Molten Shield: each of the 6 sides is a 60° wedge from his centre. If the tile next to him on that side burns, a hit from inside
   the wedge, at any range, is reduced like Shield (1). On the line between two sides either will do. Retaliation counts too.

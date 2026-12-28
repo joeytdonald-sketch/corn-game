@@ -2988,12 +2988,13 @@
     return lead;
   };
   const kingDone = (lead) => { lead.keywords = lead.keywordsBefore205; delete lead.keywordsBefore205; G("state").flames = {}; };
-  test("v0.205 Karzul", "Lava Stride: the tile he left burns, and no Unit can be played on it until your next turn", (g) => {
+  test("v0.205 Karzul", "Lava Stride: the tile he left and the tile he reaches burn, and no Unit can be played on either until your next turn", (g) => {
     scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C), to = step(C, 0);
     W.moveUnit(K, to);
-    g.ok(W.CornDaemons.isAflame(C), "his old tile burns"); g.ok(!W.CornDaemons.isAflame(to), "not the one he is on");
+    g.ok(W.CornDaemons.isAflame(C), "his old tile burns"); g.ok(W.CornDaemons.isAflame(to), "and the one he is on"); g.eq(W.attackValue(K), 5, "one burning tile beside him, and Molten Crown's +1 for standing in fire");
     const on = () => W.legalSpawns("daemon_slag_brute", "P1").some((h) => W.sameHex(h, C));
     g.ok(!on(), "too hot to walk out of this turn"); s.turnNumber += 1; g.ok(on(), "open next turn"); s.turnNumber -= 1;
+    W.moveUnit(K, step(to, 0)); g.ok(!W.legalSpawns("daemon_slag_brute", "P1").some((h) => W.sameHex(h, to)), "nor out of a tile he only walked across");
     kingDone(K);
   });
   test("v0.205 Karzul", "Pacing about at home lights nothing: no Lava Stride in a player zone, only on the way out of it", (g) => {
@@ -3032,12 +3033,12 @@
     g.eq(K.health, 10, "a hit of 5 does 3"); s.activePlayer = "P1";
     kingDone(K);
   });
-  test("v0.205 Karzul", "Commanding costs him: a Unit out of the fire puts it out, and the fire nearest him goes next", (g) => {
+  test("v0.205 Karzul", "Commanding costs him: a Unit out of the fire puts it out, and the fire nearest him goes next; only a Flameborn Unit lights its own tile again", (g) => {
     scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C), near = [step(C, 0), step(C, 2), step(C, 4)], far = step(step(step(C, 3), 3), 3);
     near.concat([far]).forEach((h) => W.CornDaemons.ignite(h, null, "P1")); g.eq(W.attackValue(K), 6, "three fires next to him");
     s.players.P1.hand = ["daemon_slag_brute", "daemon_molten_warden"]; s.players.P1.manaCurrent = 8;
-    W.playUnitCardAt(0, near[0]); g.ok(!W.CornDaemons.isAflame(near[0]), "the Brute's fire is out, Flameborn or not"); g.eq(W.attackValue(K), 5, "one less");
-    W.playUnitCardAt(0, near[1]); g.eq(W.attackValue(K), 3, "5 Mana: two more go"); g.ok(W.CornDaemons.isAflame(far), "the far one still burns");
+    W.playUnitCardAt(0, near[0]); g.ok(W.CornDaemons.isAflame(near[0]), "the Brute is Flameborn: its tile burns again"); g.eq(W.attackValue(K), 6, "a small one costs him nothing");
+    W.playUnitCardAt(0, near[1]); g.eq(W.attackValue(K), 5, "5 Mana: a second fire goes, and stays out"); g.ok(!W.CornDaemons.isAflame(near[2]), "the one beside him"); g.ok(W.CornDaemons.isAflame(far), "the far one still burns");
     kingDone(K);
   });
   test("v0.205 Karzul", "He heals 1 in fire at the start of your turn, and Stoke is gone", (g) => {

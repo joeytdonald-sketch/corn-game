@@ -11,7 +11,7 @@
 //   That puts out Flame tiles: 1 for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+
 //   (the tile it enters first, then the fire nearest him: he fights with it,
 //   molten-king.js, so commanding costs him). Not on fire he trailed this turn.
-//   v0.205: the fire a Unit came out of stays out, Flameborn or not. Played
+//   v0.205: a Flameborn Unit lights the tile it came out of again; other tiles stay out. Played
 //   anywhere else they light their tile (leaders.js); +1 Attack on Flame.
 //
 // Loads after leaders.js and finishers.js. The bot is not taught these; it

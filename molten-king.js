@@ -13,9 +13,9 @@
   if (typeof moveUnit !== "function" || typeof shieldReductionDetail !== "function" || !D) return;
 
   const VERSION = "0.204.0";
-  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 0, relight: 0, kin: 0, mend: 0 };
+  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 1, relight: 1, kin: 0, mend: 0 };
   const KEYWORDS = {
-    LavaStride: ["When he moves, the tile he left catches fire (not in a player zone, and not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],
+    LavaStride: ["When he moves, the tile he left and the tile he reaches catch fire (not in a player zone, and not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],
     KingsHeat: ["+1 Attack for each burning tile next to him.", "King's Heat"],
     MoltenShield: ["Shield (1) toward each burning tile next to him: attacks from that side deal 2 less damage. Six burning tiles cover him all the way round.", "Molten Shield"]
   };
@@ -54,7 +54,10 @@
       const burning = D.isAflame(from), ready = burning && !hot(from); // fire that was already there can still be used
       if (D.ignite(from, burning ? null : `${unit.name}'s Lava Stride`, unit.owner) && !ready) state.flames[keyOf(from)].hotV205 = turnNow();
     }
-    if (tuning.arrive && from && unit.alive && !sameHex(from, unit.pos) && hasKeyword(unit, "LavaStride") && lights(unit.pos)) D.ignite(unit.pos, null, unit.owner);
+    if (tuning.arrive && from && unit.alive && !sameHex(from, unit.pos) && hasKeyword(unit, "LavaStride") && lights(unit.pos)) {
+      const ready = D.isAflame(unit.pos) && !hot(unit.pos); // his own new fire is too hot as well, or he could walk up and play Units at once
+      if (D.ignite(unit.pos, null, unit.owner) && !ready) state.flames[keyOf(unit.pos)].hotV205 = turnNow();
+    }
     return result;
   };
 
