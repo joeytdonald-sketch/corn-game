@@ -76,6 +76,13 @@
       long_sleep_keeper kings_coat oathkeeper:2 forge_priest:2 halls_guardian:2 settle_the_score master_builder the_bellmouth:2
       ridge_thane deep_thane:2 the_hold_is_sealed every_hammer_at_once ninth_stair_sleeper:2 iron_ancestor the_one_we_dug_around
     `,
+    // Sehkara (v0.204): her Scarabs did almost no damage, so more Hydras and cards that want Heads instead: 6 cards.
+    dune_sehkara: `
+      desert_fox:2 desertify:2 hydra_hatchling:2 shed_skin fanged_bridle read_the_dunes regrowth scarab_amulet shifting_dunes sidewinder:2
+      swallowing_sands:2 egg_laden_hydra:2 every_mouth_open:2 hydra_frenzy hydra_hunter:2 jackal_pack salt_witch:2 saltpan_scorpion
+      twin_hydra:2 hydra_queens_clutch:2 sand_hydra seer:2 spitting_hydra:2 burrowing_wyrm entomb:2 stampeding_hydra:2 three_hydra:2
+      great_sandstorm hydra_broodmother:2 hydra_tyrant:2 elder_sand_wyrm the_desert_reclaims
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
