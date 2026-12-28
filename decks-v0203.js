@@ -69,14 +69,6 @@
       season_of_rot deathcap_lurker huntmaster:2 carrion_mantis:2 plague_bloom:2 widow_queen:2 wrath_of_the_wildwood starfall_archer
       the_world_tree_awakens
     `,
-    // Karzul: more Flameborn Units for Molten Crown to play and relight, some that light their own way; four fewer Spells.
-    daemon_karzul: `
-      immolate dark_tidings:2 ashborn_thrall:2 fire_dancer:2 furnace_whelp:2 hellfire_bolt:2 scorched_earth:2 dark_pact ring_of_fire
-      cinderhide_brute slag_brute:2 hellhound:2 blazetrail_hound:2 hellbrand:2 soul_rend:2 gate_ember:2 magma_hulk:2
-      pyroclast_shaman:2 into_the_furnace kiln_guardian hellfire_lance molten_warden inferno_drake:2 elder_of_cinders elder_of_ash
-      elder_of_embers abyssal_pyrelord forge_tyrant elder_of_brimstone the_burning_pact obsidian_golem pit_fiend elder_of_the_abyss
-      magma_titan elder_of_the_pyre
-    `,
     // Motsognir: four Units that shoot (one before) and heavier bodies to wear his Plate, for the small Constructs and spare Plate Spells.
     dwarf_motsognir: `
       cog_hound:2 bellows_apprentice:2 quick_rivets gate_warden hammer_thane:2 hammer_and_tongs shatterplate:2 long_ledger:2 tinkerer
