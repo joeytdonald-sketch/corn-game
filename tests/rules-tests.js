@@ -2980,7 +2980,7 @@
   });
 
   // ---- v0.205.0: Karzul, the Molten King -------------------------------------------------------------
-  const KING = { Flameborn: 1, Ignite: 1, LavaStride: 1, KingsHeat: 1, MoltenShield: 1, MoltenCrown: 1 };
+  const KING = { Flameborn: 1, Ignite: 1, LavaStride: 1, KingsHeat: 1, MoltenBlade: 1, MoltenShield: 1, MoltenCrown: 1 };
   const king = (pos, extra = {}) => {
     const lead = G("state").units.find((u) => u.type === "Leader" && u.owner === "P1");
     Object.assign(lead, { pos: { ...pos }, attack: 3, health: 13, maxHealth: 13, move: 2, remainingAP: 2, range: 1, attacksMade: 0, ...extra });
@@ -3031,6 +3031,17 @@
     g.ok(W.neighbors(C).every((h) => from(h) === 2), "six fires: all the way round");
     const foe = unit("P2", other, { attack: 5, health: 9 }); s.activePlayer = "P2"; W.attackUnit(foe, K);
     g.eq(K.health, 10, "a hit of 5 does 3"); s.activePlayer = "P1";
+    kingDone(K);
+  });
+  test("v0.205 Karzul", "Molten Blade: his hits go through Armour, Shield and Plate, attacking and striking back; nobody else's do", (g) => {
+    scene(); const s = G("state"); s.flames = {}; s.activePlayer = "P1"; const K = king(C, { attack: 5, health: 18, maxHealth: 18 }), side = step(C, 0);
+    const foe = unit("P2", side, { attack: 2, health: 20, maxHealth: 20 }); foe.facing = 3; // it looks at him
+    const guard = (keywords) => { foe.keywords = { ...keywords }; return [W.v065CombatForecast(K, foe).damage, W.CornMoltenKing.cutsThrough(K, foe)].join(); };
+    g.eq(guard({}), "5,", "nothing in the way"); g.eq(guard({ Armour: 2 }), "5,Armour"); g.eq(guard({ Shield: 1 }), "5,Shield"); g.eq(guard({ Plate: 4 }), "5,Plate"); g.eq(guard({ Shield: 1, Armour: 1, Plate: 2 }), "5,Shield, Armour and Plate");
+    const hound = unit("P1", step(side, 0), { attack: 5, health: 9 }); hound.keywords = {}; foe.facing = 0; g.eq(W.v065CombatForecast(hound, foe).damage, 3, "a Unit of his still meets it all"); foe.facing = 3;
+    W.attackUnit(K, foe); g.eq(foe.health, 15, "the real hit: all 5"); g.eq(foe.keywords.Armour, 1, "its Armour is still there"); g.ok(s.fullLog.some((l) => /Molten Blade goes through .*Shield, Armour and Plate/.test(l)), "the log says so");
+    s.activePlayer = "P2"; foe.remainingAP = 1; foe.attacksMade = 0; const before = foe.health, back = W.attackValue(K); W.attackUnit(foe, K); g.eq(before - foe.health, back, "striking back too, all of it"); s.activePlayer = "P1";
+    K.statuses.Silence = { name: "Silence", value: 0, duration: 2 }; if (W.isSilenced?.(K)) g.ok(W.v065CombatForecast(K, foe).damage < 5, "Silenced: an ordinary blade"); delete K.statuses.Silence;
     kingDone(K);
   });
   test("v0.205 Karzul", "Commanding costs him: a Unit out of the fire puts it out, and the fire nearest him goes next; only a Flameborn Unit lights its own tile again", (g) => {

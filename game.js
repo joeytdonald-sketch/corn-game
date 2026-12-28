@@ -530,7 +530,8 @@ function shieldReductionDetail(defender, source) {
   const level = Math.max(own, aura, 1);
   return { amount: level * SHIELD_BLOCK_PER_LEVEL, fromAura: aura >= level && own < level };
 }
-function armourReduction(defender) {
+// striker (optional): who deals the hit. Karzul's Molten Blade goes through (molten-king.js).
+function armourReduction(defender, striker) {
   return keywordValue(defender, "Armour", 0);
 }
 // Combat floor: Shield and Armour can block at most half a hit. An attack or retaliation
@@ -554,17 +555,17 @@ function resolveAttack(attacker, defender, opts = {}) {
   const reactiveText = opts.reactive ? "Reactive " : "";
   log(`${reactiveText}${attacker.name} attacks ${defender.name}.`);
   const shieldInfo = shieldReductionDetail(defender, attacker);
-  const attackReduction = shieldInfo.amount + armourReduction(defender);
+  const attackReduction = shieldInfo.amount + armourReduction(defender, attacker);
   const attackerDamage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   if (shieldInfo.amount > 0) log(`${defender.name}'s ${shieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces damage by ${shieldInfo.amount}.`);
-  if (armourReduction(defender) > 0) log(`${defender.name}'s ${defender.keywords?.Plate && !defender.keywords.Armour ? "Plate" : "Armour"} reduces damage by ${armourReduction(defender)}.`);
+  if (armourReduction(defender, attacker) > 0) log(`${defender.name}'s ${defender.keywords?.Plate && !defender.keywords.Armour ? "Plate" : "Armour"} reduces damage by ${armourReduction(defender, attacker)}.`);
   if (attackValue(attacker) - attackReduction < attackerDamage && attackerDamage > 0) log(`Half gets through: Shield and Armour block at most half, so the hit still deals ${attackerDamage}.`);
 
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun && !sleepsThroughV198(defender);
   let defenderDamage = 0;
   if (canRetaliate) {
     const defenderShieldInfo = shieldReductionDetail(attacker, defender);
-    const defenderReduction = defenderShieldInfo.amount + armourReduction(attacker);
+    const defenderReduction = defenderShieldInfo.amount + armourReduction(attacker, defender);
     defenderDamage = combatDamageAfterReductions(attackValue(defender), defenderReduction);
   }
 
@@ -587,7 +588,7 @@ function resolveAttack(attacker, defender, opts = {}) {
 
   if (canRetaliate && defender.alive && attacker.alive && !hasKeyword(attacker, "FirstStrike")) {
     const retShieldInfo = shieldReductionDetail(attacker, defender);
-    const retArmour = armourReduction(attacker);
+    const retArmour = armourReduction(attacker, defender);
     if (retShieldInfo.amount > 0) log(`${attacker.name}'s ${retShieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces retaliation by ${retShieldInfo.amount}.`);
     if (retArmour > 0) log(`${attacker.name}'s ${attacker.keywords?.Plate && !attacker.keywords.Armour ? "Plate" : "Armour"} reduces retaliation by ${retArmour}.`);
     const retaliationDidDamage = dealDamage(defender, attacker, defenderDamage, "combat retaliation damage");
@@ -6957,7 +6958,7 @@ function v062UnitInfoHtml(unit, emptyText) {
 function v062DamagePreview(attacker, defender) {
   if (!attacker || !defender) return null;
   const shieldInfo = shieldReductionDetail(defender, attacker);
-  const armour = armourReduction(defender);
+  const armour = armourReduction(defender, attacker);
   const raw = attackValue(attacker);
   const final = combatDamageAfterReductions(raw, shieldInfo.amount + armour);
   const canRetaliate = defender.alive && distance(defender.pos, attacker.pos) <= defender.range && !defender.statuses.Stun && !sleepsThroughV198(defender);
@@ -6966,7 +6967,7 @@ function v062DamagePreview(attacker, defender) {
     retRaw = attackValue(defender);
     const retShieldInfo = shieldReductionDetail(attacker, defender);
     retShield = retShieldInfo.amount;
-    retArmour = armourReduction(attacker);
+    retArmour = armourReduction(attacker, defender);
     retFinal = combatDamageAfterReductions(retRaw, retShield + retArmour);
   }
   return { raw, shield: shieldInfo.amount, armour, final, kill: final >= defender.health, canRetaliate, retRaw, retShield, retArmour, retFinal, attackerDies: retFinal >= attacker.health };
@@ -7567,7 +7568,7 @@ renderBoard = function() {
 function v065CombatForecast(attacker, target) {
   if (!attacker || !target) return null;
   const shieldInfo = shieldReductionDetail(target, attacker);
-  const attackReduction = (shieldInfo?.amount || 0) + armourReduction(target);
+  const attackReduction = (shieldInfo?.amount || 0) + armourReduction(target, attacker);
   const damage = combatDamageAfterReductions(attackValue(attacker), attackReduction);
   const targetDies = target.health <= damage;
   const thorns = (!targetDies && hasKeyword(target, "Thorns")) ? keywordValue(target, "Thorns", 1) : 0;
@@ -7575,7 +7576,7 @@ function v065CombatForecast(attacker, target) {
   const canRetaliate = !targetDies && distance(target.pos, attacker.pos) <= target.range && !target.statuses.Stun && !sleepsThroughV198(target) && !hasKeyword(attacker, "FirstStrike");
   if (canRetaliate) {
     const retShield = shieldReductionDetail(attacker, target);
-    retaliation = combatDamageAfterReductions(attackValue(target), (retShield?.amount || 0) + armourReduction(attacker));
+    retaliation = combatDamageAfterReductions(attackValue(target), (retShield?.amount || 0) + armourReduction(attacker, target));
   }
   const attackerDamageTaken = thorns + retaliation;
   const attackerDies = attacker.health <= attackerDamageTaken;
@@ -8990,7 +8991,7 @@ function v071CombatDamage(attacker, target) {
   if (!attacker || !target) return 0;
   if (typeof v065CombatForecast === "function") return v065CombatForecast(attacker, target)?.damage || 0;
   const shieldInfo = typeof shieldReductionDetail === "function" ? shieldReductionDetail(target, attacker) : { amount: 0 };
-  const reduction = (shieldInfo?.amount || 0) + (typeof armourReduction === "function" ? armourReduction(target) : 0);
+  const reduction = (shieldInfo?.amount || 0) + (typeof armourReduction === "function" ? armourReduction(target, attacker) : 0);
   return combatDamageAfterReductions(attackValue(attacker), reduction);
 }
 
@@ -9553,8 +9554,8 @@ function v072CombatForecastHtml(attacker, target) {
       damage = f?.damage || 0;
       retaliation = f?.retaliation || 0;
     } else {
-      damage = combatDamageAfterReductions(attackValue(attacker), typeof armourReduction === "function" ? armourReduction(target) : 0);
-      retaliation = combatDamageAfterReductions(attackValue(target), typeof armourReduction === "function" ? armourReduction(attacker) : 0);
+      damage = combatDamageAfterReductions(attackValue(attacker), typeof armourReduction === "function" ? armourReduction(target, attacker) : 0);
+      retaliation = combatDamageAfterReductions(attackValue(target), typeof armourReduction === "function" ? armourReduction(attacker, target) : 0);
     }
   } catch {
     damage = Math.max(0, attackValue(attacker));

@@ -101,14 +101,15 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
 - Scenarios: 5-cost Unit with only 1 burning tile on the board → not legal; with 2 → legal,
   both put out; three fires next to him and one far off, 5-cost Unit onto one of the three → two of his go (one is back if the Unit is Flameborn), the far one stays.
 
-### Karzul fights (Lava Stride, King's Heat, Molten Shield) — `molten-king.js`
+### Karzul fights (Lava Stride, King's Heat, Molten Blade, Molten Shield) — `molten-king.js`
 - Lava Stride: after any move of his, the tile he left (if empty) and the tile he reaches are lit (normal duration) if they can burn and are not in any player zone. Both are too hot to play Units on until his next turn, unless they burned before.
 - King's Heat: Attack + number of the 6 tiles next to him that burn (cap 6), whoever lit or stands on them.
+- Molten Blade: his hits (attack and retaliation) take no reduction from Armour, Shield or Plate, printed or granted (auras, Mountains, Phalanx, another Molten Shield). Nothing is stripped; Plate still wears 2 after the fight. Silence stops it.
 - Molten Shield: each of the 6 sides is a 60° wedge from his centre. If the tile next to him on that side burns, a hit from inside
   the wedge, at any range, is reduced like Shield (1). On the line between two sides either will do. Retaliation counts too.
 
 ### Moult (Hydra Hatchling) — `moult.js`
-- Legal: a Unit card with Heads onto your own living Hydra Hatchling. Cost: card − 2, at least 1.
+- Legal: a Unit card with Heads onto your own living Hydra Hatchling. Cost: card − 1, at least 1.
 - Effect: the Hatchling leaves the board (no death, no graveyard, no Last Wish). The new Unit enters on its tile at full Health with:
   the difference in Attack, Health and Move between the Hatchling and its card, up or down; its extra Range and keywords; Heads + what it had grown (at most 3, or the card's own);
   its Artifacts and buff notes; its remaining AP; its facing; a copy of all its statuses

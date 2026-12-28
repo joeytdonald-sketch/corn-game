@@ -148,7 +148,7 @@
     const selfAfter = Math.max(0, attacker.health - (f.wornBack ? f.wornBack.share : f.attackerDamageTaken) + (f.attackerHeals || 0));
     const raw = typeof attackValue === "function" ? attackValue(attacker) : attacker.attack;
     let reduction = 0;
-    try { reduction = (shieldReductionDetail(target, attacker)?.amount || 0) + armourReduction(target); } catch {}
+    try { reduction = (shieldReductionDetail(target, attacker)?.amount || 0) + armourReduction(target, attacker); } catch {}
     const floored = raw > 0 && raw - reduction < Math.ceil(raw / 2);
     const rows = [
       `<div class="bh-fc-row"><span>Deals</span><b>${f.damage}${floored ? " (half gets through)" : ""}</b></div>`,

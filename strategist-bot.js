@@ -331,6 +331,9 @@
   // Hidden in the Forest or under the Sand: only an enemy next to it can attack it.
   const hidden = (u) => { try { return !!window.CornForestCover?.inForestCover(u); } catch { return false; } };
   const hit = (attack, guard) => (attack <= 0 ? 0 : Math.max(Math.ceil(attack / 2), attack - guard));
+  // v0.205: Karzul's Molten Blade meets no Armour, Shield or Plate.
+  const bladed = (u) => !!u.keywords?.MoltenBlade && !!window.CornMoltenKing?.bladed(u);
+  const guardVs = (striker, guard) => (striker.blade ? 0 : guard);
 
   // Damage already waiting at the start of its next turn: Poison, and Flame under it.
   function pendingDamage(u) {
@@ -386,7 +389,7 @@
     for (const u of units) {
       const isMine = u.owner === me, isEnemy = isFoe(u.owner, me);
       if (!isMine && !isEnemy) continue;
-      const row = { u, i: cellOf(u.pos), atk: attackOf(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
+      const row = { u, i: cellOf(u.pos), atk: attackOf(u), blade: bladed(u), guard: guardOf(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
       row.worth = worth(u);
       if (u.wornV197) { // a worn Leader fights like a Unit and takes half: what it can stand, and what its wearer is worth
         row.hp = Math.max(1, (u.health || 1) * 2);
@@ -429,9 +432,9 @@
           if (!ok) continue;
           let times = a.strikes > 1 ? bitesOf(a.u, a.pace - walked) : 1;
           if (times > 1 && tuning.sight && t.atk > 0 && !t.stun) { // each strike it isn't dead from is answered: no more of them than it lives through
-            if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, a.guard)));
+            if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, guardVs(t, a.guard))));
           }
-          a.hits[j] = (hit(a.atk - (still ? 0 : a.off), t.guard) + t.fused) * times;
+          a.hits[j] = (hit(a.atk - (still ? 0 : a.off), guardVs(a, t.guard)) + t.fused) * times;
         }
       }
     };
@@ -518,7 +521,7 @@
       if ((a.leader && !a.worn) || a.atk <= 0 || a.i < 0) continue;
       const move = Math.max(1, a.pace || 1);
       const t = Math.max(1, Math.ceil((B.gap[a.i * B.n + target.i] - a.range + 1) / move)) + Math.max(a.stun ? 1 : 0, sleepOf(a.u));
-      turns.push([t, hit(a.atk, target.guard) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
+      turns.push([t, hit(a.atk, guardVs(a, target.guard)) * bitesOf(a.u, Math.max(1, a.pace || 1))]);
     }
     turns.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
     let done = 0;
@@ -589,12 +592,12 @@
     const n = B.n, near = from.filter((a) => (!a.leader || a.worn) && !a.stun && a.atk > 0 && a.i >= 0 && B.gap[a.i * n + lead.i] <= (a.u.move || 0) * (approach ? 2 : 1) + a.range + (approach ? 0 : (lead.u.move || 0)));
     if (!near.length) return 0;
     let power = 0;
-    for (const a of near) power += hit(a.atk, lead.guard) * a.strikes;
+    for (const a of near) power += hit(a.atk, guardVs(a, lead.guard)) * a.strikes;
     if (power < lead.hp * 0.5) return 0; // not enough to matter
     const flee = lead.stun ? [lead.i] : reach(lead.u, Math.max(0, lead.u.move || 0), v.taken, v.ground).list.slice();
     const pain = new Float32Array(flee.length);
     for (const a of near) {
-      const step = Math.max(0, (a.u.move || 0) - 1), d = hit(a.atk, lead.guard) * (a.strikes > 1 ? bitesOf(a.u, a.u.move || 1) : 1);
+      const step = Math.max(0, (a.u.move || 0) - 1), d = hit(a.atk, guardVs(a, lead.guard)) * (a.strikes > 1 ? bitesOf(a.u, a.u.move || 1) : 1);
       let on = null;
       if (approach) { // the hex from which it covers most of the ways out
         let most = 0;
@@ -1214,7 +1217,7 @@
           consider("poise", (c) => { // in reach of as many Units as possible next turn, out of theirs
             let s = 0;
             const step = Math.max(0, paceOf(u, c) - 1) + m.range;
-            for (const f of foes) if (f.i >= 0 && B.gap[c * n + f.i] <= step) s += hit(m.atk, f.guard) >= f.hp ? 3 : 1.2;
+            for (const f of foes) if (f.i >= 0 && B.gap[c * n + f.i] <= step) s += hit(m.atk, guardVs(m, f.guard)) >= f.hp ? 3 : 1.2;
             return s - hurt(c) * 7;
           });
         }
@@ -1360,7 +1363,7 @@
       const list = reach(u, ap - 1, taken, ground).list;
       const direct = list.some((c) => B.gap[c * B.n + ti] <= range);
       const heat = u.keywords?.LavaStride ? Math.max(0, ap - 1) : 0; // v0.205: each step Karzul takes lights a tile behind him
-      total += hit(attackOf(u) + heat, guard) * bitesOf(u, ap) * (direct ? 1 : 0.6);
+      total += hit(attackOf(u) + heat, bladed(u) ? 0 : guard) * bitesOf(u, ap) * (direct ? 1 : 0.6);
     }
     const mana = state.players[me]?.manaCurrent || 0;
     if (near) {

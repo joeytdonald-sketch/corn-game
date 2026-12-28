@@ -291,6 +291,12 @@ test("Karzul: it counts the fire his own steps light, so he walks up and hits ha
   assert.equal(r.over, "P1", JSON.stringify(r)); // 3 Attack and +1 for the tile he came from
 });
 
+test("Karzul: it knows his Molten Blade goes through Armour, Shield and Plate, and sees the kill", () => {
+  const r = g.json(`T.open("daemon_karzul", "humanum_darius"); const K = T.leader("P1"), foe = T.leader("P2"); K.pos = { q: 0, r: 1 }; K.remainingAP = 1; K.attack = 6; foe.pos = { q: 0, r: 0 }; foe.keywords = { Armour: 2, Shield: 1 }; foe.health = 6; state.activePlayer = "P1"; clearSel();
+    T.bots("strategist"); T.turn(40); return { over: state.winner, hp: foe.health }`);
+  assert.equal(r.over, "P1", JSON.stringify(r)); // 3 without the blade
+});
+
 test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
   const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
     const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);

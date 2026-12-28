@@ -64,9 +64,9 @@
     let shield = 0;
     let armour = 0;
     try { shield = shieldReductionDetail(target, attacker)?.amount || 0; } catch { /* none */ }
-    try { armour = armourReduction(target) || 0; } catch { /* none */ }
+    try { armour = armourReduction(target, attacker) || 0; } catch { /* none */ }
     const raw = attackValue(attacker);
-    return { ...f, shield, armour, floored: raw > 0 && raw - shield - armour < Math.ceil(raw / 2) };
+    return { ...f, shield, armour, blade: window.CornMoltenKing?.cutsThrough(attacker, target) || "", floored: raw > 0 && raw - shield - armour < Math.ceil(raw / 2) };
   }
 
   function lines(attacker, target, f) {
@@ -76,6 +76,7 @@
     if (f.worn) return wornLines(f); // v0.197: Skidbladnir takes half of what his wearer takes
     const cuts = [];
     if (f.strikes === 2) cuts.push("hits twice");
+    if (f.blade) cuts.push(`Through ${f.blade}`); // v0.205: Karzul's Molten Blade
     if (f.shield) cuts.push(`Shield −${f.shield}`);
     if (f.armour) cuts.push(`Armour −${f.armour}`);
     let back;

@@ -3,6 +3,8 @@
 //   Lava Stride    When he moves, the tile he left catches fire. Units can't be played on that fire until your next turn
 //                  (or it would be Darius's Muster). Not in a player zone: he shouldn't gain by pacing about at home.
 //   King's Heat    +1 Attack for each burning tile next to him, whoever lit it and whoever stands on it.
+//   Molten Blade   His hits go through Armour, Shield and Plate, attacking or striking back. (Lance, a Duneborn Unit's, only
+//                  ignores Armour, and only from Sand.)
 //   Molten Shield  Shield (1) toward each burning tile next to him: one fire covers one of his six sides, six cover them all.
 //   Molten Crown   (hellfire.js) Your Units can be played on fire, and that puts fire out, the fire nearest him first. So each
 //                  turn he chooses: command (spend the fire on Units) or fight (keep it for his Attack and his Shield).
@@ -13,11 +15,12 @@
   if (typeof moveUnit !== "function" || typeof shieldReductionDetail !== "function" || !D) return;
 
   const VERSION = "0.204.0";
-  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 1, relight: 1, kin: 0, mend: 0 };
+  const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 1, relight: 1, kin: 0, mend: 0, blade: 1 };
   const KEYWORDS = {
     LavaStride: ["When he moves, the tile he left and the tile he reaches catch fire (not in a player zone, and not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],
     KingsHeat: ["+1 Attack for each burning tile next to him.", "King's Heat"],
-    MoltenShield: ["Shield (1) toward each burning tile next to him: attacks from that side deal 2 less damage. Six burning tiles cover him all the way round.", "Molten Shield"]
+    MoltenShield: ["Shield (1) toward each burning tile next to him: attacks from that side deal 2 less damage. Six burning tiles cover him all the way round.", "Molten Shield"],
+    MoltenBlade: ["Every hit he lands goes through Armour, Shield and Plate, when he attacks and when he strikes back.", "Molten Blade"]
   };
   for (const [name, [text, label]] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group: "Leader", text, label };
@@ -92,13 +95,37 @@
       return Math.min(gap, TURN - gap) <= SIDE;
     });
   }
+  // ---- Molten Blade -----------------------------------------------------------------------------
+  // His hits meet no Armour, Shield or Plate. Nothing is stripped: the next one to hit that Unit meets it all again.
+  const bladed = (striker) => !!tuning.blade && !!striker?.keywords?.MoltenBlade && hasKeyword(striker, "MoltenBlade");
+  const previousArmour = armourReduction;
+  armourReduction = function (defender, striker) {
+    return bladed(striker) ? 0 : previousArmour.apply(this, arguments);
+  };
+  // What his blade goes through on this hit, in words ("" if there was nothing in the way).
+  function cutsThrough(striker, target) {
+    if (!bladed(striker) || !target) return "";
+    const plate = Number(target.keywords?.Plate) || 0, armour = previousArmour(target) - plate;
+    const list = [covered(target, striker).amount > 0 ? "Shield" : "", armour > 0 ? "Armour" : "", plate > 0 ? "Plate" : ""].filter(Boolean);
+    return list.length > 1 ? `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}` : list[0] || "";
+  }
+  const previousResolve = resolveAttack;
+  resolveAttack = function (attacker, defender) {
+    const through = attacker?.alive && defender?.alive ? cutsThrough(attacker, defender) : "";
+    if (through) log(`${attacker.name}'s Molten Blade goes through ${defender.name}'s ${through}.`);
+    return previousResolve.apply(this, arguments);
+  };
+
   const previousShield = shieldReductionDetail;
   shieldReductionDetail = function (defender, source) {
-    const base = previousShield.apply(this, arguments);
+    return bladed(source) ? { amount: 0, fromAura: false } : covered(defender, source);
+  };
+  function covered(defender, source) {
+    const base = previousShield(defender, source);
     if (!defender?.keywords?.MoltenShield || !source?.pos || !shielded(defender, source.pos)) return base;
     const amount = tuning.shield * SHIELD_BLOCK_PER_LEVEL;
     return base.amount >= amount ? base : { amount, fromAura: false };
-  };
+  }
   if (typeof previewForUnit === "function") {
     const previousPreview = previewForUnit;
     previewForUnit = function (unit) {
@@ -108,5 +135,5 @@
     };
   }
 
-  window.CornMoltenKing = { version: VERSION, tuning, sides, fires, heatOf, hot, lights, shielded, blocks: () => tuning.shield * SHIELD_BLOCK_PER_LEVEL };
+  window.CornMoltenKing = { version: VERSION, tuning, sides, fires, heatOf, hot, lights, shielded, bladed, cutsThrough, blocks: () => tuning.shield * SHIELD_BLOCK_PER_LEVEL };
 })();
