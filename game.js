@@ -5267,7 +5267,7 @@ function v052CurrentActionState() {
     if (!card) return { title: `${state.activePlayer} Action Phase`, detail: "Select a card or unit.", badges: [] };
     if (card.type === "Unit") {
       const n = legalCache.spawns?.length || 0;
-      return { title: `Play ${card.name}`, detail: window.CornMoult?.fits(card, state.activePlayer) ? `Choose a highlighted tile, or a Hydra Hatchling marked MOULT to grow it there for ${CornMoult.costOf(card)} Mana.` : card.keywords?.Tunnel ? "Choose a highlighted tile: your player zone, or Sand within 2 of one of your Units." : "Choose a highlighted spawn tile in your player zone or allied Encampment.", badges: [`${n} legal spawn${n === 1 ? "" : "s"}`, `${card.cost} mana`] };
+      return { title: `Play ${card.name}`, detail: window.CornMoult?.fits(card, state.activePlayer) ? `Choose a highlighted tile, or a Hydra Hatchling marked MOULT or WAITS to grow it there for ${CornMoult.costOf(card)} Mana.` : card.keywords?.Tunnel ? "Choose a highlighted tile: your player zone, or Sand within 2 of one of your Units." : "Choose a highlighted spawn tile in your player zone or allied Encampment.", badges: [`${n} legal spawn${n === 1 ? "" : "s"}`, `${card.cost} mana`] };
     }
     if (card.type === "Spell" && mode === "spell_source") {
       const n = legalCache.cardSources?.length || 0;

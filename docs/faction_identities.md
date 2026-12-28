@@ -84,7 +84,7 @@ One Leader per faction can bring Units in away from the starting zone, in the fa
 | Nereids | Ketos; Pearl Diver | Tidegate: play Units on Flood, draining it. Surfacing: Pearl Diver on Water or Flood within 2 of your Units |
 | Elphin | Sylvae; Mistwalker | Moonpath: once a turn, a Unit steps from Forest to any empty Forest. Rootgate: Mistwalker on Forest within 2 of your Units |
 | Daemons | Karzul; Hellgate and Sacrifice Units (v0.149) | Molten Crown: Units may be played on any empty Flame tile, putting Flame out, the fire nearest him first (v0.205: he fights with that fire, so he chooses between commanding and attacking). Hellgate: play on a tile ringed by Flame. Sacrifice: play onto one of your Units, destroying it |
-| Duneborn | Tunnel (v0.201); Moult (v0.205) | Tunnel: play on Sand within 2 of one of your Units. Moult: play a Hydra onto a Hatchling that has lived a turn, wherever it stands, for 2 less Mana |
+| Duneborn | Tunnel (v0.201); Moult (v0.205) | Tunnel: play on Sand within 2 of one of your Units. Moult: play a Hydra onto a Hatchling, wherever it stands, for 2 less Mana (buffs and debuffs carry over) |
 | Sylphs | Aeris; Second Wind | Skydrop: Flying Units next to Aeris. Second Wind: revive a Unit costing 4 or less |
 
 ## Finishers (v0.148)

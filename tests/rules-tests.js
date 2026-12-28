@@ -3052,18 +3052,29 @@
     g.eq(s.units.filter((u) => u.cardId === HATCH).length, 0, "the Hatchling is gone"); g.eq(JSON.stringify(s.players.P1.graveyard || []), graves, "and did not die");
     W.attackUnit(h, foe); g.ok(foe.health < 12, "it attacks the same turn");
   });
-  test("v0.205 Moult", "It keeps Attack, Health, grown Heads and Artifacts, enters at full Health, with only the AP that was left", (g) => {
+  test("v0.205 Moult", "It keeps Attack, Health, grown Heads and Artifacts, and only the AP that was left; its wounds are gone", (g) => {
     ready(["dune_egg_laden_hydra"], 9);
     const y = hatchling(C, { health: 1, remainingAP: 1 }); y.attack += 2; y.maxHealth += 3; y.keywords = { ...y.keywords, Heads: 2 }; W.CornBuffs.note(y, "a friend", { attack: 2, health: 3 });
     y.artifacts = ["Rune Axe"]; y.artifactCardIds = ["dwarf_rune_axe"]; y.statuses = { Poison: { name: "Poison", value: 2, duration: 2 } };
     const card = W.CARD_DB.dune_egg_laden_hydra; W.playUnitCardAt(0, C); const h = at205(C);
     g.eq(h.attack, card.attack + 2, "Attack"); g.eq(h.maxHealth, card.health + 3, "Health"); g.eq(h.health, h.maxHealth, "unhurt"); g.eq(h.keywords.Heads, card.keywords.Heads + 1, "its own Heads and the one the Hatchling grew");
-    g.eq(h.artifacts.join(), "Rune Axe", "Artifact"); g.eq(h.remainingAP, 1, "1 AP left"); g.ok(!h.statuses.Poison, "Poison shed"); g.eq(W.CornBuffs.summary(h).attack, 2, "the badge still names the buff");
+    g.eq(h.artifacts.join(), "Rune Axe", "Artifact"); g.eq(h.remainingAP, 1, "1 AP left"); g.eq(W.CornBuffs.summary(h).attack, 2, "the badge still names the buff");
   });
-  test("v0.205 Moult", "Not onto a Hatchling played this turn, an enemy's, or another Unit; and only Units with Heads", (g) => {
+  test("v0.205 Moult", "Debuffs come along: Poison, Stun, Fused and lost Attack", (g) => {
+    ready(["dune_twin_hydra"], 9); const y = hatchling(C); y.attack -= 1; W.applyStatus(y, "Poison", 2, 3); W.applyStatus(y, "Stun", 0, 1); y.statuses.Fused = { name: "Fused", value: 0, duration: null, byV192: "P2", endsV192: 2 };
+    const card = W.CARD_DB.dune_twin_hydra; W.playUnitCardAt(0, C); const h = at205(C);
+    g.eq([h.statuses.Poison?.value, h.statuses.Poison?.duration, !!h.statuses.Stun, h.statuses.Fused?.endsV192].join(), "2,3,true,2", "all three, as they were"); g.eq(h.attack, card.attack - 1, "1 less Attack");
+    g.ok(h.statuses.Poison !== y.statuses.Poison, "its own copy"); g.ok(!W.legalAttacks(h).length, "Stunned: no attack");
+  });
+  test("v0.205 Moult", "Onto a Hatchling that came this turn the Hydra is Arriving too, and can attack next turn", (g) => {
+    const s = ready(["dune_twin_hydra"], 9); unit("P2", step(C, 0), { attack: 0, health: 12 });
+    const y = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...C }); y.remainingAP = y.move; s.units.push(y); g.ok(W.legalAttacks(y).length, "the Hatchling has Haste");
+    W.playUnitCardAt(0, C); const h = at205(C); g.eq(h.cardId, "dune_twin_hydra", "it can be done"); g.eq(s.players.P1.manaCurrent, 8, "for 1"); g.eq(W.legalAttacks(h).length, 0, "but it waits");
+    W.endTurn(); W.endTurn(); g.ok(W.legalAttacks(at205(C) || h).length, "next turn it attacks");
+  });
+  test("v0.205 Moult", "Not onto an enemy's Hatchling or another Unit; and only Units with Heads", (g) => {
     const s = ready(["dune_twin_hydra", "dune_desert_fox"], 9); const on = (card, h) => W.legalSpawns(card, "P1").some((x) => W.sameHex(x, h));
-    const fresh = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...C }); s.units.push(fresh); g.ok(!on("dune_twin_hydra", C), "it hatched this turn");
-    delete fresh.arrivedV015812; g.ok(on("dune_twin_hydra", C), "next turn it can"); g.ok(!on("dune_desert_fox", C), "a Fox can't"); g.ok(!on(HATCH, C), "nor another Hatchling");
+    const fresh = hatchling(C); g.ok(on("dune_twin_hydra", C), "a Hydra can"); g.ok(!on("dune_desert_fox", C), "a Fox can't"); g.ok(!on(HATCH, C), "nor another Hatchling");
     fresh.owner = "P2"; g.ok(!on("dune_twin_hydra", C), "not the enemy's"); fresh.owner = "P1"; fresh.cardId = "dune_skitter"; g.ok(!on("dune_twin_hydra", C), "not another Unit");
   });
   test("v0.205 Moult", "On an empty tile a Hydra still costs its full Mana and waits a turn", (g) => {

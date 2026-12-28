@@ -108,10 +108,12 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   the wedge, at any range, is reduced like Shield (1). On the line between two sides either will do. Retaliation counts too.
 
 ### Moult (Hydra Hatchling) — `moult.js`
-- Legal: a Unit card with Heads onto your own living Hydra Hatchling that was not made this turn. Cost: card − 2, at least 1.
+- Legal: a Unit card with Heads onto your own living Hydra Hatchling. Cost: card − 2, at least 1.
 - Effect: the Hatchling leaves the board (no death, no graveyard, no Last Wish). The new Unit enters on its tile at full Health with:
-  extra Attack, Health, Move, Range and keywords the Hatchling had over its card; Heads + what it had grown (at most 3, or the card's own);
-  its Artifacts and buff notes; its remaining AP; its facing. It can attack this turn. Statuses are gone.
+  the difference in Attack, Health and Move between the Hatchling and its card, up or down; its extra Range and keywords; Heads + what it had grown (at most 3, or the card's own);
+  its Artifacts and buff notes; its remaining AP; its facing; a copy of all its statuses
+  (Poison, Stun, Root, Fused… with the turns they have left). It can attack this turn, unless the Hatchling was made this turn: then it is Arriving too.
+  Attacks the Hatchling already made this turn do not count against it.
 
 ### Hellgate (card keyword) — `hellfire.js`
 - Legal: an empty tile with **at least 3 burning neighbours**; Water and Mountain neighbours

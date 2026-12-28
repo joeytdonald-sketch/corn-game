@@ -1243,7 +1243,7 @@
       if (!card || seen.has(id)) continue;
       seen.add(id);
       const moults = card.type === "Unit" && !!window.CornMoult?.fits(card, me); // v0.205: onto a Hatchling, for less, and it attacks at once
-      if (focus && card.type === "Unit" && !hasCardKeyword(card, "Haste") && !moults) continue;
+      if (focus && card.type === "Unit" && !hasCardKeyword(card, "Haste") && !(moults && CornMoult.hosts(me).some((u) => !CornMoult.isNew(u)))) continue;
       const opts = window.CornMechanics156?.optionsOf(card) || [];
       const strain = opts.some((o) => o.id === "strain");
       if (moults || (card.cost || 0) - (strain ? 2 : 0) <= mana) {
@@ -1279,7 +1279,7 @@
       // v0.205 Moult: growing a Hatchling is a different play from an empty tile. The one nearest the enemy, and the one with most to keep.
       const young = window.CornMoult?.fits(card, state.activePlayer) ? rows.filter((x) => myAt.has(x.i)) : [];
       if (young.length) {
-        const kept = (x) => { const u = state.units.find((k) => k.id === myAt.get(x.i)[1]); return u ? (u.remainingAP || 0) * 2 + (u.attack || 0) + (u.maxHealth || 0) + (u.keywords?.Heads || 0) * 2 : 0; };
+        const kept = (x) => { const u = state.units.find((k) => k.id === myAt.get(x.i)[1]); return u ? (u.remainingAP || 0) * 2 + (u.attack || 0) + (u.maxHealth || 0) + (u.keywords?.Heads || 0) * 2 - Object.keys(u.statuses || {}).length * 4 - (CornMoult.isNew(u) ? 3 : 0) : 0; }; // debuffs come along
         const spare = more > 1 ? more : 1;
         for (const f of [(x) => -toFoe(x.i), kept]) for (const x of young.slice().sort((a, b) => f(b) - f(a)).slice(0, spare)) pick.add(x);
       }
@@ -1355,7 +1355,7 @@
       for (const id of state.players[me]?.hand || []) { // buffs, extra AP, Haste Units
         const card = CARD_DB[id];
         if (card?.type === "Unit" && window.CornMoult?.fits(card, me)) { // a Hydra grown out of a Hatchling hits this turn
-          const cost = CornMoult.costOf(card), near = CornMoult.hosts(me).filter((u) => u.remainingAP > 0 && B.gap[cellOf(u.pos) * B.n + ti] <= u.remainingAP - 1 + Math.max(1, card.range || 1) + 1);
+          const cost = CornMoult.costOf(card), near = CornMoult.hosts(me).filter((u) => u.remainingAP > 0 && !CornMoult.isNew(u) && !u.statuses?.Stun && !u.statuses?.Fused && B.gap[cellOf(u.pos) * B.n + ti] <= u.remainingAP - 1 + Math.max(1, card.range || 1) + 1);
           if (cost <= left && near.length) { total += Math.max(...near.map((u) => { const p = CornMoult.preview(card, u); return hit(p.attack, guard) * p.heads; })); left -= cost; }
           continue;
         }

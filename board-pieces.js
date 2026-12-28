@@ -162,6 +162,7 @@
       #boardSvg .bp-way.play { stroke: #27c7ff; fill: rgba(39, 199, 255, .16); }
       #boardSvg .bp-way.under { stroke: #7a4a08; stroke-dasharray: 7 4; fill: rgba(255, 214, 120, .22); }
       #boardSvg .bp-way.moult { stroke: #b6f04a; stroke-width: 5; }
+      #boardSvg .bp-way.moult.waits { stroke-dasharray: 7 5; }
       #boardSvg .bp-hidden-tag.moult rect { fill: #2f4708; stroke: #b6f04a; }
       #boardSvg .bp-hidden-tag.moult text { fill: #f1ffd2 !important; }
       #boardSvg .bp-hidden-tag.under rect { fill: #4a3210; stroke: #f0c878; }
@@ -338,12 +339,12 @@
     if (inHand && moult.fits(inHand, state.activePlayer)) for (const young of moult.hosts(state.activePlayer)) {
       const hex = hexAt(young.pos);
       if (!hex) continue;
-      ring(hex, "moult");
       const c = hexCentre(hex), angle = screenAngle(hex), o = local(0, -25, angle), x = c.x + o.x, y = c.y + o.y, p = moult.preview(inHand, young);
+      ring(hex, p.waits ? "moult waits" : "moult");
       const above = svg.querySelector("g.unit-token")?.parentNode || hex.parentNode;
       const tag = el("g", { class: "bp-hidden-tag moult", transform: upright(x, y, angle) }, above);
       el("rect", { x: x - 27, y: y - 7, width: 54, height: 14, rx: 7 }, tag);
-      el("text", { x, y }, tag).textContent = `MOULT ${p.attack}/${p.health}`;
+      el("text", { x, y }, tag).textContent = `${p.waits ? "WAITS" : "MOULT"} ${p.attack}/${p.health}`; // WAITS: that Hatchling came this turn, so the Hydra attacks from the next
     }
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
     if (!unit) return;
