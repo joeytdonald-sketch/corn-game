@@ -29,6 +29,14 @@
       harpoon_siren:2 surf_breaker:2 water_wraith:2 wreck_siren:2 tide_hexer:2 drag_under:2 drowning_season maelstrom_caller:2
       trench_witch:2 maelstrom reef_colossus leviathan:2 ancient_kraken barnacled_whale call_of_the_old_god
     `,
+    // Oakheart: more Taunt for Grovewarden, Saproot bodies that leave a Sapling, 9 Ranged Units (4 before), fewer draw and heal Spells.
+    elphin_oakheart: `
+      rootling_guard:2 mossfoot_sprite sapling_guard:2 acorn_guard:2 whispering_leaves:2 canopy_runner wildwood_surge:2 trailwarden
+      toadstool_brute:2 briar_warden:2 grove_healer grove_rising thornsnare bloomtender owlfeather_hunter:2 mossback_treant:2
+      ironroot_sentinel:2 hollow_oak:2 strangling_vines entangling_grove:2 hawkeye_sentinel:2 deepwood_dryad bramble_hulk:2
+      nightblade_huntress:2 longshot_veteran:2 heartwood_colossus:2 starfall_archer:2 rootmother elder_ironbark:2
+      heart_of_the_world_tree the_world_tree_awakens
+    `,
   };
   const PREFIX = { nereid_leader: "nereid_" };
   for (const [leader, text] of Object.entries(LISTS)) {
