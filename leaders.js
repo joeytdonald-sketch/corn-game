@@ -88,7 +88,7 @@
   // 25-35% in draft, so each gets a whole-board power that fits its archetype.
   const ORIGINAL_POWERS = {
     humanum_darius: { keyword: "ImperialGuard", text: "Shield. Imperial Guard: your Units with Shield or Taunt enter play with +1 Attack and +1 Health." },
-    nereid_leader: { keyword: "TideSurge", append: " Tide Surge: your Units with Waterwalk or Floodwalk enter play with +1 Attack." },
+    nereid_leader: { keyword: "TideSurge", append: " Tide Surge: your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health." },
     daemon_azhkar: { keyword: "PyreLegion", append: " Pyre Legion: your Units with Ignite enter play with +1 Health." }
   };
   // Faelan was the only Leader with Range 3 and topped every draft run (75%):
@@ -157,7 +157,7 @@
     PyreRite: "Whenever one of your Units dies, deal 1 damage to an enemy next to it and set its tile aflame.",
     Broodmother: "At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none.",
     ImperialGuard: "Your Units with Shield or Taunt enter play with +1 Attack and +1 Health.",
-    TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack.",
+    TideSurge: "Your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health.",
     PyreLegion: "Your Units with Ignite enter play with +1 Health.",
     MoltenCrown: "Your Units can be played on any empty Flame tile. That puts out Flame tiles: 1 for a 1-3 Mana Unit, 2 for 4-6, 3 for 7+ (the tile it enters first, then the nearest). Your Flameborn Units relight the tile they are played on and have +1 Attack while on Flame."
   };
@@ -242,7 +242,11 @@
       unit.maxHealth += 1;
     }
     // Thalassa: the on-Water version still left her at 20% in draft; this one always applies.
-    if (unit.type !== "Leader" && (hasKeyword(unit, "Waterwalk") || hasKeyword(unit, "Floodwalk")) && leaderWith(owner, "TideSurge")) unit.attack += 1;
+    if (unit.type !== "Leader" && (hasKeyword(unit, "Waterwalk") || hasKeyword(unit, "Floodwalk")) && leaderWith(owner, "TideSurge")) {
+      unit.attack += 1;
+      unit.health += 1; // v0.203: with a remade deck and Attack alone she still won only 36%
+      unit.maxHealth += 1;
+    }
     // Sylvae: her ambushers were too fragile to survive the first hit (37% wins).
     if (unit.type !== "Leader" && hasKeyword(unit, "Forestwalk") && leaderWith(owner, "Ambush")) {
       unit.health += 1;

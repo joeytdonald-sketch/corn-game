@@ -2202,6 +2202,12 @@
     const made = (id, owner = "P1") => { const u = W.makeUnitFromCard(W.CARD_DB[id], owner, C), c = W.CARD_DB[id]; return [u.attack - c.attack, u.health - c.health, u.maxHealth - c.health].join(); };
     g.eq(made("humanum_legionnaire"), "1,1,1", "Shield"); g.eq(made("humanum_pike_sergeant"), "1,1,1", "Taunt"); g.eq(made("humanum_volley_master"), "0,0,0", "neither"); g.eq(made("humanum_legionnaire", "P2"), "0,0,0", "not the enemy's");
   });
+  test("v0.203", "Tide Surge: Thalassa's Units that walk on water enter play with +1 Attack and +1 Health", (g) => {
+    const state = scene();
+    leadWith(state, { TideSurge: 1 });
+    const u = W.makeUnitFromCard(W.CARD_DB.nereid_wavewalker, "P1", C), c = W.CARD_DB.nereid_wavewalker, dry = W.makeUnitFromCard(W.CARD_DB.humanum_volley_master, "P1", C);
+    g.eq(u.attack, c.attack + 1, "+1 Attack"); g.eq(u.health, c.health + 1, "+1 Health"); g.eq(u.maxHealth, u.health, "and it can be healed back"); g.eq(dry.health, W.CARD_DB.humanum_volley_master.health, "no Waterwalk, no bonus");
+  });
   test("v0.195", "Muster: a Unit beside Darius costs him 1 AP, twice a turn at most", (g) => {
     const state = scene();
     const lead = leadWith(state, { Muster: 1 });

@@ -148,7 +148,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Pyre Rite | Leader | Whenever one of your Units dies, deal 2 damage to an enemy next to it. | Daemons | 0 | Malgrith, the Pyre Priest |  | 1 | OK |  |
 | Broodmother | Leader | At the start of every third turn, a Cinder Imp appears next to this Leader, if you have none. | Daemons | 0 | Vex, Mother of Imps |  | 1 | OK |  |
 | Imperial Guard | Leader | Your Units with Shield or Taunt enter play with +1 Attack and +1 Health. | Humanum | 0 | Emperor Darius |  | 1 | OK | v0.203 (was +1 Health) |
-| Tide Surge | Leader | Your Units with Waterwalk or Floodwalk enter play with +1 Attack. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK |  |
+| Tide Surge | Leader | Your Units with Waterwalk or Floodwalk enter play with +1 Attack and +1 Health. | Nereids | 0 | Thalassa, Tide-Sovereign |  | 1 | OK | v0.203 (was +1 Attack) |
 | Pyre Legion | Leader | Your Units with Ignite enter play with +1 Health. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
 | Molten Crown | Leader | Your Flameborn Units set their tile aflame when played, and have +1 Attack while on Flame. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK |  |
 | Galeforce | Leader | An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1. | Sylphs | 0 | Zephyra, the Gale Queen |  | 1 | OK |  |
