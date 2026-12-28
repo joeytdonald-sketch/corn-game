@@ -61,6 +61,14 @@
       eye_of_the_storm:2 eyrie_sniper thunderpeak_colossus thunderbird_matriarch:2 storm_front:2 spire_wyvern storm_titan:2
       heavens_wrath
     `,
+    // Nyx'a: Poison first, then Festering Units that hit the poisoned harder; five fewer Spells, more archers.
+    elphin_nyxa: `
+      envenom nettle_sprite:2 sap_harvest lifebloom toxic_bloom venomblade:2 sylvan_archer:2 rotfang_viper:2 seed_keeper
+      whispering_leaves:2 moonlit_veil blightfang_spider:2 duskleaf_ranger:2 owlfeather_hunter:2 strike_from_the_leaves:2
+      toadstool_brute:2 shadow_lynx forest_ambush sporemother hawkeye_sentinel:2 canopy_sniper:2 plaguebow_ranger:2 deathbloom:2
+      season_of_rot deathcap_lurker huntmaster:2 carrion_mantis:2 plague_bloom:2 widow_queen:2 wrath_of_the_wildwood starfall_archer
+      the_world_tree_awakens
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
