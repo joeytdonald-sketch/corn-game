@@ -83,7 +83,7 @@ Watchtowers can't be raised on Water, a Mana Well, a building, a player's zone o
 | +2/+2, Armor +2, Haste, Mountainwalker, Double Strike, Cleave | The same: +2/+2, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike, Cleave |
 | (the user asked) He still takes damage of the attached unit perhaps? | He takes **half** of what his wearer takes, rounded down, so 1 damage does nothing to him. (It was rounded up at first; many small hits wore him down) |
 | When the unit dies, attach it to another and gain a Legend Token | As written: the nearest Unit, fighters before walls. He also gains one for each enemy Unit his wearer destroys, or 15 would be out of reach |
-| 15 Tokens, you win the game | **Living Legend**. The first win in the game that isn't a Leader kill. **v0.203: 20 Tokens**, because 15 came in round 21 to 38 and gave him 12 of his 21 test wins |
+| 15 Tokens, you win the game | **Living Legend**. The first win in the game that isn't a Leader kill. **v0.203: 17 Tokens**: with 15 he scored 75% in the test games, with 20 only 41% |
 | (not in the notes) nobody left to wear him | He lies where the last one fell, can't move, and can be attacked directly |
 
 **Double Strike** hits twice; the enemy strikes back once, after the second hit, and Plate wears off once.

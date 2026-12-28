@@ -20,7 +20,7 @@
   const F = "Dwarves";
   const tuning = {
     peak: 1, towerRange: 3, reach: 3, level: 2,          // Magda (v0.203: +2/+2 and 3 damage won her 27 of 29 games)
-    attack: 2, health: 2, plate: 2, legend: 20           // Skidbladnir (v0.203: 15 Tokens gave him 12 of his 21 wins, from round 21 on)
+    attack: 2, health: 2, plate: 2, legend: 17           // Skidbladnir (v0.203: with 15 Tokens he scored 75%, with 20 only 41%)
   };
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------

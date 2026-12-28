@@ -2565,12 +2565,12 @@
     g.eq(DL().wearerOf(s), null, "nobody"); g.eq(s.move, 0, "he can't move"); g.eq(s.pos.q, 0, "he lies there"); g.ok(!s.keywords.DoubleStrike, "no Double Strike");
   });
 
-  test("Dwarves", "20 Legend Tokens win the game; a kill by the wearer gives one", (g) => {
+  test("Dwarves", "17 Legend Tokens win the game; a kill by the wearer gives one", (g) => {
     const state = scene();
     const s = skid(state), hero = unit("P1", C, { attack: 3 }), foe = unit("P2", { q: 1, r: 0 }, { health: 2 });
-    DL().bless(s, hero); s.keywords.Legend = 19; s.remainingAP = 2;
+    DL().bless(s, hero); s.keywords.Legend = 16; s.remainingAP = 2;
     W.attackUnit(s, foe);
-    g.eq(DL().legendOf(s), 20, "20 tokens"); g.eq(state.winner, "P1", "the game is won");
+    g.eq(DL().legendOf(s), 17, "17 tokens"); g.eq(state.winner, "P1", "the game is won");
     state.winner = null;
   });
 
