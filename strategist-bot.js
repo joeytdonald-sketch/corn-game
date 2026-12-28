@@ -801,7 +801,7 @@
     }
     return out;
   }
-  // v0.197: Skidbladnir also wins with 15 Legend Tokens. The experience above has never seen them, so they count here: from
+  // v0.197: Skidbladnir also wins with enough Legend Tokens (tuning.legend). The experience above has never seen them, so they count here: from
   // nothing to a won game, the first ones a little and the last ones a lot. Both sides look at it, so the other one tries to stop him.
   function legendOf(v) {
     const of = (r) => {

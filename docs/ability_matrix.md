@@ -173,7 +173,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Mountain Hold | Leader | Your Units (and she) can walk onto Mountains for 1 AP; your Units have +1/+1 while on one. | Dwarves | 0 | Magda |  | 1 | New | v0.197, v0.203 (was +2/+2) |
 | Terraform / Level | Leader | Once a turn, 1 AP, within 3 of her or of a Watchtower her side holds: raise a Watchtower (Mountain, anyone climbs for 1 AP, +3 Range), or flatten a tile for 2 damage to each enemy on it or next to it (3 before v0.203). | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
 | Hero's Blessing | Leader | Free, once a turn: a Unit wears him and they are one piece, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike, Cleave. He takes half its damage, rounded down. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
-| Living Legend | Leader | A Legend Token when his wearer dies and for each enemy Unit it destroys; 15 win the game. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
+| Living Legend | Leader | A Legend Token when his wearer dies and for each enemy Unit it destroys; 20 win the game. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197, v0.203 (was 15) |
 
 ## Statuses
 

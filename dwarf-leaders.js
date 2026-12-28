@@ -20,7 +20,7 @@
   const F = "Dwarves";
   const tuning = {
     peak: 1, towerRange: 3, reach: 3, level: 2,          // Magda (v0.203: +2/+2 and 3 damage won her 27 of 29 games)
-    attack: 2, health: 2, plate: 2, legend: 15           // Skidbladnir
+    attack: 2, health: 2, plate: 2, legend: 20           // Skidbladnir (v0.203: 15 Tokens gave him 12 of his 21 wins, from round 21 on)
   };
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------
@@ -59,8 +59,8 @@
     Terraform: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range."],
     Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
     HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
-    LivingLegend: ["Leader", "He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With 15 you win the game."],
-    Legend: ["Leader", "Legend Tokens. With 15 of them, Skidbladnir's side wins the game."],
+    LivingLegend: ["Leader", `He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With ${tuning.legend} you win the game.`],
+    Legend: ["Leader", `Legend Tokens. With ${tuning.legend} of them, Skidbladnir's side wins the game.`],
     DoubleStrike: ["Combat", "Each attack hits twice. The enemy strikes back once, after the second hit."],
     Bequest: ["Dwarves", "Bequest (X): when it dies, your Unit nearest to it gains +X Attack and +X Health."]
   };
@@ -80,7 +80,7 @@
   const SKID = {
     id: "dwarf_skidbladnir", faction: F, archetype: "saga", name: "Skidbladnir, Hero's Blessing", type: "Leader", attack: 1, health: 15, move: 0, range: 1,
     keywords: { SpellWard: 1, Plate: 2, HeroBlessing: 1, LivingLegend: 1 },
-    text: "Spell Ward. Plate (2). Hero's Blessing (free, once a turn): any of your Units wears him and they fight as one, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down. When the wearer dies he passes to your nearest Unit. Living Legend: a Legend Token when his wearer dies or destroys an enemy Unit; 15 win the game.",
+    text: `Spell Ward. Plate (2). Hero's Blessing (free, once a turn): any of your Units wears him and they fight as one, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down. When the wearer dies he passes to your nearest Unit. Living Legend: a Legend Token when his wearer dies or destroys an enemy Unit; ${tuning.legend} win the game.`,
     flavour: "He was a ship, once, and then a sword, and then a coat. He has never once been out of a story."
   };
   for (const L of [MAGDA, SKID]) {

@@ -2553,12 +2553,12 @@
     g.eq(DL().wearerOf(s), null, "nobody"); g.eq(s.move, 0, "he can't move"); g.eq(s.pos.q, 0, "he lies there"); g.ok(!s.keywords.DoubleStrike, "no Double Strike");
   });
 
-  test("Dwarves", "15 Legend Tokens win the game; a kill by the wearer gives one", (g) => {
+  test("Dwarves", "20 Legend Tokens win the game; a kill by the wearer gives one", (g) => {
     const state = scene();
     const s = skid(state), hero = unit("P1", C, { attack: 3 }), foe = unit("P2", { q: 1, r: 0 }, { health: 2 });
-    DL().bless(s, hero); s.keywords.Legend = 14; s.remainingAP = 2;
+    DL().bless(s, hero); s.keywords.Legend = 19; s.remainingAP = 2;
     W.attackUnit(s, foe);
-    g.eq(DL().legendOf(s), 15, "15 tokens"); g.eq(state.winner, "P1", "the game is won");
+    g.eq(DL().legendOf(s), 20, "20 tokens"); g.eq(state.winner, "P1", "the game is won");
     state.winner = null;
   });
 
@@ -2686,13 +2686,13 @@
     g.ok(!lead.wornV197, "nobody can put him on in there");
     backToHotseat();
   });
-  test("v0.199 Dwarves in Harvest Run", "The fifteenth Legend Token brings the boss down with it", (g) => {
+  test("v0.199 Dwarves in Harvest Run", "The last Legend Token brings the boss down with it", (g) => {
     const H = W.CornHarvestRun;
     const state = dwarfRun(H, "dwarf_skidbladnir", { type: "boss", objective: "boss", boss: "mother" });
     const lead = state.units.find((u) => u.owner === "P1" && u.type === "Leader"), boss = state.units.find((u) => u.rlBoss);
     if (lead.wornV197) W.CornDwarfLeaders.takeOff(lead);
     const hero = unit("P1", C, { attack: 4 }), foe = unit("P2", step(C, 0), { health: 1 });
-    W.CornDwarfLeaders.wear(lead, hero); lead.keywords.Legend = 14; lead.remainingAP = 2; state.activePlayer = "P1";
+    W.CornDwarfLeaders.wear(lead, hero); lead.keywords.Legend = W.CornDwarfLeaders.tuning.legend - 1; lead.remainingAP = 2; state.activePlayer = "P1";
     W.attackUnit(lead, foe);
     g.eq(state.winner, "P1", "the fight is won"); g.ok(!boss.alive, "and the Harvest Mother has fallen, so her ending plays");
     backToHotseat();
