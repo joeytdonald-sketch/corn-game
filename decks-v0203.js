@@ -83,6 +83,13 @@
       twin_hydra:2 hydra_queens_clutch:2 sand_hydra seer:2 spitting_hydra:2 burrowing_wyrm entomb:2 stampeding_hydra:2 three_hydra:2
       great_sandstorm hydra_broodmother:2 hydra_tyrant:2 elder_sand_wyrm the_desert_reclaims
     `,
+    // Yusef (v0.204): the sun strikes harder on Sand. Obelisk Casters, Noon Heralds and Judgement of Noon; 10 Ranged Units (6 before): 6 cards.
+    dune_yusef: `
+      desertify:2 salt_flats_nomad scout:2 caravan_trader:2 dust_devil:2 mirage_dancer:2 noon_herald:2 read_the_dunes:2 shifting_dunes:2
+      waterskin glassfire:2 glasswright:2 lancer:2 mirage_twins oasis_lost salt_witch:2 sandstorm sun_disc_standard sunpriest:2 drought
+      judgement_of_noon:2 mirage_assassin seer:2 sun_scorch:2 wind_carved_sentinel:2 glass_golem obelisk_caster:2 sunfall:2 colossus
+      great_sandstorm the_desert_reclaims
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
