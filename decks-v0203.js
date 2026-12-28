@@ -77,6 +77,13 @@
       elder_of_embers abyssal_pyrelord forge_tyrant elder_of_brimstone the_burning_pact obsidian_golem pit_fiend elder_of_the_abyss
       magma_titan elder_of_the_pyre
     `,
+    // Motsognir: four Units that shoot (one before) and heavier bodies to wear his Plate, for the small Constructs and spare Plate Spells.
+    dwarf_motsognir: `
+      cog_hound:2 bellows_apprentice:2 quick_rivets gate_warden hammer_thane:2 hammer_and_tongs shatterplate:2 long_ledger:2 tinkerer
+      bang_the_pots rune_axe iron_ram anvil_smith:2 bolt_thrower:2 cliff_crossbow:2 cave_in well_miner tunnel_fighter:2 cellar_drake:2
+      long_sleep_keeper kings_coat oathkeeper:2 forge_priest:2 halls_guardian:2 settle_the_score master_builder the_bellmouth:2
+      ridge_thane deep_thane:2 the_hold_is_sealed every_hammer_at_once ninth_stair_sleeper:2 iron_ancestor the_one_we_dug_around
+    `,
   };
   for (const [leader, text] of Object.entries(LISTS)) {
     const deck = decks[`leader_${leader}`], prefix = `${leader.split("_")[0]}_`;
