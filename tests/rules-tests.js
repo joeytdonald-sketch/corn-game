@@ -2386,7 +2386,7 @@
     g.eq(W.attackValue(u), 2, "gone again on flat ground"); g.eq(u.health, 1, "stepping down never kills"); g.eq(u.maxHealth, 5, "back to 5 at most");
   });
 
-  test("Dwarves", "Terraform: a Watchtower is a Mountain anyone can climb, with +3 Range, once a turn", (g) => {
+  test("Dwarves", "Terraform: a Watchtower is a Mountain anyone can climb, with +2 Range, once a turn", (g) => {
     const state = scene();
     const m = magda(state), foe = unit("P2", { q: 1, r: 0 }, {});
     g.eq(DL().buildBlocker(m), "", "she can build");
@@ -2394,7 +2394,7 @@
     g.eq(W.terrainAt(C), "Mountain", "it counts as a Mountain"); g.eq(m.remainingAP, 1, "1 AP"); g.ok(DL().buildBlocker(m), "once a turn");
     g.eq(W.movementCost(foe, C), 1, "the enemy can climb it too");
     state.activePlayer = "P2"; foe.remainingAP = 2; W.moveUnit(foe, { ...C }); state.activePlayer = "P1";
-    g.eq(foe.range, 4, "+3 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +1/+1 is only for her side");
+    g.eq(foe.range, 3, "+2 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +1/+1 is only for her side");
   });
 
   test("Dwarves", "Level: 2 damage to each enemy on or next to the tile, and the Watchtower falls", (g) => {

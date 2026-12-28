@@ -19,7 +19,7 @@
   if (!D || !helpers || !addCard || !db || !window.DECK_DB || !window.LEADER_DB) return;
   const F = "Dwarves";
   const tuning = {
-    peak: 1, towerRange: 3, reach: 3, level: 2,          // Magda (v0.203: +2/+2 and 3 damage won her 27 of 29 games)
+    peak: 1, towerRange: 2, reach: 3, level: 2,          // Magda (v0.203: with +2/+2, +3 Range and 3 damage she lost none of her first 35 games)
     attack: 2, health: 2, plate: 2, legend: 17           // Skidbladnir (v0.203: with 15 Tokens he scored 75%, with 20 only 41%)
   };
 
@@ -56,7 +56,7 @@
 
   const KEYWORDS = {
     Mountainhold: ["Leader", `Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +${tuning.peak} Attack and +${tuning.peak} Health while they stand on one.`],
-    Terraform: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +3 Range."],
+    Terraform: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range.`],
     Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
     HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
     LivingLegend: ["Leader", `He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With ${tuning.legend} you win the game.`],
@@ -698,7 +698,7 @@
       return b;
     };
     box.replaceChildren(
-      button("cc-tower", "Terraform", canTower ? "A Watchtower: +3 Range for whoever stands on it, friend or enemy." : "No Watchtower can stand here.", !canTower, () => onHexClick(tile)),
+      button("cc-tower", "Terraform", canTower ? `A Watchtower: +${tuning.towerRange} Range for whoever stands on it, friend or enemy.` : "No Watchtower can stand here.", !canTower, () => onHexClick(tile)),
       button("cc-level", "Level", !canLevel ? "Not under her own feet." : hits.length ? `${tuning.level} damage to ${hits.map((u) => u.name.split(",")[0]).join(", ")}.` : "Flattens the tile. No enemy is close enough to be hurt.", !canLevel, () => onHexClick(unit.pos)),
       button("cc-back", "Another tile", "", false, () => { mode = "unit"; chosen = null; beginBuild(unit); })
     );
