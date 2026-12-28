@@ -60,13 +60,13 @@
       flavour: "Six thrones, one fire, and nowhere left to stand."
     },
     {
-      id: "nereid_call_of_the_old_god", name: "Call of the Old God", faction: "Nereids", type: "Spell", cost: 10, archetype: "core", finisher: "oldgod",
+      id: "nereid_call_of_the_old_god", name: "Call of the Old God", faction: "Nereids", type: "Spell", cost: 8, archetype: "core", finisher: "oldgod",
       target: "ally", effects: [{ kind: "summon_titan", card: "nereid_the_old_god", prefer: "water" }],
       text: "Finisher. Needs half the board to be Water or Flood. Summon the Old God on an empty tile within 2 of target ally, on water if possible.",
       flavour: "The sea was only ever its bed."
     },
     {
-      id: "elphin_the_world_tree_awakens", name: "The World Tree Awakens", faction: "Elphin", type: "Spell", cost: 10, archetype: "core", finisher: "worldtree",
+      id: "elphin_the_world_tree_awakens", name: "The World Tree Awakens", faction: "Elphin", type: "Spell", cost: 8, archetype: "core", finisher: "worldtree",
       target: "ally", effects: [{ kind: "summon_titan", card: "elphin_the_world_tree", prefer: "forest" }],
       text: "Finisher. Needs 30% of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible.",
       flavour: "Every root in the wood was always one tree."
