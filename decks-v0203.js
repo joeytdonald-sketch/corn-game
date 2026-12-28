@@ -58,7 +58,7 @@
       static_wisp:2 wind_scout skyreading arc_bolt:2 read_the_winds:2 stormcrow:2 gale_dancer:2 thunderclap storm_acolyte
       chain_lightning:2 storm_petrel:2 copper_sentinel:2 crag_archer:2 thunderhawk thunder_drummer spark_sentry avalanche
       thunder_aegis tempest_mage:2 ball_lightning:2 cliff_sniper:2 nest_warden zephyr_matron stormcaller_oracle walking_thundercloud:2
-      eye_of_the_storm:2 eyrie_sniper thunderpeak_colossus thunderbird_matriarch:2 storm_front:2 spire_wyvern storm_titan:2
+      eye_of_the_storm:2 eyrie_sniper:2 thunderpeak_colossus thunderbird_matriarch:2 storm_front spire_wyvern storm_titan:2
       heavens_wrath
     `,
     // Nyx'a: Poison first, then Festering Units that hit the poisoned harder; five fewer Spells, more archers.
