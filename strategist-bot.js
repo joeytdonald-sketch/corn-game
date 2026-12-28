@@ -79,6 +79,8 @@
     sureKill: 0,      // tries it always spends looking for a Leader kill when one looks possible, however slow the device
     sight: 0,         // 1: knows what changes a Unit's reach next turn: Sandbound, Tailwind, a ranged Unit's free step, cover, Fused, a Perch it must leave
     setup: 0,         // how much it counts that the ground is ready for my Leader: Sand under Sehkara, Flame for Karzul's Units…
+    kingHit: 1,       // v0.205: how much he wants to have struck somebody this turn
+    kingFar: 1,       // v0.205: how much he marches towards enemies that are still far away
     king: 5,          // v0.205: how much Karzul wants to be where he can fight
     moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
     draw: 0,          // what drawing cards is worth (the learned judgement knows nothing of cards in hand)
@@ -710,9 +712,14 @@
     weigh(v);
     // Forward, and next to someone he can strike, for as long as he would live there. (Told to wait for his army he never left home.)
     const safe = Math.max(0, 1 - (v.steel || 0) / Math.max(1, k.hp - 1));
+    // Measured to where they stood when I began to think: otherwise killing the one beside him, by him or by his Units, would
+    // cost him his place in the fight, and he stood next to enemies he could kill without striking.
     let near = 99;
-    for (const f of v.foes) if (f.i >= 0) near = Math.min(near, B.gap[k.i * B.n + f.i]);
-    return tuning.king * safe * (0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
+    for (const i of metAt && metAt.me === k.u.owner ? metAt.cells : v.foes.map((f) => f.i)) if (i >= 0) near = Math.min(near, B.gap[k.i * B.n + i]);
+    const struck = k.u.attacksMade > 0 ? 0.02 * tuning.kingHit : 0;
+    // From across the board too: with nobody within 8 hexes there was nothing to walk towards, and he stood at home all game.
+    const march = 0.008 * tuning.kingFar * (8 - Math.min(8, Math.max(0, near - 8)));
+    return tuning.king * safe * (struck + march + 0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
   }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
@@ -764,9 +771,11 @@
   // from where it stood when I began to think: playing or losing a Unit changes nothing, only walking does.
   // Not in a Harvest Run fight about something else than a Leader: there the goal says where to stand.
   const ELSEWHERE = new Set(["heartland", "seize", "hunt", "escort", "breach", "rout"]);
+  let metAt = null; // { me, cells: where the enemies stood when I began to think }
   let marching = null; // { me, force, from: Unit id → { way: hexes to walk from each cell, reach, at: how many when I began } }
   function marchFrom(me) {
     marching = null;
+    metAt = { me, cells: state.units.filter((u) => u.alive && isFoe(u.owner, me)).map((u) => cellOf(u.pos)) };
     if (!tuning.march || ELSEWHERE.has(state.matchSetup?.harvestRun?.objective)) return;
     const v = weigh(survey(me)), round = state.turnNumber || 1;
     if (!v.foeLeader || v.foeLeader.i < 0) return;
@@ -1905,7 +1914,7 @@
   window.CornStrategist = {
     LEVEL, PLANS, tuning, memory,
     plan: strategistPlan,
-    reset() { queue = null; carried = null; thought = null; straight = ""; actAt = 0; spent = { turn: "", ms: 0 }; marching = null; memory.clear(); },
+    reset() { queue = null; carried = null; thought = null; straight = ""; actAt = 0; spent = { turn: "", ms: 0 }; marching = null; metAt = null; memory.clear(); },
     // For tests: each reads a copy of the match and changes nothing.
     evaluate: (seat, planName = "siege", facts) => sandbox(() => { board(true); state = rootCopy(); return evaluate(seat, weightsFor({ personality: "tactician" }), PLANS[planName], facts); }),
     findKill: (seat, trialsMax = 3000) => sandbox(() => { board(true); state = rootCopy(); const until = P.trialsPerMs > 0 ? trials / P.trialsPerMs + trialsMax / P.trialsPerMs : clock() + trialsMax; return findKill(state, seat, weightsFor({ personality: "tactician" }), until); }),

@@ -297,6 +297,15 @@ test("Karzul: it knows his Molten Blade goes through Armour, Shield and Plate, a
   assert.equal(r.over, "P1", JSON.stringify(r)); // 3 without the blade
 });
 
+test("Karzul: he strikes down the enemy beside him instead of standing next to it, and he leaves home when they are far away", () => {
+  const r = g.json(`T.open("daemon_karzul", "humanum_seraphine"); const K = T.leader("P1"), far = T.leader("P2"); K.pos = { q: 0, r: 1 }; K.remainingAP = 2; far.pos = { q: 4, r: -8 }; state.activePlayer = "P1";
+    const foe = makeUnitFromCard(CARD_DB.human_legionnaire || Object.values(CARD_DB).find((c) => c.faction === "Humanum" && c.type === "Unit" && c.health <= 3 && c.attack >= 1), "P2", { q: 0, r: 0 }); foe.health = 3; delete foe.arrivedV015812; state.units.push(foe); state.players.P1.hand = []; clearSel();
+    T.bots("strategist"); T.turn(60); const killed = !foe.alive || !state.units.includes(foe);
+    T.open("daemon_karzul", "humanum_seraphine"); const k = T.leader("P1"), was = distance(k.pos, { q: 0, r: 0 }); state.activePlayer = "P1"; k.remainingAP = 2; state.players.P1.hand = []; clearSel(); T.bots("strategist"); T.turn(60);
+    return { killed, was, now: distance(k.pos, { q: 0, r: 0 }) }`);
+  assert.ok(r.killed && r.now < r.was, JSON.stringify(r));
+});
+
 test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
   const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
     const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);
