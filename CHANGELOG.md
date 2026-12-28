@@ -12,6 +12,23 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.203.0
+
+A balance pass on all 15 Leaders (28 Dec, a night of test games, the bot against itself). Each change is a commit of its own, so any of them can be
+taken back. The numbers behind them are in `docs/balance_report_2026-12-28.md`.
+
+- **Rules and numbers**
+  - Magda: Mountain Hold gives +1/+1 (was +2/+2), a Watchtower gives +2 Range (was +3), Level does 1 damage (was 3).
+  - Skidbladnir: 16 Legend Tokens win the game (was 15).
+  - Darius: Imperial Guard gives +1 Attack as well as +1 Health.
+  - Thalassa: Tide Surge gives +1 Health as well as +1 Attack.
+  - Malgrith: Pyre Rite does 2 damage (was 1).
+  - Eyrie Sniper 2/5 (was 3/5), Hurricane Djinn 5/7 (was 6/8), Great Roc 5/6 (was 5/7), Swooping Harrier 3/4 (was 4/4).
+- **Starter decks remade** for Darius, Seraphine, Thalassa, Ondine, Nyx'a, Oakheart, Malgrith, Voltaris and Motsognir, with cards from the 157 added in
+  v0.195.0: more Units, more of them Ranged, fewer Spells. They are in `decks-v0203.js`; take a deck out of that file and the old one is back.
+  Harvest Run takes its starting cards from these decks, so it changes with them.
+- Ondine's text says that Undertow also counts her Units' pushes and pulls. It always did.
+
 ## v0.202.1
 
 - **Motsognir's Forged Glory gives at most +3 Attack** (approved 28 Dec). Plate itself still goes to 6 and all of it blocks. Until
