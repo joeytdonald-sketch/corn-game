@@ -294,7 +294,7 @@ test("Karzul: it counts the fire his own steps light, so he walks up and hits ha
 test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
   const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
     const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);
-    state.players.P1.hand = ["dune_three_hydra"]; state.players.P1.manaCurrent = 3; clearSel();
+    state.players.P1.hand = ["dune_three_hydra"]; state.players.P1.manaCurrent = 4; clearSel();
     T.bots("strategist"); T.turn(40); return { over: state.winner, hp: foe.health, log: state.log.slice(-6) }`);
   assert.equal(r.over, "P1", JSON.stringify(r)); // 3 Heads of 3
 });

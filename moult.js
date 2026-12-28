@@ -11,13 +11,13 @@
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
   const VERSION = "0.204.0";
-  const tuning = { discount: 2, headCap: 3 };
+  const tuning = { discount: 1, headCap: 3 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
   const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Moult = TEXT;
   const base = db[HATCHLING];
   base.keywords = { ...base.keywords, Moult: 1 };
-  base.text = "Haste. Heads (1). Sandbound. Moult: you can play a Unit with Heads onto this for 2 less Mana. It keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
+  base.text = "Haste. Heads (1). Sandbound. Moult: you can play a Unit with Heads onto this for 1 less Mana. It keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
   const headsText = window.KEYWORD_DB?.Heads;
   if (headsText?.text) headsText.text += " You can play a Unit with Heads onto one of your Hydra Hatchlings (Moult).";
 

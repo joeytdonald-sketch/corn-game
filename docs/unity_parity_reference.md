@@ -102,7 +102,7 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   both put out; three fires next to him and one far off, 5-cost Unit onto one of the three → two of his go, the far one stays.
 
 ### Karzul fights (Lava Stride, King's Heat, Molten Shield) — `molten-king.js`
-- Lava Stride: after any move of his, the tile he left is lit (normal duration) if it is empty and can burn.
+- Lava Stride: after any move of his, the tile he left is lit (normal duration) if it is empty, can burn and is not in any player zone.
 - King's Heat: Attack + number of the 6 tiles next to him that burn (cap 6), whoever lit or stands on them.
 - Molten Shield: each of the 6 sides is a 60° wedge from his centre. If the tile next to him on that side burns, a hit from inside
   the wedge, at any range, is reduced like Shield (1). On the line between two sides either will do. Retaliation counts too.

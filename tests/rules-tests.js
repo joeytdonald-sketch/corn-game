@@ -3055,13 +3055,13 @@
   };
   const ready = (hand, mana) => { scene(); const s = G("state"); s.flames = {}; s.glassV160 = {}; s.activePlayer = "P1"; s.players.P1.hand = hand; s.players.P1.manaCurrent = mana; s.players.P1.mana = mana; return s; };
   const at205 = (h) => G("state").units.find((u) => u.alive && W.sameHex(u.pos, h));
-  test("v0.205 Moult", "A Unit with Heads goes onto your Hatchling anywhere, for 2 less Mana, and can attack at once", (g) => {
-    const s = ready(["dune_twin_hydra"], 1); hatchling(C); const foe = unit("P2", step(C, 0), { attack: 0, health: 12 });
-    g.eq(W.v027CardCannotPlayReason(W.CARD_DB.dune_twin_hydra, "P1"), "", "1 Mana is enough for a 3 Mana Hydra");
+  test("v0.205 Moult", "A Unit with Heads goes onto your Hatchling anywhere, for 1 less Mana, and can attack at once", (g) => {
+    const s = ready(["dune_twin_hydra"], 2); hatchling(C); const foe = unit("P2", step(C, 0), { attack: 0, health: 12 });
+    g.eq(W.v027CardCannotPlayReason(W.CARD_DB.dune_twin_hydra, "P1"), "", "2 Mana is enough for a 3 Mana Hydra");
     g.eq(W.legalSpawns("dune_twin_hydra", "P1").length, 1, "only onto the Hatchling, not the player zone");
     const graves = JSON.stringify(s.players.P1.graveyard || []);
     W.playUnitCardAt(0, C); const h = at205(C);
-    g.eq(h.cardId, "dune_twin_hydra", "the Hydra stands there"); g.eq(s.players.P1.manaCurrent, 0, "paid 1"); g.eq(h.remainingAP, 2, "the Hatchling's AP");
+    g.eq(h.cardId, "dune_twin_hydra", "the Hydra stands there"); g.eq(s.players.P1.manaCurrent, 0, "paid 2"); g.eq(h.remainingAP, 2, "the Hatchling's AP");
     g.eq(s.units.filter((u) => u.cardId === HATCH).length, 0, "the Hatchling is gone"); g.eq(JSON.stringify(s.players.P1.graveyard || []), graves, "and did not die");
     W.attackUnit(h, foe); g.ok(foe.health < 12, "it attacks the same turn");
   });
@@ -3082,7 +3082,7 @@
   test("v0.205 Moult", "Onto a Hatchling that came this turn the Hydra is Arriving too, and can attack next turn", (g) => {
     const s = ready(["dune_twin_hydra"], 9); unit("P2", step(C, 0), { attack: 0, health: 12 });
     const y = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...C }); y.remainingAP = y.move; s.units.push(y); g.ok(W.legalAttacks(y).length, "the Hatchling has Haste");
-    W.playUnitCardAt(0, C); const h = at205(C); g.eq(h.cardId, "dune_twin_hydra", "it can be done"); g.eq(s.players.P1.manaCurrent, 8, "for 1"); g.eq(W.legalAttacks(h).length, 0, "but it waits");
+    W.playUnitCardAt(0, C); const h = at205(C); g.eq(h.cardId, "dune_twin_hydra", "it can be done"); g.eq(s.players.P1.manaCurrent, 7, "for 2"); g.eq(W.legalAttacks(h).length, 0, "but it waits");
     W.endTurn(); W.endTurn(); g.ok(W.legalAttacks(at205(C) || h).length, "next turn it attacks");
   });
   test("v0.205 Moult", "Not onto an enemy's Hatchling or another Unit; and only Units with Heads", (g) => {
