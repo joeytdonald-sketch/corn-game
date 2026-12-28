@@ -43,6 +43,9 @@ Two limits were added: no Unit holds more than 6 Plate, and an Armoury can't be 
 - **Reckoning**: Units that hit harder at whoever has killed one of yours, and Settle the Score, which finishes them.
 - **Hold**: walls, tunnels and Wells. Stonewalk Units go over Mountains, which is where Magda wants them.
 
+**Every Hammer at Once** (v0.206, the user's call): Spell Ward doesn't halve it, so 10 Plate is 10 damage to a Leader. As a Saga it is still cast by
+Motsognir himself, from 2 tiles at most.
+
 ### Where they can be played
 
 Everywhere since v0.199.0: Versus Bot, local and online matches, the deckbuilder, Harvest Run and the card packs.

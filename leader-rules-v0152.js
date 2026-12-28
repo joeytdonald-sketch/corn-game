@@ -27,7 +27,9 @@
   // ---- Spell Ward ------------------------------------------------------------------------
   // Spells deal their damage with no source Unit (Static, Thorns and combat name
   // one), so a sourceless hit on a Leader while a Spell resolves is Spell damage.
-  let spellDepth = 0;
+  let spellDepth = 0, through = 0;
+  // v0.206: a Spell that Spell Ward doesn't halve (the user, 28 Dec: Every Hammer at Once). It deals its damage inside this.
+  const throughWard = (fn) => { through += 1; try { return fn(); } finally { through -= 1; } };
   const duringSpell = (fn) => function () {
     spellDepth += 1;
     try { return fn.apply(this, arguments); } finally { spellDepth -= 1; }
@@ -66,7 +68,7 @@
       log(`${target.name}'s Spell Ward halves ${amount} Spell Poison to ${halved}.`);
       return previousDealDamage.call(this, source, target, halved, sourceText);
     }
-    if (spellDepth > 0 && !source && target && target.type === "Leader" && amount > 1) {
+    if (spellDepth > 0 && !through && !source && target && target.type === "Leader" && amount > 1) {
       const halved = Math.ceil(amount / 2);
       log(`${target.name}'s Spell Ward halves ${amount} Spell damage to ${halved}.`);
       return previousDealDamage.call(this, source, target, halved, sourceText);
@@ -186,5 +188,5 @@
     };
   }
 
-  window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, heartlandClearChance: CLEAR_CHANCE };
+  window.CornLeaderRulesV0152 = { spellWard: WARD_TEXT, throughWard, heartlandClearChance: CLEAR_CHANCE };
 })();

@@ -347,6 +347,14 @@
 
   // Damage a card can throw at a Leader, read from its effects.
   const burnCache = new Map();
+  // v0.206: Every Hammer at Once does what Plate is there to break, and all of it to a Leader.
+  function hammersOf(card, seat) {
+    if (card.effect?.kind !== "dwarf_hammers") return 0;
+    const D = window.CornDwarves; let sum = 0;
+    for (const u of state.units) if (u.alive && u.owner === seat) sum += Number(D?.plateOf?.(u)) || 0;
+    return Math.min(D?.tuning?.hammersMost ?? 10, sum);
+  }
+  const hammering = (seat) => { const p = state.players[seat]; return (p?.hand || []).some((id) => CARD_DB[id]?.effect?.kind === "dwarf_hammers" && (CARD_DB[id].cost || 0) <= (p.manaCurrent || 0)); };
   function burnOf(card) {
     if (burnCache.has(card.id)) return burnCache.get(card.id);
     let n = 0;
@@ -369,8 +377,8 @@
     for (const id of state.players[seat]?.hand || []) {
       const card = CARD_DB[id];
       if (!card || card.type !== "Spell" || (card.cost || 0) > mana) continue;
-      const b = burnOf(card);
-      if (b) list.push([Math.ceil(b / 2), Math.max(0, card.cost || 0)]);
+      const b = burnOf(card), whole = hammersOf(card, seat);
+      if (b || whole) list.push([whole || Math.ceil(b / 2), Math.max(0, card.cost || 0)]);
     }
     list.sort((a, b) => b[0] / (b[1] + 0.5) - a[0] / (a[1] + 0.5));
     let total = 0;
@@ -1247,6 +1255,15 @@
       if (focus && ap >= 1 && u.attacksMade >= 1 && foeLeader && B.gap[m.i * n + foeLeader.i] <= 2) {
         const aside = far.list.filter((c) => c !== m.i && B.gap[c * n + foeLeader.i] > 1).sort((a, b) => far.cost[a] - far.cost[b] || danger[a] - danger[b])[0];
         if (aside !== undefined) out.push({ id: `m:${u.id}:${aside}`, uid: u.id, kind: "move", why: "aside", cost: cost(aside), parts: pathTo(aside) });
+      }
+      // v0.206: Every Hammer at Once is cast by the Leader, from 2 tiles at most: he steps up for it when it can finish theirs.
+      if (focus && ap >= 1 && hammering(me)) {
+        const aim = foes.find((f) => f.u.id === focus), long = Number(window.CornDwarves?.tuning?.hammersReach) || 0;
+        const need = u.type === "Leader" ? 2 : long && CornDwarves.plateOf(u) > 0 ? long : 0;
+        if (aim && aim.i >= 0 && need && B.gap[m.i * n + aim.i] > need) {
+          const at = far.list.filter((c) => c !== m.i && B.gap[c * n + aim.i] <= need).sort((a, b) => far.cost[a] - far.cost[b] || danger[a] - danger[b])[0];
+          if (at !== undefined) out.push({ id: `m:${u.id}:${at}`, uid: u.id, kind: "move", why: "cast", cost: cost(at), parts: pathTo(at) });
+        }
       }
       if (ap >= 1 || u.keywords?.HeroBlessing) {
         try {

@@ -306,6 +306,13 @@ test("Karzul: he strikes down the enemy beside him instead of standing next to i
   assert.ok(r.killed && r.now < r.was, JSON.stringify(r));
 });
 
+test("Motsognir: he steps up and casts Every Hammer at Once when it kills the Leader through Spell Ward", () => {
+  const r = g.json(`T.open("dwarf_motsognir", "humanum_seraphine"); const M = T.leader("P1"), F = T.leader("P2"); M.pos = { q: 0, r: 3 }; M.remainingAP = 2; F.pos = { q: 0, r: 0 }; F.health = 9; state.activePlayer = "P1";
+    for (const [id, q, r, n] of [["dwarf_deep_thane", -3, 7, 6], ["dwarf_hammer_thane", -3, 6, 4]]) { const u = makeUnitFromCard(CARD_DB[id], "P1", { q, r }); u.keywords.Plate = n; delete u.arrivedV015812; state.units.push(u); }
+    state.players.P1.manaCurrent = 6; state.players.P1.manaMax = 6; state.players.P1.hand = ["dwarf_every_hammer_at_once"]; clearSel(); T.bots("strategist"); T.turn(60); return { winner: state.winner, health: F.health, hand: state.players.P1.hand.length }`);
+  assert.equal(r.winner, "P1", JSON.stringify(r));
+});
+
 test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
   const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
     const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);

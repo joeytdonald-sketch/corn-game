@@ -2358,6 +2358,18 @@
     g.eq(foe.health, 12, "12 Plate, 10 at most"); g.eq(plate(works), 0, "all of it breaks");
   });
 
+  test("Dwarves", "Every Hammer at Once goes through Spell Ward; other Spells are still halved after it", (g) => {
+    const state = scene();
+    plainLead(state);
+    const lead = state.units.find((u) => u.owner === "P2" && u.type === "Leader"); lead.keywords = { SpellWard: 1 }; lead.maxHealth = lead.health = 20;
+    const works = unit("P1", C, { health: 9, keywords: { Plate: 6 } }); unit("P1", { q: 0, r: 1 }, { keywords: { Plate: 2 } });
+    // Through resolveSpell, as a real cast goes: Spell Ward doesn't count a bare effect as a Spell.
+    W.resolveSpell(W.CARD_DB.dwarf_every_hammer_at_once, lead, 1, works);
+    g.eq(lead.health, 12, "8 Plate, 8 damage, not 4");
+    W.resolveSpell(W.CARD_DB.dwarf_cave_in, lead, 1, works);
+    g.eq(lead.health, 11, "2 from another Spell is 1");
+  });
+
   test("Dwarves", "A drafted Dwarf deck is as big as any other: the shared base and 20 picks", (g) => {
     const size = (f) => W.CornDraft.autoDraft(f, "rules-test").cardIds.length;
     g.eq(size("Dwarves"), size("Duneborn"), "same size"); g.eq(size("Dwarves"), 30, "30 cards");
