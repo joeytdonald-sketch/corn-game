@@ -169,6 +169,8 @@
       #boardSvg .bp-way.moult.waits { stroke-dasharray: 7 5; }
       #boardSvg .bp-hidden-tag.moult rect { fill: #2f4708; stroke: #b6f04a; }
       #boardSvg .bp-hidden-tag.moult text { fill: #f1ffd2 !important; }
+      #boardSvg .bp-hidden-tag.shield rect { fill: #16305c; stroke: #8fb8ff; }
+      #boardSvg .bp-hidden-tag.shield text { fill: #e6efff !important; }
       #boardSvg .bp-hidden-tag.under rect { fill: #4a3210; stroke: #f0c878; }
       #boardSvg .bp-hidden-tag.under text { fill: #fff0cf !important; }
 
@@ -369,6 +371,16 @@
       const tag = el("g", { class: "bp-hidden-tag moult", transform: upright(x, y, angle) }, above);
       el("rect", { x: x - 27, y: y - 7, width: 54, height: 14, rx: 7 }, tag);
       el("text", { x, y }, tag).textContent = `${p.waits ? "WAITS" : "MOULT"} ${p.attack}/${p.health}`; // WAITS: that Hatchling came this turn, so the Hydra attacks from the next
+    }
+    // v0.207.0 Muster: a Unit without Shield gains it next to Darius.
+    const picked = typeof mode !== "undefined" && mode === "card" && selectedCardIndex != null ? CARD_DB[state.players[state.activePlayer]?.hand?.[selectedCardIndex]] : null;
+    for (const pos of (picked && window.CornSpawnPaths?.shieldTiles(picked, state.activePlayer)) || []) {
+      const hex = hexAt(pos);
+      if (!hex) continue;
+      const c = hexCentre(hex), angle = screenAngle(hex), o = local(0, -19, angle), x = c.x + o.x, y = c.y + o.y;
+      const tag = el("g", { class: "bp-hidden-tag shield", transform: upright(x, y, angle) }, hex.parentNode);
+      el("rect", { x: x - 19, y: y - 6, width: 38, height: 12, rx: 6 }, tag);
+      el("text", { x, y }, tag).textContent = "+SHIELD";
     }
     const unit = typeof selectedUnit === "function" ? selectedUnit() : null;
     if (!unit) return;

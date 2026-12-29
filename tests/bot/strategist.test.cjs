@@ -321,7 +321,7 @@ test("Motsognir: from home, a Unit with Plate walks up so that Every Hammer at O
 });
 
 test("Motsognir: only a cheap Construct goes to the forge, never The Iron Ancestor", () => {
-  const r = g.json(`const go = (ids) => { T.open("dwarf_motsognir", "elphin_oakheart"); const M = T.leader("P1"); M.pos = { q: -2, r: 6 }; T.leader("P2").pos = { q: 3, r: -8 }; M.remainingAP = 2; state.activePlayer = "P1"; state.turnNumber = 11;
+  const r = g.json(`const go = (ids) => { T.open("dwarf_motsognir", "elphin_oakheart"); const M = T.leader("P1"); M.pos = { q: -2, r: 6 }; T.leader("P2").pos = { q: 4, r: -8 }; M.remainingAP = 2; state.activePlayer = "P1"; state.turnNumber = 11;
       ids.forEach((id, i) => { const [q, r] = [[-1, 3], [-2, 4], [-1, 4], [0, 3], [-2, 3]][i], u = makeUnitFromCard(CARD_DB["dwarf_" + id], "P1", { q, r }); delete u.arrivedV015812; delete u.keywords.Plate; // worn off: an Armoury has plenty to do
         u.remainingAP = 0; state.units.push(u); });
       state.players.P1.hand = []; state.players.P1.manaCurrent = 0; clearSel(); T.bots("strategist"); T.turn(60);
@@ -331,7 +331,7 @@ test("Motsognir: only a cheap Construct goes to the forge, never The Iron Ancest
 });
 
 test("Plate wears off: it sees that three can kill a Dwarf whom Armour that lasts would save", () => {
-  const r = g.json(`const t = CornStrategist.tuning; T.open("dwarf_motsognir", "elphin_oakheart"); T.leader("P1").pos = { q: -2, r: 8 }; T.leader("P2").pos = { q: 3, r: -8 }; state.activePlayer = "P1";
+  const r = g.json(`const t = CornStrategist.tuning; T.open("dwarf_motsognir", "elphin_oakheart"); T.leader("P1").pos = { q: -4, r: 8 }; T.leader("P2").pos = { q: 4, r: -8 }; state.activePlayer = "P1";
     const put = (id, seat, q, r, a, h, plate) => { const u = makeUnitFromCard(CARD_DB[id], seat, { q, r }); delete u.arrivedV015812; u.keywords = plate ? { Plate: plate } : {}; u.attack = a; u.health = u.maxHealth = h; u.move = 2; u.remainingAP = 2; state.units.push(u); return u; };
     const d = put("dwarf_hammer_thane", "P1", 0, 0, 1, 7, 4), wolves = [[1, 0], [0, 1], [-1, 0]].map(([q, r]) => put("dwarf_hammer_thane", "P2", q, r, 4, 9));
     clearSel(); const look = () => CornStrategist.evaluate("P1"), knows = look(); t.wearing = 0; const lasting = look(); t.wearing = 1;
@@ -339,6 +339,15 @@ test("Plate wears off: it sees that three can kill a Dwarf whom Armour that last
     return { fear: Math.round(lasting - knows), dead: !d.alive }`);
   assert.ok(r.dead, JSON.stringify(r)); // it really does die
   assert.ok(r.fear > 3, JSON.stringify(r));
+});
+
+test("Darius: he walks out of his player zone to Muster, and stays back when they could kill him out there", () => {
+  const r = g.json(`const go = (from, foes) => { T.open("humanum_darius", "nereid_leader"); const D = T.leader("P1"), F = T.leader("P2"); D.pos = from; D.remainingAP = 2; F.pos = { q: 4, r: -8 }; state.activePlayer = "P1"; state.turnNumber = 7;
+      for (const [q, r] of foes) { const u = makeUnitFromCard(CARD_DB.nereid_reef_colossus, "P2", { q, r }); delete u.arrivedV015812; state.units.push(u); }
+      state.players.P1.manaCurrent = state.players.P1.manaMax = 5; state.players.P1.hand = ["humanum_line_hoplite", "humanum_legionnaire", "humanum_phalanx_veteran"]; clearSel(); T.bots("strategist"); T.turn(60);
+      return { gap: distance(D.pos, F.pos), called: state.log.filter((x) => /^Muster: .*answers/.test(String(x))).length }; };
+    return { home: go({ q: -3, r: 6 }, []), out: go({ q: -2, r: 3 }, []), danger: go({ q: -2, r: 3 }, [[0, 0], [-1, 1], [-2, 1]]) }`);
+  assert.ok(r.home.gap <= 12, JSON.stringify(r)); assert.equal(r.out.called, 2, JSON.stringify(r)); assert.ok(r.danger.gap >= 13, JSON.stringify(r));
 });
 
 test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {

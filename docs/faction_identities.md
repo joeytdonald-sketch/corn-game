@@ -80,7 +80,7 @@ One Leader per faction can bring Units in away from the starting zone, in the fa
 
 | Faction | Who | Ability |
 | --- | --- | --- |
-| Humanum | Emperor Darius | Muster: play a Unit next to him for 1 of his AP, twice a turn at most |
+| Humanum | Emperor Darius | Muster: play a Unit next to him for 1 of his AP, twice a turn at most; it gains Shield |
 | Nereids | Ketos; Pearl Diver | Tidegate: play Units on Flood, draining it. Surfacing: Pearl Diver on Water or Flood within 2 of your Units |
 | Elphin | Sylvae; Mistwalker | Moonpath: once a turn, a Unit steps from Forest to any empty Forest. Rootgate: Mistwalker on Forest within 2 of your Units |
 | Daemons | Karzul; Hellgate and Sacrifice Units (v0.149) | Molten Crown: Units may be played on any empty Flame tile, putting Flame out, the fire nearest him first (v0.205: he fights with that fire, so he chooses between commanding and attacking). Hellgate: play on a tile ringed by Flame. Sacrifice: play onto one of your Units, destroying it |

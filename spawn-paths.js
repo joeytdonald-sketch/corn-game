@@ -3,7 +3,8 @@
 //
 //   Daemons   Karzul's Molten Crown and Hellgate Units (hellfire.js, unchanged)
 //   Humanum   Darius's Muster: your Units may be played next to him, for 1 of his AP each,
-//             twice a turn at most (v0.195; it took all his AP). Card: War Engineer (Encampment).
+//             twice a turn at most (v0.195; it took all his AP). They gain Shield (v0.207).
+//             Card: War Engineer (Encampment).
 //   Nereids   Ketos's Tidegate: your Units may be played on any empty Flood tile,
 //             which drains back to its old terrain. Card: Pearl Diver (Surfacing).
 //   Elphin    Sylvae's Moonpath: once a turn, one of your Units in a Forest can step
@@ -19,7 +20,7 @@
   if (typeof legalSpawns !== "function" || !window.CARD_DB || !window.LEADER_DB) return;
 
   const TEXT = {
-    Muster: "Your Units may be played on an empty tile next to this Leader. Each one costs it 1 AP; twice a turn at most.",
+    Muster: "Your Units may be played on an empty tile next to this Leader. Each one costs it 1 AP; twice a turn at most. After entering play that way they gain Shield (too late for Imperial Guard to count it).",
     Tidegate: "Your Units may be played on any empty Flood tile. The Flood drains back to its old terrain.",
     Moonpath: "Once each turn, one of your Units standing in a Forest can step to any other empty Forest tile, paying that tile's AP cost.",
     Skydrop: "Your Flying Units may be played on an empty tile next to this Leader.",
@@ -36,7 +37,7 @@
     c.keywords = { ...(c.keywords || {}), [keyword]: 1 };
     c.text = `${(c.text || "").trim()} ${sentence}`.trim();
   }
-  grant(window.LEADER_DB, "humanum_darius", "Muster", "Muster: your Units may be played next to him, for 1 of his AP each. Twice a turn at most.");
+  grant(window.LEADER_DB, "humanum_darius", "Muster", "Muster: your Units may be played next to him, for 1 of his AP each, and gain Shield after they enter play. Twice a turn at most.");
   grant(window.LEADER_DB, "nereid_ketos", "Tidegate", "Tidegate: your Units may be played on any empty Flood tile, draining it.");
   grant(window.LEADER_DB, "elphin_sylvae", "Moonpath", "Moonpath: once a turn, one of your Units in a Forest can step to any other empty Forest tile.");
   grant(window.LEADER_DB, "sylph_aeris", "Skydrop", "Skydrop: your Flying Units may be played next to Aeris.");
@@ -72,6 +73,24 @@
     if (base || !ctx || ctx.owner !== owner) return base;
     return forwardSource(h, owner, ctx.card);
   };
+  // The tiles where playing this card is a Muster that gives it Shield: labelled on the board, so it's known before the card is played.
+  function shieldTiles(card, owner) {
+    if (card?.type !== "Unit" || card.keywords?.Shield || !leaderWith(owner, "Muster")) return [];
+    const outer = ctx;
+    ctx = { card, owner };
+    try { return (legalCache?.spawns || []).filter((h) => spawnSourceFor(h, owner) === "Muster"); } finally { ctx = outer; }
+  }
+  // What the card panels say about it, while he can still Muster.
+  function musterHint(card, owner) {
+    const lead = card?.type === "Unit" && leaderWith(owner, "Muster");
+    return lead && canMuster(lead) ? `Or play it next to ${lead.name} for 1 of his AP${card.keywords?.Shield ? "" : ": it gains Shield"}.` : "";
+  }
+  if (typeof v111CardTargetText === "function") {
+    const previousTargetText = v111CardTargetText;
+    v111CardTargetText = function (card) {
+      return [previousTargetText.apply(this, arguments), musterHint(card, state.activePlayer)].filter(Boolean).join(" ");
+    };
+  }
   const previousLegal = legalSpawns;
   legalSpawns = function (cardId, owner) {
     const outer = ctx;
@@ -95,7 +114,10 @@
         } else if (source === "Muster") {
           const darius = leaderWith(owner, "Muster");
           if (darius) { darius.musterCount = mustered(darius) + 1; darius.musterTurn = turnNow(); darius.remainingAP = Math.max(0, darius.remainingAP - 1); }
-          log(`Muster: ${card.name} answers ${darius?.name || "the Leader"}'s call for 1 AP (${darius?.musterCount || 1} of ${MUSTERS} this turn).`);
+          // v0.207: it gains Shield, without Imperial Guard's +1/+1. In 84 games each he won 57% like this, 82% with the +1/+1, and 34-41% with no Shield.
+          const u = state.units.find((x) => x.alive && x.owner === owner && x.cardId === cardId && sameHex(x.pos, pos)), gains = !!u && !u.keywords?.Shield;
+          if (gains) { u.keywords.Shield = 1; window.CornBuffs?.note(u, darius?.name || "Muster", { text: "Shield" }); }
+          log(`Muster: ${card.name} answers ${darius?.name || "the Leader"}'s call for 1 AP${gains ? " and gains Shield" : ""} (${darius?.musterCount || 1} of ${MUSTERS} this turn).`);
         } else if (source === "Skydrop") log(`Skydrop: ${card.name} drops out of the sky beside Aeris.`);
         else if (source === "Surfacing") log(`${card.name} surfaces at (${pos.q},${pos.r}).`);
         else if (source === "Rootgate") log(`${card.name} steps out of the trees at (${pos.q},${pos.r}).`);
@@ -172,5 +194,5 @@
     log(`${card.name}: ${unit.name} returns from the graveyard at (${spot.q},${spot.r}).`);
   };
 
-  window.CornSpawnPaths = { forwardSource, portalTiles, reviveChoice, TEXT };
+  window.CornSpawnPaths = { forwardSource, shieldTiles, musterHint, portalTiles, reviveChoice, TEXT };
 })();

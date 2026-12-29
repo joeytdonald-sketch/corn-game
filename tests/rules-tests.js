@@ -2234,6 +2234,35 @@
     g.ok(!canPlay(spots[2]), "without AP he can't");
   });
 
+  test("v0.207", "Muster: a Unit he calls gains Shield, without Imperial Guard's +1/+1; not one played in the player zone", (g) => {
+    const state = scene(), lead = leadWith(state, { Muster: 1, ImperialGuard: 1 }), p = state.players.P1, D = W.CARD_DB, id = "humanum_volley_master";
+    lead.move = 9; lead.remainingAP = 9; delete lead.musterTurn; // the Leader is the same one in every test
+    const spots = W.neighbors(C).filter((h) => W.isPlayableCell(h) && !W.isPlayerZone(h, "P1"));
+    const play = (card, at) => { p.hand = [card]; p.manaCurrent = 9; W.playUnitCardAt(0, at); return state.units.find((u) => u.pos.q === at.q && u.pos.r === at.r); };
+    const plain = play(id, spots[0]);
+    g.eq(plain.keywords.Shield, 1, "it gains Shield"); g.eq(`${plain.attack}/${plain.health}`, `${D[id].attack}/${D[id].health}`, "and no more than that"); g.ok(!D[id].keywords.Shield, "the card itself is unchanged");
+    g.ok(W.CornBuffs.summary(plain).list.some((b) => b.from === lead.name && b.text === "Shield"), "its preview says who gave it");
+    const wall = play("humanum_legionnaire", spots[1]);
+    g.eq(wall.keywords.Shield, 1, "one that has Shield gets no second level"); g.eq(wall.attack, D.humanum_legionnaire.attack + 1, "Imperial Guard counts its own Shield");
+    state.turnNumber += 1;
+    const zone = W.allCells().filter((h) => W.isPlayerZone(h, "P1") && !W.unitAt(h) && W.terrainAt(h) !== "Mountain"), home = zone.find((h) => W.neighbors(h).some((n) => zone.some((z) => z.q === n.q && z.r === n.r)));
+    lead.pos = zone.find((z) => W.neighbors(home).some((n) => z.q === n.q && z.r === n.r));
+    const ap = lead.remainingAP, stay = play(id, home);
+    g.ok(!stay.keywords.Shield, "at home, next to him, it's no Muster"); g.eq(lead.remainingAP, ap, "and costs him nothing");
+  });
+
+  test("v0.207", "Muster: +SHIELD marks the tiles where a Unit would gain it, before you play it", (g) => {
+    const state = scene(), lead = leadWith(state, { Muster: 1 }), p = state.players.P1, tags = () => W.document.querySelectorAll("#boardSvg .bp-hidden-tag.shield").length;
+    try {
+      lead.move = 2; lead.remainingAP = 2; delete lead.musterTurn; p.manaCurrent = 9; p.hand = ["humanum_volley_master", "humanum_legionnaire"];
+      const pick = (i) => { W.eval(`selectedUnitId = null; selectedCardIndex = ${i}; mode = "card"`); W.render(); };
+      const near = W.neighbors(C).filter((h) => W.isPlayableCell(h) && !W.unitAt(h) && !W.isPlayerZone(h, "P1") && W.terrainAt(h) !== "Mountain").length;
+      pick(0); g.eq(tags(), near, "one for each open tile next to him"); g.ok(/it gains Shield/.test(W.v111CardTargetText(W.CARD_DB.humanum_volley_master)), "the panel says it too");
+      pick(1); g.eq(tags(), 0, "none for a Unit that has Shield"); g.ok(!/it gains Shield/.test(W.v111CardTargetText(W.CARD_DB.humanum_legionnaire)), "nor in the panel");
+      lead.remainingAP = 0; pick(0); g.eq(tags(), 0, "none without AP");
+    } finally { W.eval('selectedCardIndex = null; mode = "unit"'); }
+  });
+
   test("v0.195", "Rootcall reaches Forests within 2 of Oakheart", (g) => {
     const state = scene();
     leadWith(state, { Rootcall: 1 });

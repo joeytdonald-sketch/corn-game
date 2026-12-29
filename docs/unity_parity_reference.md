@@ -55,6 +55,8 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   who has `remainingAP >= 1`, is not expended and has mustered fewer than 2 times this turn.
 - Cost: 1 AP of the Leader. The count is kept on him (`musterTurn`, `musterCount`).
 - Not consumed if the tile was already legal by the normal zone rule.
+- v0.207: the Unit gains Shield 1 after it has entered play, if its own Shield is 0 (an aura's doesn't count). Imperial Guard has
+  been worked out by then, so no +1/+1 for it.
 - Scenarios: (1) Darius with 2 AP → tile next to him legal, after the play his AP is 1, after a second 0;
   (2) Darius moved 1 step → still legal while he has 1 AP; (3) 0 AP, or a third time in a turn → not legal;
   (4) tile in own zone and next to Darius → play does not spend his AP.

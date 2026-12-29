@@ -82,6 +82,7 @@
     kingHit: 1,       // v0.205: how much he wants to have struck somebody this turn
     kingFar: 1,       // v0.205: how much he marches towards enemies that are still far away
     king: 5,          // v0.205: how much Karzul wants to be where he can fight
+    muster: 1,        // v0.207: how much Darius wants to stand ahead of his player zone, to call Units to his side
     moult: 1,         // v0.205: what a Hatchling is worth while a Hydra in hand waits for it
     plate: 1.1,       // v0.206: what each Plate on a Unit is worth (a point of Health is 1.4)
     wearing: 1,       // v0.206: 1: it knows that Plate wears off with every fight. 0: it takes it for Armour that lasts
@@ -749,6 +750,19 @@
     const march = 0.008 * tuning.kingFar * (8 - Math.min(8, Math.max(0, near - 8)));
     return tuning.king * safe * (struck + march + 0.012 * (6 - Math.min(6, Math.max(0, near - 2))) + (near <= 2 ? 0.05 * Math.min(1, k.atk / 8) : 0));
   }
+  // v0.207 Darius: whoever he Musters starts next to him, not back at home. So he belongs ahead of his player zone while they
+  // can't kill him there; and a Unit he did call counts for the steps it was spared.
+  // (He had never been told: in 91 of 111 bot games he Mustered nobody.)
+  function musterOf(me, v) {
+    if (!tuning.muster || !v.foeLeader || v.foeLeader.i < 0) return 0;
+    const d = v.mine.find((r) => r.leader);
+    if (!d || d.i < 0 || !d.u.keywords?.Muster) return 0;
+    weigh(v);
+    const to = (i) => B.gap[i * B.n + v.foeLeader.i], home = homeGap(me, v.foeLeader.i), safe = Math.max(0, 1 - (v.steel || 0) / Math.max(1, d.hp - 1));
+    let sum = safe * Math.max(0, Math.min(8, home - to(d.i) + 3)) * 0.03; // from his first step on; and not by what is in hand: that would make playing it look like a loss
+    if (metAt?.me === me && metAt.mine) for (const r of v.mine) if (!r.leader && r.i >= 0 && !metAt.mine.has(r.u.id)) sum += 0.02 * Math.max(0, Math.min(6, home - to(r.i)));
+    return tuning.muster * sum;
+  }
   // A Unit in reach of yours is bait if my others can hit back at whoever comes for it, and a gift if it stands alone.
   function togetherOf(v) {
     if (!tuning.together) return 0;
@@ -803,7 +817,7 @@
   let marching = null; // { me, force, from: Unit id → { way: hexes to walk from each cell, reach, at: how many when I began } }
   function marchFrom(me) {
     marching = null;
-    metAt = { me, cells: state.units.filter((u) => u.alive && isFoe(u.owner, me)).map((u) => cellOf(u.pos)) };
+    metAt = { me, cells: state.units.filter((u) => u.alive && isFoe(u.owner, me)).map((u) => cellOf(u.pos)), mine: new Set(state.units.filter((u) => u.alive && u.owner === me).map((u) => u.id)) };
     if (!tuning.march || ELSEWHERE.has(state.matchSetup?.harvestRun?.objective)) return;
     const v = weigh(survey(me)), round = state.turnNumber || 1;
     if (!v.foeLeader || v.foeLeader.i < 0) return;
@@ -977,7 +991,7 @@
     score += keep * w.mana;
     f.flat = score + f.aggr * late;
     if (learnt() && myLeader && v.foeLeader) f.mind = odds(sense(me, v), scoreOf(f, JUDGE)) * MIND.points;
-    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + moultOf(me, v) + kingOf(v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
+    f.push = (pushOf(v) + marchOf(me, v) + cornerOf(v) + togetherOf(v) + cardsOf(me, v) + groundOf(me, v) + moultOf(me, v) + kingOf(v) + musterOf(me, v) + rearOf(v) + legendOf(v)) * (f.mind === undefined ? 100 : MIND.points);
     return f;
   }
 
