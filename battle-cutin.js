@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.207.0";
+  const VERSION = "0.208.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -65,11 +65,11 @@
   const fxOf = (u) => FX[factionOf(u)] || FX.Humanum;
 
   // ---- v0.182: Leader poses and signature strikes ------------------------------------------------
-  // The 12 Leaders in use each have two painted poses (assets/art/leaders/poses/<id>_attack|cast),
+  // The Leaders in use each have two painted poses (assets/art/leaders/poses/<id>_attack|cast),
   // facing right. A Leader's panel opens on their usual painting and switches to the pose as they
   // strike or cast (mirrored when they stand on the right), and their own effect lands on the target.
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
-    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
   // Poses repainted after release get a query so the Cloudflare art cache (7 days) serves the new one.
   const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
@@ -98,7 +98,10 @@
     sylph_zephyra: ["#ece4ff", ["M4 70 C60 40 120 100 196 60", "M4 110 C60 80 120 140 196 100", "M4 150 C60 120 120 180 196 140"]],
     sylph_voltaris: ["#e2d4ff", ["M118 0 L84 76 L122 86 L70 200", "M150 10 L130 60 L152 66 L124 130"]],
     dune_sehkara: ["#f0c060", ["M10 40 Q110 40 150 90", "M10 100 Q110 100 160 110", "M10 160 Q110 160 150 130"]],
-    dune_yusef: ["#ffd27a", ["M100 20 A80 80 0 1 1 99.9 20", "M100 30 L160 135 L40 135 Z", "M100 170 L40 65 L160 65 Z"]]
+    dune_yusef: ["#ffd27a", ["M100 20 A80 80 0 1 1 99.9 20", "M100 30 L160 135 L40 135 Z", "M100 170 L40 65 L160 65 Z"]],
+    dwarf_motsognir: ["#ff9a3c", ["M40 40 L160 40 L160 100 L40 100 Z", "M100 100 L100 190"], 12],
+    dwarf_magda: ["#ffc27a", ["M60 190 L60 70 L45 70 L45 30 L70 30 L70 48 L90 48 L90 30 L110 30 L110 48 L130 48 L130 30 L155 30 L155 70 L140 70 L140 190"], 10],
+    dwarf_skidbladnir: ["#ffd75a", ["M14 120 Q50 172 110 160 Q168 150 172 60 Q174 34 150 40", "M96 156 L96 34", "M96 42 Q140 66 100 118"], 10]
   };
   function signature(u, x, mirror) {
     const sig0 = SIG[leaderIdOf(u)];

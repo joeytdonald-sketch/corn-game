@@ -5,14 +5,14 @@
 // stop when they leave it. Nothing moves for players who turn motion off.
 (() => {
   "use strict";
-  const VERSION = "0.207.0";
+  const VERSION = "0.208.0";
   const A = "assets/art/";
   const FAC = {
     Humanum: { c: "#e7c76a", mote: "spark" }, Nereids: { c: "#5fd6e0", mote: "bubble" }, Elphin: { c: "#8fe36a", mote: "leaf" },
     Sylphs: { c: "#a9c8ff", mote: "spark" }, Daemons: { c: "#ff6a3a", mote: "ember" }, Duneborn: { c: "#e8b864", mote: "sand" }, Dwarves: { c: "#e0935a", mote: "ember" }
   };
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
-    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef"]);
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]);
   const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
   const pose = (id, k) => `${A}leaders/poses/${id}_${k}.webp${REDONE[`${id}_${k}`] ? `?v=${REDONE[`${id}_${k}`]}` : ""}`;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

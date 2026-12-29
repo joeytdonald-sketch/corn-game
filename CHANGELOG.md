@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.208.0
+
+The Dwarves come alive (29 Dec). Looks and sound only: no card or rule changes.
+
+- **Animated Dwarf Leaders**: Motsognir, Magda and Skidbladnir have a painted wind-up, strike and cast in the battle close-ups, each with a clip that moves, and a looping portrait on their Legendary card, like the other 12 Leaders.
+- **Their own strikes**, painted and drawn, with their own sounds:
+  - Motsognir's great hammer swings over onto the target and molten iron bursts from the blow.
+  - Magda hurls cut stone, then a watchtower bursts up under the target.
+  - Skidbladnir, who was a ship once, rams the target with the golden ghost of that longship.
+- **Five living Legendary cards**: Bring Down the Mountain, Every Hammer at Once, Iron Ancestor, The Hold Is Sealed and The One We Dug Around.
+- "Watch the strike" now shows for the Dwarf Leaders in the deckbuilder. The strike and clip test pages include them.
+
 ## v0.207.0
 
 Darius's Muster gives Shield, and the board shows what a Spell can reach (29 Dec).

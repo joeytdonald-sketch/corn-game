@@ -35,7 +35,8 @@
 <script>
   const LEADERS = [["humanum_darius", "Emperor Darius", ""], ["humanum_seraphine", "Seraphine", ""], ["elphin_oakheart", "Oakheart", "elphin"], ["elphin_nyxa", "Nyx'a", "elphin"],
     ["nereid_leader", "Thalassa", "nereid"], ["nereid_ondine", "Ondine", "nereid"], ["daemon_malgrith", "Malgrith", "daemon"], ["daemon_karzul", "Karzul", "daemon"],
-    ["sylph_zephyra", "Zephyra", "sylph"], ["sylph_voltaris", "Voltaris", "sylph"], ["dune_sehkara", "Sehkara", "dune"], ["dune_yusef", "Yusef", "dune"]];
+    ["sylph_zephyra", "Zephyra", "sylph"], ["sylph_voltaris", "Voltaris", "sylph"], ["dune_sehkara", "Sehkara", "dune"], ["dune_yusef", "Yusef", "dune"],
+    ["dwarf_motsognir", "Motsognir", "dwarf"], ["dwarf_magda", "Magda", "dwarf"], ["dwarf_skidbladnir", "Skidbladnir", "dwarf"]];
   const ROWS = LEADERS.flatMap(([id, name, cls]) => [[`${name}: attack`, id, "attack", cls], [`${name}: cast`, id, "cast", cls], [`${name}: Legendary card (looping)`, id, "portrait", cls]]);
   const A = "../assets/art/leaders/";
   document.getElementById("rows").innerHTML = ROWS.map(([title, id, k, cls]) => {

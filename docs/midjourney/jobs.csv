@@ -778,3 +778,30 @@ hr_standard_dwarves,c336c10d-7ef7-469b-a4fa-0784337d0d02,0,v0.199 Harvest Run (D
 hr_act2_dwarves,0aeba424-9201-401d-819b-eb9a4b1d8d4e,0,v0.199 Harvest Run (Dwarves)
 hr_act3_dwarves,8288c62d-5ee9-4c39-94b3-a1f768e3e8c5,2,v0.199 Harvest Run (Dwarves)
 hr_end_dwarves,ce1e7b24-8024-44a7-9353-7f94729714c9,2,v0.199 Harvest Run (Dwarves)
+dwarf_motsognir_windup,dd7598e6-6c3b-4305-be78-563d42a29dfc,2,v0.208 Dwarf Leader pose
+dwarf_motsognir_attack,71480673-9641-4b7c-9634-c69c1fa821ca,2,v0.208 Dwarf Leader pose
+dwarf_motsognir_cast,026774a1-76bb-4c2d-aac4-a15d1bcfac03,1,v0.208 Dwarf Leader pose
+dwarf_magda_windup,186d0b94-9413-429b-b50a-f57bb7d613de,0,v0.208 Dwarf Leader pose
+dwarf_magda_attack,fe40c4e6-7ff6-4074-b0e9-8f366df4876b,0,v0.208 Dwarf Leader pose
+dwarf_magda_cast,ae1d635b-e2d7-4eec-97b7-529aa30b2813,0,v0.208 Dwarf Leader pose
+dwarf_skidbladnir_windup,40678078-4319-4f92-899d-4eb9a45bbe0d,3,v0.208 Dwarf Leader pose
+dwarf_skidbladnir_attack,c0d5f4b0-63d5-44de-a30b-337999809503,3,v0.208 Dwarf Leader pose
+dwarf_skidbladnir_cast,ee65e765-73b5-4c83-b502-3d11273fe784,1,v0.208 Dwarf Leader pose
+fx_dwarf_motsognir,22c9707f-c2bb-4b0c-bd33-3e6ebeb47f00,1,v0.208 strike painting
+fx_dwarf_magda,fadcdbec-8544-405e-904f-4fe51630ff90,1,v0.208 strike painting
+fx_dwarf_skidbladnir,31f83bde-a535-4764-9b08-17aa54aaaa97,1,v0.208 strike painting
+dwarf_motsognir_portrait.webm,5442de8c-5b49-411c-93a3-7168eb482f55,2,v0.208 Animate (loop)
+dwarf_magda_portrait.webm,24faf2f7-b235-4590-828d-517b28cafe37,2,v0.208 Animate (loop)
+dwarf_skidbladnir_portrait.webm,55f714c5-9786-4470-9d3d-cc39ff2b2486,2,v0.208 Animate (loop)
+dwarf_motsognir_attack.webm,6c175680-160d-404b-b483-69433b16bf10,2,v0.208 Animate 3.68s to the end
+dwarf_motsognir_cast.webm,7fd7c881-fabf-459a-b93a-54d2eadfa0ed,1,v0.208 Animate 0.3s to 3.15s
+dwarf_magda_attack.webm,2b33c860-bbec-4b0c-9236-2190f91b2a1e,2,v0.208 Animate 1.15s to 3.3s
+dwarf_magda_cast.webm,3014018a-6962-4cb9-b863-fe6daffe0102,2,v0.208 Animate 1.4s to 4.0s
+dwarf_skidbladnir_attack.webm,dfecf4e1-e551-4403-85ef-1d8f508fb1fa,2,v0.208 Animate 3.04s to 4.9s
+dwarf_bring_down_the_mountain.webm,fabe09e5-5ae5-4b1f-a63b-36c06cccd499,1,v0.208 Animate (loop)
+dwarf_every_hammer_at_once.webm,efabe2e6-7655-43ab-a603-143907481167,1,v0.208 Animate (loop)
+dwarf_iron_ancestor.webm,2474f1e2-34d6-4bd1-b8e7-dc0138f08b96,0,v0.208 Animate (loop)
+dwarf_the_hold_is_sealed.webm,9335778a-d77a-4f6f-a36b-718128c7b5cb,0,v0.208 Animate (loop)
+dwarf_the_one_we_dug_around.webm,63604de9-9e1e-47ad-b835-3eb6aef0f0d3,1,v0.208 Animate (loop)
+dwarf_skidbladnir_cast.webm,ec59e7e0-3b2b-4a24-aff8-71a8ffd6f1bd,2,v0.208 Animate 0.8s to 4.0s
+fx_dwarf_motsognir_hammer,b6bc7f8b-b07c-4fde-acfd-02636a798854,2,v0.208 strike painting (cut out)

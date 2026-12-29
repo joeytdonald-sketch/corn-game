@@ -7,6 +7,9 @@
 //   Malgrith: flame creeps in, then explodes.     Sehkara: hydra heads reach out and bite.
 //   Karzul: fist slam, a crack to the target, magma geysers.
 //   Yusef: sand glyphs circle the target and collapse into a sun-disc flash.
+// v0.208.0, the Dwarves: Motsognir's great square hammer falls and molten iron bursts from the blow;
+// Magda hurls cut stone and a watchtower bursts up under the target; Skidbladnir, who was a ship
+// once, rams it with the golden ghost of that longship.
 // "More impactful as befitting of the Leader": every move charges up, lands with a shockwave
 // burst, and shakes the screen on each hit (not with reduced motion).
 //
@@ -16,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.207.0";
+  const VERSION = "0.208.0";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -818,8 +821,26 @@
         flash(g, t, 640, "#fff0c8", .55, 160);
         g.globalCompositeOperation = "lighter"; drawParts(g, t, motes, { gravity: -40, shrink: true, drag: 1.5 }); g.globalCompositeOperation = "source-over";
       });
-    } }
+    } },
+
+    // v0.208 the Dwarves. The whole move is in forgeFX, blockFX and shipFX below; the painting goes on top of it once it has loaded.
+    dwarf_motsognir: { hits: [[430, 1.5]], play: plainly((...a) => forgeFX(...a), "rgba(255,160,60,A)") },
+    dwarf_magda: { hits: [[330, .45], [430, .55], [640, 1.4]], play: plainly((...a) => blockFX(...a), "rgba(255,190,110,A)") },
+    dwarf_skidbladnir: { hits: [[520, 1.5]], play: plainly((...a) => shipFX(...a), "rgba(255,215,110,A)") }
   };
+  // A move without its painting: the same effects, with the usual charge-up, shockwave and flash.
+  function plainly(effect, col) {
+    return function (layer, S, T, U, dir, k) {
+      const hits = this.hits, H = hits[hits.length - 1][0], fx = effect(S, T, U, dir, H, hits);
+      run(layer, H + 1500, k, (g, t) => {
+        g.save(); fx(g, t, false); g.restore();
+        charge(g, t, S.x + dir * U * .2, S.y - U * .2, U, col, Math.max(0, H - 320), H - 120, 1.2);
+        for (const [ms, pw] of hits) impact(g, t, ms, T.x, T.y, U, [col, "#ffffff", "#ffffff"], pw);
+        flash(g, t, H, "#ffffff", .25);
+        g.save(); fx(g, t, true); g.restore();
+      });
+    };
+  }
 
   // Soft teardrop flames, drawn once per colour and stamped (much cheaper than a gradient per particle).
   const flameSprites = {};
@@ -855,8 +876,112 @@
     daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
     daemon_karzul: { kind: "own", size: 1.15, col: "rgba(255,130,40,A)" }, // his painted geysers rise inside his own move as the pyres
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
-    dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX }
+    dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX },
+    dwarf_motsognir: { kind: "burst", size: 1.7, col: "rgba(255,160,60,A)", at: 500, extra: forgeFX },
+    dwarf_motsognir_hammer: { solid: true }, // not a Leader's own painting: forgeFX swings it
+    dwarf_magda: { kind: "rise", size: 1.0, col: "rgba(255,190,110,A)", solid: true, at: 640, extra: blockFX },
+    dwarf_skidbladnir: { kind: "travel", size: 1.8, col: "rgba(255,215,110,A)", extra: shipFX }
   };
+  // v0.208 Motsognir: a great square hammer falls on the target. Molten iron splashes up, and plates of
+  // hot iron are thrown out of the blow, cooling from white to black as they drop.
+  function forgeFX(S, T, U, dir, H, hits) {
+    H = hits[hits.length - 1][0]; // the painting waits for the hammer (its own `at`); the hammer keeps the blow's time
+    const HOT = ["#fffbe0", "#ffd870", "#ff9a30", "#ff5a18"], y1 = T.y - U * .16;
+    const drops = burstOf(240, { x: T.x, y: T.y + U * .08, jitter: U * .08, at: H, stagger: 60, angle: -Math.PI / 2, spread: Math.PI * .8, speed: [260, 1050], life: [600, 1300], size: [2, 6], col: HOT });
+    const sparks = burstOf(90, { x: T.x, y: T.y, at: H, speed: [500, 1300], life: [250, 600], size: [2, 4], col: ["#ffffff", "#ffe9a0", "#ffb040"] });
+    const plates = Array.from({ length: 9 }, () => ({ at: H + rnd(0, 60), vx: rnd(-420, 420), vy: rnd(-900, -480), w: U * rnd(.05, .1), h: U * rnd(.035, .07), a: rnd(0, TAU), sp: rnd(-9, 9) }));
+    const embers = burstOf(60, { x: T.x, y: T.y + U * .3, jitter: U * .4, at: H + 80, stagger: 700, angle: -Math.PI / 2, spread: .5, speed: [40, 150], life: [600, 1100], size: [1.2, 2.8], col: HOT });
+    return (g, t, over) => {
+      if (!over) {
+        const im = artMode() === "painted" ? spriteOf("dwarf_motsognir_hammer") : null;
+        if (im?.cv) { // the painted hammer swings over from his side: its shaft points back to him, its glowing face lands flat
+          const f = seg(t, H - 300, H), off = 1 - seg(t, H + 170, H + 480); if (f <= 0 || off <= 0) return;
+          const L = U * .8, w = U * 1.15, a = -1.45 * (1 - easeIn(f)) - (t > H ? .07 * Math.sin(Math.min(Math.PI, (t - H) / 60)) : 0);
+          g.translate(T.x, y1); g.scale(dir, 1); g.translate(-L + L * Math.cos(a), L * Math.sin(a)); g.rotate(a - 1);
+          g.globalAlpha = off * Math.min(1, f * 6); g.drawImage(im.cv, -w * .61, -w * .66, w, w * im.cv.height / im.cv.width);
+          return;
+        }
+        const f = seg(t, H - 280, H) ** .75, off = 1 - seg(t, H + 160, H + 480); if (f <= 0 || off <= 0) return;
+        const w = U * .5, h = U * .34, shake = t > H ? Math.sin((t - H) / 14) * 4 * off : 0;
+        g.translate(T.x + shake, lerp(T.y - U * 1.35, y1, easeIn(f))); g.rotate(-dir * .55 * (1 - easeIn(f))); g.globalAlpha = off;
+        // the shaft, back towards the striker
+        g.strokeStyle = "#2b1c12"; g.lineWidth = U * .055; g.lineCap = "round"; g.beginPath(); g.moveTo(0, 0); g.lineTo(-dir * U * .75, -U * .28); g.stroke();
+        g.strokeStyle = "rgba(255,150,60,.5)"; g.lineWidth = 2; g.stroke();
+        const gr = g.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, "#6a625c"); gr.addColorStop(.55, "#2e2926"); gr.addColorStop(.85, "#a23c10"); gr.addColorStop(1, "#ffd070");
+        glow(g, "#ff8a2a", 40 * f); g.fillStyle = gr; g.fillRect(-w / 2, -h / 2, w, h); g.shadowBlur = 0;
+        g.strokeStyle = "#17110d"; g.lineWidth = 5; g.strokeRect(-w / 2, -h / 2, w, h);
+        g.strokeStyle = "#8a7f76"; g.lineWidth = 3; g.strokeRect(-w / 2 + U * .03, -h / 2 + U * .03, w - U * .06, h - U * .06);
+        return;
+      }
+      for (const q of plates) {
+        const age = t - q.at; if (age < 0 || age > 1200) continue;
+        const s = age / 1000, c = seg(age, 0, 900), hot = 1 - c;
+        g.save(); g.translate(T.x + q.vx * s, T.y + q.vy * s + 1100 * s * s); g.rotate(q.a + q.sp * s); g.globalAlpha = 1 - seg(age, 900, 1200);
+        glow(g, `rgba(255,120,30,${hot})`, 24); g.fillStyle = `rgb(${Math.round(60 + 195 * Math.min(1, hot * 1.6))},${Math.round(48 + 180 * hot)},${Math.round(42 + 140 * hot * hot)})`; g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); g.restore();
+      }
+      g.shadowBlur = 0; g.globalCompositeOperation = "lighter";
+      drawParts(g, t, drops, { gravity: 1500, shrink: true }); drawParts(g, t, sparks, { gravity: 500, shape: "streak", drag: 2 }); drawParts(g, t, embers, { gravity: -30, shrink: true });
+      g.globalCompositeOperation = "source-over";
+    };
+  }
+  // v0.208 Magda: cut stone blocks lift off the ground by her, hurtle over and slam in on the first two hits;
+  // then the ground breaks open and a watchtower bursts up under the target, throwing rubble.
+  function blockFX(S, T, U, dir, H, hits) {
+    const STONE = [["#b9b4aa", "#7d786f", "#55514b"], ["#a39d92", "#6d685f", "#46423d"], ["#c9c2b4", "#8c867a", "#5d5850"]], gy = T.y + U * .5;
+    const box = (g, z, c) => { // one cut block, lit from above
+      g.fillStyle = c[1]; g.fillRect(-z / 2, -z * .36, z, z * .72); g.fillStyle = c[0]; g.beginPath(); g.moveTo(-z / 2, -z * .36); g.lineTo(-z * .34, -z * .56); g.lineTo(z * .66, -z * .56); g.lineTo(z / 2, -z * .36); g.closePath(); g.fill();
+      g.fillStyle = c[2]; g.beginPath(); g.moveTo(z / 2, -z * .36); g.lineTo(z * .66, -z * .56); g.lineTo(z * .66, z * .16); g.lineTo(z / 2, z * .36); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(20,16,12,.7)"; g.lineWidth = 2; g.strokeRect(-z / 2, -z * .36, z, z * .72);
+    };
+    const thrown = Array.from({ length: 14 }, (_, i) => { const land = hits[i % 2][0] + rnd(-45, 45); return { land, go: land - rnd(200, 250), x0: S.x + dir * U * rnd(.05, .35), y0: S.y + U * rnd(-.1, .45), x1: T.x + rnd(-.28, .28) * U, y1: T.y + rnd(-.3, .3) * U, z: U * rnd(.08, .16), a: rnd(0, TAU), sp: rnd(-7, 7), c: STONE[i % 3] }; });
+    const rubble = Array.from({ length: 46 }, (_, i) => { const at = i < 16 ? hits[i % 2][0] : H + rnd(-20, 60), big = i >= 16; return { at, x: T.x + rnd(-.25, .25) * U, y: big ? gy - U * .05 : T.y + rnd(-.2, .2) * U, vx: rnd(-520, 520), vy: big ? rnd(-1150, -500) : rnd(-520, -120), z: U * (big ? rnd(.03, .09) : rnd(.02, .05)), a: rnd(0, TAU), sp: rnd(-10, 10), c: STONE[i % 3] }; });
+    const dust = Array.from({ length: 26 }, () => ({ a: rnd(-Math.PI, 0), d: rnd(.2, .8), r: rnd(.16, .34), at: H + rnd(-30, 160) }));
+    const grit = burstOf(150, { x: T.x, y: gy, jitter: U * .25, at: H, stagger: 80, angle: -Math.PI / 2, spread: 1, speed: [300, 1000], life: [500, 1000], size: [1.5, 4], col: ["#d8d0c0", "#a39d92", "#ffcf80", "#8c867a"] });
+    return (g, t, over) => {
+      if (!over) {
+        for (const q of thrown) {
+          const up = seg(t, 0, q.go), f = seg(t, q.go, q.land); if (up <= 0 || f >= 1) continue;
+          const e = easeIn(f) * .6 + f * .4, x = lerp(q.x0, q.x1, e), y = lerp(q.y0 - U * .22 * easeOut(up), q.y1, e) - Math.sin(e * Math.PI) * U * .14;
+          g.save(); g.translate(x, y); g.rotate(q.a * .1 + q.sp * f * .5); g.globalAlpha = Math.min(1, up * 3); box(g, q.z, q.c); g.restore();
+        }
+        // the ground glows and cracks before the tower comes
+        const w = seg(t, H - 180, H) * (1 - seg(t, H + 100, H + 500)); if (w > 0) { g.save(); g.translate(T.x, gy); g.scale(1, .3); g.globalCompositeOperation = "lighter"; radial(g, 0, 0, U * .6, [[0, `rgba(255,210,130,${.85 * w})`], [.5, `rgba(255,150,60,${.4 * w})`], [1, "rgba(255,120,30,0)"]]); g.restore(); }
+        return;
+      }
+      for (const q of dust) { const p = seg(t, q.at, q.at + 1200); if (p <= 0 || p >= 1) continue; const d = U * q.d * easeOut(p); radial(g, T.x + Math.cos(q.a) * d, gy + Math.sin(q.a) * d * .35, U * q.r * (.6 + p), [[0, `rgba(190,180,165,${.5 * (1 - p)})`], [1, "rgba(150,140,125,0)"]]); }
+      for (const q of rubble) {
+        const age = t - q.at; if (age < 0 || age > 1250) continue;
+        const s = age / 1000; g.save(); g.translate(q.x + q.vx * s, q.y + q.vy * s + 1300 * s * s); g.rotate(q.a + q.sp * s); g.globalAlpha = 1 - seg(age, 900, 1250); box(g, q.z, q.c); g.restore();
+      }
+      drawParts(g, t, grit, { gravity: 1400 });
+    };
+  }
+  // v0.208 Skidbladnir: he was a ship, once. A golden sea opens under the path, the ghost of the longship rams
+  // the target, and gold spray and old runes are thrown off the bow.
+  function shipFX(S, T, U, dir, H) {
+    const GOLD_SEA = ["#fffbe0", "#ffe9a0", "#ffd75a", "#f0a830"], x0 = S.x + dir * U * .1, sea = (f) => lerp(S.y, T.y, f) + U * .36;
+    const wake = Array.from({ length: 240 }, () => { const f = rnd(0, 1); return { f, t0: H - 300 + 300 * Math.cbrt(f), vx: -dir * rnd(30, 220), vy: rnd(-330, -40), life: rnd(350, 750), r: rnd(1.5, 4.5), col: GOLD_SEA[Math.floor(Math.random() * 4)] }; });
+    const spray = burstOf(260, { x: T.x, y: T.y + U * .15, jitter: U * .1, at: H, stagger: 60, angle: -Math.PI / 2 + dir * .4, spread: Math.PI * .75, speed: [300, 1100], life: [600, 1200], size: [2, 5.5], col: GOLD_SEA });
+    const runes = Array.from({ length: 16 }, (_, i) => ({ kind: i % 5, a: rnd(-Math.PI, 0), d: rnd(.35, .95), at: H + rnd(0, 160), z: U * rnd(.03, .055), sp: rnd(-1.2, 1.2) }));
+    const LINES = [[[0, -1, 0, 1], [0, -1, .7, -.4], [0, -.2, .7, .4]], [[-.5, 1, -.5, -1], [-.5, -1, .5, 0], [.5, 0, .5, 1]], [[0, -1, 0, 1], [-.6, -.3, .6, .3]], [[-.6, -1, .6, 1], [.6, -1, -.6, 1]], [[0, 1, 0, -1], [0, -1, -.7, -.3], [0, -1, .7, -.3]]];
+    return (g, t, over) => {
+      if (!over) { // the golden sea
+        const on = seg(t, 60, H - 160) * (1 - seg(t, H + 250, H + 900)); if (on <= 0) return;
+        const head = easeOut(seg(t, 60, H - 120)); g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+        for (let r = 0; r < 4; r++) { g.strokeStyle = `rgba(255,${215 - r * 12},${120 - r * 15},${on * (.7 - r * .14)})`; g.lineWidth = 5 - r; g.beginPath(); for (let i = 0; i <= 40; i++) { const f = i / 40 * head * 1.12, x = lerp(x0, T.x, f), y = sea(f) + r * U * .035 + Math.sin(f * 16 - t / 70 + r * 1.3) * U * .016; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
+        g.globalCompositeOperation = "source-over"; return;
+      }
+      g.globalCompositeOperation = "lighter";
+      for (const q of wake) { const age = t - q.t0; if (age < 0 || age > q.life) continue; const s = age / 1000; g.globalAlpha = .85 * (1 - age / q.life); g.fillStyle = q.col; g.beginPath(); g.arc(lerp(x0, T.x, easeIn(q.f)) + q.vx * s, sea(q.f) + q.vy * s + 700 * s * s, q.r, 0, TAU); g.fill(); }
+      g.globalAlpha = 1; drawParts(g, t, spray, { gravity: 1200, shrink: true });
+      for (const q of runes) {
+        const p = seg(t, q.at, q.at + 1200); if (p <= 0 || p >= 1) continue;
+        const d = U * q.d * easeOut(p); g.save(); g.translate(T.x + Math.cos(q.a) * d, T.y + Math.sin(q.a) * d * .8 - U * .1 * p); g.rotate(q.sp * p); g.globalAlpha = Math.min(1, p * 6) * (1 - p); glow(g, "#ffd060", 16); g.strokeStyle = "#fff2c0"; g.lineWidth = 3.5; g.lineCap = "round";
+        g.beginPath(); for (const [a, b, c, e] of LINES[q.kind]) { g.moveTo(a * q.z, b * q.z); g.lineTo(c * q.z, e * q.z); } g.stroke(); g.restore();
+      }
+      g.shadowBlur = 0; g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+    };
+  }
   // v0.185.4 Darius, "a sword slicing air, then a lingering cut": each blow leaves a glowing golden cut across
   // the target that hangs in the air after the arc has faded, burning white-hot at its heart, shedding embers,
   // then narrowing and fading out.
@@ -1020,11 +1145,13 @@
     } catch {}
     return cv;
   }
+  // v0.208 `solid`: a painting already cut out (stone, iron), so it isn't see-through like the glows on black.
+  const copyOf = (im) => { const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0); return cv; };
   const spriteOf = (id) => {
     if (!PAINT[id]) return null;
     if (!sprites[id]) {
       const im = new Image(), s = { ready: false, cv: null };
-      im.onload = () => { s.cv = keyOut(im, PAINT[id].gain); s.ready = true; };
+      im.onload = () => { s.cv = PAINT[id].solid ? copyOf(im) : keyOut(im, PAINT[id].gain); s.ready = true; };
       im.src = `assets/art/fx/strikes/${id}.webp`; sprites[id] = s;
     }
     return sprites[id];
