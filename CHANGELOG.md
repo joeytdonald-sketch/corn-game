@@ -12,7 +12,9 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
-## Next version (not live yet)
+## v0.207.0
+
+Darius's Muster gives Shield, and the board shows what a Spell can reach (29 Dec).
 
 - **Darius's Muster gives Shield** (the user's call, after trials): a Unit he Musters gains Shield after it enters play, if it has none. That is too late for Imperial Guard, so there is no +1/+1 with it. Before you play the card, "+SHIELD" marks the tiles next to him where it would gain it, and the panel says so.
   - Trials against all 14 other Leaders, 84 games each: Shield alone 57%, Shield with the +1/+1 82%. With no Shield he scored 34 to 41% in earlier trials (44 games each).
