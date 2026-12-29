@@ -103,19 +103,23 @@
     pts.push(b);
     return pts;
   }
-  // The blow landing: a hot core, two shockwave rings and streaks flying out. c = [core, ring, streak].
+  // The blow landing: a hot core, a soft shockwave and torn streaks of light, no two alike. c = [core, ring, streak].
+  // v0.208: was two thin circles with evenly spaced ticks, which read as a clock face.
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
   function impact(g, t, at, x, y, U, c, size = 1) {
     const p = seg(t, at, at + 560); if (p <= 0 || p >= 1) return;
-    const e = easeOut(p);
+    const e = easeOut(p), left = 1 - p, A = (a) => c[0].replace("A", String(a));
     g.globalCompositeOperation = "lighter";
-    radial(g, x, y, U * .5 * size * (.4 + .6 * e), [[0, `rgba(255,255,255,${1 - p})`], [.35, c[0].replace("A", String(.85 * (1 - p)))], [1, c[0].replace("A", "0")]]);
-    ring(g, x, y, U * .75 * size * e, 14 * size * (1 - p), c[1], 1 - p);
-    ring(g, x, y, U * .45 * size * easeOut(seg(t, at + 60, at + 560)), 6 * size * (1 - p), "#ffffff", .8 * (1 - p));
-    g.strokeStyle = c[2]; g.lineCap = "round";
-    for (let i = 0; i < 14; i++) {
-      const a = i * TAU / 14 + at, r0 = U * size * (.12 + .45 * e), r1 = r0 + U * size * .22 * (1 - p);
-      g.globalAlpha = 1 - p; g.lineWidth = (i % 2 ? 3 : 6) * size;
-      g.beginPath(); g.moveTo(x + Math.cos(a) * r0, y + Math.sin(a) * r0); g.lineTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1); g.stroke();
+    radial(g, x, y, U * .5 * size * (.4 + .6 * e), [[0, `rgba(255,255,255,${left})`], [.35, A(.85 * left)], [1, A(0)]]);
+    // the shockwave: bright at its front, trailing off behind it
+    radial(g, x, y, U * .85 * size * e, [[0, A(0)], [.62, A(0)], [.86, A(.4 * left ** 3)], [.96, `rgba(255,255,255,${.38 * left ** 3})`], [1, A(0)]]);
+    // streaks: long and short, thick and thin, pointed at both ends
+    g.fillStyle = c[2];
+    for (let i = 0; i < 30; i++) {
+      const h = hash(at + i * 3.3), h2 = hash(at * 1.7 + i * 7.9), a = (i + h * .9) * TAU / 30, far = .35 + .65 * h2;
+      const r0 = U * size * far * (.1 + .52 * e), len = U * size * (.08 + .34 * h * far) * left * left, w = U * size * (.0025 + .0055 * h2) * left, ca = Math.cos(a), sa = Math.sin(a);
+      const P = (d, o) => [x + ca * d - sa * o, y + sa * d + ca * o];
+      g.globalAlpha = left * left * (.5 + .5 * h); g.beginPath(); g.moveTo(...P(r0, 0)); g.lineTo(...P(r0 + len * .35, w)); g.lineTo(...P(r0 + len, 0)); g.lineTo(...P(r0 + len * .35, -w)); g.closePath(); g.fill();
     }
     g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
   }
@@ -154,6 +158,12 @@
   // ---- the moves. Each gets (layer, S, T, U, dir, k), U the panel height, dir ±1 toward T ----------
   // hits: [ms, power] for each blow (screen shake); the first is when the damage shows.
   const GOLD = ["rgba(255,214,110,A)", "#ffd75a", "#fff2c0"];
+  // A value moving through key frames [ms, value, ease].
+  function keyed(t, keys) {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const f = seg(t, keys[i - 1][0], keys[i][0]); return lerp(keys[i - 1][1], keys[i][1], keys[i][2] ? keys[i][2](f) : f); }
+    return keys[keys.length - 1][1];
+  }
   const MOVES = {
     // Darius: gold gathers on the blade, then two great arcs cut an X through the target.
     humanum_darius: { hits: [[300, 1.3], [470, 1]], play(layer, S, T, U, dir, k) {
@@ -358,6 +368,8 @@
       const ghosts = [0, 1, 2, 3];
       const arrow = (g, x, y, a, alpha, scale = 1) => {
         g.save(); g.translate(x, y); g.rotate(a); g.scale(scale, scale); g.globalAlpha = alpha;
+        const im = artOf("elphin_nyxa_arrow");
+        if (im) { const w = U * 1.2, h = w * im.height / im.width * 1.35; if (dir < 0) g.scale(1, -1); g.drawImage(im, U * .1 - w, -h * .6, w, h); g.restore(); g.globalAlpha = 1; return; }
         glow(g, "#b86bff", 22);
         g.strokeStyle = "#e2cf9e"; g.lineWidth = 7; g.lineCap = "butt"; g.beginPath(); g.moveTo(-L, 0); g.lineTo(-8, 0); g.stroke();
         g.strokeStyle = "#7a5a2a"; g.lineWidth = 2; g.beginPath(); g.moveTo(-L, 2); g.lineTo(-8, 2); g.stroke();
@@ -602,6 +614,11 @@
       const FIRE = ["#fff1a0", "#ffd060", "#ffb030", "#ff7a20", "#ff4a10"];
       // the fist, seen knuckles-on: four fingers curled, the thumb across them
       const fist = (g, x, y, sc, heat, flip) => {
+        const im = artOf("daemon_karzul_fist");
+        if (im) { // v0.208 the painted fist, side on: its knuckles are what lands
+          const w = U * 1.12 * sc, h = w * im.height / im.width;
+          g.save(); g.translate(x, y); g.scale(flip, 1); g.drawImage(im, U * .2 - w, -h / 2, w, h); g.restore(); return;
+        }
         g.save(); g.translate(x, y); g.scale(sc * flip, sc);
         const body = new Path2D(), seams = new Path2D();
         for (let i = 0; i < 4; i++) { const fx = -F * .62 + i * F * .42, top = -F * (.55 - (i === 1 || i === 2 ? .06 : 0)); body.roundRect(fx - F * .21, top, F * .42, F * .64, F * .18); if (i) { seams.moveTo(fx - F * .21, top + F * .1); seams.lineTo(fx - F * .21, F * .1); } }
@@ -654,7 +671,7 @@
           for (const q of flames) {
             const a2 = t - 300 - q.at * (BOOM - 300) / 1500; if (a2 < 0 || a2 > q.life) continue;
             const s = a2 / 1000, f = 1 - a2 / q.life;
-            flame(g, hit.x + q.x * F + q.vx * s, hit.y + q.y * F + q.vy * s + q.r, q.r * (.5 + .5 * f) * (1 + build * .5), 1 - f, f * .8);
+            flame(g, hit.x + q.x * F + q.vx * s, hit.y + q.y * F + q.vy * s + q.r, q.r * (.5 + .5 * f) * (1 + build * .5) * (pyreArt ? .8 : 1), pyreArt ? .32 + .68 * (1 - f) : 1 - f, f * (pyreArt ? .5 : .8));
           }
           g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
         }
@@ -676,7 +693,7 @@
             const age = t - f.born; if (age < 0 || age > f.life) continue;
             const p = age / f.life, y = gy - q.h * p * f.reach, x = q.x + f.dx * q.w * (1 - p * .7) + Math.sin(age / 60 + f.ph) * q.w * .25 * p;
             const r = q.w * f.r * 1.3 * (1 - p * .6);
-            flame(g, x, y + r * 1.6, r, p, (p < .15 ? p / .15 : 1) * (1 - p) * .95);
+            flame(g, x, y + r * 1.6, r, pyreArt ? .32 + .68 * p : p, (p < .15 ? p / .15 : 1) * (1 - p) * (pyreArt ? .5 : .95));
           }
           g.globalAlpha = 1;
         }
@@ -863,24 +880,26 @@
   // Same timing, charge-up, shockwaves, shake and sound as the drawn moves; only the effect art changes.
   // The black of each painting is keyed out on load (keyOut below).
   // kind: travel (flies from striker to target), fall (drops from above), rise (erupts from the ground),
-  // burst (blooms on the target). size is the sprite's width in panel heights; gain lifts dark paintings.
+  // burst (blooms on the target), cuts (a slash for every hit). size is the sprite's width in panel heights; gain lifts dark paintings.
   const PAINT = {
     humanum_darius: { kind: "burst", size: 1.7, col: "rgba(255,214,110,A)", spin: -.25, extra: cutFX },
     humanum_seraphine: { kind: "fall", size: 1.0, col: "rgba(255,236,160,A)" },
     nereid_leader: { kind: "travel", size: 1.9, col: "rgba(127,227,255,A)", extra: waterFX },
     nereid_ondine: { kind: "travel", size: 1.0, col: "rgba(95,208,230,A)", spin: 9 },
     elphin_nyxa: { kind: "own", size: 1.5, col: "rgba(184,107,255,A)" }, // used inside her drawn move (arrow, then this poison)
-    elphin_oakheart: { kind: "rise", size: 1.6, col: "rgba(150,230,110,A)", gain: 2, at: 640, extra: rootFX }, // roots crawl first, the painted vines burst up on the big hit
-    sylph_zephyra: { kind: "burst", size: 1.6, col: "rgba(220,205,255,A)", spin: .4 },
+    elphin_oakheart: { kind: "rise", size: .98, col: "rgba(150,230,110,A)", solid: true, at: 640, extra: rootFX }, // roots crawl first, the painted vines burst up on the big hit
+    sylph_zephyra: { kind: "cuts", size: 1.6, col: "rgba(220,205,255,A)" },
     sylph_voltaris: { kind: "fall", size: 1.0, col: "rgba(200,180,255,A)" },
     daemon_malgrith: { kind: "burst", size: 1.9, col: "rgba(255,150,50,A)", gain: 1.4 },
     daemon_karzul: { kind: "own", size: 1.15, col: "rgba(255,130,40,A)" }, // his painted geysers rise inside his own move as the pyres
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
     dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX },
     dwarf_motsognir: { kind: "burst", size: 1.7, col: "rgba(255,160,60,A)", at: 500, extra: forgeFX },
-    dwarf_motsognir_hammer: { solid: true }, // not a Leader's own painting: forgeFX swings it
     dwarf_magda: { kind: "rise", size: 1.0, col: "rgba(255,190,110,A)", solid: true, at: 640, extra: blockFX },
-    dwarf_skidbladnir: { kind: "travel", size: 1.8, col: "rgba(255,215,110,A)", extra: shipFX }
+    dwarf_skidbladnir: { kind: "travel", size: 1.8, col: "rgba(255,215,110,A)", extra: shipFX },
+    // cut-out paintings of the things they strike with, cropped to the object, pointing right: the moves swing, throw and grow them
+    dwarf_motsognir_hammer: { solid: true }, humanum_darius_sword: { solid: true }, daemon_karzul_fist: { solid: true },
+    elphin_nyxa_arrow: { solid: true }, elphin_oakheart_root: { solid: true }
   };
   // v0.208 Motsognir: a great square hammer falls on the target. Molten iron splashes up, and plates of
   // hot iron are thrown out of the blow, cooling from white to black as they drop.
@@ -893,12 +912,12 @@
     const embers = burstOf(60, { x: T.x, y: T.y + U * .3, jitter: U * .4, at: H + 80, stagger: 700, angle: -Math.PI / 2, spread: .5, speed: [40, 150], life: [600, 1100], size: [1.2, 2.8], col: HOT });
     return (g, t, over) => {
       if (!over) {
-        const im = artMode() === "painted" ? spriteOf("dwarf_motsognir_hammer") : null;
-        if (im?.cv) { // the painted hammer swings over from his side: its shaft points back to him, its glowing face lands flat
+        const im = artOf("dwarf_motsognir_hammer");
+        if (im) { // the painted hammer swings over from his side: its shaft points back to him, its glowing face lands flat
           const f = seg(t, H - 300, H), off = 1 - seg(t, H + 170, H + 480); if (f <= 0 || off <= 0) return;
           const L = U * .8, w = U * 1.15, a = -1.45 * (1 - easeIn(f)) - (t > H ? .07 * Math.sin(Math.min(Math.PI, (t - H) / 60)) : 0);
           g.translate(T.x, y1); g.scale(dir, 1); g.translate(-L + L * Math.cos(a), L * Math.sin(a)); g.rotate(a - 1);
-          g.globalAlpha = off * Math.min(1, f * 6); g.drawImage(im.cv, -w * .61, -w * .66, w, w * im.cv.height / im.cv.width);
+          g.globalAlpha = off * Math.min(1, f * 6); g.drawImage(im, -w * .61, -w * .66, w, w * im.height / im.width);
           return;
         }
         const f = seg(t, H - 280, H) ** .75, off = 1 - seg(t, H + 160, H + 480); if (f <= 0 || off <= 0) return;
@@ -986,22 +1005,32 @@
   // the target that hangs in the air after the arc has faded, burning white-hot at its heart, shedding embers,
   // then narrowing and fading out.
   function cutFX(S, T, U, dir, H, hits) {
-    const cuts = hits.map(([ms], i) => { const a = (i % 2 ? .55 : -.62) * (dir > 0 ? 1 : -1), L = U * (i ? .62 : .78); return { at: ms, a, L, ox: (i ? .06 : -.04) * U, oy: (i ? .05 : -.03) * U }; });
+    const cuts = hits.map(([ms], i) => { const a = (i % 2 ? -.95 : .95) * (dir > 0 ? 1 : -1), L = U * (i ? .72 : .86); return { at: ms, a, L, ox: (i ? .06 : -.04) * U, oy: (i ? .05 : -.03) * U }; });
     const embers = cuts.flatMap((c) => Array.from({ length: 40 }, () => { const f = rnd(-.5, .5); return { c, f, t0: c.at + rnd(60, 1100), vx: rnd(-30, 30), vy: rnd(20, 90), life: rnd(400, 800), r: rnd(1.2, 2.6) }; }));
+    // a cut is widest at its middle and comes to a point at both ends
+    const sliver = (g, p, q, w) => { const L = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / L * w, ny = (q.x - p.x) / L * w, mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2; g.beginPath(); g.moveTo(p.x, p.y); g.quadraticCurveTo(mx + nx, my + ny, q.x, q.y); g.quadraticCurveTo(mx - nx, my - ny, p.x, p.y); g.fill(); };
     const end = (c, f) => ({ x: T.x + c.ox + Math.cos(c.a) * c.L * f, y: T.y + c.oy + Math.sin(c.a) * c.L * f });
+    // v0.208 his sword itself: it comes down through the target on the first blow and back up through it on the second
+    const h1 = hits[0][0], h2 = hits[1][0], quad = (f) => f * f;
+    const swing = (t) => ({ a: keyed(t, [[h1 - 210, -1.9], [h1, -.4, quad], [h1 + 75, .8, easeOut], [h2 - 70, .85], [h2, .4, quad], [h2 + 100, -.95, easeOut], [h2 + 450, -1.1]]), y: keyed(t, [[h1 + 40, .33], [h2 - 30, -.33]]) * U });
+    const blade = (g, im, t, alpha) => { const q = swing(t), w = U * 1.75; g.save(); g.translate(T.x - dir * U * .8, T.y + q.y); g.scale(dir, 1); g.rotate(q.a); g.globalAlpha = alpha; g.drawImage(im, -w * .12, -w * im.height / im.width / 2, w, w * im.height / im.width); g.restore(); };
     return (g, t, over) => {
-      if (!over) return;
+      if (!over) {
+        const im = artOf("humanum_darius_sword"), on = seg(t, h1 - 210, h1 - 130) * (1 - seg(t, h2 + 130, h2 + 420)); if (!im || on <= 0) return;
+        g.globalCompositeOperation = "lighter"; for (let i = 6; i > 0; i--) blade(g, im, t - i * 11, on * .28 * (1 - i / 7));
+        g.globalCompositeOperation = "source-over"; blade(g, im, t, on); return;
+      }
       g.globalCompositeOperation = "lighter"; g.lineCap = "round";
       for (const c of cuts) {
         const draw = easeOut(seg(t, c.at - 40, c.at + 30)); if (draw <= 0) continue;
         const life = seg(t, c.at + 250, c.at + 1500), a = 1 - easeIn(life); if (a <= 0) continue;
         const p0 = end(c, -.5), p1 = end(c, -.5 + draw);
         const wide = 1 - life * .7;
-        for (const [w, col, al] of [[U * .06 * wide, "rgba(255,190,70,1)", .35], [U * .022 * wide, "rgba(255,230,150,1)", .8], [U * .008, "rgba(255,255,255,1)", 1]]) {
-          g.globalAlpha = a * al; g.strokeStyle = col; g.lineWidth = w; glow(g, "#ffc850", 18); g.beginPath(); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); g.stroke();
+        for (const [w, col, al] of [[U * .035 * wide, "rgba(255,190,70,1)", .35], [U * .013 * wide, "rgba(255,230,150,1)", .8], [U * .005, "rgba(255,255,255,1)", 1]]) {
+          g.globalAlpha = a * al; g.fillStyle = col; glow(g, "#ffc850", 18); sliver(g, p0, p1, w);
         }
         // the cut flickers like a heat shimmer as it lingers
-        g.globalAlpha = a * .25 * (.5 + .5 * Math.sin(t / 30 + c.at)); g.strokeStyle = "#fff6d0"; g.lineWidth = U * .04 * wide; g.stroke();
+        g.globalAlpha = a * .25 * (.5 + .5 * Math.sin(t / 30 + c.at)); g.fillStyle = "#fff6d0"; sliver(g, p0, p1, U * .04 * wide);
         g.shadowBlur = 0;
       }
       for (const e of embers) {
@@ -1027,10 +1056,22 @@
     return (g, t, over) => {
       const fade = 1 - seg(t, H + 600, H + 1100); if (fade <= 0) return;
       if (!over) {
+        const im = artOf("elphin_oakheart_root");
         g.lineCap = "round"; g.lineJoin = "round"; g.globalAlpha = fade;
         // the earth cracks open behind the head
         for (const c of cracks) { if (grow(t) < c.f) continue; const x = lerp(x0, T.x, c.f); g.strokeStyle = "rgba(20,12,6,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x, gy + U * .03); g.lineTo(x + Math.cos(c.a) * c.len, gy + U * .03 + Math.sin(c.a) * c.len * .4); g.stroke(); }
-        for (const r of roots) {
+        if (im) { // v0.208 painted roots push out of the ground by him, tips first, writhing as they come
+          const span = Math.abs(T.x - x0) + U * .1, n = 36;
+          for (const [lag, size, oy, ph] of [[60, .8, -.07, 2], [30, .9, .06, 4], [0, 1, 0, 0]]) {
+            const w = span * 1.05 * size, h = Math.min(U * .5, w * im.height / im.width), head = span * grow(t, lag); if (head < 2) continue;
+            for (let i = 0; i < n; i++) {
+              const x = head - w + w * i / n; if (x + w / n < 0) continue;
+              const edge = Math.min(1, Math.max(0, x + w / n) / (U * .14)), dy = Math.sin(x / (U * .16) + ph + t / 130) * U * .018 * (1 - seg(t, H, H + 200));
+              g.globalAlpha = fade * edge; g.save(); g.translate(x0, gy + oy * U + dy); g.scale(dir, 1); g.drawImage(im, im.width * i / n, 0, im.width / n, im.height, x, -h / 2, w / n + .8, h); g.restore();
+            }
+          }
+          g.globalAlpha = fade;
+        } else for (const r of roots) {
           const xe = lerp(x0, T.x, grow(t, r.lag)); if (Math.abs(xe - x0) < 2) continue;
           g.strokeStyle = "#2e1d10"; g.lineWidth = r.w + 6; g.beginPath(); g.moveTo(x0, ry(r, x0));
           for (let x = x0; dir > 0 ? x <= xe : x >= xe; x += dir * 6) g.lineTo(x, ry(r, x));
@@ -1156,6 +1197,8 @@
     }
     return sprites[id];
   };
+  // The cut-out painting of a thing a Leader strikes with (sword, fist, arrow, root), or null: then it is drawn.
+  const artOf = (id) => (artMode() === "painted" && spriteOf(id)?.cv) || null;
   const artMode = () => { try { return new URLSearchParams(location.search).get("strikeart") || localStorage.getItem("cornStrikeArt") || "painted"; } catch { return "painted"; } };
   function playPainted(layer, id, S, T, U, dir, k, hits) {
     const P = PAINT[id], im = sprites[id].cv, H = P.at || hits[0][0];
@@ -1169,6 +1212,17 @@
     });
     function paint(g, t) {
       charge(g, t, S.x + dir * U * .2, S.y - U * .2, U, P.col, Math.max(0, H - 320), H - 120, 1.2);
+      if (P.kind === "cuts") { // v0.208: every hit is its own slash, from its own side, each bigger than the last; the last one hangs
+        hits.forEach(([ms, pw], i) => {
+          const end = i === hits.length - 1, p = seg(t, ms - 45, ms + 70), out = 1 - seg(t, ms + 90, ms + (end ? 900 : 330)); if (p <= 0 || out <= 0) return;
+          const q = easeOut(p), z = (.62 + .13 * i) * (.8 + .2 * q) * (1 + .1 * seg(t, ms, ms + 900)), across = lerp(-.55, 0, q) * U;
+          g.save(); g.translate(T.x + (end ? 0 : [-.1, .12, .02][i % 3]) * U, T.y + (end ? 0 : [.08, -.1, .1][i % 3]) * U); g.rotate(end ? 0 : [.5, -.75, 1.2][i % 3]); g.scale((i % 2 ? -1 : 1) * z, z);
+          g.beginPath(); g.rect(-w / 2, -h / 2, w * q, h); g.clip(); g.translate(across * .3, 0);
+          g.globalAlpha = out; g.drawImage(im, -w / 2, -h / 2, w, h); if (p < 1) { g.globalCompositeOperation = "lighter"; g.globalAlpha = .6 * out; g.drawImage(im, -w / 2, -h / 2, w, h); }
+          g.restore(); impact(g, t, ms, T.x, T.y, U, [P.col, "#ffffff", "#ffffff"], (end ? .8 : .55) * pw);
+        });
+        flash(g, t, hits[hits.length - 1][0], "#ffffff", .25); return;
+      }
       let x = T.x, y = T.y, sc = 1, a = 1, rot = 0, clipTop = 0, clipBottom = 1;
       if (P.kind === "travel") {
         const f = seg(t, H - 300, H);

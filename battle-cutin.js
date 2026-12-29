@@ -171,7 +171,7 @@
       #bciLayer .bci-hp i { position: absolute; inset: 0; width: var(--from); background: linear-gradient(90deg, #b8281c, #f05a3a); transition: width calc(var(--t1) * .9) ease-out; }
       #bciLayer .bci-hpn { position: absolute; right: 14px; bottom: 28px; z-index: 3; font: 700 14px/1 system-ui, sans-serif; color: #f6e6bd; text-shadow: 0 1px 3px #000; }
       #bciLayer .bci-hp b { display: none; font: 700 13px/1 system-ui, sans-serif; color: #f6e6bd; text-shadow: 0 1px 3px #000; }
-      #bciLayer .bci-num { position: absolute; z-index: 5; left: 50%; top: 38%; transform: translate(-50%,-50%); font: 900 64px/1 Georgia, serif; color: #ff5a3c;
+      #bciLayer .bci-num { position: absolute; z-index: 8; left: 50%; top: 38%; transform: translate(-50%,-50%); font: 900 64px/1 Georgia, serif; color: #ff5a3c;
         paint-order: stroke; -webkit-text-stroke: 6px rgba(20,6,2,.95); animation: bci-num calc(var(--t1) * 2.4) cubic-bezier(.2,.8,.3,1) both; white-space: nowrap; }
       #bciLayer .bci-num.zero { color: #d8d2c4; font-size: 44px; }
       #bciLayer .bci-num.ko { color: #ffd36a; font-size: 46px; letter-spacing: .08em; }

@@ -22,6 +22,13 @@ The Dwarves come alive (29 Dec). Looks and sound only: no card or rule changes.
   - Magda hurls cut stone, then a watchtower bursts up under the target.
   - Skidbladnir, who was a ship once, rams the target with the golden ghost of that longship.
 - **Five living Legendary cards**: Bring Down the Mountain, Every Hammer at Once, Iron Ancestor, The Hold Is Sealed and The One We Dug Around.
+- **Sharper strikes for the older Leaders**, with painted things to strike with instead of drawn shapes:
+  - Darius cuts down and back up through the target with his own greatsword.
+  - Karzul drives in a fist of molten rock, where there was a drawn fist badge.
+  - Nyx'a looses a real barbed arrow, and it stays in the wound.
+  - Oakheart's thorned roots writhe across the ground and burst up as a thicket.
+  - Zephyra's four cuts land one at a time, each from its own side.
+- **A new impact for every Leader**: a soft shockwave and torn streaks of light, instead of the thin rings that looked like a clock face. The damage number now shows in front of the strike.
 - "Watch the strike" now shows for the Dwarf Leaders in the deckbuilder. The strike and clip test pages include them.
 
 ## v0.207.0
