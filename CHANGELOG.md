@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.210.0
+
+Hatchlings that grow (29 Dec). In 56 bot games on the same seeds, Sehkara went from 43% with v0.209.0's Moult to 61% with this; a full test of all 15 Leaders on fresh games is under way.
+
+- **Hydra Hatchling**: if it is still alive at the start of your next turn, it gains **+1 Health**, once. The badge on the Unit shows it, and a Hydra grown out of it (Moult) keeps it, so the MOULT tag counts it too. One that arrives as your turn begins waits for the next.
+
 ## v0.209.0
 
 Ondine drags, and Moult bites harder (29 Dec). Bot games on the same seeds before and after: Ondine 29% to 43% (56 games), Thalassa 47% to 49% (48), Sehkara 38% to 43% (56).

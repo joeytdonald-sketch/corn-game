@@ -24,7 +24,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.209.0";
+  const VERSION = "0.210.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;

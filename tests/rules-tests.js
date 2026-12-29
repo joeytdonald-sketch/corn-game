@@ -3204,6 +3204,23 @@
     g.ok(/\+1 Attack/.test(W.CARD_DB[HATCH].text) && /\+1 Attack/.test(W.KEYWORD_DB.Moult.text), "the card and the glossary say it");
   });
 
+  test("v0.210 Hatchlings", "One that lives to your next turn gains +1 Health, once, and its Hydra keeps it", (g) => {
+    const s = ready([], 9), y = hatchling(C), base = W.CARD_DB[HATCH].health; g.eq(y.maxHealth, base, "as printed");
+    W.endTurn(); g.eq(y.maxHealth, base, "not on the enemy's turn"); W.endTurn(); g.eq([y.health, y.maxHealth].join(), [base + 1, base + 1].join(), "+1 on yours");
+    g.eq(W.CornBuffs.summary(y).health, 1, "the badge shows it"); W.endTurn(); W.endTurn(); g.eq(y.maxHealth, base + 1, "only once");
+    const card = W.CARD_DB.dune_twin_hydra; s.players.P1.hand = ["dune_twin_hydra"]; s.players.P1.manaCurrent = 9;
+    g.eq(W.CornMoult.preview(card, y).health, card.health + 1, "the tag"); W.playUnitCardAt(0, y.pos); g.eq(at205(C).cardId, "dune_twin_hydra", "grown"); g.eq(at205(C).maxHealth, card.health + 1, "and it keeps the Health");
+    W.endTurn(); W.endTurn(); g.eq(at205(C).maxHealth, card.health + 1, "a Hydra doesn't grow like this");
+  });
+  test("v0.210 Hatchlings", "A wounded one gains 1 too, the enemy's waits for its own turn, one born as the turn begins waits, and the text says so", (g) => {
+    const s = ready([], 9), y = hatchling(C, { health: 1 }), foe = hatchling(step(C, 3), { owner: "P2" }), base = W.CARD_DB[HATCH].health;
+    W.endTurn(); g.eq(foe.maxHealth, base + 1, "the enemy's grew on its turn"); g.eq(y.maxHealth, base, "yours not yet");
+    const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = lead.keywords; const before = new Set(s.units.map((u) => u.id));
+    W.endTurn(); g.eq([y.health, y.maxHealth].join(), [2, base + 1].join(), "1 Health of 2 is now 2 of 3"); lead.keywords = was;
+    g.ok(s.units.filter((u) => !before.has(u.id) && u.cardId === HATCH).every((u) => u.maxHealth === base), "none that came this turn has grown");
+    g.ok(/\+1 Health, once/.test(W.CARD_DB[HATCH].text) && /\+1 Health, once/.test(W.KEYWORD_DB.Moult.text), "the card and the glossary say it");
+  });
+
   // ---- v0.209.0: Ondine drags -------------------------------------------------------------------------
   const drags = (fn) => { scene(); const s = G("state"); s.activePlayer = "P1"; delete s.undertowFloodOn; const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = lead.keywords;
     lead.keywords = { ...W.LEADER_DB.nereid_ondine.keywords }; try { fn(s, lead); } finally { lead.keywords = was; } };

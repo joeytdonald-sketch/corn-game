@@ -6,19 +6,21 @@
 // left. If it came this turn, the Hydra is Arriving like any new Unit; if not, it can attack at once. Only wounds don't carry:
 // it enters at full Health. Nor does an attack the Hatchling has already made.
 // v0.209: growing also gives +1 Attack (38% to 43% in 56 test games; +1/+1 was too much: 68%).
+// v0.210: a Hatchling that lives to the start of its owner's next turn gains +1 Health, once, and the Hydra keeps it like any
+// other buff. So the reward is for keeping it alive, and the enemy can answer by killing it young.
 (function () {
   "use strict";
   const db = window.CARD_DB, HATCHLING = "dune_hydra_hatchling";
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
-  const VERSION = "0.209.0";
-  const tuning = { discount: 1, headCap: 3, growAttack: 1 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
-  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.`;
+  const VERSION = "0.210.0";
+  const tuning = { discount: 1, headCap: 3, growAttack: 1, growHealth: 1 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
+  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.${tuning.growHealth ? ` A Hatchling still alive at the start of your next turn gains +${tuning.growHealth} Health, once, and passes that on too.` : ""}`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Moult = TEXT;
   const base = db[HATCHLING];
   base.keywords = { ...base.keywords, Moult: 1 };
-  base.text = "Haste. Heads (1). Sandbound. Moult: you can play a Unit with Heads onto this for 1 less Mana. It gains +1 Attack, keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
+  base.text = "Haste. Heads (1). Sandbound. At the start of your next turn it gains +1 Health, once. Moult: you can play a Unit with Heads onto this for 1 less Mana. It gains +1 Attack, keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
   const headsText = window.KEYWORD_DB?.Heads;
   if (headsText?.text) headsText.text += " You can play a Unit with Heads onto one of your Hydra Hatchlings (Moult).";
 
@@ -119,6 +121,25 @@
     log(`Moult: ${unit.name} grows out of the Hydra Hatchling at (${pos.q},${pos.r}) with +${tuning.growAttack} Attack${kept.length ? ` and keeps ${kept.join(", ")}` : ""}. ${isNew(young) ? "The Hatchling came this turn, so it can attack from the next one." : "It can attack at once."}`);
     return result;
   };
+
+  // ---- a turn older ---------------------------------------------------------------------------------------
+  // Only those that were there before the turn began: one the Brood brings now waits for the next.
+  if (typeof startTurn === "function") {
+    const previousStart = startTurn;
+    startTurn = function (playerId) {
+      const young = tuning.growHealth && state ? state.units.filter((u) => u.alive && u.owner === playerId && u.cardId === HATCHLING && !u.grownV210).map((u) => u.id) : [];
+      const result = previousStart.apply(this, arguments);
+      let n = 0;
+      if (young.length) for (const u of state.units) {
+        if (!u.alive || u.grownV210 || u.cardId !== HATCHLING || !young.includes(u.id)) continue;
+        u.grownV210 = true; n++;
+        u.maxHealth += tuning.growHealth; u.health += tuning.growHealth;
+        window.CornBuffs?.note(u, "A turn older", { health: tuning.growHealth });
+      }
+      if (n) log(`${n === 1 ? "A Hydra Hatchling has" : `${n} Hydra Hatchlings have`} grown: +${tuning.growHealth} Health.`);
+      return result;
+    };
+  }
 
   // ---- telling the player -------------------------------------------------------------------------------
   // What would stand there: for the tag on the board and the message.

@@ -7,7 +7,7 @@
 //   Malgrith: flame creeps in, then explodes.     Sehkara: hydra heads reach out and bite.
 //   Karzul: fist slam, a crack to the target, magma geysers.
 //   Yusef: sand glyphs circle the target and collapse into a sun-disc flash.
-// v0.209.0, the Dwarves: Motsognir's great square hammer falls and molten iron bursts from the blow;
+// v0.208.0, the Dwarves: Motsognir's great square hammer falls and molten iron bursts from the blow;
 // Magda hurls cut stone and a watchtower bursts up under the target; Skidbladnir, who was a ship
 // once, rams it with the golden ghost of that longship.
 // "More impactful as befitting of the Leader": every move charges up, lands with a shockwave
@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.209.0";
+  const VERSION = "0.210.0";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
