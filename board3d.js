@@ -169,9 +169,11 @@
 
   function placeCanvas() {
     if (!enabled || !host || !svgEl) return;
-    const parent = host.parentElement;
+    // v0.207: measured from the box the browser places it in, which isn't always its parent: the page's
+    // layout can make that one "static" again, and the picture then sat above or below the board.
+    const parent = host.offsetParent || host.parentElement;
     const a = svgEl.getBoundingClientRect(), b = parent.getBoundingClientRect();
-    Object.assign(host.style, { left: `${a.left - b.left + parent.scrollLeft}px`, top: `${a.top - b.top + parent.scrollTop}px`, width: `${a.width}px`, height: `${a.height}px` });
+    Object.assign(host.style, { left: `${a.left - b.left - parent.clientLeft + parent.scrollLeft}px`, top: `${a.top - b.top - parent.clientTop + parent.scrollTop}px`, width: `${a.width}px`, height: `${a.height}px` });
     const w = Math.max(1, Math.round(a.width)), h = Math.max(1, Math.round(a.height));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
@@ -1995,7 +1997,7 @@
     const b = document.getElementById("b3dToggle"), svg = document.getElementById("boardSvg");
     if (!b || !svg) return;
     if (dockButtons()) { b.style.left = b.style.top = ""; const v0 = document.getElementById("b3dView"); if (v0) v0.style.left = v0.style.top = ""; return; }
-    const parent = b.parentElement;
+    const parent = b.offsetParent || b.parentElement; // v0.207: as in placeCanvas; its row is an empty box further down
     const a = svg.getBoundingClientRect(), p = parent.getBoundingClientRect();
     let bottom = a.bottom;
     const hand = document.querySelector(".board-hand-panel");

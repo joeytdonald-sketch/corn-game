@@ -2391,6 +2391,19 @@
     g.ok(/within 2 of one of your Units with Plate/.test(W.CornDwarves.outOfReach(W.CARD_DB[id])) && !W.CornDwarves.outOfReach(W.CARD_DB.dwarf_cave_in), "the hint talks about Plate, for this card only");
   });
 
+  test("Board", "Show ranges draws each of a Unit's ranges over the painted tiles, and nothing when it's off", (g) => {
+    const state = scene(), was = W.eval("boMode"), n = () => W.document.querySelectorAll("#boardSvg .bp-way.range").length;
+    try {
+      const u = unit("P1", C, { keywords: { Taunt: 1 } });
+      W.eval(`mode = "unit"; selectedCardIndex = null; selectedUnitId = ${JSON.stringify(u.id)}; boMode = "unit"`); W.render();
+      const near = W.cellsWithinRange(u.pos, 1).length;
+      g.eq(n(), near * 2, "attack and Taunt, a ring for each tile"); g.eq(W.document.querySelectorAll("#boardSvg .bp-way.range.first").length, near, "one inside the other");
+      W.eval("overlaySettings.tauntRange = false"); W.render(); g.eq(n(), near, "Taunt unticked"); W.eval("overlaySettings.tauntRange = true");
+      W.eval('boMode = "off"'); W.render(); g.eq(n(), 0, "off is a clean board");
+      g.ok(W.CornBoardOverlay.layers.every((l) => /^#[0-9a-f]{6}$/.test(l[2]) && /^preview-/.test(l[3])), "every range has a colour and a mark");
+    } finally { W.eval(`overlaySettings.tauntRange = true; boMode = "${was}"; mode = "unit"; selectedUnitId = null`); }
+  });
+
   test("Board", "A Spell's reach lights up while you aim it, even with Show ranges off, and goes out after", (g) => {
     const state = scene(), lit = () => W.document.querySelectorAll("#boardSvg .bp-way.reach").length, attack = () => W.document.querySelectorAll("#boardSvg .hex.preview-attack-range").length;
     const was = W.eval("boMode"); W.eval('boMode = "off"');

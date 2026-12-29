@@ -15,7 +15,8 @@ changes; the last number goes up for fixes only.
 ## Next version (not live yet)
 
 - **A Spell's reach always shows while you aim it** (the user's call): pick who casts it and every tile in reach glows violet, with a brighter edge on what you can hit. "Show ranges" can stay off. On the 3D board too, where the colour is stronger now.
-- The painted tiles had hidden this highlight on the flat board, even with "Show ranges" on.
+- **"Show ranges" works on the flat board again.** The painted tiles had been hiding "My Unit's ranges" there. Each range is drawn in its own colour, one inside the other where they overlap, and the menu shows which colour is which.
+- **3D view (beta):** the picture lines up with the board in medium-sized windows, where it sat too high or too low. The "3D view" button is back in the board's bottom-left corner, on phones too; it could cover a Mana Well.
 - **Every Hammer at Once:** with no Plate left on Motsognir he is no hammer himself, so an enemy next to him is only in reach of a Unit that has Plate. The panel and the hint for no target now say what counts.
 
 ## v0.206.0

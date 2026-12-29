@@ -22,14 +22,16 @@ const BO_MODE_HELP = {
   both: "Your Unit's ranges, with enemy danger faded underneath.",
   off: "A clean board. Only a Spell's reach shows, while you aim it."
 };
+// Setting, name, colour, and the class the board puts on its tiles. v0.207: the painted tiles hide those classes' own
+// outlines, so board-pieces.js draws each range over them in this colour (Spells in their own violet), and the menu shows it.
 const BO_LAYERS = [
-  ["attackRange", "Attack"],
-  ["tauntRange", "Taunt"],
-  ["shieldArc", "Shield"],
-  ["reactiveRange", "Reactive"],
-  ["spellRange", "Spell"],
-  ["auraRange", "Aura"],
-  ["absorbRange", "Absorb"]
+  ["attackRange", "Attack", "#ffe27a", "preview-attack-range"],
+  ["tauntRange", "Taunt", "#ff7c7c", "preview-taunt-range"],
+  ["shieldArc", "Shield", "#8fb8ff", "preview-shield-arc"],
+  ["reactiveRange", "Reactive", "#7edeff", "preview-reactive-range"],
+  ["spellRange", "Spell", "#c89bff", "preview-spell-range"],
+  ["auraRange", "Aura", "#7cf28c", "preview-aura-range"],
+  ["absorbRange", "Absorb", "#2fd6c3", "preview-absorb-fuel"]
 ];
 const BO_STORAGE_KEY = "cornBoardOverlayMode";
 
@@ -216,7 +218,7 @@ function boEnsureLayersMenu() {
     </div>
     <label class="bo-from" hidden title="Show danger from one opponent">Danger from <select id="boardOverlayFrom"></select></label>
     <div class="bo-layers-title">Your Unit's ranges</div>
-    <div class="bo-layer-grid">${BO_LAYERS.map(([key, label]) => `<label><input type="checkbox" data-bo-layer="${key}"> ${label}</label>`).join("")}</div>
+    <div class="bo-layer-grid">${BO_LAYERS.map(([key, label, color]) => `<label><input type="checkbox" data-bo-layer="${key}"><i class="bo-swatch" style="background:${color}"></i>${label}</label>`).join("")}</div>
     <div class="bo-menu-foot">Press <span class="bo-key">T</span> to switch between them.</div>`;
   document.body.appendChild(layers);
   layers.querySelectorAll("[data-bo-mode]").forEach(input => input.addEventListener("change", () => { if (input.checked) boSetMode(input.dataset.boMode); }));
@@ -419,6 +421,7 @@ function boInstallStyles() {
     .bo-layers .bo-from[hidden] { display: none; }
     .bo-menu-foot { font-size: 11px; opacity: 0.7; }
     .bo-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+    .bo-layer-grid .bo-swatch { margin: 0 1px 0 0; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6); }
     .bo-swatch-heat { background: linear-gradient(90deg, rgba(255, 40, 40, 0.30), rgba(255, 40, 40, 0.70)); }
     .bo-swatch-unit { background: rgba(120, 190, 255, 0.6); }
     .bo-heat { pointer-events: none; stroke: none; }
@@ -438,6 +441,7 @@ boInstallStyles();
 if (window.state?.players && typeof render === "function") render();
 
 window.CornBoardOverlay = {
+  layers: BO_LAYERS,
   version: "0.114.0",
   mode: () => boMode,
   effectiveMode: boEffectiveMode,

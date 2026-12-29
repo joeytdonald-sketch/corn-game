@@ -161,6 +161,8 @@
       #boardSvg .bp-way { fill: none; pointer-events: none; stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; }
       #boardSvg .bp-way.play { stroke: #27c7ff; fill: rgba(39, 199, 255, .16); }
       #boardSvg .bp-way.under { stroke: #7a4a08; stroke-dasharray: 7 4; fill: rgba(255, 214, 120, .22); }
+      #boardSvg .bp-way.range { stroke: var(--c); stroke-width: 2.4; fill: none; }
+      #boardSvg .bp-way.range.first { stroke-width: 3.2; fill: var(--c); fill-opacity: .2; }
       #boardSvg .bp-way.reach { stroke: rgba(222, 184, 255, .85); stroke-width: 1.8; fill: rgba(160, 84, 255, .3); }
       #boardSvg .bp-way.reach.target { stroke: #f7e4ff; stroke-width: 4.5; fill: rgba(190, 90, 255, .42); }
       #boardSvg .bp-way.moult { stroke: #b6f04a; stroke-width: 5; }
@@ -331,14 +333,25 @@
       const points = String(hex.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number).map((n, i) => (i % 2 ? c.y + (n - c.y) * size : c.x + (n - c.x) * size).toFixed(1));
       const p = el("polygon", { class: `bp-way ${cls}`, points: points.join(" ") }, under?.parentNode || hex.parentNode);
       if (under) under.before(p);
+      return p;
     };
+    // v0.207: "My Unit's ranges". A tile in several ranges gets one ring inside the other.
+    const token = svg.querySelector("#tlLayer") || svg.querySelector("g.unit-token"), rings = new Map(); // under the AP numbers
+    for (const [, , color, mark] of window.CornBoardOverlay?.layers || []) {
+      if (mark === "preview-spell-range") continue; // below, with its targets
+      for (const hex of svg.querySelectorAll(`polygon.hex.${mark}`)) {
+        const n = rings.get(hex) || 0;
+        rings.set(hex, n + 1);
+        ring(hex, n ? "range" : "range first", 0.93 - 0.1 * n, token).style.setProperty("--c", color);
+      }
+    }
     // v0.207: a Spell's reach, drawn over the painted tiles (which hide the board's own marks) and under the Units.
     const lit = svg.querySelectorAll("polygon.hex.preview-spell-range");
     if (lit.length) {
-      const units = svg.querySelector("g.unit-token"), at = new Set();
+      const at = new Set();
       for (const u of legalCache.cardTargets || []) if (u?.pos) at.add(`${u.pos.q},${u.pos.r}`);
       for (const h of legalCache.spellTileTargets || []) at.add(`${h.q},${h.r}`);
-      for (const hex of lit) ring(hex, at.has(`${hex.dataset.q},${hex.dataset.r}`) ? "reach target" : "reach", 0.93, units);
+      for (const hex of lit) ring(hex, at.has(`${hex.dataset.q},${hex.dataset.r}`) ? "reach target" : "reach", 0.93, token);
     }
     for (const pos of Array.isArray(legalCache?.spawns) ? legalCache.spawns : []) {
       if (typeof isPlayerZone !== "function" || isPlayerZone(pos, state.activePlayer)) continue;
