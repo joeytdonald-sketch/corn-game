@@ -72,12 +72,12 @@
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
   // Poses repainted after release get a query so the Cloudflare art cache (7 days) serves the new one.
-  const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
+  const REDONE = { elphin_nyxa_attack: "210", elphin_nyxa_windup: "210", humanum_darius_attack: "210", humanum_darius_windup: "210", elphin_oakheart_cast: "183" };
   const poseOf = (u, kind) => { const id = leaderIdOf(u); if (!POSED.has(id)) return ""; const v = REDONE[`${id}_${kind}`]; return `assets/art/leaders/poses/${id}_${kind}.webp${v ? `?v=${v}` : ""}`; };
   // v0.183 test: a wind-up frame (weapon drawn back) shown for a beat before the attack pose, so the
   // strike reads as a movement. Darius only for now; other Leaders strike straight away.
   const WINDUP = POSED; // v0.184: all 12 Leaders have a wind-up frame
-  const windupOf = (u) => { const id = leaderIdOf(u); return WINDUP.has(id) ? `assets/art/leaders/poses/${id}_windup.webp` : ""; };
+  const windupOf = (u) => (WINDUP.has(leaderIdOf(u)) ? poseOf(u, "windup") : "");
   const preload = (u) => {
     for (const src of [windupOf(u), poseOf(u, "attack"), poseOf(u, "cast")]) if (src) new Image().src = src;
     for (const k of ["attack", "cast"]) { const c = window.CornLeaderVideo?.src?.(leaderIdOf(u), k); if (c) fetch(c).catch(() => {}); }
@@ -116,19 +116,23 @@
   function strikePose(panel, u, kind) {
     const src = kind === "windup" ? windupOf(u) : poseOf(u, kind), img = panel?.querySelector(".bci-pose");
     if (!src || !img) return;
-    img.src = src;
-    panel.classList.add("posed");
     // v0.188.4 test (leader-video.js): the pose comes alive with its Midjourney Animate clip.
     const clip = kind === "windup" ? "" : window.CornLeaderVideo?.src?.(leaderIdOf(u), kind);
+    // v0.210: Nyx'a's clip starts at full draw, so her drawn bow stays up until it plays; the picture
+    // of the loosed arrow is for when it can't.
+    const held = clip && kind === "attack" && leaderIdOf(u) === "elphin_nyxa";
+    img.src = held ? windupOf(u) : src;
+    panel.classList.add("posed");
     panel.querySelector(".bci-pose-v")?.remove();
     if (clip) {
       const v = document.createElement("video");
       v.className = "bci-pose-v"; v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = clip;
       v.playbackRate = Math.min(2, 1.25 * speed());
       v.addEventListener("playing", () => v.classList.add("live"), { once: true });
-      v.addEventListener("error", () => v.remove(), { once: true });
+      const drop = () => { v.remove(); if (held) img.src = src; };
+      v.addEventListener("error", drop, { once: true });
       img.after(v);
-      v.play?.().catch(() => v.remove());
+      v.play?.().catch(drop);
     }
   }
 

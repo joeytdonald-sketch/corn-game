@@ -810,3 +810,10 @@ fx_humanum_darius_sword,1dbdb1ba-863f-4488-b7dc-2bc87be43c9b,0,v0.208 strike pai
 fx_elphin_oakheart,e0c9aed0-e9b8-4e0d-a578-78fab0ad22fd,3,v0.208 strike painting (cut out)
 fx_elphin_nyxa_arrow,c73290be-6f2c-4cca-a961-5a5881d0c24f,2,v0.208 strike painting (cut out)
 fx_elphin_oakheart_root,c4935f0b-c623-4f7e-9d8c-062ec8c5f1bf,1,v0.208 strike painting (cut out)
+humanum_darius_windup,07420d6c-0d7e-4a2b-8903-5ab8234ca942,1,v0.210 repaint: sword lifted in front of him with both hands and the cape behind (user: how he lifts his sword doesn't make sense)
+humanum_darius_attack,c55cb2e6-6c4d-4982-9bbc-8c762fdf3a60,3,v0.210 repaint: faces the enemy with the blade out in front
+humanum_darius_attack_video,8a29a255-cf67-4309-9f06-ab129b87f904,1,v0.210 (Animate low) one cut down to the right; retimed so the blade lands with the damage
+humanum_darius_portrait_video,f32f9cc7-2980-4704-b6da-d0d1a27eb572,3,v0.210 redo (Animate low; Loop): the sword stays planted under his hand (the old loop swung it up through the cape)
+humanum_darius_cast_video,f53d7b96-456c-4ada-a37c-67cbf26455ed,0,v0.210 recut: ends before his hand covers his face
+elphin_nyxa_windup,5a467f34-9286-4c14-920c-066aa14fcca6,2,v0.210 repaint: full draw with her string hand beside her chin and the arrow level (user: pulls the bow like from behind her back)
+elphin_nyxa_attack_video,4137242f-1316-4a4e-89e4-4849a23855d3,1,v0.210 (Animate low) she looses and her hand opens beside her shoulder; retimed; the strike still is a frame of it

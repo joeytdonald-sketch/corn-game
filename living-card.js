@@ -13,7 +13,7 @@
   };
   const POSED = new Set(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]);
-  const REDONE = { elphin_nyxa_attack: "184", elphin_oakheart_cast: "183" };
+  const REDONE = { elphin_nyxa_attack: "210", elphin_nyxa_windup: "210", humanum_darius_attack: "210", humanum_darius_windup: "210", elphin_oakheart_cast: "183" };
   const pose = (id, k) => `${A}leaders/poses/${id}_${k}.webp${REDONE[`${id}_${k}`] ? `?v=${REDONE[`${id}_${k}`]}` : ""}`;
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
 
@@ -211,7 +211,9 @@
     // v0.188.4 test (leader-video.js): a stage with an Animate clip plays it over its still.
     const clip = (k) => window.CornLeaderVideo?.src?.(id, k === "base" ? "portrait" : k) || "";
     const vid = (k) => (clip(k) ? `<video data-k="${k}" muted playsinline preload="auto"${k === "base" ? " loop" : ""} src="${esc(clip(k))}"></video>` : "");
-    const art = `<div class="layers">${stages.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${esc(k === "base" ? base : pose(id, k))}" alt="">${vid(k)}`).join("")}<div class="vig"></div></div>
+    // v0.210: Nyx'a's strike clip starts at full draw, so her drawn bow is the still under it.
+    const still = (k) => (k === "base" ? base : pose(id, k === "attack" && id === "elphin_nyxa" && clip(k) ? "windup" : k));
+    const art = `<div class="layers">${stages.map(([k], i) => `<img data-k="${k}" class="${i ? "" : "on"}" src="${esc(still(k))}" alt="">${vid(k)}`).join("")}<div class="vig"></div></div>
       ${stages.length > 1 ? `<div class="pips" data-lc-leader="${esc(id)}">${stages.map(([k], i) => `<i class="${i ? "" : "on"}" title="${esc(POSE_NAME[k] || k)}: click to hold this pose (click again to let it cycle)"></i>`).join("")}</div>` : ""}`;
     return card({ rarity: "legendary", name: ld.name || id, kind: `${ld.faction || ""} Leader`, art, faction: ld.faction });
   }

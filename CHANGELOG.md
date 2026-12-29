@@ -17,6 +17,8 @@ changes; the last number goes up for fixes only.
 Hatchlings that grow (29 Dec). In 56 bot games on the same seeds, Sehkara went from 43% with v0.209.0's Moult to 61% with this; a full test of all 15 Leaders on fresh games is under way.
 
 - **Hydra Hatchling**: if it is still alive at the start of your next turn, it gains **+1 Health**, once. The badge on the Unit shows it, and a Hydra grown out of it (Moult) keeps it, so the MOULT tag counts it too. One that arrives as your turn begins waits for the next.
+- **Darius's strike**: new wind-up, strike and clip. He lifts the sword in front of him with both hands, cape clear behind him, and cuts down into his enemy as the damage lands (he used to swing it up from behind his own head, through the cape). On his Leader card the sword now stays planted under his hand, and his spell clip ends before his hand covers his face.
+- **Nyx'a's shot**: new wind-up, strike and clip. She draws the string to her chin with the arrow level, then looses (her string hand used to sit behind her shoulder). The extra bow of light and the big arrow that slid back past her head are gone: the arrow leaves from the bow she holds, and is a little smaller where it sticks.
 
 ## v0.209.0
 

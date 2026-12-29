@@ -350,7 +350,7 @@
     // portrait, then the poison takes hold: green veins creep out from the wound, the painted poison
     // blooms from it, bubbles boil up and venom drips off the shaft, with a second sting as it bites.
     elphin_nyxa: { hits: [[330, 1.6], [760, .9, "poison"], [1120, .55, "poison"]], play(layer, S, T, U, dir, k) {
-      const from = { x: S.x + dir * U * .32, y: S.y - U * .12 };
+      const from = { x: S.x + dir * U * .3, y: S.y - U * .07 }; // her bow hand in the painting
       const hitP = { x: T.x - dir * U * .06, y: T.y - U * .08 };
       const ang = Math.atan2(hitP.y - from.y, hitP.x - from.x), ca = Math.cos(ang), sa = Math.sin(ang);
       const L = U * .62, sink = U * .07; // shaft length, how deep the head goes in
@@ -379,31 +379,22 @@
         g.restore(); g.globalAlpha = 1; g.shadowBlur = 0;
       };
       run(layer, 2150, k, (g, t) => {
-        // the draw: a bow of light bends at her side, the string pulls back, then snaps forward
-        const pull = easeOut(seg(t, 0, 190)), snap = seg(t, 190, 260), bowA = 1 - seg(t, 260, 520);
-        if (bowA > 0) {
-          g.save(); g.translate(from.x, from.y); g.rotate(ang);
-          g.globalCompositeOperation = "lighter"; glow(g, "#b86bff", 20); g.globalAlpha = bowA;
-          g.strokeStyle = "#d29bff"; g.lineWidth = 6; g.beginPath(); g.arc(-U * .02, 0, U * .2, -1.15, 1.15); g.stroke();
-          const sx = Math.cos(1.15) * U * .2 - U * .02, sy = Math.sin(1.15) * U * .2, back = -U * .16 * pull * (1 - snap) + U * .05 * snap * (1 - snap) * 4;
-          g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.beginPath(); g.moveTo(sx, -sy); g.lineTo(back, 0); g.lineTo(sx, sy); g.stroke();
-          g.restore(); g.globalCompositeOperation = "source-over"; g.shadowBlur = 0; g.globalAlpha = 1;
-          if (t < 200) arrow(g, from.x + ca * (U * .06 - U * .16 * pull), from.y + sa * (U * .06 - U * .16 * pull), ang, seg(t, 20, 90), .85);
-        }
-        charge(g, t, from.x, from.y, U, "rgba(184,107,255,A)", 0, 200, 1.1);
+        // v0.210: her painting draws and looses the bow itself, so nothing is drawn over it until the
+        // arrow leaves her hand (the bow of light and the arrow sliding back past her head are gone).
+        charge(g, t, from.x, from.y, U, "rgba(184,107,255,A)", 0, 200, .7);
         flash(g, t, 200, "#e6d3ff", .18, 80);
         // the flight: fast and heavy, with afterimages and a torn trail
         const fly = seg(t, 200, 330);
         const tip = (f) => ({ x: lerp(from.x, hitP.x + ca * sink, f), y: lerp(from.y, hitP.y + sa * sink, f) });
         if (fly > 0 && fly < 1) {
-          const p = tip(easeIn(fly) * .3 + fly * .7);
+          const p = tip(easeIn(fly) * .3 + fly * .7), size = lerp(.5, .8, fly); // as long as the one on her bow, then nearer to us
           g.globalCompositeOperation = "lighter"; g.lineCap = "round";
           g.strokeStyle = "rgba(170,90,255,.5)"; g.lineWidth = 26; g.beginPath(); g.moveTo(from.x, from.y); g.lineTo(p.x, p.y); g.stroke();
           g.strokeStyle = "rgba(125,255,106,.45)"; g.lineWidth = 9; g.stroke();
           g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 3; g.stroke();
           g.globalCompositeOperation = "source-over";
-          for (const i of ghosts) { const q = tip(Math.max(0, easeIn(fly) * .3 + fly * .7 - (i + 1) * .07)); arrow(g, q.x, q.y, ang, .18 * (4 - i) / 4); }
-          arrow(g, p.x, p.y, ang, 1);
+          for (const i of ghosts) { const q = tip(Math.max(0, easeIn(fly) * .3 + fly * .7 - (i + 1) * .07)); arrow(g, q.x, q.y, ang, .18 * (4 - i) / 4, size); }
+          arrow(g, p.x, p.y, ang, 1, size);
         }
         // the painted poison blooms out of the wound (the drawn cloud if the painting has not loaded)
         if (bloom && t > 700) {
@@ -436,7 +427,7 @@
           }
           g.shadowBlur = 0; g.globalCompositeOperation = "source-over";
           if (fade > 0) {
-            arrow(g, x, y, ang + quiver, fade);
+            arrow(g, x, y, ang + quiver, fade, .8);
             // the head is inside: cover it with the wound so the arrow reads as sunk in
             radial(g, hitP.x + ca * sink * .6, hitP.y + sa * sink * .6, U * .05, [[0, `rgba(30,5,45,${.9 * fade})`], [1, "rgba(30,5,45,0)"]]);
           }
