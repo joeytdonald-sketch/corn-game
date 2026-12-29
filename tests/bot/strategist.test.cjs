@@ -1,5 +1,7 @@
 // Position tests for the Strategist bot. No browser needed.
-//   node --test --test-force-exit tests/bot/strategist.test.cjs
+//   node --test-force-exit --test-reporter=tap tests/bot/strategist.test.cjs > results.txt
+// Not with --test: that runs the file in a child process, and the forced exit can cut off its last results and still report a
+// pass (34 of 58 on 29 Dec 2026). The count at the end must be all of them: 58 since v0.207.0.
 "use strict";
 const test = require("node:test"), assert = require("node:assert");
 const { game } = require("./scene.cjs");

@@ -44,7 +44,7 @@
   // legalCache lists a click can come from. The others (attackRange, spellRange…) only draw rings.
   const CLICK_KEYS = ["moves", "attacks", "spawns", "cardTargets", "cardSources", "spellTileTargets", "absorbTargets"];
   const MAX_CLICKS = 4;
-  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear/i;
+  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|dragged/i;
 
   const api = window.CornPlanner = {
     LEVELS, PERSONALITIES,

@@ -101,7 +101,7 @@
   // What lines of different plans are compared by: no plan's own taste. After your reply it is my move, so less of my army is in danger.
   const JUDGE = { aggr: 1, guard: 1, exposure: 1, wells: 1, myLeader: 1 };
   const JUDGE_AFTER = { ...JUDGE, exposure: 0.5 };
-  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|fused/i;
+  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|fused|dragged/i;
 
   // ---- copies of the match ---------------------------------------------------------------------
 
@@ -294,7 +294,7 @@
   function worth(u) {
     let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
-    for (const s in u.statuses || {}) if (s !== "Slumber") v += BAD_STATUS.test(s) ? -1.8 : 0.8;
+    for (const s in u.statuses || {}) if (s !== "Slumber" && s !== "Dragged") v += BAD_STATUS.test(s) ? -1.8 : 0.8;
     // v0.196: a wall or an Armoury, which can't move or strike, is worth less than a body that can. (Counting the Attack a
     // Dwarf has from its Plate for half was tried too: same wins, more stand-offs.)
     if (!u.move && !u.attack && u.keywords?.DwarvenConstruct) v -= (u.health || 0) * 0.8;
@@ -334,6 +334,7 @@
   // A friend with Tailwind next to it: 1 more.
   function paceOf(u, i, winds) {
     let n = Math.max(0, u.move || 0);
+    if (u.statuses?.Dragged && n > 1) n -= 1; // v0.209: Ondine dragged it
     if (!tuning.sight || i < 0) return n;
     if (winds && winds.length && winds.some((w) => w !== u && w.owner === u.owner && B.gap[cellOf(w.pos) * B.n + i] === 1)) n += 1;
     if (n > 1 && hasKeyword(u, "Sandbound") && !hasKeyword(u, "Watered") && isMainBoard(B.cells[i]) && terrainAt(B.cells[i]) !== Terrain.SAND) n -= 1;

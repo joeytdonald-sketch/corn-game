@@ -5,19 +5,20 @@
 // fairness"): Attack, Health, Heads it grew, Artifacts and what they gave, Poison, Stun, Root, Fused, lost Attack, the AP it has
 // left. If it came this turn, the Hydra is Arriving like any new Unit; if not, it can attack at once. Only wounds don't carry:
 // it enters at full Health. Nor does an attack the Hatchling has already made.
+// v0.209: growing also gives +1 Attack (38% to 43% in 56 test games; +1/+1 was too much: 68%).
 (function () {
   "use strict";
   const db = window.CARD_DB, HATCHLING = "dune_hydra_hatchling";
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
-  const VERSION = "0.208.0";
-  const tuning = { discount: 1, headCap: 3 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
-  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.`;
+  const VERSION = "0.209.0";
+  const tuning = { discount: 1, headCap: 3, growAttack: 1 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
+  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Moult = TEXT;
   const base = db[HATCHLING];
   base.keywords = { ...base.keywords, Moult: 1 };
-  base.text = "Haste. Heads (1). Sandbound. Moult: you can play a Unit with Heads onto this for 1 less Mana. It keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
+  base.text = "Haste. Heads (1). Sandbound. Moult: you can play a Unit with Heads onto this for 1 less Mana. It gains +1 Attack, keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
   const headsText = window.KEYWORD_DB?.Heads;
   if (headsText?.text) headsText.text += " You can play a Unit with Heads onto one of your Hydra Hatchlings (Moult).";
 
@@ -72,7 +73,7 @@
   }
   function grow(young, unit) {
     const g = legacy(young);
-    unit.attack = Math.max(0, unit.attack + g.attack); unit.maxHealth = Math.max(1, unit.maxHealth + g.health); unit.health = unit.maxHealth;
+    unit.attack = Math.max(0, unit.attack + g.attack + tuning.growAttack); unit.maxHealth = Math.max(1, unit.maxHealth + g.health); unit.health = unit.maxHealth;
     unit.move = Math.max(0, unit.move + g.move); unit.range += g.range;
     unit.statuses = { ...(unit.statuses || {}), ...JSON.parse(JSON.stringify(young.statuses || {})) };
     unit.keywords = { ...unit.keywords };
@@ -83,6 +84,7 @@
     for (const k of ["surgeV194", "frenzyV161", "frenzyExtraV161"]) if (young[k]) unit[k] = (unit[k] || 0) + young[k];
     for (const k of ["mirageVeilV160", "mirageFromV199"]) if (young[k]) unit[k] = young[k];
     for (const b of young.buffs || []) window.CornBuffs?.note(unit, b.from, b);
+    if (tuning.growAttack) window.CornBuffs?.note(unit, "Moult", { attack: tuning.growAttack });
     unit.remainingAP = Math.max(0, Number(young.remainingAP) || 0);
     unit.facing = young.facing;
     if (!isNew(young)) delete unit.arrivedV015812; // it was already here: it can attack
@@ -114,7 +116,7 @@
     for (const list of [state.log, state.fullLog]) for (let i = (list || []).length - 1; i >= 0; i--) {
       if (typeof list[i] === "string" && list[i].startsWith(`${owner} plays ${card.name} at`)) { list[i] = list[i].replace(`for ${card.cost} Mana`, `for ${cost} Mana`); break; }
     }
-    log(`Moult: ${unit.name} grows out of the Hydra Hatchling at (${pos.q},${pos.r})${kept.length ? ` and keeps ${kept.join(", ")}` : ""}. ${isNew(young) ? "The Hatchling came this turn, so it can attack from the next one." : "It can attack at once."}`);
+    log(`Moult: ${unit.name} grows out of the Hydra Hatchling at (${pos.q},${pos.r}) with +${tuning.growAttack} Attack${kept.length ? ` and keeps ${kept.join(", ")}` : ""}. ${isNew(young) ? "The Hatchling came this turn, so it can attack from the next one." : "It can attack at once."}`);
     return result;
   };
 
@@ -122,7 +124,7 @@
   // What would stand there: for the tag on the board and the message.
   function preview(card, young) {
     const g = legacy(young);
-    return { waits: isNew(young), attack: Math.max(0, card.attack + g.attack), health: Math.max(1, card.health + g.health), heads: Math.min(Math.max(tuning.headCap, card.keywords.Heads), card.keywords.Heads + g.heads), ap: Math.max(0, Number(young.remainingAP) || 0), cost: costOf(card) };
+    return { waits: isNew(young), attack: Math.max(0, card.attack + g.attack + tuning.growAttack), health: Math.max(1, card.health + g.health), heads: Math.min(Math.max(tuning.headCap, card.keywords.Heads), card.keywords.Heads + g.heads), ap: Math.max(0, Number(young.remainingAP) || 0), cost: costOf(card) };
   }
   if (typeof selectCard === "function") {
     const previousSelect = selectCard;
@@ -130,7 +132,7 @@
       const result = previousSelect.apply(this, arguments);
       try {
         const card = db[state.players[state.activePlayer]?.hand?.[selectedCardIndex]];
-        if (mode === "card" && fits(card, state.activePlayer)) setMessage(`${card.name} selected. Click a Hydra Hatchling marked MOULT to grow it there for ${costOf(card)} Mana: it keeps its buffs and debuffs and can attack at once${hosts(state.activePlayer).some(isNew) ? " (WAITS: that one came this turn, so the Hydra attacks from your next turn)" : ""}${mana(state.activePlayer) >= card.cost ? ", or a highlighted tile" : ""}.`);
+        if (mode === "card" && fits(card, state.activePlayer)) setMessage(`${card.name} selected. Click a Hydra Hatchling marked MOULT to grow it there for ${costOf(card)} Mana: it gains +${tuning.growAttack} Attack, keeps its buffs and debuffs and can attack at once${hosts(state.activePlayer).some(isNew) ? " (WAITS: that one came this turn, so the Hydra attacks from your next turn)" : ""}${mana(state.activePlayer) >= card.cost ? ", or a highlighted tile" : ""}.`);
       } catch { /* only a message */ }
       return result;
     };

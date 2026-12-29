@@ -3172,13 +3172,13 @@
     const y = hatchling(C, { health: 1, remainingAP: 1 }); y.attack += 2; y.maxHealth += 3; y.keywords = { ...y.keywords, Heads: 2 }; W.CornBuffs.note(y, "a friend", { attack: 2, health: 3 });
     y.artifacts = ["Rune Axe"]; y.artifactCardIds = ["dwarf_rune_axe"]; y.statuses = { Poison: { name: "Poison", value: 2, duration: 2 } };
     const card = W.CARD_DB.dune_egg_laden_hydra; W.playUnitCardAt(0, C); const h = at205(C);
-    g.eq(h.attack, card.attack + 2, "Attack"); g.eq(h.maxHealth, card.health + 3, "Health"); g.eq(h.health, h.maxHealth, "unhurt"); g.eq(h.keywords.Heads, card.keywords.Heads + 1, "its own Heads and the one the Hatchling grew");
-    g.eq(h.artifacts.join(), "Rune Axe", "Artifact"); g.eq(h.remainingAP, 1, "1 AP left"); g.eq(W.CornBuffs.summary(h).attack, 2, "the badge still names the buff");
+    g.eq(h.attack, card.attack + 3, "Attack: the Hatchling's 2 and 1 for growing"); g.eq(h.maxHealth, card.health + 3, "Health"); g.eq(h.health, h.maxHealth, "unhurt"); g.eq(h.keywords.Heads, card.keywords.Heads + 1, "its own Heads and the one the Hatchling grew");
+    g.eq(h.artifacts.join(), "Rune Axe", "Artifact"); g.eq(h.remainingAP, 1, "1 AP left"); g.eq(W.CornBuffs.summary(h).attack, 3, "the badge names the friend and Moult");
   });
   test("v0.205 Moult", "Debuffs come along: Poison, Stun, Fused and lost Attack", (g) => {
     ready(["dune_twin_hydra"], 9); const y = hatchling(C); y.attack -= 1; W.applyStatus(y, "Poison", 2, 3); W.applyStatus(y, "Stun", 0, 1); y.statuses.Fused = { name: "Fused", value: 0, duration: null, byV192: "P2", endsV192: 2 };
     const card = W.CARD_DB.dune_twin_hydra; W.playUnitCardAt(0, C); const h = at205(C);
-    g.eq([h.statuses.Poison?.value, h.statuses.Poison?.duration, !!h.statuses.Stun, h.statuses.Fused?.endsV192].join(), "2,3,true,2", "all three, as they were"); g.eq(h.attack, card.attack - 1, "1 less Attack");
+    g.eq([h.statuses.Poison?.value, h.statuses.Poison?.duration, !!h.statuses.Stun, h.statuses.Fused?.endsV192].join(), "2,3,true,2", "all three, as they were"); g.eq(h.attack, card.attack, "1 less Attack from the debuff, 1 more for growing");
     g.ok(h.statuses.Poison !== y.statuses.Poison, "its own copy"); g.ok(!W.legalAttacks(h).length, "Stunned: no attack");
   });
   test("v0.205 Moult", "Onto a Hatchling that came this turn the Hydra is Arriving too, and can attack next turn", (g) => {
@@ -3195,6 +3195,42 @@
   test("v0.205 Moult", "On an empty tile a Hydra still costs its full Mana and waits a turn", (g) => {
     const s = ready(["dune_twin_hydra"], 9); hatchling(C); const home = W.allCells().find((h) => W.isPlayerZone(h, "P1") && !W.unitAt(h));
     W.playUnitCardAt(0, home); g.eq(s.players.P1.manaCurrent, 6, "3 Mana"); g.ok(at205(home).arrivedV015812, "played this turn"); g.eq(at205(C).cardId, HATCH, "the Hatchling is untouched");
+  });
+
+  test("v0.209 Moult", "Growing gives +1 Attack, and the MOULT tag says so before you play it; from an empty tile there is none", (g) => {
+    const s = ready(["dune_twin_hydra", "dune_twin_hydra"], 9), y = hatchling(C), card = W.CARD_DB.dune_twin_hydra;
+    g.eq(W.CornMoult.preview(card, y).attack, card.attack + 1, "the tag"); W.playUnitCardAt(0, C); g.eq(at205(C).attack, card.attack + 1, "the Hydra"); g.eq(at205(C).maxHealth, card.health, "no more Health");
+    const home = W.allCells().find((h) => W.isPlayerZone(h, "P1") && !W.unitAt(h)); W.playUnitCardAt(0, home); g.eq(at205(home).attack, card.attack, "from the hand it is as printed");
+    g.ok(/\+1 Attack/.test(W.CARD_DB[HATCH].text) && /\+1 Attack/.test(W.KEYWORD_DB.Moult.text), "the card and the glossary say it");
+  });
+
+  // ---- v0.209.0: Ondine drags -------------------------------------------------------------------------
+  const drags = (fn) => { scene(); const s = G("state"); s.activePlayer = "P1"; delete s.undertowFloodOn; const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = lead.keywords;
+    lead.keywords = { ...W.LEADER_DB.nereid_ondine.keywords }; try { fn(s, lead); } finally { lead.keywords = was; } };
+  test("v0.209 Ondine", "Undertow: a push deals 2 damage and the Unit has 1 less AP on its next turn, once", (g) => drags((s) => {
+    const a = unit("P1", C), foe = unit("P2", step(C, 0), { health: 9, move: 3 });
+    W.moveTargetByForce(foe, a, 1, "push"); g.eq(foe.health, 7, "2 damage"); g.ok(foe.statuses.Dragged, "Dragged");
+    W.moveTargetByForce(foe, a, 1, "pull"); g.eq(foe.health, 5, "2 more"); g.eq(foe.statuses.Dragged.value, 1, "but still 1 AP");
+    W.endTurn(); g.eq(foe.remainingAP, 2, "2 AP of 3"); g.ok(!foe.statuses.Dragged, "and the mark is gone");
+    W.endTurn(); W.endTurn(); g.eq(foe.remainingAP, 3, "back to 3 the turn after");
+  }));
+  test("v0.209 Ondine", "Never below 1 AP, never a Leader, and Cleanse takes it off", (g) => drags((s) => {
+    const a = unit("P1", C), slow = unit("P2", step(C, 0), { health: 9, move: 1 }), foe = unit("P2", step(C, 3), { health: 9, move: 2 }), lead = s.units.find((u) => u.type === "Leader" && u.owner === "P2");
+    W.moveTargetByForce(slow, a, 1, "push"); W.moveTargetByForce(foe, a, 1, "push"); g.ok(foe.statuses.Dragged, "Dragged");
+    W.resolveSingleSpellEffect({ id: "x", name: "Test Cleanse" }, { kind: "cleanse" }, foe); g.ok(!foe.statuses.Dragged, "Cleansed");
+    lead.pos = { ...step(C, 1) }; const hp = lead.health; W.moveTargetByForce(lead, a, 1, "push"); g.eq(lead.health, hp - 2, "a Leader takes the damage"); g.ok(!lead.statuses?.Dragged, "but is not slowed");
+    W.endTurn(); g.eq(slow.remainingAP, 1, "1 AP stays 1"); g.eq(foe.remainingAP, 2, "the Cleansed one has all its AP");
+  }));
+  test("v0.209 Ondine", "Other Leaders drag nobody, and her text, glossary and debuff list tell it", (g) => {
+    scene(); G("state").activePlayer = "P1"; const lead = G("state").units.find((u) => u.type === "Leader" && u.owner === "P1"), was = lead.keywords; lead.keywords = {};
+    const a = unit("P1", C), foe = unit("P2", step(C, 0), { health: 9 }); W.moveTargetByForce(foe, a, 1, "push"); g.eq(foe.health, 9, "no damage"); g.ok(!foe.statuses.Dragged, "no mark"); lead.keywords = was;
+    g.ok(/takes 2 damage, and a Unit has 1 less AP/.test(W.LEADER_DB.nereid_ondine.text), "Leader text"); g.ok(/2 damage/.test(W.KEYWORD_DB.Undertow.text) && W.KEYWORD_DB.Dragged, "glossary");
+    foe.statuses.Dragged = { name: "Dragged", value: 1, duration: null }; g.ok(/Dragged/.test(W.CornBoardPieces.debuffBlock(foe)), "the side panel lists it");
+  });
+  test("v0.209 decks", "Ondine and Thalassa: 50 cards, two of a card at most, and the Drown Units are Ondine's", (g) => {
+    for (const id of ["nereid_ondine", "nereid_leader"]) { const ids = W.DECK_DB[`leader_${id}`].cardIds; g.eq(ids.length, 50, id); g.ok(ids.every((x) => W.CARD_DB[x] && ids.filter((y) => y === x).length <= 2), `${id}: real cards, no third copy`); }
+    const has = (l, c) => W.DECK_DB[`leader_${l}`].cardIds.filter((x) => x === `nereid_${c}`).length;
+    for (const c of ["gulper_eel", "drowned_matriarch"]) { g.eq(has("nereid_ondine", c), 2, `${c}: Ondine`); g.eq(has("nereid_leader", c), 0, `${c}: not Thalassa`); }
   });
 
   // ---- runner -------------------------------------------------------------------------------------

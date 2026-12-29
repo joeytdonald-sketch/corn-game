@@ -32,11 +32,12 @@
     Nullify: { glyph: "∅", color: "#b9c2d0" },
     CloakSuppressed: { glyph: "◐", color: "#e0b0ff" },
     Slumber: { glyph: "z", color: "#9fb8ff" },
-    Fused: { glyph: "◆", color: "#a8ecff" } // v0.199.1: it only showed a small "F", unlike every other debuff
+    Fused: { glyph: "◆", color: "#a8ecff" }, // v0.199.1: it only showed a small "F", unlike every other debuff
+    Dragged: { glyph: "«", color: "#7fd6e8" } // v0.209: Ondine's Undertow
   };
   // v0.143: debuffs are drawn larger with a red rim, a turns-left number, and a
   // plain tooltip (playtest: "debuffs need to be way clearer").
-  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Fused", "Silence", "Nullify"]);
+  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Fused", "Dragged", "Silence", "Nullify"]);
   // v0.149.1: the card previews list these too (debuffBlock below).
   const PANEL_DEBUFFS = new Set([...DEBUFFS, "CloakSuppressed", "Slumber"]);
   const STATUS_HELP = {
@@ -44,6 +45,7 @@
     Stun: () => "Stunned: can't move, attack or use actions.",
     Root: () => "Rooted: can't move, but can still attack.",
     Fused: (v) => `Fused in Glass: can't move, and takes 1 more damage from every attack and Spell. It can still attack. Ends at the end of ${v.byV192 || "its maker"}'s ${v.byV192 && v.byV192 === state?.activePlayer && v.endsV192 === 1 ? "turn" : "next turn"}.`,
+    Dragged: () => "Dragged by Ondine: 1 less AP on its owner's next turn (at least 1).",
     Silence: () => "Silenced: loses its keywords and abilities.",
     Nullify: () => "Nullified: Silenced, and can't receive buffs.",
     CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted.",

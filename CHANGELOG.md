@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.209.0
+
+Ondine drags, and Moult bites harder (29 Dec). Bot games on the same seeds before and after: Ondine 29% to 43% (56 games), Thalassa 47% to 49% (48), Sehkara 38% to 43% (56).
+
+- **Ondine's Undertow**: an enemy your Spells or Units Push or Pull takes **2 damage** (was 1), and if it is a Unit it is **Dragged**: 1 less AP on its owner's next turn, never below 1. Being dragged again doesn't add to it, Leaders are never slowed, and Cleanse takes it off. A « badge on the Unit and the Debuffs list show it. The tile it lands on still becomes Flood the first time each turn.
+- **Ondine's starter deck** is the deck that drags: in come Gulper Eel, Drowned Matriarch and Breaker Wave (2 each), Crushing Depths, and a second Undertow and Whirlpool. Out go Wavewalker, Water Wraith and Salt in the Wound (2 each), Reef Scout, Barnacled Whale and Call of the Old God.
+- **Thalassa's starter deck** gives the Drown Units to Ondine for more bodies that get Tide Surge: in come Deluge Priestess and Floodblade (2 each), Spring Tide, and a second Brine Serpent and Tidebreaker. Out go Gulper Eel, Drowned Matriarch and Surf Breaker (2 each) and Drowning Season.
+- **Sehkara's Moult**: a Hydra grown out of a Hatchling has **+1 Attack**. The MOULT tag on the board shows it before you play the card.
+- The bot counts the lost AP and the extra Attack.
+
 ## v0.208.0
 
 The Dwarves come alive (29 Dec). Looks and sound only: no card or rule changes.

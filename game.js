@@ -3597,7 +3597,7 @@ function v029SuppressCloakIfPresent(unit, duration, sourceName) {
   return true;
 }
 function v029IsNegativeStatus(name) {
-  return ["Poison", "Root", "Stun", "Silence", "Nullify", "CloakSuppressed"].includes(name);
+  return ["Poison", "Root", "Stun", "Silence", "Nullify", "Dragged", "CloakSuppressed"].includes(name);
 }
 
 const v029BaseKeywordValue = keywordValue;

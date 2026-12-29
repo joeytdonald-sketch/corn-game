@@ -162,12 +162,15 @@
   // The first time each turn her side Pushes or Pulls an enemy, the tile it
   // lands on becomes Flood (already Water or Flood: nothing changes, and the
   // once-a-turn use is kept).
-  const UNDERTOW_TEXT = "An enemy your Spells or Units Push or Pull takes 1 damage. The first time each turn, the tile it lands on becomes Flood.";
+  const UNDERTOW_TEXT = "An enemy your Spells or Units Push or Pull takes 2 damage. If it is a Unit, it is Dragged: 1 less AP on its next turn (at least 1). The first time each turn, the tile it lands on becomes Flood.";
+  const DRAGGED_TEXT = "Dragged by Ondine: 1 less AP on its owner's next turn (at least 1).";
+  addKeyword("Dragged", DRAGGED_TEXT);
+  if (window.KEYWORD_DB) window.KEYWORD_DB.Dragged.group = "Status";
   addKeyword("Undertow", UNDERTOW_TEXT);
   const ondine = LEADER_DB.nereid_ondine;
   if (ondine && typeof ondine.text === "string" && !/becomes Flood/.test(ondine.text)) {
-    ondine.text = ondine.text.replace("an enemy your spell Pushes or Pulls takes 1 damage.",
-      "an enemy your Spells or Units Push or Pull takes 1 damage; the first time each turn, the tile it lands on becomes Flood.");
+    ondine.text = ondine.text.replace("an enemy your spell Pushes or Pulls takes 2 damage.",
+      "an enemy your Spells or Units Push or Pull takes 2 damage, and a Unit has 1 less AP on its next turn (at least 1); the first time each turn, the tile it lands on becomes Flood.");
   }
   if (typeof moveTargetByForce === "function" && typeof floodTile === "function") {
     const previousForce = moveTargetByForce;

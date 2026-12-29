@@ -15,19 +15,19 @@
       phalanx_sergeant:2 volley_master:2 longbow_captain:2 halberd_guard:2 knight_commander royal_commander shield_wall
       iron_centurion:2 tower_warden:2 master_arbalester:2 royal_execution praetorian:2 legions_march grand_paladin
     `,
-    // Thalassa: everything walks on water, so everything gets Tide Surge. Wake and Drown Units make and use their own Flood; 8 Ranged Units (3 before).
+    // Thalassa (v0.209): the Drown Units went to Ondine; tide bodies that get Tide Surge took their place.
     nereid_leader: `
       foam_runner:2 reef_scout shoal_skirmisher wavewalker:2 wake_dancer:2 pearl_diver:2 tide_augury:2 tide_scryer siren_song
-      moon_tide floodtide_runner:2 manta_glider:2 flood_priestess:2 drowned_sentry:2 gulper_eel:2 salt_in_the_wound:2 tidal_lancer:2
-      surf_breaker:2 water_wraith:2 harpoon_siren:2 brine_serpent drag_under:2 drowning_season trench_witch:2 drowned_matriarch:2
-      tidebreaker maelstrom reef_colossus:2 leviathan barnacled_whale call_of_the_old_god
+      moon_tide spring_tide floodtide_runner:2 manta_glider:2 floodblade:2 flood_priestess:2 drowned_sentry:2 salt_in_the_wound:2
+      tidal_lancer:2 water_wraith:2 harpoon_siren:2 brine_serpent:2 drag_under:2 trench_witch:2 deluge_priestess:2
+      tidebreaker:2 maelstrom reef_colossus:2 leviathan barnacled_whale call_of_the_old_god
     `,
-    // Ondine: Undertow also counts her Units' pushes, so Drag and Breaker Units replace six of her 21 Spells.
+    // Ondine (v0.209): the deck that drags. The Drown Units and more Push and Pull; the cards she shared with Thalassa went.
     nereid_ondine: `
-      undertow reef_scout tidecaller:2 whirlpool_adept:2 riptide_lure:2 tide_augury:2 siren_song wavewalker:2 tidal_bolt
-      undertow_adept:2 undertow_siren:2 nautilus_sage breakwater_guard:2 salt_in_the_wound:2 whirlpool flood_priestess:2
-      harpoon_siren:2 surf_breaker:2 water_wraith:2 wreck_siren:2 tide_hexer:2 drag_under:2 drowning_season maelstrom_caller:2
-      trench_witch:2 maelstrom reef_colossus leviathan:2 ancient_kraken barnacled_whale call_of_the_old_god
+      undertow:2 tidecaller:2 whirlpool_adept:2 riptide_lure:2 tide_augury:2 siren_song tidal_bolt breaker_wave:2
+      undertow_adept:2 undertow_siren:2 nautilus_sage breakwater_guard:2 gulper_eel:2 whirlpool:2 flood_priestess:2
+      harpoon_siren:2 surf_breaker:2 wreck_siren:2 tide_hexer:2 drag_under:2 drowning_season maelstrom_caller:2
+      trench_witch:2 drowned_matriarch:2 crushing_depths maelstrom reef_colossus leviathan:2 ancient_kraken
     `,
     // Oakheart: more Taunt for Grovewarden, Saproot bodies that leave a Sapling, 9 Ranged Units (4 before), fewer draw and heal Spells.
     elphin_oakheart: `
@@ -108,5 +108,5 @@
     deck.cardIds = ids; deck.targetSize = ids.length;
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = ids;
   }
-  window.CornDecksV0203 = { version: "0.208.0", leaders: Object.keys(LISTS) };
+  window.CornDecksV0203 = { version: "0.209.0", leaders: Object.keys(LISTS) };
 })();
