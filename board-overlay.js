@@ -6,7 +6,7 @@
 //   Danger  - where enemies can hit, shaded by how many threats reach a tile
 //   Unit    - the selected unit's ranges (the old Map Filters layers)
 //   Both    - unit ranges, with danger faded underneath
-//   Off     - a clean board (default since v0.150.2)
+//   Off     - a clean board (default since v0.150.2), but for a Spell's reach while you aim it (v0.207)
 //
 // v0.187.0: the bar is one "Show ranges" button; its menu holds the five modes
 // (in plain words), the seven per-layer toggles and, in 3-4 player games, the
@@ -20,7 +20,7 @@ const BO_MODE_HELP = {
   danger: "Where enemies can hit you. Darker red: more of them reach the tile.",
   unit: "Where the Unit you select can reach (choose which ranges below).",
   both: "Your Unit's ranges, with enemy danger faded underneath.",
-  off: "A clean board."
+  off: "A clean board. Only a Spell's reach shows, while you aim it."
 };
 const BO_LAYERS = [
   ["attackRange", "Attack"],
@@ -86,9 +86,17 @@ function boApplyThreatFlag() {
   try { v069ThreatPreviewEnabled = boShowsDanger(); } catch {}
 }
 
+// v0.207 (the user's call): a Spell's reach shows whenever a player aims one, even with "Show ranges" off.
+// Not while a bot aims: its Spells land at once, and the tiles would only flash.
+function boAimingSpell() {
+  if (typeof mode === "undefined" || mode !== "spell_target") return false;
+  const bots = typeof v058BotSeats === "function" ? v058BotSeats() : [];
+  return !(bots || []).includes(state?.activePlayer);
+}
+
 const boPreviousShouldShowOverlay = shouldShowOverlay;
 shouldShowOverlay = function(name) {
-  if (!boShowsUnitLayers()) return false;
+  if (!boShowsUnitLayers() && !(name === "spellRange" && boAimingSpell())) return false;
   return boPreviousShouldShowOverlay.apply(this, arguments);
 };
 

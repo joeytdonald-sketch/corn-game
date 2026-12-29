@@ -384,7 +384,7 @@
     // v0.206 (the user's call): the Leader still casts Every Hammer at Once, but at an enemy near any of its Units with Plate,
     // for they are the hammers. Cloak, Spellveil and cover count as if that Unit were casting.
     if (tuning.hammersReach && db[cardId]?.effect?.kind === "dwarf_hammers" && Array.isArray(out)) {
-      const [, owner, source] = arguments, found = new Set(out);
+      const [, owner, source] = arguments, found = new Set(source && !plateOf(source) ? [] : out); // a caster with no Plate is no hammer
       for (const u of source ? hammersOf(owner) : []) if (u !== source) for (const f of previousSpellTargets.call(this, cardId, owner, u)) if (distance(u.pos, f.pos) <= tuning.hammersReach) found.add(f);
       return state.units.filter((u) => found.has(u));
     }
@@ -393,11 +393,20 @@
   // The board shows it: every tile within reach of a hammer lights up, and the messages say what counts.
   const isHammers = (card) => !!tuning.hammersReach && card?.effect?.kind === "dwarf_hammers";
   const outOfReach = (card) => isHammers(card) ? `${card.name} has no target yet: an enemy must stand within ${tuning.hammersReach} of one of your Units with Plate.` : "";
+  if (typeof v111CardTargetText === "function") {
+    const previousTargetText = v111CardTargetText;
+    v111CardTargetText = function (card) {
+      return isHammers(card) ? `Cast by your Leader, from anywhere. Choose an enemy Unit or Leader within ${tuning.hammersReach} of one of your Units with Plate.` : previousTargetText.apply(this, arguments);
+    };
+  }
   if (typeof previewForSpellSource === "function") {
     const previousPreview = previewForSpellSource;
     previewForSpellSource = function (source, card) {
       const cache = previousPreview.apply(this, arguments);
-      if (source && isHammers(card)) for (const u of hammersOf(source.owner)) for (const h of cellsWithinRange(u.pos, tuning.hammersReach)) if (!cache.spellRange.some((c) => sameHex(c, h))) cache.spellRange.push(h);
+      if (source && isHammers(card)) {
+        cache.spellRange = []; // not the caster's own reach: he may have no Plate left
+        for (const u of hammersOf(source.owner)) for (const h of cellsWithinRange(u.pos, tuning.hammersReach)) if (!cache.spellRange.some((c) => sameHex(c, h))) cache.spellRange.push(h);
+      }
       return cache;
     };
   }

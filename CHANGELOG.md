@@ -12,6 +12,12 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## Next version (not live yet)
+
+- **A Spell's reach always shows while you aim it** (the user's call): pick who casts it and every tile in reach glows violet, with a brighter edge on what you can hit. "Show ranges" can stay off. On the 3D board too, where the colour is stronger now.
+- The painted tiles had hidden this highlight on the flat board, even with "Show ranges" on.
+- **Every Hammer at Once:** with no Plate left on Motsognir he is no hammer himself, so an enemy next to him is only in reach of a Unit that has Plate. The panel and the hint for no target now say what counts.
+
 ## v0.206.0
 
 Motsognir's finisher finds its target, and the bot learns to play Dwarves (28 Dec).

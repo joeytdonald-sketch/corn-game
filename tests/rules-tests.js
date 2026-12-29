@@ -2378,13 +2378,32 @@
     const bare = unit("P1", { q: 4, r: 0 }), hits = (u) => W.legalSpellTargets(id, "P1", lead).includes(u);
     g.ok(hits(near), "2 from a Unit with Plate"); g.ok(!hits(far), "3 from it, and beside one without Plate");
     g.ok(W.previewForSpellSource(lead, W.CARD_DB[id]).spellRange.some((h) => h.q === 2 && h.r === 0), "the board lights that tile");
+    g.ok(!W.previewForSpellSource(lead, W.CARD_DB[id]).spellRange.some((h) => W.distance(h, lead.pos) <= 2), "and none around a Leader without Plate");
     g.ok(/2 of one of your Units with Plate/.test(W.v028ExplainSpellTargetIssue(id, "P1", lead, far)), "and says why the other is out of reach");
     g.ok(!W.legalSpellTargets("dwarf_cave_in", "P1", lead).includes(near), "other Spells still reach 2 from who casts them");
     near.keywords.Cloak = 1; g.ok(!hits(near), "Cloak still hides it"); delete near.keywords.Cloak;
     near.keywords.Spellveil = 1; g.ok(!hits(near), "so does Spellveil"); delete near.keywords.Spellveil;
+    const beside = unit("P2", { q: -4, r: 7 }, { health: 30 }); g.ok(!hits(beside), "beside the Leader, who has no Plate left");
+    lead.keywords.Plate = 2; g.ok(hits(beside), "with Plate he is a hammer too"); delete lead.keywords.Plate; beside.alive = false;
     delete works.keywords.Plate; bare.keywords.Plate = 1; g.ok(!hits(near) || W.distance(bare.pos, near.pos) <= 2, "no Plate, no hammer");
     bare.alive = false; g.ok(!hits(near), "with no Plate anywhere near there is no target");
+    g.ok(/within 2 of one of your Units with Plate/.test(W.v111CardTargetText(W.CARD_DB[id])), "the card panel says so too");
     g.ok(/within 2 of one of your Units with Plate/.test(W.CornDwarves.outOfReach(W.CARD_DB[id])) && !W.CornDwarves.outOfReach(W.CARD_DB.dwarf_cave_in), "the hint talks about Plate, for this card only");
+  });
+
+  test("Board", "A Spell's reach lights up while you aim it, even with Show ranges off, and goes out after", (g) => {
+    const state = scene(), lit = () => W.document.querySelectorAll("#boardSvg .bp-way.reach").length, attack = () => W.document.querySelectorAll("#boardSvg .hex.preview-attack-range").length;
+    const was = W.eval("boMode"); W.eval('boMode = "off"');
+    try {
+      const mage = unit("P1", C), foe = unit("P2", { q: 1, r: 0 }, { health: 9 });
+      state.players.P1.hand = ["humanum_smite"].filter((id) => W.CARD_DB[id]); if (!state.players.P1.hand.length) state.players.P1.hand = ["dwarf_cave_in"];
+      state.players.P1.manaCurrent = state.players.P1.manaMax = 10;
+      W.eval('mode = "unit"; selectedUnitId = null; selectedCardIndex = null'); W.render(); g.eq(lit(), 0, "nothing lit before");
+      W.eval('mode = "spell_source"; selectedCardIndex = 0'); W.chooseSpellSource(0, mage); W.render();
+      const want = W.cellsWithinRange(mage.pos, W.spellRangeFor(W.CARD_DB[state.players.P1.hand[0]], mage)).length;
+      g.eq(lit(), want, "every tile in reach"); g.eq(attack(), 0, "and no other ranges");
+      W.eval('mode = "unit"; selectedCardIndex = null; selectedSpellSourceId = null; spellProgress = null'); W.render(); g.eq(lit(), 0, "out again once you stop aiming");
+    } finally { W.eval(`boMode = "${was}"; mode = "unit"; selectedCardIndex = null; selectedSpellSourceId = null; spellProgress = null`); }
   });
 
   test("Dwarves", "A drafted Dwarf deck is as big as any other: the shared base and 20 picks", (g) => {

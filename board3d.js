@@ -41,7 +41,7 @@
     ["legal-card-source", "#f6d77a", 0.5],
     ["spell-source", "#f6d77a", 0.6],
     ["preview-attack-range", "#ff6b5b", 0.22],
-    ["preview-spell-range", "#b27bff", 0.22],
+    ["preview-spell-range", "#a45cff", 0.42],
     ["preview-aura-range", "#f6d77a", 0.18],
     ["preview-taunt-range", "#ff9b3d", 0.2],
     ["preview-reactive-range", "#ff9b3d", 0.2],

@@ -161,6 +161,8 @@
       #boardSvg .bp-way { fill: none; pointer-events: none; stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; }
       #boardSvg .bp-way.play { stroke: #27c7ff; fill: rgba(39, 199, 255, .16); }
       #boardSvg .bp-way.under { stroke: #7a4a08; stroke-dasharray: 7 4; fill: rgba(255, 214, 120, .22); }
+      #boardSvg .bp-way.reach { stroke: rgba(222, 184, 255, .85); stroke-width: 1.8; fill: rgba(160, 84, 255, .3); }
+      #boardSvg .bp-way.reach.target { stroke: #f7e4ff; stroke-width: 4.5; fill: rgba(190, 90, 255, .42); }
       #boardSvg .bp-way.moult { stroke: #b6f04a; stroke-width: 5; }
       #boardSvg .bp-way.moult.waits { stroke-dasharray: 7 5; }
       #boardSvg .bp-hidden-tag.moult rect { fill: #2f4708; stroke: #b6f04a; }
@@ -324,11 +326,20 @@
     // v0.201.0: a ring on the tiles a Unit can be played on away from its player zone (Tunnel, Rootgate, Muster…), and on
     // the tiles a Burrowed Unit can Tunnel to. The board's own marks are hard to see on Sand.
     const hexAt = (pos) => svg.querySelector(`polygon.hex[data-q="${pos.q}"][data-r="${pos.r}"]`);
-    const ring = (hex, cls) => {
+    const ring = (hex, cls, size = 0.84, under = null) => {
       const c = hexCentre(hex);
-      const points = String(hex.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number).map((n, i) => (i % 2 ? c.y + (n - c.y) * 0.84 : c.x + (n - c.x) * 0.84).toFixed(1));
-      el("polygon", { class: `bp-way ${cls}`, points: points.join(" ") }, hex.parentNode);
+      const points = String(hex.getAttribute("points") || "").trim().split(/[\s,]+/).map(Number).map((n, i) => (i % 2 ? c.y + (n - c.y) * size : c.x + (n - c.x) * size).toFixed(1));
+      const p = el("polygon", { class: `bp-way ${cls}`, points: points.join(" ") }, under?.parentNode || hex.parentNode);
+      if (under) under.before(p);
     };
+    // v0.207: a Spell's reach, drawn over the painted tiles (which hide the board's own marks) and under the Units.
+    const lit = svg.querySelectorAll("polygon.hex.preview-spell-range");
+    if (lit.length) {
+      const units = svg.querySelector("g.unit-token"), at = new Set();
+      for (const u of legalCache.cardTargets || []) if (u?.pos) at.add(`${u.pos.q},${u.pos.r}`);
+      for (const h of legalCache.spellTileTargets || []) at.add(`${h.q},${h.r}`);
+      for (const hex of lit) ring(hex, at.has(`${hex.dataset.q},${hex.dataset.r}`) ? "reach target" : "reach", 0.93, units);
+    }
     for (const pos of Array.isArray(legalCache?.spawns) ? legalCache.spawns : []) {
       if (typeof isPlayerZone !== "function" || isPlayerZone(pos, state.activePlayer)) continue;
       const hex = hexAt(pos);
