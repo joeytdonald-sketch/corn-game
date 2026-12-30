@@ -1554,7 +1554,7 @@
       for (const c of deck.cardIds) counts[c] = (counts[c] || 0) + 1;
       g.eq(Object.values(counts).filter((n) => n > 2).length, 0, `${id}: no card more than twice`);
     }
-    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 90, "90 Duneborn cards");
+    g.eq(Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.token).length, 94, "94 Duneborn cards"); // v0.213: four Hydras that evolve
   });
 
   // ---- v0.193 Sehkara's new cards ---------------------------------------------------------------
@@ -1631,7 +1631,7 @@
   test(N, "Every faction has 90 cards, each new card has a text, a flavour and known keywords", (g) => {
     const count = {};
     for (const c of Object.values(W.CARD_DB)) if (!c.token && !c.draftHidden && !c.harvestRun && !c.summonOnly) count[c.faction] = (count[c.faction] || 0) + 1;
-    for (const f of ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"]) g.eq(count[f], f === "Daemons" ? 95 : 90, f); // v0.212: five more for Karzul
+    for (const f of ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"]) g.eq(count[f], { Daemons: 95, Duneborn: 94 }[f] || 90, f); // v0.212: five more for Karzul; v0.213: four Hydras for Sehkara
     for (const id of W.CornNinety.ids) {
       const c = W.CARD_DB[id];
       g.ok(c.text && c.flavour, `${id} has words`);
@@ -3074,7 +3074,7 @@
     g.ok(!on("dune_desert_fox", step(C, 3)), "not off the Sand");
   });
   test("v0.201 Tunnel", "Every Duneborn card with Burrow says Tunnel, and has it", (g) => {
-    const cards = Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && (c.keywords?.Burrow || /Burrow\b/.test(c.text || "")));
+    const cards = Object.values(W.CARD_DB).filter((c) => c.faction === "Duneborn" && !c.evolves && (c.keywords?.Burrow || /Burrow\b/.test(c.text || ""))); // v0.213: a Hydra that evolves only has it once that Head is grown
     g.ok(cards.length >= 10, `${cards.length} cards`);
     g.eq(cards.filter((c) => !/Tunnel/.test(c.text) || !/"Tunnel":1/.test(JSON.stringify(c))).map((c) => c.name).join(", "), "", "all of them");
   });
@@ -3167,7 +3167,7 @@
   };
   const ready = (hand, mana) => { scene(); const s = G("state"); s.flames = {}; s.glassV160 = {}; s.activePlayer = "P1"; s.players.P1.hand = hand; s.players.P1.manaCurrent = mana; s.players.P1.mana = mana; return s; };
   const at205 = (h) => G("state").units.find((u) => u.alive && W.sameHex(u.pos, h));
-  test("v0.205 Moult", "A Unit with Heads goes onto your Hatchling anywhere, for 1 less Mana, and can attack at once", (g) => {
+  test("v0.205 Moult", "A Unit with Heads goes onto your Hatchling anywhere, for 1 less Mana; it can move at once, and attack from your next turn", (g) => {
     const s = ready(["dune_twin_hydra"], 2); hatchling(C); const foe = unit("P2", step(C, 0), { attack: 0, health: 12 });
     g.eq(W.v027CardCannotPlayReason(W.CARD_DB.dune_twin_hydra, "P1"), "", "2 Mana is enough for a 3 Mana Hydra");
     g.eq(W.legalSpawns("dune_twin_hydra", "P1").length, 1, "only onto the Hatchling, not the player zone");
@@ -3175,7 +3175,9 @@
     W.playUnitCardAt(0, C); const h = at205(C);
     g.eq(h.cardId, "dune_twin_hydra", "the Hydra stands there"); g.eq(s.players.P1.manaCurrent, 0, "paid 2"); g.eq(h.remainingAP, 2, "the Hatchling's AP");
     g.eq(s.units.filter((u) => u.cardId === HATCH).length, 0, "the Hatchling is gone"); g.eq(JSON.stringify(s.players.P1.graveyard || []), graves, "and did not die");
-    W.attackUnit(h, foe); g.ok(foe.health < 12, "it attacks the same turn");
+    g.eq(W.legalAttacks(h).length, 0, "no attack this turn"); let no = ""; try { W.attackUnit(h, foe); } catch (e) { no = e.message; } g.ok(/can't attack until your next turn/.test(no) && foe.health === 12, "it is told why"); g.ok(W.legalMoves(h).length, "but it can move");
+    W.endTurn(); W.endTurn(); g.ok(W.legalAttacks(h).length, "next turn it attacks"); W.attackUnit(h, foe); g.ok(foe.health < 12, "and hits");
+    g.ok(/attack from your next turn/.test(W.CARD_DB[HATCH].text) && /can't attack until your next turn/.test(W.KEYWORD_DB.Moult.text), "the card and the glossary say so");
   });
   test("v0.205 Moult", "It keeps Attack, Health, grown Heads and Artifacts, and only the AP that was left; its wounds are gone", (g) => {
     ready(["dune_egg_laden_hydra"], 9);
@@ -3191,11 +3193,13 @@
     g.eq([h.statuses.Poison?.value, h.statuses.Poison?.duration, !!h.statuses.Stun, h.statuses.Fused?.endsV192].join(), "2,3,true,2", "all three, as they were"); g.eq(h.attack, card.attack, "1 less Attack from the debuff, 1 more for growing");
     g.ok(h.statuses.Poison !== y.statuses.Poison, "its own copy"); g.ok(!W.legalAttacks(h).length, "Stunned: no attack");
   });
-  test("v0.205 Moult", "Onto a Hatchling that came this turn the Hydra is Arriving too, and can attack next turn", (g) => {
+  test("v0.205 Moult", "Onto a Hatchling that came this turn it works the same; a Hydra with Haste of its own attacks at once", (g) => {
     const s = ready(["dune_twin_hydra"], 9); unit("P2", step(C, 0), { attack: 0, health: 12 });
     const y = W.makeUnitFromCard(W.CARD_DB[HATCH], "P1", { ...C }); y.remainingAP = y.move; s.units.push(y); g.ok(W.legalAttacks(y).length, "the Hatchling has Haste");
     W.playUnitCardAt(0, C); const h = at205(C); g.eq(h.cardId, "dune_twin_hydra", "it can be done"); g.eq(s.players.P1.manaCurrent, 7, "for 2"); g.eq(W.legalAttacks(h).length, 0, "but it waits");
     W.endTurn(); W.endTurn(); g.ok(W.legalAttacks(at205(C) || h).length, "next turn it attacks");
+    const card = W.CARD_DB.dune_twin_hydra, was = card.keywords; ready(["dune_twin_hydra"], 9); unit("P2", step(C, 0), { attack: 0, health: 12 }); hatchling(C); card.keywords = { ...was, Haste: 1 };
+    try { W.playUnitCardAt(0, C); g.ok(W.legalAttacks(at205(C)).length, "Haste of its own (Harvest Run's Quick)"); } finally { card.keywords = was; }
   });
   test("v0.205 Moult", "Not onto an enemy's Hatchling or another Unit; and only Units with Heads", (g) => {
     const s = ready(["dune_twin_hydra", "dune_desert_fox"], 9); const on = (card, h) => W.legalSpawns(card, "P1").some((x) => W.sameHex(x, h));
@@ -3361,6 +3365,52 @@
     g.eq(foe.statuses.Poison.duration, 3, "Poison: 3 turns"); W.endTurn(); g.eq(foe.remainingAP, 2, "2 AP of 3");
     const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P2"); g.ok(!W.CornDuelist.isDuelist(lead), "nobody else is a duelist");
   }));
+
+  // ---- v0.213.0: the Hydras that evolve ----------------------------------------------------------------
+  const E213 = "v0.213 Evolve";
+  const nest = (fn) => { scene(); const s = G("state"), p = s.players.P1, was = { hand: p.hand, manaCurrent: p.manaCurrent, manaMax: p.manaMax }; for (const c of W.allCells()) s.terrain[`${c.q},${c.r}`] = "Sand"; p.manaMax = 10;
+    const play = (id, mana, at, heads) => { p.hand = [id]; p.manaCurrent = mana; W.selectCard(0); const spot = at || W.legalSpawns(id, "P1").find((h) => !W.unitAt(h)); if (heads) W.CornEvolve.choose(0, heads); W.playUnitCardAt(0, spot); return W.unitAt(spot); };
+    const young = (dir, more = {}) => { const y = unit("P1", step(C, dir), { attack: 1, health: 2 }); y.cardId = "dune_hydra_hatchling"; y.name = "Hydra Hatchling"; y.keywords = { ...W.CARD_DB.dune_hydra_hatchling.keywords, ...more }; return y; };
+    try { fn(s, p, play, young); } finally { Object.assign(p, was); W.CornEvolve.choose(null); W.clearSelection(); document.title = document.title; } };
+  const kw = (u) => Object.keys(W.CornEvolve.HEADS).flatMap((k) => Object.keys(W.CornEvolve.HEADS[k].keywords)).concat("Rampage").filter((k) => u.keywords[k]).join();
+  test(E213, "Hydra Without End is as big as the Mana you give it: a Head and an ability at X 3, 6 and 9", (g) => nest((s, p, play) => {
+    for (const [x, a, h, heads, has] of [[3, 3, 3, 1, "Cleave"], [5, 3, 5, 1, "Cleave"], [6, 4, 6, 2, "Cleave,Pierce"], [9, 5, 9, 3, "Cleave,Pierce,Rampage"]]) {
+      const u = play("dune_x_hydra", x); g.eq([u.attack, u.health, u.maxHealth, u.keywords.Heads].join(), [a, h, h, heads].join(), `X ${x}`); g.eq(kw(u), has, `X ${x} abilities`); g.eq(p.manaCurrent, 0, "all the Mana"); s.units.splice(s.units.indexOf(u), 1);
+    }
+  }));
+  test(E213, "You choose its X; on a Hydra Hatchling it costs 1 less, X counts as 1 more, and X = 2 fits only there", (g) => nest((s, p, play, young) => {
+    p.hand = ["dune_x_hydra"]; p.manaCurrent = 7; W.selectCard(0); W.CornXCost.setX(4); let at = W.legalSpawns("dune_x_hydra", "P1")[0]; W.playUnitCardAt(0, at); g.eq(W.unitAt(at).health, 4, "X 4: 4 Health"); g.eq(p.manaCurrent, 3, "3 Mana kept");
+    const y = young(0); p.hand = ["dune_x_hydra"]; p.manaCurrent = 5; W.selectCard(0); const seen = W.CornMoult.preview(W.CARD_DB.dune_x_hydra, y); W.playUnitCardAt(0, y.pos); const big = W.unitAt(step(C, 0));
+    g.eq([big.attack, big.health, big.keywords.Heads].join(), "5,6,2", "5 Mana on a Hatchling is X 6, and Moult gives +1 Attack"); g.eq([seen.attack, seen.health].join(), "5,6", "the tag on the Hatchling said so"); g.eq(p.manaCurrent, 0, "5 paid");
+    const z = young(2); p.hand = ["dune_x_hydra"]; p.manaCurrent = 6; W.selectCard(0); g.ok(W.legalSpawns("dune_x_hydra", "P1").length > 1, "X 6: your zone as well"); W.CornXCost.setX(2); const only = W.legalSpawns("dune_x_hydra", "P1"); g.eq(only.length, 1, "X 2: one tile"); g.ok(W.sameHex(only[0], z.pos), "the Hatchling's");
+  }));
+  test(E213, "Venomcoil and Harvest Hydra gain an ability with each Head, once, and keep it", (g) => nest((s, p, play) => {
+    const v = play("dune_venomcoil_hydra", 3); g.eq(kw(v), "", "nothing yet"); W.dealDamage(null, v, 1, "Test"); g.eq(kw(v), "Poison", "2nd Head"); W.dealDamage(null, v, 1, "Test"); g.eq(v.keywords.Heads, 3, "3 Heads"); g.eq(kw(v), "Poison,Burrow,Tunnel", "3rd Head");
+    g.eq(W.CornEvolve.ahead(v).length, 0, "nothing more to come"); W.dealDamage(null, v, 1, "Test"); g.eq(kw(v), "Poison,Burrow,Tunnel", "no 4th");
+    const h = play("dune_harvest_hydra", 5); g.eq(kw(h), "Cleave", "Cleave from the start"); W.dealDamage(null, h, 1, "Test"); g.ok(h.keywords.Armour === 1 && h.keywords.Heads === 3, "Armour with its 3rd Head");
+  }));
+  test(E213, "A Head taken over from a Hatchling counts: it evolves the moment it is played", (g) => nest((s, p, play, young) => {
+    const y = young(0, { Heads: 2 }), v = play("dune_venomcoil_hydra", 3, { ...y.pos }); g.eq(v.keywords.Heads, 2, "2 Heads"); g.eq(kw(v), "Poison", "Poison at once"); g.eq(v.evolvedV213, 1, "one used");
+  }));
+  test(E213, "Changing Hydra brings the Heads you chose, in your order; a bot's or an unchosen one gets a sensible pair", (g) => nest((s, p, play) => {
+    const u = play("dune_changing_hydra", 4, null, ["scaled", "delving"]); g.eq(u.evolvesV213.join(), "scaled,delving", "the plan"); g.eq(W.CornEvolve.ahead(u).map((a) => a.at).join(), "2,3", "2nd and 3rd");
+    W.dealDamage(null, u, 1, "Test"); g.eq(kw(u), "Armour", "2nd: Scaled"); W.dealDamage(null, u, 2, "Test"); g.eq(kw(u), "Burrow,Tunnel,Armour", "3rd: Delving");
+    const o = play("dune_changing_hydra", 4); g.ok(W.CornEvolve.okPick(o.evolvesV213), "a pair without choosing"); g.ok(!W.CornEvolve.okPick(["venom", "venom"]) && !W.CornEvolve.okPick(["venom"]) && !W.CornEvolve.okPick(["venom", "x"]), "two different Heads, or none");
+  }));
+  test(E213, "The Heads screen: a click only looks, nothing is paid before Play it, Back keeps the card, and the two can be swapped", (g) => nest((s, p) => {
+    const D = W.document, box = () => D.getElementById("hydraHeadsV213"), q = (sel) => box().querySelector(sel), look = (k) => q(`[data-look=${k}]`).click(), put = (i) => q(`[data-put="${i}"]`).click();
+    s.activePlayer = "P1"; p.hand = ["dune_changing_hydra"]; p.manaCurrent = 6; const at = (W.selectCard(0), W.legalSpawns("dune_changing_hydra", "P1")[0]); W.onHexClick(at);
+    g.ok(W.CornEvolveScreen.open() && !W.unitAt(at) && p.manaCurrent === 6, "it asks first"); look("spear"); look("venom"); g.eq(box().querySelectorAll(".hh-tag").length, 0, "looking chooses nothing"); g.ok(q("[data-act=play]").disabled, "not ready");
+    q("[data-act=back]").click(); g.ok(!W.CornEvolveScreen.open() && p.hand.length === 1 && p.manaCurrent === 6, "Back: card and Mana kept"); W.onHexClick(at);
+    look("venom"); put(0); look("spear"); put(1); put(0); g.eq([...box().querySelectorAll(".hh-place b + small")].map((n) => n.textContent.split(" ")[0]).join(), "Spear,Venom", "putting it in the other place swaps them"); q("[data-act=swap]").click(); look("scaled"); q("[data-act=play]").click();
+    const u = W.unitAt(at); g.eq(u?.evolvesV213.join(), "venom,spear", "played with both"); g.eq(p.manaCurrent, 2, "4 Mana paid"); g.ok(!W.CornEvolveScreen.open(), "closed");
+    const shown = W.CornEvolveScreen.block(u); g.ok(/2nd Head: Venom Head/.test(shown) && /3rd Head: Spear Head/.test(shown), "the previews list them"); g.ok(W.CornBoardPieces.buffBlock(u).includes("ev-block"), "on the side panel");
+  }));
+  test(E213, "The four are in her deck, have art, and the glossary explains Evolves", (g) => {
+    const four = ["dune_x_hydra", "dune_venomcoil_hydra", "dune_harvest_hydra", "dune_changing_hydra"], deck = Object.values(W.DECK_DB).find((d) => d.leaderId === "dune_sehkara" || /sehkara/i.test(d.id || d.deckId || ""));
+    for (const id of four) { g.ok(W.CARD_DB[id]?.text && W.CARD_DB[id].flavour, id); g.ok(W.CORN_ART?.[id] || JSON.stringify(W.CORN_ART || {}).includes(id), `${id} is painted`); g.eq(deck?.cardIds.filter((c) => c === id).length, 2, `${id} twice in her deck`); }
+    g.eq(deck?.cardIds.length, 50, "50 cards"); g.ok(/brings an ability/.test(W.KEYWORD_DB.Evolves.text), "glossary");
+  });
 
   // ---- runner -------------------------------------------------------------------------------------
 

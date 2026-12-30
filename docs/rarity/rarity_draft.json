@@ -8286,5 +8286,61 @@
   "text": "",
   "art": "assets/art/dwarves/dwarf_one_more_verse.webp",
   "why": "v0.197 Dwarves, set by hand"
+ },
+ {
+  "id": "dune_x_hydra",
+  "name": "Hydra Without End",
+  "faction": "Duneborn",
+  "type": "Unit",
+  "cost": 3,
+  "rarity": "fabled",
+  "score": 0,
+  "starter": false,
+  "leaderDecks": 2,
+  "text": "",
+  "art": "assets/art/duneborn/dune_x_hydra.webp",
+  "why": "v0.213 Hydras that evolve, set by hand"
+ },
+ {
+  "id": "dune_changing_hydra",
+  "name": "Changing Hydra",
+  "faction": "Duneborn",
+  "type": "Unit",
+  "cost": 4,
+  "rarity": "fabled",
+  "score": 0,
+  "starter": false,
+  "leaderDecks": 2,
+  "text": "",
+  "art": "assets/art/duneborn/dune_changing_hydra.webp",
+  "why": "v0.213 Hydras that evolve, set by hand"
+ },
+ {
+  "id": "dune_harvest_hydra",
+  "name": "Harvest Hydra",
+  "faction": "Duneborn",
+  "type": "Unit",
+  "cost": 5,
+  "rarity": "renowned",
+  "score": 0,
+  "starter": false,
+  "leaderDecks": 2,
+  "text": "",
+  "art": "assets/art/duneborn/dune_harvest_hydra.webp",
+  "why": "v0.213 Hydras that evolve, set by hand"
+ },
+ {
+  "id": "dune_venomcoil_hydra",
+  "name": "Venomcoil Hydra",
+  "faction": "Duneborn",
+  "type": "Unit",
+  "cost": 3,
+  "rarity": "renowned",
+  "score": 0,
+  "starter": false,
+  "leaderDecks": 2,
+  "text": "",
+  "art": "assets/art/duneborn/dune_venomcoil_hydra.webp",
+  "why": "v0.213 Hydras that evolve, set by hand"
  }
 ]

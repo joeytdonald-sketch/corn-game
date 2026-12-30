@@ -89,10 +89,11 @@
       ridge_thane deep_thane:2 the_hold_is_sealed every_hammer_at_once ninth_stair_sleeper:2 iron_ancestor the_one_we_dug_around
     `,
     // Sehkara (v0.204): her Scarabs did almost no damage, so more Hydras and cards that want Heads instead: 6 cards.
+    // v0.213: the four Hydras that evolve, 2 each, for Hydra Hunter, Twin-Headed and Three-Headed Hydra (2 each), Fanged Bridle and Saltpan Scorpion.
     dune_sehkara: `
-      desert_fox:2 desertify:2 hydra_hatchling:2 shed_skin fanged_bridle read_the_dunes regrowth scarab_amulet shifting_dunes sidewinder:2
-      swallowing_sands:2 egg_laden_hydra:2 every_mouth_open:2 hydra_frenzy hydra_hunter:2 jackal_pack salt_witch:2 saltpan_scorpion
-      twin_hydra:2 hydra_queens_clutch:2 sand_hydra seer:2 spitting_hydra:2 burrowing_wyrm entomb:2 stampeding_hydra:2 three_hydra:2
+      desert_fox:2 desertify:2 hydra_hatchling:2 shed_skin read_the_dunes regrowth scarab_amulet shifting_dunes sidewinder:2
+      swallowing_sands:2 egg_laden_hydra:2 every_mouth_open:2 hydra_frenzy x_hydra:2 venomcoil_hydra:2 jackal_pack salt_witch:2
+      changing_hydra:2 hydra_queens_clutch:2 sand_hydra seer:2 spitting_hydra:2 burrowing_wyrm entomb:2 stampeding_hydra:2 harvest_hydra:2
       great_sandstorm hydra_broodmother:2 hydra_tyrant:2 elder_sand_wyrm the_desert_reclaims
     `,
     // Yusef (v0.204): the sun strikes harder on Sand. Obelisk Casters, Noon Heralds and Judgement of Noon; 10 Ranged Units (6 before): 6 cards.
@@ -111,5 +112,5 @@
     deck.cardIds = ids; deck.targetSize = ids.length;
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = ids;
   }
-  window.CornDecksV0203 = { version: "0.212.0", leaders: Object.keys(LISTS) };
+  window.CornDecksV0203 = { version: "0.213.0", leaders: Object.keys(LISTS) };
 })();

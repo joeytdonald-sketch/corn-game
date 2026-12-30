@@ -390,9 +390,9 @@
       const have = player?.manaCurrent ?? 0;
       const cost = Number(card.cost) || 0;
       play = cost <= have
-        ? `<div class="bs-play ok">Playable: costs ${cost}, you have ${have} mana.</div>`
+        ? `<div class="bs-play ok">Playable: costs ${card.xCost ? `X (at least ${cost})` : cost}, you have ${have} mana.</div>`
         : `<div class="bs-play no">Needs ${cost} mana; you have ${have}.</div>`;
-      if (src.seat === state.activePlayer && window.CornMoult?.fits(card, src.seat)) play = `<div class="bs-play ok">Playable: costs ${cost <= have ? `${cost}, or ${CornMoult.costOf(card)}` : CornMoult.costOf(card)} on a Hydra Hatchling (Moult), you have ${have} mana.</div>`;
+      if (src.seat === state.activePlayer && window.CornMoult?.fits(card, src.seat)) play = `<div class="bs-play ok">Playable: costs ${card.xCost ? `X (at least ${cost <= have ? `${cost}, or ` : ""}${CornMoult.costOf(card)}` : cost <= have ? `${cost}, or ${CornMoult.costOf(card)}` : CornMoult.costOf(card)} on a Hydra Hatchling${card.xCost ? ")" : " (Moult)"}, you have ${have} mana.</div>`;
       const muster = src.seat === state.activePlayer && cost <= have ? window.CornSpawnPaths?.musterHint(card, src.seat) : ""; // v0.207
       if (muster) play += `<div class="bs-play ok">${esc(muster)}</div>`;
     }

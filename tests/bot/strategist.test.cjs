@@ -352,11 +352,13 @@ test("Darius: he walks out of his player zone to Muster, and stays back when the
   assert.ok(r.home.gap <= 12, JSON.stringify(r)); assert.equal(r.out.called, 2, JSON.stringify(r)); assert.ok(r.danger.gap >= 13, JSON.stringify(r));
 });
 
-test("Moult: it grows a Hydra out of a Hatchling for the kill, with Mana for nothing else", () => {
+test("Moult: it grows a Hydra out of a Hatchling beside the enemy Leader; the Hydra waits a turn (v0.213), then takes the kill", () => {
   const r = g.json(`T.open("dune_sehkara", "humanum_seraphine"); T.leader("P1").pos = { q: 0, r: 5 }; const foe = T.leader("P2"); foe.pos = { q: 0, r: -3 }; foe.keywords = {}; foe.health = 5; state.activePlayer = "P1";
-    const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);
+    for (const c of allCells()) state.terrain[c.q + "," + c.r] = "Sand"; const y = makeUnitFromCard(CARD_DB.dune_hydra_hatchling, "P1", { q: 0, r: -2 }); delete y.arrivedV015812; y.remainingAP = 2; state.units.push(y);
     state.players.P1.hand = ["dune_three_hydra"]; state.players.P1.manaCurrent = 4; clearSel();
-    T.bots("strategist"); T.turn(40); return { over: state.winner, hp: foe.health, log: state.log.slice(-6) }`);
+    T.bots("strategist"); T.turn(40); const grown = state.units.some((u) => u.alive && u.moultedV205 && u.cardId === "dune_three_hydra"), first = [state.winner || null, foe.health];
+    if (state.activePlayer === "P2") endTurn(); state.players.P1.hand = []; clearSel(); T.turn(40); return { grown, first, over: state.winner, hp: foe.health, log: state.log.slice(-8) }`);
+  assert.ok(r.grown, JSON.stringify(r)); assert.deepEqual(r.first, [null, 5], JSON.stringify(r)); // no Haste: nothing on the turn it grows
   assert.equal(r.over, "P1", JSON.stringify(r)); // 3 Heads of 3
 });
 

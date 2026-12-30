@@ -86,6 +86,8 @@ const PUBLIC_ROOT_FILES = new Set([
   "/dwarf-leaders.js",
   "/dwarf-dragons.js",
   "/melt.js",
+  "/evolve.js",
+  "/evolve-screen.js",
   "/decks-v0203.js",
   "/sun-glass.js",
   "/tunnel.js",

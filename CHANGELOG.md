@@ -12,6 +12,28 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.213.0
+
+Sehkara's Hydras evolve (30 Dec, the user's idea): Heads that bring abilities, one that grows with your Mana, and one whose Heads you choose. Four new Duneborn cards, painted, in packs, drafts and Harvest Run.
+
+**The cards**
+- **Hydra Without End** (X Mana, at least 3): you choose X. It has X Health. X 3: 3 Attack, Heads (1), Cleave. X 6: 4 Attack, Heads (2) and Pierce (1). X 9: 5 Attack, Heads (3) and Rampage. On a Hydra Hatchling it costs 1 less and X counts as 1 more.
+- **Venomcoil Hydra** (3 Mana, 2/5, Heads (1)): its 2nd Head brings Poison (1), its 3rd Burrow and Tunnel.
+- **Harvest Hydra** (5 Mana, 3/6, Heads (2), Cleave): its 3rd Head brings Armour (1).
+- **Changing Hydra** (4 Mana, 3/5, Heads (1)): before you play it you choose what its 2nd and 3rd Heads bring: Cleave, Pierce (1), Poison (1), Armour (1), or Burrow and Tunnel. Your opponent sees the choice.
+- **Evolves** is the keyword for this. A Head taken over from a Hydra Hatchling counts, so one can evolve the moment it is played.
+
+**On screen**
+- Choosing Heads: five painted Heads; a click only shows what one does, buttons make it the 2nd or 3rd, the two can be swapped, and nothing is played or paid before "Play it". Back keeps the card.
+- The X box works for a Unit: it says what you would get in your zone and on a Hatchling, and what the next step adds. With a Hatchling out, X can be 2, and then only Hatchlings light up.
+- The card previews list the Heads a Hydra has grown and the ones to come, for both players.
+
+**Moult** no longer gives Haste (the user, 30 Dec): a Hydra grown out of a Hatchling arrives like any Unit you play, so it can move but not attack until your next turn. A Hydra with Haste of its own still attacks at once. The rest stays: 1 less Mana, +1 Attack, and it keeps what was on the Hatchling. The WAITS tag on the board is gone, since every Moult waits.
+
+**Sehkara's deck** takes two of each new Hydra. Out go Hydra Hunter, Twin-Headed Hydra and Three-Headed Hydra (2 each), Fanged Bridle and Saltpan Scorpion.
+
+**Balance**: Sehkara wins 55% (28-22-6, 56 games, give or take 12), 4 games against each other Leader, Leader kills only. Before the new Hydras she won 53%. With them and the old Moult she won 63% of 168 games; one Health less on Hydra Without End (62%) and one copy of each instead of two (65%) didn't change that, so the deck went back to two of each and Moult lost its Haste. On the same 56 games that is 62% to 55%, a change of 6 points, give or take 13. The trial version of the Hydras won 71%.
+
 ## v0.212.0
 
 Karzul melts armour, Ondine becomes a duelist, and four Sagas are easier to use (30 Dec). All of it was tried in test copies first and approved by the user.

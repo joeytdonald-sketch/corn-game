@@ -24,7 +24,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.212.0";
+  const VERSION = "0.213.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -412,6 +412,7 @@
     u.health = Math.min(u.maxHealth, u.health + tuning.headHeal);
     u.headHealedV193 = (u.headHealedV193 || 0) + u.health - was; // the battle close-up adds it back to the damage shown
     log(`${u.name} grows another Head (Heads ${now}): +${tuning.headHealth} max Health, heals ${tuning.headHeal}.`);
+    window.CornEvolve?.settle(u); // v0.213.0: on some Hydras each new Head brings an ability
   }
 
   // ---- Mirage and Heads: damage ------------------------------------------------------------------------

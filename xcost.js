@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.180.2";
+  const VERSION = "0.213.0";
   const db = window.CARD_DB;
   const helpers = window.CornNewCards;
   if (!db || !window.DECK_DB || !helpers) return;
@@ -27,10 +27,12 @@
       return id ? `${state.turnNumber}|${state.activePlayer}|${selectedCardIndex}|${id}` : null;
     } catch { return null; }
   };
+  // v0.213.0: a bot's X for a Hydra stops at a step when that leaves Mana for another card.
+  const botThinks = () => { try { return !!window.CORN_TRIAL_RUN || v058IsBotTurn(); } catch { return false; } };
   const minOf = (card) => Number(card?.cost) || 0;
   function xFor(card, mana) {
     const key = selectionKey();
-    const want = chosen && key && chosen.key === key ? chosen.x : mana;
+    const want = chosen && key && chosen.key === key ? chosen.x : card?.xHydra && botThinks() ? window.CornEvolve.autoX(mana, state.activePlayer, minOf(card) < 3 ? 1 : 0) : mana;
     return Math.max(minOf(card), Math.min(mana, want));
   }
   const previousSpend = spendManaForCard;
@@ -43,8 +45,10 @@
     player.manaCurrent -= currentX;
     chosen = null;
     if (state) state.lastSpellX = currentX;
-    castFix = { name: card.name, min, x: currentX };
-    log(`${card.name}: X = ${currentX}.`);
+    if (card.type === "Spell") { // a Hydra's own lines say it (evolve.js)
+      castFix = { name: card.name, min, x: currentX };
+      log(`${card.name}: X = ${currentX}.`);
+    }
     // Let other wrappers (Static, mulligan) see a Spell was cast, at no extra cost.
     return previousSpend.call(this, { ...card, cost: 0, xCost: false });
   };
@@ -79,6 +83,7 @@
   // ---- choosing X ------------------------------------------------------------------
   // What the Spell does at a given X, for the picker ("Deal 4 damage", "Draw 3").
   function effectText(card, x) {
+    if (card.xHydra) return hydraText(card, x);
     const parts = [];
     for (const e of card.effects || []) {
       const n = (Number(e.amount) || 0) + (Number(e.perX) || 0) * x;
@@ -87,6 +92,16 @@
       else if (e.kind === "heal") parts.push(`Heal ${n}`);
     }
     return parts.join(", then ");
+  }
+  // v0.213.0 Hydra Without End: what would stand there. On a Hydra Hatchling it costs 1 less and X counts as 1 more, so with one out X can be 2.
+  const young = () => window.CornMoult?.hosts(state.activePlayer).length || 0;
+  const lowOf = (card) => (card.xHydra && young() ? window.CornMoult.costOf(card) : minOf(card));
+  const xNow = (card, min = lowOf(card)) => xFor({ ...card, cost: min }, activePlayer().manaCurrent);
+  const below = (card) => !!(chosen && card?.xHydra && chosen.key === selectionKey() && chosen.x < minOf(card)); // only a Hatchling will do
+  function hydraText(card, x) {
+    x += window.CornEvolve.cheaper(card);
+    const E = window.CornEvolve, line = (head, what) => `<span class="xp-line"><b>${head}</b> ${what}</span>`, some = young();
+    return line(some ? "In your zone:" : "It will be", x >= 3 ? E.describe(x) : "needs X = 3") + (some ? line("On a Hatchling:", `${E.describe(x + 1, 1)} (as X = ${x + 1})`) : "") + (E.next(Math.max(3, x)) ? `<span class="xp-line dim">${E.next(Math.max(3, x))}</span>` : "");
   }
   function pickerCard() {
     try {
@@ -115,7 +130,14 @@
       #xPickV180 button.xp-edge { min-width: 0; padding: 0 8px; font-size: 11px; }
       #xPickV180 .xp-x { min-width: 52px; text-align: center; font: 800 20px system-ui; color: #fff; }
       #xPickV180 .xp-what { color: #e8d8b0; }
-      #xPickV180 .xp-left { color: #b9a77f; font-weight: 500; }`;
+      #xPickV180 .xp-left { color: #b9a77f; font-weight: 500; }
+      #xPickV180.xp-unit { flex-wrap: wrap; justify-content: center; gap: 6px 10px; width: max-content; max-width: min(94vw, 480px); box-sizing: border-box; }
+      #xPickV180.xp-unit .xp-what { order: 1; flex-basis: 100%; border-top: 1px solid rgba(184, 145, 63, .4); padding-top: 6px; }
+      #xPickV180 .xp-line { display: block; line-height: 1.45; } #xPickV180 .xp-line b { color: #fff; } #xPickV180 .xp-line.dim { color: #b9a77f; font-weight: 500; }
+      @media (max-height: 560px) { /* a phone held sideways */
+        #xPickV180.xp-unit { bottom: auto; top: 4px; max-width: 62vw; gap: 3px 6px; padding: 5px 8px; font-size: 11px; } #xPickV180.xp-unit .xp-what { padding-top: 3px; } #xPickV180.xp-unit .xp-line { line-height: 1.3; } #xPickV180.xp-unit .xp-line.dim, #xPickV180.xp-unit .xp-name { display: none; }
+        body:has(#xPickV180.xp-unit:not([hidden])) #cg77TurnMini { visibility: hidden; } /* the turn pill sits in the same place */
+      }`;
     document.head.appendChild(style);
   }
   function pickerNode() {
@@ -135,11 +157,14 @@
       const key = selectionKey();
       if (!card || !key) return;
       const mana = activePlayer().manaCurrent;
-      const now = xFor(card, mana);
+      const now = xNow(card), least = lowOf(card);
       const step = btn.dataset.xp;
-      const next = step === "min" ? minOf(card) : step === "max" ? mana : now + Number(step);
-      chosen = { key, x: Math.max(minOf(card), Math.min(mana, next)) };
-      updatePicker();
+      const next = step === "min" ? least : step === "max" ? mana : now + Number(step);
+      chosen = { key, x: Math.max(least, Math.min(mana, next)) };
+      if (card.type === "Unit") { // the tiles and the tags on the Hatchlings change with X
+        if (legalCache && mode === "card") legalCache.spawns = legalSpawns(card.id, state.activePlayer);
+        render();
+      } else updatePicker();
     });
     document.body.appendChild(el);
     return el;
@@ -150,8 +175,9 @@
     if (!el) return;
     if (!card) { el.hidden = true; return; }
     const mana = activePlayer().manaCurrent;
-    const x = xFor(card, mana), min = minOf(card);
+    const x = xNow(card), min = lowOf(card);
     const left = mana - x;
+    el.classList.toggle("xp-unit", !!card.xHydra);
     el.innerHTML = `<span class="xp-name">${card.name}</span>
       <button type="button" class="xp-edge" data-xp="min" ${x <= min ? "disabled" : ""} title="Spend the least (${min})">Min</button>
       <button type="button" data-xp="-1" ${x <= min ? "disabled" : ""} aria-label="Lower X">−</button>
@@ -159,7 +185,7 @@
       <button type="button" data-xp="1" ${x >= mana ? "disabled" : ""} aria-label="Raise X">+</button>
       <button type="button" class="xp-edge" data-xp="max" ${x >= mana ? "disabled" : ""} title="Spend all your Mana (${mana})">All</button>
       <span class="xp-what">${effectText(card, x)}</span>
-      <span class="xp-left">· ${left ? `keeps ${left} Mana` : "spends all your Mana"}</span>`;
+      <span class="xp-left">${card.xHydra ? "" : "· "}${left ? `keeps ${left} Mana` : "spends all your Mana"}</span>`;
     el.hidden = false;
   }
   if (typeof render === "function") {
@@ -219,5 +245,5 @@
 
   if (window.KEYWORD_DB) window.KEYWORD_DB.XCost = { group: "Spell", text: "X Spell: when you cast it, choose X, from its printed minimum up to all your Mana. It spends X Mana; Mana you keep carries over as usual." };
 
-  window.CornXCost = { version: VERSION, cards: CARDS.map((c) => c.id), update: updatePicker, setX: (x) => { const key = selectionKey(); if (key) chosen = { key, x }; updatePicker(); } };
+  window.CornXCost = { version: VERSION, xNow, below, cards: CARDS.map((c) => c.id), update: updatePicker, setX: (x) => { const key = selectionKey(); if (key) chosen = { key, x }; updatePicker(); } };
 })();

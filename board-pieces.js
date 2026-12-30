@@ -85,9 +85,10 @@
     const mirage = unit && window.CornDuneborn?.mirageOf?.(unit);
     const own = mirage?.own ? `<div class="cg-buff${mirage.ready ? "" : " used"}"><span class="cg-buff-icon">≈</span><span class="cg-buff-body"><b>Mirage: ${mirage.ready ? "ready" : "used"}</b>` +
       `<small>${mirage.ready ? "ignores the next damage it would take" : `back at the start of ${unit.owner}'s next turn`}</small></span></div>` : "";
-    if (!buffs.list.length && !own) return "";
+    const heads = window.CornEvolveScreen?.block(unit) || ""; // v0.213.0: the Heads it has grown and the ones to come
+    if (!buffs.list.length && !own) return heads;
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-    return `<div class="cg-buffs"><div class="cg-buffs-head">${buffs.list.length ? "Buffs from allies" : "Buffs"}</div>${own}${buffs.list.map((b) =>
+    return heads + `<div class="cg-buffs"><div class="cg-buffs-head">${buffs.list.length ? "Buffs from allies" : "Buffs"}</div>${own}${buffs.list.map((b) =>
       `<div class="cg-buff"><span class="cg-buff-icon">${b.mirage ? "≈" : "▲"}</span><span class="cg-buff-body"><b>${esc(b.from)}</b><small>${esc(window.CornBuffs.describe(b))}</small></span></div>`).join("")}</div>`;
   }
   function installPanelStyles() {
@@ -170,7 +171,6 @@
       #boardSvg .bp-way.reach { stroke: rgba(222, 184, 255, .85); stroke-width: 1.8; fill: rgba(160, 84, 255, .3); }
       #boardSvg .bp-way.reach.target { stroke: #f7e4ff; stroke-width: 4.5; fill: rgba(190, 90, 255, .42); }
       #boardSvg .bp-way.moult { stroke: #b6f04a; stroke-width: 5; }
-      #boardSvg .bp-way.moult.waits { stroke-dasharray: 7 5; }
       #boardSvg .bp-hidden-tag.moult rect { fill: #2f4708; stroke: #b6f04a; }
       #boardSvg .bp-hidden-tag.moult text { fill: #f1ffd2 !important; }
       #boardSvg .bp-hidden-tag.shield rect { fill: #16305c; stroke: #8fb8ff; }
@@ -370,11 +370,11 @@
       const hex = hexAt(young.pos);
       if (!hex) continue;
       const c = hexCentre(hex), angle = screenAngle(hex), o = local(0, -25, angle), x = c.x + o.x, y = c.y + o.y, p = moult.preview(inHand, young);
-      ring(hex, p.waits ? "moult waits" : "moult");
+      ring(hex, "moult");
       const above = svg.querySelector("g.unit-token")?.parentNode || hex.parentNode;
       const tag = el("g", { class: "bp-hidden-tag moult", transform: upright(x, y, angle) }, above);
       el("rect", { x: x - 27, y: y - 7, width: 54, height: 14, rx: 7 }, tag);
-      el("text", { x, y }, tag).textContent = `${p.waits ? "WAITS" : "MOULT"} ${p.attack}/${p.health}`; // WAITS: that Hatchling came this turn, so the Hydra attacks from the next
+      el("text", { x, y }, tag).textContent = `MOULT ${p.attack}/${p.health}`;
     }
     // v0.207.0 Muster: a Unit without Shield gains it next to Darius.
     const picked = typeof mode !== "undefined" && mode === "card" && selectedCardIndex != null ? CARD_DB[state.players[state.activePlayer]?.hand?.[selectedCardIndex]] : null;

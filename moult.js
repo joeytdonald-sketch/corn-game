@@ -3,8 +3,10 @@
 // A Unit with Heads can be played onto one of your Hydra Hatchlings, wherever it stands, for 1 less Mana (never below 1). The
 // Hatchling doesn't die: it grows, and whatever is on it stays, good and bad (the user, 28 Dec: "that gives some clarity and
 // fairness"): Attack, Health, Heads it grew, Artifacts and what they gave, Poison, Stun, Root, Fused, lost Attack, the AP it has
-// left. If it came this turn, the Hydra is Arriving like any new Unit; if not, it can attack at once. Only wounds don't carry:
-// it enters at full Health. Nor does an attack the Hatchling has already made.
+// left. Only wounds don't carry: it enters at full Health.
+// v0.213: the Hydra arrives like any Unit you play, so it can move but not attack until your next turn, unless it has Haste of its
+// own (the user, 30 Dec: "Remove haste from the moulted hydras"). It used to attack at once from a Hatchling that was already there:
+// about 7 times a game, and Sehkara won 63% of 168 games.
 // v0.209: growing also gives +1 Attack (38% to 43% in 56 test games; +1/+1 was too much: 68%).
 // v0.210: a Hatchling that lives to the start of its owner's next turn gains +1 Health, once, and the Hydra keeps it like any
 // other buff. So the reward is for keeping it alive, and the enemy can answer by killing it young.
@@ -13,22 +15,20 @@
   const db = window.CARD_DB, HATCHLING = "dune_hydra_hatchling";
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
-  const VERSION = "0.212.0";
+  const VERSION = "0.213.0";
   const tuning = { discount: 1, headCap: 3, growAttack: 1, growHealth: 1 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
-  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and can attack at once, unless this arrived this turn.${tuning.growHealth ? ` A Hatchling still alive at the start of your next turn gains +${tuning.growHealth} Health, once, and passes that on too.` : ""}`;
+  const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and arrives like any Unit you play: it can move, but can't attack until your next turn.${tuning.growHealth ? ` A Hatchling still alive at the start of your next turn gains +${tuning.growHealth} Health, once, and passes that on too.` : ""}`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Moult = TEXT;
   const base = db[HATCHLING];
   base.keywords = { ...base.keywords, Moult: 1 };
-  base.text = "Haste. Heads (1). Sandbound. At the start of your next turn it gains +1 Health, once. Moult: you can play a Unit with Heads onto this for 1 less Mana. It gains +1 Attack, keeps this Unit's buffs and debuffs, and can attack at once unless this arrived this turn.";
+  base.text = "Haste. Heads (1). Sandbound. At the start of your next turn it gains +1 Health, once. Moult: you can play a Unit with Heads onto this for 1 less Mana. It gains +1 Attack, keeps this Unit's buffs and debuffs, and can attack from your next turn.";
   const headsText = window.KEYWORD_DB?.Heads;
   if (headsText?.text) headsText.text += " You can play a Unit with Heads onto one of your Hydra Hatchlings (Moult).";
 
   const mana = (owner) => state.players[owner]?.manaCurrent ?? 0;
   const hydra = (card) => card?.type === "Unit" && !!card.keywords?.Heads && card.id !== HATCHLING;
   const costOf = (card) => Math.max(1, (Number(card.cost) || 0) - tuning.discount);
-  // The mark every new Unit gets on the turn it is made (playtest-v015812.js).
-  const isNew = (u) => u.arrivedV015812 === `${Number(state.turnSerialV015812) || 0}:${state.activePlayer}`;
   const canHost = (u, owner) => !!u?.alive && u.owner === owner && u.cardId === HATCHLING && !u.keywords?.NoMoult && hasKeyword(u, "Moult");
   const hosts = (owner) => state.units.filter((u) => canHost(u, owner));
   const hostAt = (h, owner = state.activePlayer) => state.units.find((u) => u.alive && sameHex(u.pos, h) && canHost(u, owner)) || null;
@@ -47,7 +47,7 @@
     if (growing || !state || !hydra(card)) return tiles;
     const young = fits(card, owner) ? hosts(owner) : [];
     if (!young.length) return tiles;
-    return (mana(owner) < card.cost ? [] : tiles).concat(young.map((u) => ({ ...u.pos })));
+    return (mana(owner) < card.cost || window.CornXCost?.below?.(card) ? [] : tiles).concat(young.map((u) => ({ ...u.pos })));
   };
   if (typeof v027CardCannotPlayReason === "function") {
     const previousReason = v027CardCannotPlayReason;
@@ -89,8 +89,8 @@
     if (tuning.growAttack) window.CornBuffs?.note(unit, "Moult", { attack: tuning.growAttack });
     unit.remainingAP = Math.max(0, Number(young.remainingAP) || 0);
     unit.facing = young.facing;
-    if (!isNew(young)) delete unit.arrivedV015812; // it was already here: it can attack
     unit.moultedV205 = young.id;
+    window.CornEvolve?.settle(unit); // v0.213.0: a Head it took over can bring its ability at once
     return g;
   }
 
@@ -114,11 +114,11 @@
     if (!unit) return result;
     const signed = (n, what) => (n ? `${n > 0 ? "+" : ""}${n} ${what}` : "");
     const g = grow(young, unit), kept = [signed(g.attack, "Attack"), signed(g.health, "Health"), g.heads ? `${g.heads} grown Head${g.heads === 1 ? "" : "s"}` : "", ...g.artifacts, ...Object.keys(unit.statuses)].filter(Boolean);
-    // The base log line names the printed cost; show what was really paid.
-    for (const list of [state.log, state.fullLog]) for (let i = (list || []).length - 1; i >= 0; i--) {
+    // The base log line names the printed cost; show what was really paid (evolve.js does it for an X Hydra).
+    if (!card.xCost) for (const list of [state.log, state.fullLog]) for (let i = (list || []).length - 1; i >= 0; i--) {
       if (typeof list[i] === "string" && list[i].startsWith(`${owner} plays ${card.name} at`)) { list[i] = list[i].replace(`for ${card.cost} Mana`, `for ${cost} Mana`); break; }
     }
-    log(`Moult: ${unit.name} grows out of the Hydra Hatchling at (${pos.q},${pos.r}) with +${tuning.growAttack} Attack${kept.length ? ` and keeps ${kept.join(", ")}` : ""}. ${isNew(young) ? "The Hatchling came this turn, so it can attack from the next one." : "It can attack at once."}`);
+    log(`Moult: ${unit.name} grows out of the Hydra Hatchling at (${pos.q},${pos.r}) with +${tuning.growAttack} Attack${kept.length ? ` and keeps ${kept.join(", ")}` : ""}. ${hasKeyword(unit, "Haste") ? "It has Haste: it can attack at once." : "It can move, and attack from its next turn."}`);
     return result;
   };
 
@@ -144,8 +144,9 @@
   // ---- telling the player -------------------------------------------------------------------------------
   // What would stand there: for the tag on the board and the message.
   function preview(card, young) {
+    if (card.xHydra && window.CornEvolve) card = window.CornEvolve.at(card, window.CornXCost.xNow(card, costOf(card)) + 1); // v0.213.0: X counts as 1 more here
     const g = legacy(young);
-    return { waits: isNew(young), attack: Math.max(0, card.attack + g.attack + tuning.growAttack), health: Math.max(1, card.health + g.health), heads: Math.min(Math.max(tuning.headCap, card.keywords.Heads), card.keywords.Heads + g.heads), ap: Math.max(0, Number(young.remainingAP) || 0), cost: costOf(card) };
+    return { attack: Math.max(0, card.attack + g.attack + tuning.growAttack), health: Math.max(1, card.health + g.health), heads: Math.min(Math.max(tuning.headCap, card.keywords.Heads), card.keywords.Heads + g.heads), ap: Math.max(0, Number(young.remainingAP) || 0), cost: costOf(card) };
   }
   if (typeof selectCard === "function") {
     const previousSelect = selectCard;
@@ -153,11 +154,11 @@
       const result = previousSelect.apply(this, arguments);
       try {
         const card = db[state.players[state.activePlayer]?.hand?.[selectedCardIndex]];
-        if (mode === "card" && fits(card, state.activePlayer)) setMessage(`${card.name} selected. Click a Hydra Hatchling marked MOULT to grow it there for ${costOf(card)} Mana: it gains +${tuning.growAttack} Attack, keeps its buffs and debuffs and can attack at once${hosts(state.activePlayer).some(isNew) ? " (WAITS: that one came this turn, so the Hydra attacks from your next turn)" : ""}${mana(state.activePlayer) >= card.cost ? ", or a highlighted tile" : ""}.`);
+        if (mode === "card" && fits(card, state.activePlayer)) setMessage(`${card.name} selected. Click a Hydra Hatchling marked MOULT to grow it there for ${costOf(card)} Mana: it gains +${tuning.growAttack} Attack, keeps its buffs and debuffs, and ${card.keywords?.Haste ? "can attack at once" : "attacks from your next turn"}${mana(state.activePlayer) >= card.cost ? ", or a highlighted tile" : ""}.`);
       } catch { /* only a message */ }
       return result;
     };
   }
 
-  window.CornMoult = { version: VERSION, tuning, hydra, costOf, isNew, hosts, hostAt, fits, preview, legacy };
+  window.CornMoult = { version: VERSION, tuning, hydra, costOf, hosts, hostAt, fits, preview, legacy, growing: () => growing };
 })();
