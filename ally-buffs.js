@@ -58,6 +58,8 @@
     if (surge || more) list.push({ from: "This turn only", attack: surge, health: 0, text: more ? `${more} more attack${more === 1 ? "" : "s"}` : "" });
     const heat = window.CornMoltenKing?.heatOf(unit) || 0; // v0.205.0 Karzul
     if (heat) list.push({ from: "King's Heat", attack: heat, health: 0, text: `${heat} burning tile${heat === 1 ? "" : "s"} next to him` });
+    const shared = unit?.pos && unit.type !== "Leader" ? window.CornMoltenKing?.sharedHeat(unit) || 0 : 0; // v0.212: his Units on fire
+    if (shared) list.push({ from: "King's Heat", attack: shared, health: 0, text: "while it stands on fire" });
     if (unit?.mirageVeilV160) list.push({ from: unit.mirageFromV199 || "Mirage Veil", attack: 0, health: 0, mirage: true, text: `the next damage it would take before ${unit.owner}'s next turn is ignored` });
     return list;
   }
@@ -74,5 +76,5 @@
     return [stats, b.text].filter(Boolean).join("; ");
   }
 
-  window.CornBuffs = { version: "0.211.0", note, summary, describe };
+  window.CornBuffs = { version: "0.212.0", note, summary, describe };
 })();

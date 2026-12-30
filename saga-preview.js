@@ -138,10 +138,11 @@
     tree() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 1 }; cover("Forest", .32); return () => cast("elphin_the_world_tree_awakens", L, L); },
     god() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 1 }; cover("Water", .52); return () => cast("nereid_call_of_the_old_god", L, L); },
     pact() {
-      scene(); const L = lead("P1"); L.pos = { q: -3, r: 0 };
-      const e = [{ q: -2, r: -1 }, { q: 2, r: -2 }, { q: 1, r: 2 }].map((p) => unit("P1", p, { card: "daemon_elder_of_cinders" }));
-      unit("P2", { q: 0, r: 0 }, { name: "Trapped", health: 9 });
-      return () => cast("daemon_the_burning_pact", L, e[0]);
+      // v0.212.0: two are enough, and the Leader is one of them: the line between them burns, and every tile next to it.
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 1 };
+      unit("P1", { q: 3, r: -1 }, { card: "daemon_elder_of_cinders" });
+      [[0, 0], [-1, 1], [1, -1], [1, 1]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 9 }));
+      return () => cast("daemon_the_burning_pact", L, L);
     },
     wrath() {
       scene(); const L = lead("P1"); L.pos = { q: -1, r: 0 };

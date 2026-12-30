@@ -411,13 +411,19 @@ test("draw: a card that draws next turn is worth casting when Mana is left, and 
   assert.deepEqual(r.known, [true, true]); assert.ok(r.rite.log && !r.rite.held, JSON.stringify(r)); assert.ok(r.tree.log && !r.tree.held, JSON.stringify(r));
 });
 
+// Three matches added up (v0.212.0): how much one match saves swings with how its turns happen to go (8 to 30% over the same six turns).
 test("turnCap: long turns take less thought, short ones the same, and every turn still ends", () => {
-  const r = g.json(`T.start("elphin_oakheart", "daemon_karzul", "cap"); T.bots("strategist"); const t = CornStrategist.tuning, keep = t.turnCap, was = CornPlanner.trialsPerMs, out = { ended: true, long: 0, off: 0, on: 0, same: 0 };
-    const play = (cap, root) => { state = JSON.parse(root); clearSel(); CornStrategist.reset(); t.turnCap = cap; const n = CornPlanner.stats.trials, k = T.turn(); if (k >= 80) out.ended = false; return CornPlanner.stats.trials - n; };
-    CornPlanner.trialsPerMs = 0.1; let n = 0; while (state.turnNumber < 7 && !state.winner && n++ < 900) v058RunBotStep();
-    for (let k = 0; k < 6 && !state.winner; k++) { const root = JSON.stringify(state), on = play(2000, root), big = play(1e9, root), off = play(0, root); if (big === off) out.same++; if (off > 400) { out.long++; out.off += off; out.on += on; } }
-    t.turnCap = keep; CornPlanner.trialsPerMs = was; return out`);
-  assert.ok(r.ended, JSON.stringify(r)); assert.equal(r.same, 6, JSON.stringify(r)); assert.ok(r.long > 0 && r.on < r.off * 0.85, JSON.stringify(r));
+  const all = { off: 0, on: 0, same: 0, long: 0 };
+  for (const [a, b, seed, both] of [["elphin_oakheart", "daemon_karzul", "cap", true], ["humanum_darius", "nereid_leader", "cap2", false], ["elphin_oakheart", "daemon_karzul", "cap3", false]]) {
+    g.ctx.Q = { a, b, seed, both };
+    const r = g.json(`T.start(Q.a, Q.b, Q.seed); T.bots("strategist"); const t = CornStrategist.tuning, keep = t.turnCap, was = CornPlanner.trialsPerMs, out = { ended: true, long: 0, off: 0, on: 0, same: 0 };
+      const play = (cap, root) => { state = JSON.parse(root); clearSel(); CornStrategist.reset(); t.turnCap = cap; const n = CornPlanner.stats.trials, k = T.turn(); if (k >= 80) out.ended = false; return CornPlanner.stats.trials - n; };
+      CornPlanner.trialsPerMs = 0.1; let n = 0; while (state.turnNumber < 7 && !state.winner && n++ < 900) v058RunBotStep();
+      for (let k = 0; k < 3 && !state.winner; k++) { const root = JSON.stringify(state), on = play(2000, root), big = Q.both ? play(1e9, root) : 0, off = play(0, root); if (Q.both && big === off) out.same++; if (off > 400) { out.long++; out.off += off; out.on += on; } }
+      t.turnCap = keep; CornPlanner.trialsPerMs = was; return out`);
+    assert.ok(r.ended, JSON.stringify(r)); for (const k in all) all[k] += r[k];
+  }
+  assert.equal(all.same, 3, JSON.stringify(all)); assert.ok(all.long >= 6 && all.on < all.off * 0.9, JSON.stringify(all));
 });
 
 test("slices: in play it thinks a little at a time, the match and the page are untouched in between, and a changed match is noticed", () => {

@@ -93,9 +93,9 @@ One alternative win card per faction, each built from its identity and each with
 
 | Faction | Finisher | Setup | Payoff | Counterplay |
 | --- | --- | --- | --- | --- |
-| Daemons | The Burning Pact | 3 to 6 Elder Demons on the board | Everything inside their shape burns for 3 rounds | Kill Elders before the shape is big |
-| Nereids | Call of the Old God | 50% of the board Water or Flood | The Old God, 20/20, hits anything on water | Drain the water; strike while it Slumbers |
-| Elphin | The World Tree Awakens | 30% of the board Forest | The World Tree spreads Forest and Poisons all outside it | Burn or clear Forest; fight inside the woods |
+| Daemons | The Burning Pact | 2 or more Elder Demons on the board, the Leader counted (3 before v0.212) | Everything on the line or inside the shape they make, and every tile next to it, burns for 3 rounds | Kill Elders before the shape is big |
+| Nereids | Call of the Old God | A third of the board Water or Flood (half before v0.212) | The Old God, 20/20, hits anything on water | Drain the water; strike while it Slumbers |
+| Elphin | The World Tree Awakens | A quarter of the board Forest (30% before v0.212) | The World Tree spreads Forest and Poisons all outside it | Burn or clear Forest; fight inside the woods |
 | Humanum | Legion's March | 4 Shield, Taunt or Armour Units in a connected line (from v0.150.6) | The line marches 3 hexes and attacks | Break the line; block its path |
 | Sylphs | Heaven's Wrath | 8 Spells in the graveyard | Chain lightning for that much damage | Rush the fragile Sylphs early |
 

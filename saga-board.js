@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.211.0";
+  const VERSION = "0.212.0";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -386,7 +386,8 @@
       };
     },
 
-    // The Burning Pact: fire runs from Elder to Elder round the shape, then everything inside ignites.
+    // The Burning Pact: fire runs from Elder to Elder, along the line two of them make or round the shape of three or more. Everything
+    // on it and inside it ignites, then it spreads to every tile next to it (v0.212.0).
     pact(ev) {
       const elders = ev.units.filter((u) => u.owner === ev.seat && u.alive && u.elder);
       const lit = Object.keys(state.flames || {}).filter((k) => !ev.flamesBefore.has(k)).map(keyPos);
@@ -394,13 +395,21 @@
       const R = hexR((elders[0] || { pos: lit[0] }).pos);
       const cq = elders.reduce((s, u) => s + u.pos.q, 0) / Math.max(1, elders.length), cr = elders.reduce((s, u) => s + u.pos.r, 0) / Math.max(1, elders.length);
       const centre = { q: cq, r: cr };
-      const ring_ = elders.slice().sort((a, b) => { const pa = axialToPixel(a.pos), pb = axialToPixel(b.pos), pc = axialToPixel(centre); return Math.atan2(pa.y - pc.y, pa.x - pc.x) - Math.atan2(pb.y - pc.y, pb.x - pc.x); });
-      const TRACE = 260 + ring_.length * 260, IGNITE = TRACE + 150;
-      const tiles = lit.map((p) => ({ p, at: IGNITE + hexDist(p, { q: Math.round(cq), r: Math.round(cr) }) * 120 + rnd(0, 80), fl: Array.from({ length: 9 }, () => ({ x: rnd(-.6, .6), y: rnd(-.35, .5), ph: rnd(0, 1000), s: rnd(.3, .5) })) }));
+      // The corners of the shape, in order; an Elder inside it flares, but the line doesn't turn in to it.
+      const corners = window.CornFinishers.cornersOf(elders.map((u) => u.pos)).map((p) => elders.find((u) => u.pos === p));
+      const ring_ = corners.concat(elders.filter((u) => !corners.includes(u))), sidesN = corners.length === 2 ? 1 : corners.length > 2 ? corners.length : 0;
+      const inside = new Set(window.CornFinishers.pactTiles(elders.map((u) => u.pos)).inside.map((h) => `${h.q},${h.r}`)), within = lit.filter((p) => inside.has(`${p.q},${p.r}`));
+      const TRACE = 260 + Math.max(2, sidesN) * 260, IGNITE = TRACE + 150;
+      const mid = { q: Math.round(cq), r: Math.round(cr) }, catches = new Map(within.map((p) => [p, IGNITE + hexDist(p, mid) * 120 + rnd(0, 80)]));
+      const tiles = lit.map((p) => {
+        // Outside the shape: it catches from the nearest burning tile, later and lower.
+        const from = catches.has(p) ? null : (within.length ? within : elders.map((u) => u.pos)).reduce((a, b) => (hexDist(b, p) < hexDist(a, p) ? b : a));
+        return { p, from, at: from ? (catches.get(from) ?? IGNITE) + 420 + rnd(0, 160) : catches.get(p), fl: Array.from({ length: from ? 6 : 9 }, () => ({ x: rnd(-.6, .6), y: rnd(-.35, .5), ph: rnd(0, 1000), s: from ? rnd(.22, .36) : rnd(.3, .5) })) };
+      });
       const last = tiles.reduce((m, x) => Math.max(m, x.at), IGNITE);
       return {
         dur: last + 1500,
-        sounds: [[0, "fire", .8], ...ring_.map((_, i) => [260 + i * 260, "fire", .7]), [IGNITE, "thud", 1.3], [IGNITE + 100, "fire", 1.4], [IGNITE + 400, "fire", 1.2]],
+        sounds: [[0, "fire", .8], ...ring_.map((_, i) => [260 + i * 260, "fire", .7]), [IGNITE, "thud", 1.3], [IGNITE + 100, "fire", 1.4], [IGNITE + 520, "fire", 1.2]],
         shakes: [[IGNITE, 1.3]],
         draw(g, t) {
           const fade = 1 - seg(t, this.dur - 600, this.dur);
@@ -408,26 +417,31 @@
           if (pts.some((p) => !p)) return;
           // each Elder flares as the pact reaches it
           pts.forEach((p, i) => { const on = seg(t, i * 260, i * 260 + 200); if (on <= 0) return; g.globalCompositeOperation = "lighter"; radial(g, p.x, p.y, R * (1 + .15 * Math.sin(t / 80 + i)), [[0, `rgba(255,200,90,${.7 * on * fade})`], [1, "rgba(255,70,10,0)"]]); g.globalCompositeOperation = "source-over"; });
-          // the fire line round the shape
-          if (pts.length > 1) {
-            const n = pts.length, prog = seg(t, 260, TRACE) * n;
+          // the fire line: along the two Elders' line, or round the shape
+          if (sidesN) {
+            const n = sidesN, m = corners.length, prog = seg(t, 260, TRACE) * n;
             g.lineCap = "butt"; g.lineJoin = "miter"; g.globalCompositeOperation = "lighter";
             for (const [w, c] of [[R * .35, "rgba(255,90,20,.35)"], [R * .14, "rgba(255,170,50,.9)"], [R * .05, "rgba(255,245,200,1)"]]) {
               g.globalAlpha = fade; g.strokeStyle = c; g.lineWidth = w; g.shadowColor = "#ff5a10"; g.shadowBlur = 16; g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
-              for (let i = 0; i < Math.min(n, Math.ceil(prog)); i++) { const a = pts[i], b = pts[(i + 1) % n], f = Math.min(1, prog - i); g.lineTo(lerp(a.x, b.x, f), lerp(a.y, b.y, f)); }
+              for (let i = 0; i < Math.min(n, Math.ceil(prog)); i++) { const a = pts[i], b = pts[(i + 1) % m], f = Math.min(1, prog - i); g.lineTo(lerp(a.x, b.x, f), lerp(a.y, b.y, f)); }
               g.stroke();
             }
             g.shadowBlur = 0;
             // flames along the line
-            for (let i = 0; i < Math.min(n, Math.ceil(prog)); i++) { const a = pts[i], b = pts[(i + 1) % n], f = Math.min(1, prog - i); for (let j = 0; j < 8; j++) { const q = (j + .5) / 8; if (q > f) break; flame(g, lerp(a.x, b.x, q), lerp(a.y, b.y, q), R * (.22 + .08 * Math.sin(t / 60 + j * 2 + i)), ((t / 400 + j * .37) % 1), .8 * fade); } }
+            for (let i = 0; i < Math.min(n, Math.ceil(prog)); i++) { const a = pts[i], b = pts[(i + 1) % m], f = Math.min(1, prog - i); for (let j = 0; j < 8; j++) { const q = (j + .5) / 8; if (q > f) break; flame(g, lerp(a.x, b.x, q), lerp(a.y, b.y, q), R * (.22 + .08 * Math.sin(t / 60 + j * 2 + i)), ((t / 400 + j * .37) % 1), .8 * fade); } }
             g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
           }
-          // the tiles inside catch fire, the centre first
+          // the tiles inside catch fire, the centre first; then the ones next to them, from a tongue of flame that leaps across
           for (const x of tiles) {
             const e = at(x.p); if (!e) continue;
+            const leap = x.from ? seg(t, x.at - 260, x.at + 60) : 0;
+            if (leap > 0 && leap < 1) {
+              const s = at(x.from);
+              if (s) { g.globalCompositeOperation = "lighter"; for (let k = 0; k < 4; k++) { const f = clamp(leap - k * .1); flame(g, lerp(s.x, e.x, f), lerp(s.y, e.y, f) - Math.sin(f * Math.PI) * R * .35, R * (.42 - k * .07), ((t + k * 130) / 420) % 1, .8 * fade); } g.globalCompositeOperation = "source-over"; }
+            }
             const on = seg(t, x.at, x.at + 250); if (on <= 0) continue;
             const burst = seg(t, x.at, x.at + 450);
-            g.globalAlpha = .35 * on * fade; g.fillStyle = "#ff4a10"; hexPath(g, e.x, e.y, R * .95); g.fill(); g.globalAlpha = 1;
+            g.globalAlpha = (x.from ? .24 : .35) * on * fade; g.fillStyle = "#ff4a10"; hexPath(g, e.x, e.y, R * .95); g.fill(); g.globalAlpha = 1;
             g.globalCompositeOperation = "lighter";
             if (burst < 1) radial(g, e.x, e.y, R * 1.3 * easeOut(burst), [[0, `rgba(255,230,150,${.8 * (1 - burst)})`], [1, "rgba(255,80,10,0)"]]);
             for (const f of x.fl) flame(g, e.x + f.x * R, e.y + f.y * R, R * f.s * on, ((t + f.ph) / 500) % 1, .85 * fade * on);
@@ -823,11 +837,12 @@
       const m = /^(P\d) casts (.+?) from (.+?) for (\d+) Mana\./.exec(String(line));
       const kind = m && FINISHERS[m[2]];
       if (!kind) continue;
+      const pacted = kind === "pact" ? window.CornFinishers.elders(m[1]).map((u) => u.id) : []; // a Daemon Leader counts as one
       const units = state.units.map((u) => {
         const b = before.get(u.id);
         return { id: u.id, name: u.name, cardId: u.cardId, type: u.type, owner: u.owner, pos: u.pos ? { ...u.pos } : null, alive: !!u.alive,
           before: b?.pos || null, wasAlive: !!b?.alive, lost: b ? Math.max(0, b.hp - (u.alive ? Math.max(0, Number(u.health) || 0) : 0)) : 0,
-          elder: !!u.keywords?.Elder, construct: !!u.keywords?.DwarvenConstruct, rooted: !!u.alive && !!u.statuses?.Root,
+          elder: kind === "pact" ? pacted.includes(u.id) : !!u.keywords?.Elder, construct: !!u.keywords?.DwarvenConstruct, rooted: !!u.alive && !!u.statuses?.Root,
           plateLost: Math.max(0, (b?.plate || 0) - (Number(u.keywords?.Plate) || 0)) };
       }).filter((u) => u.pos);
       const said = lines.map((l) => String(l)).filter((l) => l.startsWith(`${m[2]} resolves on `)).pop();

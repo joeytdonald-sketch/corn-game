@@ -80,7 +80,7 @@
     S("storm", "sylph_eye_of_the_storm", "Eye of the Storm", 5, "enemy", { kind: "area", amount: 2, radius: 1 },
       { text: "Deal 2 damage to target enemy and each enemy next to it.", flavour: "Calm in the middle. Nowhere else." }),
     S("storm", "sylph_storm_front", "Storm Front", 6, "enemy", { kind: "chain", amount: 3, jumps: 3, reach: 2 },
-      { text: "Deal 3 damage, then jump three times: 3 damage each to the nearest other enemy within 2 of the last one hit (Chain 3).", flavour: "The whole sky, turned on you." }),
+      { targetRange: 3, text: "Range 3. Deal 3 damage, then jump three times: 3 damage each to the nearest other enemy within 2 of the last one hit (Chain 3).", flavour: "The whole sky, turned on you." }),
     A("storm", "sylph_thunder_aegis", "Thunder Aegis", 3, { attack: 1, keywords: { Static: 1 } },
       { text: "Equipped Unit gains +1 Attack and Static (1).", flavour: "A shield that strikes back before you do." }),
 
@@ -155,7 +155,7 @@
   const L = (id, archetype, name, attack, health, move, range, keywords, text, flavour) =>
     ({ id, faction: F, archetype, name, type: "Leader", attack, health, move, range, keywords, text, flavour });
   const LEADERS = [
-    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 2, 11, 2, 2, { Ranged: 2, Flying: 1, Gust: 1, Galeforce: 1 },
+    L("sylph_zephyra", "gale", "Zephyra, the Gale Queen", 3, 11, 2, 2, { Ranged: 2, Flying: 1, Gust: 1, Galeforce: 1 },
       "Ranged (2). Flying. Gust (1). Galeforce: your blows deal 2 damage instead of 1, and every Gust leaves a Tailwind on each tile it blows an enemy off.",
       "She doesn't fight the wind. She is the wind."),
     L("sylph_voltaris", "storm", "Voltaris, Storm Herald", 2, 11, 2, 2, { Ranged: 2, Flying: 1, Conductor: 1 },

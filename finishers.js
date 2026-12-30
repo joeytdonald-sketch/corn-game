@@ -3,12 +3,13 @@
 //
 // Each is a slow, telegraphed finisher built from the faction's identity. The
 // opponent can see it coming and fight the setup.
-//   Daemons   The Burning Pact: needs 3+ of your Elder Demons on the board.
-//             Every tile inside the shape they mark out is set aflame.
+//   Daemons   The Burning Pact: needs 2+ of your Elder Demons on the board (your
+//             Leader counts as one). Every tile on the line or inside the shape
+//             they mark out, and every tile next to it, is set aflame.
 //             Six new Elder Demons (5 to 7 Mana) come with it.
-//   Nereids   Call of the Old God: needs half the board under Water or Flood.
+//   Nereids   Call of the Old God: needs a third of the board under Water or Flood.
 //             Summons the Old God (20/20), who can strike anything on water.
-//   Elphin    The World Tree Awakens: needs 30% of the board to be Forest.
+//   Elphin    The World Tree Awakens: needs a quarter of the board to be Forest.
 //             Summons the World Tree, which spreads Forest and Poisons enemies
 //             outside it every turn.
 //   Humanum   Legion's March: needs 4+ Shield, Taunt or Armour Units in one connected
@@ -29,7 +30,9 @@
   if (!db || !window.DECK_DB || !window.LEADER_DB) return;
 
   // Tuning knobs (also on window.CornFinishers.tuning for the simulator).
-  const tuning = { elderMin: 3, pactRounds: 3, waterShare: 0.5, forestShare: 0.3, legionMin: 4, marchSteps: 3, spellsNeeded: 8, wrathReach: 2 };
+  // v0.212.0 (approved 30 Dec after 642 test games): the Pact with two Elders (three before), the Old God at a third of the board (half before),
+  // the World Tree at a quarter (30% before; 20% was too easy: Oakheart won 88% of the games she cast it in).
+  const tuning = { elderMin: 2, pactRounds: 3, waterShare: 1 / 3, forestShare: 0.25, legionMin: 4, marchSteps: 3, spellsNeeded: 8, wrathReach: 2 };
 
   const elder = (id, name, cost, attack, health, keywords, text, flavour, extra = {}) => ({
     id, name, faction: "Daemons", type: "Unit", cost, attack, health, move: 2, range: 1, archetype: "core",
@@ -56,19 +59,19 @@
     {
       id: "daemon_the_burning_pact", name: "The Burning Pact", faction: "Daemons", type: "Spell", cost: 6, archetype: "core", finisher: "pact",
       target: "ally", effects: [{ kind: "burning_pact" }],
-      text: "Finisher. Needs 3 or more of your Elder Demons on the board; target one. Every tile inside the shape your Elders mark out is set aflame for 3 rounds.",
+      text: "Finisher. Needs 2 or more of your Elder Demons on the board (your Leader counts as one); target one. Two mark out a line, three or more a shape: every tile in it, and every tile next to it, is set aflame for 3 rounds.",
       flavour: "Six thrones, one fire, and nowhere left to stand."
     },
     {
       id: "nereid_call_of_the_old_god", name: "Call of the Old God", faction: "Nereids", type: "Spell", cost: 8, archetype: "core", finisher: "oldgod",
       target: "ally", effects: [{ kind: "summon_titan", card: "nereid_the_old_god", prefer: "water" }],
-      text: "Finisher. Needs half the board to be Water or Flood. Summon the Old God on an empty tile within 2 of target ally, on water if possible.",
+      text: "Finisher. Needs a third of the board to be Water or Flood. Summon the Old God on an empty tile within 2 of target ally, on water if possible.",
       flavour: "The sea was only ever its bed."
     },
     {
       id: "elphin_the_world_tree_awakens", name: "The World Tree Awakens", faction: "Elphin", type: "Spell", cost: 8, archetype: "core", finisher: "worldtree",
       target: "ally", effects: [{ kind: "summon_titan", card: "elphin_the_world_tree", prefer: "forest" }],
-      text: "Finisher. Needs 30% of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible.",
+      text: "Finisher. Needs a quarter of the board to be Forest. Summon the World Tree on an empty tile within 2 of target ally, in Forest if possible.",
       flavour: "Every root in the wood was always one tree."
     },
     {
@@ -122,7 +125,7 @@
   ];
 
   const KEYWORDS = {
-    Elder: ["Daemons", "An Elder Demon. The Burning Pact needs 3 or more of them on the board."],
+    Elder: ["Daemons", "An Elder Demon. The Burning Pact needs 2 or more of them on the board; your Leader counts as one."],
     Slumber: ["Status", "Can't move, attack or use actions until it wakes. Slumber (1): it sleeps through your next turn."],
     Titanic: ["Combat", "A god-sized Unit. Can't be Stunned or Rooted."],
     AbyssalReach: ["Nereids", "Can attack any enemy standing on Water or Flood, at any range."],
@@ -253,6 +256,27 @@
     return true;
   }
 
+  // v0.212.0: the tiles The Burning Pact sets aflame, for Elders standing on these tiles. inside: the line two of them make, or the shape
+  // three or more make. edge: every other tile next to one of those. Also read by its board effect (saga-board.js).
+  const cornersOf = (spots) => hull(spots.map(toXY)).map((p) => spots.find((h) => Math.hypot(toXY(h).x - p.x, toXY(h).y - p.y) < 0.01));
+  function pactTiles(spots) {
+    const shape = hull(spots.map(toXY)), cells = allCells().filter((h) => isPlayableCell(h)), marked = new Set();
+    for (const h of allCells()) if (insideShape(toXY(h), shape)) marked.add(key(h.q, h.r));
+    // Two Elders who don't stand in a straight row of tiles: walk the line tile by tile, so that it has no gaps.
+    if (shape.length === 2) {
+      const [a, b] = cornersOf(spots), n = distance(a, b);
+      for (let i = 0; i <= n; i++) marked.add(nearestTile(a.q + (b.q - a.q) * i / (n || 1) + 1e-6, a.r + (b.r - a.r) * i / (n || 1) + 2e-6));
+    }
+    const beside = new Set();
+    for (const h of allCells()) if (marked.has(key(h.q, h.r))) for (const n of neighbors(h)) if (!marked.has(key(n.q, n.r))) beside.add(key(n.q, n.r));
+    return { inside: cells.filter((h) => marked.has(key(h.q, h.r))), edge: cells.filter((h) => beside.has(key(h.q, h.r))) };
+  }
+  function nearestTile(q, r) {
+    const s = -q - r, dq = Math.abs(Math.round(q) - q), dr = Math.abs(Math.round(r) - r), ds = Math.abs(Math.round(s) - s);
+    if (dq > dr && dq > ds) return key(-Math.round(r) - Math.round(s), Math.round(r));
+    return dr > ds ? key(Math.round(q), -Math.round(q) - Math.round(s)) : key(Math.round(q), Math.round(r));
+  }
+
   function placeTitan(tokenId, target, prefer, owner) {
     const token = db[tokenId];
     const good = prefer === "water" ? isWater : prefer === "forest" ? isForest : () => false;
@@ -280,10 +304,9 @@
     const owner = state.activePlayer;
     try {
       if (kind === "burning_pact") {
-        const shape = hull(elders(owner).map((u) => toXY(u.pos)));
+        const { inside, edge } = pactTiles(elders(owner).map((u) => u.pos));
         const lit = [];
-        for (const h of allCells()) {
-          if (!isPlayableCell(h) || !insideShape(toXY(h), shape)) continue;
+        for (const h of [...inside, ...edge]) {
           if (window.CornDaemons?.ignite?.(h, null, owner)) {
             state.flames[key(h.q, h.r)].until = state.turnNumber + tuning.pactRounds;
             lit.push(h);
@@ -536,7 +559,7 @@
     if (window.CornLeaderDecks?.decks?.[deck.leader]) window.CornLeaderDecks.decks[deck.leader] = deck.cardIds;
   }
 
-  window.CornFinishers = { version: VERSION, tuning, cards: CARDS.map((c) => c.id), blocker, boardShare, legionOf };
+  window.CornFinishers = { version: VERSION, tuning, cards: CARDS.map((c) => c.id), blocker, boardShare, legionOf, elders, pactTiles, cornersOf };
 })();
 
 // v0.149.7 — Saga Spells: a faction's biggest Spells can only be cast by its

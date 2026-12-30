@@ -140,7 +140,8 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Benediction | Leader | At the start of your turn, heal X to your two most damaged Units. | Humanum | 0 | Seraphine, High Priestess |  | 2 | OK |  |
 | Volley Command | Leader | Your Ranged (2) Units that cost 3 or less enter play with Ranged (3). | Humanum | 0 | Marshal Corwin |  | 1 | OK |  |
 | Forgemother | Leader | Your Artifacts cost X less (minimum 1) and draw you a card when played, and the first Artifact on each Unit also gives +1 Attack and +1 Health. Your Units' Expend abilities need 1 less AP. | Humanum | 0 | Queen Aldreth, Forgemother |  | 2 | OK |  |
-| Undertow | Leader | An enemy your spell Pushes or Pulls takes 1 damage. | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | OK |  |
+| Undertow | Leader | An enemy your Spells or Units Push or Pull takes 2 damage, and a Unit has 1 less AP on its next turn (at least 1). | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | OK | v0.209 |
+| Duelist | Leader | A Unit her attacks damage loses 1 AP (at once on its own turn, once a turn; on its next turn if it is hers). Her Shield covers only the side she faces. Her Reactive turns her to face the Unit she strikes. Her Poison lasts 3 turns. She also has Reactive, First Strike, Poison (1) and Shield (1). | Nereids | 0 | Ondine, Voice of the Deep |  | 1 | New | v0.212 |
 | Executioner | Leader | Your Units deal +1 combat damage to Stunned or Rooted enemies. | Nereids | 0 | Morwen, the Drowned Blade |  | 1 | OK |  |
 | Deepcall | Leader | At the start of your turn, Flood a tile within 2 of this Leader; your Tidemend Units heal 1 more. | Nereids | 0 | Ketos, Leviathan-Keeper |  | 1 | OK |  |
 | Venomweaver | Leader | Poison your side applies deals 1 more damage each turn. | Elphin | 0 | Nyx'a, Venomweaver |  | 1 | OK |  |
@@ -153,8 +154,10 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Pyre Legion | Leader | Your Units with Ignite enter play with +1 Health. | Daemons | 0 | Azhkar, the Ember Tyrant |  | 1 | OK |  |
 | Molten Crown | Leader | Your Units can be played on any empty Flame tile (not one Karzul lit by moving this turn). That puts out 1 Flame tile (1-3 Mana), 2 (4-6) or 3 (7+): the one it enters, then the fire nearest him. Your Flameborn Units light the tile they are played on, and have +1 Attack on Flame. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK | v0.205 (the fire nearest him goes first) |
 | Lava Stride | Leader | When he moves outside a player zone, the tile he left and the tile he reaches catch fire (not Water, Mountains or Sand). Units can't be played on that fire until your next turn. | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205, for Stoke |
-| King's Heat | Leader | +1 Attack for each burning tile next to him (up to 6). | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205 |
-| Molten Blade | Leader | Every hit he lands goes through Armour, Shield and Plate, when he attacks and when he strikes back. Nothing is stripped. | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205 |
+| King's Heat | Leader | +1 Attack for each burning tile next to him (up to 6). Your Units standing on a burning tile have +1 Attack. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK | v0.205; his Units since v0.212 |
+| Molten Blade | Leader | Every hit he lands goes through Armour, Shield and Plate, when he attacks and when he strikes back, and Melts what it damages. | Daemons | 0 | Karzul, the Molten King |  | 1 | OK | v0.205; Melts since v0.212 |
+| Melted | Status | It has lost its Armour, Shield and Plate, and can't gain any until it is Cleansed. | Daemons | 1 | Karzul, the Molten King | Meltdown | 1 | New | v0.212 |
+| Meltbite | Flame | What its attacks damage is Melted. | Daemons | 1 |  | Slag Spitter | 1 | New | v0.212 |
 | Molten Shield | Leader | Shield (1) toward each burning tile next to him, against attacks from that side at any range. | Daemons | 0 | Karzul, the Molten King |  | 1 | New | v0.205 |
 | Galeforce | Leader | An enemy pushed by your Gust or gust Spells with nowhere to go takes 2 damage instead of 1. | Sylphs | 0 | Zephyra, the Gale Queen |  | 1 | OK |  |
 | Conductor | Leader | Your Chain spells jump one extra time, and your Static Units deal 1 more damage. | Sylphs | 0 | Voltaris, Storm Herald |  | 1 | OK |  |

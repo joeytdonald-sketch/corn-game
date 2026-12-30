@@ -1631,7 +1631,7 @@
   test(N, "Every faction has 90 cards, each new card has a text, a flavour and known keywords", (g) => {
     const count = {};
     for (const c of Object.values(W.CARD_DB)) if (!c.token && !c.draftHidden && !c.harvestRun && !c.summonOnly) count[c.faction] = (count[c.faction] || 0) + 1;
-    for (const f of ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"]) g.eq(count[f], 90, f);
+    for (const f of ["Humanum", "Nereids", "Elphin", "Daemons", "Sylphs", "Duneborn"]) g.eq(count[f], f === "Daemons" ? 95 : 90, f); // v0.212: five more for Karzul
     for (const id of W.CornNinety.ids) {
       const c = W.CARD_DB[id];
       g.ok(c.text && c.flavour, `${id} has words`);
@@ -3139,9 +3139,9 @@
     const guard = (keywords) => { foe.keywords = { ...keywords }; return [W.v065CombatForecast(K, foe).damage, W.CornMoltenKing.cutsThrough(K, foe)].join(); };
     g.eq(guard({}), "5,", "nothing in the way"); g.eq(guard({ Armour: 2 }), "5,Armour"); g.eq(guard({ Shield: 1 }), "5,Shield"); g.eq(guard({ Plate: 4 }), "5,Plate"); g.eq(guard({ Shield: 1, Armour: 1, Plate: 2 }), "5,Shield, Armour and Plate");
     const hound = unit("P1", step(side, 0), { attack: 5, health: 9 }); hound.keywords = {}; foe.facing = 0; g.eq(W.v065CombatForecast(hound, foe).damage, 3, "a Unit of his still meets it all"); foe.facing = 3;
-    W.attackUnit(K, foe); g.eq(foe.health, 15, "the real hit: all 5"); g.eq(foe.keywords.Armour, 1, "its Armour is still there"); g.ok(s.fullLog.some((l) => /Molten Blade goes through .*Shield, Armour and Plate/.test(l)), "the log says so");
+    W.attackUnit(K, foe); g.eq(foe.health, 15, "the real hit: all 5"); g.ok(!foe.keywords.Armour, "and since v0.212 its Armour is gone"); delete foe.statuses.Melted; g.ok(s.fullLog.some((l) => /Molten Blade goes through .*Shield, Armour and Plate/.test(l)), "the log says so");
     s.activePlayer = "P2"; foe.remainingAP = 1; foe.attacksMade = 0; const before = foe.health, back = W.attackValue(K); W.attackUnit(foe, K); g.eq(before - foe.health, back, "striking back too, all of it"); s.activePlayer = "P1";
-    K.statuses.Silence = { name: "Silence", value: 0, duration: 2 }; if (W.isSilenced?.(K)) g.ok(W.v065CombatForecast(K, foe).damage < 5, "Silenced: an ordinary blade"); delete K.statuses.Silence;
+    delete foe.statuses.Melted; foe.keywords = { Armour: 2 }; K.statuses.Silence = { name: "Silence", value: 0, duration: 2 }; if (W.isSilenced?.(K)) g.ok(W.v065CombatForecast(K, foe).damage < 5, "Silenced: an ordinary blade"); delete K.statuses.Silence;
     kingDone(K);
   });
   test("v0.205 Karzul", "Commanding costs him: a Unit out of the fire puts it out, and the fire nearest him goes next; only a Flameborn Unit lights its own tile again", (g) => {
@@ -3259,6 +3259,108 @@
     const has = (l, c) => W.DECK_DB[`leader_${l}`].cardIds.filter((x) => x === `nereid_${c}`).length;
     for (const c of ["gulper_eel", "drowned_matriarch"]) { g.eq(has("nereid_ondine", c), 2, `${c}: Ondine`); g.eq(has("nereid_leader", c), 0, `${c}: not Thalassa`); }
   });
+
+  // ---- v0.212.0: Melt, the easier Sagas, Ondine the duelist --------------------------------------------
+  const V212 = "v0.212 Karzul", cast212 = (id, target) => { const card = W.CARD_DB[id]; for (const e of card.effects || [card.effect]) W.resolveSingleSpellEffect(card, e, target, G("state").units.find((u) => u.type === "Leader" && u.owner === "P1")); };
+  const guards = (u) => ["Armour", "Shield", "Plate"].filter((k) => u.keywords[k]).join();
+  test(V212, "What his blade damages is Melted: Armour, Shield and Plate are gone for everyone, none can be given, and Cleanse ends it", (g) => {
+    scene(); const s = G("state"); s.flames = {}; const K = king(C, { attack: 3, health: 18, maxHealth: 18 });
+    const foe = unit("P2", step(C, 0), { attack: 2, health: 20, facing: 3, keywords: { Armour: 1, Shield: 1, Plate: 2, Taunt: 1 } });
+    W.attackUnit(K, foe); g.eq(guards(foe), "", "all three gone"); g.ok(foe.statuses.Melted && foe.keywords.Taunt, "Melted, and the rest stays");
+    g.ok(s.fullLog.some((l) => /Molten Blade Melts .*Armour, Shield and Plate are gone/.test(l)), "the log says so");
+    const hound = unit("P1", step(step(C, 0), 0), { attack: 5, health: 9 }); foe.facing = 0; g.eq(W.v065CombatForecast(hound, foe).damage, 5, "his Units hit it in full too");
+    foe.keywords.Armour = 2; foe.keywords.Shield = 1; g.eq(W.v065CombatForecast(hound, foe).damage, 5, "new ones don't help"); W.endTurn(); g.eq(guards(foe), "", "and don't stay");
+    W.CornDwarves?.setPlate?.(foe, 3); g.ok(!foe.keywords.Plate, "no Plate either");
+    g.ok(/Melted/.test(W.CornBoardPieces.debuffBlock(foe)), "the side panel lists it");
+    W.resolveSingleSpellEffect({ id: "x", name: "Test Cleanse" }, { kind: "cleanse" }, foe); g.ok(!foe.statuses.Melted, "Cleansed"); foe.keywords.Armour = 1; W.endTurn(); g.eq(foe.keywords.Armour, 1, "now it can have Armour again");
+    kingDone(K);
+  });
+  test(V212, "It Melts when he strikes back as well; nobody else's hits do, except Meltbite's own attacks", (g) => {
+    scene(); const s = G("state"); s.flames = {}; const K = king(C, { attack: 3, health: 18, maxHealth: 18 });
+    const foe = unit("P2", step(C, 0), { attack: 2, health: 20, keywords: { Armour: 1 } }); s.activePlayer = "P2"; W.attackUnit(foe, K); g.ok(foe.statuses.Melted, "struck back at: Melted"); s.activePlayer = "P1";
+    kingDone(K);
+    const spit = W.CARD_DB.daemon_slag_spitter, a = unit("P1", step(C, 3), { attack: spit.attack, health: 9, range: 2, keywords: { ...spit.keywords } }), b = unit("P2", step(step(C, 3), 3), { attack: 1, health: 9, keywords: { Armour: 1, Plate: 1 } });
+    W.attackUnit(a, b); g.eq(guards(b), "", "Slag Spitter Melts what it attacks");
+    const c = unit("P2", step(C, 2), { attack: 1, health: 9, keywords: { Armour: 1 } }), d = unit("P1", step(step(C, 2), 2), { attack: 3, health: 9 }); W.attackUnit(d, c); g.eq(guards(c), "Armour", "an ordinary Unit doesn't");
+    s.activePlayer = "P2"; c.attacksMade = 0; c.remainingAP = 1; const e = unit("P2", step(step(C, 3), 2), { attack: 1, health: 9, keywords: { Armour: 1 } }); if (W.distance(e.pos, a.pos) <= 1) { W.attackUnit(e, a); g.eq(guards(e), "Armour", "nor does the Spitter striking back"); } s.activePlayer = "P1";
+  });
+  test(V212, "King's Heat: his Units standing on fire have +1 Attack, Flameborn ones +2 with Molten Crown; not the enemy's, and not without him", (g) => {
+    scene(); const s = G("state"); s.flames = {}; const K = king(step(C, 3)), at = step(C, 1), a = unit("P1", at, { attack: 2, health: 5 });
+    g.eq(W.attackValue(a), 2, "no fire"); W.CornDaemons.ignite(at, null, "P1"); g.eq(W.attackValue(a), 3, "on fire"); g.eq(W.CornBuffs.summary(a).attack, 1, "the badge says +1");
+    a.keywords.Flameborn = 1; g.eq(W.attackValue(a), 4, "Flameborn: 2"); delete a.keywords.Flameborn;
+    a.owner = "P2"; g.eq(W.attackValue(a), 2, "an enemy gets nothing"); a.owner = "P1"; kingDone(K); g.eq(W.attackValue(a), 2, "without him, nothing"); s.flames = {};
+    g.ok(/Units standing on fire have \+1 Attack/.test(W.LEADER_DB.daemon_karzul.text) && /Melt/.test(W.LEADER_DB.daemon_karzul.text), "his text says both");
+  });
+  test(V212, "Meltdown takes the Armour first, then deals 2; White Heat lets a new Unit attack, with +1 Attack this turn", (g) => {
+    scene(); const s = G("state"), foe = unit("P2", step(C, 0), { attack: 1, health: 9, keywords: { Armour: 1, Plate: 2 } });
+    cast212("daemon_meltdown", foe); g.eq(foe.health, 7, "2 damage"); g.eq(guards(foe), "", "nothing left"); g.ok(foe.statuses.Melted, "Melted");
+    const a = W.makeUnitFromCard(W.CARD_DB.daemon_furnace_whelp, "P1", { ...C }); a.remainingAP = 2; s.units.push(a); g.eq(W.legalAttacks(a).length, 0, "it came this turn");
+    const was = W.attackValue(a); cast212("daemon_white_heat", a); g.eq(W.legalAttacks(a).length, 1, "with Haste it can attack"); g.eq(W.attackValue(a), was + 1, "+1 Attack"); W.endTurn(); W.endTurn(); g.eq(W.attackValue(a), was, "for this turn only");
+  });
+  test(V212, "Turn the Blade: it hits the enemy Unit it hurts most and is struck back; alone it strikes itself; Leaders are left out", (g) => {
+    scene(); const s = G("state"), a = unit("P2", C, { attack: 3, health: 6 }), weak = unit("P2", step(C, 0), { attack: 1, health: 3 }), big = unit("P2", step(C, 3), { attack: 4, health: 20 });
+    cast212("daemon_turn_the_blade", a); g.ok(!weak.alive, "it killed the one it could"); g.eq(big.health, 20, "not the other"); g.eq(a.health, 6, "the dead don't strike back");
+    cast212("daemon_turn_the_blade", a); g.eq(big.health, 17, "3 damage"); g.eq(a.health, 2, "and 4 back");
+    const lone = unit("P2", step(step(C, 1), 1), { attack: 2, health: 5 }), lead = s.units.find((u) => u.type === "Leader" && u.owner === "P2"); lead.pos = { ...step(lone.pos, 1) }; const hp = lead.health;
+    cast212("daemon_turn_the_blade", lone); g.eq(lone.health, 3, "it strikes itself"); g.eq(lead.health, hp, "never its Leader");
+  });
+  test(V212, "His deck: 50 cards, two of each new card, nothing missing, and no third copy", (g) => {
+    const ids = W.DECK_DB.leader_daemon_karzul.cardIds, n = (id) => ids.filter((x) => x === `daemon_${id}`).length; g.eq(ids.length, 50, "50"); g.ok(ids.every((x) => W.CARD_DB[x] && ids.filter((y) => y === x).length <= 2), "real cards, two at most");
+    for (const id of ["slag_spitter", "ember_charger", "meltdown", "turn_the_blade", "white_heat", "furnace_whelp"]) g.eq(n(id), 2, id);
+    for (const id of ["slag_spitter", "ember_charger", "meltdown", "turn_the_blade", "white_heat"]) { const c = W.CARD_DB[`daemon_${id}`]; g.ok(c.text && c.flavour && /assets\/art\/daemons/.test(c.artOnlySrc), `${id}: text, flavour and its painting`); }
+  });
+  const S212 = "v0.212 Sagas";
+  test(S212, "The Burning Pact: two Elders are enough (the Leader is one), and the line between them burns with every tile next to it", (g) => {
+    scene(); const s = G("state"), F = W.CornFinishers, lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = s.players.P1.faction, card = W.CARD_DB.daemon_the_burning_pact;
+    s.players.P1.faction = "Humanum"; const a = unit("P1", { q: -2, r: 0 }, { keywords: { Elder: 1 } }); g.ok(/needs 2 Elder/.test(F.blocker(card, "P1") || ""), "one is not enough");
+    s.players.P1.faction = "Daemons"; g.eq(F.blocker(card, "P1"), null, "a Daemon Leader is the second"); s.players.P1.faction = "Humanum";
+    const b = unit("P1", { q: 2, r: 0 }, { keywords: { Elder: 1 } }), t = F.pactTiles([a.pos, b.pos]), k = (h) => `${h.q},${h.r}`;
+    g.eq(t.inside.map(k).sort().join(" "), ["-1,0", "-2,0", "0,0", "1,0", "2,0"].sort().join(" "), "a line of five"); g.eq(t.edge.length, 14, "and the 14 tiles round it"); g.ok(t.edge.every((h) => t.inside.some((x) => W.distance(x, h) === 1)), "each next to the line");
+    W.resolveSingleSpellEffect(card, card.effects[0], a, lead); g.ok([...t.inside, ...t.edge].every((h) => W.CornDaemons.isAflame(h)), "all of them burn"); g.eq(Object.keys(s.flames).length, 19, "and nothing else"); g.eq(s.flames["0,0"].until, s.turnNumber + 3, "for 3 rounds");
+    const bent = F.pactTiles([{ q: -2, r: 1 }, { q: 1, r: -1 }]).inside; g.ok(bent.length === 4 && bent.every((h) => bent.some((x) => W.distance(x, h) === 1)), "a line that runs between tiles has no gaps");
+    const three = F.pactTiles([{ q: -2, r: 0 }, { q: 2, r: 0 }, { q: -2, r: 4 }]).inside.map(k); g.ok(three.includes("-1,1") && three.includes("-2,2") && three.length === 15, "three make a full triangle");
+    s.players.P1.faction = was; s.flames = {};
+  });
+  test(S212, "The Old God comes at a third of the board under water, the World Tree at a quarter in Forest", (g) => {
+    scene(); const s = G("state"), F = W.CornFinishers, cells = G("mainBoardCells()"), fill = (type, n) => { for (const k of Object.keys(s.terrain)) s.terrain[k] = "Plains"; cells.slice(0, n).forEach((h) => { s.terrain[`${h.q},${h.r}`] = type; }); };
+    const god = W.CARD_DB.nereid_call_of_the_old_god, tree = W.CARD_DB.elphin_the_world_tree_awakens, third = Math.ceil(cells.length / 3), quarter = Math.ceil(cells.length / 4);
+    fill("Water", third - 1); g.ok(F.blocker(god, "P1"), "just under a third"); fill("Water", third); g.eq(F.blocker(god, "P1"), null, "a third");
+    fill("Forest", quarter - 1); g.ok(F.blocker(tree, "P1"), "just under a quarter"); fill("Forest", quarter); g.eq(F.blocker(tree, "P1"), null, "a quarter");
+    g.ok(/a third of the board/.test(god.text) && /a quarter of the board/.test(tree.text), "the cards say so");
+  });
+  test(S212, "Judgement of Dawn, Wrath of the Wildwood and Storm Front: Range 3, 3 damage; Zephyra has 3 Attack", (g) => {
+    scene(); const s = G("state"), lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"); lead.pos = { ...C };
+    const far = unit("P2", step(step(step(C, 0), 0), 0), { attack: 1, health: 20 }), out = unit("P2", step(step(step(step(C, 3), 3), 3), 3), { attack: 1, health: 20 });
+    for (const id of ["humanum_judgement_of_dawn", "elphin_wrath_of_the_wildwood", "sylph_storm_front"]) {
+      const list = W.legalSpellTargets(id, "P1", lead); g.ok(list.includes(far) && !list.includes(out), `${id}: 3 away, not 4`);
+      const hp = far.health; W.resolveSingleSpellEffect(W.CARD_DB[id], W.CARD_DB[id].effect || W.CARD_DB[id].effects[0], far, lead); g.eq(hp - far.health, 3, `${id}: 3 damage`); g.ok(/Range 3\. Deal 3 damage/.test(W.CARD_DB[id].text), `${id}: text`);
+    }
+    g.eq(W.LEADER_DB.sylph_zephyra.attack, 3, "Zephyra");
+  });
+  const O212 = "v0.212 Ondine";
+  const duel = (fn) => drags((s, lead) => { const was = { ...lead }; Object.assign(lead, { pos: { ...C }, attack: 2, health: 11, maxHealth: 11, range: 2, move: 2, remainingAP: 2, attacksMade: 0, facing: 0, statuses: {} }); s.reactiveMemory = {}; s.flames = {};
+    try { fn(s, lead); } finally { Object.assign(lead, was); } });
+  test(O212, "First Strike: nothing she attacks strikes back, on her turn or when her Reactive hits; attacked, she strikes back as ever", (g) => duel((s, L) => {
+    const foe = unit("P2", step(C, 0), { attack: 4, health: 20 }); g.eq(W.v065CombatForecast(L, foe).attackerDamageTaken, 0, "the forecast says 0"); W.attackUnit(L, foe); g.eq(foe.health, 18, "her hit"); g.eq(L.health, 11, "nothing back");
+    s.activePlayer = "P2"; const bow = unit("P2", step(step(step(C, 3), 3), 3), { attack: 4, health: 9, range: 2, move: 3 }); W.moveUnit(bow, step(step(C, 3), 3)); g.eq(bow.health, 7, "Reactive hits"); g.eq(L.health, 11, "an archer doesn't answer it either");
+    L.facing = 3; const hp = foe.health; foe.remainingAP = 2; foe.attacksMade = 0; W.attackUnit(foe, L); g.eq(L.health, 7, "attacked from an open side: 4"); g.eq(hp - foe.health, 2, "and she strikes back");
+  }));
+  test(O212, "Her Shield covers one side of six; the board marks that side only, and one lent to her is the usual front", (g) => duel((s, L) => {
+    const from = (h) => W.shieldReductionDetail(L, { pos: h, keywords: {}, statuses: {} }).amount; g.eq([0, 1, 2, 3, 4, 5].map((d) => from(step(C, d))).join(), "2,0,0,0,0,0", "beside her");
+    g.eq(from(step(step(C, 0), 0)), 2, "an archer straight ahead"); g.eq(W.previewForUnit(L).shieldArc.length, 1, "one tile lit"); g.ok(W.CornDuelist.narrow(L), "drawn narrow");
+    const other = unit("P1", step(C, 3), { keywords: { Shield: 1 } }); g.ok(!W.CornDuelist.narrow(other), "an ordinary Shield is not"); g.eq([0, 1, 2, 3, 4, 5].filter((d) => W.shieldReductionDetail(other, { pos: step(other.pos, d), keywords: {}, statuses: {} }).amount).length, 3, "three sides");
+    g.ok(/only on the side she faces/.test(W.LEADER_DB.nereid_ondine.text) && /one side|only the side/i.test(W.KEYWORD_DB.Duelist.text), "her text and the glossary say so");
+  }));
+  test(O212, "Stepping into her reach: she turns to it, strikes, and it loses 1 AP, once a turn; a Leader loses none", (g) => duel((s, L) => {
+    s.activePlayer = "P2"; L.facing = 3; const a = unit("P2", step(step(step(C, 0), 0), 0), { attack: 1, health: 20, move: 5 }); W.moveUnit(a, step(step(C, 0), 0)); g.eq(L.facing, 0, "she faces it"); g.eq(a.remainingAP, 3, "1 to walk, 1 to her blow"); g.eq(a.health, 18, "2 damage");
+    a.attacksMade = 0; W.moveUnit(a, step(C, 0)); g.eq(a.remainingAP, 2, "struck once a turn"); W.attackUnit(a, L); const ap = a.remainingAP; g.eq(ap, 1, "her strike back costs it no more AP that turn");
+    const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P2"); lead.pos = { ...step(step(step(C, 3), 3), 3) }; lead.remainingAP = 2; W.moveUnit(lead, step(step(C, 3), 3)); g.eq(lead.remainingAP, 1, "a Leader only pays for its step");
+  }));
+  test(O212, "On her own turn the AP is lost on the Unit's next one, and never twice; her Poison lasts 3 turns", (g) => duel((s, L) => {
+    const foe = unit("P2", step(C, 0), { attack: 1, health: 20, move: 3 }), a = unit("P1", step(C, 1)); W.attackUnit(L, foe); g.ok(foe.statuses.Dragged, "marked"); W.moveTargetByForce(foe, a, 1, "push"); g.eq(foe.statuses.Dragged.value, 1, "dragged as well: still 1");
+    g.eq(foe.statuses.Poison.duration, 3, "Poison: 3 turns"); W.endTurn(); g.eq(foe.remainingAP, 2, "2 AP of 3");
+    const lead = s.units.find((u) => u.type === "Leader" && u.owner === "P2"); g.ok(!W.CornDuelist.isDuelist(lead), "nobody else is a duelist");
+  }));
 
   // ---- runner -------------------------------------------------------------------------------------
 

@@ -89,6 +89,12 @@
       cover("Water", .52, { q: 0, r: 0 });
       return () => cast("nereid_call_of_the_old_god", L, L);
     },
+    pactline() { // v0.212.0: the Leader and one Elder
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 1 };
+      unit("P1", { q: 3, r: -1 }, { card: "daemon_elder_of_cinders" });
+      [[0, 0], [-1, 1], [1, -1], [1, 1]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 9 }));
+      return () => cast("daemon_the_burning_pact", L, L);
+    },
     pact() {
       scene(); const L = lead("P1"); L.pos = { q: -3, r: 0 };
       const e = [{ q: -2, r: -1 }, { q: 2, r: -2 }, { q: 1, r: 2 }].map((p) => unit("P1", p, { card: "daemon_elder_of_cinders" }));
@@ -144,7 +150,7 @@
     document.getElementById("lbTurnCall")?.remove();
     const go = STAGES[kind]();
     // cast from that faction's own Leader (the match may have started with any Leader)
-    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef", conflagration: "daemon_malgrith", wildwood: "elphin_oakheart", dawn: "humanum_darius", stormfront: "sylph_voltaris", sandstorm: "dune_yusef", hammers: "dwarf_motsognir", hold: "dwarf_motsognir", collapse: "dwarf_magda" }[kind];
+    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", pactline: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef", conflagration: "daemon_malgrith", wildwood: "elphin_oakheart", dawn: "humanum_darius", stormfront: "sylph_voltaris", sandstorm: "dune_yusef", hammers: "dwarf_motsognir", hold: "dwarf_motsognir", collapse: "dwarf_magda" }[kind];
     const L = lead("P1");
     const def = window.LEADER_DB?.[own];
     if (own && L && L.cardId !== own && def) { const n = v025LeaderUnit(own, "P1", L.pos); const { id, pos } = L; for (const k of Object.keys(L)) delete L[k]; Object.assign(L, n, { id, pos }); delete L.arrivedV015812; L.remainingAP = L.move; }

@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.211.0";
+  const VERSION = "0.212.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -143,7 +143,7 @@
   // ---- Plate ------------------------------------------------------------------------------------------------------------------------
   const plateOf = (u) => Number(u?.keywords?.Plate) || 0;
   function setPlate(u, n) {
-    n = Math.max(0, Math.min(tuning.cap, n));
+    n = u.statuses?.Melted ? 0 : Math.max(0, Math.min(tuning.cap, n)); // v0.212: Melted, it takes no Plate
     if (n) u.keywords.Plate = n; else delete u.keywords.Plate;
   }
   // A Unit's own Plate: what its card and its Artifacts say.

@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.211.0";
+  const VERSION = "0.212.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1491,8 +1491,9 @@
     old?.dispose();
   }
   function shieldOf(u) {
-    const sides = u.keywords?.MoltenShield && u.pos ? window.CornMoltenKing?.fires(u.pos) || 0 : 0; // v0.205 Karzul: how many of his six sides are covered
+    const sides = u.keywords?.MoltenShield && !u.statuses?.Melted && u.pos ? window.CornMoltenKing?.fires(u.pos) || 0 : 0; // v0.205 Karzul: how many of his six sides are covered
     if (sides) return `${sides}/6`;
+    if (u.pos && window.CornDuelist?.narrow(u)) return "1/6"; // v0.212 Ondine: only the side she faces
     const v = u.keywords?.Shield; return typeof v === "number" ? v : v ? 1 : 0;
   }
   function standAt(h) {

@@ -142,9 +142,9 @@
     },
     // Humanum: board-breaker, late threat, refuel
     {
-      id: "humanum_judgement_of_dawn", name: "Judgement of Dawn", faction: "Humanum", type: "Spell", cost: 6, target: "enemy",
-      effect: { kind: "area", amount: 2, radius: 1 },
-      text: "Deal 2 damage to target enemy and each enemy next to it.",
+      id: "humanum_judgement_of_dawn", name: "Judgement of Dawn", faction: "Humanum", type: "Spell", cost: 6, target: "enemy", targetRange: 3,
+      effect: { kind: "area", amount: 3, radius: 1 },
+      text: "Range 3. Deal 3 damage to target enemy and each enemy next to it.",
       flavour: "At first light, every shadow is counted."
     },
     {
@@ -161,9 +161,9 @@
     },
     // Elphin: board-breaker and late threat (Grove Cleanse, which already exists, joins the deck too)
     {
-      id: "elphin_wrath_of_the_wildwood", name: "Wrath of the Wildwood", faction: "Elphin", type: "Spell", cost: 6, target: "enemy",
-      effect: { kind: "area", amount: 2, status: "Root", duration: 1, radius: 1 },
-      text: "Deal 2 damage and Root (1) to target enemy and each enemy next to it.",
+      id: "elphin_wrath_of_the_wildwood", name: "Wrath of the Wildwood", faction: "Elphin", type: "Spell", cost: 6, target: "enemy", targetRange: 3,
+      effect: { kind: "area", amount: 3, status: "Root", duration: 1, radius: 1 },
+      text: "Range 3. Deal 3 damage and Root (1) to target enemy and each enemy next to it.",
       flavour: "The forest rises all at once."
     },
     // A melee giant, not another archer: a 6-mana Ranged (4) shooter (tested as

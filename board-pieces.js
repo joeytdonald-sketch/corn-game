@@ -33,11 +33,12 @@
     CloakSuppressed: { glyph: "◐", color: "#e0b0ff" },
     Slumber: { glyph: "z", color: "#9fb8ff" },
     Fused: { glyph: "◆", color: "#a8ecff" }, // v0.199.1: it only showed a small "F", unlike every other debuff
-    Dragged: { glyph: "«", color: "#7fd6e8" } // v0.209: Ondine's Undertow
+    Dragged: { glyph: "«", color: "#7fd6e8" }, // v0.209: Ondine's Undertow
+    Melted: { glyph: "M", color: "#ff9a3c" } // v0.212: Karzul's Molten Blade
   };
   // v0.143: debuffs are drawn larger with a red rim, a turns-left number, and a
   // plain tooltip (playtest: "debuffs need to be way clearer").
-  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Fused", "Dragged", "Silence", "Nullify"]);
+  const DEBUFFS = new Set(["Poison", "Stun", "Root", "Fused", "Dragged", "Melted", "Silence", "Nullify"]);
   // v0.149.1: the card previews list these too (debuffBlock below).
   const PANEL_DEBUFFS = new Set([...DEBUFFS, "CloakSuppressed", "Slumber"]);
   const STATUS_HELP = {
@@ -46,6 +47,7 @@
     Root: () => "Rooted: can't move, but can still attack.",
     Fused: (v) => `Fused in Glass: can't move, and takes 1 more damage from every attack and Spell. It can still attack. Ends at the end of ${v.byV192 || "its maker"}'s ${v.byV192 && v.byV192 === state?.activePlayer && v.endsV192 === 1 ? "turn" : "next turn"}.`,
     Dragged: () => "Dragged by Ondine: 1 less AP on its owner's next turn (at least 1).",
+    Melted: () => "Melted: it has lost its Armour, Shield and Plate, and can't gain any until it is Cleansed.",
     Silence: () => "Silenced: loses its keywords and abilities.",
     Nullify: () => "Nullified: Silenced, and can't receive buffs.",
     CloakSuppressed: () => "Revealed: its Cloak is off, so it can be attacked and targeted.",
@@ -450,7 +452,7 @@
 
     // v0.205.0 Karzul's Molten Shield: a Shield arc over each side that has fire next to it.
     const king = window.CornMoltenKing;
-    if (king && unit.keywords?.MoltenShield && hasKeyword(unit, "MoltenShield")) king.sides(unit.pos).forEach((burning, i) => {
+    if (king && unit.keywords?.MoltenShield && !unit.statuses?.Melted && hasKeyword(unit, "MoltenShield")) king.sides(unit.pos).forEach((burning, i) => {
       if (!burning) return;
       const a = axialToPixel(unit.pos), b = axialToPixel(add(unit.pos, DIRECTIONS[i])), turn = Math.atan2(b.y - a.y, b.x - a.x), r = c.r + 7, half = Math.PI / 6 - 0.07;
       const pt = (t) => `${(c.x + r * Math.cos(t)).toFixed(2)},${(c.y + r * Math.sin(t)).toFixed(2)}`;
@@ -468,20 +470,24 @@
       const pt = (r, a) => `${(c.x + r * Math.cos(a)).toFixed(2)},${(c.y + r * Math.sin(a)).toFixed(2)}`;
       const shield = shieldValue(unit);
       if (shield) {
-        const r = c.r + 5;
-        const a1 = facing - Math.PI / 2;
-        const a2 = facing + Math.PI / 2;
+        const r = c.r + 5, blocks = shield * (typeof SHIELD_BLOCK_PER_LEVEL === "number" ? SHIELD_BLOCK_PER_LEVEL : 2); // it said 1 where a hit loses 2
+        // v0.212: Ondine's own Shield covers only the side she faces, a third as wide as the usual front.
+        const slim = !!window.CornDuelist?.narrow(unit), half = slim ? Math.PI / 6 - 0.05 : Math.PI / 2;
+        const a1 = facing - half;
+        const a2 = facing + half;
         const d = `M${pt(r, a1)} A${r} ${r} 0 0 1 ${pt(r, a2)}`;
         el("path", { class: "bp-piece bp-shield-arc under", d }, token);
-        el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: `Shield ${shield}: attacks from this side deal ${shield} less` }));
+        el("path", { class: "bp-piece bp-shield-arc", d }, token).appendChild(Object.assign(el("title"), { textContent: `Shield ${shield}: attacks from this side deal ${blocks} less` }));
         // A shield emblem at the front, standing in for the facing wedge.
-        const fx2 = c.x + (c.r + 10) * Math.cos(facing);
-        const fy2 = c.y + (c.r + 10) * Math.sin(facing);
+        const out = c.r + (slim ? 15 : 10), fx2 = c.x + out * Math.cos(facing); // further out over a small arc, so the arc shows
+        const fy2 = c.y + out * Math.sin(facing);
         const g = el("g", { class: "bp-piece bp-shield-badge", transform: upright(fx2, fy2, angle) }, token);
         const x = fx2, y = fy2;
         el("path", { d: `M${x - 7},${y - 7.5} L${x + 7},${y - 7.5} L${x + 7},${y} Q${x + 7},${y + 6} ${x},${y + 9} Q${x - 7},${y + 6} ${x - 7},${y} Z` }, g);
         el("text", { x, y: y - 0.5 }, g).textContent = String(shield);
-        el("title", {}, g).textContent = `Shield ${shield}: attacks from the front (the three sides under the arc) deal ${shield} less damage`;
+        el("title", {}, g).textContent = slim
+          ? `Shield ${shield}, on one side only: attacks from the side she faces deal ${blocks} less damage. The other five sides are open.`
+          : `Shield ${shield}: attacks from the front (the three sides under the arc) deal ${blocks} less damage`;
       } else el("polygon", {
         class: "bp-piece bp-facing",
         points: [pt(c.r + 9, facing), pt(c.r + 1, facing - 0.32), pt(c.r + 1, facing + 0.32)].join(" "),

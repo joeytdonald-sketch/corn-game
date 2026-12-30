@@ -12,6 +12,30 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.212.0
+
+Karzul melts armour, Ondine becomes a duelist, and four Sagas are easier to use (30 Dec). All of it was tried in test copies first and approved by the user.
+
+**Karzul, the Molten King**
+- **Molten Blade** now **Melts** what it damages, attacking or striking back: the target loses its Armour, Shield and Plate for good and can't gain any until it is Cleansed. An "M" badge on the Unit and the Debuffs list show it.
+- **King's Heat** warms his army too: your Units standing on a burning tile have +1 Attack (Flameborn ones still get another 1 from Molten Crown).
+- Five new Daemon cards, painted, in packs, drafts and Harvest Run: **Slag Spitter** (3 Mana, 2/4, Ranged 2, Flameborn; its attacks Melt), **Ember Charger** (4 Mana, 4/4, Haste, Flameborn), **Meltdown** (2 Mana: Melt an enemy, then 2 damage), **Turn the Blade** (3 Mana: an enemy Unit attacks another enemy Unit in its reach and is struck back; with none in reach it strikes itself; the board shows who gets hurt before you cast it) and **White Heat** (1 Mana: an allied Unit gains Haste, and +1 Attack this turn). Daemons have 95 cards.
+- His deck takes two of each. Out go Ash Oracle, Slag Brute and Lava Bath (2 each), Obsidian Golem, Magma Titan, Molten Carapace and The Burning Pact.
+
+**Ondine, Voice of the Deep**
+- She controls Units by fighting them. New for her: **Reactive**, **First Strike** (nothing she attacks strikes back, on her turn or when her Reactive hits), **Poison (1)** for 3 turns, and **Shield (1)** on **the one side she faces**; the board draws it a third as wide as other Shields.
+- **Duelist**: a Unit her attacks damage loses 1 AP, at once on its own turn (once a turn) or on its next turn if it is hers. It never adds up with being Dragged, and Leaders lose none. When her Reactive strikes, she turns to face that Unit.
+- The bot knows her: it counts the AP a step into her reach costs, attacks her from an open side, and turns her Shield towards the danger.
+
+**Sagas**
+- **The Burning Pact** needs **2** Elder Demons (was 3), and a Daemon Leader is one of them. Two make a line, three or more a shape, and **every tile next to it burns too**. Its board effect shows the line, then the fire leaping to the tiles beside it.
+- **Call of the Old God** needs **a third** of the board under water (was half). **The World Tree Awakens** needs **a quarter** in Forest (was 30%).
+- **Judgement of Dawn** and **Wrath of the Wildwood**: Range 3 (was 2) and 3 damage (was 2). **Storm Front**: Range 3 (was 2).
+
+**Zephyra** has 3 Attack (was 2).
+
+Also: the tooltip on a Shield says 2 less damage for each level, as the rules have it (it said 1), and the log says when First Strike stops a strike back.
+
 ## v0.211.0
 
 The three Dwarf Sagas play out on the board (29 Dec), after their close-up, like the other eleven. Looks and sound only: no rule or card changed. Everything is drawn in code, and the stone wears the board's own Mountain painting.

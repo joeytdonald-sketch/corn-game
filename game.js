@@ -549,8 +549,11 @@ function combatDamageAfterReductions(raw, reduction) {
 }
 // v0.198: a Dragon that is still asleep doesn't strike back (the Titans do).
 function sleepsThroughV198(unit) { return !!(unit?.keywords?.Dragon && unit.statuses?.Slumber); }
+// How long the Poison of a hit lasts: 3 of the victim's turns, or for ever if a Leader dealt it (v0.151). Ondine's is a Unit's (v0.212).
+function poisonTurns(striker) { return striker.type === "Leader" && !hasKeyword(striker, "Duelist") ? null : 3; }
 function resolveAttack(attacker, defender, opts = {}) {
   if (!attacker.alive || !defender.alive) return;
+  if (opts.reactive) window.CornDuelist?.turnTo(attacker, defender); // v0.212: Ondine turns to whoever she strikes
   const aliveEnemyIdsBefore = new Set(enemies(attacker.owner).map(u => u.id));
   const reactiveText = opts.reactive ? "Reactive " : "";
   log(`${reactiveText}${attacker.name} attacks ${defender.name}.`);
@@ -570,8 +573,8 @@ function resolveAttack(attacker, defender, opts = {}) {
   }
 
   const attackDidDamage = dealDamage(attacker, defender, attackerDamage, "combat damage");
-  // v0.151: Poison from a Unit's attack lasts 3 of the victim's turns; a Leader's Poison never wears off.
-  if (attackDidDamage && hasKeyword(attacker, "Poison") && defender.alive) applyStatus(defender, "Poison", keywordValue(attacker, "Poison", 1), attacker.type === "Leader" ? null : 3);
+  if (attackDidDamage) { window.CornDuelist?.struck(attacker, defender); window.CornMelt?.hit(attacker, defender); } // v0.212: Ondine's blow costs a Unit 1 AP; Karzul's Melts
+  if (attackDidDamage && hasKeyword(attacker, "Poison") && defender.alive) applyStatus(defender, "Poison", keywordValue(attacker, "Poison", 1), poisonTurns(attacker));
   // v0.151: Slayer: Heal also heals 1 on every hit that deals damage, not only on a kill.
   if (attackDidDamage && hasKeyword(attacker, "SlayerHeal") && attacker.alive && attacker.health < attacker.maxHealth) {
     log(`${attacker.name}'s Slayer heals it on the hit.`);
@@ -592,8 +595,9 @@ function resolveAttack(attacker, defender, opts = {}) {
     if (retShieldInfo.amount > 0) log(`${attacker.name}'s ${retShieldInfo.fromAura ? "Aura-granted " : ""}Shield reduces retaliation by ${retShieldInfo.amount}.`);
     if (retArmour > 0) log(`${attacker.name}'s ${attacker.keywords?.Plate && !attacker.keywords.Armour ? "Plate" : "Armour"} reduces retaliation by ${retArmour}.`);
     const retaliationDidDamage = dealDamage(defender, attacker, defenderDamage, "combat retaliation damage");
-    if (retaliationDidDamage && hasKeyword(defender, "Poison") && attacker.alive) applyStatus(attacker, "Poison", keywordValue(defender, "Poison", 1), defender.type === "Leader" ? null : 3);
-  } else if (canRetaliate && hasKeyword(attacker, "FirstStrike") && !defender.alive) {
+    if (retaliationDidDamage) window.CornMelt?.hit(defender, attacker, true);
+    if (retaliationDidDamage && hasKeyword(defender, "Poison") && attacker.alive) applyStatus(attacker, "Poison", keywordValue(defender, "Poison", 1), poisonTurns(defender));
+  } else if (canRetaliate && hasKeyword(attacker, "FirstStrike") && defender.alive) {
     log(`${attacker.name}'s First Strike prevents retaliation.`);
   }
 
@@ -3597,7 +3601,7 @@ function v029SuppressCloakIfPresent(unit, duration, sourceName) {
   return true;
 }
 function v029IsNegativeStatus(name) {
-  return ["Poison", "Root", "Stun", "Silence", "Nullify", "Dragged", "CloakSuppressed"].includes(name);
+  return ["Poison", "Root", "Stun", "Silence", "Nullify", "Dragged", "Melted", "CloakSuppressed"].includes(name);
 }
 
 const v029BaseKeywordValue = keywordValue;

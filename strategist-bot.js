@@ -101,7 +101,7 @@
   // What lines of different plans are compared by: no plan's own taste. After your reply it is my move, so less of my army is in danger.
   const JUDGE = { aggr: 1, guard: 1, exposure: 1, wells: 1, myLeader: 1 };
   const JUDGE_AFTER = { ...JUDGE, exposure: 0.5 };
-  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|fused|dragged/i;
+  const BAD_STATUS = /stun|root|poison|silence|burn|slow|weak|mark|freez|chill|blind|emerg|exhaust|aflame|bleed|curse|doom|fear|fused|dragged|melted/i;
 
   // ---- copies of the match ---------------------------------------------------------------------
 
@@ -312,6 +312,7 @@
   }
   // Damage a hit deals, before anyone has moved: Armour in full, Shield half the time (it only faces one way).
   function guardOf(u) {
+    if (u.statuses?.Melted) return 0; // v0.212
     let g = 0;
     try { g = armourReduction(u) || 0; } catch {}
     try { if (hasKeyword(u, "Shield")) g += keywordValue(u, "Shield", 1); } catch {}
@@ -346,6 +347,16 @@
   // v0.205: Karzul's Molten Blade meets no Armour, Shield or Plate.
   const bladed = (u) => !!u.keywords?.MoltenBlade && !!window.CornMoltenKing?.bladed(u);
   const guardVs = (striker, guard) => (striker.blade ? 0 : guard);
+  // v0.212.0 Ondine the duelist (duelist.js), and nobody else.
+  const Duel = window.CornDuelist || { isDuelist: () => false };
+  // The way she faces once a Unit has walked to hex c (she turns to it on the first hex of its walk inside her reach).
+  function turnedBy(duel, c, from, prev, facing) {
+    let first = -1;
+    for (let x = c; x !== from && x >= 0; x = prev[x]) if (B.gap[x * B.n + duel.i] <= duel.range) first = x;
+    return first < 0 ? facing : Duel.sideTowards(duel.u, { pos: B.cells[first] }, facing);
+  }
+  // Is her Shield in the way of a hit from there? Her own covers one side, one lent to her the usual front.
+  const shieldsHer = (u, from, facing = u.facing) => Duel.straightAhead(u, from, facing) || (inFrontOf(u, from) && auraGrantedValue(u, "Shield") > 0);
 
   // Damage already waiting at the start of its next turn: Poison, and Flame under it.
   function pendingDamage(u) {
@@ -432,6 +443,14 @@
       if (a.u.peakV197) a.off += a.u.peakV197; // and so does Magda's +2
     }
     const strike = (from, to) => {
+      // v0.212: the duelist. Whoever steps into her reach is struck and loses 1 AP there; her Shield covers the side she faces.
+      const duel = to.find((r) => r.leader && r.i >= 0 && Duel.isDuelist(r.u));
+      // The sides each of them could turn her to by walking into her reach: another can then hit the side she left open.
+      const baits = duel && duel.u.keywords.Shield && duel.u.keywords.Reactive ? from.map((a) => {
+        const sides = new Set();
+        if (!a.stun && a.i >= 0 && a.pace > 0 && B.gap[a.i * B.n + duel.i] <= a.pace + duel.range) for (const c of reach(a.u, a.pace, taken, ground).list.slice()) if (c !== a.i && B.gap[c * B.n + duel.i] <= duel.range) sides.add(Duel.sideTowards(duel.u, { pos: B.cells[c] }));
+        return sides;
+      }) : null;
       for (const a of from) {
         a.hits = new Array(to.length).fill(0);
         if (a.stun || a.atk <= 0 || a.i < 0) continue;
@@ -444,17 +463,23 @@
           const far = t.hidden ? 1 : a.range;
           if (gap > move + far) continue;
           let ok = gap <= far, walked = 0;
-          const still = ok;
+          const still = ok, shut = duel && duel === t && t.u.keywords.Shield;
+          let open = shut && still && !shieldsHer(t.u, a.u);
           if (!ok) {
-            if (!tiles) { const r = reach(a.u, move, taken, ground); tiles = r.list.slice(); if (a.strikes > 1) spent = r.cost.slice(0, B.n); }
-            for (const c of tiles) if (B.gap[c * B.n + t.i] <= far) { ok = true; if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c]; }
+            if (!tiles) { const r = reach(a.u, move, taken, ground, baits ? new Float32Array(B.n) : undefined); tiles = r.list.slice(); if (a.strikes > 1 || duel) spent = r.cost.slice(0, B.n); if (baits) a.prev = r.prev; }
+            for (const c of tiles) if (B.gap[c * B.n + t.i] <= far) {
+              if (duel && !a.leader && c !== a.i && spent[c] > move - 1 && B.gap[c * B.n + duel.i] <= duel.range) continue; // it would have no AP left to strike with
+              ok = true; if (shut && !shieldsHer(t.u, { pos: B.cells[c] }, baits ? turnedBy(duel, c, a.i, a.prev, t.u.facing) : t.u.facing)) open = true;
+              if (!spent) break; walked = walked ? Math.min(walked, spent[c]) : spent[c];
+            }
           }
           if (!ok) continue;
           let times = a.strikes > 1 ? bitesOf(a.u, a.pace - walked) : 1;
           if (times > 1 && tuning.sight && t.atk > 0 && !t.stun) { // each strike it isn't dead from is answered: no more of them than it lives through
             if (!a.u.keywords?.FirstStrike) times = Math.min(times, Math.ceil(a.hp / hit(t.atk, guardVs(t, a.guard))));
           }
-          a.hits[j] = (hit(a.atk - (still ? 0 : a.off), guardVs(a, t.guard)) + t.fused) * times;
+          const cover = shut ? t.guard - keywordValue(t.u, "Shield", 1) + (open ? 0 : (baits && baits.some((s, b) => from[b] !== a && [...s].some((d) => !shieldsHer(t.u, a.u, d))) ? 1 : 2) * keywordValue(t.u, "Shield", 1)) : t.guard;
+          a.hits[j] = (hit(a.atk - (still ? 0 : a.off), guardVs(a, cover)) + t.fused) * times;
           if (t.plate) (a.times ||= {})[j] = times;
         }
       }
@@ -1190,8 +1215,13 @@
       if (ap >= 1 && !(u.attacksMade >= 1) && m.atk > 0) {
         const old = { pos: u.pos, ap: u.remainingAP };
         const byFoe = new Map();
+        // v0.212: stepping into the duelist's reach costs 1 AP more, so it may have none left to strike with.
+        const duelist = foes.find((r) => r.leader && r.i >= 0 && Duel.isDuelist(r.u)), duel = duelist && !state.reactiveMemory?.[`${state.turnNumber}:${state.activePlayer}:${duelist.u.id}:${u.id}`] ? duelist : null;
+        const faced = duel ? duel.u.facing : 0;
         for (const c of far.list) {
           if (far.cost[c] > ap - 1) continue;
+          if (duel && u.type !== "Leader" && c !== m.i && far.cost[c] > ap - 2 && B.gap[c * n + duel.i] <= duel.range) continue;
+          if (duel) duel.u.facing = duel.u.keywords.Reactive ? turnedBy(duel, c, m.i, far.prev, faced) : faced;
           if (!foes.some((f) => f.i >= 0 && B.gap[c * n + f.i] <= m.range) && !hasKeyword(u, "AbyssalReach")) continue;
           u.pos = { ...B.cells[c] };
           u.remainingAP = ap - far.cost[c];
@@ -1209,6 +1239,7 @@
         }
         u.pos = old.pos;
         u.remainingAP = old.ap;
+        if (duel) duel.u.facing = faced;
         for (const { t, list } of byFoe.values()) {
           list.sort((a, b) => b[0] - a[0]);
           const top = focus ? (t.id === focus ? 5 : 1) : 2 * wide;
@@ -1240,6 +1271,12 @@
           consider("heart", (c) => -distance(B.cells[c], { q: 0, r: 0 }) - danger[c]);
           consider("away", (c) => togo(c) - danger[c] * 0.5);
           consider("forward", (c) => -togo(c) - danger[c] * 0.7);
+          if (Duel.isDuelist(u) && u.keywords.Shield) consider("cover", (c) => { // where her small Shield ends up towards the most danger
+            const face = directionToAdjacent(B.cells[far.prev[c]] || u.pos, B.cells[c]), at = { pos: B.cells[c] };
+            let s = -danger[c];
+            for (const f of foes) if (f.i >= 0 && !f.stun && B.gap[f.i * n + c] <= f.pace + f.range && Duel.straightAhead(at, f.u, face)) s += Math.min(2, Math.floor(f.atk / 2)) * 3;
+            return s;
+          });
           if (tuning.setup && goal && needsGround(u)) { // onto the Sand, beside the trees…
             const was = groundAt(me, m, goal, taken, m.i), worth = (c) => 100 * tuning.setup * (groundAt(me, m, goal, taken, c) - was);
             if (far.list.some((c) => c !== m.i && worth(c) > 0.5)) consider("ground", (c) => worth(c) - danger[c] * 2);
@@ -1274,6 +1311,12 @@
           });
         }
         for (const [c, name] of picks) out.push({ id: `m:${u.id}:${c}`, uid: u.id, kind: "move", why: name, cost: cost(c), parts: pathTo(c) });
+        if (Duel.isDuelist(u) && u.keywords.Shield && ap >= 2 && !flying && danger[m.i] > 0) for (const c of B.near[m.i]) {
+          if (far.prev[c] !== m.i || far.cost[c] !== 1) continue;
+          const face = directionToAdjacent(B.cells[c], u.pos); if (face === u.facing) continue;
+          if (!foes.some((f) => f.i >= 0 && B.gap[f.i * n + m.i] <= f.pace + f.range && !shieldsHer(u, f.u) && Duel.straightAhead(u, f.u, face))) continue;
+          out.push({ id: `m:${u.id}:turn${face}`, uid: u.id, kind: "move", why: "turn", cost: cost(c), parts: [walkPart(u, u.pos, B.cells[c]), walkPart(u, B.cells[c], u.pos)] });
+        }
         // Free or special steps the walk above doesn't know (Moonpath, Tailwind, Skirmish).
         try {
           let extra = 0;
