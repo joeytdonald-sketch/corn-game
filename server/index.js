@@ -297,13 +297,18 @@ function createStaticHandler(rootDir) {
         return;
       }
       const isCode = contentType.startsWith("text/javascript") || contentType.startsWith("text/css");
-      // Code asked for with a ?v= (its content hash) never changes: keep it for a year.
+      // Code asked for with a ?v= that is its own content hash never changes: keep it for a year.
+      // v0.213.1: only then. While a deploy switches over, the old server can be asked for a file under
+      // its new hash and answers with the old file; Cloudflare kept such a draft.js for a week.
+      // (vendor/ files carry their library's version instead, and that is just as fixed.)
       // Code without one is checked every time. Pictures are kept for 7 days, other
       // files for a day; after that a content-hash ETag turns the check into a tiny 304.
-      const cacheControl = isCode
-        ? (requestUrl.searchParams.has("v") ? "public, max-age=31536000, immutable" : "no-cache")
-        : contentType.startsWith("image/") || contentType.startsWith("video/") ? "public, max-age=604800" : "public, max-age=86400";
       const etag = await contentTag(filePath, fileStat);
+      const asked = requestUrl.searchParams.get("v");
+      const fixed = !!asked && (asked === etag.slice(1, 11) || requestUrl.pathname.startsWith("/vendor/"));
+      const cacheControl = isCode
+        ? (fixed ? "public, max-age=31536000, immutable" : "no-cache")
+        : contentType.startsWith("image/") || contentType.startsWith("video/") ? "public, max-age=604800" : "public, max-age=86400";
       const headers = {
         "Content-Type": contentType,
         ETag: etag,

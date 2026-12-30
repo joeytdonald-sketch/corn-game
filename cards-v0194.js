@@ -30,7 +30,7 @@
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
   if (!addCard || !db || typeof makeUnitFromCard !== "function") return;
-  const VERSION = "0.213.0";
+  const VERSION = "0.213.1";
   const SAND = Terrain.SAND || "Sand";
   const H = "Humanum", N = "Nereids", E = "Elphin", D = "Daemons", Y = "Sylphs", B = "Duneborn";
 

@@ -12,6 +12,13 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.213.1
+
+A fix for files that could stay out of date (30 Dec).
+
+- **Harvest Run's draft** explains every keyword a card's text names again. Some players were still getting the draft file from before v0.180: Cloudflare had picked it up from the old server while a deploy was switching over, and kept it.
+- **The server** now lets a script be kept for good only under its own content hash. Under any other tag it is checked every time, so an old file can't get stuck like that again.
+
 ## v0.213.0
 
 Sehkara's Hydras evolve (30 Dec, the user's idea): Heads that bring abilities, one that grows with your Mana, and one whose Heads you choose. Four new Duneborn cards, painted, in packs, drafts and Harvest Run.

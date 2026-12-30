@@ -790,7 +790,7 @@
   document.head.appendChild(style);
 
   window.CornDwarfLeaders = {
-    version: "0.213.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
+    version: "0.213.1", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
     isTower, climbs, onPeak, settleGround, towerSpots, levelSpots, levelHits, raiseTower, level, buildBlocker, build,
     wear, takeOff, bless, wearBlocker, movedOn, wearerOf, reconcile, legendOf, addLegend
   };

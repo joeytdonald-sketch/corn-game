@@ -156,6 +156,15 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
   assert.equal(health.status, 200);
   assert.deepEqual(await health.json(), { ok: true, service: "corn-game", version: "v0.111" });
   assert.equal((await fetch(baseUrl + "/index.html")).status, 200);
+  // v0.213.1: code is kept for good only under its own hash. Under any other tag (an old server asked for
+  // a new file while a deploy switches over) it is checked every time, so a CDN can't hold on to it.
+  const page = await (await fetch(baseUrl + "/index.html")).text(), keeps = async (address) => (await fetch(baseUrl + address)).headers.get("cache-control");
+  const draft = page.match(/draft\.js\?v=[\w-]{10}/)?.[0];
+  assert.ok(draft, "the page names draft.js by its hash");
+  assert.match(await keeps("/" + draft), /immutable/);
+  assert.equal(await keeps("/draft.js?v=" + "x".repeat(10)), "no-cache");
+  assert.equal(await keeps("/draft.js"), "no-cache");
+  assert.match(await keeps("/vendor/three.module.min.js?v=r170"), /immutable/);
   assert.equal((await fetch(baseUrl + "/multiplayer-client.js")).status, 200);
   assert.equal((await fetch(baseUrl + "/.git")).status, 404);
   assert.equal((await fetch(baseUrl + "/server/index.js")).status, 404);

@@ -12,7 +12,7 @@
   "use strict";
   const db = window.CARD_DB, addCard = window.CornExpansionCards?.addCard;
   if (!db || !addCard || typeof armourReduction !== "function") return;
-  const VERSION = "0.213.0";
+  const VERSION = "0.213.1";
   const tuning = { sunder: 1 };
   const GUARDS = ["Armour", "Shield", "Plate"];
   const TEXT = "It has lost its Armour, Shield and Plate, and can't gain any until it is Cleansed.";

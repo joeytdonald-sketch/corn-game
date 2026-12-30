@@ -348,6 +348,7 @@
   }
   function abilitiesHtml(card) {
     // v0.180: the shared keyword inspector (keywords the card carries and those its text names).
+    // (Until v0.213.1 some players still got the file from before this: see the ?v= rule in server/index.js.)
     const shared = window.CornTileLanguage?.keywordRows?.(card);
     if (shared != null) return shared ? `<ul class="dr-abilities">${shared}</ul>` : "";
     const rows = Object.keys(card.keywords || {}).filter((k) => card.keywords[k]).map((k) => {
