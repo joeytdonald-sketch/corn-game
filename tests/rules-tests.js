@@ -3412,6 +3412,27 @@
     g.eq(deck?.cardIds.length, 50, "50 cards"); g.ok(/brings an ability/.test(W.KEYWORD_DB.Evolves.text), "glossary");
   });
 
+  // ---- v0.214.0: Voltaris's own deck makes Tailwinds, and two sturdier Dwarves ---------------------------
+  test("v0.214 Stormgate", "Scatter on Voltaris opens the tiles beside him: a Unit rides in, that Tailwind is spent, the rest stay", (g) => {
+    const s = scene(); s.activePlayer = "P1"; s.tailwindTiles = []; const p = s.players.P1, lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = { keywords: lead.keywords, pos: lead.pos, hand: p.hand };
+    try {
+      lead.keywords = { ...W.LEADER_DB.sylph_voltaris.keywords }; lead.pos = { ...C }; p.hand = []; const beside = () => W.legalSpawns("sylph_storm_petrel", "P1").filter((h) => W.distance(h, C) === 1).length;
+      g.eq(beside(), 0, "no way in without a Tailwind"); castOn(s, "sylph_scatter", lead, lead);
+      const winds = (s.tailwindTiles || []).filter((t) => t.owner === "P1" && W.distance(t, C) === 1).length; g.eq(winds, 6, "a Tailwind on each tile"); g.eq(beside(), 6, "each one is a way in");
+      p.hand = ["sylph_storm_petrel"]; p.manaCurrent = 5; const at = step(C, 0); W.playUnitCardAt(0, at); g.eq(W.unitAt(at)?.cardId, "sylph_storm_petrel", "it stands beside him");
+      g.eq((s.tailwindTiles || []).length, 5, "one Tailwind spent"); g.eq(beside(), 5, "five ways left");
+    } finally { lead.keywords = was.keywords; lead.pos = was.pos; p.hand = was.hand; s.tailwindTiles = []; }
+  });
+  const deckOf = (id) => (W.DECK_DB[`leader_${id}`] || Object.values(W.DECK_DB).find((d) => d.leaderId === id || String(d.id || d.deckId || "").endsWith(id)))?.cardIds || [];
+  test("v0.214 Stormgate", "His own deck has cards that leave Tailwinds (it had none, so he never used it)", (g) => {
+    const deck = deckOf("sylph_voltaris"); g.eq(deck.length, 50, "50 cards");
+    for (const id of ["sylph_scatter", "sylph_slipstream_racer"]) g.eq(deck.filter((c) => c === id).length, 2, `${W.CARD_DB[id].name} twice`);
+  });
+  test("v0.214 Dwarves", "Tunnel Fighter is 3/4 and Forge Priest 3/5, two of each in all three Dwarf decks", (g) => {
+    const f = W.CARD_DB.dwarf_tunnel_fighter, q = W.CARD_DB.dwarf_forge_priest; g.eq([f.attack, f.health, q.attack, q.health].join(), "3,4,3,5", "the numbers");
+    for (const l of ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]) for (const id of [f.id, q.id]) g.eq(deckOf(l).filter((c) => c === id).length, 2, `${id} in ${l}`);
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

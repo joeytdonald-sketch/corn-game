@@ -12,6 +12,18 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.214.0
+
+A small lift for the Dwarves, and Tailwinds for Voltaris (30 Dec).
+
+- **Dwarves** (46% over 654 bot games): **Tunnel Fighter** 3/4 (was 3/3) and **Forge Priest** 3/5 (was 2/5). Every Dwarf deck has two of each.
+- **Voltaris's deck** had no card that leaves a Tailwind, so his Stormgate was never used in some 700 bot games. In: 2 Scatter and 2 Slipstream Racers.
+  Out: Zephyr Matron, Nest Warden, Thunder Aegis and one Copper Sentinel.
+
+**Balance**: 420 bot games, 56 for each Leader (give or take 13 points): 13 of 15 Leaders between 43 and 58%, Oakheart 62, Motsognir 35.
+The Dwarf change made no measurable difference (43% against other factions, give or take 8). The bot still never used Stormgate:
+it only counts Tailwinds beside Voltaris, and he stays behind the front of his own zone. Neither is settled yet.
+
 ## v0.213.1
 
 A fix for files that could stay out of date (30 Dec).

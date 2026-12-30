@@ -16,7 +16,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.213.1";
+  const VERSION = "0.214.0";
   const helpers = window.CornNewCards;
   const addCard = window.CornExpansionCards?.addCard;
   const db = window.CARD_DB;
@@ -49,9 +49,9 @@
     U("works", "tinkerer", "Hold Tinkerer", 2, 1, 2, 2, { Retinue: 1 }, "Retinue: when played, a Scrap Hound (1/1, Dwarven Construct) joins it.", "It fetches. It has never once been asked what.", { retinueV194: ["dwarf_scrap_hound"] }),
     U("forge", "anvil_smith", "Anvil Smith", 3, 2, 4, 2, { Smith: 2 }, "Smith (2): at the start of your turn, the Unit next to it with the least Plate gains Plate (2).", "You bring it back broken. She sends it out angry."),
     U("hold", "well_miner", "Well Miner", 3, 2, 4, 2, { WellMiner: 1 }, "Well Miner: starting your turn on a Mana Well, it brings you 1 more Mana.", "Others drink from the well. He asked what was underneath."),
-    U("hold", "tunnel_fighter", "Tunnel Fighter", 3, 3, 3, 2, { Plate: 1, Stonewalk: 1 }, `Plate (1). ${STONE}`, "Low ceilings taught him everything he knows about aiming for the knees."),
+    U("hold", "tunnel_fighter", "Tunnel Fighter", 3, 3, 4, 2, { Plate: 1, Stonewalk: 1 }, `Plate (1). ${STONE}`, "Low ceilings taught him everything he knows about aiming for the knees."),
     U("reckoning", "oathkeeper", "Oathsworn Widow", 4, 3, 5, 2, { Plate: 1, Reckoning: 1 }, `Plate (1). ${RECKON}`, "She swore it at the graveside. She swore it louder at the bar."),
-    U("forge", "forge_priest", "Forge Priest", 4, 2, 5, 2, { Refit: 2 }, "Refit (2): when played, it and each of your Units within 2 gain Plate (2).", "He blesses the iron first, then the dwarf. The iron listens."),
+    U("forge", "forge_priest", "Forge Priest", 4, 3, 5, 2, { Refit: 2 }, "Refit (2): when played, it and each of your Units within 2 gain Plate (2).", "He blesses the iron first, then the dwarf. The iron listens."),
     U("works", "master_builder", "Master Builder", 5, 3, 6, 2, { Retinue: 1, Plate: 1 }, "Plate (1). Retinue: when played, two Scrap Hounds (1/1, Dwarven Constructs) join it.", "Give her a week and a quarry. Actually, never mind the week.", { retinueV194: ["dwarf_scrap_hound", "dwarf_scrap_hound"] }),
     U("reckoning", "deep_thane", "Thane of the Deep Hold", 6, 5, 7, 2, { Plate: 3, Cleave: 1 }, "Plate (3). Cleave.", "He came up for the war. He finds the sky excessive."),
 

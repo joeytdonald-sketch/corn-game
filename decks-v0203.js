@@ -65,11 +65,11 @@
       master_arbalester:2 templar iron_centurion tower_warden royal_execution divine_blessing saint_of_the_vigil lionheart_champion:2
       judgement_of_dawn legions_march grand_paladin
     `,
-    // Voltaris: more Static to strengthen and more Chain to stretch. Walking Thunderclouds, Storm Petrels and Ball Lightning for the small fliers.
+    // Voltaris: more Static to strengthen and more Chain to stretch. Walking Thunderclouds, Storm Petrels and Ball Lightning for the small fliers. v0.214: 2 Scatter and 2 Slipstream Racers for Stormgate, which had no Tailwind to use.
     sylph_voltaris: `
-      static_wisp:2 wind_scout skyreading arc_bolt:2 read_the_winds:2 stormcrow:2 gale_dancer:2 thunderclap storm_acolyte
-      chain_lightning:2 storm_petrel:2 copper_sentinel:2 crag_archer:2 thunderhawk thunder_drummer spark_sentry avalanche
-      thunder_aegis tempest_mage:2 ball_lightning:2 cliff_sniper:2 nest_warden zephyr_matron stormcaller_oracle walking_thundercloud:2
+      static_wisp:2 wind_scout skyreading arc_bolt:2 read_the_winds:2 stormcrow:2 gale_dancer:2 scatter:2 slipstream_racer:2 thunderclap storm_acolyte
+      chain_lightning:2 storm_petrel:2 copper_sentinel crag_archer:2 thunderhawk thunder_drummer spark_sentry avalanche
+      tempest_mage:2 ball_lightning:2 cliff_sniper:2 stormcaller_oracle walking_thundercloud:2
       eye_of_the_storm:2 eyrie_sniper:2 thunderpeak_colossus thunderbird_matriarch:2 storm_front spire_wyvern storm_titan:2
       heavens_wrath
     `,
@@ -112,5 +112,5 @@
     deck.cardIds = ids; deck.targetSize = ids.length;
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = ids;
   }
-  window.CornDecksV0203 = { version: "0.213.1", leaders: Object.keys(LISTS) };
+  window.CornDecksV0203 = { version: "0.214.0", leaders: Object.keys(LISTS) };
 })();
