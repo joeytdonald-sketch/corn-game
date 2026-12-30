@@ -389,6 +389,7 @@
     found.forEach((c, i) => {
       const card = cardNamed(c.card);
       if (!card) return;
+      if (card.faction === "Dwarves" && card.finisher && window.CornSagaBoard) return; // v0.211.0 the Dwarf Sagas have their own board effect (saga-board.js)
       const { look } = styleOf(card);
       const sourcePos = unitPos(c.source, null, c.seat);
       const targetNames = c.targets.length ? c.targets : c.hurt.slice(0, 1);

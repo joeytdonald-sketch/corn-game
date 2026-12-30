@@ -22,7 +22,10 @@
     sylph_heavens_wrath: ["wrath", "sylph_zephyra"],
     sylph_storm_front: ["stormfront", "sylph_voltaris"],
     dune_the_desert_reclaims: ["desert", "dune_yusef"],
-    dune_great_sandstorm: ["sandstorm", "dune_yusef"]
+    dune_great_sandstorm: ["sandstorm", "dune_yusef"],
+    dwarf_every_hammer_at_once: ["hammers", "dwarf_motsognir"],
+    dwarf_the_hold_is_sealed: ["hold", "dwarf_motsognir"],
+    dwarf_bring_down_the_mountain: ["collapse", "dwarf_magda"]
   };
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   const param = new URLSearchParams(location.search).get("sagaPreview");
@@ -152,6 +155,25 @@
       scene(); const L = lead("P1"); L.pos = { q: -2, r: 2 }; cover("Sand", .34);
       [{ q: 1, r: -1 }, { q: 0, r: 1 }, { q: 2, r: 0 }].forEach((p, i) => unit("P2", p, { name: `Raider ${i + 1}`, health: 6 }));
       return () => cast("dune_the_desert_reclaims", L, L);
+    },
+    // v0.211.0 the Dwarves: Units in Plate round a big target; Constructs with enemies at their doors; Mountains among a pack.
+    hammers() {
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 2 }; delete L.keywords.Plate;
+      [["dwarf_gate_warden", -1, 1, 3], ["dwarf_hammer_thane", -2, 0, 2], ["dwarf_halls_guardian", -1, 2, 3], ["dwarf_oathkeeper", -3, 3, 1]].forEach(([card, q, r, n]) => { unit("P1", { q, r }, { card }).keywords.Plate = n; });
+      const foe = unit("P2", { q: 1, r: 0 }, { name: "Siege Ogre", attack: 5, health: 14 }); unit("P2", { q: 3, r: -1 }, { name: "Raider", health: 5 });
+      return () => cast("dwarf_every_hammer_at_once", L, foe);
+    },
+    hold() {
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 2 };
+      unit("P1", { q: -1, r: 0 }, { card: "dwarf_steam_behemoth" }); unit("P1", { q: 1, r: 1 }, { card: "dwarf_iron_ram" });
+      [[0, -1], [0, 1], [2, 0], [3, -2], [-1, 3]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 6 }));
+      return () => cast("dwarf_the_hold_is_sealed", L, L);
+    },
+    collapse() {
+      const s = scene(), L = lead("P1"); L.pos = { q: -3, r: 2 };
+      for (const k of ["0,0", "2,-1", "1,1", "3,1"]) s.terrain[k] = "Mountain";
+      [[1, 0], [-1, 1], [3, -2], [3, 0], [-2, -1]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 8 }));
+      return () => cast("dwarf_bring_down_the_mountain", L, L);
     },
     conflagration() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("daemon_conflagration", L, f[0]); },
     wildwood() { scene(); const L = lead("P1"); L.pos = { q: 0, r: 0 }; const f = pack(); return () => cast("elphin_wrath_of_the_wildwood", L, f[0]); },

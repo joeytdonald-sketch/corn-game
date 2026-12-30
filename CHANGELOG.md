@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.211.0
+
+The three Dwarf Sagas play out on the board (29 Dec), after their close-up, like the other eleven. Looks and sound only: no rule or card changed. Everything is drawn in code, and the stone wears the board's own Mountain painting.
+
+- **Every Hammer at Once**: the Plate cracks off each of your Units (with how much each one lost), streams together into one giant hammer, and the hammer comes down on the target with the damage it did.
+- **The Hold Is Sealed**: stone doors rise around your Dwarven Constructs and slam shut, chains fly out and bind the enemies next to them (marked Rooted), and everyone else feels it in the ground.
+- **Bring Down the Mountain**: each Mountain that falls cracks from the foot up, light showing through, and its peak topples onto the enemies beside it. Enemies with no Mountain near get a fall of rocks.
+- All three have the "Watch it on the board" button in the deckbuilder. Movement animation off, or the system's reduced motion setting, skips them like the others.
+- The ordinary fire orb no longer flies across the board under these three.
+
 ## v0.210.0
 
 Hatchlings that grow, and two strikes redrawn (29 Dec). Sehkara played 112 bot games with and without the growth on the same seeds: 46% without, 51% with, a gain small enough to be luck (the first 56 gave 43% to 61%, the next 56 gave 50% to 41%). Full test of all 15 Leaders with it, 420 games: 12 between 40% and 62%, Malgrith 67%, Nyx'a 38%, Karzul 31%; the two players' seats came out even (194 wins to 192).

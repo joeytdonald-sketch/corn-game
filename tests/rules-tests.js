@@ -2734,6 +2734,16 @@
     G("v058BotState").takeover = true;
     return G("state");
   }
+  test("v0.211 Sagas on the board", "Every Saga has an effect on the board and a preview in the deckbuilder", (g) => {
+    const sagas = Object.values(W.CARD_DB).filter((c) => c.type === "Spell" && c.keywords?.Saga);
+    g.ok(sagas.length >= 14, `${sagas.length} Sagas`);
+    for (const c of sagas) {
+      g.ok(W.CornSagaBoard.FINISHERS[c.name], `${c.name} plays on the board`);
+      const [stage, leader] = W.CornSagaPreview.SAGAS[c.id] || [];
+      g.ok(stage && W.LEADER_DB[leader], `${c.name} has a preview, cast by a real Leader`);
+      g.ok(W.CornSagaPreview.button(c).includes(c.id), `${c.name} has its button`);
+    }
+  });
   const DWARF_LEADERS = ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"];
   test("v0.199 Dwarves in Harvest Run", "All three Leaders start a run: 20 cards from their own deck, no Finishers, every picture and text in place", (g) => {
     const H = W.CornHarvestRun;

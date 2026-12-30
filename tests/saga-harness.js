@@ -108,6 +108,27 @@
       return () => cast("dune_the_desert_reclaims", L, L);
     }
   };
+  // v0.211.0 the three Dwarf Sagas
+  Object.assign(STAGES, {
+    hammers() {
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 2 }; delete L.keywords.Plate;
+      [["dwarf_gate_warden", -1, 1, 3], ["dwarf_hammer_thane", -2, 0, 2], ["dwarf_halls_guardian", -1, 2, 3], ["dwarf_oathkeeper", -3, 3, 1]].forEach(([card, q, r, n]) => { unit("P1", { q, r }, { card }).keywords.Plate = n; });
+      const foe = unit("P2", { q: 1, r: 0 }, { name: "Siege Ogre", attack: 5, health: 14 }); unit("P2", { q: 3, r: -1 }, { name: "Raider", health: 5 });
+      return () => cast("dwarf_every_hammer_at_once", L, foe);
+    },
+    hold() {
+      scene(); const L = lead("P1"); L.pos = { q: -3, r: 2 };
+      unit("P1", { q: -1, r: 0 }, { card: "dwarf_steam_behemoth" }); unit("P1", { q: 1, r: 1 }, { card: "dwarf_iron_ram" });
+      [[0, -1], [0, 1], [2, 0], [3, -2], [-1, 3]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 6 }));
+      return () => cast("dwarf_the_hold_is_sealed", L, L);
+    },
+    collapse() {
+      const s = scene(), L = lead("P1"); L.pos = { q: -3, r: 2 };
+      for (const k of ["0,0", "2,-1", "1,1", "3,1"]) s.terrain[k] = "Mountain";
+      [[1, 0], [-1, 1], [3, -2], [3, 0], [-2, -1]].forEach(([q, r], i) => unit("P2", { q, r }, { name: `Raider ${i + 1}`, health: 8 }));
+      return () => cast("dwarf_bring_down_the_mountain", L, L);
+    },
+  });
   // v0.186.9 the big area spells
   const pack = () => [{ q: 2, r: -1 }, { q: 3, r: -1 }, { q: 2, r: 0 }, { q: 3, r: -2 }].map((p, i) => unit("P2", p, { name: `Foe ${i}`, health: 9 }));
   Object.assign(STAGES, {
@@ -123,7 +144,7 @@
     document.getElementById("lbTurnCall")?.remove();
     const go = STAGES[kind]();
     // cast from that faction's own Leader (the match may have started with any Leader)
-    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef", conflagration: "daemon_malgrith", wildwood: "elphin_oakheart", dawn: "humanum_darius", stormfront: "sylph_voltaris", sandstorm: "dune_yusef" }[kind];
+    const own = { abyss: "nereid_leader", rootspread: "elphin_oakheart", tideflow: "nereid_leader", wake: "nereid_leader", legion: "humanum_darius", tree: "elphin_oakheart", god: "nereid_leader", pact: "daemon_karzul", wrath: "sylph_zephyra", desert: "dune_yusef", conflagration: "daemon_malgrith", wildwood: "elphin_oakheart", dawn: "humanum_darius", stormfront: "sylph_voltaris", sandstorm: "dune_yusef", hammers: "dwarf_motsognir", hold: "dwarf_motsognir", collapse: "dwarf_magda" }[kind];
     const L = lead("P1");
     const def = window.LEADER_DB?.[own];
     if (own && L && L.cardId !== own && def) { const n = v025LeaderUnit(own, "P1", L.pos); const { id, pos } = L; for (const k of Object.keys(L)) delete L[k]; Object.assign(L, n, { id, pos }); delete L.arrivedV015812; L.remainingAP = L.move; }
@@ -141,7 +162,7 @@ window.__sagaDemo = () => {
   const box = document.createElement("div"); box.id = "sagaDemo";
   box.style.cssText = "position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:200;display:flex;flex-direction:column;gap:6px;padding:10px;background:rgba(20,16,12,.92);border:1px solid #a8864a;border-radius:10px;font:600 13px Georgia,serif;color:#f0d28c";
   box.innerHTML = "<div style='margin-bottom:2px'>Play a Finisher</div>";
-  for (const [kind, label] of [["rootspread", "World Tree: Rootspread (each turn)"], ["wake", "Old God wakes (after Slumber)"], ["abyss", "Old God attacks (Abyssal Reach)"], ["tideflow", "Deluge Priestess: Tideflow (each turn)"], ["legion", "Legion's March"], ["tree", "The World Tree Awakens"], ["god", "Call of the Old God"], ["pact", "The Burning Pact"], ["wrath", "Heaven's Wrath"], ["desert", "The Desert Reclaims"], ["conflagration", "Conflagration (new)"], ["wildwood", "Wrath of the Wildwood (new)"], ["dawn", "Judgement of Dawn (new)"], ["stormfront", "Storm Front (new)"], ["sandstorm", "Great Sandstorm (new)"]]) {
+  for (const [kind, label] of [["rootspread", "World Tree: Rootspread (each turn)"], ["wake", "Old God wakes (after Slumber)"], ["abyss", "Old God attacks (Abyssal Reach)"], ["tideflow", "Deluge Priestess: Tideflow (each turn)"], ["legion", "Legion's March"], ["tree", "The World Tree Awakens"], ["god", "Call of the Old God"], ["pact", "The Burning Pact"], ["wrath", "Heaven's Wrath"], ["desert", "The Desert Reclaims"], ["conflagration", "Conflagration (new)"], ["wildwood", "Wrath of the Wildwood (new)"], ["dawn", "Judgement of Dawn (new)"], ["stormfront", "Storm Front (new)"], ["sandstorm", "Great Sandstorm (new)"], ["hammers", "Every Hammer at Once"], ["hold", "The Hold Is Sealed"], ["collapse", "Bring Down the Mountain"]]) {
     const b = document.createElement("button"); b.textContent = label;
     b.style.cssText = "text-align:left;padding:7px 10px;border-radius:7px;border:1px solid #6a5430;background:#2b2216;color:#f3e6c4;font:inherit;cursor:pointer";
     b.onclick = async () => { if (window.CornCutins?.busy?.() || window.CornSagaBoard?.busy?.()) return; document.getElementById("lbTurnCall")?.remove(); await __sagaStage(kind, true); document.getElementById("lbTurnCall")?.remove(); };

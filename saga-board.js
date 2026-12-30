@@ -9,13 +9,14 @@
 //   The Burning Pact     lines of fire join the Elders, tracing the shape, then everything inside ignites.
 //   Heaven's Wrath       the sky darkens, then lightning strikes and leaps from enemy to enemy.
 //   The Desert Reclaims  sand sweeps over the Sand tiles and swallows every enemy standing on it.
+//   The Dwarves' three (v0.211.0): a hammer made of broken Plate, stone doors and chains, falling Mountains.
 // It reads the game log and compares the board before and after, so it works for local play, the bot and
 // online moves alike, in the 2D board and the 3D view. Movement animation off (or the system's reduced
 // motion setting) skips the effects; the World Tree's canopy still shows.
 (function () {
   "use strict";
 
-  const VERSION = "0.210.0";
+  const VERSION = "0.211.0";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -29,7 +30,9 @@
     "Legion's March": "legion", "The World Tree Awakens": "tree", "Call of the Old God": "god",
     "The Burning Pact": "pact", "Heaven's Wrath": "wrath", "The Desert Reclaims": "desert",
     // v0.186.9 the other big spells (6 Mana) get board effects too
-    "Storm Front": "wrath", "Conflagration": "blast", "Wrath of the Wildwood": "blast", "Judgement of Dawn": "blast", "Great Sandstorm": "blast"
+    "Storm Front": "wrath", "Conflagration": "blast", "Wrath of the Wildwood": "blast", "Judgement of Dawn": "blast", "Great Sandstorm": "blast",
+    // v0.211.0 the three Dwarf Sagas
+    "Every Hammer at Once": "hammers", "The Hold Is Sealed": "hold", "Bring Down the Mountain": "collapse"
   };
   const BLAST = {
     "Conflagration": { look: "fire", col: "255,120,40", hot: "255,220,140", sounds: [[0, "whoosh", 1], [520, "spellFire", 1.4], [560, "fire", 1.2]] },
@@ -777,7 +780,7 @@
   // ---- watching the game ----
   let known = new Map(), flames = new Set(), terrain = {}, lastLog = 0, first = true;
   function snap() {
-    known = new Map((state.units || []).map((u) => [u.id, { pos: u.pos ? { ...u.pos } : null, alive: !!u.alive, hp: Number(u.health) || 0 }]));
+    known = new Map((state.units || []).map((u) => [u.id, { pos: u.pos ? { ...u.pos } : null, alive: !!u.alive, hp: Number(u.health) || 0, plate: Number(u.keywords?.Plate) || 0 }]));
     flames = new Set(Object.keys(state.flames || {}));
     terrain = { ...(state.terrain || {}) };
   }
@@ -824,9 +827,12 @@
         const b = before.get(u.id);
         return { id: u.id, name: u.name, cardId: u.cardId, type: u.type, owner: u.owner, pos: u.pos ? { ...u.pos } : null, alive: !!u.alive,
           before: b?.pos || null, wasAlive: !!b?.alive, lost: b ? Math.max(0, b.hp - (u.alive ? Math.max(0, Number(u.health) || 0) : 0)) : 0,
-          elder: !!u.keywords?.Elder };
+          elder: !!u.keywords?.Elder, construct: !!u.keywords?.DwarvenConstruct, rooted: !!u.alive && !!u.statuses?.Root,
+          plateLost: Math.max(0, (b?.plate || 0) - (Number(u.keywords?.Plate) || 0)) };
       }).filter((u) => u.pos);
-      queue.push({ kind, seat: m[1], name: m[2], units, flamesBefore, terrainBefore });
+      const said = lines.map((l) => String(l)).filter((l) => l.startsWith(`${m[2]} resolves on `)).pop();
+      if (m[2] in { "Every Hammer at Once": 1, "The Hold Is Sealed": 1, "Bring Down the Mountain": 1 }) rockArt(); // the painting is ready by the time the close-up ends
+      queue.push({ kind, seat: m[1], name: m[2], units, flamesBefore, terrainBefore, target: said ? said.slice(m[2].length + 13).replace(/\.$/, "") : "" });
     }
     if (queue.length > 4) queue.splice(0, queue.length - 4);
     pump();
@@ -1493,6 +1499,293 @@
             tag(g, e.x, e.y - R * (.8 + .4 * q), h.u.alive ? `-${h.u.lost}` : "Falls", L.look === "dawn" ? "#fff0a8" : L.look === "wild" ? "#b8f090" : "#ffb070", R * .6, (1 - seg(q, .6, 1)) * fade); }
           // a big flash as it lands
           const f = seg(t, IMPACT, IMPACT + 160); if (f > 0 && f < 1) { g.fillStyle = `rgba(${L.hot},${.32 * (1 - f)})`; g.fillRect(0, 0, W, H); }
+        }
+      };
+    }
+  });
+  // ---- v0.211.0 the three Dwarf Sagas ----
+  // The user (2026-12-29), approving all three:
+  //   Every Hammer at Once     the Plate breaks off your Units, flies together into one giant hammer, and slams the target.
+  //   The Hold Is Sealed       stone doors slam shut around your Constructs, and chains root the enemies next to them.
+  //   Bring Down the Mountain  each Mountain cracks and topples onto the enemies beside it.
+  // Drawn in code; the stone wears the board's own Mountain painting.
+  const ROCKS = [2, 3].map((n) => ({ src: `assets/tiles/tile_mountain_${n}.webp`, im: null }));
+  function rockArt() { for (const r of ROCKS) if (!r.im) { r.im = new Image(); r.im.src = r.src; } }
+  const art = {};
+  // A picture drawn once and kept (again once the painting has loaded).
+  function made(id, w, h, paint) {
+    const ready = ROCKS.every((r) => r.im?.complete && r.im.naturalWidth), have = art[id];
+    if (have && (have.ready || !ready)) return have.c;
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    paint(c.getContext("2d"), w, h, ready); art[id] = { c, ready }; return c;
+  }
+  function stone(g, w, h, i, ready, tint = "rgba(0,0,0,0)") {
+    if (ready) g.drawImage(ROCKS[i % ROCKS.length].im, (i * 71) % 200, (i * 113) % 200, 300, 300, 0, 0, w, h); else { g.fillStyle = "#7d776c"; g.fillRect(0, 0, w, h); }
+    g.fillStyle = tint; g.fillRect(0, 0, w, h);
+  }
+  const poly = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+  const seeded = (n) => { let s = n * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); };
+  // a Mountain, 300 wide: three peaks, the light from the left, snow on top
+  function mountainArt(i) {
+    return made(`mountain${i}`, 300, 300, (g, w, h, ready) => {
+      const r = seeded(i + 3), base = 262;
+      for (const [px, ph, pw, dy] of [[-62, 150, 78, -6], [66, 132, 74, -2], [0, 232, 104, 12]]) {
+        const x = 150 + px + (r() - .5) * 18, b = base + dy, t = [x + (r() - .5) * 20, b - ph * (.92 + r() * .16)], L = [x - pw, b], Rt = [x + pw, b];
+        const side = (a, z, n) => Array.from({ length: n }, (_, k) => { const f = (k + 1) / (n + 1); return [lerp(a[0], z[0], f) + (r() - .5) * 13, lerp(a[1], z[1], f) + (r() - .5) * 11]; });
+        const left = side(L, t, 4), right = side(t, Rt, 4), ridge = side(t, [x + pw * .12, b], 3);
+        g.save(); poly(g, [L, ...left, t, ...right, Rt]); g.clip(); stone(g, w, h, i, ready, "rgba(120,110,95,.18)");
+        poly(g, [t, ...right, Rt, [x + pw * .12, b], ...ridge.slice().reverse()]); g.fillStyle = "rgba(14,12,18,.5)"; g.fill();
+        poly(g, [L, ...left, t, ...ridge, [x + pw * .12, b]]); g.fillStyle = "rgba(255,240,215,.14)"; g.fill();
+        poly(g, [[t[0] - 60, t[1] - 20], [t[0] + 60, t[1] - 20], [t[0] + 26, t[1] + 50], [t[0] + 12, t[1] + 34], [t[0] + 2, t[1] + 58], [t[0] - 12, t[1] + 36], [t[0] - 30, t[1] + 56]]); g.fillStyle = "rgba(248,248,244,.9)"; g.fill();
+        g.restore(); poly(g, [L, ...left, t, ...right, Rt]); g.strokeStyle = "rgba(24,18,12,.8)"; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+      }
+    });
+  }
+  function boulderArt(i) {
+    return made(`boulder${i}`, 90, 90, (g, w, h, ready) => {
+      const r = seeded(i + 11), pts = Array.from({ length: 9 }, (_, k) => { const a = k / 9 * TAU, d = 30 + r() * 11; return [45 + Math.cos(a) * d, 45 + Math.sin(a) * d]; });
+      g.save(); poly(g, pts); g.clip(); stone(g, w, h, i, ready, "rgba(125,115,100,.25)");
+      const gr = g.createRadialGradient(32, 28, 4, 45, 45, 46); gr.addColorStop(0, "rgba(255,244,220,.4)"); gr.addColorStop(.5, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.6)"); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore();
+      poly(g, pts); g.strokeStyle = "rgba(24,18,12,.85)"; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+    });
+  }
+  // one leaf of a stone door (the left one; the right one is its mirror image)
+  function doorArt() {
+    return made("door", 130, 300, (g, w, h, ready) => {
+      const edge = [[4, h - 2], [4, 74], [40, 34], [w, 6], [w, h - 2]];
+      g.save(); poly(g, edge); g.clip(); stone(g, w, h, 1, ready, "rgba(135,122,104,.42)");
+      const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, "rgba(0,0,0,.45)"); gr.addColorStop(.35, "rgba(255,240,210,.12)"); gr.addColorStop(1, "rgba(0,0,0,.3)"); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      for (const y of [96, 186, 262]) { const b = g.createLinearGradient(0, y, 0, y + 22); b.addColorStop(0, "#8d95a0"); b.addColorStop(.5, "#4b525c"); b.addColorStop(1, "#23272e"); g.fillStyle = b; g.fillRect(0, y, w, 22); g.fillStyle = "#c9a25a"; for (const x of [18, 58, 98]) { g.beginPath(); g.arc(x, y + 11, 5, 0, TAU); g.fill(); } }
+      g.restore(); poly(g, edge); g.strokeStyle = "#17120c"; g.lineWidth = 5; g.lineJoin = "round"; g.stroke();
+    });
+  }
+  // the great hammer, standing on its grip: head 320 wide, its middle 430 above the grip
+  const HAMMER = { w: 380, h: 600, grip: 560, head: 130, half: 160, reach: 430 };
+  function hammerArt() {
+    return made("hammer", HAMMER.w, HAMMER.h, (g) => {
+      const x = HAMMER.w / 2, y = HAMMER.head, H = 86;
+      const wood = g.createLinearGradient(x - 18, 0, x + 18, 0); wood.addColorStop(0, "#2b1a0d"); wood.addColorStop(.4, "#8a5a30"); wood.addColorStop(1, "#2b1a0d");
+      g.fillStyle = wood; g.fillRect(x - 17, y, 34, HAMMER.grip - y + 18); g.strokeStyle = "#160d06"; g.lineWidth = 4; g.strokeRect(x - 17, y, 34, HAMMER.grip - y + 18);
+      g.fillStyle = "#3b2414"; for (let k = 0; k < 7; k++) { g.save(); g.translate(x, 420 + k * 22); g.rotate(-.35); g.fillRect(-21, -5, 42, 10); g.restore(); }
+      const gold = (a, b, w, h) => { const gr = g.createLinearGradient(0, b, 0, b + h); gr.addColorStop(0, "#ffe9a8"); gr.addColorStop(.45, "#c98f35"); gr.addColorStop(1, "#6b4212"); g.fillStyle = gr; g.fillRect(a, b, w, h); g.strokeStyle = "#241505"; g.lineWidth = 3; g.strokeRect(a, b, w, h); };
+      gold(x - 24, HAMMER.grip, 48, 26);
+      const head = [[x - 160, y - H + 16], [x - 140, y - H], [x + 140, y - H], [x + 160, y - H + 16], [x + 160, y + H - 16], [x + 140, y + H], [x - 140, y + H], [x - 160, y + H - 16]];
+      const steel = g.createLinearGradient(0, y - H, 0, y + H); steel.addColorStop(0, "#f2f6fa"); steel.addColorStop(.18, "#aeb9c5"); steel.addColorStop(.55, "#68737f"); steel.addColorStop(1, "#272d35");
+      poly(g, head); g.fillStyle = steel; g.fill(); g.save(); g.clip();
+      // it is made of their Plate: the seams and rivets of every piece still show
+      g.strokeStyle = "rgba(12,15,20,.6)"; g.lineWidth = 3; const r = seeded(5);
+      for (let k = 0; k < 9; k++) { const a = x - 150 + k * 36; g.beginPath(); g.moveTo(a + r() * 20, y - H); g.lineTo(a - 14 + r() * 30, y - 10 + r() * 24); g.lineTo(a + 6 + r() * 24, y + H); g.stroke(); }
+      for (const yy of [y - 34, y + 30]) { g.beginPath(); g.moveTo(x - 160, yy + r() * 10); for (let k = 1; k <= 8; k++) g.lineTo(x - 160 + k * 40, yy + r() * 16 - 8); g.stroke(); }
+      g.fillStyle = "rgba(235,240,245,.85)"; for (let k = 0; k < 20; k++) { g.beginPath(); g.arc(x - 146 + (k % 10) * 32, y + (k < 10 ? -56 : 56), 3.6, 0, TAU); g.fill(); }
+      g.restore(); poly(g, head); g.strokeStyle = "#10141a"; g.lineWidth = 6; g.lineJoin = "round"; g.stroke();
+      gold(x - 128, y - H - 4, 22, H * 2 + 8); gold(x + 106, y - H - 4, 22, H * 2 + 8); gold(x - 30, y - H - 10, 60, H * 2 + 20);
+      g.save(); g.shadowColor = "#ff8a20"; g.shadowBlur = 16; g.strokeStyle = "#ffcf7a"; g.lineWidth = 8; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(x - 16, y + 46); g.lineTo(x - 16, y - 46); g.lineTo(x + 16, y - 14); g.lineTo(x - 14, y + 8); g.lineTo(x + 16, y + 46); g.stroke(); g.restore();
+    });
+  }
+  function shardArt(i) {
+    return made(`shard${i}`, 60, 60, (g) => {
+      const r = seeded(i + 21), pts = Array.from({ length: 5 + (i % 2) }, (_, k, n = 5 + (i % 2)) => { const a = k / n * TAU + r() * .4, d = 17 + r() * 10; return [30 + Math.cos(a) * d, 30 + Math.sin(a) * d]; });
+      const s = g.createLinearGradient(8, 6, 50, 54); s.addColorStop(0, "#f8fbff"); s.addColorStop(.45, "#9aa7b5"); s.addColorStop(1, "#3a434e");
+      poly(g, pts); g.fillStyle = s; g.fill(); g.strokeStyle = "#12161c"; g.lineWidth = 3; g.lineJoin = "round"; g.stroke();
+      g.fillStyle = "#d9a94e"; g.beginPath(); g.arc(30, 30, 4, 0, TAU); g.fill();
+    });
+  }
+  const spin = (g, im, x, y, size, ang, a) => { if (a <= 0 || size <= 0) return; g.save(); g.globalAlpha = a; g.translate(x, y); g.rotate(ang); g.drawImage(im, -size / 2, -size / 2, size, size * im.height / im.width); g.restore(); };
+  const DUST = "rgba(196,178,148,A)";
+  // dust thrown outwards along the ground, p from 0 to 1
+  function dustRing(g, x, y, R, p, bits, a = 1) { if (p <= 0 || p >= 1) return; for (const b of bits) stamp(g, DUST, x + Math.cos(b.a) * R * b.d * easeOut(p), y + Math.sin(b.a) * R * .5 * b.d * easeOut(p) - R * .25 * p, R * b.s * (.6 + p), .6 * (1 - p) * a); g.globalAlpha = 1; }
+  const dustBits = (n, far = 1.5) => Array.from({ length: n }, () => ({ a: rnd(0, TAU), d: rnd(.4, far), s: rnd(.22, .42) }));
+  // the six corners of a tile on screen (each is the middle of three tiles, so it is right in the 3D view too)
+  function corners(pos) {
+    const c = at(pos), n = DIRECTIONS.map((d) => at({ q: pos.q + d.q, r: pos.r + d.r })); if (!c || n.some((p) => !p)) return null;
+    return n.map((p, i) => ({ x: (c.x + p.x + n[(i + 1) % 6].x) / 3, y: (c.y + p.y + n[(i + 1) % 6].y) / 3 }));
+  }
+  const took = (u) => (!u.alive && u.wasAlive ? "Falls" : u.lost > 0 ? `-${u.lost}` : "No damage");
+  // the word over a Unit when it is struck
+  function verdict(g, e, R, t, t0, text, col, fade, size = .62, up = .8) { const q = seg(t, t0, t0 + 1300); if (q <= 0 || q >= 1) return; tag(g, e.x, e.y - R * (up + .35 * easeOut(q)), text, col, R * size * (1 + .5 * (1 - seg(q, 0, .12))), (1 - seg(q, .7, 1)) * fade); }
+
+  Object.assign(BUILD, {
+    // Every Hammer at Once
+    hammers(ev) {
+      const mine = ev.units.filter((u) => u.owner === ev.seat && u.plateLost > 0), foes = ev.units.filter((u) => u.owner !== ev.seat);
+      const target = foes.filter((u) => u.name === ev.target).sort((a, b) => b.lost - a.lost)[0] || foes.filter((u) => u.lost > 0).sort((a, b) => b.lost - a.lost)[0];
+      if (!mine.length || !target) return null;
+      const sum = mine.reduce((n, u) => n + u.plateLost, 0), R = hexR(target.pos), T = at(target.pos); if (!T) return null;
+      // it swings in from the side its bearers are on, or from where there is room for it
+      const mean = mine.reduce((n, u) => n + (at(u.pos)?.x || 0), 0) / mine.length;
+      let side = mean > T.x ? -1 : 1; if (side > 0 && T.x < R * 5) side = -1; else if (side < 0 && T.x > innerWidth - R * 5) side = 1;
+      const BREAK = 450, FLY = 650, SWING = 1900, HIT = 2080, per = Math.max(3, Math.min(8, Math.floor(70 / mine.length)));
+      const bits = mine.flatMap((u, j) => Array.from({ length: per }, (_, i) => ({ u, i: (i + j) % 6, a: i / per * TAU + rnd(-.3, .3), out: rnd(.7, 1.25), t0: FLY + j * 45 + i * 40, life: rnd(560, 700), hx: rnd(-150, 150), hy: rnd(-70, 70), turn: rnd(-7, 7), s: rnd(.42, .7), bend: rnd(-1.4, 1.4) })));
+      const sparks = Array.from({ length: 46 }, () => ({ a: rnd(-Math.PI, 0) + rnd(-.3, .3), d: rnd(1, 3.6), life: rnd(350, 900) })), dust = dustBits(20, 2.6);
+      const cracks = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * TAU + rnd(-.2, .2), len = rnd(1.1, 2.1); return Array.from({ length: 5 }, (_, k) => ({ a: a + (k ? rnd(-.16, .16) : 0), d: len * k / 4 })); });
+      return {
+        dur: HIT + 1700,
+        sounds: [[60, "clank", 1.1], [BREAK, "ls_dwarf_motsognir_start", 1], [FLY + 350, "clank", .8], [FLY + 700, "clank", 1], [SWING - 120, "swing", 1.6], [HIT, "ls_dwarf_motsognir_hit", 1.35]],
+        shakes: [[HIT, 2.4], [HIT + 200, 1]],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 450, this.dur), c = at(target.pos); if (!c) return;
+          g.fillStyle = `rgba(8,8,14,${.42 * seg(t, 0, 400) * fade})`; g.fillRect(0, 0, innerWidth, innerHeight);
+          const k = R * 3 / (HAMMER.half * 2), L = HAMMER.reach * k, px = c.x - side * L, py = c.y - HAMMER.half * k * .8;
+          // raised, drawn back, then down
+          const back = easeOut(seg(t, SWING - 420, SWING)), down = easeIn(seg(t, SWING, HIT)), bounce = Math.sin(seg(t, HIT, HIT + 260) * Math.PI) * .1;
+          const ang = lerp(lerp(-.12, -.62, back), Math.PI / 2, down) - bounce, hang = { x: px + side * Math.sin(-.12) * L, y: py - Math.cos(-.12) * L };
+          // the Plate cracks and comes away
+          for (const u of mine) {
+            const e = at(u.pos); if (!e) continue; const p = seg(t, 0, BREAK), gone = seg(t, BREAK, BREAK + 220);
+            g.globalCompositeOperation = "lighter"; radial(g, e.x, e.y, R * 1.1, [[0, `rgba(200,225,255,${.55 * p * (1 - gone)})`], [1, "rgba(120,160,220,0)"]]); ring(g, e.x, e.y, R * (.85 + .9 * easeOut(gone)), R * .1 * (1 - gone), "#e8f2ff", p * (1 - gone)); g.globalCompositeOperation = "source-over";
+          }
+          // the pieces: they crack off, hang a moment, then stream into the hammer
+          for (const b of bits) {
+            const e = at(b.u.pos); if (!e) continue; const o = easeOut(seg(t, 80, BREAK + 160)), f = seg(t, b.t0, b.t0 + b.life); if (f >= 1) continue;
+            const sx = e.x + Math.cos(b.a) * R * (.55 + .75 * b.out * o), sy = e.y + Math.sin(b.a) * R * (.5 + .6 * b.out * o) - R * .35 * o, tx = hang.x + side * b.hx * k, ty = hang.y + b.hy * k, m = easeIn(f) * .5 + f * .5;
+            const nx = -(ty - sy), ny = tx - sx, D = Math.hypot(nx, ny) || 1, w = Math.sin(m * Math.PI) * R * b.bend;
+            const x = lerp(sx, tx, m) + nx / D * w, y = lerp(sy, ty, m) + ny / D * w;
+            if (f > 0) { g.globalCompositeOperation = "lighter"; stamp(g, "rgba(255,190,110,A)", x, y, R * .3, .55 * f); g.globalCompositeOperation = "source-over"; }
+            spin(g, shardArt(b.i), x, y, R * b.s * (.7 + .3 * o), b.turn * t / 1000, seg(t, 40, 160));
+          }
+          g.globalAlpha = 1;
+          for (const u of mine) {
+            const e = at(u.pos); if (!e) continue;
+            if (t > BREAK) { verdict(g, { x: e.x - R * .16, y: e.y }, R, t, BREAK, `-${u.plateLost}`, "#d5e4f5", fade, .6); const q = seg(t, BREAK, BREAK + 1300); if (q < 1) spin(g, shardArt(1), e.x + R * .4, e.y - R * (1 + .35 * easeOut(q)), R * .55, 0, (1 - seg(q, .7, 1)) * fade); }
+          }
+          // the hammer they make, white-hot at first
+          const form = seg(t, FLY + 420, FLY + 900), a = form * (1 - seg(t, HIT + 700, HIT + 1150));
+          if (a > 0) {
+            const hx = px + side * Math.sin(ang) * L, hy = py - Math.cos(ang) * L, heat = 1 - seg(t, FLY + 900, SWING);
+            if (down > 0 && down < 1) for (let i = 5; i > 0; i--) { const q = ang - i * .13 * down; g.globalCompositeOperation = "lighter"; stamp(g, "rgba(255,200,130,A)", px + side * Math.sin(q) * L, py - Math.cos(q) * L, R * 1.5, .22 * (1 - i / 6)); }
+            g.globalCompositeOperation = "lighter"; radial(g, hx, hy, R * 2.7, [[0, `rgba(255,205,130,${.7 * a * (.35 + .65 * heat)})`], [1, "rgba(255,130,40,0)"]]); g.globalCompositeOperation = "source-over";
+            g.save(); g.globalAlpha = a; g.translate(px, py); g.scale(side, 1); g.rotate(ang); g.scale(k, k); g.drawImage(hammerArt(), -HAMMER.w / 2, -HAMMER.grip);
+            if (heat > 0) { g.globalCompositeOperation = "lighter"; g.globalAlpha = a * heat * .75; g.fillStyle = "rgba(255,190,110,1)"; g.fillRect(-HAMMER.half, -HAMMER.reach - 86, HAMMER.half * 2, 172); }
+            g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+            const n = Math.round(sum * seg(t, FLY + 200, FLY + 1000)); if (t < SWING && n) tag(g, hang.x, hang.y - R * 1.35, `${n} Plate`, "#ffe2a4", R * .55, form * fade);
+          }
+          // the blow
+          const imp = seg(t, HIT, HIT + 800);
+          if (imp > 0) {
+            g.lineCap = "round"; g.lineJoin = "round";
+            for (const cr of cracks) { const n = easeOut(seg(t, HIT, HIT + 220)); for (const [w, col] of [[.17, `rgba(16,10,6,${.85 * fade})`], [.06, `rgba(255,170,70,${(1 - seg(t, HIT + 250, HIT + 1100)) * fade})`]]) { g.strokeStyle = col; g.lineWidth = R * w; g.beginPath(); cr.forEach((p, i) => { const x = c.x + Math.cos(p.a) * p.d * R * n, y = c.y + R * .15 + Math.sin(p.a) * p.d * R * .6 * n; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); } }
+            dustRing(g, c.x, c.y + R * .2, R, seg(t, HIT, HIT + 1000), dust, fade);
+            if (imp < 1) { g.globalCompositeOperation = "lighter"; radial(g, c.x, c.y, R * (1 + 2.6 * easeOut(imp)), [[0, `rgba(255,250,225,${1 - imp})`], [.35, `rgba(255,180,80,${.75 * (1 - imp)})`], [1, "rgba(255,110,20,0)"]]); ring(g, c.x, c.y, R * (.6 + 4.6 * easeOut(imp)), R * .22 * (1 - imp), "#ffe6b0", .9 * (1 - imp), .55); }
+            g.globalCompositeOperation = "lighter"; g.strokeStyle = "#ffd890"; g.lineWidth = R * .05;
+            for (const s of sparks) { const p = (t - HIT) / s.life; if (p >= 1) continue; const d0 = R * s.d * easeOut(p), d1 = R * s.d * easeOut(Math.max(0, p - .12)), fall = R * 1.6 * p * p; g.globalAlpha = 1 - p; g.beginPath(); g.moveTo(c.x + Math.cos(s.a) * d1, c.y + Math.sin(s.a) * d1 + fall * .8); g.lineTo(c.x + Math.cos(s.a) * d0, c.y + Math.sin(s.a) * d0 + fall); g.stroke(); }
+            g.globalAlpha = 1; g.globalCompositeOperation = "source-over"; g.lineCap = "butt";
+            const f = seg(t, HIT, HIT + 150); if (f < 1) { g.fillStyle = `rgba(255,240,210,${.4 * (1 - f)})`; g.fillRect(0, 0, innerWidth, innerHeight); }
+            verdict(g, c, R, t, HIT + 80, took(target), "#ffb070", fade, 1, 2.75);
+          }
+        }
+      };
+    },
+
+    // The Hold Is Sealed
+    hold(ev) {
+      const works = ev.units.filter((u) => u.owner === ev.seat && u.construct && u.alive), lord = ev.units.find((u) => u.owner === ev.seat && u.type === "Leader");
+      const foes = ev.units.filter((u) => u.owner !== ev.seat && u.wasAlive && (u.lost > 0 || works.some((w) => hexDist(w.pos, u.pos) === 1)));
+      if (!works.length && !foes.length) return null;
+      const from = works.length ? works : lord ? [lord] : [], R = hexR((works[0] || lord || foes[0]).pos), SHUT = 780;
+      const doors = works.map((u, i) => ({ u, shut: SHUT + Math.min(i, 6) * 90, dust: dustBits(12, 1.7) }));
+      const caught = [], shaken = [];
+      for (const u of foes) { const by = doors.filter((d) => hexDist(d.u.pos, u.pos) === 1); if (by.length) caught.push({ u, by, at: Math.max(...by.map((d) => d.shut)) + 380 }); else shaken.push({ u, at: SHUT + 160 + Math.min(...from.map((w) => hexDist(w.pos, u.pos)), 9) * 110, dust: dustBits(7, .9), rocks: Array.from({ length: 4 }, (_, i) => ({ i, a: rnd(-2.4, -.7), d: rnd(.5, 1.1), s: rnd(.2, .32) })) }); }
+      const last = Math.max(SHUT, ...doors.map((d) => d.shut), ...caught.map((x) => x.at), ...shaken.map((x) => x.at)), OPEN = last + 750;
+      // a chain from a to b: links in turn face on and edge on
+      const links = (g, x0, y0, x1, y1, r) => { const D = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(D / (r * 1.35))), an = Math.atan2(y1 - y0, x1 - x0); for (let i = 0; i <= n; i++) link(g, lerp(x0, x1, i / n), lerp(y0, y1, i / n), an, r, i); };
+      const link = (g, x, y, an, r, i) => { g.save(); g.translate(x, y); g.rotate(an); for (const [w, col] of [[r * .62, "#14171c"], [r * .36, i % 2 ? "#8c97a5" : "#c6d0dc"]]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); if (i % 2) { g.moveTo(-r * .7, 0); g.lineTo(r * .7, 0); } else g.ellipse(0, 0, r * .95, r * .55, 0, 0, TAU); g.stroke(); } g.restore(); };
+      return {
+        dur: OPEN + 550,
+        sounds: [[60, "ls_dwarf_magda_start", 1], ...doors.slice(0, 5).map((d, i) => [d.shut, "ls_dwarf_magda_hit", i ? .7 : 1.2]), ...caught.slice(0, 4).flatMap((x) => [[x.at - 200, "clank", .8], [x.at, "clank", 1.1]]), ...shaken.slice(0, 4).map((x) => [x.at, "thud", .7]), ...(doors.length ? [] : [[SHUT, "thud", 1.2]])],
+        shakes: [[SHUT, 1.8], [SHUT + 260, .8]],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 350, this.dur);
+          g.fillStyle = `rgba(8,8,14,${.36 * seg(t, 0, 400) * fade})`; g.fillRect(0, 0, innerWidth, innerHeight);
+          // the ground shakes outwards from the doors (or from the Leader, with nothing to shut)
+          for (const w of from) { const e = at(w.pos), t0 = doors.find((d) => d.u === w)?.shut ?? SHUT, p = seg(t, t0, t0 + 900); if (!e || p <= 0 || p >= 1) continue; ring(g, e.x, e.y + R * .3, R * (.8 + 7 * easeOut(p)), R * .2 * (1 - p), "#e6cfa4", .55 * (1 - p), .6); }
+          for (const d of doors.slice().sort((a, b) => (at(a.u.pos)?.y || 0) - (at(b.u.pos)?.y || 0))) {
+            const e = at(d.u.pos); if (!e) continue;
+            const rise = easeOut(seg(t, 40, 420)) * (1 - easeIn(seg(t, OPEN, OPEN + 450))), swing = easeIn(seg(t, d.shut - 260, d.shut)); if (rise <= 0) continue;
+            const w = R * .86, h = R * 2.05, base = e.y + R * .78, jolt = t > d.shut ? Math.sin((t - d.shut) / 18) * R * .05 * (1 - seg(t, d.shut, d.shut + 220)) : 0;
+            g.save(); g.beginPath(); g.rect(e.x - R * 2, base - h * 1.5, R * 4, h * 1.5); g.clip(); g.translate(e.x + jolt, base + h * 1.15 * (1 - rise));
+            // the frame, then the two leaves swinging on their hinges
+            const frame = () => { g.beginPath(); g.moveTo(-w, 0); g.lineTo(-w, -h * .74); g.lineTo(-w * .62, -h * .92); g.lineTo(0, -h * 1.04); g.lineTo(w * .62, -h * .92); g.lineTo(w, -h * .74); g.lineTo(w, 0); };
+            g.lineJoin = "round"; frame(); g.fillStyle = `rgba(4,4,8,${.25 + .5 * swing})`; g.fill();
+            const near = lerp(.2, 1, swing);
+            for (const s of [-1, 1]) { g.save(); g.scale(s, 1); g.translate(-w, 0); g.transform(near, (1 - near) * .3, 0, 1, 0, 0); g.drawImage(doorArt(), 0, -h, w, h); g.fillStyle = `rgba(0,0,0,${.45 * (1 - swing)})`; g.fillRect(0, -h * .75, w, h * .75); g.restore(); }
+            for (const [lw, col] of [[R * .3, "#15110b"], [R * .21, "#8f8573"], [R * .06, "#cbbfa5"]]) { frame(); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); }
+            // it is sealed: the seam glows
+            const seal = seg(t, d.shut, d.shut + 120) * (1 - .55 * seg(t, d.shut + 300, d.shut + 900));
+            if (seal > 0) { g.globalCompositeOperation = "lighter"; g.strokeStyle = `rgba(255,190,90,${seal})`; g.lineWidth = R * .07; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -h * .98); g.stroke(); radial(g, 0, -h * .5, R * .75, [[0, `rgba(255,220,140,${.75 * seal})`], [1, "rgba(255,150,40,0)"]]); g.globalCompositeOperation = "source-over"; }
+            g.restore(); dustRing(g, e.x, base - R * .1, R, seg(t, d.shut, d.shut + 850), d.dust, fade); dustRing(g, e.x, base, R, seg(t, 40, 700), d.dust, .7 * fade);
+          }
+          // chains fly from the doors and bind whoever stands next to them
+          for (const x of caught) {
+            const e = at(x.u.pos); if (!e) continue; const a = 1 - seg(t, OPEN - 50, OPEN + 350), r = R * .13;
+            for (const d of x.by) { const s = at(d.u.pos), p = easeOut(seg(t, d.shut + 60, x.at - 80)); if (!s || p <= 0) continue; g.globalAlpha = a * fade; links(g, s.x, s.y - R * .2, lerp(s.x, e.x, p), lerp(s.y - R * .2, e.y, p), r); }
+            const wind = easeOut(seg(t, x.at - 120, x.at + 200)); if (wind > 0 && x.u.rooted) for (const [dy, rx, tilt] of [[-.28, .72, .16], [.05, .8, -.14], [.36, .7, .1]]) { const n = 13; for (let i = 0; i <= n * wind; i++) { const q = Math.PI - i / n * Math.PI, cx = Math.cos(q) * R * rx, cy = Math.sin(q) * R * .2; g.globalAlpha = a * fade; link(g, e.x + cx, e.y + dy * R + cy + cx * tilt, Math.atan2(Math.cos(q) * .28, Math.sin(q)) * -1 + tilt, r, i); } }
+            g.globalAlpha = 1; const hit = seg(t, x.at, x.at + 350); if (hit > 0 && hit < 1) { g.globalCompositeOperation = "lighter"; radial(g, e.x, e.y, R * (.6 + .8 * easeOut(hit)), [[0, `rgba(230,240,255,${.8 * (1 - hit)})`], [1, "rgba(130,170,230,0)"]]); g.globalCompositeOperation = "source-over"; }
+            verdict(g, e, R, t, x.at, took(x.u), "#ffb070", fade, .7, .95); if (x.u.rooted) verdict(g, e, R, t, x.at + 120, "Rooted", "#cfe0f0", fade, .46, -1.15);
+          }
+          // everyone else feels it in the ground
+          for (const x of shaken) {
+            const e = at(x.u.pos), p = seg(t, x.at, x.at + 700); if (!e || p <= 0) continue;
+            dustRing(g, e.x, e.y + R * .4, R, p, x.dust, fade); if (p < 1) for (const b of x.rocks) spin(g, boulderArt(b.i), e.x + Math.cos(b.a) * R * b.d * p * 1.6, e.y + R * .4 + Math.sin(b.a) * R * b.d * 1.8 * Math.sin(p * Math.PI), R * b.s, p * 6, 1 - seg(p, .7, 1));
+            g.globalAlpha = 1; verdict(g, e, R, t, x.at, took(x.u), "#ffd0a0", fade, .52);
+          }
+        }
+      };
+    },
+
+    // Bring Down the Mountain
+    collapse(ev) {
+      const lord = ev.units.find((u) => u.owner === ev.seat && u.type === "Leader");
+      const foes = ev.units.filter((u) => u.owner !== ev.seat && u.wasAlive);
+      const gone = Object.entries(ev.terrainBefore || {}).filter(([k, v]) => v === "Mountain" && state.terrain?.[k] !== "Mountain").map(([k]) => keyPos(k)).filter((p) => foes.some((f) => hexDist(p, f.pos) <= 1));
+      if (!gone.length && !foes.some((u) => u.lost > 0)) return null;
+      const from = lord?.pos || gone[0] || foes[0].pos, R = hexR(gone[0] || from), CRACK = 700, TIP = 640;
+      gone.sort((a, b) => hexDist(a, from) - hexDist(b, from));
+      const falls = gone.map((p, i) => {
+        const onto = foes.filter((f) => hexDist(f.pos, p) <= 1).sort((a, b) => hexDist(b.pos, p) - hexDist(a.pos, p)), t0 = CRACK + Math.min(i * 130, 1000);
+        const rocks = onto.flatMap((f) => Array.from({ length: onto.length > 2 ? 4 : 6 }, (_, k) => ({ f, i: k % 6, sx: rnd(-.55, .55), sy: rnd(-1.7, -.4), ex: rnd(-.6, .6), ey: rnd(-.25, .45), dl: 330 + k * 40 + rnd(0, 50), s: rnd(.42, .85), turn: rnd(-9, 9), hop: rnd(.5, 1.3) })));
+        const zig = Array.from({ length: 3 }, (_, k) => Array.from({ length: 6 }, (_, j) => ({ x: (k - 1) * .3 + rnd(-.13, .13) * (j ? 1 : .4), y: -.05 - j * (k === 1 ? .29 : .19) })));
+        return { p, i: i % 4, t0, land: t0 + TIP, main: onto[0], rocks, zig, dust: dustBits(18, 2.1) };
+      });
+      const under = foes.map((u) => { const by = falls.filter((f) => hexDist(f.p, u.pos) <= 1); return { u, by, at: by.length ? Math.max(...by.map((f) => f.land)) : 0, dust: dustBits(9, 1.2), rocks: Array.from({ length: 4 }, (_, i) => ({ i, x: rnd(-.5, .5), dl: i * 70, s: rnd(.3, .5), turn: rnd(-6, 6) })) }; }).filter((x) => x.by.length || x.u.lost > 0);
+      const lastFall = falls.length ? falls[falls.length - 1].land : CRACK;
+      under.filter((x) => !x.by.length).forEach((x, i) => { x.at = CRACK + 420 + Math.min(i * 120, 900); });
+      const last = Math.max(lastFall, ...under.map((x) => x.at));
+      return {
+        dur: last + 1700,
+        sounds: [[0, "ls_dwarf_magda_start", 1.2], [380, "ls_dwarf_magda_start", 1], ...falls.slice(0, 6).map((f, i) => [f.land, "ls_dwarf_magda_hit", i ? .8 : 1.35]), ...under.filter((x) => !x.by.length).slice(0, 4).map((x) => [x.at, "thud", .9])],
+        shakes: [[120, .5], [420, .7], ...falls.slice(0, 6).map((f) => [f.land, 1.8])],
+        draw(g, t) {
+          const fade = 1 - seg(t, this.dur - 450, this.dur);
+          g.fillStyle = `rgba(8,8,14,${.34 * seg(t, 0, 400) * fade})`; g.fillRect(0, 0, innerWidth, innerHeight);
+          for (const f of falls.slice().sort((a, b) => (at(a.p)?.y || 0) - (at(b.p)?.y || 0))) {
+            const e = at(f.p), m = f.main && at(f.main.pos); if (!e) continue;
+            const tip = easeIn(seg(t, f.t0, f.land)), a = seg(t, 0, 120), bare = 1 - seg(t, f.land + 300, f.land + 1100), way = m && Math.abs(m.x - e.x) > R * .2 ? Math.sign(m.x - e.x) : f.i % 2 ? 1 : -1;
+            const quake = Math.sin(t / 17 + f.i) * R * .05 * seg(t, 200, f.t0) * (1 - tip), size = R * 2.5, base = e.y + R * .72;
+            // bare rock where it stood, until the dust settles on the plain
+            const co = corners(f.p); if (co && bare > 0) { g.save(); g.globalAlpha = a * bare * fade; poly(g, co.map((p) => [p.x, p.y])); g.clip(); g.drawImage(boulderArt(f.i), 20, 20, 50, 50, e.x - R * 1.1, e.y - R * 1.1, R * 2.2, R * 2.2); g.fillStyle = "rgba(20,15,10,.35)"; g.fillRect(e.x - R * 1.2, e.y - R * 1.2, R * 2.4, R * 2.4); g.restore(); }
+            const im = mountainArt(f.i), cut = .56; // the peak goes over; the foot sinks
+            if (tip < 1) {
+              const sink = tip * .75; g.save(); g.globalAlpha = a * fade; g.beginPath(); g.rect(e.x - size, base - size * 2, size * 2, size * 2 + R * .2); g.clip();
+              g.drawImage(im, 0, 300 * cut, 300, 300 * (1 - cut), e.x - size / 2 + quake, base - size * (1 - cut) * (1 - sink) + size * .12, size, size * (1 - cut) * (1 - sink)); g.restore();
+              const dx = m ? (m.x - e.x) * tip : 0, dy = m ? (m.y - e.y) * tip : R * .6 * tip;
+              g.save(); g.globalAlpha = a * (1 - seg(tip, .82, 1)) * fade; g.translate(e.x + quake * 1.6 + way * size * .1 * tip + dx * .75, base - size * (1 - cut) + size * .12 + dy * .75 + size * .2 * tip * tip); g.rotate(way * tip * 1.5); g.drawImage(im, 0, 0, 300, 300 * cut, -size / 2, -size * cut, size, size * cut); g.restore();
+            }
+            // it cracks from the foot up, and light shows through
+            const cr = seg(t, 160, f.t0 - 60); if (cr > 0 && tip < .35) { g.lineCap = "round"; g.lineJoin = "round"; for (const z of f.zig) for (const [w, col] of [[.12, "rgba(8,5,3,.95)"], [.04, "rgba(255,190,100,.95)"]]) { g.globalAlpha = (1 - tip / .35) * fade; g.strokeStyle = col; g.lineWidth = R * w; g.beginPath(); const n = (z.length - 1) * cr; for (let j = 0; j <= Math.ceil(n); j++) { const jj = Math.min(j, n), A = z[Math.floor(jj)], B = z[Math.min(z.length - 1, Math.floor(jj) + 1)], q = jj - Math.floor(jj), x = e.x + quake + lerp(A.x, B.x, q) * R, y = base + lerp(A.y, B.y, q) * R; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); } g.globalAlpha = 1; g.lineCap = "butt"; }
+            dustRing(g, e.x, base, R * .8, seg(t, 200, f.t0 + 200), f.dust, .5 * fade); dustRing(g, e.x, base - R * .3, R * 1.2, seg(t, f.t0 + 200, f.land + 900), f.dust, 1.2 * fade);
+          }
+          // the rocks come down on whoever stood beside it
+          for (const f of falls) { const e = at(f.p); if (!e) continue; for (const b of f.rocks) {
+            const o = at(b.f.pos); if (!o) continue; const t0 = f.t0 + b.dl, p = seg(t, t0, f.land + b.dl * .4); if (p <= 0) continue;
+            const x = lerp(e.x + b.sx * R, o.x + b.ex * R, p), y = lerp(e.y + b.sy * R, o.y + b.ey * R, easeIn(p) * .6 + p * .4) - Math.sin(p * Math.PI) * R * b.hop, a = 1 - seg(t, f.land + 650, f.land + 1150);
+            spin(g, boulderArt(b.i), x, y, R * b.s, b.turn * Math.min(p, 1) * .8, a * fade);
+          } }
+          for (const x of under) {
+            const e = at(x.u.pos); if (!e) continue;
+            if (!x.by.length) for (const b of x.rocks) { const p = seg(t, x.at - 380 + b.dl, x.at + b.dl); if (p <= 0) continue; spin(g, boulderArt(b.i), e.x + b.x * R, lerp(e.y - R * 6, e.y + R * .1, easeIn(p) * .5 + p * .5), R * b.s, b.turn * p, seg(p, 0, .2) * (1 - seg(t, x.at + 450, x.at + 850)) * fade); }
+            for (const T0 of x.by.length ? x.by.map((f) => f.land) : [x.at]) { const p = seg(t, T0, T0 + 420); if (p > 0 && p < 1) { g.globalCompositeOperation = "lighter"; radial(g, e.x, e.y, R * (.6 + 1.2 * easeOut(p)), [[0, `rgba(255,235,200,${.8 * (1 - p)})`], [.5, `rgba(220,160,90,${.4 * (1 - p)})`], [1, "rgba(160,110,60,0)"]]); g.globalCompositeOperation = "source-over"; ring(g, e.x, e.y + R * .2, R * (.5 + 2 * easeOut(p)), R * .14 * (1 - p), "#f0d8b0", .8 * (1 - p), .55); } dustRing(g, e.x, e.y + R * .3, R, seg(t, T0, T0 + 900), x.dust, fade); }
+            g.globalAlpha = 1; verdict(g, e, R, t, x.at + 60, took(x.u), "#ffb070", fade, x.by.length ? .75 : .55, .95);
+          }
         }
       };
     }
