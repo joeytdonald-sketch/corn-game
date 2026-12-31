@@ -25,6 +25,8 @@ A small lift for the Dwarves, and Tailwinds for Voltaris (30 Dec).
 **Balance**: 420 bot games before the Stormgate change, 56 for each Leader (give or take 13 points): 13 of 15 Leaders between 43 and 58%,
 Oakheart 62, Motsognir 35. The Dwarf change made no measurable difference (43% against other factions, give or take 8).
 With the wider Stormgate, on the same 56 games: Voltaris 55% (54 before), Stormgate used 216 times.
+A second round of 238 fresh games on this version (31 Dec): Voltaris 68%, so 62% over 112 games (give or take 9), a little strong.
+Over both rounds (84 to 112 games each, give or take 10): Oakheart 65, Voltaris 62, twelve Leaders between 44 and 54%, Motsognir 32.
 
 ## v0.213.1
 
