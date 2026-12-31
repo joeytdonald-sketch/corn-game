@@ -1619,6 +1619,9 @@ function renderHeader() {
     winnerBannerEl.classList.toggle("hidden", !state.winner);
   }
 }
+// v0.214.0: no match is on screen yet (the page is loading, or the menus before the first match are up), so nothing that
+// belongs to one is drawn and none of its pictures are fetched. render() runs once when that ends.
+function matchDrawHeld() { return !!(window.__cornBooting || window.__cornHoldMatchDraw); }
 // v0.148.5: while the page is still loading, the ~40 add-on patches each asked
 // for a full redraw (~1.5 s in all). They now mark one as wanted, and
 // boot-done.js draws once when every script has loaded. After that this is a
@@ -1632,7 +1635,7 @@ function render() {
   // v0.152.8: no drawing while the page loads, or behind the setup screen
   // before the first match (it fetched hand art nobody could see). The one
   // draw that was wanted runs when the setup screen closes.
-  if (window.__cornBooting || window.__cornHoldMatchDraw) { window.__cornBootRenderPending = true; return; }
+  if (matchDrawHeld()) { window.__cornBootRenderPending = true; return; }
   window.__cornBootRenderPending = false;
   if (mode === "unit" && selectedUnitId) {
     const unit = selectedUnit();
@@ -3999,7 +4002,7 @@ function v031InitialiseUiClarity() {
   document.title = "The Corn Game — Web Prototype v0.36";
   v031RebindExports();
   v031RenderActionFeed();
-  v031RenderSelectedShowcase();
+  if (!matchDrawHeld()) v031RenderSelectedShowcase();
   setMessage("v0.36 human playtest UI clarity ready. Core rules logic is unchanged; this pass reduces visual clutter and improves board readability.");
 }
 v031InitialiseUiClarity();
@@ -4734,8 +4737,6 @@ window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, {
 
 
 // ---- v0.44 Asset Manifest Refactor ----
-window.ART_MANIFEST = window.ART_MANIFEST || null;
-const V044_RUNTIME_ART_MANIFEST_PATH = 'assets/art_manifest.json';
 const V044_BUILDING_RUNTIME_ASSETS = {
   "building_encampment": {
     "name": "Encampment",
@@ -4751,36 +4752,8 @@ const V044_BUILDING_RUNTIME_ASSETS = {
 };
 window.BUILDING_ART_DB = Object.assign(window.BUILDING_ART_DB || {}, V044_BUILDING_RUNTIME_ASSETS);
 
-function v044ApplyRuntimeArtManifest(manifest) {
-  if (!manifest || !manifest.assets) return;
-  window.ART_MANIFEST = manifest;
-  Object.entries(manifest.assets).forEach(([cardId, asset]) => {
-    const target = (window.CARD_DB && window.CARD_DB[cardId]) || (window.LEADER_DB && window.LEADER_DB[cardId]);
-    if (!target) return;
-    target.artDepartment = target.artDepartment || {};
-    target.artDepartment.runtimeManifest = {
-      version: manifest.version,
-      sourcePackage: asset.sourcePackage,
-      status: asset.status,
-      importedIn: "v0.44"
-    };
-    target.vanity = target.vanity || {};
-    target.vanity.cardRender = { mode: "linked", src: asset.cardRender, fit: "contain", template: asset.template || manifest.template };
-    target.vanity.art = { mode: "linked", src: asset.art, fit: "cover" };
-    target.vanity.thumbnail = { mode: "linked", src: asset.thumbnail, fit: "cover" };
-  });
-}
-function v044LoadRuntimeArtManifest() {
-  if (typeof fetch !== "function") return;
-  fetch(V044_RUNTIME_ART_MANIFEST_PATH)
-    .then(r => r.ok ? r.json() : null)
-    .then(manifest => {
-      if (!manifest) return;
-      v044ApplyRuntimeArtManifest(manifest);
-      if (typeof render === "function") render();
-    })
-    .catch(() => {});
-}
+// v0.214.0: the old picture list (assets/art_manifest.json, 73 KB) is no longer fetched with the page. art-manifest.js and the
+// card packages set every picture link themselves: all 660 cards, Leaders and Buildings have the same links without it.
 (function v044Init() {
   document.title = "The Corn Game — Web Prototype v0.59";
   const matchBtn = document.getElementById("exportMatchBtn");
@@ -4789,7 +4762,6 @@ function v044LoadRuntimeArtManifest() {
     matchBtn.parentNode.replaceChild(clone, matchBtn);
     clone.addEventListener("click", () => exportMatchLog());
   }
-  v044LoadRuntimeArtManifest();
   setMessage("v0.44 Asset Manifest Refactor ready: approved art now has a clean runtime manifest and folder layer.");
 })();
 
@@ -5367,7 +5339,7 @@ function v052PilePreview(kind) {
   const pile = kind === "deck" ? (player.deck || []) : (player.graveyard || []);
   const title = kind === "deck" ? "Deck" : "Graveyard";
   const count = pile.length;
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
   if (kind === "deck") {
     el.innerHTML = `<div class="showcase-card pile-inspector-card">
@@ -5756,7 +5728,7 @@ function v055ClipIdForHex(h) {
 }
 
 function v055EnsureSyncedTileArt() {
-  if (!svg) return;
+  if (!svg || matchDrawHeld()) return;
   const orientationGroup = svg.querySelector("#boardOrientationGroupV053") || svg;
 
   const oldArt = svg.querySelector("#v055SyncedTileArt") || orientationGroup.querySelector("#v055SyncedTileArt");
@@ -11560,7 +11532,7 @@ function v085ChipList(values) {
 }
 
 function v085RenderSelectedShowcaseCompact() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
   // v0.149.6: off-turn online this old renderer drew the opponent's selection,
   // which the privacy check then blanked; v103RenderCardPreview owns it there.
@@ -12210,7 +12182,7 @@ function v088ChipList(values) {
 }
 
 function v088RenderFocusedPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
   const { card, current, subtitle } = v088PreviewCardAndCurrent();
   if (!card || !current) {
@@ -12411,7 +12383,7 @@ function v089RebuildRailOrder() {
 }
 
 function v089EnsurePreviewFullRailWidth() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   // v0.88 already renders focused previews. This wraps fallback content when nothing selected.
@@ -12496,7 +12468,7 @@ function v090FullCardRenderSrc(info) {
 }
 
 function v090RenderFullCardPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   const info = v090SelectedCardPreviewInfo();
@@ -12638,7 +12610,7 @@ function v091SwapPreviewImage(img) {
 window.v091SwapPreviewImage = v091SwapPreviewImage;
 
 function v091RenderFullCardPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   const info = v091PreviewInfo();
@@ -12773,7 +12745,7 @@ function v092SwapPreviewImage(img) {
 window.v092SwapPreviewImage = v092SwapPreviewImage;
 
 function v092RenderCardOnlyPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   const info = v092PreviewInfo();
@@ -12828,7 +12800,7 @@ function v092KeepRailPreviewOpen() {
 }
 
 function v092RepairPreviewIfLegacyMarkupAppears() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
   if (el.querySelector(".showcase-card, .cg88-preview-card, .cg85-preview-card, .cg90-full-card-preview, .cg91-full-card-preview")) {
     v092RenderCardOnlyPreview();
@@ -13343,7 +13315,7 @@ function v097SwapPreviewImage(img) {
 window.v097SwapPreviewImage = v097SwapPreviewImage;
 
 function v097RenderCardOnlyPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
   const info = v097PreviewInfo();
   el.classList.add("cg92-active");
@@ -13673,7 +13645,7 @@ function v100SwapPreviewImage(img) {
 window.v100SwapPreviewImage = v100SwapPreviewImage;
 
 function v100RenderCardPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   const info = v100PreviewInfo();
@@ -13809,7 +13781,7 @@ function v101SwapPreviewImage(img) {
 window.v101SwapPreviewImage = v101SwapPreviewImage;
 
 function v101RenderCardPreview() {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el) return;
 
   const info = v101PreviewInfo();
@@ -14069,7 +14041,7 @@ function v111CardTerms(card, unit) {
 }
 
 function v103RenderCardPreview(previewInfo = null) {
-  const el = document.getElementById("selectedShowcase");
+  const el = matchDrawHeld() ? null : document.getElementById("selectedShowcase");
   if (!el || !state?.players?.[state.activePlayer]) return;
 
   const online = window.CornOnline?.session;

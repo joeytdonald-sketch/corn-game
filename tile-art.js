@@ -125,7 +125,9 @@
     return el("image", Object.assign({ href, x: c.x - HEX_SIZE * 1.1, y: c.y - HEX_SIZE * 1.1, width: HEX_SIZE * 2.2, height: HEX_SIZE * 2.2, preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#${clipId})` }, extra || {}));
   }
 
-  v055TileImageForTerrain = function (t) { return `${ROOT}tile_${keyOf(t)}_0.webp?v=${TILE_V}`; };
+  // v0.214.0: in the default look these per-tile pictures are only marks for the painting below (hidden), so they name the
+  // picture that is painted and nothing extra is fetched (plains_0 and mountain_0, 164 KB, came down for nothing).
+  v055TileImageForTerrain = function (t) { const k = keyOf(t); return `${ROOT}tile_${k}_${MODE === "c" ? seedVariant(k) : 0}.webp?v=${TILE_V}`; };
   const base = v055EnsureSyncedTileArt;
   v055EnsureSyncedTileArt = function () {
     base.apply(this, arguments);
@@ -551,7 +553,14 @@
     try { if (typeof svg !== "undefined" && svg) ensureTablet(svg.querySelector("#boardOrientationGroupV053") || svg); } catch (error) { console.warn("Stone tablet:", error); }
     return result;
   };
-  window.CornTileCache = { clear: () => { tileCache = null; } };
+  // v0.214.0: the pictures every match board shows are fetched while the player is still in the menus before it.
+  let warm = null;
+  function warmTiles() {
+    if (warm) return;
+    const paths = MODE === "c" ? Object.values(KEY).map((k) => `${ROOT}tile_${k}_${seedVariant(k)}.webp?v=${TILE_V}`) : [];
+    warm = paths.map((src) => { const im = new Image(); im.src = src; return im; });
+  }
+  window.CornTileCache = { clear: () => { tileCache = null; }, warm: warmTiles };
   const refresh = () => { for (const k in baked) { baked[k].needsUpdate = true; for (const c of clones[k] || []) c.needsUpdate = true; } };
   window.CornTilesTest = { tex3d, refresh, mode: MODE, style: STYLE, bakeTex: (T3, k) => (PALETTE[k] ? bake(T3, k) : null), track: (k, t) => { (clones[k] ||= []).push(t); }, camps, inHeart, urlFor: (tk, h) => (KEY[tk[0].toUpperCase() + tk.slice(1)] || tk === "sand" ? urlFor(tk, h) : null) };
   const st = document.createElement("style");

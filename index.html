@@ -57,6 +57,9 @@
     #titleScreen .ts-factions button:hover, #titleScreen .ts-factions button[aria-pressed="true"] { border-color: var(--c); transform: scale(1.12); box-shadow: 0 0 14px color-mix(in srgb, var(--c) 50%, transparent); }
     #titleScreen .ts-foot { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: center; font-size: 13px; opacity: .85; }
     #titleScreen .ts-foot button { all: unset; cursor: pointer; text-decoration: underline; }
+    /* v0.214.0: the match screen behind the title fetches none of its background pictures (they come when the title closes) */
+    #titleScreen:not([hidden]) ~ #app > :not(#setupScreen), #titleScreen:not([hidden]) ~ #app > :not(#setupScreen) *,
+    #titleScreen:not([hidden]) ~ #cg77Shell, #titleScreen:not([hidden]) ~ #cg77Shell * { background-image: none !important; }
     @media (max-width: 1100px) { #titleScreen .ts-leader { opacity: 0; } #titleScreen .ts-leader.in { opacity: .45; } }
     @media (max-width: 900px) { #titleScreen .ts-modes { grid-template-columns: repeat(2, minmax(0, 220px)); } #titleScreen .ts-leader { height: 70vh; top: 0; bottom: auto; } }
     @media (max-width: 460px) { #titleScreen .ts-modes { grid-template-columns: 1fr 1fr; gap: 10px; } #titleScreen .ts-mode span { display: none; } }

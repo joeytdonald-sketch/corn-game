@@ -50,6 +50,7 @@
     }, 60);
   }
   function choose(mode) {
+    if (mode === "run" || MODES.includes(mode)) setTimeout(() => window.CornTileCache?.warm?.(), 500); // v0.214.0: after the next screen's own pictures
     if (mode === "run") {
       hide();
       window.CornHarvestRun?.open({ faction: window.CornTitleFaction });

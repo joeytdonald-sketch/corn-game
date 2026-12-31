@@ -1251,14 +1251,31 @@
       flash(g, t, H, "#ffffff", .25);
     }
   }
-  if (artMode() === "painted") Object.keys(PAINT).forEach(spriteOf);
+  // v0.214.0: only the paintings of the Leaders in this match are fetched, when its board is first drawn. All 21 of them
+  // (about 700 KB) used to come down with the title screen.
+  let warmed = "";
+  function warmMatch() {
+    const ids = [...new Set([...Object.values(state?.players || {}).map((p) => p?.leaderId), ...(state?.units || []).filter((u) => u.type === "Leader").map((u) => u.leaderId || u.cardId)])].filter(Boolean), key = ids.join();
+    if (key === warmed) return;
+    warmed = key;
+    if (artMode() === "painted") for (const p of Object.keys(PAINT)) if (ids.some((id) => p === id || p.startsWith(`${id}_`))) spriteOf(p);
+  }
+  if (typeof render === "function") {
+    const draw = render;
+    render = function () {
+      const result = draw.apply(this, arguments);
+      if (!matchDrawHeld()) try { warmMatch(); } catch {}
+      return result;
+    };
+  }
+
 
   window.CornLeaderStrikes = {
     version: VERSION,
     has: (id) => !!MOVES[id],
     // "painted" (Midjourney art, the default) or "drawn" (canvas shapes, also the fallback while the art loads); ?strikeart= in the address.
     art: artMode,
-    setArt(mode) { try { localStorage.setItem("cornStrikeArt", mode); } catch {} if (mode === "painted") Object.keys(PAINT).forEach(spriteOf); },
+    setArt(mode) { try { localStorage.setItem("cornStrikeArt", mode); } catch {} warmed = ""; warmMatch(); },
     // Plays the move; returns ms (at speed k) until the first blow lands.
     play(layer, id, S, T, k = 1) {
       const m = MOVES[id];
