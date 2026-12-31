@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { WebSocket, WebSocketServer } from "ws";
 
 import { ProtocolError, RoomManager } from "./room-manager.js";
+import { slimOrSame } from "./slim.js";
 
 const SERVER_DIR = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT_DIR = path.resolve(SERVER_DIR, "..");
@@ -124,13 +125,19 @@ const LEGACY_ART_RELOCATIONS = new Map([
 
 // Content hash per file, remembered until the file changes (size or time).
 const contentTags = new Map();
-async function contentTag(filePath, fileStat) {
+async function content(filePath, fileStat) {
   const known = contentTags.get(filePath);
-  if (known && known.size === fileStat.size && known.mtimeMs === fileStat.mtimeMs) return known.tag;
-  const tag = `"${createHash("sha1").update(await readFile(filePath)).digest("base64url").slice(0, 22)}"`;
-  contentTags.set(filePath, { size: fileStat.size, mtimeMs: fileStat.mtimeMs, tag });
-  return tag;
+  if (known && known.size === fileStat.size && known.mtimeMs === fileStat.mtimeMs) return known;
+  let body = await readFile(filePath);
+  // v0.214.0: the game's scripts go out without comments and indentation (slim.js), so what is hashed is what is sent.
+  const slim = filePath.endsWith(".js") && !filePath.includes(`${path.sep}vendor${path.sep}`);
+  if (slim) body = Buffer.from(slimOrSame(body.toString("utf8"), path.basename(filePath)));
+  const tag = `"${createHash("sha1").update(body).digest("base64url").slice(0, 22)}"`;
+  const entry = { size: fileStat.size, mtimeMs: fileStat.mtimeMs, tag, body: slim ? body : null };
+  contentTags.set(filePath, entry);
+  return entry;
 }
+const contentTag = async (filePath, fileStat) => (await content(filePath, fileStat)).tag;
 
 // v0.152.7: every script and stylesheet a page loads gets ?v=<its own content hash>,
 // written into the HTML as it is served. A deploy then only changes the addresses
@@ -303,7 +310,7 @@ function createStaticHandler(rootDir) {
       // (vendor/ files carry their library's version instead, and that is just as fixed.)
       // Code without one is checked every time. Pictures are kept for 7 days, other
       // files for a day; after that a content-hash ETag turns the check into a tiny 304.
-      const etag = await contentTag(filePath, fileStat);
+      const { tag: etag, body } = await content(filePath, fileStat);
       const asked = requestUrl.searchParams.get("v");
       const fixed = !!asked && (asked === etag.slice(1, 11) || requestUrl.pathname.startsWith("/vendor/"));
       const cacheControl = isCode
@@ -320,9 +327,9 @@ function createStaticHandler(rootDir) {
         response.end();
         return;
       }
-      response.writeHead(200, { ...headers, "Content-Length": fileStat.size });
-      if (request.method === "HEAD") {
-        response.end();
+      response.writeHead(200, { ...headers, "Content-Length": body ? body.length : fileStat.size });
+      if (request.method === "HEAD" || body) {
+        response.end(request.method === "HEAD" ? undefined : body);
         return;
       }
       createReadStream(filePath).on("error", () => response.destroy()).pipe(response);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -162,6 +163,12 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
   const draft = page.match(/draft\.js\?v=[\w-]{10}/)?.[0];
   assert.ok(draft, "the page names draft.js by its hash");
   assert.match(await keeps("/" + draft), /immutable/);
+  // v0.214.0: scripts go out without comments, and the hash is that of what is sent.
+  const sent = Buffer.from(await (await fetch(baseUrl + "/" + draft)).arrayBuffer());
+  assert.equal(createHash("sha1").update(sent).digest("base64url").slice(0, 10), draft.slice(-10));
+  assert.ok(sent.length < statSync(path.join(ROOT_DIR, "draft.js")).size, "smaller than the file");
+  assert.equal((await fetch(baseUrl + "/" + draft, { method: "HEAD" })).headers.get("content-length"), String(sent.length));
+  assert.equal((await fetch(baseUrl + "/vendor/three.module.min.js?v=r170")).headers.get("content-length"), String(statSync(path.join(ROOT_DIR, "vendor/three.module.min.js")).size), "libraries go out as they are");
   assert.equal(await keeps("/draft.js?v=" + "x".repeat(10)), "no-cache");
   assert.equal(await keeps("/draft.js"), "no-cache");
   assert.match(await keeps("/vendor/three.module.min.js?v=r170"), /immutable/);
