@@ -102,6 +102,7 @@ const PUBLIC_ROOT_FILES = new Set([
   "/settings.js",
   "/replay.js",
   "/puzzles.js",
+  "/first-match.js",
   "/spectate.js",
   "/phone-layout.js",
   "/tile-art.js",

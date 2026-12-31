@@ -231,7 +231,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #pzPanel { position: fixed; left: 14px; top: 120px; z-index: 75; width: min(330px, calc(100vw - 28px)); box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    #pzPanel { position: fixed; left: 14px; top: 120px; z-index: 131; width: min(330px, calc(100vw - 28px)); box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
       color: #f3e7c9 !important; font: 13.5px/1.45 system-ui, sans-serif; background: rgb(22,16,8) !important; border: 1px solid #c99a3a; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
     #pzPanel.won { border-color: #8fdc7a; box-shadow: 0 0 24px rgba(143,220,122,.35); } #pzPanel.lost { border-color: #e0664f; }
     #pzPanel .pz-tag { font: 700 10.5px system-ui; letter-spacing: .08em; text-transform: uppercase; color: #cdbb90; }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Corn Game: guided match test</title>
+  <style>body { font: 14px/1.5 system-ui, sans-serif; margin: 24px; background: #15110a; color: #eadfbf; } #game { width: 1200px; height: 800px; border: 1px solid #444; display: block; margin-top: 12px; }</style>
+</head>
+<body>
+  <h1>Guided match test</h1>
+  <p>Plays the guided first match by clicking wherever its circle points, and tries a wrong move at every step. Run it after changing a card or rule it uses (about a minute).</p>
+  <p id="result">Running…</p>
+  <iframe id="game" src="../index.html?first-match&amp;test"></iframe>
+  <script>
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), frame = document.getElementById("game"), problems = [];
+    const say = (t) => { document.getElementById("result").textContent = t; document.title = t; };
+    frame.addEventListener("load", async () => {
+      const w = frame.contentWindow, d = frame.contentDocument, run = (code) => w.eval(code);
+      w.addEventListener("error", (e) => problems.push(e.message));
+      for (let i = 0; i < 60 && !w.CornFirstMatch?.active; i++) await wait(500);
+      const board = "JSON.stringify([state.units.map((u) => [u.pos, u.health, u.remainingAP]), state.players.P1.hand, state.activePlayer])";
+      const t0 = Date.now(), tried = new Set(); let last = -1, clicks = 0;
+      while (Date.now() - t0 < 120000 && !d.getElementById("fmEnd")) {
+        const L = w.CornFirstMatch, s = L.STEPS[L.step];
+        d.getElementById("msVs")?.remove();
+        if (s && !s.foe) {
+          if (!tried.has(L.step)) {
+            tried.add(L.step);
+            const before = run(board);
+            if (!s.may?.end) run("endTurn()");
+            run("(() => { const u = state.units.find((x) => x.alive && x.name === 'Shieldwall Recruit'), h = { q: u.pos.q + 1, r: u.pos.r }; try { moveUnit(u, h); } catch {} })()");
+            if (run(board) !== before) problems.push(`step ${L.step} (${s.title}) let a wrong action through`);
+          }
+          if (L.step !== last) { last = L.step; clicks = 0; }
+          if (++clicks > 25) { problems.push(`stuck at step ${L.step}: ${s.title}`); break; }
+          const next = d.querySelector("#fmPanel [data-fm=next]"), r = L.box();
+          if (next) next.click();
+          else if (r) {
+            const x = r.left + r.width / 2, y = Math.min(w.innerHeight - 6, r.top + r.height / 2);
+            for (const t of ["pointerdown", "mousedown", "pointerup", "mouseup", "click"]) d.elementFromPoint(x, y)?.dispatchEvent(new w.MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, view: w }));
+          }
+        }
+        await wait(300);
+      }
+      if (!d.getElementById("fmEnd")) problems.push("never reached the end");
+      say(problems.length ? `FAILED: ${problems.join("; ")}` : `Passed: won in round ${run("state.turnNumber")}, all ${tried.size} steps`);
+    }, { once: true });
+  </script>
+</body>
+</html>

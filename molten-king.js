@@ -15,7 +15,7 @@
   const D = window.CornDaemons;
   if (typeof moveUnit !== "function" || typeof shieldReductionDetail !== "function" || !D) return;
 
-  const VERSION = "0.214.0";
+  const VERSION = "0.215.0";
   const tuning = { heat: 1, heatCap: 6, shield: 1, hotTrail: 1, homeFire: 0, arrive: 1, relight: 1, kin: 0, mend: 0, blade: 1, share: 1 };
   const KEYWORDS = {
     LavaStride: ["When he moves, the tile he left and the tile he reaches catch fire (not in a player zone, and not Water, Mountains or Sand). Units can't be played on that fire until your next turn.", "Lava Stride"],

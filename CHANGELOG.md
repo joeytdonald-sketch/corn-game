@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.215.0
+
+A guided first match for new players (31 Dec).
+
+- **Guided first match**: a new player learns by playing a real three-turn match, Darius against Thalassa: moving, a Mana Well, playing a Unit,
+  attacking, Shields, a Spell, range and the win. A circle shows the next click, and any card or Unit can still be read at any time.
+  New players are offered it on the title screen; it is also at the bottom of the title and in How to play. `first-match.js`.
+- `tests/first-match.html` plays it through by itself. Run it after changing Darius, Thalassa, or a card the lesson uses.
+- Fix: the instructions of the Puzzles were hidden behind the board.
+
 ## v0.214.0
 
 A small lift for the Dwarves, and Tailwinds for Voltaris (30 Dec).
