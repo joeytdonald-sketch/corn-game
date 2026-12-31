@@ -3,7 +3,7 @@
 // Motsognir is the user's own design (docs/dwarves_design.md has it word for word, with Magda and Skidbladnir, who are
 // in dwarf-leaders.js). How it was read into the game's rules:
 //   "Armor 3"                                        Plate (3). The game's Armour never wears off, so this one has its own name.
-//   "Aura: 1 Armor"                                  Forge-Aura: his Units start each turn with at least Plate (1).
+//   "Aura: 1 Armor"                                  Forge-Aura: his Units start each turn with at least Plate (2) (1 until v0.214).
 //   "Units can use armor additive to their strength" Forged Glory: they add their Plate to their Attack, +3 at most (v0.202.1).
 //   "Each time a unit engages combat, reduce armor -2"  Plate wears off by 2 after every fight, attacking or attacked.
 //   "When a unit's armor is broken, give +1 movement"   Unburdened: at 0 Plate it gains 1 AP (now, or at the start of its next turn).
@@ -22,7 +22,7 @@
   const db = window.CARD_DB;
   if (!db || !window.DECK_DB || !window.LEADER_DB || !helpers || !addCard || typeof Terrain === "undefined") return;
   const F = "Dwarves";
-  const tuning = { wear: 2, cap: 6, glory: 3, aura: 1, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 8, hammersReach: 2 }; // hammersReach: see legalSpellTargets
+  const tuning = { wear: 2, cap: 6, glory: 3, aura: 2, armoury: 3, armouryReach: 2, refitReach: 2, shatterMost: 5, hammersMost: 8, hammersReach: 2 }; // hammersReach: see legalSpellTargets
 
   // ---- cards ---------------------------------------------------------------------------------------------------------------
   const U = (archetype, id, name, cost, attack, health, move, keywords, text, flavour, extra = {}) => ({
@@ -98,7 +98,7 @@
     WellMiner: ["Dwarves", "If it stands on a Mana Well at the start of your turn, you gain 1 more Mana."],
     Heirloom: ["Dwarves", "When the Unit carrying it dies, the Artifact returns to your hand."],
     Armoury: ["Dwarves", "When it is raised and at the start of your turn, each of your Units within 2 is re-plated to 3 more than its own Plate. Two Armouries don't add up."],
-    ForgeAura: ["Leader", "Your Units enter play and start your turns with at least Plate (1)."],
+    ForgeAura: ["Leader", `Your Units enter play and start your turns with at least Plate (${tuning.aura}).`],
     ForgedGlory: ["Leader", "Your Units add their Plate to their Attack, +3 at most (a Unit with 0 Attack stays at 0). Plate above 3 still blocks."],
     Unburdened: ["Leader", "When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn."],
     RaiseArmoury: ["Leader", "Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile."]
@@ -111,9 +111,9 @@
 
   // ---- the Leader ----------------------------------------------------------------------------------------------------------------
   const MOTSOGNIR = {
-    id: "dwarf_motsognir", faction: F, archetype: "forge", name: "Motsognir, Forged Glory", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
+    id: "dwarf_motsognir", faction: F, archetype: "forge", name: "Motsognir, Forged Glory", type: "Leader", attack: 2, health: 14, move: 2, range: 1, // v0.214: 14 Health (was 12) and an aura of 2 (was 1): 32% -> 53% of 112 bot games
     keywords: { SpellWard: 1, Plate: 3, ForgeAura: 1, ForgedGlory: 1, Unburdened: 1, RaiseArmoury: 1 },
-    text: "Spell Ward. Plate (3). Forge-Aura: your Units start your turn with at least Plate (1). Forged Glory: your Units add their Plate to their Attack (+3 at most). Unburdened: when a Unit's Plate breaks, it gains 1 AP. Raise the Armoury (1 AP, once a turn): turn one of your Dwarven Constructs into a Dwarven Armoury, which re-plates your Units within 2 every turn.",
+    text: "Spell Ward. Plate (3). Forge-Aura: your Units start your turn with at least Plate (2). Forged Glory: your Units add their Plate to their Attack (+3 at most). Unburdened: when a Unit's Plate breaks, it gains 1 AP. Raise the Armoury (1 AP, once a turn): turn one of your Dwarven Constructs into a Dwarven Armoury, which re-plates your Units within 2 every turn.",
     flavour: "The first of them all. He made himself, he says, and nobody has found the seam."
   };
   {

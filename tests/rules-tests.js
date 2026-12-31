@@ -2317,7 +2317,7 @@
     g.eq(plate(u), 0, "the next fight breaks it"); g.eq(u.lighterV196, 1, "on the enemy's turn the AP waits");
     state.activePlayer = "P1";
     W.startTurn("P1");
-    g.eq(u.remainingAP, u.move + 1, "1 more AP next turn"); g.eq(plate(u), 1, "and the Forge-Aura gives it Plate (1) again");
+    g.eq(u.remainingAP, u.move + 1, "1 more AP next turn"); g.eq(plate(u), 2, "and the Forge-Aura gives it Plate (2) again");
   });
 
   test("Dwarves", "Plate without Motsognir only blocks; Silence takes it away", (g) => {
@@ -2341,7 +2341,7 @@
     g.ok(!hound.alive && arm && arm.pos.q === 1 && arm.pos.r === 0, "the Armoury stands where the Construct stood");
     g.eq(lead.remainingAP, 1, "1 AP"); g.ok(W.CornDwarves.raiseBlocker(lead), "not twice a turn"); g.ok(second.alive, "the other Construct is untouched");
     g.eq(plate(close), 3, "filled to 3 above its own (a test Unit has no card, so its own is 0)");
-    g.eq(plate(far), 1, "out of reach: only the Forge-Aura");
+    g.eq(plate(far), 2, "out of reach: only the Forge-Aura");
   });
 
   test("Dwarves", "Reckoning: +1 Attack against an enemy that destroyed one of your Units, and Settle the Score destroys it", (g) => {
@@ -2576,7 +2576,7 @@
     leadWith(state, MOTSOGNIR).pos = { q: -3, r: 0 };
     const d = drake({ value: 3 });
     const v = () => (d.statuses.Slumber ? d.statuses.Slumber.value : "awake");
-    W.CornDwarves.rePlate("P1"); g.eq(plate(d), 1, "the Forge-Aura gives Plate"); g.eq(v(), 3, "and lets it sleep");
+    W.CornDwarves.rePlate("P1"); g.eq(plate(d), 2, "the Forge-Aura gives Plate"); g.eq(v(), 3, "and lets it sleep");
     cast("dwarf_plate", d, { amount: 2 }); g.eq(v(), 2, "Plate from a Spell"); cast("dwarf_plate", d, { amount: 1 }); g.eq(v(), 2, "once a turn");
     unit("P1", { q: 2, r: 0 }, { health: 0 }); W.cleanupDead(); g.eq(v(), 1, "a Unit of its side died 2 away");
     unit("P1", { q: 0, r: 1 }, { health: 0 }); W.cleanupDead(); g.eq(v(), 1, "once a turn");
@@ -3442,6 +3442,16 @@
     const deck = deckOf("sylph_voltaris"); g.eq(deck.length, 50, "50 cards");
     for (const id of ["sylph_scatter", "sylph_slipstream_racer"]) g.eq(deck.filter((c) => c === id).length, 2, `${W.CARD_DB[id].name} twice`);
   });
+  test("v0.214 Dwarves", "Motsognir has 14 Health, his Forge-Aura fills his Units to Plate (2), never adds to more, and every text says so", (g) => {
+    const L = W.LEADER_DB.dwarf_motsognir; g.eq(L.health, 14, "14 Health"); g.eq(L.attack, 2, "2 Attack as before");
+    g.ok(/at least Plate \(2\)/.test(L.text), "his own text"); g.ok(/at least Plate \(2\)/.test(W.KEYWORD_DB.ForgeAura.text), "the glossary");
+    const state = scene(); leadWith(state, MOTSOGNIR).pos = { q: -3, r: 0 };
+    const bare = unit("P1", C, {}), worn = unit("P1", { q: 1, r: 0 }, { keywords: { Plate: 1 } }), full = unit("P1", { q: 2, r: 0 }, { keywords: { Plate: 5 } }), foe = unit("P2", { q: 0, r: 2 }, {});
+    W.CornDwarves.rePlate("P1");
+    g.eq([bare, worn, full, foe].map(plate).join(), "2,2,5,0", "bare, worn, full, enemy"); g.eq(W.attackValue(full), full.attack + 3, "Forged Glory still adds 3 at most");
+    W.CornDwarves.rePlate("P1"); g.eq(plate(bare), 2, "it doesn't pile up");
+  });
+
   test("v0.214 Dwarves", "Tunnel Fighter is 3/4 and Forge Priest 3/5, two of each in all three Dwarf decks", (g) => {
     const f = W.CARD_DB.dwarf_tunnel_fighter, q = W.CARD_DB.dwarf_forge_priest; g.eq([f.attack, f.health, q.attack, q.health].join(), "3,4,3,5", "the numbers");
     for (const l of ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]) for (const id of [f.id, q.id]) g.eq(deckOf(l).filter((c) => c === id).length, 2, `${id} in ${l}`);

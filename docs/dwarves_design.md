@@ -25,7 +25,7 @@ Motsognir came first because Magda and Skidbladnir both lean on what he brings: 
 | The user's words | In the game |
 | --- | --- |
 | Armor 3 | **Plate (3)**. The game already has Armour, which never wears off, so the kind that does got its own name. It blocks the same way: X less damage a hit, half the hit at most |
-| Aura: 1 Armor | **Forge-Aura**: his Units enter play and start your turns with at least Plate (1), all over the board |
+| Aura: 1 Armor | **Forge-Aura**: his Units enter play and start your turns with at least Plate (2) (1 until v0.214), all over the board |
 | Units can use armor additive to their strength | **Forged Glory**: Plate is added to Attack, his own too. At most +3 since v0.202.1. A Unit with 0 Attack stays at 0, so walls and Armouries don't start hitting |
 | Each time a unit engages combat, reduce armor -2 | After every fight, attacking or attacked, a Unit loses 2 Plate |
 | When a unit's armor is broken, give +1 movement | **Unburdened**: when Plate reaches 0, the Unit gains 1 AP, at once on your turn or at the start of your next one. AP is what Units move with |

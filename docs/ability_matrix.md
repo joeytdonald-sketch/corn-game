@@ -167,7 +167,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Treetop Watch | Leader | Your Units with Ranged enter play with +1 Health. | Elphin | 0 | Faelan Thornpiercer |  | 1 | OK | v0.141: new; Faelan had no Leader ability. |
 | Brood | Leader | At the start of your turn, if Sehkara stands on Sand and you have fewer than 2 Hydra Hatchlings, one hatches on an empty tile next to her. | Duneborn | 0 | Sehkara, Mother of Hydras |  | 1 | New | v0.160. She wants Sand early: Desertify and Erode feed it. |
 | Sun-Glass | Leader | Once each turn, for no AP: Fuse an enemy within 3 of Yusef, or hide a Glass Trap on an empty tile within 3 (it turns to Sand) or on any empty Sand (v0.202; any enemy on Sand in v0.200, automatic before). | Duneborn | 0 | Yusef, Sand Seer |  | 1 | New | v0.160 |
-| Forge-Aura | Leader | Your Units enter play and start your turns with at least Plate (1). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
+| Forge-Aura | Leader | Your Units enter play and start your turns with at least Plate (2). | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Forged Glory | Leader | Your Units add their Plate to their Attack, +3 at most (a Unit with 0 Attack stays at 0). Plate above 3 still blocks. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Unburdened | Leader | When a Unit's Plate breaks, it gains 1 AP: at once on your turn, or at the start of your next turn. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |
 | Raise the Armoury | Leader | Once a turn, for 1 AP: sacrifice one of your Dwarven Constructs. A Dwarven Armoury (0/6) rises on its tile. | Dwarves | 0 | Motsognir, Forged Glory |  | 1 | New | v0.196 |

@@ -17,6 +17,8 @@ changes; the last number goes up for fixes only.
 A small lift for the Dwarves, and Tailwinds for Voltaris (30 Dec).
 
 - **Dwarves** (46% over 654 bot games): **Tunnel Fighter** 3/4 (was 3/3) and **Forge Priest** 3/5 (was 2/5). Every Dwarf deck has two of each.
+- **Motsognir** (32% over 86 bot games, the weakest Leader): 14 Health (was 12), and his Forge-Aura gives his Units at least Plate (2) (was 1).
+  In trials he won 53% of 112 games with both, 45% of 56 with the aura alone and 41% of 56 with the Health alone.
 - **Voltaris's deck** had no card that leaves a Tailwind, so his Stormgate was never used in some 700 bot games. In: 2 Scatter and 2 Slipstream Racers.
   Out: Zephyr Matron, Nest Warden, Thunder Aegis and one Copper Sentinel.
 - **Stormgate** (Voltaris): his Units can be played on **any** of your Tailwinds, using it up. Before, only on those next to him, which the bot never used:
@@ -26,7 +28,7 @@ A small lift for the Dwarves, and Tailwinds for Voltaris (30 Dec).
 Oakheart 62, Motsognir 35. The Dwarf change made no measurable difference (43% against other factions, give or take 8).
 With the wider Stormgate, on the same 56 games: Voltaris 55% (54 before), Stormgate used 216 times.
 A second round of 238 fresh games on this version (31 Dec): Voltaris 68%, so 62% over 112 games (give or take 9), a little strong.
-Over both rounds (84 to 112 games each, give or take 10): Oakheart 65, Voltaris 62, twelve Leaders between 44 and 54%, Motsognir 32.
+Over both rounds (84 to 112 games each, give or take 10): Oakheart 65, Voltaris 62, twelve Leaders between 44 and 54%, Motsognir 32 (before his change).
 
 ## v0.213.1
 
