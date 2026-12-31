@@ -8,8 +8,8 @@
 //             faction took turns picking the card that fit best, 7 Units and 3 Spells or
 //             Artifacts each. Fixed here so the decks are stable.
 //   Ondine    Tidegate: your Units may be played on any empty Flood tile, draining it.
-//   Voltaris  Stormgate: your Units may be played on one of your Tailwind tiles next to
-//             him. The Tailwind is used up.
+//   Voltaris  Stormgate: your Units may be played on any of your Tailwind tiles, using the
+//             Tailwind up (v0.214; only those next to him before).
 //   Draw      Setup › Rules › Draw per turn (1 or 2), for A/B tests.
 (function () {
   "use strict";
@@ -97,21 +97,20 @@
   }
 
   // ---- Voltaris: Stormgate ---------------------------------------------------------------
-  const STORMGATE = "Your Units may be played on one of your Tailwind tiles next to this Leader. The Tailwind is used up.";
+  const STORMGATE = "Your Units may be played on any of your Tailwind tiles. The Tailwind is used up.";
   if (window.KEYWORD_DB) window.KEYWORD_DB.Stormgate = { group: "Summoning", text: STORMGATE };
   if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES.Stormgate = STORMGATE;
   const voltaris = window.LEADER_DB.sylph_voltaris;
   if (voltaris && !voltaris.keywords?.Stormgate) {
     voltaris.keywords = { ...(voltaris.keywords || {}), Stormgate: 1 };
-    voltaris.text = `${(voltaris.text || "").trim()} Stormgate: your Units may be played on one of your Tailwinds next to him, using it up.`.trim();
+    voltaris.text = `${(voltaris.text || "").trim()} Stormgate: your Units may be played on any of your Tailwinds, using it up.`.trim();
   }
   const stormLeader = (owner) => state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Stormgate"));
   const windAt = (h, owner) => (Array.isArray(state.tailwindTiles) ? state.tailwindTiles : []).find((t) => t.q === h.q && t.r === h.r && t.owner === owner);
   let spawning = null;
   function stormgate(h, owner) {
     if (!spawning || spawning.owner !== owner || spawning.card?.type !== "Unit") return false;
-    const lead = stormLeader(owner);
-    return !!lead && distance(lead.pos, h) === 1 && !!windAt(h, owner);
+    return !!stormLeader(owner) && !!windAt(h, owner);
   }
   // ---- Oakheart: Rootcall (v0.152.3; reach 1 → 2 in v0.195) ---------------------------------
   const ROOT_REACH = 2;
@@ -154,7 +153,7 @@
         const result = previousPlay.apply(this, arguments);
         if (viaStorm && state.units.length > before) {
           state.tailwindTiles = state.tailwindTiles.filter((t) => !(t.q === pos.q && t.r === pos.r));
-          log(`Stormgate: ${card.name} rides the Tailwind down beside ${stormLeader(owner)?.name || "the Leader"}; the wind is spent.`);
+          log(`Stormgate: ${card.name} rides a Tailwind down at (${pos.q},${pos.r}); the wind is spent.`);
         }
         if (viaRoot && state.units.length > before) log(`Rootcall: ${card.name} steps out of the forest near Oakheart.`);
         return result;

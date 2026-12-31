@@ -3423,6 +3423,20 @@
       g.eq((s.tailwindTiles || []).length, 5, "one Tailwind spent"); g.eq(beside(), 5, "five ways left");
     } finally { lead.keywords = was.keywords; lead.pos = was.pos; p.hand = was.hand; s.tailwindTiles = []; }
   });
+  test("v0.214 Stormgate", "Any of your Tailwinds will do, wherever he stands: the Unit can walk on but not attack this turn", (g) => {
+    const s = scene(); s.activePlayer = "P1"; s.tailwindTiles = []; const p = s.players.P1, lead = s.units.find((u) => u.type === "Leader" && u.owner === "P1"), was = { keywords: lead.keywords, hand: p.hand, live: s.matchLiveV015812 };
+    try {
+      const X = W.CornExpansionRules, can = (h) => W.legalSpawns("sylph_storm_petrel", "P1").some((x) => W.sameHex(x, h)), near = step(C, 0), foes = step(C, 3), under = step(C, 1);
+      g.ok(W.distance(lead.pos, C) > 2, "he stands well away"); s.matchLiveV015812 = true; for (const h of [C, near, foes, under]) s.terrain[`${h.q},${h.r}`] = "Plains";
+      const foe = unit("P2", step(C, 2), { attack: 1, health: 9 }); unit("P1", under, { attack: 1, health: 1 });
+      X.addTailwind(C, "P1"); X.addTailwind(near, "P1"); X.addTailwind(under, "P1"); X.addTailwind(foes, "P2");
+      g.ok(!can(C), "only a Leader with Stormgate opens them"); lead.keywords = { ...W.LEADER_DB.sylph_voltaris.keywords };
+      g.ok(can(C) && can(near), "far from him is fine"); g.ok(!can(foes), "not on the enemy's Tailwind"); g.ok(!can(under), "not on a tile that is taken");
+      p.hand = ["sylph_storm_petrel"]; p.manaCurrent = 5; W.playUnitCardAt(0, C); const u = W.unitAt(C); g.eq(u?.cardId, "sylph_storm_petrel", "it lands there");
+      g.eq(W.legalAttacks(u).length, 0, "it waits a turn to attack"); g.ok(W.legalMoves(u).length > 0, "it can move"); g.ok(!s.tailwindTiles.some((t) => W.sameHex(t, C)) && can(near), "that Tailwind is spent, the other is not");
+      g.ok(/any of your Tailwinds/.test(W.LEADER_DB.sylph_voltaris.text) && !/next to him, using/.test(W.LEADER_DB.sylph_voltaris.text) && /any of your Tailwind tiles/.test(W.KEYWORD_DB.Stormgate.text), "the texts say so"); g.ok(foe.alive, "the enemy stands");
+    } finally { lead.keywords = was.keywords; p.hand = was.hand; s.matchLiveV015812 = was.live; s.tailwindTiles = []; }
+  });
   const deckOf = (id) => (W.DECK_DB[`leader_${id}`] || Object.values(W.DECK_DB).find((d) => d.leaderId === id || String(d.id || d.deckId || "").endsWith(id)))?.cardIds || [];
   test("v0.214 Stormgate", "His own deck has cards that leave Tailwinds (it had none, so he never used it)", (g) => {
     const deck = deckOf("sylph_voltaris"); g.eq(deck.length, 50, "50 cards");

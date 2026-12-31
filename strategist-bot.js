@@ -730,7 +730,7 @@
     if (crown) for (const k in state.flames || {}) { const i = B.at.get(k); if (i !== undefined && free(i)) doors.push(i); }
     if (hasKeyword(u, "Tidegate")) for (let i = 0; i < n; i++) if (free(i) && terrain(i) === Terrain.FLOOD) doors.push(i);
     if (hasKeyword(u, "Rootcall")) for (let i = 0; i < n; i++) if (B.gap[at * n + i] <= 2 && free(i) && terrain(i) === Terrain.FOREST) doors.push(i);
-    if (hasKeyword(u, "Stormgate")) for (const t of Array.isArray(state.tailwindTiles) ? state.tailwindTiles : []) { const i = cellOf(t); if (t.owner === me && free(i) && B.gap[i * n + at] === 1) doors.push(i); }
+    if (hasKeyword(u, "Stormgate")) for (const t of Array.isArray(state.tailwindTiles) ? state.tailwindTiles : []) { const i = cellOf(t); if (t.owner === me && free(i)) doors.push(i); }
     if (doors.length) {
       const mana = manaNext(me), fits = [];
       for (const id of state.players[me]?.hand || []) { const c = CARD_DB[id]; if (c?.type === "Unit" && (c.cost || 0) <= mana && (!crown || doors.length >= (c.cost >= 7 ? 3 : c.cost >= 4 ? 2 : 1))) fits.push(id); }

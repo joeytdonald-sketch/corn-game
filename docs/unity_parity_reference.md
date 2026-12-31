@@ -70,13 +70,13 @@ the gap list belong only to **archived** Leaders and can wait: **Moonpath** (Syl
   plain Water is **not** legal via Tidegate.
 
 ### Stormgate (Voltaris) — `roster-v0152.js`
-- Legal: a Unit card on an empty tile at distance 1 from a living own Leader with Stormgate,
-  **where that tile holds one of your own Tailwinds** (`state.tailwindTiles` entry with
-  `owner === you`).
+- Legal (v0.214): a Unit card on any empty tile that holds one of **your own Tailwinds**
+  (`state.tailwindTiles` entry with `owner === you`), while a Leader of yours with Stormgate
+  lives. No distance limit, like Tidegate; before v0.214 only at distance 1 from him.
 - Effect: that Tailwind is removed after the play. No AP cost; no per-turn limit beyond the
   Tailwinds you have.
-- Scenarios: own Tailwind next to Voltaris → legal, Tailwind gone afterwards; enemy
-  Tailwind next to him → not legal; own Tailwind at distance 2 → not legal.
+- Scenarios: own Tailwind next to Voltaris or far from him → legal, Tailwind gone afterwards;
+  enemy Tailwind → not legal; own Tailwind under a Unit → not legal.
 
 ### Rootcall (Oakheart) — `roster-v0152.js`
 - Legal (v0.195): a Unit card on an **empty Forest** tile within 2 of a living own Leader
