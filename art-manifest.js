@@ -1997,5 +1997,5 @@ window.CORN_ART_FILES = {
     "assets/art/sylphs/sylph_zephyr_mending.png",
     "assets/art/sylphs/sylph_zephyr_sprite.png"
   ],
-  "thumbTag": "8b20c0d00d"
+  "thumbTag": "e7abb1b179"
 };

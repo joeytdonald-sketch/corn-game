@@ -831,3 +831,9 @@ head_spear,025bf08b-d3c3-4ed8-bfee-2908c82b4aaf,2,v0.213 Changing Hydra's Heads:
 head_venom,9e2c41da-97f8-4114-8da5-b69f5ebcce20,3,v0.213 Changing Hydra's Heads: assets/art/duneborn/heads (relax)
 head_delving,2be7ff62-8662-43e9-a0dd-5c48290736e2,2,v0.213 Changing Hydra's Heads: assets/art/duneborn/heads (relax)
 head_scaled,c7bcc9cd-ceed-4c1d-a86a-89091066af92,0,v0.213 Changing Hydra's Heads: assets/art/duneborn/heads (relax)
+dwarf_magda,3828def4-9856-4eee-9a3b-62a832282b0d,1,v0.216 Magda Stonecaller portrait (replaces be67802f)
+dwarf_magda_windup,1aac62bd-f719-46e5-a272-4cbfdcecd2ee,2,v0.216 pose; castle-free reference for new Magda pictures
+dwarf_magda_attack,0968b9bd-3578-442a-90a1-6039b4bbbfbc,3,v0.216 pose
+dwarf_magda_cast,0f4b171e-5178-4434-af6a-c2ef038fdbde,1,v0.216 pose (mirrored)
+fx_dwarf_magda,e7a22486-b9fe-4d62-a19f-c4517901207a,2,v0.216 strike painting (rock spires)
+fx_dwarf_magda_shard,e7a22486-b9fe-4d62-a19f-c4517901207a,3,v0.216 strike painting (side spires)

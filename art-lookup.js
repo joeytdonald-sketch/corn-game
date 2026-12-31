@@ -99,7 +99,14 @@
   // v0.158.4: thumbnail addresses carry ?v=<tag from art-manifest.js>, so a remade
   // thumbnail is fetched fresh instead of Cloudflare's cached copy (cached for 7 days).
   const tag = files.thumbTag || "";
+  // v0.216: a Leader's painting or banner face repainted after release needs a tag too (same 7 days).
+  const REPAINTED = { "assets/art/leaders/dwarf_magda.": "216", "assets/art/leaders/portraits/dwarf_magda.": "216" };
+  const REPAINTED_IMG = Object.keys(REPAINTED).map((p) => `img[src*="${p}"]`).join(",");
   function bust(src) {
+    if (typeof src === "string" && src.includes("/leaders/")) {
+      const hit = Object.keys(REPAINTED).find((p) => src.includes(p));
+      if (hit) return /[?&]r=/.test(src) ? src : `${src}${src.includes("?") ? "&" : "?"}r=${REPAINTED[hit]}`;
+    }
     if (!tag || typeof src !== "string" || src.includes("?")) return src;
     return clean(src).startsWith("assets/thumbnails/") ? `${src}?v=${tag}` : src;
   }
@@ -129,7 +136,7 @@
     const scan = (node) => {
       if (node.nodeType !== 1 || node.ownerSVGElement) return; // v0.214.0 (speed): nothing drawn on the board is an <img>
       if (node.tagName === "IMG") fixImg(node);
-      else if (node.firstElementChild) node.querySelectorAll?.('img[src*="assets/thumbnails/"]').forEach(fixImg);
+      else if (node.firstElementChild) node.querySelectorAll?.(`img[src*="assets/thumbnails/"],${REPAINTED_IMG}`).forEach(fixImg);
     };
     new MutationObserver((records) => {
       for (const r of records) {

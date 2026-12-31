@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.215.0";
+  const VERSION = "0.216.0";
   const KEY = "cornCutins";
   const SPELL_KEY = "cornSpellCutins";
   const BIG_SPELL = 5; // Mana cost from which a spell always gets its close-up
@@ -72,7 +72,8 @@
     "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]);
   const leaderIdOf = (u) => (u && u.type === "Leader" ? u.leaderId || u.cardId || "" : "");
   // Poses repainted after release get a query so the Cloudflare art cache (7 days) serves the new one.
-  const REDONE = { elphin_nyxa_attack: "210", elphin_nyxa_windup: "210", humanum_darius_attack: "210", humanum_darius_windup: "210", elphin_oakheart_cast: "183" };
+  const REDONE = { elphin_nyxa_attack: "210", elphin_nyxa_windup: "210", humanum_darius_attack: "210", humanum_darius_windup: "210", elphin_oakheart_cast: "183",
+    dwarf_magda_windup: "216", dwarf_magda_attack: "216", dwarf_magda_cast: "216" };
   const poseOf = (u, kind) => { const id = leaderIdOf(u); if (!POSED.has(id)) return ""; const v = REDONE[`${id}_${kind}`]; return `assets/art/leaders/poses/${id}_${kind}.webp${v ? `?v=${v}` : ""}`; };
   // v0.183 test: a wind-up frame (weapon drawn back) shown for a beat before the attack pose, so the
   // strike reads as a movement. Darius only for now; other Leaders strike straight away.

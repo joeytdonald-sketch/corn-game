@@ -155,5 +155,5 @@
     }`;
   document.head.appendChild(style);
 
-  window.CornEvolveScreen = { version: "0.215.0", block, open: () => !!ask };
+  window.CornEvolveScreen = { version: "0.216.0", block, open: () => !!ask };
 })();

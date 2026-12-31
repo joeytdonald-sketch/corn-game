@@ -370,7 +370,7 @@
   document.head.appendChild(style);
 
   window.CornDwarfDragons = {
-    version: "0.215.0", ids: CARDS.map((c) => c.id), tuning, keywords: Object.keys(KEYWORDS),
+    version: "0.216.0", ids: CARDS.map((c) => c.id), tuning, keywords: Object.keys(KEYWORDS),
     isDragon, asleep, wake, sooner, plated, beds, breathWays, breathHits, breathTiles, breathBlocker, breathe
   };
 })();

@@ -9732,7 +9732,8 @@ let v073BotWatchdogStarted = false;
 function v073AssetUrl(src) {
   if (!src) return "";
   if (String(src).startsWith("data:")) return src;
-  return `${src}${String(src).includes("?") ? "&" : "?"}v=73`;
+  const url = `${src}${String(src).includes("?") ? "&" : "?"}v=73`;
+  return window.CornArtLookup?.bust?.(url) || url; // v0.216: repainted Leaders carry their own tag
 }
 
 function v073FallbackArtForCard(cardId, card = null) {

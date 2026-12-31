@@ -19,7 +19,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.215.0";
+  const VERSION = "0.216.0";
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -1230,7 +1230,7 @@
     if (!sprites[id]) {
       const im = new Image(), s = { ready: false, cv: null };
       im.onload = () => { s.cv = PAINT[id].solid ? copyOf(im) : keyOut(im, PAINT[id].gain); s.ready = true; };
-      im.src = `assets/art/fx/strikes/${id}.webp`; sprites[id] = s;
+      im.src = `assets/art/fx/strikes/${id}.webp${id.startsWith("dwarf_magda") ? "?v=216" : ""}`; sprites[id] = s;
     }
     return sprites[id];
   };

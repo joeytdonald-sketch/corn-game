@@ -8,11 +8,11 @@
 // Nothing plays for players who ask their system for reduced motion, or where WebM can't play.
 (() => {
   "use strict";
-  const VERSION = "0.215.0";
+  const VERSION = "0.216.0";
   const KEY = "cornLeaderVideo";
   const ALL = ["attack", "cast", "portrait"];
   const CLIPS = Object.fromEntries(["humanum_darius", "humanum_seraphine", "elphin_oakheart", "elphin_nyxa", "nereid_leader", "nereid_ondine",
-    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"].map((id) => [id, ALL]));
+    "daemon_malgrith", "daemon_karzul", "sylph_zephyra", "sylph_voltaris", "dune_sehkara", "dune_yusef", "dwarf_motsognir", "dwarf_skidbladnir"].map((id) => [id, ALL])); // Magda: paintings only since v0.216, until her new look is animated
   try {
     const q = new URLSearchParams(location.search).get("leadervideo");
     if (q === "on" || q === "off") localStorage.setItem(KEY, q);
