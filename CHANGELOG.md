@@ -12,6 +12,10 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.216.1
+
+- Magda's new portrait shows everywhere (Cloudflare had kept the old picture at its new address).
+
 ## v0.216.0
 
 Premium menu sounds, and Magda the geomancer (31 Dec).

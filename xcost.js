@@ -11,7 +11,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.216.0";
+  const VERSION = "0.216.1";
   const db = window.CARD_DB;
   const helpers = window.CornNewCards;
   if (!db || !window.DECK_DB || !helpers) return;

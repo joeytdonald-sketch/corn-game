@@ -100,7 +100,7 @@
   // thumbnail is fetched fresh instead of Cloudflare's cached copy (cached for 7 days).
   const tag = files.thumbTag || "";
   // v0.216: a Leader's painting or banner face repainted after release needs a tag too (same 7 days).
-  const REPAINTED = { "assets/art/leaders/dwarf_magda.": "216", "assets/art/leaders/portraits/dwarf_magda.": "216" };
+  const REPAINTED = { "assets/art/leaders/dwarf_magda.": "2161", "assets/art/leaders/portraits/dwarf_magda.": "2161" };
   const REPAINTED_IMG = Object.keys(REPAINTED).map((p) => `img[src*="${p}"]`).join(",");
   function bust(src) {
     if (typeof src === "string" && src.includes("/leaders/")) {

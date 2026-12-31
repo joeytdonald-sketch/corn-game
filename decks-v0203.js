@@ -112,5 +112,5 @@
     deck.cardIds = ids; deck.targetSize = ids.length;
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[leader] = ids;
   }
-  window.CornDecksV0203 = { version: "0.216.0", leaders: Object.keys(LISTS) };
+  window.CornDecksV0203 = { version: "0.216.1", leaders: Object.keys(LISTS) };
 })();

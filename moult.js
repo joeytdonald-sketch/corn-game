@@ -15,7 +15,7 @@
   const db = window.CARD_DB, HATCHLING = "dune_hydra_hatchling";
   if (!db?.[HATCHLING] || typeof legalSpawns !== "function" || typeof playUnitCardAt !== "function") return;
 
-  const VERSION = "0.216.0";
+  const VERSION = "0.216.1";
   const tuning = { discount: 1, headCap: 3, growAttack: 1, growHealth: 1 }; // 2 less was too much: 77% in 15 bot games, against 47% in 52 at 1 less
   const TEXT = `You can play a Unit with Heads onto this for ${tuning.discount} less Mana (at least 1). It grows into that Unit where it stands with +${tuning.growAttack} Attack and keeps everything on it: buffs, grown Heads, Artifacts, debuffs such as Poison, Stun and Fused, and the AP it has left. It enters at full Health and arrives like any Unit you play: it can move, but can't attack until your next turn.${tuning.growHealth ? ` A Hatchling still alive at the start of your next turn gains +${tuning.growHealth} Health, once, and passes that on too.` : ""}`;
   if (window.KEYWORD_DB) window.KEYWORD_DB.Moult = { group: "Duneborn", text: TEXT };
