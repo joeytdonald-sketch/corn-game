@@ -5833,7 +5833,7 @@ const V058_PLAYTEST_BOT = {
   defaultMode: "Local Human",
   botMode: "Human vs Bot",
   actionMode: "step-by-step auto turn with visible Action Feed log lines",
-  delayMs: 650,
+  delayMs: 400, // the pause after each bot move, in ms (v0.214.0: was 650). To change how fast a bot plays, change this number.
   maxStepsPerTurn: 36,
   gameplayChange: false,
   principle: "Bot uses the real runtime legal-action functions instead of separate rules."
@@ -6096,6 +6096,13 @@ function v058RunBotStep() {
   v058MaybeScheduleBot("next step");
 }
 
+// The pause after a bot move: delayMs, or longer when a Unit is still walking, so the next move starts once it has arrived.
+function v058Pause() {
+  let walking = 0;
+  try { walking = Math.min(1500, window.CornSoundMotion?.moving?.() || 0); } catch {}
+  return Math.max(V058_PLAYTEST_BOT.delayMs, walking);
+}
+
 function v058MaybeScheduleBot(reason = "turn check") {
   v058BotState.lastReason = reason;
   if (v058BotState.timer || v058BotState.busy) return;
@@ -6105,7 +6112,7 @@ function v058MaybeScheduleBot(reason = "turn check") {
   }
   document.body.classList.add("bot-turn-v058");
   if (v058BotState.paused) return v058UpdateBotPanel();
-  v058BotState.timer = setTimeout(v058RunBotStep, V058_PLAYTEST_BOT.delayMs);
+  v058BotState.timer = setTimeout(v058RunBotStep, v058Pause());
   v058UpdateBotPanel();
 }
 

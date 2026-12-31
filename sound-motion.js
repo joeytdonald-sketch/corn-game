@@ -717,5 +717,12 @@
   installControls();
   // v0.165: the Settings menu (settings.js) changes these and calls apply().
   const apply = () => { applyVolume(); saveSettings(); };
-  window.CornSoundMotion = { version: VERSION, play, settings, update, history, apply };
+  // v0.214.0: how many ms until every Unit on the move has arrived (0: none, or Movement animation is off).
+  function moving() {
+    if (!settings.motion) return 0;
+    let end = 0;
+    for (const list of paths.values()) for (const s of list) end = Math.max(end, s.start + s.dur);
+    return Math.max(0, end - performance.now());
+  }
+  window.CornSoundMotion = { version: VERSION, play, settings, update, history, apply, moving };
 })();

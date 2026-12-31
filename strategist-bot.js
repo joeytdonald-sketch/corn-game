@@ -1814,9 +1814,9 @@
   };
   v058MaybeScheduleBot = function () {
     const had = v058BotState.timer, result = schedule.apply(this, arguments), beat = V058_PLAYTEST_BOT.delayMs;
-    if (!had && v058BotState.timer && queue?.steps && decided() && beat < 5000) again(Math.min(beat, Math.max(beat * 0.18, beat * 5 / queue.steps))); // an army on the march: all of it in the time of about five moves
+    if (!had && v058BotState.timer && queue?.steps && decided() && beat < 5000) again(Math.min(beat, Math.max(110, beat * 5 / queue.steps))); // an army on the march: all of it in the time of about five moves
     if (tuning.early && !had && v058BotState.timer && sliced() && !decided()) { // think while the last move is being shown
-      actAt = performance.now() + V058_PLAYTEST_BOT.delayMs;
+      actAt = performance.now() + (typeof v058Pause === "function" ? v058Pause() : V058_PLAYTEST_BOT.delayMs);
       again(Math.min(60, V058_PLAYTEST_BOT.delayMs));
     }
     return result;
