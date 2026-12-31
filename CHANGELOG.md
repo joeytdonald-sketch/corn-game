@@ -41,6 +41,8 @@ Over both rounds (84 to 112 games each, give or take 10): Oakheart 65, Voltaris 
 
 **Fixed**: a replay kept the turns a bot only tried out while it thought (about 290 steps after one bot turn). It now keeps the turns that were played.
 
+**Private notes**: the site served everything in `docs`, balance reports, plans and hand-overs included. Only the 60 pages the game links to are served now.
+
 ## v0.213.1
 
 A fix for files that could stay out of date (30 Dec).

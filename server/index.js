@@ -114,7 +114,27 @@ const PUBLIC_ROOT_FILES = new Set([
   "/deck_upload_template_v0_66.json",
   "/favicon.ico"
 ]);
-const PUBLIC_PATH_PREFIXES = ["/assets/", "/public/", "/data/", "/docs/"];
+const PUBLIC_PATH_PREFIXES = ["/assets/", "/public/", "/data/"];
+// v0.214.0: the docs folder also holds private notes (balance reports, plans, hand-overs), so only the pages index.html
+// links to are served, by exact name. A new docs file stays private until it is added here.
+const PUBLIC_DOCS = new Set([
+  "art_integration_notes_v0_102.md", "art_link_audit_v0_104.html", "art_manifest_refactor_v0_44.html", "board_action_dock_v0_84.html",
+  "board_inspection_cards_v0_79.html", "board_orientation_toggle_v0_53.html", "board_overlay_followup_v0_82.html",
+  "board_visibility_overlay_v0_81.html", "bot_leader_guard_v0_71.html", "bot_setup_checkbox_fix_v0_59.html", "canva_command_rail_v0_75.html",
+  "canva_layout_lock_v0_76.html", "canva_layout_reset_v0_77.html", "canva_layout_tuning_v0_78.html", "canva_precise_layout_v0_80.html",
+  "card_art_sanity_v0_70.html", "card_preview_legacy_override_v0_92.html", "card_preview_length_v0_94.html", "card_preview_source_fix_v0_103.html",
+  "Corn_Game_Player_Quickstart_v0_21.docx", "Corn_Game_Record_of_Work_v0_21.docx", "declutter_bot_recovery_v0_73.html",
+  "inspector_threat_combat_fix_v0_86.html", "layout_dock_preview_fix_v0_85.html", "layout_followup_v0_83.html", "layout_reflow_v0_51.html",
+  "leader_card_dimensions_v0_101.html", "leader_health_bars_v0_63.html", "leader_health_bars_v0_64.html", "mana_wells_v0_61.html",
+  "modernised_art_runtime_import_v0_45.html", "playability_hud_v0_72.html", "playability_ui_polish_v0_52.html", "playtest_bot_alpha_v0_58.html",
+  "playtest_clarity_reliability_v0_62.html", "premium_leader_runtime_import_v0_46.html", "preview_filter_length_v0_95.html",
+  "preview_turn_filters_v0_88.html", "quickstart.html", "rail_narrow_card_preview_v0_90.html", "rail_narrow_preview_repair_v0_91.html",
+  "rail_tools_filters_fix_v0_87.html", "right_rail_layout_v0_74.html", "right_rail_stability_v0_89.html", "setup_deck_upload_v0_66.html",
+  "stable_rebase_v0_100.html", "starter_playtest_pack_v0_36.html", "terrain_clarity_patch_v0_49.html", "thalassa_spellveil_v0_65.html",
+  "threat_privacy_leader_preview_v0_97.html", "tile_registry_v0_68.html", "tile_sync_patch_v0_55.html", "tile_threat_dom_fix_v0_96.html",
+  "tile_threat_preview_v0_69.html", "tile_visual_rollback_v0_57.html", "traditional_hand_zone_v0_50.html", "ui_reskin_foundation_v0_47.html",
+  "ui_skin_v0_02_import_v0_54.html", "unique_art_implementation_v0_105.html", "unit_tokens_and_skin_restore_v0_67.html"
+].map((name) => `/docs/${name}`));
 
 const LEGACY_ART_RELOCATIONS = new Map([
   ["assets/art/elphin/elphin_faelan.png", "assets/art/leaders/elphin_faelan.png"],
@@ -209,6 +229,7 @@ function safeRequestPath(requestUrl, rootDir) {
   if (pathname.includes("\0")) throw new ProtocolError("INVALID_PATH", "The request path is invalid.");
   if (pathname === "/") pathname = "/index.html";
   const isPublicPath = PUBLIC_ROOT_FILES.has(pathname)
+    || PUBLIC_DOCS.has(pathname)
     || PUBLIC_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   const hasPrivateSegment = pathname.split("/").some((segment) => segment.startsWith("."));
   if (!isPublicPath || hasPrivateSegment) throw new Error("Not a public asset");
@@ -270,9 +291,10 @@ function createStaticHandler(rootDir) {
       if (realFilePath !== realRoot && !realFilePath.startsWith(`${realRoot}${path.sep}`)) {
         throw new Error("Asset symlink escapes the static root");
       }
-      const internalHandover = path.join(realRoot, "docs", "CODEX_HANDOVER.md");
-      if (realFilePath.toLowerCase() === internalHandover.toLowerCase()) {
-        throw new Error("Internal project handover is outside the public runtime");
+      // However the address was written, nothing else from docs goes out.
+      const inRoot = `/${path.relative(realRoot, realFilePath).split(path.sep).join("/")}`;
+      if (inRoot.toLowerCase().startsWith("/docs/") && !PUBLIC_DOCS.has(inRoot)) {
+        throw new Error("Private notes are outside the public runtime");
       }
       filePath = realFilePath;
 

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -176,8 +177,24 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
   assert.equal((await fetch(baseUrl + "/.git")).status, 404);
   assert.equal((await fetch(baseUrl + "/server/index.js")).status, 404);
   assert.equal((await fetch(baseUrl + "/package.json")).status, 404);
-  assert.equal((await fetch(baseUrl + "/docs/CODEX_HANDOVER.md")).status, 404);
-  assert.equal((await fetch(baseUrl + "/docs/starter_playtest_pack_v0_36.html")).status, 200);
+  // v0.214.0: of the docs folder only the pages index.html links to are served; every other note is private.
+  const linked = new Set([...readFileSync(path.join(ROOT_DIR, "index.html"), "utf8").matchAll(/href="(docs\/[^"#?]+)/g)].map((m) => m[1]));
+  assert.ok(linked.has("docs/quickstart.html"));
+  const notes = readdirSync(path.join(ROOT_DIR, "docs"), { recursive: true, withFileTypes: true }).filter((f) => f.isFile())
+    .map((f) => path.relative(ROOT_DIR, path.join(f.parentPath, f.name)).split(path.sep).join("/"));
+  assert.ok(notes.length > linked.size, "there are private notes to keep in");
+  for (const note of notes) {
+    assert.equal((await fetch(baseUrl + "/" + encodeURI(note), { method: "HEAD" })).status, linked.has(note) ? 200 : 404, note);
+  }
+  const secret = "balance_report_2026-12-28.md";
+  assert.ok(notes.includes("docs/" + secret));
+  const rawStatus = (address) => new Promise((resolve, reject) => { // the address exactly as written (fetch tidies it first)
+    http.get({ host: "127.0.0.1", port: new URL(baseUrl).port, path: address }, (response) => { response.resume(); resolve(response.statusCode); }).on("error", reject);
+  });
+  for (const address of [`/docs/${secret}?x=1`, `/Docs/${secret}`, `/docs/${secret.toUpperCase()}`, `/docs//${secret}`, `/docs/%62${secret.slice(1)}`,
+    `/docs%2F${secret}`, `/assets/..%2Fdocs%2F${secret}`, `/data/%2e%2e/docs/${secret}`, "/docs", "/docs/", "/docs/midjourney/"]) {
+    assert.equal(await rawStatus(address), 404, address);
+  }
   const artHead = (file) => fetch(baseUrl + "/" + file, { method: "HEAD" });
   const regularArt = "assets/art/elphin/elphin_grove_healer.png";
   const retainedArt = "assets/art/humanum/humanum_eagle_eye_arbalest.png";
