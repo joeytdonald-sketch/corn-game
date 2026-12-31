@@ -31,9 +31,11 @@
   const param = new URLSearchParams(location.search).get("sagaPreview");
 
   // ---- in the deckbuilder: the button and the window -----------------------------------------------
-  function button(card) {
+  // v0.216: it used to sit under all of the card's rule notes, far below the visible part of the panel, so it
+  // was never found. Now it is on the picture ("art"), on the card's tile in the list ("tile") and in the deck list ("row").
+  function button(card, where = "art") {
     if (!card || !SAGAS[card.id] || param) return "";
-    return `<button type="button" class="sp-watch" data-saga-watch="${esc(card.id)}">▶ Watch it on the board</button>`;
+    return `<button type="button" class="sp-watch sp-${where}" data-saga-watch="${esc(card.id)}" title="Watch it on the board" aria-label="Watch ${esc(card.name)} on the board">${where === "row" ? "▶" : where === "tile" ? "▶ Watch" : "▶ Watch it on the board"}</button>`;
   }
   function close() { document.getElementById("spWindow")?.remove(); }
   function open(id) {
@@ -46,11 +48,22 @@
       <div class="sp-frame" role="dialog" aria-label="${esc(card.name)}: preview">
         <div class="sp-bar"><b>${esc(card.name)}</b><span>Saga · a staged board, cast by its Leader</span>
           <button type="button" data-sp-replay>Replay</button><button type="button" data-sp-close aria-label="Close">Close</button></div>
-        <iframe title="${esc(card.name)} preview" src="index.html?sagaPreview=${encodeURIComponent(id)}&v=${encodeURIComponent(window.CORN_GAME_VERSION || "")}"></iframe>
+        <div class="sp-screen"><iframe title="${esc(card.name)} preview" src="index.html?sagaPreview=${encodeURIComponent(id)}&v=${encodeURIComponent(window.CORN_GAME_VERSION || "")}"></iframe></div>
       </div>`;
     document.body.appendChild(box);
+    fit();
     box.querySelector(".sp-frame [data-sp-close]").focus();
   }
+  // v0.216: the game inside is always laid out as on a computer screen (1400 wide) and shrunk to fit the window.
+  // At the window's own width it fell back to the narrow layout, with panels over a small board.
+  function fit() {
+    const screen = document.querySelector("#spWindow .sp-screen"), frame = screen?.firstElementChild;
+    if (!frame || !screen.clientWidth) return;
+    const k = Math.min(1, screen.clientWidth / 1400);
+    frame.style.width = `${screen.clientWidth / k}px`; frame.style.height = `${screen.clientHeight / k}px`;
+    frame.style.transform = `scale(${k})`;
+  }
+  addEventListener("resize", fit);
   document.addEventListener("click", (e) => {
     const t = e.target.closest?.("[data-saga-watch], [data-sp-close], [data-sp-replay]");
     if (!t) return;
@@ -69,6 +82,13 @@
     .sp-watch { margin-top: 6px; padding: 6px 12px; min-height: 30px; border-radius: 8px; border: 1px solid #c9a24f; background: #3a2c10;
       color: #ffe7a8; font: 700 13px system-ui, sans-serif; cursor: pointer; align-self: flex-start; }
     .sp-watch:hover, .sp-watch:focus-visible { background: #4c3914; border-color: #f0d182; }
+    .pv-art { position: relative; }
+    #decksScreenV154 .sp-watch.sp-art, .sp-watch.sp-art { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 9; margin: 0; white-space: nowrap;
+      background: rgba(40,29,9,.94); box-shadow: 0 3px 14px rgba(0,0,0,.6); }
+    #decksScreenV154 .dk-tile > .sp-watch.sp-tile { position: absolute; right: 16px; top: 54px; z-index: 3; margin: 0; padding: 2px 10px; min-height: 26px; font-size: 12px; color: #ffe7a8; border-color: #c9a24f;
+      background: rgba(40,29,9,.94); box-shadow: 0 2px 8px rgba(0,0,0,.6); }
+    .dk-row:has(> .sp-row) { grid-template-columns: 24px 1fr 26px auto 26px 26px; }
+    #decksScreenV154 .dk-row > .sp-watch.sp-row { margin: 0; padding: 0; width: 26px; min-height: 24px; font-size: 11px; color: #ffe7a8; border-color: #c9a24f; }
     #spWindow { position: fixed; inset: 0; z-index: 9800; /* above the deck screen (9400) and Harvest Run (9500) */ display: grid; place-items: center; }
     #spWindow .sp-shade { position: absolute; inset: 0; background: rgba(0,0,0,.75); }
     #spWindow .sp-frame { position: relative; width: min(96vw, 1100px); height: min(90vh, 720px); display: flex; flex-direction: column;
@@ -79,12 +99,13 @@
     #spWindow .sp-bar span { flex: 1; opacity: .75; }
     #spWindow .sp-bar button { min-height: 30px; padding: 4px 12px; border-radius: 8px; border: 1px solid #6a5430; background: #2b2216;
       color: #f3e6c4; font: 600 13px system-ui, sans-serif; cursor: pointer; }
-    #spWindow iframe { flex: 1; width: 100%; border: 0; background: #0c0906; }
+    #spWindow .sp-screen { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    #spWindow iframe { position: absolute; left: 0; top: 0; transform-origin: 0 0; border: 0; background: #0c0906; }
     body.sp-stage #cg77Hand, body.sp-stage #cg77Rail, body.sp-stage #bfSide, body.sp-stage #boardActionDockV084,
     body.sp-stage #boardOverlayBar, body.sp-stage #actionFeed, body.sp-stage #fullscreenBtn, body.sp-stage #titleScreen,
     body.sp-stage #lbTurnCall, body.sp-stage #setupScreen, body.sp-stage #msHint, body.sp-stage .v074-command-rail,
     body.sp-stage #turnBanner, body.sp-stage #winHelperV072, body.sp-stage #boardActionDockV084, body.sp-stage #b3dRow,
-    body.sp-stage #bfRailToggle { display: none !important; }
+    body.sp-stage #bfRailToggle, html body.sp-stage #v062UnitInfoHud { display: none !important; }
     html body.sp-stage #cg77Board #boardActionDockV084, html body.sp-stage #boardEndTurnV072 { display: none !important; visibility: hidden !important; }
     html body.sp-stage.bf-wide { --bf-side-w: 0px; --bf-hand-peek: 0px; }
     #spNote { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 700; padding: 8px 14px; border-radius: 10px;

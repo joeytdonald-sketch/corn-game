@@ -255,7 +255,7 @@
             <span class="dk-name">${esc(c.name)}</span>
             <span class="dk-meta">${esc(stats)}${isDraw(c) ? " · Draw" : ""}</span>
             <span class="dk-text">${esc(c.text || "")}</span>
-          </button><button type="button" class="dk-peek" data-preview="${esc(c.id)}" aria-label="Show ${esc(c.name)}">i</button></div>`;
+          </button><button type="button" class="dk-peek" data-preview="${esc(c.id)}" aria-label="Show ${esc(c.name)}">i</button>${window.CornSagaPreview?.button(c, "tile") || ""}</div>`;
         }).join("") || `<p class="dk-empty">No cards match.</p>`}</div>
       </section>`;
 
@@ -277,9 +277,9 @@
         <div class="dk-mix">Units ${types.Unit} · Spells ${types.Spell} · Artifacts ${types.Artifact} · <span class="${draws < 5 ? "dk-warn" : ""}">Draw ${draws}</span></div>
         ${draws < 5 ? `<p class="dk-nudge">Under 5 draw cards: this deck may run out of things to do. Try the Draw role filter.</p>` : ""}
         <ul class="dk-problems">${problems.map((p) => `<li>${esc(p)}</li>`).join("") || `<li class="ok">Legal — ready to play.</li>`}</ul>
-        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button><span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" data-to="main" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
+        <div class="dk-rows">${rows.map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button>${window.CornSagaPreview?.button(c, "row") || ""}<span class="dk-rx">×${counts[c.id]}</span><button type="button" data-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)}">−</button><button type="button" data-add="${esc(c.id)}" data-to="main" aria-label="Add one ${esc(c.name)}">+</button></div>`).join("")}</div>
         <h4 class="dk-side-head">Sideboard ${side.length}/${D.SIDE_MAX} <small>swap in between games of a best of 3</small></h4>
-        <div class="dk-rows">${Object.keys(sideCounts).map((id) => db[id]).filter(Boolean).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name)).map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button><span class="dk-rx">×${sideCounts[c.id]}</span><button type="button" data-side-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)} from the sideboard">−</button><button type="button" data-add="${esc(c.id)}" data-to="side" aria-label="Add one ${esc(c.name)} to the sideboard">+</button></div>`).join("") || `<p class="dk-empty">Empty. Switch "Add to" to Sideboard, then click cards.</p>`}</div>
+        <div class="dk-rows">${Object.keys(sideCounts).map((id) => db[id]).filter(Boolean).sort((a, b) => (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name)).map((c) => `<div class="dk-row"><span class="dk-rc">${esc(c.cost)}</span><button type="button" class="dk-rn" data-preview="${esc(c.id)}" data-hover="${esc(c.id)}">${esc(c.name)}</button>${window.CornSagaPreview?.button(c, "row") || ""}<span class="dk-rx">×${sideCounts[c.id]}</span><button type="button" data-side-remove="${esc(c.id)}" aria-label="Remove one ${esc(c.name)} from the sideboard">−</button><button type="button" data-add="${esc(c.id)}" data-to="side" aria-label="Add one ${esc(c.name)} to the sideboard">+</button></div>`).join("") || `<p class="dk-empty">Empty. Switch "Add to" to Sideboard, then click cards.</p>`}</div>
       </section>`;
 
     return `
@@ -408,7 +408,7 @@
     const art = bigArt(c) ? `<img class="art" src="${esc(bigArt(c))}" alt="">` : "";
     const framed = LC ? LC.card({ rarity: tier, art, faction: c.faction, id: c.id }) : art;
     return `<div class="pv-card">
-      <div class="pv-art${LC ? " pv-art-lc" : ""}">${framed}<span class="pv-cost">${esc(c.cost)}</span></div>
+      <div class="pv-art${LC ? " pv-art-lc" : ""}">${framed}<span class="pv-cost">${esc(c.cost)}</span>${window.CornSagaPreview?.button(c, "art") || ""}</div>
       <div class="pv-body">
         <div class="pv-name">${esc(c.name)}</div>
         <div class="pv-type">${esc(c.faction)} ${esc(c.type)}${isDraw(c) ? " · Draw" : ""}${R ? ` · <span class="rar-label ${tier}">${esc(R.NAMES[tier])}</span>` : ""}</div>
@@ -417,7 +417,6 @@
         ${kw ? `<ul class="pv-kw">${kw}</ul>` : ""}
         ${summonRows(c)}
         ${c.flavour ? `<div class="pv-flavour">“${esc(c.flavour)}”</div>` : ""}
-        ${window.CornSagaPreview?.button(c) || ""}
       </div>
     </div>`;
   }

@@ -23,6 +23,9 @@ Premium menu sounds, and Magda the geomancer (31 Dec).
   **Stone Spire**. Her strike cracks the ground open to the target and rock spires burst up under it, with new sounds. New spire on both
   boards. New portrait, wind-up, strike and casting paintings, with no castles in them; her old clips are off until the new look is animated.
   Her rules and numbers are the same. In the code the old names stay (`Terraform`, `Level`, `towersV197`).
+- **Watching a Saga from the deckbuilder**: the Watch button was under all of a card's rule notes, out of sight. It is now on the Saga's tile,
+  beside its name in the deck list, and on the picture in the card panel. The preview board fills its window instead of using the cramped
+  narrow layout.
 - Card panels and the glossary show a keyword's on-screen name everywhere (some showed the code's name).
 - The fanfare for a solved puzzle and the guided match plays (it was asked for, but had never been made).
 

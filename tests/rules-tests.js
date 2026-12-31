@@ -3469,6 +3469,22 @@
     g.eq(W.CornReplay.frames().length, n, "no step for a turn that was only tried out");
   });
 
+  test("Deckbuilder", "v0.216 every Saga can be watched from its tile, and from its row in the deck, without scrolling", async (g) => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), P = W.CornSagaPreview, doc = W.document;
+    const sagas = Object.values(W.CARD_DB).filter((c) => c.keywords?.Saga);
+    g.ok(sagas.length >= 14, "the Sagas are there");
+    for (const c of sagas) g.ok(!!P.SAGAS[c.id], `${c.name} has a staged preview`);
+    W.CornDecksScreen.open(); await wait(100);
+    try {
+      [...doc.querySelectorAll("#decksScreenV154 button")].filter((b) => b.textContent.trim() === "Copy and edit")[4].click(); await wait(150);
+      const id = "elphin_the_world_tree_awakens";
+      g.ok(!!doc.querySelector(`.dk-tile > [data-saga-watch="${id}"]`), "Watch on the tile");
+      g.ok(!!doc.querySelector(`.dk-row > [data-saga-watch="${id}"]`), "Watch in the deck list");
+      doc.querySelector(`.dk-tile > [data-saga-watch="${id}"]`).click();
+      g.ok(!!doc.querySelector("#spWindow iframe"), "the preview opens");
+    } finally { P.close(); W.CornDecksScreen.close(); }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {
