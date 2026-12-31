@@ -150,16 +150,11 @@
   }
   function installFullscreenBtn() {
     const title = $("titleScreen");
-    if (!title || $("tsFullBtn") || !document.documentElement.requestFullscreen) return;
+    if (!title || $("tsFullBtn") || !window.CornV0151?.canFullscreen?.()) return;
     const btn = document.createElement("button");
     btn.id = "tsFullBtn";
     btn.type = "button";
-    btn.addEventListener("click", () => {
-      try {
-        if (document.fullscreenElement) document.exitFullscreen?.();
-        else document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
-      } catch {}
-    });
+    btn.addEventListener("click", () => window.CornV0151.toggleFullscreen()); // the match's button does the same
     title.appendChild(btn);
     syncFullscreenBtn();
   }

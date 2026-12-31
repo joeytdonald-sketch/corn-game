@@ -1,0 +1,10 @@
+{
+  "name": "The Corn Game",
+  "short_name": "Corn Game",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0905",
+  "theme_color": "#0c0905",
+  "icons": [{ "src": "/assets/ui/home-icon.png", "sizes": "296x296", "type": "image/png" }]
+}

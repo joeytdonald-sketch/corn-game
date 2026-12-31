@@ -57,8 +57,20 @@
         border-radius: 8px; background: linear-gradient(#f2c94c, #b8862a); color: #1d1405; line-height: 1; box-shadow: 0 0 8px rgba(242, 201, 76, .45); }
       #bfSide .bs-round small { font-size: 8.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
       #bfSide .bs-round b { font-size: 20px; font-weight: 900; }
-      #bfSide .bs-turn-line .bs-export, #bfSide .bs-turn-line .bs-resync { margin-left: auto; }
-      #bfSide .bs-turn-line .bs-export + .bs-resync { margin-left: 4px; }
+      #bfSide .bs-tools { display: flex; align-items: center; gap: 6px; flex: none; margin-left: auto; }
+      #bfSide .bs-tools > button.bs-export, #bfSide .bs-tools > button.bs-resync { float: none; margin-left: 0; }
+      /* Online there is a third button (Resync), which the panel's edge cut off: the buttons get a row of their own. */
+      #bfSide .bs-turn-line.bs-online { flex-wrap: wrap; }
+      #bfSide .bs-online .bs-who { white-space: nowrap; }
+      #bfSide .bs-online .bs-tools { flex: 1 0 100%; }
+      #bfSide .bs-tools > button { white-space: nowrap; }
+      /* Fingers (tablets): the same row of its own, with bigger buttons, further apart. */
+      @media (pointer: coarse) {
+        html:not(.cg-phone) #bfSide .bs-turn-line { flex-wrap: wrap; }
+        html:not(.cg-phone) #bfSide .bs-who { white-space: nowrap; }
+        html:not(.cg-phone) #bfSide .bs-tools { flex: 1 0 100%; gap: 10px; }
+        html:not(.cg-phone) #bfSide .bs-tools > button { flex: 1 1 auto; min-height: 38px !important; }
+      }
       #bfSide .bs-phase { margin-top: 3px; color: #d8caa6; font-size: 11.5px; }
       #bfSide .bs-chip { font-weight: 800; font-size: 10.5px; padding: 1px 6px; border-radius: 5px; color: #fff; }
 
@@ -172,7 +184,7 @@
     // hides; keep a copy here so a log can be saved any time, not only at the end.
     const exportBtn = `<button type="button" class="bs-export" title="Download this match's log (JSON). Works any time, including after the match ends.">⤓ Log</button>`;
     // v0.149.6: a big round counter, so the turn number can't be missed.
-    return `<div class="bs-turn-line"><span class="bs-round" title="Round ${esc(state.turnNumber)}: every player takes one turn per round. Mana: 3 on your first turn. Your maximum grows by 1 each turn, up to 8. You refill 1 on your 2nd turn, 2 on your 3rd, and so on, and unspent Mana carries over. Mana Wells and the Heartland add more, up to 11 a turn."><small>Round</small><b>${esc(state.turnNumber)}</b></span>${chip(seat)} ${esc(who)}${exportBtn}${resync}</div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
+    return `<div class="bs-turn-line${online?.active ? " bs-online" : ""}"><span class="bs-round" title="Round ${esc(state.turnNumber)}: every player takes one turn per round. Mana: 3 on your first turn. Your maximum grows by 1 each turn, up to 8. You refill 1 on your 2nd turn, 2 on your 3rd, and so on, and unspent Mana carries over. Mana Wells and the Heartland add more, up to 11 a turn."><small>Round</small><b>${esc(state.turnNumber)}</b></span>${chip(seat)} <span class="bs-who">${esc(who)}</span><span class="bs-tools">${exportBtn}${resync}</span></div>${winner}${banner ? `<div class="bs-phase">${esc(banner)}</div>` : ""}`;
   }
 
   function leadersHtml() {
@@ -461,7 +473,8 @@
     });
     window.addEventListener("resize", () => window.requestAnimationFrame(update));
     document.addEventListener("click", (event) => {
-      if (event.target?.closest?.("#bfSide .bs-export")) {
+      // The full screen button sits beside Log and shares its look, but isn't a Log button (it downloaded the log too).
+      if (event.target?.closest?.("#bfSide .bs-export:not(#fullscreenBtn)")) {
         (window.CornMatchLog?.export || window.exportMatchLog)?.();
         return;
       }

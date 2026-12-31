@@ -51,6 +51,8 @@
       /* Shown in the side panel instead. */
       html body.bf-wide #winHelperV072, html body.bf-wide #turnBanner#turnBanner,
       html body.bf-wide #msSeatStrip#msSeatStrip { display: none !important; }
+      /* The old info boxes lie under the side panel and the board, and showed through the gap between them. */
+      html body.bf-wide #v062UnitInfoHud { visibility: hidden !important; }
       html body.bf-wide #cg77Board#cg77Board { grid-area: board !important; height: auto !important; min-height: 0 !important; }
       /* The board sits right of the side panel and above the resting hand strip, so nothing covers a tile. */
       html body.bf-wide #boardSvg#boardSvg {

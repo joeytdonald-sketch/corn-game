@@ -3524,6 +3524,38 @@
     } finally { P.close(); W.CornDecksScreen.close(); }
   });
 
+  test("Screen", "v0.217.1 Full screen doesn't download the match log, and on an iPad it explains the Home Screen first", (g) => {
+    const doc = W.document, nav = W.navigator, root = doc.documentElement;
+    const frame = document.getElementById("game"); // wide enough for the side panel
+    frame.style.width = "1180px"; frame.style.height = "820px"; scene(); W.CornBoardFirst.applyMode(); W.CornBoardSide.update(); W.render();
+    const keep = { log: W.CornMatchLog?.export, full: root.requestFullscreen };
+    let logs = 0, full = 0;
+    const plain = W.exportMatchLog;
+    if (W.CornMatchLog) W.CornMatchLog.export = () => { logs++; };
+    W.exportMatchLog = () => { logs++; };
+    root.requestFullscreen = () => { full++; return Promise.resolve(); };
+    const as = (touch) => { Object.defineProperty(nav, "maxTouchPoints", { value: touch, configurable: true }); Object.defineProperty(nav, "platform", { value: "MacIntel", configurable: true }); };
+    try {
+      const btn = doc.querySelector("#bfSide #fullscreenBtn"), log = doc.querySelector("#bfSide .bs-export:not(#fullscreenBtn)");
+      g.ok(!!btn && !!log, "both buttons are in the turn box");
+      as(0); btn.click();
+      g.eq([full, logs].join(), "1,0", "a computer: full screen, no log");
+      log.click(); g.eq(logs, 1, "the Log button still saves the log");
+      as(5); btn.click();
+      g.eq([full, logs].join(), "1,1", "an iPad: neither yet");
+      const help = doc.querySelector("#stDialog.ipad-full");
+      g.ok(/Add to Home Screen/.test(help?.textContent || ""), "the steps show");
+      help?.querySelector('[data-ipad="go"]')?.click();
+      g.eq(full, 2, "the browser's full screen is still there to choose"); g.ok(!doc.getElementById("stDialog"), "the steps close");
+      Object.defineProperty(nav, "standalone", { value: true, configurable: true });
+      g.eq(W.CornV0151.canFullscreen(), false, "opened from the Home Screen: no button needed");
+    } finally {
+      delete nav.maxTouchPoints; delete nav.platform; delete nav.standalone; delete root.requestFullscreen;
+      if (W.CornMatchLog) W.CornMatchLog.export = keep.log;
+      W.exportMatchLog = plain; doc.getElementById("stDialog")?.remove(); frame.style.width = frame.style.height = ""; W.CornBoardFirst.applyMode();
+    }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

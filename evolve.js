@@ -13,7 +13,7 @@
   "use strict";
   const db = window.CARD_DB, addCard = window.CornExpansionCards?.addCard;
   if (!db || !addCard || typeof playUnitCardAt !== "function" || typeof makeUnitFromCard !== "function") return;
-  const VERSION = "0.217.0";
+  const VERSION = "0.217.1";
   // What each kind of Head brings. `fits` is the bot's reading of when it is worth having.
   const HEADS = {
     reaping: { name: "Reaping Head", keywords: { Cleave: 1 }, says: "Cleave", why: "Its attacks also hit the enemies to the left and right in front of it." },

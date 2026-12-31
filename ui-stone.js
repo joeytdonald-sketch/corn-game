@@ -168,7 +168,7 @@
     #bfSide .bs-turn .bs-round { background: var(--stone-l) center/120px !important; color: #2b251b !important; border: 0 !important; text-shadow: 0 1px 0 rgba(255,255,255,.5);
       box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -2px 0 rgba(0,0,0,.28), 0 0 0 2px #b8913a, 0 0 0 3px #2e220c !important; }
     #bfSide .bs-turn .bs-round b { color: #2b251b !important; }
-    #bfSide .bs-turn .bs-export { ${STONE_BTN} padding: 3px 8px !important; font-size: 11.5px !important; }
+    #bfSide .bs-turn :is(.bs-export, .bs-resync) { ${STONE_BTN} padding: 3px 8px !important; font-size: 11.5px !important; }
     #boardOverlayBar .bo-modes button, #boardOverlayBar .bo-layers-btn { background: linear-gradient(rgba(26,21,14,.7), rgba(26,21,14,.7)), var(--stone-d) center/120px !important; color: #e6d7b0 !important;
       border: 0 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 0 0 1px #6f7378, 0 0 0 2px #241c10 !important; font-family: Georgia, serif !important; }
     #boardOverlayBar .bo-modes button[aria-checked="true"], #boardOverlayBar .bo-modes button.on, #boardOverlayBar .bo-modes button[aria-pressed="true"] {

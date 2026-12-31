@@ -397,14 +397,48 @@
   };
 
   // ---- fullscreen ----------------------------------------------------------------------
+  // v0.217.1: on an iPad, Safari's own full screen puts a close button over the top left corner, and
+  // reads quick taps across the board as typing on a fake keyboard: it stops the game with a warning,
+  // and a page can't turn that off. So there the button explains the Home Screen icon first, which
+  // fills the screen without either. Opened from that icon, the game needs no full screen button.
+  const onIPad = () => /iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const canFullscreen = () => navigator.standalone !== true && (onIPad() || !!document.documentElement.requestFullscreen);
+  function goFullscreen() {
+    try { document.documentElement.requestFullscreen?.({ navigationUI: "hide" })?.catch?.(() => {}); } catch {}
+  }
   function toggleFullscreen() {
-    try {
-      if (document.fullscreenElement) document.exitFullscreen?.();
-      else document.documentElement.requestFullscreen?.({ navigationUI: "hide" });
-    } catch {}
+    if (!canFullscreen()) return;
+    if (document.fullscreenElement) { try { document.exitFullscreen?.(); } catch {} } else if (onIPad()) showIPadHelp();
+    else goFullscreen();
+  }
+  // Shares the Settings dialog's look and id. It also works off-turn online (multiplayer-client.js) and while watching.
+  function showIPadHelp() {
+    document.getElementById("stDialog")?.remove();
+    const el = document.createElement("div");
+    el.id = "stDialog";
+    el.className = "ipad-full";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-label", "Full screen on iPad");
+    const share = `<svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M6 9H3v12h14V9h-3M10 15V2M6 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    el.innerHTML = `<div class="st-card"><div class="st-pane">
+      <h3>Full screen on iPad</h3>
+      <p>Open the game from your Home Screen and it fills the whole screen:</p>
+      <ol><li>Tap <b>Share</b> ${share} in the browser's toolbar.</li><li>Choose <b>Add to Home Screen</b> (it may be under More).</li><li>Open <b>Corn Game</b> from its new icon.</li></ol>
+      <p>It keeps its own save there, so decks, packs and runs you made in the browser stay in the browser.</p>
+      ${document.documentElement.requestFullscreen ? "<p>The browser's own full screen also works, but it puts a close button over the corner, and quick taps can bring up a warning about typing.</p>" : ""}
+      <div class="st-row"><button type="button" data-ipad="close">Got it</button>${document.documentElement.requestFullscreen ? '<button type="button" data-ipad="go">Use the browser\'s full screen</button>' : ""}</div>
+    </div></div>`;
+    el.addEventListener("click", (event) => {
+      const go = event.target.closest?.('[data-ipad="go"]');
+      if (go) goFullscreen();
+      if (go || event.target === el || event.target.closest?.('[data-ipad="close"]')) el.remove();
+    });
+    el.addEventListener("keydown", (event) => { if (event.key === "Escape") el.remove(); });
+    document.body.appendChild(el);
+    el.querySelector("button").focus({ preventScroll: true });
   }
   function ensureFullscreenButton() {
-    if (!document.documentElement.requestFullscreen) return;
+    if (!canFullscreen()) return;
     let btn = document.getElementById("fullscreenBtn");
     if (!btn) {
       btn = document.createElement("button");
@@ -421,7 +455,11 @@
     btn.title = on ? "Leave full screen (F or Esc)" : "Full screen (F)";
     btn.hidden = !state?.units?.length;
   }
-  document.addEventListener("fullscreenchange", () => { ensureFullscreenButton(); try { render(); } catch {} });
+  document.addEventListener("fullscreenchange", () => {
+    document.documentElement.classList.toggle("cg-ipad-full", !!document.fullscreenElement && onIPad());
+    ensureFullscreenButton();
+    try { render(); } catch {}
+  });
   document.addEventListener("keydown", (event) => {
     if ((event.key === "f" || event.key === "F") && !event.metaKey && !event.ctrlKey && !event.altKey && !/input|textarea|select/i.test(event.target?.tagName || "")) toggleFullscreen();
   });
@@ -434,6 +472,15 @@
     style.textContent = `
       #fullscreenBtn { margin-left: 4px; }
       body > #fullscreenBtn { position: fixed; right: 12px; top: 8px; z-index: 115; }
+      #bfSide .bs-turn #fullscreenBtn { font: 700 16px/1 system-ui, sans-serif !important; }
+      /* Safari's close button sits here in its full screen: the side panel starts below it. */
+      html.cg-ipad-full body.bf-wide #bfSide { padding-top: max(100px, env(fullscreen-inset-top, 0px)); }
+      #stDialog.ipad-full .st-card { width: min(460px, 96vw); font-size: 15px; }
+      #stDialog.ipad-full ol { margin: 10px 0; padding-left: 22px; }
+      #stDialog.ipad-full li { margin: 7px 0; }
+      #stDialog.ipad-full li svg { vertical-align: -3px; }
+      #stDialog.ipad-full .st-row { margin-top: 16px; }
+      #stDialog.ipad-full .st-row button { padding: 11px 16px; }
       #holyfireBar { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 140; display: flex; gap: 10px; align-items: center; padding: 8px 14px;
         border-radius: 10px; border: 1px solid rgba(255, 215, 120, .8); background: rgba(40, 24, 4, .94); color: #ffe7a8; font: 700 13px system-ui, sans-serif; box-shadow: 0 4px 18px rgba(0,0,0,.6); }
       #holyfireBar[hidden] { display: none; }
@@ -468,5 +515,5 @@
     return result;
   };
 
-  window.CornV0151 = { version: VERSION, castEclipse, growthLevel, skirmish, toggleFullscreen };
+  window.CornV0151 = { version: VERSION, castEclipse, growthLevel, skirmish, toggleFullscreen, canFullscreen };
 })();

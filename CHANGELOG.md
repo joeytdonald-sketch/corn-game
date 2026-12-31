@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.217.1
+
+Full screen on iPad (31 Dec).
+
+- **The full screen button no longer downloads the match log.** It counted as a Log button too, on every device, so an iPad put its download
+  box on top of the full screen.
+- **iPad: full screen without the typing warning.** Safari's own full screen takes quick taps across the board for typing and stops the game with
+  a warning, and puts a close button over the corner; a website can't turn either off. The game can now be added to the Home Screen, with its own
+  icon, and fills the screen there without them. On an iPad the full screen buttons show how. The browser's full screen is still there to choose,
+  and the side panel then starts below its close button. A Home Screen game keeps its own save.
+- **Turn box**: online, the panel's edge cut off the Resync button on smaller screens; the buttons now have a row of their own, and Resync is
+  readable. On tablets the buttons are bigger and further apart.
+- A scrap of an old info box no longer shows between the side panel and the board.
+
 ## v0.217.0
 
 Magda moves mountains (31 Dec).

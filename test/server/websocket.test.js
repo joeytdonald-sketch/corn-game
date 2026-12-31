@@ -195,6 +195,12 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
     `/docs%2F${secret}`, `/assets/..%2Fdocs%2F${secret}`, `/data/%2e%2e/docs/${secret}`, "/docs", "/docs/", "/docs/midjourney/"]) {
     assert.equal(await rawStatus(address), 404, address);
   }
+  // v0.217.1: the Home Screen icon opens the title, whatever address it was added from (an invite, say).
+  const homeScreen = await (await fetch(baseUrl + /rel="manifest" href="([^"]+)"/.exec(page)[1])).json();
+  assert.equal(homeScreen.start_url, "/");
+  for (const icon of [homeScreen.icons[0].src, /rel="apple-touch-icon" href="([^"]+)"/.exec(page)[1]]) {
+    assert.equal((await fetch(baseUrl + icon)).headers.get("content-type"), "image/png", icon);
+  }
   const artHead = (file) => fetch(baseUrl + "/" + file, { method: "HEAD" });
   const regularArt = "assets/art/elphin/elphin_grove_healer.png";
   const retainedArt = "assets/art/humanum/humanum_eagle_eye_arbalest.png";
