@@ -30,6 +30,17 @@ With the wider Stormgate, on the same 56 games: Voltaris 55% (54 before), Stormg
 A second round of 238 fresh games on this version (31 Dec): Voltaris 68%, so 62% over 112 games (give or take 9), a little strong.
 Over both rounds (84 to 112 games each, give or take 10): Oakheart 65, Voltaris 62, twelve Leaders between 44 and 54%, Motsognir 32 (before his change).
 
+**Speed** (31 Dec). Measured on the same late board (Oakheart against Magda, round 14, 18 Units, 1440 x 900) with nothing else running:
+
+- **Drawing**: a redraw takes 21 ms (was 28), a bot turn of 14 moves draws the board 15 times (was 44) and freezes for 0.4 s in all (was 1.6 to 2.1).
+- **Bot**: the same moves for about 29% less work. Live it thinks for a set time, so it now looks at about a fifth more positions and may play slightly better.
+- **Pictures**: the title screen fetches 1.0 MB of pictures (was 2.1). What only a match shows comes when a match is chosen.
+- **Pause after a bot move**: 0.4 s (was 0.65), longer while a Unit is still walking. `delayMs` in `game.js` is the number to change.
+  With all of this the 14-move turn takes 10.6 s (was 14.0).
+- **Scripts**: 890 KB to download (was 1,091). The server leaves out comments and indentation; the files here stay readable.
+
+**Fixed**: a replay kept the turns a bot only tried out while it thought (about 290 steps after one bot turn). It now keeps the turns that were played.
+
 ## v0.213.1
 
 A fix for files that could stay out of date (30 Dec).
