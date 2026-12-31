@@ -110,7 +110,7 @@
   let spawning = null;
   function stormgate(h, owner) {
     if (!spawning || spawning.owner !== owner || spawning.card?.type !== "Unit") return false;
-    return !!stormLeader(owner) && !!windAt(h, owner);
+    return !!windAt(h, owner) && !!stormLeader(owner);
   }
   // ---- Oakheart: Rootcall (v0.152.3; reach 1 → 2 in v0.195) ---------------------------------
   const ROOT_REACH = 2;
@@ -124,7 +124,9 @@
   }
   function rootcall(h, owner) {
     if (!spawning || spawning.owner !== owner || spawning.card?.type !== "Unit") return false;
-    const lead = state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Rootcall"));
+    const find = () => state.units.find((u) => u.alive && u.owner === owner && u.type === "Leader" && hasKeyword(u, "Rootcall")) || null;
+    if (spawning.still && spawning.root === undefined) spawning.root = find();
+    const lead = spawning.still ? spawning.root : find();
     return !!lead && distance(lead.pos, h) <= ROOT_REACH && terrainAt(h) === Terrain.FOREST;
   }
 
@@ -136,7 +138,7 @@
     const previousLegal = legalSpawns;
     legalSpawns = function (cardId, owner) {
       const outer = spawning;
-      spawning = { card: CARD_DB[cardId], owner };
+      spawning = { card: CARD_DB[cardId], owner, still: true }; // still: nothing changes while the tiles are gone through, so he is looked up once
       try { return previousLegal.apply(this, arguments); } finally { spawning = outer; }
     };
     const previousPlay = playUnitCardAt;

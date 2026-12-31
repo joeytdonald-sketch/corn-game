@@ -127,9 +127,10 @@
     return s;
   }
   const SHARED = ["matchSetup", "playtestClarity", "matchLiveV015812"];
+  const FLAT = ["terrain", "floodBaseTerrain"]; // a word for each tile, nothing deeper to copy
   function fork(node) {
     const out = { ...node };
-    for (const k in out) { const v = out[k]; if (v !== null && typeof v === "object" && !SHARED.includes(k)) out[k] = copy(v); }
+    for (const k in out) { const v = out[k]; if (v !== null && typeof v === "object" && !SHARED.includes(k)) out[k] = FLAT.includes(k) ? { ...v } : copy(v); }
     return out;
   }
   function rootCopy() {
@@ -203,7 +204,7 @@
 
   let B = null; // cells, neighbours and distances of this board
   let costCache = new Map();
-  const K = (h) => h.q + "," + h.r;
+  const K = (h) => key(h.q, h.r);
   // Read once when the bot starts to think (fresh), not for every position it looks at.
   function board(fresh) {
     if (B && !fresh) return B;
@@ -291,8 +292,8 @@
   const idle = (u) => !!u.statuses?.Stun || sleepOf(u) > 0;
 
   const plateOn = (u) => Number(u.keywords?.Plate) || 0;
-  function worth(u) {
-    let v = attackOf(u) * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
+  function worth(u, atk = attackOf(u)) {
+    let v = atk * 2.2 + (u.health || 0) * 1.4 + (u.move || 0) * 0.6 + Math.max(0, (u.range || 1) - 1) * 1.2 + 1.5;
     for (const k in u.keywords || {}) if (u.keywords[k]) v += 0.6;
     for (const s in u.statuses || {}) if (s !== "Slumber" && s !== "Dragged") v += BAD_STATUS.test(s) ? -1.8 : 0.8;
     // v0.196: a wall or an Armoury, which can't move or strike, is worth less than a body that can. (Counting the Attack a
@@ -315,7 +316,7 @@
     if (u.statuses?.Melted) return 0; // v0.212
     let g = 0;
     try { g = armourReduction(u) || 0; } catch {}
-    try { if (hasKeyword(u, "Shield")) g += keywordValue(u, "Shield", 1); } catch {}
+    try { g += Math.max(0, keywordValue(u, "Shield", 0)); } catch {}
     const king = u.keywords?.MoltenShield && window.CornMoltenKing; // v0.205: Karzul is covered on the sides that burn
     if (king) g += king.blocks() * king.fires(u.pos) / 6;
     return g;
@@ -421,7 +422,7 @@
       const isMine = u.owner === me, isEnemy = isFoe(u.owner, me);
       if (!isMine && !isEnemy) continue;
       const row = { u, i: cellOf(u.pos), atk: attackOf(u), blade: bladed(u), guard: guardOf(u), plate: plateOn(u), hp: Math.max(1, u.health || 1), leader: u.type === "Leader", stun: idle(u), range: Math.max(1, u.range || 1), strikes: bitesOf(u, 9), hits: null };
-      row.worth = worth(u);
+      row.worth = worth(u, row.atk);
       if (u.wornV197) { // a worn Leader fights like a Unit and takes half: what it can stand, and what its wearer is worth
         row.hp = Math.max(1, (u.health || 1) * 2);
         row.worn = Math.max(1, row.worth * Math.min(1, 0.4 + u.wornV197.hp / 10));

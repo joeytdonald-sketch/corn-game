@@ -92,7 +92,10 @@ const manaLabel = document.getElementById("manaLabel");
 const winnerBannerEl = document.getElementById("winnerBanner");
 const deckSummaryEl = document.getElementById("deckSummary");
 
-function key(q, r) { return `${q},${r}`; }
+// "q,r", the name of a tile in state.terrain and the like. Asked for millions of times while a bot thinks, so the names
+// of all tiles a board can have are made once.
+const HEX_KEYS = Object.keys(Object.fromEntries(Array.from({ length: 4096 }, (_, i) => [`${(i >> 6) - 32},${(i & 63) - 32}`, 0])));
+function key(q, r) { return Number.isInteger(q) && Number.isInteger(r) && q >= -32 && q < 32 && r >= -32 && r < 32 ? HEX_KEYS[(q + 32) * 64 + r + 32] : `${q},${r}`; }
 function add(a, b) { return { q: a.q + b.q, r: a.r + b.r }; }
 function sameHex(a, b) { return a && b && a.q === b.q && a.r === b.r; }
 function distance(a, b) {
@@ -202,9 +205,18 @@ function auraGrantDetails(unit, name) {
   }
   return grants;
 }
+// The best of what auraGrantDetails lists, without making the list: asked for every Unit in every position a bot looks at.
 function auraGrantedValue(unit, name) {
-  const grants = auraGrantDetails(unit, name);
-  return grants.reduce((best, g) => Math.max(best, g.value || 0), 0);
+  if (name !== "Shield" && name !== "AttackAura") return 0;
+  if (!unit || !unit.alive || unit.type !== "Unit" || isSilenced(unit)) return 0;
+  const from = name === "Shield" ? "AuraShield" : "AuraAttack";
+  let best = 0;
+  for (const ally of state.units) {
+    const range = ally.keywords && ally.keywords[from];
+    if (!range || !ally.alive || ally.owner !== unit.owner || ally.id === unit.id || isSilenced(ally) || distance(ally.pos, unit.pos) > range) continue;
+    best = Math.max(best, name === "Shield" ? 1 : ally.keywords.AuraAttackValue || 1);
+  }
+  return best;
 }
 function keywordValue(unit, name, fallback = 1) {
   if (!unit || isSilenced(unit)) return 0;
@@ -417,8 +429,11 @@ function legalMoves(unit) {
 function legalSpawns(cardId, owner) {
   const card = CARD_DB[cardId];
   if (!card || card.type !== "Unit") return [];
+  // Asked for every card in hand and in every line a bot tries, so the taken tiles are looked up once.
+  const taken = new Set();
+  for (const u of state.units) if (u.alive) taken.add(key(u.pos.q, u.pos.r));
   return allCells().filter(h => {
-    if (unitAt(h)) return false;
+    if (taken.has(key(h.q, h.r))) return false;
     if (terrainAt(h) === Terrain.MOUNTAIN) return false;
     return !!spawnSourceFor(h, owner);
   });

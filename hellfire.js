@@ -72,7 +72,7 @@
     if (forced && forced.pos.q === h.q && forced.pos.r === h.r) return forced.source;
     if (!ctx || ctx.owner !== owner) return null;
     if (cardKw(ctx.card, "Hellgate") && hellgateOpen(h)) return "Hellgate";
-    if (leaderHas(owner, "MoltenCrown") && aflame(h) && !window.CornMoltenKing?.hot(h) && burningTiles().length >= crownToll(ctx.card.cost)) return "Molten Crown";
+    if (aflame(h) && leaderHas(owner, "MoltenCrown") && !window.CornMoltenKing?.hot(h) && burningTiles().length >= crownToll(ctx.card.cost)) return "Molten Crown";
     return null;
   };
 

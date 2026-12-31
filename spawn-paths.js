@@ -63,7 +63,8 @@
     if (t === Terrain.FLOOD && leaderWith(owner, "Tidegate")) return "Tidegate";
     const aeris = kw.Flying && leaderWith(owner, "Skydrop");
     if (aeris && distance(aeris.pos, h) === 1) return "Skydrop";
-    const darius = leaderWith(owner, "Muster");
+    if (ctx?.still && ctx.muster === undefined) ctx.muster = leaderWith(owner, "Muster") || null;
+    const darius = ctx?.still ? ctx.muster : leaderWith(owner, "Muster");
     if (darius && canMuster(darius) && distance(darius.pos, h) === 1) return "Muster";
     return null;
   }
@@ -94,7 +95,7 @@
   const previousLegal = legalSpawns;
   legalSpawns = function (cardId, owner) {
     const outer = ctx;
-    ctx = { card: CARD_DB[cardId], owner };
+    ctx = { card: CARD_DB[cardId], owner, still: true }; // still: nothing changes while the tiles are gone through, so Leaders are looked up once
     try { return previousLegal.apply(this, arguments); } finally { ctx = outer; }
   };
   const previousPlay = playUnitCardAt;

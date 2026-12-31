@@ -533,7 +533,7 @@
   //   Elphin: Units in or next to Forest (Forestwalk, Rootcall, Cloak).
   function terrainScore(s, me, mine, foes) {
     const t = s.terrain || {};
-    const at = (q, r) => t[q + "," + r] || "Plains";
+    const at = (q, r) => t[key(q, r)] || "Plains";
     const wet = (q, r) => { const x = at(q, r); return x === "Water" || x === "Flood"; };
     const faction = s.players?.[me]?.faction;
     const around = (u, radius, test) => {
@@ -570,7 +570,7 @@
     }
     const flames = s.flames || {};
     if (Object.keys(flames).length) {
-      const fireOf = (q, r) => flames[q + "," + r];
+      const fireOf = (q, r) => flames[key(q, r)];
       for (const u of foes) {
         const f = fireOf(u.pos.q, u.pos.r);
         if (f && f.by === me) score += 2.4;
