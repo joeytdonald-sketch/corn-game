@@ -293,6 +293,7 @@
   // preview can show them too. Found from summon effects, Broodborn-style
   // keywords, and other cards' names in the rules text.
   const TOKEN_KEYWORDS = { Broodborn: "daemon_cinder_imp", Broodmother: "daemon_cinder_imp" };
+  const namedIn = new Map();
   function linkedCards(card) {
     const db = window.CARD_DB || {};
     const ids = new Set();
@@ -301,10 +302,13 @@
     for (const [kw, id] of Object.entries(TOKEN_KEYWORDS)) if (card.keywords?.[kw] && db[id]) ids.add(id);
     const text = String(card.text || "");
     if (text) {
-      for (const other of Object.values(db)) {
-        if (!other?.name || other.id === card.id || other.type !== "Unit" || other.name.length < 5) continue;
-        if (text.includes(other.name)) ids.add(other.id);
+      // v0.214.0 (speed): this went through every card on every redraw; the names found in a text are remembered.
+      const asked = `${Object.keys(db).length}|${text}`;
+      if (!namedIn.has(asked)) {
+        if (namedIn.size > 300) namedIn.clear();
+        namedIn.set(asked, Object.values(db).filter((other) => other?.name && other.type === "Unit" && other.name.length >= 5 && text.includes(other.name)).map((other) => other.id));
       }
+      for (const id of namedIn.get(asked)) if (id !== card.id) ids.add(id);
     }
     ids.delete(card.id);
     return [...ids].map((id) => db[id]).filter(Boolean);

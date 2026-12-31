@@ -56,16 +56,20 @@
     const board = document.getElementById("boardSvg");
     const cover = window.CornForestCover?.inForestCover;
     if (!board || !cover || !state?.units) return;
+    // v0.214.0 (speed): all the pieces are measured before the first leaf is drawn. Measuring one after drawing on
+    // another made the browser lay the whole board out again for every hidden Unit (a quarter of each redraw).
+    const wanted = [];
     for (const token of board.querySelectorAll("g.unit-token[data-v067-unit-id]")) {
       const unit = state.units.find((u) => u.id === token.dataset.v067UnitId);
       const hidden = !!unit && cover(unit);
-      let leaf = token.querySelector(":scope > .fc-leaf");
+      const leaf = token.querySelector(":scope > .fc-leaf");
       if (!hidden) { if (leaf) leaf.remove(); continue; }
-      if (leaf) continue;
-      let box;
-      try { box = token.getBBox(); } catch (error) { continue; }
+      if (!leaf) wanted.push({ token, unit });
+    }
+    for (const w of wanted) try { w.box = w.token.getBBox(); } catch (error) { /* not on the page */ }
+    for (const { token, unit, box } of wanted) {
       if (!box || !box.width) continue;
-      leaf = document.createElementNS(SVG_NS, "g");
+      const leaf = document.createElementNS(SVG_NS, "g");
       // v0.199.1: a Burrowed Unit gets a sand mark, not the Forest's leaf.
       const words = window.CornForestCover.coverText(unit);
       leaf.setAttribute("class", `fc-leaf${words.sand ? " sand" : ""}`);

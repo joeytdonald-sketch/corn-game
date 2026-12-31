@@ -293,7 +293,7 @@
   }
   // Cards start themselves when they reach the page.
   const scan = (root) => root.querySelectorAll?.(".lc-card[data-lc-live]").forEach((el) => requestAnimationFrame(() => mount(el)));
-  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches?.(".lc-card[data-lc-live]")) requestAnimationFrame(() => mount(n)); else scan(n); } })
+  new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && !n.ownerSVGElement) { if (n.matches?.(".lc-card[data-lc-live]")) requestAnimationFrame(() => mount(n)); else scan(n); } })
     .observe(document.documentElement, { childList: true, subtree: true });
 
   const css = document.createElement("style");

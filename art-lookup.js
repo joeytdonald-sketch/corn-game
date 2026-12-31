@@ -127,9 +127,9 @@
     // Anything built from an old string: fix <img> tags as they appear.
     const fixImg = (img) => { const raw = img.getAttribute("src"); const next = bust(raw); if (next !== raw) img.setAttribute("src", next); };
     const scan = (node) => {
-      if (node.nodeType !== 1) return;
+      if (node.nodeType !== 1 || node.ownerSVGElement) return; // v0.214.0 (speed): nothing drawn on the board is an <img>
       if (node.tagName === "IMG") fixImg(node);
-      else node.querySelectorAll?.('img[src*="assets/thumbnails/"]').forEach(fixImg);
+      else if (node.firstElementChild) node.querySelectorAll?.('img[src*="assets/thumbnails/"]').forEach(fixImg);
     };
     new MutationObserver((records) => {
       for (const r of records) {

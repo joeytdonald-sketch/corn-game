@@ -131,11 +131,15 @@
     return feed.scrollHeight - feed.scrollTop - feed.clientHeight < 24;
   }
 
+  let built = null; // the lines last put together, and what came out
   function draw() {
     const feed = document.getElementById("actionFeed");
     if (!feed || typeof state === "undefined" || !Array.isArray(state?.log)) return;
     const log = state.log.slice(-MAX_LINES);
-    const html = log.length
+    // v0.214.0 (speed): up to 500 lines were put together again on every redraw, mostly the very same ones.
+    const { count } = names();
+    const same = !!built && built.count === count && built.log.length === log.length && built.log.every((line, i) => line === log[i]);
+    const html = same ? built.html : log.length
       ? log.map((line) => {
           const item = shorten(line);
           const full = String(line);
@@ -143,6 +147,7 @@
           return `<div class="feed-line ${esc(item.kind)}"${title}>${linkNames(esc(item.text))}</div>`;
         }).join("") + `<button type="button" id="afJump">Jump to latest ↓</button>`
       : '<div class="feed-line muted">Match actions will appear here.</div>';
+    built = { count, log, html };
     drawing = true;
     // Older code may have rewritten the feed since: then our button is gone.
     // v0.186.13 (speed): only touch the feed when a line changed. Setting the scroll each redraw read

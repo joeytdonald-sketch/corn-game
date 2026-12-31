@@ -132,11 +132,16 @@
   // grants one ("Armour (1)", "+1 Armour", "gains Shield"): rules that merely mention a
   // keyword (Spell Ward names Poison, Cloak names Silence) don't put it on the card.
   const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const answers = new Map();
   function referencedKeywords(card, have) {
     const db = window.KEYWORD_DB || {};
     const owned = new Set(Object.keys(have || {}).filter((k) => have[k]));
     const own = String(card?.text || "");
     const rules = [...owned].map((k) => db[k]?.text || "").join(" \n ");
+    // v0.214.0 (speed): the side panel asks on every redraw, and the answer depends on nothing else.
+    const asked = `${Object.keys(db).length}|${[...owned].join()}|${own}|${rules}`, known = answers.get(asked);
+    if (known) return known.slice();
+    if (answers.size > 300) answers.clear();
     const found = [];
     for (const key of Object.keys(db)) {
       if (owned.has(key) || SKIP.has(key) || key.length < 3) continue;
@@ -146,6 +151,7 @@
       if (named || granted) found.push(key);
       if (found.length >= 8) break;
     }
+    answers.set(asked, found.slice());
     return found;
   }
   function temporaryChips(unit) {

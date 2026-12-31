@@ -642,11 +642,15 @@
     return artifactNames?.get(name) || null;
   }
 
+  // v0.214.0 (speed): render() draws the board and then calls this once more for what later layers changed, so the pieces were
+  // built twice in every redraw. During a render() the first pass now does only the tiles; a renderBoard() on its own does it all.
+  let rendering = 0;
   function decorate() {
     const svg = byId("boardSvg");
     if (!svg || typeof state === "undefined" || !state?.units) return;
     try {
       decorateTiles(svg);
+      if (rendering) return;
       decorateHiddenPreview(svg);
       svg.querySelectorAll("g.unit-token").forEach(decorateToken);
     } catch (error) {
@@ -654,10 +658,12 @@
     }
   }
 
-  function wrapped(fn) {
+  function wrapped(fn, whole = 0) {
     if (typeof fn !== "function" || fn.__bpWrapped) return fn;
     const next = function () {
-      const result = fn.apply(this, arguments);
+      let result;
+      rendering += whole;
+      try { result = fn.apply(this, arguments); } finally { rendering -= whole; }
       decorate();
       return result;
     };
@@ -681,7 +687,7 @@
   installStyles();
   // Top-level function bindings in classic scripts can be reassigned from here.
   if (typeof renderBoard === "function") renderBoard = wrapped(renderBoard);
-  if (typeof render === "function") render = wrapped(render);
+  if (typeof render === "function") render = wrapped(render, 1);
   bindKeys();
   decorate();
   installPanelStyles();

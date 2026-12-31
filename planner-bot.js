@@ -703,6 +703,15 @@
 
   // ---- the bot's turn step ----------------------------------------------------------
 
+  // v0.214.0 (speed): choosing a Unit and clicking its target each drew the whole screen, and then the move did once more, all
+  // before the browser could show any of it. The clicks now run without drawing (as they do while the bot tries moves out)
+  // and the screen is drawn once, with everything the move changed.
+  function drawOnce(fn) {
+    const draw = render;
+    render = () => {};
+    try { fn(); } finally { render = draw; draw(); }
+  }
+
   let fallbackTurn = null;
   let failures = 0;
   const classicStep = v058RunBotStep;
@@ -738,8 +747,7 @@
       }
       const label = describe(choice.steps);
       const before = JSON.stringify(state);
-      for (const step of choice.steps) runStep(step);
-      render();
+      drawOnce(() => { for (const step of choice.steps) runStep(step); });
       if (JSON.stringify(state) === before) {
         failures += 1;
         if (failures >= 3) { failures = 0; fallbackTurn = turn; api.stats.fallbacks += 1; handOff = true; }

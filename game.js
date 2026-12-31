@@ -5231,9 +5231,14 @@ function v052BoardViewBox(mode = v052BoardZoomMode) {
   return "130 78 780 985";
 }
 
+// v0.214.0 (speed): the board's frame was written several times in every redraw, and each time the browser measured the whole
+// board again, even when the frame was the same.
+function v214SetViewBox(box) {
+  if (svg && svg.getAttribute("viewBox") !== box) svg.setAttribute("viewBox", box);
+}
 function v052SetBoardZoom(mode) {
   v052BoardZoomMode = mode;
-  if (svg) svg.setAttribute("viewBox", v052BoardViewBox(mode));
+  v214SetViewBox(v052BoardViewBox(mode));
   document.querySelectorAll("[data-board-zoom]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.boardZoom === mode);
   });
@@ -5533,7 +5538,7 @@ function v053ViewBoxFor(mode = v052BoardZoomMode || "closer", orientation = v053
 if (typeof v052SetBoardZoom === "function") {
   v052SetBoardZoom = function(mode) {
     v052BoardZoomMode = mode;
-    if (svg) svg.setAttribute("viewBox", v053ViewBoxFor(mode, v053BoardOrientation));
+    v214SetViewBox(v053ViewBoxFor(mode, v053BoardOrientation));
     document.querySelectorAll("[data-board-zoom]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.boardZoom === mode);
     });
@@ -5569,7 +5574,7 @@ function v053SetBoardOrientation(orientation) {
   document.querySelectorAll("[data-board-orientation]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.boardOrientation === v053BoardOrientation);
   });
-  if (svg) svg.setAttribute("viewBox", v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation));
+  v214SetViewBox(v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation));
   v053ApplyBoardOrientation();
   setMessage(v053BoardOrientation === "sideways" ? "Board view set to Sideways." : "Board view set to Vertical.");
 }
@@ -5643,7 +5648,7 @@ function v053UpdateOrientationControls() {
   document.querySelectorAll("[data-board-orientation]").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.boardOrientation === v053BoardOrientation);
   });
-  if (svg) svg.setAttribute("viewBox", v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation));
+  v214SetViewBox(v053ViewBoxFor(v052BoardZoomMode || "closer", v053BoardOrientation));
 }
 
 
@@ -8511,11 +8516,11 @@ function v068DecorateHexesForInspector() {
   polys.forEach((poly, idx) => {
     const h = cells[idx];
     if (!h) return;
-    poly.dataset.q = String(h.q);
-    poly.dataset.r = String(h.r);
-    poly.setAttribute("tabindex", "0");
-    const info = v068DescribeTile(h);
-    poly.setAttribute("aria-label", `${info.terrain} tile at ${h.q},${h.r}. ${info.rulesText}`);
+    if (poly.dataset.q !== String(h.q)) poly.dataset.q = String(h.q); // v0.214.0 (speed): written only when they change
+    if (poly.dataset.r !== String(h.r)) poly.dataset.r = String(h.r);
+    if (poly.getAttribute("tabindex") !== "0") poly.setAttribute("tabindex", "0");
+    const info = v068DescribeTile(h), label = `${info.terrain} tile at ${h.q},${h.r}. ${info.rulesText}`;
+    if (poly.getAttribute("aria-label") !== label) poly.setAttribute("aria-label", label);
     if (info.terrain === "Flood") poly.classList.add("flood-overlay-v068");
     if (!info.active) poly.classList.add("future-tile-v068");
     if (poly.dataset.boundV068 !== "1") {
@@ -9418,11 +9423,23 @@ function v072CardImageSrc(cardId, card = null) {
   return v072ThumbSrc(cardId, c) || v072EmbeddedArtSrc(cardId, c);
 }
 
+// v0.214.0 (speed): every redraw wrote the picture links of every card again (here and in v0.104 below). A card whose links
+// are still the ones written here, for the same type and faction, is left alone; new or changed cards are filled in as before.
+const V072_LINKED = new WeakMap();
+const v072Links = (id, card) => [id, card.cardId, card.id, card.type, card.faction, card.vanity, card.vanity?.art, card.vanity?.art?.src, card.vanity?.thumbnail, card.vanity?.thumbnail?.src,
+  card.vanity?.cardRender, card.vanity?.cardRender?.src, card.artOnlySrc, card.thumbnailSrc, card.cardRenderSrc];
+function v072Linked(id, card) {
+  const was = card && typeof card === "object" ? V072_LINKED.get(card) : null;
+  if (!was) return false;
+  const now = v072Links(id, card);
+  for (let i = 0; i < now.length; i++) if (now[i] !== was[i]) return false;
+  return true;
+}
 function v072PatchCardArtRefs() {
   const patch = (db) => {
     if (!db) return;
     Object.entries(db).forEach(([id, card]) => {
-      if (!card || typeof card !== "object") return;
+      if (!card || typeof card !== "object" || v072Linked(id, card)) return;
       card.cardId = id;
       card.id = card.id || id;
       card.vanity = card.vanity || {};
@@ -9432,6 +9449,7 @@ function v072PatchCardArtRefs() {
       card.artOnlySrc = v072EmbeddedArtSrc(id, card);
       card.thumbnailSrc = v072ThumbSrc(id, card);
       card.cardRenderSrc = v072FullCardSrc(id, card);
+      V072_LINKED.set(card, v072Links(id, card));
     });
   };
   patch(window.CARD_DB);
@@ -13111,6 +13129,10 @@ function v097ThreatClassesNoSpell(data) {
   return cls;
 }
 
+// v0.214.0 (speed): five layers asked for these marks in every redraw, each clearing and drawing them all again. Within
+// one redraw only the last of them works now, and with the marks off and none on the board there is nothing to clear.
+let v097InRender = false;
+let v097MarksOn = true;
 function v097ClearThreatDecorations(svgEl = (document.getElementById("boardSvg") || window.svg)) {
   if (!svgEl) return;
   svgEl.querySelectorAll("polygon.hex").forEach(poly => {
@@ -13157,12 +13179,14 @@ function v097DecorateThreatPreviewNoSpell() {
   if (!svgEl || typeof state === "undefined") return { decoratedTiles: 0, marks: 0, enabled: false, reason: "missing boardSvg/state" };
   window.svg = svgEl;
   window.state = state;
+  if (v097InRender) return v097LastThreatDecoration;
 
   const enabled = typeof v069ThreatPreviewEnabled === "undefined" ? true : !!v069ThreatPreviewEnabled;
-  v097ClearThreatDecorations(svgEl);
+  if (enabled || v097MarksOn) v097ClearThreatDecorations(svgEl);
+  v097MarksOn = enabled;
 
   if (!enabled) {
-    document.body.classList.remove("v069-threat-preview-enabled", "v096-threat-preview-enabled", "v097-threat-privacy-enabled");
+    if (/\bv0(69|96|97)-threat/.test(document.body.className)) document.body.classList.remove("v069-threat-preview-enabled", "v096-threat-preview-enabled", "v097-threat-privacy-enabled");
     return { decoratedTiles: 0, marks: 0, enabled: false, reason: "disabled" };
   }
 
@@ -13352,7 +13376,9 @@ renderBoard = function() {
 
 const v097PreviousRender = render;
 render = function() {
-  const result = v097PreviousRender();
+  let result;
+  v097InRender = true;
+  try { result = v097PreviousRender(); } finally { v097InRender = false; }
   v097UpdateThreatPanelNoSpell();
   v097LastThreatDecoration = v097DecorateThreatPreviewNoSpell();
   v097RenderCardOnlyPreview();
@@ -14223,6 +14249,7 @@ function v104ExpectedAssetPaths(id, card = null) {
 function v104NormalizeRuntimeAssetLinks() {
   const normalized = [];
   for (const [id, card] of Object.entries(window.CARD_DB || {})) {
+    if (card.runtimeAssetLinksV104 && v072Linked(id, card)) { normalized.push(id); continue; }
     const paths = v104ExpectedAssetPaths(id, card);
     card.vanity = card.vanity || {};
     card.vanity.cardRender = { mode: "linked", src: paths.cardRender, fit: "contain", template: "standard_card_template_v1" };
@@ -14234,6 +14261,7 @@ function v104NormalizeRuntimeAssetLinks() {
 
   for (const [id, leader] of Object.entries(window.LEADER_DB || {})) {
     if (!["humanum_darius", "nereid_leader", "elphin_faelan"].includes(id)) continue;
+    if (leader.runtimeAssetLinksV104 && v072Linked(id, leader)) { normalized.push(id); continue; }
     const paths = v104ExpectedAssetPaths(id, { ...leader, type: "Leader" });
     leader.type = "Leader";
     leader.vanity = leader.vanity || {};
