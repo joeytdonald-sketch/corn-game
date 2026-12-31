@@ -1,6 +1,7 @@
 // v0.197: two more Dwarf Leaders, both the user's own designs (docs/dwarves_design.md has them word for word), with 15 cards.
 //
-// Magda, Castellan Creator
+// Magda, Stonecaller (Castellan Creator until v0.216: the user wanted her "more geomancer"). Terraform is called Raise, Level is
+// called Sunder and a Watchtower is a Stone Spire on screen; in the code they keep their first names, so saved games still work.
 //   "Allied units on mountain tiles gain +2/+2"   Castellan. Her Units can also climb Mountains, or the bonus would never be used.
 //   "Terraform: transform a tile … Range+3"       A Watchtower: a Mountain anyone can climb, +3 Range for whoever stands on it.
 //   "Level: turn a tile barren. Deal 3 Dmg …"     3 damage to each enemy on the tile or next to it; it also brings a Watchtower down.
@@ -56,26 +57,28 @@
 
   const KEYWORDS = {
     Mountainhold: ["Leader", `Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +${tuning.peak} Attack and +${tuning.peak} Health while they stand on one.`],
-    Terraform: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Terraform turns a tile into a Watchtower. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range.`],
-    Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Watchtower one of your Units holds: Terraform or Level. Level flattens a tile (Mountains, Watchtowers, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
+    Terraform: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise or Sunder. Raise calls a Stone Spire out of the ground. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range.`],
+    Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise or Sunder. Sunder breaks a tile flat (Mountains, Stone Spires, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
     HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
     LivingLegend: ["Leader", `He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With ${tuning.legend} you win the game.`],
     Legend: ["Leader", `Legend Tokens. With ${tuning.legend} of them, Skidbladnir's side wins the game.`],
     DoubleStrike: ["Combat", "Each attack hits twice. The enemy strikes back once, after the second hit."],
     Bequest: ["Dwarves", "Bequest (X): when it dies, your Unit nearest to it gains +X Attack and +X Health."]
   };
-  const LABELS = { Mountainhold: "Mountain Hold", HeroBlessing: "Hero's Blessing", LivingLegend: "Living Legend", Legend: "Legend Tokens", DoubleStrike: "Double Strike" };
+  const LABELS = { Mountainhold: "Mountain Hold", HeroBlessing: "Hero's Blessing", LivingLegend: "Living Legend", Terraform: "Raise", Level: "Sunder", Legend: "Legend Tokens", DoubleStrike: "Double Strike" };
+  // The words in card text that show the rule when hovered, where they differ from the keyword's own name.
+  const WORDS = { Mountainhold: ["Mountain Hold"], Terraform: ["Stone Spire"], Level: ["Sunder"] };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
-    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}) };
+    if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}), ...(WORDS[name] ? { words: WORDS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
   }
 
   // ---- the Leaders -----------------------------------------------------------------------------------------------------------
   const MAGDA = {
-    id: "dwarf_magda", faction: F, archetype: "heights", name: "Magda, Castellan Creator", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
+    id: "dwarf_magda", faction: F, archetype: "heights", name: "Magda, Stonecaller", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
     keywords: { SpellWard: 1, Plate: 1, Mountainhold: 1, Terraform: 1, Level: 1 },
-    text: `Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +${tuning.peak}/+${tuning.peak} while on one. Once a turn (1 AP, within 3 of her or of a Watchtower you hold): Terraform raises a Watchtower, a Mountain anyone can climb that gives +${tuning.towerRange} Range; or Level flattens a tile and deals ${tuning.level} damage to each enemy on it or next to it.`,
-    flavour: "Other queens inherit their castles. She looks at a hill and it sits up straight."
+    text: `Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +${tuning.peak}/+${tuning.peak} while on one. Once a turn (1 AP, within 3 of her or of a Stone Spire you hold): Raise calls up a Stone Spire, a Mountain anyone can climb that gives +${tuning.towerRange} Range; or Sunder breaks a tile flat and deals ${tuning.level} damage to each enemy on it or next to it.`,
+    flavour: "Other queens inherit their mountains. Hers come when they are called."
   };
   const SKID = {
     id: "dwarf_skidbladnir", faction: F, archetype: "saga", name: "Skidbladnir, Hero's Blessing", type: "Leader", attack: 1, health: 15, move: 0, range: 1,
@@ -114,7 +117,7 @@
     if (window.CornLeaderDecks?.decks) window.CornLeaderDecks.decks[L.id] = cards;
   }
   Object.assign((window.CornLeaders?.ARCHETYPES || {})[F] || {}, {
-    heights: { name: "Heights", leader: MAGDA.id, text: "Take the Mountains, build your own, and shoot down from them. Flatten whatever gets close." },
+    heights: { name: "Heights", leader: MAGDA.id, text: "Take the Mountains, call up your own, and shoot down from them. Break the ground under whatever gets close." },
     saga: { name: "Saga", leader: SKID.id, text: "One hero at a time carries your Leader into the fight. Win it, or die well: both make the legend longer." }
   });
 
@@ -186,7 +189,7 @@
     if (state.flames) delete state.flames[k];
     state.terrain[k] = Terrain.MOUNTAIN;
     (state.towersV197 ||= {})[k] = 1;
-    log(`${lead.name} raises a Watchtower at (${h.q},${h.r}).`);
+    log(`${lead.name} raises a Stone Spire at (${h.q},${h.r}).`);
   }
   function flatten(h) {
     const k = at(h), was = terrainAt(h);
@@ -197,17 +200,17 @@
   function level(lead, h) {
     const hit = levelHits(h, lead.owner);
     flatten(h);
-    log(`${lead.name} levels (${h.q},${h.r}).`);
+    log(`${lead.name} sunders (${h.q},${h.r}).`);
     settleGround();
-    for (const u of hit) dealDamage(null, u, tuning.level, "Level damage");
+    for (const u of hit) dealDamage(null, u, tuning.level, "Sunder damage");
   }
   const BUILD_MODE = "castellan_v197", CHOOSE_MODE = "castellan_choice_v197";
   function buildBlocker(unit) {
     if (!unit?.alive || unit.owner !== state.activePlayer || !unit.keywords?.Terraform) return "no";
-    if (isSilenced(unit)) return `${unit.name} is Silenced and cannot build.`;
+    if (isSilenced(unit)) return `${unit.name} is Silenced and cannot call the stone.`;
     if (unit.statuses?.Stun) return `${unit.name} is Stunned.`;
-    if (unit.builtV197 === turnNow()) return "She has already built this turn.";
-    if ((unit.remainingAP || 0) < 1) return "Terraform and Level need 1 AP.";
+    if (unit.builtV197 === turnNow()) return "She has already called the stone this turn.";
+    if ((unit.remainingAP || 0) < 1) return "Raise and Sunder need 1 AP.";
     return "";
   }
   function build(unit, h, what) {
@@ -241,7 +244,7 @@
     mode = BUILD_MODE;
     aimCache = { ...emptyLegalCache(), spellRange: spots, spellTileTargets: spots };
     legalCache = aimCache;
-    setMessage(`${unit.name}: choose a tile, then Terraform (Watchtower) or Level.`);
+    setMessage(`${unit.name}: choose a tile, then Raise (a Stone Spire) or Sunder.`);
     render();
   }
   // The second click: the tile again raises the Watchtower, Magda herself levels it. People get two buttons that do the same.
@@ -253,7 +256,7 @@
     const spots = [...(canTower ? [{ ...h }] : []), ...(canLevel ? [{ ...unit.pos }] : [])];
     aimCache = { ...emptyLegalCache(), spellRange: spots, spellTileTargets: spots };
     legalCache = aimCache;
-    setMessage(`${unit.name}: Terraform or Level this tile?`);
+    setMessage(`${unit.name}: Raise or Sunder this tile?`);
     render();
   }
 
@@ -596,12 +599,12 @@
       if (target) { bless(unit, target); selectUnit(unit.id); } else setMessage("Choose one of your own Units to wear him.");
     } else if (was === BUILD_MODE) {
       if (unit && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) return beginChoice(unit, h);
-      setMessage("Choose a tile within 3 of her, or of a Watchtower you hold.");
+      setMessage("Choose a tile within 3 of her, or of a Stone Spire you hold.");
     } else {
       const tile = chosen;
       chosen = null;
       if (unit && tile && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) build(unit, tile, sameHex(h, unit.pos) && !sameHex(tile, unit.pos) ? "level" : "tower");
-      else setMessage("Nothing built.");
+      else setMessage("The stone stays still.");
     }
     render();
   };
@@ -625,7 +628,7 @@
       const unit = typeof v084SelectedFriendlyUnit === "function" ? v084SelectedFriendlyUnit() : null;
       if (unit?.keywords?.Terraform) {
         const blocker = buildBlocker(unit);
-        return { label: "Terraform / Level", enabled: !blocker, hint: blocker || `${unit.name}: raise a Watchtower or flatten a tile within 3 of her or of a Watchtower you hold (1 AP).`, kind: "expend" };
+        return { label: "Raise / Sunder", enabled: !blocker, hint: blocker || `${unit.name}: raise a Stone Spire or break a tile flat within 3 of her or of a Stone Spire you hold (1 AP).`, kind: "expend" };
       }
       if (unit?.keywords?.HeroBlessing) {
         const blocker = wearBlocker(unit), wearing = wearerOf(unit);
@@ -635,8 +638,8 @@
     };
   }
 
-  // Watchtowers on the flat board: a ring of battlements, so a token can stand inside it, and a line in the tile panel.
-  const TOWER_TEXT = `Watchtower: any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range. It counts as a Mountain. Magda's Level brings it down.`;
+  // Stone Spires on the flat board: a ring of broken rock with ore in the cracks, so a token can stand inside it, and a line in the tile panel.
+  const TOWER_TEXT = `Stone Spire: any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range. It counts as a Mountain. Magda's Sunder brings it down.`;
   function registerTowers() {
     const tl = window.CornTileLanguage;
     if (!tl?.defineEffect) return false;
@@ -648,13 +651,20 @@
       draw(layer, h) {
         const c = axialToPixel(h), R = HEX_SIZE * 0.82, g = make("g", { class: "watchtower", "pointer-events": "none" }, layer);
         make("title", {}, g).textContent = TOWER_TEXT;
-        make("circle", { cx: c.x, cy: c.y, r: R, class: "wt-wall" }, g);
-        make("circle", { cx: c.x, cy: c.y, r: R * 0.76, class: "wt-floor" }, g);
-        for (let i = 0; i < 10; i++) make("rect", { x: c.x - R * 0.13, y: c.y - R * 1.08, width: R * 0.26, height: R * 0.26, class: "wt-merlon", transform: `rotate(${i * 36} ${c.x} ${c.y})` }, g);
-        make("circle", { cx: c.x, cy: c.y, r: R * 0.88, class: "wt-copper" }, g);
+        // Broken rock all round, open in the middle for the piece that stands on it; the same tile always breaks the same way.
+        const chance = (n) => { const v = Math.sin((h.q * 37 + h.r * 71 + n * 13.7) * 12.9898) * 43758.5453; return v - Math.floor(v); };
+        const pt = (a, r) => `${(c.x + Math.cos(a) * r).toFixed(1)},${(c.y + Math.sin(a) * r).toFixed(1)}`, n = 9, turn = chance(1) * 6.283;
+        make("polygon", { points: Array.from({ length: 14 }, (_, i) => pt(turn + i * 0.4488, R * (0.86 + 0.16 * chance(i + 2)))).join(" "), class: "wt-wall" }, g);
+        for (let i = 0; i < n; i++) { // each shard: a lit face and a shaded one, leaning outwards
+          const a = turn + (i + 0.25 * chance(i + 20)) * 6.283 / n, half = 0.27 + 0.12 * chance(i + 30), up = -Math.sin(a) * 0.1, tip = pt(a + 0.2 * (chance(i + 40) - 0.5), R * (1.08 + up + 0.2 * chance(i + 50))), foot = R * 0.7;
+          make("polygon", { points: `${pt(a - half, foot)} ${tip} ${pt(a, foot * 0.96)}`, class: "wt-lit" }, g);
+          make("polygon", { points: `${pt(a, foot * 0.96)} ${tip} ${pt(a + half, foot)}`, class: "wt-shade" }, g);
+        }
+        make("polygon", { points: Array.from({ length: 11 }, (_, i) => pt(turn + i * 0.5712, R * (0.68 + 0.08 * chance(i + 60)))).join(" "), class: "wt-floor" }, g);
+        for (let i = 0; i < 5; i++) { const a = turn + i * 1.2566 + 0.6 * chance(i + 70); make("polyline", { points: `${pt(a, R * 0.92)} ${pt(a + 0.07, R * 0.8)} ${pt(a - 0.02, R * 0.7)}`, class: "wt-ore" }, g); }
       },
       badge: () => ({ cls: "tower", label: `+${tuning.towerRange} Range`, title: TOWER_TEXT }),
-      tile: () => ({ name: "Watchtower", icon: "♜", swatch: "#8a5a3c", block: false, cost: "1 AP, for any piece", rule: `Whoever stands here has +${tuning.towerRange} Range, friend or enemy. It counts as a Mountain. Magda's Level brings it down.` })
+      tile: () => ({ name: "Stone Spire", icon: "▲", swatch: "#77695a", block: false, cost: "1 AP, for any piece", rule: `Whoever stands here has +${tuning.towerRange} Range, friend or enemy. It counts as a Mountain. Magda's Sunder brings it down.` })
     });
     // Where Magda is in play, a Mountain says what it does for her side.
     tl.defineEffect({
@@ -681,7 +691,7 @@
       box = document.createElement("div");
       box.id = "castellanChoiceV197";
       box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Terraform or Level");
+      box.setAttribute("aria-label", "Raise or Sunder");
       document.body.appendChild(box);
     }
     const tile = chosen, canTower = towerSpots(unit).some((t) => sameHex(t, tile)), canLevel = !sameHex(tile, unit.pos), hits = levelHits(tile, unit.owner);
@@ -698,8 +708,8 @@
       return b;
     };
     box.replaceChildren(
-      button("cc-tower", "Terraform", canTower ? `A Watchtower: +${tuning.towerRange} Range for whoever stands on it, friend or enemy.` : "No Watchtower can stand here.", !canTower, () => onHexClick(tile)),
-      button("cc-level", "Level", !canLevel ? "Not under her own feet." : hits.length ? `${tuning.level} damage to ${hits.map((u) => u.name.split(",")[0]).join(", ")}.` : "Flattens the tile. No enemy is close enough to be hurt.", !canLevel, () => onHexClick(unit.pos)),
+      button("cc-tower", "Raise", canTower ? `A Stone Spire: +${tuning.towerRange} Range for whoever stands on it, friend or enemy.` : "No Stone Spire can rise here.", !canTower, () => onHexClick(tile)),
+      button("cc-level", "Sunder", !canLevel ? "Not under her own feet." : hits.length ? `${tuning.level} damage to ${hits.map((u) => u.name.split(",")[0]).join(", ")}.` : "Breaks the tile flat. No enemy is close enough to be hurt.", !canLevel, () => onHexClick(unit.pos)),
       button("cc-back", "Another tile", "", false, () => { mode = "unit"; chosen = null; beginBuild(unit); })
     );
     // Beside the tile it is about: under it, or over it when there is no room.
@@ -766,10 +776,11 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    #boardSvg .wt-wall { fill: #857a6b; stroke: #2d2620; stroke-width: 1.4; }
-    #boardSvg .wt-floor { fill: #5d5247; stroke: #2d2620; stroke-width: 1; }
-    #boardSvg .wt-merlon { fill: #a89c8a; stroke: #2d2620; stroke-width: 1; }
-    #boardSvg .wt-copper { fill: none; stroke: #d8925c; stroke-width: 1.6; stroke-dasharray: 5 4; }
+    #boardSvg .wt-wall { fill: #57504a; stroke: #1f1b17; stroke-width: 1.4; stroke-linejoin: round; }
+    #boardSvg .wt-floor { fill: #453e38; stroke: #1f1b17; stroke-width: 1; stroke-linejoin: round; }
+    #boardSvg .wt-lit { fill: #a89e90; stroke: #1f1b17; stroke-width: .8; stroke-linejoin: round; }
+    #boardSvg .wt-shade { fill: #6a6159; stroke: #1f1b17; stroke-width: .8; stroke-linejoin: round; }
+    #boardSvg .wt-ore { fill: none; stroke: #ffab4a; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
     #tlLayer .tl-badge.tower rect { fill: rgba(58, 36, 24, .92); stroke: #d8925c; stroke-width: 1.3; }
     #tlLayer .tl-badge.tower text { fill: #ffe6d2; }
     #tlPanel .tl-row.tower { background: rgba(216, 146, 92, .14); border: 1px solid rgba(216, 146, 92, .5); }

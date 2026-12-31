@@ -8,7 +8,7 @@
 //   Karzul: fist slam, a crack to the target, magma geysers.
 //   Yusef: sand glyphs circle the target and collapse into a sun-disc flash.
 // v0.208.0, the Dwarves: Motsognir's great square hammer falls and molten iron bursts from the blow;
-// Magda hurls cut stone and a watchtower bursts up under the target; Skidbladnir, who was a ship
+// Magda cracks the ground open to the target and spires of raw rock burst up under it (v0.216); Skidbladnir, who was a ship
 // once, rams it with the golden ghost of that longship.
 // "More impactful as befitting of the Leader": every move charges up, lands with a shockwave
 // burst, and shakes the screen on each hit (not with reduced motion).
@@ -831,9 +831,9 @@
       });
     } },
 
-    // v0.208 the Dwarves. The whole move is in forgeFX, blockFX and shipFX below; the painting goes on top of it once it has loaded.
+    // v0.208 the Dwarves. The whole move is in forgeFX, quakeFX and shipFX below; the painting goes on top of it once it has loaded.
     dwarf_motsognir: { hits: [[430, 1.5]], play: plainly((...a) => forgeFX(...a), "rgba(255,160,60,A)") },
-    dwarf_magda: { hits: [[330, .45], [430, .55], [640, 1.4]], play: plainly((...a) => blockFX(...a), "rgba(255,190,110,A)") },
+    dwarf_magda: { hits: [[330, .45], [430, .55], [640, 1.4]], play: plainly((...a) => quakeFX(...a), "rgba(255,190,110,A)") },
     dwarf_skidbladnir: { hits: [[520, 1.5]], play: plainly((...a) => shipFX(...a), "rgba(255,215,110,A)") }
   };
   // A move without its painting: the same effects, with the usual charge-up, shockwave and flash.
@@ -886,11 +886,11 @@
     dune_sehkara: { kind: "travel", size: 1.8, col: "rgba(240,190,90,A)", gain: 2.4 },
     dune_yusef: { kind: "burst", size: 1.6, col: "rgba(255,220,130,A)", spin: .3, extra: sandFX },
     dwarf_motsognir: { kind: "burst", size: 1.7, col: "rgba(255,160,60,A)", at: 500, extra: forgeFX },
-    dwarf_magda: { kind: "rise", size: 1.0, col: "rgba(255,190,110,A)", solid: true, at: 640, extra: blockFX },
+    dwarf_magda: { kind: "rise", size: 1.0, col: "rgba(255,190,110,A)", solid: true, at: 640, extra: quakeFX },
     dwarf_skidbladnir: { kind: "travel", size: 1.8, col: "rgba(255,215,110,A)", extra: shipFX },
     // cut-out paintings of the things they strike with, cropped to the object, pointing right: the moves swing, throw and grow them
     dwarf_motsognir_hammer: { solid: true }, humanum_darius_sword: { solid: true }, daemon_karzul_fist: { solid: true },
-    elphin_nyxa_arrow: { solid: true }, elphin_oakheart_root: { solid: true }
+    elphin_nyxa_arrow: { solid: true }, elphin_oakheart_root: { solid: true }, dwarf_magda_shard: { solid: true }
   };
   // v0.208 Motsognir: a great square hammer falls on the target. Molten iron splashes up, and plates of
   // hot iron are thrown out of the blow, cooling from white to black as they drop.
@@ -934,36 +934,82 @@
       g.globalCompositeOperation = "source-over";
     };
   }
-  // v0.208 Magda: cut stone blocks lift off the ground by her, hurtle over and slam in on the first two hits;
-  // then the ground breaks open and a watchtower bursts up under the target, throwing rubble.
-  function blockFX(S, T, U, dir, H, hits) {
-    const STONE = [["#b9b4aa", "#7d786f", "#55514b"], ["#a39d92", "#6d685f", "#46423d"], ["#c9c2b4", "#8c867a", "#5d5850"]], gy = T.y + U * .5;
-    const box = (g, z, c) => { // one cut block, lit from above
-      g.fillStyle = c[1]; g.fillRect(-z / 2, -z * .36, z, z * .72); g.fillStyle = c[0]; g.beginPath(); g.moveTo(-z / 2, -z * .36); g.lineTo(-z * .34, -z * .56); g.lineTo(z * .66, -z * .56); g.lineTo(z / 2, -z * .36); g.closePath(); g.fill();
-      g.fillStyle = c[2]; g.beginPath(); g.moveTo(z / 2, -z * .36); g.lineTo(z * .66, -z * .56); g.lineTo(z * .66, z * .16); g.lineTo(z / 2, z * .36); g.closePath(); g.fill();
-      g.strokeStyle = "rgba(20,16,12,.7)"; g.lineWidth = 2; g.strokeRect(-z / 2, -z * .36, z, z * .72);
+  // v0.216 Magda, Stonecaller: the ground answers her. A crack full of glowing ore tears along the ground from her feet to the
+  // target, with shards of raw rock stabbing up behind its head; two spires burst up beside the target, then the great one
+  // under it (the painting, or drawn spires until it has loaded). Nothing here is cut or built: every edge is broken.
+  function quakeFX(S, T, U, dir, H, hits) {
+    const ROCK = [["#7d766d", "#46413c", "#221f1c"], ["#6c6863", "#3b3835", "#1d1b19"], ["#8a7f70", "#514a41", "#29241f"]];
+    const gy0 = S.y + U * .55, gy1 = T.y + U * .5, x0 = S.x + dir * U * .12, x1 = T.x, t0 = 60, t1 = hits[0][0];
+    const at = (f) => ({ x: lerp(x0, x1, f), y: lerp(gy0, gy1, f) });
+    // the crack: a broken line, with short branches
+    const N = 22, line = Array.from({ length: N + 1 }, (_, i) => { const p = at(i / N), k = i === 0 || i === N ? .25 : 1; return { x: p.x, y: p.y + rnd(-.045, .045) * U * k }; });
+    const twigs = Array.from({ length: 13 }, () => { const n = 2 + Math.floor(rnd(0, N - 3)), a = rnd(-.7, .7) + (Math.random() < .5 ? 0 : Math.PI), l = U * rnd(.06, .17), p = line[n], m = { x: p.x + Math.cos(a) * l * .5, y: p.y + Math.sin(a) * l * .22 + rnd(-5, 5) }; return { f: n / N, pts: [p, m, { x: p.x + Math.cos(a) * l, y: p.y + Math.sin(a) * l * .5 }] }; });
+    // one shard of rock: a broken blade with a lit face, a dark face and a vein of ore. h grows out of the ground (y = 0).
+    const shard = (o) => ({ lean: 0, w: U * .08, h: U * .3, c: ROCK[Math.floor(rnd(0, 3))], j: [rnd(.55, .75), rnd(.3, .5), rnd(-.12, .12), rnd(.35, .6)], ...o });
+    const drawShard = (g, q, up, warm) => {
+      if (up <= 0) return;
+      const im = artOf(q.big ? "dwarf_magda" : "dwarf_magda_shard") || artOf("dwarf_magda");
+      if (im) { // the painted rock, in its own size, turned either way
+        const ih = q.h * 1.3, iw = ih * im.width / im.height;
+        g.save(); g.translate(q.x, q.y); g.beginPath(); g.rect(-U, -U * 2, U * 2, U * 2 + ih * .05); g.clip(); g.rotate(q.lean * .55); g.scale(q.j[2] < 0 ? -1 : 1, 1);
+        g.drawImage(im, -iw / 2, -ih * .95 + ih * (1 - up), iw, ih);
+        if (warm > .3) { g.globalCompositeOperation = "lighter"; g.globalAlpha = (warm - .3) * .45; g.drawImage(im, -iw / 2, -ih * .95 + ih * (1 - up), iw, ih); }
+        g.restore(); return;
+      }
+      const h = q.h, w = q.w, tip = [q.j[2] * w, -h], L = [[-w / 2, 0], [-w * .46, -h * q.j[1]], [-w * .3, -h * q.j[0]]], R = [[w * .26, -h * (q.j[0] + .1)], [w * .44, -h * q.j[3]], [w / 2, 0]], mid = [[w * .06, -h * .62], [-w * .04, -h * .3], [w * .08, 0]];
+      const path = (pts) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); };
+      g.save(); g.translate(q.x, q.y); g.beginPath(); g.rect(-U, -U * 2, U * 2, U * 2 + 3); g.clip(); // the ground hides what has not risen yet
+      g.rotate(q.lean); g.translate(0, h * (1 - up));
+      path([...L, tip, ...R]); g.fillStyle = q.c[1]; g.fill();
+      path([...L, tip, ...mid]); g.fillStyle = q.c[0]; g.fill();
+      path([tip, R[0], R[1], [w * .2, -h * .34], mid[0]]); g.fillStyle = q.c[2]; g.fill();
+      path([...L, tip, ...R]); g.strokeStyle = "rgba(16,12,9,.8)"; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+      g.globalCompositeOperation = "lighter"; g.strokeStyle = `rgba(255,170,70,${.35 + .65 * warm})`; g.lineWidth = Math.max(1.5, w * .045); glow(g, "#ff9a30", 14 * warm);
+      g.beginPath(); g.moveTo(mid[2][0], 0); g.lineTo(mid[1][0], mid[1][1]); g.lineTo(mid[0][0] + w * .1, -h * .55); g.lineTo(mid[0][0], -h * .78); g.stroke();
+      g.restore();
     };
-    const thrown = Array.from({ length: 14 }, (_, i) => { const land = hits[i % 2][0] + rnd(-45, 45); return { land, go: land - rnd(200, 250), x0: S.x + dir * U * rnd(.05, .35), y0: S.y + U * rnd(-.1, .45), x1: T.x + rnd(-.28, .28) * U, y1: T.y + rnd(-.3, .3) * U, z: U * rnd(.08, .16), a: rnd(0, TAU), sp: rnd(-7, 7), c: STONE[i % 3] }; });
-    const rubble = Array.from({ length: 46 }, (_, i) => { const at = i < 16 ? hits[i % 2][0] : H + rnd(-20, 60), big = i >= 16; return { at, x: T.x + rnd(-.25, .25) * U, y: big ? gy - U * .05 : T.y + rnd(-.2, .2) * U, vx: rnd(-520, 520), vy: big ? rnd(-1150, -500) : rnd(-520, -120), z: U * (big ? rnd(.03, .09) : rnd(.02, .05)), a: rnd(0, TAU), sp: rnd(-10, 10), c: STONE[i % 3] }; });
-    const dust = Array.from({ length: 26 }, () => ({ a: rnd(-Math.PI, 0), d: rnd(.2, .8), r: rnd(.16, .34), at: H + rnd(-30, 160) }));
-    const grit = burstOf(150, { x: T.x, y: gy, jitter: U * .25, at: H, stagger: 80, angle: -Math.PI / 2, spread: 1, speed: [300, 1000], life: [500, 1000], size: [1.5, 4], col: ["#d8d0c0", "#a39d92", "#ffcf80", "#8c867a"] });
+    const trail = Array.from({ length: 11 }, (_, i) => { const f = .1 + i * .075 + rnd(-.015, .015), p = at(f); return shard({ f, x: p.x + rnd(-6, 6), y: p.y + rnd(-.02, .05) * U, lean: dir * rnd(.15, .5), w: U * rnd(.05, .085), h: U * rnd(.12, .22) * (.75 + f * .5) }); });
+    const flank = [[-.36, -.34, hits[0][0]], [.36, .32, hits[1][0]], [-.2, -.16, hits[1][0] + 40], [.2, .14, hits[1][0] + 70]].map(([dx, lean, ms], i) => shard({ at: ms, big: i % 2 === 1, x: x1 + dx * U, y: gy1 + U * (i < 2 ? .03 : -.02), lean, w: U * (i < 2 ? .17 : .12), h: U * (i < 2 ? .62 : .46) }));
+    const great = [[0, 0, .3, 1.15], [-.13, -.12, .2, .82], [.14, .13, .2, .88]].map(([dx, lean, w, h], i) => shard({ at: H - 50 + i * 20, x: x1 + dx * U, y: gy1 + U * .05, lean, w: U * w, h: U * h }));
+    const rubble = Array.from({ length: 52 }, (_, i) => { const big = i >= 20, ms = big ? H + rnd(-20, 60) : hits[i % 2][0] + rnd(-10, 40); return { at: ms, x: x1 + (big ? rnd(-.25, .25) : (i % 2 ? .36 : -.36)) * U, y: gy1 - U * .05, vx: rnd(-520, 520) * (big ? 1 : .6), vy: big ? rnd(-1200, -480) : rnd(-650, -220), z: U * rnd(.018, big ? .075 : .045), a: rnd(0, TAU), sp: rnd(-9, 9), c: ROCK[i % 3], e: [rnd(.7, 1), rnd(.7, 1), rnd(.7, 1), rnd(.7, 1), rnd(.7, 1)] }; });
+    const chips = Array.from({ length: 90 }, () => { const f = rnd(0, 1), p = at(f); return { born: lerp(t0, t1, f), life: rnd(320, 640), x: p.x, y: p.y, vx: rnd(-130, 130), vy: rnd(-460, -140), r: rnd(1.5, 4.5), col: ["#8c8379", "#5d554c", "#b0a594", "#ffb050"][Math.floor(rnd(0, 4))] }; });
+    const dust = Array.from({ length: 34 }, (_, i) => { const run = i < 12, f = rnd(.05, .95), p = run ? at(f) : { x: x1, y: gy1 }; return { at: run ? lerp(t0, t1, f) : H + rnd(-30, 170), x: p.x, y: p.y, a: rnd(-Math.PI, 0), d: run ? rnd(.05, .16) : rnd(.2, .85), r: run ? rnd(.07, .14) : rnd(.16, .34) }; });
+    const ore = burstOf(110, { x: x1, y: gy1, jitter: U * .22, at: H, stagger: 90, angle: -Math.PI / 2, spread: .9, speed: [260, 980], life: [450, 1000], size: [1.4, 3.6], col: ["#ffe2a0", "#ffb040", "#ff8a2a", "#d8d0c0"] });
+    const rise = (t, ms, len = 110) => { const p = seg(t, ms - 40, ms + len); return p <= 0 ? 0 : p < 1 ? easeOut(p) * 1.05 : 1.05 - .05 * seg(t, ms + len, ms + len + 70); };
     return (g, t, over) => {
+      const sink = seg(t, H + 650, H + 1250), left = 1 - sink; if (left <= 0) return;
+      const head = seg(t, t0, t1), warm = Math.max(.25, 1 - seg(t, H + 60, H + 800));
       if (!over) {
-        for (const q of thrown) {
-          const up = seg(t, 0, q.go), f = seg(t, q.go, q.land); if (up <= 0 || f >= 1) continue;
-          const e = easeIn(f) * .6 + f * .4, x = lerp(q.x0, q.x1, e), y = lerp(q.y0 - U * .22 * easeOut(up), q.y1, e) - Math.sin(e * Math.PI) * U * .14;
-          g.save(); g.translate(x, y); g.rotate(q.a * .1 + q.sp * f * .5); g.globalAlpha = Math.min(1, up * 3); box(g, q.z, q.c); g.restore();
+        // her blow on the ground: a low ring of dust and light under her
+        const slam = seg(t, 0, 320); if (slam > 0 && slam < 1) { g.save(); g.translate(S.x, gy0); g.scale(1, .28); g.globalCompositeOperation = "lighter"; radial(g, 0, 0, U * .75 * easeOut(slam), [[0, "rgba(255,180,90,0)"], [.7, `rgba(255,180,90,${.3 * (1 - slam)})`], [.92, `rgba(255,220,160,${.7 * (1 - slam)})`], [1, "rgba(255,180,90,0)"]]); g.restore(); }
+        // the crack, dark at its lips with light far down in it
+        const upto = head * N, pts = line.slice(0, Math.floor(upto) + 1);
+        if (pts.length && upto < N) { const a = line[Math.floor(upto)], b = line[Math.min(N, Math.floor(upto) + 1)], f = upto % 1; pts.push({ x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f) }); }
+        if (pts.length > 1) {
+          g.lineJoin = "miter"; g.lineCap = "round"; g.globalAlpha = left;
+          const strokes = (w, col) => { g.strokeStyle = col; g.lineWidth = w; poly(g, pts); g.stroke(); g.lineWidth = w * .55; for (const b of twigs) if (head > b.f) { poly(g, b.pts); g.stroke(); } };
+          strokes(U * .05, "rgba(18,13,10,.92)");
+          g.globalCompositeOperation = "lighter"; glow(g, "#ff8a2a", 22 * warm); strokes(U * .02, `rgba(255,150,50,${.9 * warm})`); g.shadowBlur = 0; strokes(U * .007, `rgba(255,240,200,${warm})`);
+          if (head < 1) { const p = pts[pts.length - 1]; radial(g, p.x, p.y, U * .2, [[0, "rgba(255,240,200,.95)"], [.4, "rgba(255,160,60,.5)"], [1, "rgba(255,120,30,0)"]]); }
+          g.globalCompositeOperation = "source-over"; g.globalAlpha = 1;
         }
-        // the ground glows and cracks before the tower comes
-        const w = seg(t, H - 180, H) * (1 - seg(t, H + 100, H + 500)); if (w > 0) { g.save(); g.translate(T.x, gy); g.scale(1, .3); g.globalCompositeOperation = "lighter"; radial(g, 0, 0, U * .6, [[0, `rgba(255,210,130,${.85 * w})`], [.5, `rgba(255,150,60,${.4 * w})`], [1, "rgba(255,120,30,0)"]]); g.restore(); }
+        // the ground under the target swells with light before the great spire
+        const w = seg(t, H - 170, H) * (1 - seg(t, H + 90, H + 520)); if (w > 0) { g.save(); g.translate(x1, gy1); g.scale(1, .3); g.globalCompositeOperation = "lighter"; radial(g, 0, 0, U * .7, [[0, `rgba(255,215,140,${.9 * w})`], [.5, `rgba(255,150,60,${.45 * w})`], [1, "rgba(255,120,30,0)"]]); g.restore(); }
+        for (const q of trail) { const ms = lerp(t0, t1, q.f); drawShard(g, q, rise(t, ms, 80) * (1 - seg(t, ms + 420 + q.f * 260, ms + 800 + q.f * 260)), 1 - seg(t, ms, ms + 500)); }
+        for (const q of flank) drawShard(g, q, rise(t, q.at) * (1 - easeIn(sink)), warm);
+        if (!artOf("dwarf_magda")) for (const q of [great[1], great[2], great[0]]) drawShard(g, q, rise(t, q.at, 130) * (1 - easeIn(sink)), warm);
         return;
       }
-      for (const q of dust) { const p = seg(t, q.at, q.at + 1200); if (p <= 0 || p >= 1) continue; const d = U * q.d * easeOut(p); radial(g, T.x + Math.cos(q.a) * d, gy + Math.sin(q.a) * d * .35, U * q.r * (.6 + p), [[0, `rgba(190,180,165,${.5 * (1 - p)})`], [1, "rgba(150,140,125,0)"]]); }
-      for (const q of rubble) {
+      drawParts(g, t, chips, { gravity: 1300 });
+      for (const q of dust) { const p = seg(t, q.at, q.at + 1150); if (p <= 0 || p >= 1) continue; const d = U * q.d * easeOut(p); radial(g, q.x + Math.cos(q.a) * d, q.y + Math.sin(q.a) * d * .35, U * q.r * (.6 + p), [[0, `rgba(178,166,150,${.5 * (1 - p)})`], [1, "rgba(140,130,115,0)"]]); }
+      for (const q of rubble) { // broken lumps, no two alike
         const age = t - q.at; if (age < 0 || age > 1250) continue;
-        const s = age / 1000; g.save(); g.translate(q.x + q.vx * s, q.y + q.vy * s + 1300 * s * s); g.rotate(q.a + q.sp * s); g.globalAlpha = 1 - seg(age, 900, 1250); box(g, q.z, q.c); g.restore();
+        const s = age / 1000; g.save(); g.translate(q.x + q.vx * s, q.y + q.vy * s + 1350 * s * s); g.rotate(q.a + q.sp * s); g.globalAlpha = 1 - seg(age, 900, 1250);
+        const P = q.e.map((e, i) => [Math.cos(i * TAU / 5) * q.z * e, Math.sin(i * TAU / 5) * q.z * e]);
+        g.fillStyle = q.c[1]; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.fill(); g.strokeStyle = "rgba(16,12,9,.7)"; g.lineWidth = 1.5; g.stroke();
+        g.fillStyle = q.c[0]; g.beginPath(); g.moveTo(...P[3]); g.lineTo(...P[4]); g.lineTo(...P[0]); g.lineTo(0, 0); g.closePath(); g.fill(); g.restore();
       }
-      drawParts(g, t, grit, { gravity: 1400 });
+      g.globalCompositeOperation = "lighter"; drawParts(g, t, ore, { gravity: 1200 }); g.globalCompositeOperation = "source-over";
     };
   }
   // v0.208 Skidbladnir: he was a ship, once. A golden sea opens under the path, the ghost of the longship rams

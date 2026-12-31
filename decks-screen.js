@@ -370,7 +370,7 @@
       let text = "";
       try { text = TL?.ruleFor ? TL.ruleFor(k) : (typeof v062KeywordText === "function" ? v062KeywordText(k) : ""); } catch {}
       if (!text || text === "Keyword / ability.") text = window.KEYWORD_DB?.[k]?.text || "";
-      const label = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
+      const label = window.KEYWORD_DB?.[k]?.label || window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
       add(k, label, text, c.keywords[k]);
     }
     let terms = [];

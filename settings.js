@@ -158,7 +158,7 @@
       if (had) { if (!had.text.includes(text)) { had.text += ` ${group}: ${text}`; } return; }
       out.set(k, { name: name.replace(/([a-z])([A-Z])/g, "$1 $2"), group, text });
     };
-    for (const [name, k] of Object.entries(window.KEYWORD_DB || {})) add(name, k.group || "Keyword", k.text);
+    for (const [name, k] of Object.entries(window.KEYWORD_DB || {})) add(k.label || name, k.group || "Keyword", k.text);
     try { for (const [name, text] of Object.entries(STATUS_RULES || {})) if (!/Suppressed$/.test(name)) add(name, "Status", text); } catch {}
     for (const [name, t] of Object.entries(window.CornTileLanguage?.tiles || {})) if (!t.preview && t.rule) add(name, "Terrain", `${t.rule}${t.cost ? ` Movement: ${t.cost}.` : ""}`);
     add("AP (Action Points)", "Basics", AP_TEXT);

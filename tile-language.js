@@ -1094,7 +1094,7 @@
       if (seen.has(name)) continue;
       seen.add(name);
       const rule = ruleFor(name);
-      if (rule) out.push({ name, label: pretty(name), text: rule });
+      if (rule) out.push({ name, label: window.KEYWORD_DB?.[name]?.label || pretty(name), text: rule });
     }
     return out;
   }
@@ -1113,7 +1113,7 @@
       rows.set(norm(key), `<li><b>${esc(label)}${n > 1 || (n > 0 && usesX) ? ` (${n})` : ""}:</b> ${esc(shown)}</li>`);
     };
     for (const k of Object.keys(c.keywords || {}).filter((k) => c.keywords[k])) {
-      const label = window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
+      const label = window.KEYWORD_DB?.[k]?.label || window.KEYWORD_DB?.[k]?.name || k.replace(/_/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/\b\w/g, (m) => m.toUpperCase());
       add(k, label, ruleFor(k), c.keywords[k]);
     }
     let terms = [];
@@ -1201,7 +1201,7 @@
     if (wordPattern) return wordPattern;
     const forms = new Map();
     for (const name of keywords().values()) {
-      for (const form of new Set([name, pretty(name), pretty(name).replace(/ /g, "-")])) if (form.length > 3) forms.set(form, name);
+      for (const form of new Set([name, pretty(name), pretty(name).replace(/ /g, "-"), ...(window.KEYWORD_DB?.[name]?.words || [])])) if (form.length > 3) forms.set(form, name);
     }
     const sorted = [...forms.keys()].sort((a, b) => b.length - a.length).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
     wordPattern = { re: new RegExp(`\\b(${sorted.join("|")})\\b`, "g"), forms };

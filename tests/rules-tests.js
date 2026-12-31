@@ -2483,7 +2483,7 @@
     g.eq(W.attackValue(u), 2, "gone again on flat ground"); g.eq(u.health, 1, "stepping down never kills"); g.eq(u.maxHealth, 5, "back to 5 at most");
   });
 
-  test("Dwarves", "Terraform: a Watchtower is a Mountain anyone can climb, with +2 Range, once a turn", (g) => {
+  test("Dwarves", "Raise: a Stone Spire is a Mountain anyone can climb, with +2 Range, once a turn", (g) => {
     const state = scene();
     const m = magda(state), foe = unit("P2", { q: 1, r: 0 }, {});
     g.eq(DL().buildBlocker(m), "", "she can build");
@@ -2494,7 +2494,7 @@
     g.eq(foe.range, 3, "+2 Range for whoever holds it"); g.eq(W.attackValue(foe), 2, "but Magda's +1/+1 is only for her side");
   });
 
-  test("Dwarves", "Level: 1 damage to each enemy on or next to the tile, and the Watchtower falls", (g) => {
+  test("Dwarves", "Sunder: 1 damage to each enemy on or next to the tile, and the Stone Spire falls", (g) => {
     const state = scene();
     const m = magda(state);
     state.terrain["0,0"] = "Mountain"; state.towersV197 = { "0,0": 1 };
@@ -2502,15 +2502,15 @@
     DL().settleGround();
     DL().build(m, { ...C }, "level");
     g.eq(on.health, 8, "on it"); g.eq(by.health, 8, "next to it"); g.eq(far.health, 9, "2 tiles away"); g.eq(mine.health, 9, "her own Unit");
-    g.eq(W.terrainAt(C), "Plains", "flat ground"); g.ok(!DL().isTower(C), "no Watchtower"); g.eq(on.range, 1, "its Range is gone");
+    g.eq(W.terrainAt(C), "Plains", "flat ground"); g.ok(!DL().isTower(C), "no Stone Spire"); g.eq(on.range, 1, "its Range is gone");
   });
 
-  test("Dwarves", "Magda builds within 3 of herself, or of a Watchtower her side holds", (g) => {
+  test("Dwarves", "Magda builds within 3 of herself, or of a Stone Spire her side holds", (g) => {
     const state = scene();
     const m = magda(state), far = { q: 3, r: 0 }, can = () => DL().towerSpots(m).some((h) => h.q === far.q && h.r === far.r);
     g.ok(!can(), "5 tiles away: no");
     state.terrain["1,0"] = "Mountain"; state.towersV197 = { "1,0": 1 };
-    g.ok(!can(), "an empty Watchtower does not help");
+    g.ok(!can(), "an empty Stone Spire does not help");
     unit("P1", { q: 1, r: 0 }, {});
     g.ok(can(), "a held one does");
   });
@@ -2568,7 +2568,7 @@
     const next = () => { state.activePlayer = "P1"; state.turnNumber += 1; W.startTurn("P1"); };
     next(); g.ok(DR().asleep(d) && !!W.canActWith(d), "it sleeps through the next turn");
     next(); g.ok(!DR().asleep(d) && !W.canActWith(d), "and wakes at the one after"); g.ok(d.remainingAP > 0, "with AP to use");
-    g.eq(W.movementCost(d, { q: 3, r: 0 }), 1, "it walks on Mountains"); state.towersV197 = { "3,0": 1 }; g.eq(W.movementCost(d, { q: 3, r: 0 }), Infinity, "but climbs no Watchtower"); delete state.towersV197;
+    g.eq(W.movementCost(d, { q: 3, r: 0 }), 1, "it walks on Mountains"); state.towersV197 = { "3,0": 1 }; g.eq(W.movementCost(d, { q: 3, r: 0 }), Infinity, "but climbs no Stone Spire"); delete state.towersV197;
   });
 
   test("Dwarves", "Plate and a death nearby each wake a Dragon a turn sooner, once a turn; Motsognir's Forge-Aura doesn't", (g) => {

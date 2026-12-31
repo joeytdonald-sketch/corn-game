@@ -925,21 +925,22 @@
   const hexNorm = (x, z, R = 0.97) => Math.max(...HEX_N.map(([a, b]) => Math.abs(x * a + z * b))) / (R * Math.cos(Math.PI / 6));
   const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 
-  // v0.197: Magda's Watchtower stands where a massif would: a round keep with battlements, wide enough to stand on.
+  // v0.216: Magda's Stone Spire stands where a massif would: a broken crag ringed with shards, flat enough on top to stand on.
   const isTower = (h) => { try { return !!window.CornDwarfLeaders?.isTower(h); } catch { return false; } };
   function makeWatchtower(h) {
-    const grp = new THREE.Group(), H = 0.78;
-    propCache.keepMat ||= new THREE.MeshStandardMaterial({ map: bakedMap("mountain", 1.6), color: "#c9bda8", roughness: 0.95 });
-    propCache.keepDark ||= new THREE.MeshStandardMaterial({ color: "#4a4038", roughness: 1 });
-    propCache.keepCopper ||= new THREE.MeshStandardMaterial({ color: "#b8703a", metalness: 0.6, roughness: 0.4 });
-    const add = (geo, mat, x, y, z, turn = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = m.receiveShadow = true; grp.add(m); return m; };
-    add(new THREE.CylinderGeometry(0.84, 0.92, 0.12, 6), propCache.keepMat, 0, 0.06, 0);
-    add(new THREE.CylinderGeometry(0.66, 0.78, H, 14), propCache.keepMat, 0, H / 2, 0);
-    add(new THREE.CylinderGeometry(0.76, 0.7, 0.1, 14), propCache.keepMat, 0, H - 0.05, 0);
-    add(new THREE.CylinderGeometry(0.7, 0.7, 0.02, 14), propCache.keepDark, 0, H + 0.005, 0);
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.2832; add(new THREE.BoxGeometry(0.2, 0.17, 0.1), propCache.keepMat, Math.sin(a) * 0.7, H + 0.07, Math.cos(a) * 0.7, a); }
-    add(new THREE.TorusGeometry(0.735, 0.022, 6, 28), propCache.keepCopper, 0, H - 0.14, 0).rotation.x = Math.PI / 2;
-    for (let i = 0; i < 3; i++) { const a = i * 2.0944 + ((h.q * 7 + h.r * 3) % 6); add(new THREE.BoxGeometry(0.07, 0.2, 0.05), propCache.keepDark, Math.sin(a) * 0.715, H * 0.5, Math.cos(a) * 0.715, a); }
+    const grp = new THREE.Group(), H = 0.78, chance = (n) => hash2(h.q + n * 0.37, h.r - n * 0.71, 5);
+    propCache.spireRock ||= new THREE.MeshStandardMaterial({ color: "#9a938a", roughness: 0.9, flatShading: true });
+    propCache.spireDark ||= new THREE.MeshStandardMaterial({ color: "#5d5750", roughness: 1, flatShading: true });
+    propCache.spireOre ||= new THREE.MeshStandardMaterial({ color: "#ff9a3c", emissive: "#ff7a1c", emissiveIntensity: 0.9, roughness: 0.5 });
+    const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; grp.add(m); return m; };
+    add(new THREE.CylinderGeometry(0.6, 0.88, H, 7), propCache.spireRock, 0, H / 2, 0).rotation.y = chance(1) * 6;
+    add(new THREE.CylinderGeometry(0.6, 0.62, 0.03, 7), propCache.spireDark, 0, H + 0.005, 0).rotation.y = chance(1) * 6;
+    for (let i = 0; i < 9; i++) {
+      const a = ((i + 0.4 * chance(i + 2)) / 9) * 6.2832, back = Math.cos(a) < 0.2, tall = (back ? 1.15 : 0.72) + (back ? 0.55 : 0.3) * chance(i + 12), out = 0.7 + 0.08 * chance(i + 22); // tall behind, low in front, so the piece on it shows
+      const m = add(new THREE.ConeGeometry(0.17 + 0.07 * chance(i + 32), tall, 5), propCache.spireRock, Math.sin(a) * out, tall / 2, Math.cos(a) * out);
+      m.rotation.set(Math.cos(a) * 0.16, a, -Math.sin(a) * 0.16);
+    }
+    for (let i = 0; i < 4; i++) { const a = i * 1.5708 + chance(i + 42); add(new THREE.OctahedronGeometry(0.07 + 0.04 * chance(i + 52)), propCache.spireOre, Math.sin(a) * 0.74, 0.18 + 0.4 * chance(i + 62), Math.cos(a) * 0.74); }
     grp.userData.centreH = H + 0.02;
     return grp;
   }

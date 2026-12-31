@@ -12,6 +12,17 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## Next (not released)
+
+- **Menu sounds**: every button outside the board now has a soft click made of stone, bronze and parchment, with its own sound for the four
+  title tiles, gold buttons, tabs, switches, Back, and adding or removing a card. Each faction emblem rings its own note. They follow
+  Sound effects and its volume, and have a switch of their own in Settings. `ui-sounds.js`.
+- **Magda is a geomancer**: she is now **Magda, Stonecaller**. Terraform is called **Raise**, Level is called **Sunder**, and a Watchtower is a
+  **Stone Spire**. Her strike cracks the ground open to the target and rock spires burst up under it, with new sounds. New spire on both
+  boards. Her rules and numbers are the same. In the code the old names stay (`Terraform`, `Level`, `towersV197`).
+- Card panels and the glossary show a keyword's on-screen name everywhere (some showed the code's name).
+- The fanfare for a solved puzzle and the guided match plays (it was asked for, but had never been made).
+
 ## v0.215.0
 
 A guided first match for new players (31 Dec).

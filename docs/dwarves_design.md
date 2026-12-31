@@ -67,7 +67,10 @@ In Harvest Run:
 
 The user's go-ahead: "Build both", on the rules proposed in chat. Both are in `dwarf-leaders.js`.
 
-### Magda, Castellan Creator (2/12, Move 2, Spell Ward)
+### Magda, Stonecaller (Castellan Creator until v0.216) (2/12, Move 2, Spell Ward)
+
+31 Dec 2026, the user: "Magda effect needs to be more geomancer … castellan creator is a bit odd?" The name, words, strike and pictures
+changed; the rules did not. Terraform is now Raise, Level is Sunder, a Watchtower is a Stone Spire. Motsognir and Skidbladnir stay as they are.
 
 | The user's words | In the game |
 | --- | --- |
