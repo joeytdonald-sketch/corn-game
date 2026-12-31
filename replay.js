@@ -31,7 +31,8 @@
   }
   function record() {
     try {
-      if (!state?.players || !state.matchSetup || window.CornSim?.running) return;
+      // v0.214.0: not the turns a bot only tries out while it thinks. They filled the replay (290 steps after one bot turn).
+      if (!state?.players || !state.matchSetup || window.CornSim?.running || window.CORN_TRIAL_RUN) return;
       const k = keyOf();
       if (k !== matchKey) { matchKey = k; frames = []; }
       const last = frames[frames.length - 1];

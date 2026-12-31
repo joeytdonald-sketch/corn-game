@@ -3457,6 +3457,18 @@
     for (const l of ["dwarf_motsognir", "dwarf_magda", "dwarf_skidbladnir"]) for (const id of [f.id, q.id]) g.eq(deckOf(l).filter((c) => c === id).length, 2, `${id} in ${l}`);
   });
 
+  test("Replay", "v0.214.0 keeps only the turns that were played, not the ones a bot tries out while it thinks", async (g) => {
+    W.startConfiguredMatch({ version: "test", createdAt: "replay-test", seatCount: 2, botSeats: [], p1Faction: "Elphin", p1Leader: "elphin_oakheart", p2Faction: "Daemons", p2Leader: "daemon_karzul", terrainPreset: "balanced",
+      terrainSeed: "replay", includeFlood: false, startingHandSize: 5, startingMana: 3, devTerrain: false, opponentMode: "hotseat", p1Deck: "leader_elphin_oakheart", p2Deck: "leader_daemon_karzul" });
+    await new Promise((r) => setTimeout(r, 50));
+    W.endTurn();
+    const n = W.CornReplay.frames().length;
+    g.ok(n >= 1, "the turn that was played is there");
+    W.CORN_TRIAL_RUN = true;
+    try { W.endTurn(); W.endTurn(); } finally { W.CORN_TRIAL_RUN = false; }
+    g.eq(W.CornReplay.frames().length, n, "no step for a turn that was only tried out");
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {
