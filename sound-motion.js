@@ -223,6 +223,7 @@
     heal: (t, v) => { tone(t, { freq: 520, to: 790, dur: 0.32, type: "sine", gain: 0.14 * v, attack: 0.04 }); },
     death: (t, v) => { tone(t, { freq: 420, to: 70, dur: 0.5, type: "triangle", gain: 0.24 * v }); },
     fallen: (t) => { tone(t, { freq: 110, to: 52, dur: 1.0, type: "sawtooth", gain: 0.12 }); tone(t, { freq: 165, to: 78, dur: 1.0, type: "sine", gain: 0.25 }); },
+    fanfare: (t, v) => { [[0, 784], [0.09, 1047], [0.18, 1568]].forEach(([d, f]) => { tone(t + d, { freq: f, dur: 0.7, type: "triangle", gain: 0.12 * v }); tone(t + d, { freq: f * 2.76, dur: 0.3, type: "sine", gain: 0.03 * v }); }); }, // a puzzle solved, the guided match won
     heartbeat: (t, v) => { tone(t, { freq: 62, dur: 0.14, gain: 0.55 * v }); tone(t + 0.2, { freq: 55, dur: 0.16, gain: 0.45 * v }); },
     buzz: (t) => { tone(t, { freq: 140, dur: 0.16, type: "square", gain: 0.07 }); tone(t, { freq: 147, dur: 0.16, type: "square", gain: 0.05 }); },
     win: (t) => { [523, 659, 784, 1047].forEach((f, i) => tone(t + i * 0.13, { freq: f, dur: i === 3 ? 0.8 : 0.3, type: "triangle", gain: 0.22 })); },
@@ -724,5 +725,7 @@
     for (const list of paths.values()) for (const s of list) end = Math.max(end, s.start + s.dur);
     return Math.max(0, end - performance.now());
   }
-  window.CornSoundMotion = { version: VERSION, play, settings, update, history, apply, moving };
+  // The live audio and the point where the volume is applied, for the menu sounds (ui-sounds.js).
+  const output = () => (audio() ? { ctx, out: master } : null);
+  window.CornSoundMotion = { version: VERSION, output, play, settings, update, history, apply, moving };
 })();

@@ -207,6 +207,7 @@
       <div class="st-pane" data-pane="settings">
         <h3>Sound</h3>
         <label><input type="checkbox" data-st="sound" ${s.muted ? "" : "checked"}> Sound effects</label>
+        <label><input type="checkbox" data-st="menuSounds" ${window.CornUiSounds?.isOn() === false ? "" : "checked"}> Menu sounds (clicks on buttons and cards)</label>
         <label>Effects volume <input type="range" min="0" max="1" step="0.05" data-st="volume" value="${s.volume ?? 0.6}"></label>
         <label><input type="checkbox" data-st="music" ${settings.music ? "checked" : ""}> Music</label>
         <label>Music volume <input type="range" min="0" max="1" step="0.05" data-st="musicVolume" value="${settings.musicVolume}"></label>
@@ -258,6 +259,7 @@
       if (k === "cutins") localStorage.setItem("cornCutins", t.value);
       if (k === "spellCutins") localStorage.setItem("cornSpellCutins", t.checked ? "on" : "off");
       if (k === "leaderVideo") localStorage.setItem("cornLeaderVideo", t.checked ? "on" : "off");
+      if (k === "menuSounds") { window.CornUiSounds?.setOn(t.checked); window.CornUiSounds?.play("on"); }
       if (k === "warn") localStorage.setItem("cornEndTurnWarn", t.checked ? "on" : "off");
       if (k === "intents") { localStorage.setItem("cornBotIntents", t.checked ? "on" : "off"); try { render(); } catch {} }
       if (k === "tips") { if (t.checked) window.CornMatchScreens?.resetHints?.(); else localStorage.setItem("cornHintsOff", "1"); }
