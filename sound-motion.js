@@ -297,6 +297,8 @@
     ls_dwarf_motsognir_hit: (t, v) => { boom(t, v, 60, 0.9); ring(t, v, [523, 1180, 1960, 2870], 1.3, 0.08); noise(t, { dur: 0.05, filter: "highpass", freq: 3000, gain: 0.5 * v, attack: 0.001 }); crackles(t + 0.05, v, 22, 0.8, 0.16); noise(t + 0.1, { dur: 0.9, filter: "highpass", freq: 5000, gain: 0.07 * v, attack: 0.05 }); },
     // v0.216 Magda, Stonecaller: her staff strikes the ground and the crack runs away from her, snapping and grinding; two
     // spires punch through, then the great one tears up with a deep groan of rock, a boom, and rubble raining down.
+    // v0.217 Shift: a Mountain dragged over bedrock, then set down.
+    grind: (t, v) => { noise(t, { dur: 0.95, filter: "lowpass", freq: 170, to: 340, gain: 0.6 * v, attack: 0.12 }); for (let i = 0; i < 15; i++) noise(t + 0.05 + i * 0.056 + rand(0, 0.02), { dur: rand(0.03, 0.07), freq: rand(420, 1100), gain: rand(0.05, 0.13) * v, attack: 0.002 }); boom(t + 0.88, v * 0.5, 80, 0.3); },
     ls_dwarf_magda_start: (t, v) => { boom(t, v * 0.55, 75, 0.35); noise(t + 0.04, { dur: 0.55, filter: "lowpass", freq: 130, to: 520, gain: 0.6 * v, attack: 0.3 }); for (let i = 0; i < 11; i++) noise(t + 0.05 + i * 0.026 + rand(0, 0.012), { dur: rand(0.02, 0.05), freq: rand(700, 1300) + i * 90, q: 2.5, gain: (0.12 + i * 0.014) * v, attack: 0.001 }); tone(t + 0.05, { freq: 58, to: 92, dur: 0.5, type: "sawtooth", gain: 0.05 * v, attack: 0.3 }); },
     ls_dwarf_magda_hit: (t, v) => { noise(t, { dur: 0.05, filter: "highpass", freq: 1700, gain: 0.42 * v, attack: 0.001 }); tone(t, { freq: 120, to: 42, dur: 0.22, gain: 0.55 * v, attack: 0.002 }); noise(t, { dur: 0.2, filter: "lowpass", freq: 1300, to: 180, gain: 0.55 * v, attack: 0.002 }); if (v < 0.8) return; boom(t, v, 46, 1.3); tone(t - 0.04, { freq: 70, to: 118, dur: 0.4, type: "sawtooth", gain: 0.07 * v, attack: 0.12 }); noise(t, { dur: 1.4, filter: "lowpass", freq: 420, to: 80, gain: 0.55 * v, attack: 0.02 }); ring(t + 0.06, v, [392, 587, 1046], 1.1, 0.035); for (let i = 0; i < 16; i++) noise(t + 0.15 + i * rand(0.04, 0.08), { dur: rand(0.03, 0.06), freq: rand(300, 1300), q: 4, gain: 0.16 * v * (1 - i / 22), attack: 0.002 }); },
     // Skidbladnir: a horn over the water, timbers creaking, then the ram and a wash of gold spray.
@@ -512,6 +514,8 @@
         else if (/combat/.test(kind)) step("hit", 0.14, kind.includes("retaliation") ? 0.7 : 1);
         else step("zap", 0.14);
         if (leader && +m[4] > 0 && +m[4] <= +m[5] / 3) step("heartbeat", 0.45);
+      } else if (/ shifts a (Mountain|Stone Spire) from /.test(line)) {
+        step("grind", 0.3);
       } else if (/ heals \d+/.test(line)) {
         step("heal", 0.16);
       } else if (/aflame|sets .* tiles aflame/.test(line)) {
@@ -580,7 +584,7 @@
           }
         } else if (settings.motion) {
           // Pushed, pulled or otherwise moved without a step: slide straight there.
-          addSegment(unit.id, before.pos, unit.pos, 260);
+          addSegment(unit.id, before.pos, unit.pos, window.CornDwarfLeaders?.slideMs?.(before.pos, unit.pos) || 260); // v0.217: riding a shifted Mountain takes as long as the Mountain
         }
       }
       known.set(unit.id, { pos: { ...unit.pos }, name: unit.name, owner: unit.owner, alive: true, token: before?.token || null });

@@ -72,6 +72,8 @@ The user's go-ahead: "Build both", on the rules proposed in chat. Both are in `d
 31 Dec 2026, the user: "Magda effect needs to be more geomancer … castellan creator is a bit odd?" The name, words, strike and pictures
 changed; the rules did not. Terraform is now Raise, Level is Sunder, a Watchtower is a Stone Spire. Motsognir and Skidbladnir stay as they are.
 
+v0.217, with the user's yes: a third choice, **Shift**, slides a Mountain or Stone Spire one tile with her own piece on it.
+
 | The user's words | In the game |
 | --- | --- |
 | Allied units on mountain tiles gain +2/+2 | **Mountain Hold**. Her Units can also walk onto Mountains for 1 AP, or most of the faction could never use it. Stepping down takes the bonus away but never kills. **v0.203: +1/+1**, because +2/+2 with a 3-damage Level won her 27 of 29 test games |

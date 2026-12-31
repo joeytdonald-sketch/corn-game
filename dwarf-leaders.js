@@ -4,6 +4,7 @@
 // called Sunder and a Watchtower is a Stone Spire on screen; in the code they keep their first names, so saved games still work.
 //   "Allied units on mountain tiles gain +2/+2"   Castellan. Her Units can also climb Mountains, or the bonus would never be used.
 //   "Terraform: transform a tile … Range+3"       A Watchtower: a Mountain anyone can climb, +3 Range for whoever stands on it.
+//   v0.217 Shift (the user's yes, 31 Dec 2026)     slides a Mountain or Stone Spire one tile, with her own piece on it.
 //   "Level: turn a tile barren. Deal 3 Dmg …"     3 damage to each enemy on the tile or next to it; it also brings a Watchtower down.
 // Skidbladnir, Hero's Blessing
 //   "This Unit is also an equipment"              His piece and his wearer's are one piece on the board (type Leader) while he is
@@ -57,17 +58,18 @@
 
   const KEYWORDS = {
     Mountainhold: ["Leader", `Your Units (and she) can walk onto Mountains for 1 AP, and your Units have +${tuning.peak} Attack and +${tuning.peak} Health while they stand on one.`],
-    Terraform: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise or Sunder. Raise calls a Stone Spire out of the ground. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range.`],
-    Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise or Sunder. Sunder breaks a tile flat (Mountains, Stone Spires, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
+    Terraform: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise, Sunder or Shift. Raise calls a Stone Spire out of the ground. It counts as a Mountain, any piece can climb it for 1 AP, and whoever stands on it has +${tuning.towerRange} Range.`],
+    Level: ["Leader", `Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise, Sunder or Shift. Sunder breaks a tile flat (Mountains, Stone Spires, Forest and Flames go) and deals ${tuning.level} damage to each enemy on it or next to it.`],
+    ShiftStone: ["Leader", "Once a turn, for 1 AP, within 3 of her or of a Stone Spire one of your Units holds: Raise, Sunder or Shift. Shift slides a Mountain or Stone Spire one tile onto open ground. Your piece standing on it rides along and spends no AP. It can't slide with an enemy on it, or onto Water, a Mana Well, a building, a player zone or another piece."],
     HeroBlessing: ["Leader", "Once a turn, for free, any of your Units on the board can wear him and they become one piece: +2 Attack, +2 Health, +2 Plate (renewed each turn), Haste, Stonewalk, Double Strike and Cleave. He takes half the damage his wearer takes, rounded down, so 1 damage does nothing to him. If the wearer dies, he passes to your nearest Unit. With no Unit left he lies where he fell, can't move, and can be attacked."],
     LivingLegend: ["Leader", `He gains a Legend Token when his wearer dies and for each enemy Unit his wearer destroys. With ${tuning.legend} you win the game.`],
     Legend: ["Leader", `Legend Tokens. With ${tuning.legend} of them, Skidbladnir's side wins the game.`],
     DoubleStrike: ["Combat", "Each attack hits twice. The enemy strikes back once, after the second hit."],
     Bequest: ["Dwarves", "Bequest (X): when it dies, your Unit nearest to it gains +X Attack and +X Health."]
   };
-  const LABELS = { Mountainhold: "Mountain Hold", HeroBlessing: "Hero's Blessing", LivingLegend: "Living Legend", Terraform: "Raise", Level: "Sunder", Legend: "Legend Tokens", DoubleStrike: "Double Strike" };
+  const LABELS = { Mountainhold: "Mountain Hold", HeroBlessing: "Hero's Blessing", LivingLegend: "Living Legend", Terraform: "Raise", Level: "Sunder", ShiftStone: "Shift", Legend: "Legend Tokens", DoubleStrike: "Double Strike" };
   // The words in card text that show the rule when hovered, where they differ from the keyword's own name.
-  const WORDS = { Mountainhold: ["Mountain Hold"], Terraform: ["Stone Spire"], Level: ["Sunder"] };
+  const WORDS = { Mountainhold: ["Mountain Hold"], Terraform: ["Stone Spire"], Level: ["Sunder"], ShiftStone: ["Shift"] };
   for (const [name, [group, text]] of Object.entries(KEYWORDS)) {
     if (window.KEYWORD_DB) window.KEYWORD_DB[name] = { group, text, ...(LABELS[name] ? { label: LABELS[name] } : {}), ...(WORDS[name] ? { words: WORDS[name] } : {}) };
     if (typeof STATUS_RULES === "object" && STATUS_RULES) STATUS_RULES[name] = text;
@@ -76,8 +78,8 @@
   // ---- the Leaders -----------------------------------------------------------------------------------------------------------
   const MAGDA = {
     id: "dwarf_magda", faction: F, archetype: "heights", name: "Magda, Stonecaller", type: "Leader", attack: 2, health: 12, move: 2, range: 1,
-    keywords: { SpellWard: 1, Plate: 1, Mountainhold: 1, Terraform: 1, Level: 1 },
-    text: `Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +${tuning.peak}/+${tuning.peak} while on one. Once a turn (1 AP, within 3 of her or of a Stone Spire you hold): Raise calls up a Stone Spire, a Mountain anyone can climb that gives +${tuning.towerRange} Range; or Sunder breaks a tile flat and deals ${tuning.level} damage to each enemy on it or next to it.`,
+    keywords: { SpellWard: 1, Plate: 1, Mountainhold: 1, Terraform: 1, Level: 1, ShiftStone: 1 },
+    text: `Spell Ward. Plate (1). Mountain Hold: your Units can walk on Mountains, and have +${tuning.peak}/+${tuning.peak} while on one. Once a turn (1 AP, within 3 of her or of a Stone Spire you hold): Raise calls up a Stone Spire, a Mountain anyone can climb that gives +${tuning.towerRange} Range; Sunder breaks a tile flat and deals ${tuning.level} damage to each enemy on it or next to it; or Shift slides a Mountain or Stone Spire one tile, with your piece on it.`,
     flavour: "Other queens inherit their mountains. Hers come when they are called."
   };
   const SKID = {
@@ -204,25 +206,44 @@
     settleGround();
     for (const u of hit) dealDamage(null, u, tuning.level, "Sunder damage");
   }
-  const BUILD_MODE = "castellan_v197", CHOOSE_MODE = "castellan_choice_v197";
+  // v0.217 Shift: a Mountain or Stone Spire within reach slides one tile onto open ground; her own piece on it rides along.
+  // In 144 trial games she won 49% of the decided ones with it and 44% without.
+  const pieceOn = (h) => state.units.find((u) => u.alive && sameHex(u.pos, h));
+  const canShift = (lead, from) => terrainAt(from) === Terrain.MOUNTAIN && !builtOn(from) && (pieceOn(from)?.owner ?? lead.owner) === lead.owner;
+  const shiftTo = (lead, from) => (!canShift(lead, from) ? [] : neighbors(from).filter((h) => isPlayableCell(h) && terrainAt(h) !== Terrain.MOUNTAIN && !wet(h) && !wellAt(h) && !builtOn(h) && !inZone(h) && !pieceOn(h)));
+  function shift(lead, from, to) {
+    const tower = isTower(from), rider = pieceOn(from), k = at(to);
+    flatten(from);
+    if (state.floodBaseTerrain) delete state.floodBaseTerrain[k];
+    if (state.flames) delete state.flames[k];
+    state.terrain[k] = Terrain.MOUNTAIN;
+    if (tower) (state.towersV197 ||= {})[k] = 1;
+    if (rider) rider.pos = { ...to };
+    state.shiftV217 = { n: (state.shiftV217?.n || 0) + 1, from: { ...from }, to: { ...to } }; // what the slide on the board is drawn from
+    log(`${lead.name} shifts a ${tower ? "Stone Spire" : "Mountain"} from (${from.q},${from.r}) to (${to.q},${to.r})${rider ? `, with ${rider === lead ? "herself" : rider.name} on it` : ""}.`);
+    settleGround();
+  }
+  const BUILD_MODE = "castellan_v197", CHOOSE_MODE = "castellan_choice_v197", SHIFT_MODE = "castellan_shift_v217";
+  const person = () => !window.CORN_TRIAL_RUN && !(typeof v058IsBotTurn === "function" && v058IsBotTurn());
   function buildBlocker(unit) {
     if (!unit?.alive || unit.owner !== state.activePlayer || !unit.keywords?.Terraform) return "no";
     if (isSilenced(unit)) return `${unit.name} is Silenced and cannot call the stone.`;
     if (unit.statuses?.Stun) return `${unit.name} is Stunned.`;
     if (unit.builtV197 === turnNow()) return "She has already called the stone this turn.";
-    if ((unit.remainingAP || 0) < 1) return "Raise and Sunder need 1 AP.";
+    if ((unit.remainingAP || 0) < 1) return "Raise, Sunder and Shift need 1 AP.";
     return "";
   }
   function build(unit, h, what) {
     unit.remainingAP -= 1;
     unit.builtV197 = turnNow();
-    if (what === "tower") raiseTower(unit, h); else level(unit, h);
+    if (what?.shift) shift(unit, h, what.shift); else if (what === "tower") raiseTower(unit, h); else level(unit, h);
     cleanupDead();
   }
   // The bot only looks at tiles where the choice could matter; people may pick any.
   function buildSpots(unit) {
     const towers = towerSpots(unit), levels = levelSpots(unit);
     let list = [...levels, ...towers.filter((h) => sameHex(h, unit.pos))];
+    if (person() && !list.some((h) => sameHex(h, unit.pos)) && shiftTo(unit, unit.pos).length) list.push({ ...unit.pos }); // the Stone Spire she stands on
     if (window.CORN_TRIAL_RUN) {
       const mine = mineOf(unit.owner), foes = foesOf(unit.owner);
       const worth = (h) => {
@@ -230,7 +251,10 @@
         const blow = hit.reduce((n, u) => n + (u.type === "Leader" ? 4 : u.health <= tuning.level ? 5 : 2), 0) + (isTower(h) && hit.some((u) => sameHex(u.pos, h)) ? 3 : 0);
         const near = towers.some((t) => sameHex(t, h)) ? mine.filter((u) => u !== unit && distance(u.pos, h) <= 1 && u.attack > 0).length : 0;
         const view = near ? 2 + Math.min(2, near) * 0.5 - Math.abs(3 - Math.min(9, ...foes.map((u) => distance(u.pos, h)))) * 0.4 : 0;
-        return Math.max(blow, view);
+        // a ride towards the enemy for one of hers: worth most when it brings an enemy into its Range
+        const rider = mine.find((u) => sameHex(u.pos, h)), gap = (p) => Math.min(99, ...foes.map((f) => distance(p, f.pos)));
+        const ride = rider && rider.attack > 0 ? Math.max(0, ...shiftTo(unit, h).map((t) => (gap(t) < gap(h) ? 2 + (gap(h) > rider.range && gap(t) <= rider.range ? 3 : 0) : 0))) : 0;
+        return Math.max(blow, view, ride);
       };
       list = list.map((h) => [worth(h), h]).filter(([w]) => w > 0).sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, h]) => h);
     }
@@ -244,19 +268,35 @@
     mode = BUILD_MODE;
     aimCache = { ...emptyLegalCache(), spellRange: spots, spellTileTargets: spots };
     legalCache = aimCache;
-    setMessage(`${unit.name}: choose a tile, then Raise (a Stone Spire) or Sunder.`);
+    setMessage(`${unit.name}: choose a tile, then Raise, Sunder or Shift it.`);
     render();
   }
-  // The second click: the tile again raises the Watchtower, Magda herself levels it. People get two buttons that do the same.
+  // The second click: the tile again raises the Watchtower, Magda herself levels it, and for a bot a tile beside it slides it there.
+  // People get buttons; theirs for Shift asks for the tile in a step of its own, so no stray click moves a Mountain.
   function beginChoice(unit, h) {
     const canTower = towerSpots(unit).some((t) => sameHex(t, h)), canLevel = !sameHex(h, unit.pos);
-    if (window.CORN_TRIAL_RUN && canLevel && !canTower && !levelHits(h, unit.owner).length) { mode = "unit"; return render(); }
+    let slides = person() ? [] : shiftTo(unit, h);
+    if (window.CORN_TRIAL_RUN && slides.length) { // the bot weighs the two best rides only
+      const foes = foesOf(unit.owner), gap = (p) => Math.min(99, ...foes.map((f) => distance(p, f.pos)));
+      slides = pieceOn(h) ? slides.filter((t) => gap(t) < gap(h)).sort((a, b) => gap(a) - gap(b)).slice(0, 2) : [];
+    }
+    if (window.CORN_TRIAL_RUN && canLevel && !canTower && !slides.length && !levelHits(h, unit.owner).length) { mode = "unit"; return render(); }
     chosen = { ...h };
     mode = CHOOSE_MODE;
-    const spots = [...(canTower ? [{ ...h }] : []), ...(canLevel ? [{ ...unit.pos }] : [])];
+    const spots = [...(canTower ? [{ ...h }] : []), ...(canLevel ? [{ ...unit.pos }] : []), ...slides];
     aimCache = { ...emptyLegalCache(), spellRange: spots, spellTileTargets: spots };
     legalCache = aimCache;
-    setMessage(`${unit.name}: Raise or Sunder this tile?`);
+    setMessage(`${unit.name}: Raise, Sunder or Shift this tile?`);
+    render();
+  }
+  function beginShift(unit, h) {
+    const spots = shiftTo(unit, h), rider = pieceOn(h);
+    if (buildBlocker(unit) || !spots.length) return;
+    chosen = { ...h };
+    mode = SHIFT_MODE;
+    aimCache = { ...emptyLegalCache(), spellRange: spots, spellTileTargets: spots };
+    legalCache = aimCache;
+    setMessage(`Choose the lit tile the ${isTower(h) ? "Stone Spire" : "Mountain"} slides onto${rider ? `, with ${rider.name.split(",")[0]} on it` : ""}.`);
     render();
   }
 
@@ -587,7 +627,7 @@
     setMessage(`${called(unit)}: choose the Unit that will wear him (free).`);
     render();
   }
-  const AIMING = new Set([BUILD_MODE, CHOOSE_MODE, WEAR_MODE]);
+  const AIMING = new Set([BUILD_MODE, CHOOSE_MODE, SHIFT_MODE, WEAR_MODE]);
   const previousOnHexClick = onHexClick;
   onHexClick = function (h) {
     if (!AIMING.has(mode)) return previousOnHexClick.apply(this, arguments);
@@ -601,9 +641,10 @@
       if (unit && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) return beginChoice(unit, h);
       setMessage("Choose a tile within 3 of her, or of a Stone Spire you hold.");
     } else {
-      const tile = chosen;
+      const tile = chosen, slide = was === SHIFT_MODE || (tile && !sameHex(h, tile) && !sameHex(h, unit?.pos || h));
       chosen = null;
-      if (unit && tile && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) build(unit, tile, sameHex(h, unit.pos) && !sameHex(tile, unit.pos) ? "level" : "tower");
+      if (unit && tile && slide && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) build(unit, tile, { shift: { ...h } });
+      else if (unit && tile && !buildBlocker(unit) && spots.some((s) => sameHex(s, h))) build(unit, tile, sameHex(h, unit.pos) && !sameHex(tile, unit.pos) ? "level" : "tower");
       else setMessage("The stone stays still.");
     }
     render();
@@ -613,8 +654,48 @@
     if (AIMING.has(mode) && aimCache) legalCache = aimCache;
     const result = previousRenderBoard.apply(this, arguments);
     guard("choice", drawChoice);
+    guard("slide", drawSlide);
     return result;
   };
+  // ---- Shift on the flat board: the rock grinds across from its old tile, throwing dust. The piece on it is moved by sound-motion.js in
+  // the same time (slideMs). The board is drawn anew at any moment, so the slide is put back where it was in its run.
+  const SLIDE = 900;
+  let slideSeen = null, sliding = null;
+  const pace = () => SLIDE * (Number(window.CornSoundMotion?.settings?.speed) || 1);
+  function slideMs(from, to) { const s = state?.shiftV217; return s && sameHex(s.from, from) && sameHex(s.to, to) ? pace() : 0; }
+  function drawSlide() {
+    if (window.CORN_TRIAL_RUN) return;
+    const now = performance.now(), s = state?.shiftV217, n = s?.n || 0;
+    if (slideSeen !== null && n === slideSeen + 1) sliding = { start: now, ms: pace(), from: s.from, to: s.to }; // a match picked up half-way doesn't replay it
+    slideSeen = n;
+    document.getElementById("shiftDustV217")?.remove();
+    if (!sliding || now - sliding.start >= sliding.ms * 1.65 || window.CornSoundMotion?.settings?.motion === false) { sliding = null; return; }
+    const a = axialToPixel(sliding.from), b = axialToPixel(sliding.to), done = now - sliding.start, dx = a.x - b.x, dy = a.y - b.y;
+    const board = document.getElementById("boardSvg"), spot = `${Math.round(b.x)},${Math.round(b.y)}`;
+    board?.querySelectorAll(`.tl-mountain[data-at="${spot}"], .watchtower[data-at="${spot}"]`).forEach((rock) => {
+      if (!rock.animate) return;
+      rock.getAnimations().forEach((x) => x.cancel());
+      const shake = (k) => ({ transform: `translate(${(dx * (1 - k) + (k && k < 1 ? (Math.round(k * 12) % 2 ? 1.2 : -1.2) : 0)).toFixed(1)}px, ${(dy * (1 - k)).toFixed(1)}px)`, offset: k });
+      const run = rock.animate(Array.from({ length: 13 }, (_, i) => shake(i / 12)), { duration: sliding.ms, easing: "linear" });
+      run.currentTime = done;
+    });
+    const host = board?.querySelector("#boardOrientationGroupV053, .orientation-group-v053");
+    if (!host) return;
+    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.id = "shiftDustV217"; g.setAttribute("pointer-events", "none");
+    for (let i = 0; i < 22; i++) {
+      const k = i / 21, side = i % 2 ? 1 : -1, len = Math.hypot(dx, dy) || 1, off = side * HEX_SIZE * (0.82 + 0.3 * ((i * 7) % 5) / 5), c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", (a.x - dx * k + (-dy / len) * off).toFixed(1)); c.setAttribute("cy", (a.y - dy * k + (dx / len) * off).toFixed(1)); c.setAttribute("r", (HEX_SIZE * (0.07 + 0.03 * (i % 4))).toFixed(1));
+      c.setAttribute("fill", i % 5 === 0 ? "#e8a04a" : i % 3 ? "#b8aa94" : "#8d8170");
+      c.style.cssText = "opacity: 0; transform-box: fill-box; transform-origin: center;";
+      g.appendChild(c);
+      const puff = c.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 0.75, transform: "scale(1)", offset: 0.25 }, { opacity: 0, transform: "scale(2.1)" }], { duration: sliding.ms * 0.65, delay: sliding.ms * k, easing: "ease-out" });
+      puff.currentTime = done;
+    }
+    host.appendChild(g);
+    queueMicrotask(() => { if (g.isConnected && host.lastChild !== g) { const at = done; host.appendChild(g); g.querySelectorAll("circle").forEach((c) => c.getAnimations().forEach((x) => { x.currentTime = at; })); } }); // above the ground, which is drawn after this
+  }
+
   const previousExpendSelected = expendSelected;
   expendSelected = function () {
     const unit = selectedUnit();
@@ -628,7 +709,7 @@
       const unit = typeof v084SelectedFriendlyUnit === "function" ? v084SelectedFriendlyUnit() : null;
       if (unit?.keywords?.Terraform) {
         const blocker = buildBlocker(unit);
-        return { label: "Raise / Sunder", enabled: !blocker, hint: blocker || `${unit.name}: raise a Stone Spire or break a tile flat within 3 of her or of a Stone Spire you hold (1 AP).`, kind: "expend" };
+        return { label: "Raise / Sunder / Shift", enabled: !blocker, hint: blocker || `${unit.name}: raise a Stone Spire, break a tile flat, or slide a Mountain, within 3 of her or of a Stone Spire you hold (1 AP).`, kind: "expend" };
       }
       if (unit?.keywords?.HeroBlessing) {
         const blocker = wearBlocker(unit), wearing = wearerOf(unit);
@@ -649,7 +730,7 @@
       id: "watchtower",
       at: (h) => (live() && isTower(h) ? { tower: true } : null),
       draw(layer, h) {
-        const c = axialToPixel(h), R = HEX_SIZE * 0.82, g = make("g", { class: "watchtower", "pointer-events": "none" }, layer);
+        const c = axialToPixel(h), R = HEX_SIZE * 0.82, g = make("g", { class: "watchtower", "data-at": `${Math.round(c.x)},${Math.round(c.y)}`, "pointer-events": "none" }, layer);
         make("title", {}, g).textContent = TOWER_TEXT;
         // Broken rock all round, open in the middle for the piece that stands on it; the same tile always breaks the same way.
         const chance = (n) => { const v = Math.sin((h.q * 37 + h.r * 71 + n * 13.7) * 12.9898) * 43758.5453; return v - Math.floor(v); };
@@ -691,10 +772,11 @@
       box = document.createElement("div");
       box.id = "castellanChoiceV197";
       box.setAttribute("role", "dialog");
-      box.setAttribute("aria-label", "Raise or Sunder");
+      box.setAttribute("aria-label", "Raise, Sunder or Shift");
       document.body.appendChild(box);
     }
     const tile = chosen, canTower = towerSpots(unit).some((t) => sameHex(t, tile)), canLevel = !sameHex(tile, unit.pos), hits = levelHits(tile, unit.owner);
+    const slides = shiftTo(unit, tile), rider = pieceOn(tile), rock = terrainAt(tile) === Terrain.MOUNTAIN;
     const button = (cls, title, text, off, act) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -708,8 +790,9 @@
       return b;
     };
     box.replaceChildren(
-      button("cc-tower", "Raise", canTower ? `A Stone Spire: +${tuning.towerRange} Range for whoever stands on it, friend or enemy.` : "No Stone Spire can rise here.", !canTower, () => onHexClick(tile)),
+      button("cc-tower", "Raise", canTower ? `A Stone Spire: +${tuning.towerRange} Range for whoever stands on it, friend or enemy.` : isTower(tile) ? "A Stone Spire already stands here." : "No Stone Spire can rise here.", !canTower, () => onHexClick(tile)),
       button("cc-level", "Sunder", !canLevel ? "Not under her own feet." : hits.length ? `${tuning.level} damage to ${hits.map((u) => u.name.split(",")[0]).join(", ")}.` : "Breaks the tile flat. No enemy is close enough to be hurt.", !canLevel, () => onHexClick(unit.pos)),
+      button("cc-shift", "Shift", !rock ? "Only a Mountain or a Stone Spire can slide." : rider && rider.owner !== unit.owner ? "Not with an enemy standing on it." : !slides.length ? "No open ground beside it." : `Slides it one tile${rider ? `, with ${rider === unit ? "her" : rider.name.split(",")[0]} on it` : ""}. You choose where next.`, !slides.length, () => beginShift(unit, tile)),
       button("cc-back", "Another tile", "", false, () => { mode = "unit"; chosen = null; beginBuild(unit); })
     );
     // Beside the tile it is about: under it, or over it when there is no room.
@@ -788,7 +871,7 @@
     #boardSvg .bp-worn text { fill: #fff3e6 !important; font: 700 9.5px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
     #boardSvg .bp-legend circle { fill: #f2c94c; stroke: #4a3206; stroke-width: 1.4; }
     #boardSvg .bp-legend text { fill: #2d1f04 !important; font: 800 10px system-ui, sans-serif; text-anchor: middle; dominant-baseline: middle; }
-    #castellanChoiceV197 { position: fixed; left: 8px; top: 8px; z-index: 9000; display: flex; gap: 8px; padding: 10px; max-width: min(94vw, 620px);
+    #castellanChoiceV197 { position: fixed; left: 8px; top: 8px; z-index: 9000; display: flex; gap: 8px; padding: 10px; max-width: min(94vw, 780px);
       background: rgba(24, 18, 14, .96); border: 1px solid #d8925c; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
     #castellanChoiceV197 button { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; justify-content: center; text-align: left; flex: 1 1 0; min-width: 0; min-height: 44px; padding: 8px 12px;
       background: #3a2a20; color: #f6e9d8; border: 1px solid #7d5a40; border-radius: 8px; cursor: pointer; font: inherit; }
@@ -801,8 +884,8 @@
   document.head.appendChild(style);
 
   window.CornDwarfLeaders = {
-    version: "0.216.1", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
-    isTower, climbs, onPeak, settleGround, towerSpots, levelSpots, levelHits, raiseTower, level, buildBlocker, build,
+    version: "0.217.0", ids: CARDS.map((c) => c.id), leaders: [MAGDA.id, SKID.id], tuning, keywords: Object.keys(KEYWORDS),
+    isTower, climbs, onPeak, settleGround, towerSpots, levelSpots, levelHits, raiseTower, level, shift, shiftTo, slideMs, beginBuild, buildBlocker, build,
     wear, takeOff, bless, wearBlocker, movedOn, wearerOf, reconcile, legendOf, addLegend
   };
 })();

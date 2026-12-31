@@ -120,6 +120,8 @@
   const S = () => state;
   const lead = (seat) => S().units.find((u) => u.type === "Leader" && u.owner === seat);
   let serial = 0;
+  const LOOKS = { Humanum: ["humanum_militia", "humanum_halberd_guard", "humanum_legionnaire", "humanum_outrider", "humanum_pike_recruit"],
+    Daemons: ["daemon_cinderhide_brute", "daemon_hellhound", "daemon_ashborn_thrall", "daemon_slag_brute", "daemon_carnage_imp"] };
   function scene() {
     const s = S(), cells = allCells();
     const far = cells.slice().sort((a, b) => distance(b, { q: 0, r: 0 }) - distance(a, { q: 0, r: 0 }));
@@ -131,7 +133,10 @@
     return s;
   }
   function unit(owner, pos, st = {}) {
-    const card = st.card ? CARD_DB[st.card] : { id: `preview_${++serial}`, name: st.name || `Foe ${serial}`, attack: st.attack ?? 2, health: st.health ?? 5, move: 2, range: 1, keywords: {} };
+    // v0.217: a stand-in looks like a real Unit of its side (its picture and name), with the numbers the scene needs and no rules of its own.
+    const looks = owner === "P1" ? ["humanum_legionnaire"] : LOOKS[lead("P2").faction === "Daemons" || /^daemon/.test(lead("P2").cardId || lead("P2").leaderId || "") ? "Daemons" : "Humanum"];
+    const look = st.big ? "humanum_cataphract" : looks[serial++ % looks.length], as = CARD_DB[look];
+    const card = st.card ? CARD_DB[st.card] : { id: as ? look : `preview_${serial}`, name: as?.name || st.name || `Foe ${serial}`, attack: st.attack ?? 2, health: st.health ?? 5, move: 2, range: 1, keywords: {} };
     const u = makeUnitFromCard(card, owner, pos); delete u.arrivedV015812; S().units.push(u); return u;
   }
   function cast(cardId, source, target) {
@@ -182,7 +187,7 @@
     hammers() {
       scene(); const L = lead("P1"); L.pos = { q: -3, r: 2 }; delete L.keywords.Plate;
       [["dwarf_gate_warden", -1, 1, 3], ["dwarf_hammer_thane", -2, 0, 2], ["dwarf_halls_guardian", -1, 2, 3], ["dwarf_oathkeeper", -3, 3, 1]].forEach(([card, q, r, n]) => { unit("P1", { q, r }, { card }).keywords.Plate = n; });
-      const foe = unit("P2", { q: 1, r: 0 }, { name: "Siege Ogre", attack: 5, health: 14 }); unit("P2", { q: 3, r: -1 }, { name: "Raider", health: 5 });
+      const foe = unit("P2", { q: 1, r: 0 }, { name: "Siege Ogre", big: true, attack: 5, health: 14 }); unit("P2", { q: 3, r: -1 }, { name: "Raider", health: 5 });
       return () => cast("dwarf_every_hammer_at_once", L, foe);
     },
     hold() {

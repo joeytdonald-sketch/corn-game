@@ -2505,6 +2505,45 @@
     g.eq(W.terrainAt(C), "Plains", "flat ground"); g.ok(!DL().isTower(C), "no Stone Spire"); g.eq(on.range, 1, "its Range is gone");
   });
 
+  test("Dwarves", "Shift: a Mountain or Stone Spire slides one tile, and her Unit on it rides along for free", (g) => {
+    const state = scene();
+    const m = magda(state), to = { q: 1, r: 0 };
+    state.terrain["0,0"] = "Mountain"; state.towersV197 = { "0,0": 1 };
+    const rider = unit("P1", C, { health: 5 }); DL().settleGround();
+    const ap = rider.remainingAP, had = [rider.range, rider.health, rider.maxHealth].join();
+    g.ok(DL().shiftTo(m, C).some((h) => h.q === 1 && h.r === 0), "open ground beside it");
+    DL().build(m, { ...C }, { shift: to });
+    g.eq(W.terrainAt(C), "Plains", "flat ground where it stood"); g.ok(!DL().isTower(C) && DL().isTower(to), "the Stone Spire stands on the next tile");
+    g.eq([rider.pos.q, rider.pos.r].join(), "1,0", "the rider came along"); g.eq(rider.remainingAP, ap, "for no AP"); g.eq([rider.range, rider.health, rider.maxHealth].join(), had, "still +2 Range and +1/+1");
+    g.eq(m.remainingAP, 1, "1 AP for Magda"); g.ok(DL().buildBlocker(m), "it shares her once a turn");
+    m.builtV197 = null; state.terrain["0,-1"] = "Mountain"; DL().build(m, { q: 0, r: -1 }, { shift: { ...C } });
+    g.eq(W.terrainAt(C), "Mountain", "a plain Mountain slides too"); g.ok(!DL().isTower(C), "and stays a plain Mountain");
+  });
+
+  test("Dwarves", "Shift: not with an enemy on it, not onto Water, a Mountain, a player zone or another piece", (g) => {
+    const state = scene();
+    const m = magda(state), can = (q, r) => DL().shiftTo(m, C).some((h) => h.q === q && h.r === r);
+    g.eq(DL().shiftTo(m, C).length, 0, "flat ground doesn't slide");
+    state.terrain["0,0"] = "Mountain";
+    state.terrain["1,0"] = "Water"; state.terrain["0,1"] = "Mountain"; unit("P2", { q: 1, r: -1 }, {});
+    g.ok(!can(1, 0), "Water"); g.ok(!can(0, 1), "a Mountain"); g.ok(!can(1, -1), "another piece"); g.ok(can(0, -1), "open ground is fine");
+    const zone = W.allCells().filter((h) => W.isPlayableCell(h) && !["P1", "P2"].some((p) => W.isPlayerZone(h, p)) && W.neighbors(h).some((n) => W.isPlayableCell(n) && W.isPlayerZone(n, "P2")))[0];
+    state.terrain[`${zone.q},${zone.r}`] = "Mountain";
+    g.ok(DL().shiftTo(m, zone).every((h) => !W.isPlayerZone(h, "P2")), "a player zone");
+    unit("P2", C, {}); g.eq(DL().shiftTo(m, C).length, 0, "an enemy stands on it");
+  });
+
+  test("Dwarves", "Shift asks for its tile in a step of its own: the choice alone moves nothing", (g) => {
+    const state = scene();
+    const m = magda(state); state.terrain["0,0"] = "Mountain";
+    W.selectUnit(m.id); DL().beginBuild(m); W.onHexClick({ ...C });
+    const box = W.document.getElementById("castellanChoiceV197");
+    g.ok(box && !box.querySelector(".cc-shift").disabled, "the box offers Shift");
+    W.onHexClick({ q: 1, r: 0 }); g.eq(W.terrainAt({ q: 1, r: 0 }), "Plains", "a stray click beside it moves nothing");
+    DL().beginBuild(m); W.onHexClick({ ...C }); W.document.querySelector("#castellanChoiceV197 .cc-shift").click(); W.onHexClick({ q: 1, r: 0 });
+    g.eq(W.terrainAt({ q: 1, r: 0 }), "Mountain", "Shift, then the tile"); g.eq(m.remainingAP, 1, "1 AP");
+  });
+
   test("Dwarves", "Magda builds within 3 of herself, or of a Stone Spire her side holds", (g) => {
     const state = scene();
     const m = magda(state), far = { q: 3, r: 0 }, can = () => DL().towerSpots(m).some((h) => h.q === far.q && h.r === far.r);

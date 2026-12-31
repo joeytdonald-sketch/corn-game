@@ -69,5 +69,5 @@
     if (target.remainingAP > 0) { target.remainingAP -= 1; log(`${target.name} loses 1 AP to ${striker.name}'s blow.`); }
   }
 
-  window.CornDuelist = { version: "0.216.1", isDuelist, straightAhead, sideTowards, narrow, turnTo, struck };
+  window.CornDuelist = { version: "0.217.0", isDuelist, straightAhead, sideTowards, narrow, turnTo, struck };
 })();

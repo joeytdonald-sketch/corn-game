@@ -524,7 +524,7 @@
     const sx = (x, y) => x * Math.cos(ar) - y * Math.sin(ar);
     const sy = (x, y) => x * Math.sin(ar) + y * Math.cos(ar);
     const light = { x: -0.6, y: -0.8 };
-    const m = el("g", { class: "tl-mountain" }, g);
+    const m = el("g", { class: "tl-mountain", "data-at": `${Math.round(c.x)},${Math.round(c.y)}` }, g);
     el("title", {}, m).textContent = "Mountain: impassable (no Unit can enter unless it has Flying).";
     el("polygon", { points: pts(corners(c).map((p) => ({ x: p.x + down.x * 5, y: p.y + down.y * 5 }))), fill: "rgba(0, 0, 0, .4)" }, m);
     const faceShade = (a, b) => {

@@ -181,6 +181,7 @@ Faction identities (theme, how each plays, strengths, weaknesses, which keywords
 | Double Strike | Combat | Each attack hits twice. The enemy strikes back once, after the second hit. | Dwarves | 0 | Skidbladnir (his wearer) |  | 1 | New | v0.197 |
 | Mountain Hold | Leader | Your Units (and she) can walk onto Mountains for 1 AP; your Units have +1/+1 while on one. | Dwarves | 0 | Magda |  | 1 | New | v0.197, v0.203 (was +2/+2) |
 | Raise / Sunder (Terraform / Level before v0.216) | Leader | Once a turn, 1 AP, within 3 of her or of a Stone Spire her side holds: raise a Stone Spire (Mountain, anyone climbs for 1 AP, +2 Range; +3 before v0.203), or flatten a tile for 1 damage to each enemy on it or next to it (3 before v0.203). | Dwarves | 0 | Magda |  | 1 | New | v0.197 |
+| Shift | Leader | Shares the once a turn, 1 AP and reach of Raise / Sunder: a Mountain or Stone Spire slides one tile onto open ground, with her own piece on it. | Dwarves | 0 | Magda |  | 1 | New | v0.217 |
 | Hero's Blessing | Leader | Free, once a turn: a Unit wears him and they are one piece, with +2/+2, +2 Plate, Haste, Stonewalk, Double Strike, Cleave. He takes half its damage, rounded down. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197 |
 | Living Legend | Leader | A Legend Token when his wearer dies and for each enemy Unit it destroys; 17 win the game. | Dwarves | 0 | Skidbladnir |  | 1 | New | v0.197, v0.203 (was 15) |
 

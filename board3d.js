@@ -16,7 +16,7 @@
 //   Leader; the "View" button switches. Drag to turn the board, scroll to zoom.
 (function () {
   "use strict";
-  const VERSION = "0.216.1";
+  const VERSION = "0.217.0";
   const KEY = "cornBoard3d";
   const STANDEE = true; // painted standees; the built figures are kept for later
   const FIG_SCALE = 1.55; // miniatures are drawn big enough to read from across the table
@@ -1520,6 +1520,34 @@
   const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
   const lerpAngle = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * k; };
 
+  // v0.217 Shift (dwarf-leaders.js): the rock slides in from its old tile; a piece on it glides along, feet still.
+  let slideSeen = null;
+  function slideRock(s) {
+    const n = s?.n || 0, fresh = slideSeen !== null && n === slideSeen + 1 && !firstSync;
+    slideSeen = n;
+    const t = fresh && tiles.get(`${s.to.q},${s.to.r}`), rock = t?.props?.userData.massif, dur = (window.CornDwarfLeaders?.slideMs?.(s?.from, s?.to) || 0) / 1000;
+    if (!rock || !dur) return;
+    const a = world(s.from), b = world(s.to), home = rock.position.clone(), obj = new THREE.Group();
+    const dust = Array.from({ length: 14 }, (_, i) => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + 0.04 * (i % 3), 6, 5), new THREE.MeshLambertMaterial({ color: i % 4 ? "#a89a86" : "#d8954a", transparent: true, opacity: 0 }));
+      m.userData = { k: i / 13, side: (i % 2 ? 1 : -1) * (0.45 + 0.1 * (i % 4)) }; obj.add(m); return m;
+    });
+    const dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz) || 1, run = (k) => {
+      const e = Math.min(1, k * 1.35); // the last part is only the dust settling
+      rock.position.set(home.x - dx * (1 - e) + (e < 1 ? Math.sin(k * 90) * 0.02 : 0), home.y, home.z - dz * (1 - e));
+      for (const m of dust) {
+        const age = (e - m.userData.k) * 2 + Math.max(0, k * 1.35 - 1) * 3, on = age > 0 && age < 1;
+        m.material.opacity = on ? 0.6 * (1 - age) : 0; m.scale.setScalar(0.6 + Math.max(0, age) * 1.8);
+        m.position.set(a.x + dx * m.userData.k - (dz / len) * m.userData.side, t.top + 0.08 + Math.max(0, age) * 0.3, a.z + dz * m.userData.k + (dx / len) * m.userData.side);
+      }
+    };
+    run(0); scene.add(obj);
+    effects.push({ at: now(), dur: dur * 1.35, obj, run });
+  }
+  function animRide(fig, from, to, dur) {
+    anim(fig, { dur, run(k, f, p) { p.pos.lerpVectors(from, to, k); } });
+    return dur;
+  }
   function animMove(fig, from, to) {
     const dist = Math.max(1, from.distanceTo(to) / 1.732);
     const dur = 0.28 * dist + 0.12;
@@ -1655,6 +1683,7 @@
     const cells = allCells();
     const sig = `${cells.length}|${cells.map((h) => terrainKey(h) + (isTower(h) ? "^" : "")).join("")}|${mySeat()}`;
     if (sig !== boardSig) { boardSig = sig; buildBoard(); }
+    slideRock(st.shiftV217);
     const fs = (() => { try { return JSON.stringify(st.flames || {}) + "|" + st.turnNumber; } catch { return ""; } })();
     if (fs !== fireSig) { fireSig = fs; buildFire(); }
     // Highlights copied from the 2D tiles.
@@ -1724,7 +1753,8 @@
       if (prev.q !== u.pos.q || prev.r !== u.pos.r) {
         const from = fig.basePos ? fig.basePos.clone() : fig.root.position.clone();
         fig.basePos = at.clone();
-        animMove(fig, from, at);
+        const ride = window.CornDwarfLeaders?.slideMs?.(prev, u.pos) || 0;
+        if (ride) animRide(fig, from, at, ride / 1000); else animMove(fig, from, at);
       }
       if (u.health < prev.health) animHit(fig, prev.health - u.health, hitFrom.get(id), hitDelay.get(id) || 0);
       else if (u.health > prev.health) animHeal(fig, u.health - prev.health, hitDelay.get(id) || 0);

@@ -12,6 +12,16 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.217.0
+
+Magda moves mountains (31 Dec).
+
+- **Shift**, a third choice for Magda beside Raise and Sunder (once a turn between them, 1 AP, the same reach): a Mountain or Stone Spire slides
+  one tile onto open ground, and her own piece on it rides along for no AP. Not with an enemy on it, and not onto Water, a Mana Well, a building,
+  a player zone or another piece. You press Shift, then choose the tile. The rock grinds across on both boards, with dust and a sound. The bot uses it.
+  In 144 trial games she won 49% of the decided ones with it and 44% without, which is no clear difference.
+- The stand-in Units in Saga previews have real pictures and names; they were plain discs.
+
 ## v0.216.1
 
 - Magda's new portrait shows everywhere (Cloudflare had kept the old picture at its new address).
