@@ -223,6 +223,9 @@
         <h3>Easier to read</h3>
         <label><input type="checkbox" data-st="symbols" ${settings.symbols ? "checked" : ""}> Terrain symbols, so tiles don't rely on colour (♣ Forest, ≈ Water, ≋ Flood, ▲ Mountain, ∴ Sand)</label>
         <label><input type="checkbox" data-st="largeText" ${settings.largeText ? "checked" : ""}> Larger text in the panels, cards and menus</label>
+        <h3>Your save</h3>
+        <p>Decks, packs, Harvest Runs and settings are kept in this browser only.</p>
+        <div class="st-row"><button type="button" data-st="save">Move your save</button></div>
         <h3>Help</h3>
         <div class="st-row"><button type="button" data-st="howto">How to play</button><button type="button" data-st-tab="glossary">Keyword glossary</button><button type="button" data-st="replay">Replay a match log</button><button type="button" data-st="puzzles">Puzzles</button></div>
       </div>
@@ -238,6 +241,7 @@
       if (t === el || t.closest('[data-st="close"]')) return el.remove();
       const tabBtn = t.closest("[data-st-tab]");
       if (tabBtn) return show(tabBtn.dataset.stTab);
+      if (t.closest('[data-st="save"]')) window.CornSaveMove?.show(); // takes this dialog's place
       if (t.closest('[data-st="howto"]')) { el.remove(); window.CornMatchScreens?.showHowTo(); }
       if (t.closest('[data-st="replay"]')) { el.remove(); window.CornReplay?.openFile(); }
       if (t.closest('[data-st="puzzles"]')) { el.remove(); window.CornPuzzles?.menu(); }

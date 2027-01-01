@@ -195,6 +195,17 @@ test("WebSocket rooms create, synchronize, reject invalid turns, and reconnect",
     `/docs%2F${secret}`, `/assets/..%2Fdocs%2F${secret}`, `/data/%2e%2e/docs/${secret}`, "/docs", "/docs/", "/docs/midjourney/"]) {
     assert.equal(await rawStatus(address), 404, address);
   }
+  // v0.218.0: every name the game stores under is either moved with a save or left behind on purpose (save-move.js).
+  const sorted = readFileSync(path.join(ROOT_DIR, "save-move.js"), "utf8");
+  const stored = new Set();
+  for (const file of readdirSync(ROOT_DIR).filter((name) => name.endsWith(".js") && name !== "save-move.js")) {
+    for (const line of readFileSync(path.join(ROOT_DIR, file), "utf8").split("\n")) {
+      if (!/(local|session)Storage|\b\w*(KEY|STORE|PROFILE)\b\s*=|StorageKey/.test(line)) continue;
+      for (const [, name] of line.matchAll(/"(corn[A-Z][\w.]*|corn_game_\w+|corn-game-[\w.-]+)"/g)) stored.add(name);
+    }
+  }
+  assert.ok(stored.size > 35, `found the stored names (${stored.size})`);
+  assert.deepEqual([...stored].filter((name) => !sorted.includes(`"${name}"`)), [], "say in save-move.js whether these move");
   // v0.217.1: the Home Screen icon opens the title, whatever address it was added from (an invite, say).
   const homeScreen = await (await fetch(baseUrl + /rel="manifest" href="([^"]+)"/.exec(page)[1])).json();
   assert.equal(homeScreen.start_url, "/");

@@ -430,6 +430,7 @@
   function update() {
     if (!wide() || typeof state === "undefined" || !state?.players || !state?.units) return;
     const panel = ensurePanel();
+    window.CornBoardFirst?.placeFeed?.(); // held upright, the action feed lives in this panel
     try {
       setHtml(panel.querySelector(".bs-turn"), turnHtml());
       const src = previewSource();

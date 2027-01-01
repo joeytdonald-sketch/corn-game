@@ -424,13 +424,14 @@
       <h3>Full screen on iPad</h3>
       <p>Open the game from your Home Screen and it fills the whole screen:</p>
       <ol><li>Tap <b>Share</b> ${share} in the browser's toolbar.</li><li>Choose <b>Add to Home Screen</b> (it may be under More).</li><li>Open <b>Corn Game</b> from its new icon.</li></ol>
-      <p>It keeps its own save there, so decks, packs and runs you made in the browser stay in the browser.</p>
+      <p>It keeps its own save there. To take your decks, packs and runs along, copy your save here, then bring it in there (Settings, Move your save).</p>
       ${document.documentElement.requestFullscreen ? "<p>The browser's own full screen also works, but it puts a close button over the corner, and quick taps can bring up a warning about typing.</p>" : ""}
-      <div class="st-row"><button type="button" data-ipad="close">Got it</button>${document.documentElement.requestFullscreen ? '<button type="button" data-ipad="go">Use the browser\'s full screen</button>' : ""}</div>
+      <div class="st-row"><button type="button" data-ipad="close">Got it</button><button type="button" data-ipad="save">Copy my save</button>${document.documentElement.requestFullscreen ? '<button type="button" data-ipad="go">Use the browser\'s full screen</button>' : ""}</div>
     </div></div>`;
     el.addEventListener("click", (event) => {
       const go = event.target.closest?.('[data-ipad="go"]');
       if (go) goFullscreen();
+      if (event.target.closest?.('[data-ipad="save"]')) { window.CornSaveMove?.show(); return; } // takes this dialog's place
       if (go || event.target === el || event.target.closest?.('[data-ipad="close"]')) el.remove();
     });
     el.addEventListener("keydown", (event) => { if (event.key === "Escape") el.remove(); });
@@ -475,6 +476,8 @@
       #bfSide .bs-turn #fullscreenBtn { font: 700 16px/1 system-ui, sans-serif !important; }
       /* Safari's close button sits here in its full screen: the side panel starts below it. */
       html.cg-ipad-full body.bf-wide #bfSide { padding-top: max(100px, env(fullscreen-inset-top, 0px)); }
+      html.cg-ipad-full body.bf-wide.bf-tall { --bf-top-h: clamp(272px, calc(100dvh - var(--bf-hand-h) - 77vw), 360px); }
+      html.cg-ipad-full body.bf-wide.bf-tall #bfSide { padding-top: max(62px, env(fullscreen-inset-top, 0px)); }
       #stDialog.ipad-full .st-card { width: min(460px, 96vw); font-size: 15px; }
       #stDialog.ipad-full ol { margin: 10px 0; padding-left: 22px; }
       #stDialog.ipad-full li { margin: 7px 0; }

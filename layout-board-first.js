@@ -10,6 +10,10 @@
 //     edge (or the R key; Escape closes it).
 // Smaller screens keep the previous layout.
 //
+// v0.218.0: a tall screen at least 700x900 (an iPad held upright) stacks the same pieces instead
+// (body.bf-tall, always together with bf-wide): the turn, the action feed and the card preview
+// across the top, the whole board in the middle, and the hand always open at the bottom.
+//
 // The old layout pins sizes with !important rules on chained body classes, so
 // these rules repeat the element ID to outrank them.
 (function () {
@@ -18,6 +22,8 @@
   const VERSION = "0.118.0";
   const MIN_WIDTH = 1000;
   const MIN_HEIGHT = 600;
+  const TALL_MIN_WIDTH = 700;
+  const TALL_MIN_HEIGHT = 900;
   const RAIL_KEY = "cornBoardFirstRailOpen";
     const HAND_H = 232;
   const HAND_PEEK = 58;
@@ -105,6 +111,77 @@
       body.bf-wide #bfRailToggle { display: inline-flex; align-items: center; gap: 8px; }
       body.bf-wide.bf-rail-open #bfRailToggle { right: 320px; border-color: #f0d182; background: #3a2c10; }
       @media (prefers-reduced-motion: reduce) { #bfRailToggle, html body.bf-wide #cg77Rail#cg77Rail { transition: none !important; } }
+
+      /* ---------- v0.218.0: held upright (bf-tall) ---------- */
+      /* The board needs about 0.77 of the width in height; the panel above it takes what is left. */
+      html body.bf-wide.bf-tall {
+        --bf-side-w: 0px; --bf-hand-peek: var(--bf-hand-h);
+        --bf-top-h: clamp(210px, calc(100dvh - var(--bf-hand-h) - 77vw), 360px);
+      }
+      /* Windows under 900px wide still carry the old stacked page's rules (it scrolls); this layout fits the window. */
+      html body.bf-wide.bf-tall.cg77-layout-reset.cg77-layout-reset { overflow: hidden !important; height: 100dvh !important; }
+      html body.bf-wide.bf-tall.cg77-layout-reset.cg77-layout-reset #cg77Shell#cg77Shell {
+        display: grid !important; position: fixed !important; inset: 0 !important; height: 100dvh !important; min-height: 0 !important;
+      }
+      html body.bf-wide.bf-tall #boardSvg#boardSvg {
+        top: var(--bf-top-h) !important; left: 6px !important; width: calc(100% - 12px) !important; min-height: 0 !important;
+        height: calc(100% - var(--bf-top-h) - var(--bf-hand-h)) !important;
+      }
+      html body.bf-wide.bf-tall #cg77Hand#cg77Hand { transform: none !important; }
+      html body.bf-wide.bf-tall #handPinBtn { display: none !important; }
+
+      html body.bf-wide.bf-tall #bfSide {
+        display: grid; grid-template: auto minmax(0, 1fr) 40px / 236px minmax(0, 1fr); right: 0; bottom: auto; width: auto; height: var(--bf-top-h);
+        border-right: 0; border-bottom: 1px solid rgba(233, 200, 115, .45);
+      }
+      html body.bf-tall #bfSide .bs-turn { grid-area: 1 / 1; }
+      html body.bf-tall #bfSide #bfFeed { grid-area: 2 / 1; }
+      /* Details of a tile you tapped go over the feed until closed. */
+      html body.bf-tall #bfSide #tlPanel { grid-area: 2 / 1; max-height: none; z-index: 2; }
+      html body.bf-tall #bfSide .bs-preview {
+        grid-area: 1 / 2 / 4 / 3; display: grid; grid-template: auto minmax(0, 1fr) / 38% minmax(0, 1fr);
+      }
+      html body.bf-tall #bfSide .bs-preview-label { grid-column: 1 / -1; }
+      html body.bf-tall #bfSide .bs-preview .bs-art { aspect-ratio: auto; max-height: none; height: 100%; }
+      html body.bf-tall #bfSide .bs-preview .bs-empty { grid-column: 1 / -1; }
+
+      #bfFeed { display: none; }
+      html body.bf-tall #cg77Rail #actionFeedPanel#actionFeedPanel { display: none !important; }
+      html body.bf-tall #cg77Hand #hand .pile-label { font-size: 9.5px !important; letter-spacing: 0 !important; }
+      html body.bf-tall #cg77Hand #hand .pile-label span:first-child::before { display: none !important; }
+      /* Without the "Active Hand" title (bare text in the summary) the Mana and all the view buttons fit in one
+         row; a second row pushed the cards' Attack and Health off the bottom. */
+      @media (max-width: 900px) {
+        html body.bf-tall #cg77Hand .board-hand-panel > summary { font-size: 0 !important; }
+        html body.bf-tall #cg77Hand .board-hand-panel > summary > * { font-size: 12px; }
+      }
+      html body.bf-tall #b3dRow.in-bar { flex-direction: row; }
+
+      /* The lesson and puzzle boxes take the panel's left column (over the feed), clear of the board and the card. */
+      html body.bf-tall :is(#fmPanel, #pzPanel) {
+        left: 10px !important; right: auto !important; top: 10px !important; bottom: auto !important; transform: none !important;
+        width: 236px !important; max-height: calc(var(--bf-top-h) - 20px) !important; overflow-y: auto !important; padding: 10px 12px !important; font-size: 13.5px !important;
+      }
+      /* These kept to the bottom of the window, which is the hand here. */
+      html body.bf-tall #opEmotes { bottom: calc(var(--bf-hand-h) + 128px); }
+      html body.bf-tall :is(#msHint, #acNotice, #cardOptionsV156, #xPickV180) { bottom: calc(var(--bf-hand-h) + 12px); }
+      html body.bf-tall #msWarn { bottom: calc(var(--bf-hand-h) + 84px); }
+      /* Watching a match: the hand is hidden, so the bar goes down there instead of over the turn and the card. */
+      html body.bf-tall #spBar { top: auto; bottom: 14px; }
+      /* Harvest Run's quest and rules: the bottom left corner, which the board's shape leaves free. */
+      html body.bf-tall #hrHud {
+        left: 12px; right: auto; top: auto; bottom: calc(var(--bf-hand-h) + 12px); transform: none; flex-direction: column; flex-wrap: nowrap; max-width: 212px; padding: 8px 10px; font-size: 12px;
+      }
+      html body.bf-tall #bfFeed {
+        display: block; min-height: 0; border-radius: 8px; padding: 6px 4px 6px 9px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(240, 209, 130, .22);
+      }
+      html body.bf-tall #bfSide #bfFeed#bfFeed #actionFeed#actionFeed { height: 100% !important; max-height: 100% !important; }
+
+      /* The drawer's handle: a button under the feed, so it doesn't cover the card's edge. */
+      html body.bf-wide.bf-tall #bfRailToggle {
+        top: calc(var(--bf-top-h) - 46px); left: 10px; right: auto; width: 236px; box-sizing: border-box; height: 38px; padding: 0 12px;
+        justify-content: center; writing-mode: horizontal-tb; border-radius: 8px; border-right: 1px solid rgba(240, 209, 130, .55);
+      }
     `;
     document.head.appendChild(style);
   }
@@ -138,10 +215,39 @@
     document.body.appendChild(button);
   }
 
+  function isTall() {
+    return window.innerWidth >= TALL_MIN_WIDTH && window.innerHeight >= TALL_MIN_HEIGHT && window.innerHeight > window.innerWidth
+      && !document.documentElement.classList.contains("cg-phone");
+  }
+
+  // Held upright the action feed sits in the panel; otherwise it goes back to its place in the Command Rail.
+  let feedHome = null;
+  function placeFeed(tall = document.body.classList.contains("bf-tall")) {
+    const feed = byId("actionFeed");
+    const side = byId("bfSide");
+    if (!feed || !side) return;
+    let box = byId("bfFeed");
+    if (tall) {
+      if (!box) { box = document.createElement("div"); box.id = "bfFeed"; side.appendChild(box); }
+      if (feed.parentNode === box) return;
+      feedHome = { parent: feed.parentNode, before: feed.nextSibling };
+      box.appendChild(feed);
+    } else if (box && feed.parentNode === box && feedHome) {
+      const { parent, before } = feedHome;
+      parent.insertBefore(feed, before?.parentNode === parent ? before : null);
+      feedHome = null;
+    } else return;
+    window.CornActionFeed?.redraw?.();
+  }
+
   function applyMode() {
-    const wide = window.innerWidth >= MIN_WIDTH && window.innerHeight >= MIN_HEIGHT && !!byId("cg77Shell");
-    const changed = wide !== document.body.classList.contains("bf-wide");
+    const ready = !!byId("cg77Shell");
+    const tall = ready && isTall();
+    const wide = ready && (tall || (window.innerWidth >= MIN_WIDTH && window.innerHeight >= MIN_HEIGHT));
+    const changed = wide !== document.body.classList.contains("bf-wide") || tall !== document.body.classList.contains("bf-tall");
     document.body.classList.toggle("bf-wide", wide);
+    document.body.classList.toggle("bf-tall", tall);
+    placeFeed(tall);
     if (changed && typeof render === "function" && typeof state !== "undefined" && state?.players) {
       // The board, card sizes and overlays depend on the new space.
       window.requestAnimationFrame(() => render());
@@ -173,7 +279,7 @@
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(applyMode, 120);
     });
-    window.CornBoardFirst = { version: VERSION, setRailOpen, applyMode };
+    window.CornBoardFirst = { version: VERSION, setRailOpen, applyMode, placeFeed };
   }
 
   init();

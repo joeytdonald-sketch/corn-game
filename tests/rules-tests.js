@@ -3556,6 +3556,71 @@
     }
   });
 
+  test("Screen", "v0.218.0 Held upright, the panel, the whole board and the open hand stack without overlapping", (g) => {
+    const doc = W.document, frame = document.getElementById("game"), $ = (id) => doc.getElementById(id);
+    const size = (w, h) => { frame.style.width = `${w}px`; frame.style.height = `${h}px`; W.CornBoardFirst.applyMode(); W.CornBoardSide.update(); W.render(); };
+    try {
+      scene(); size(1180, 820);
+      g.ok(!doc.body.classList.contains("bf-tall"), "sideways: the usual layout");
+      g.eq($("actionFeed").parentElement.id, "actionFeedPanel", "and the feed in the Command Rail");
+      for (const [w, h] of [[744, 1040], [820, 1080], [820, 1180], [1024, 1366]]) {
+        size(w, h);
+        const at = `${w}x${h}`, side = $("bfSide").getBoundingClientRect(), svg = $("boardSvg").getBoundingClientRect(), hand = $("cg77Hand").getBoundingClientRect();
+        g.ok(doc.body.classList.contains("bf-tall") && doc.body.classList.contains("bf-wide"), `${at}: upright layout`);
+        g.ok(side.top >= 0 && side.bottom <= svg.top + 1, `${at}: the board starts below the panel`);
+        g.ok(svg.bottom <= hand.top + 1 && hand.bottom <= h + 1, `${at}: the hand is open below the board, on the screen`);
+        const box = $("boardSvg").viewBox.baseVal;
+        g.ok(svg.height / svg.width > 0.9 * box.height / box.width, `${at}: the board gets the width of the screen`);
+        g.eq($("actionFeed").parentElement.id, "bfFeed", `${at}: the feed is in the panel`);
+      }
+      size(1180, 820);
+      g.eq($("actionFeed").parentElement.id, "actionFeedPanel", "turned back: the feed goes home");
+      doc.documentElement.classList.add("cg-phone"); size(820, 1180);
+      g.ok(!doc.body.classList.contains("bf-tall"), "phones keep their own layout");
+    } finally { doc.documentElement.classList.remove("cg-phone"); frame.style.width = frame.style.height = ""; W.CornBoardFirst.applyMode(); W.CornBoardFirst.placeFeed(); }
+  });
+
+  test("Screen", "v0.218.0 A save goes out as text, comes back whole, and can be undone", async (g) => {
+    const S = W.CornSaveMove, store = W.localStorage, keys = [...S.KEYS.PROGRESS, ...S.KEYS.SETTINGS, "cornSaveBeforeMove"];
+    const was = Object.fromEntries(keys.map((k) => [k, store.getItem(k)]));
+    const put = (o) => { for (const k of keys) store.removeItem(k); for (const [k, v] of Object.entries(o)) store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); };
+    const fails = async (text) => { try { await S.open(text); return ""; } catch (e) { return e.message; } };
+    const DECKS = "corn_game_custom_decks_v0_26";
+    const deck = (id, name) => ({ [id]: { id, name, cards: ["humanum_legionnaire"] } });
+    try {
+      put({}); g.ok(S.isFresh(), "nothing stored: a new player");
+      put({ [DECKS]: deck("custom_deck_mine", "Mine"), cornCollectionV1: { v: 1, seeds: 120, packs: 2, cards: { humanum_legionnaire: [2, 0], gone: [0, 0] } },
+        "cornHarvestProfile.v1": { runs: 4, wins: 1 }, cornCutins: "off" });
+      const code = await S.toCode(await S.pack());
+      g.ok(/^CORN[01]\.[\w-]+$/.test(code), "one piece of plain text");
+      const back = await S.open(`  ${code.slice(0, 40)}\n${code.slice(40)} `);
+      g.eq(JSON.stringify(back.data), JSON.stringify(S.collect()), "the same save comes back, also with a line break in it");
+      const s = S.summary(back.data);
+      g.eq([s.decks, s.cards, s.packs, s.seeds, s.runs, s.wins].join(), "1,1,2,120,4,1", "what the preview counts");
+
+      put({ [DECKS]: deck("custom_deck_other", "Other"), cornPuzzlesSolved: { taunt: true }, cornMenuSounds: "off" });
+      const old = JSON.stringify(S.collect());
+      S.use(back.data);
+      g.eq(Object.keys(JSON.parse(store.getItem(DECKS))).join(), "custom_deck_mine", "the save takes the place of what was here");
+      g.eq(store.getItem("cornPuzzlesSolved"), null, "also where it has nothing");
+      g.eq(store.getItem("cornMenuSounds"), "off", "a setting it doesn't know stays");
+      g.ok(S.undo() && JSON.stringify(S.collect()) === old, "undo puts everything back as it was");
+      g.ok(!S.undoable(), "once");
+
+      g.ok(/damaged/.test(await fails(code.slice(0, -30))), "half a copy is refused");
+      g.ok(/isn't a Corn Game save/.test(await fails("hello there, this is not it")), "so is anything else");
+      const file = JSON.parse(await S.pack(back.data));
+      file.data.cornCutins = "on";
+      g.ok(/damaged/.test(await fails(JSON.stringify(file))), "and a file that was changed");
+      g.ok(/newer version/.test(await fails(JSON.stringify({ format: 2, data: {} }))), "a newer format says so");
+      const bad = await S.open(JSON.stringify({ format: 1, data: { [DECKS]: JSON.stringify({ ...deck("custom_deck_x", "<img src=x onerror=alert(1)>"), ...deck("deck_humanum_starter", "Not yours") }), "corn-game-v0.111-server-url": "https://example.com", evil: "1" } }));
+      const decks = JSON.parse(bad.data[DECKS]);
+      g.eq(Object.keys(bad.data).join(), DECKS, "only known names come in, never a server address");
+      g.eq(Object.keys(decks).join(), "custom_deck_x", "never a deck in the place of the game's own");
+      g.ok(!/</.test(decks.custom_deck_x.name), "no markup in names");
+    } finally { for (const k of keys) { if (was[k] == null) store.removeItem(k); else store.setItem(k, was[k]); } }
+  });
+
   // ---- runner -------------------------------------------------------------------------------------
 
   async function run() {

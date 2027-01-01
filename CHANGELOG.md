@@ -12,6 +12,20 @@ releases that led up to the new numbering.
 Numbering: the middle number goes up for a release with new features or rule
 changes; the last number goes up for fixes only.
 
+## v0.218.0
+
+An iPad held upright, and saves that can move (1 Jan).
+
+- **Upright tablets have a layout of their own.** Held upright, an iPad got the old stacked page: boxes over half the board, and a page that
+  scrolled. Now the turn, the action feed and the card preview go across the top, the whole board sits in the middle, and the hand stays open at the
+  bottom. It works for 2 to 6 players, in 2D and 3D, and in Harvest Run, puzzles, the guided match and when watching. Turning the iPad switches
+  between this and the usual layout in the middle of a match. Tall, narrow windows on a computer get it too.
+- **Move your save** (Settings, Your save). Copy your save or save it as a file, then bring it in on another device or in the Home Screen game. It
+  first shows what is in the save beside what is here now; nothing changes until "Use this save", and the save it replaced can be put back. The
+  online room you are in and how this screen is arranged stay behind. The full screen help on an iPad links to it, and a Home
+  Screen game with nothing in it yet offers it on the title.
+- Two saves are not added together, and a save is not proof of owning anything: see the note in `save-move.js`.
+
 ## v0.217.1
 
 Full screen on iPad (31 Dec).

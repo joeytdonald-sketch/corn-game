@@ -12,7 +12,7 @@
 (function () {
   "use strict";
 
-  const VERSION = "0.217.1";
+  const VERSION = "0.218.0";
   const D = window.CornDuneborn;
   if (!D?.leaderGlass || typeof onHexClick !== "function") return;
   const { tuning, isSand, isGlass } = D;
